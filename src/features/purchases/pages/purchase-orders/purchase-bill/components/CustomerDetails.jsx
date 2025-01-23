@@ -35,10 +35,10 @@ const CustomerDetails = ({watch , control, setValue}) => {
                     label={t("Name")}
                     disabled={purchaseOrderBill?.id}
                     inputValue={watch("customer_name") || ""}
-                    isRequired={true}
+                    isRequired={false}
                     control={control}
                     rules={{
-                        required: true
+                        required: false
                     }}
                 />
               </Grid>
@@ -61,9 +61,9 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       disabled={!watch("edit_date_time")}
                       onChange={newValue => setValue("create_date", newValue)}
                       control={control}
-                      isRequired={true}
+                      isRequired={false}
                       rules={{
-                          required:true
+                          required:false
                       }}
                   />
               </Grid>
@@ -76,9 +76,9 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       disabled={!watch("edit_date_time")}
                       onChange={newValue => setValue("create_date", newValue)}
                       control={control}
-                      isRequired={true}
+                      isRequired={false}
                       rules={{
-                          required:true
+                          required:false
                       }}
                   />
               </Grid>
@@ -90,9 +90,9 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       selected={watch("account_date") || ""}
                       onChange={newValue => setValue("account_date", newValue)}
                       control={control}
-                      isRequired={true}
+                      isRequired={false}
                       rules={{
-                          required: true
+                          required: false
                       }}
                   />
               </Grid>
@@ -104,9 +104,9 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       selected={watch("due_date") || ""}
                       onChange={newValue => setValue("due_date", newValue)}
                       control={control}
-                      isRequired={true}
+                      isRequired={false}
                       rules={{
-                          required: true
+                          required: false
                       }}
                   />
               </Grid>

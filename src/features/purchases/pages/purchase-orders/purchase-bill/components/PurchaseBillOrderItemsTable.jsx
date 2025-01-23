@@ -1,21 +1,36 @@
 import { Box } from "@mui/material"
+import { useDispatch } from "react-redux"
+import { useSelector } from "react-redux"
 import MuiTextField from "src/components/form/MuiTextField"
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from "src/services/shared/sharedStyle"
 import { fNumber } from "src/utils/formatNumber"
+import { handleUpdateQuantity } from "../config/PurchaseBillSlice"
 
-const PurchaseBillOrderItemsTable = ({ tableData }) => {
+const PurchaseBillOrderItemsTable = () => {
+
+    const dispatch = useDispatch();
+
+    const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);
+
+    const handleQty = (newValue, index) => {
+        dispatch(handleUpdateQuantity({
+            check: "QTY",
+            newValue,
+            index
+        }))
+    }
     const tableColumns = [
         {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `POR-${row?.product_information?.product_code}` || "-"
+            selector: (row) => `POR-${row?.product_code}` || "-"
         },
         {
             name: "Desc.",
             sortable: false,
             omit: false,
-            selector: (row) => row?.product_information?.product_name || "-"
+            selector: (row) => row?.name || "-"
         },
         {
             name: "Price",
@@ -34,7 +49,7 @@ const PurchaseBillOrderItemsTable = ({ tableData }) => {
                 <MuiTextField
                     inputValue={Math.round(row?.quantity)}
                     type="number"
-                    // changehandler={(newValue) => handleQty(newValue, index)}
+                    changehandler={(newValue) => handleQty(newValue, index)}
                 />
                 </TableInputWrapper>
             );
@@ -48,12 +63,42 @@ const PurchaseBillOrderItemsTable = ({ tableData }) => {
             },
             ],
         },
+        {
+            name: "Gross Amt.",
+            sortable: false,
+            omit: false,
+            selector: row => fNumber(row?.gross_amount) ||0
+        },
+        {
+            name: "Discount",
+            sortable: false,
+            omit: false,
+            selector: row => `${fNumber(row?.discount)} %` || ""
+        },
+        {
+            name: "Vat (%)",
+            sortable: false,
+            omit: false,
+            selector:row=> row?.vat || 0,
+        },
+        {
+            name: "Vat Amt.",
+            sortable: false,
+            omit: false,
+            selector: row => fNumber(row?.vat_amount || 0)
+        },
+        {
+            name: "Net Amt.",
+            sortable: false,
+            omit: false,
+            selector:row => fNumber(row?.net_amount || 0)
+        }
     ]
   return (
       <>
           <Box sx={tableInputStyle} >
               <StyledDataTable
-                  data={tableData}
+                  data={purchaseOrderBillItems}
                   columns={tableColumns}
                   direction="auto"
                   responsive
