@@ -79,7 +79,7 @@ const AddProductPurchaseOrder = ({setIsDraft}) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 ?? "-"}` || "-",
+            selector: (_, index) => `PRDT-${index + 1 ?? "-"}` || "-",
             width: "6rem"
         },
         {

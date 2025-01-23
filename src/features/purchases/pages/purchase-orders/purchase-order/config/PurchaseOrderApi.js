@@ -115,7 +115,7 @@ export const AddSingleRequestForQoutationPurchaseOrder = createAsyncThunk(
   'purchaseOrder/AddSingleRequestForQoutationPurchaseOrder',
   async (id) => {
     let result = await apiInstance
-      .get(`view-draft-quotation-request/${id}`)
+      .get(`view-quotation-request/${id}`)
       .then((response) => {
         return response;
       })
@@ -176,9 +176,9 @@ export const UpdatePurchaseOrder = createAsyncThunk('purchaseOrder/UpdatePurchas
   return result;
 });
 
-export const DeletePurchaseOrder = createAsyncThunk('purchaseOrder/DeletePurchaseOrder', async (id) => {
+export const DeletePurchaseOrder = createAsyncThunk('purchaseOrder/DeletePurchaseOrder', async (body) => {
   let result = await apiInstance
-    .get(`delete-purchase-order/${id}`)
+    .post(`delete-purchase-order/${body?.id}`,body?.obj)
     .then((response) => {
       return response;
     })

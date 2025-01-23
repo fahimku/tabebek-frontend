@@ -68,9 +68,6 @@ const PricingOrder = () => {
   const [totalRows, setTotalRows] = useState(0)
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
-  const [actionId, setActionId] = useState('');
-  const [openDelete, setOpenDelete] = useState(false);
-  const [isConfirm, setIsConfirm] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -100,6 +97,7 @@ const PricingOrder = () => {
   };
 
   useEffect(() => {
+    console.log("useEffect")
     dispatch(clearItemsPurchaseOrder())
     setValue("vendor_id",filtersPurchaseOrder?.vendor_id)
     setLoading(true);
@@ -116,25 +114,17 @@ const PricingOrder = () => {
     fetchList(body);
   }, [page1, rowsPerPage1]);
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeleteCustomer(actionId)).then(() => {
-        fetchList();
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
-    }
-  }, [isConfirm]);
-
  
 
   
   const handlePageChange = useCallback((page) => {
+    console.log("handlePageChange")
     body.start_point = page - 1;
     fetchList(body);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
+    console.log("handlePerRowsChange")
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
@@ -259,8 +249,8 @@ const PricingOrder = () => {
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper} >
-        <Grid container component="form" marginTop noValidate spacing={2} onSubmit={handleSubmit(handleFilters)} >
-          <PurchaseOrderFilters isShowFilters={isShowFilter} control={control} watch={watch} />
+        <Grid container marginTop  spacing={2} >
+          <PurchaseOrderFilters handleSubmit={handleSubmit} handleFilters={handleFilters} isShowFilters={isShowFilter} control={control} watch={watch} />
           <Grid item xs={12}>
             <PurchaseOrderListTable
               tableData={getAllPurchaseOrderData}
@@ -275,9 +265,7 @@ const PricingOrder = () => {
         </Grid>
       </Box>
 
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
+      
       <ImportModal open={show1} close={() => setShow1(false)} name="customers" type="customer" />
 
      
