@@ -42,15 +42,6 @@ const BillsPaymentSlice = createSlice({
       if (payload?.check === 'Acc') {
         var arr = [...state.paymentGEList];
         arr[payload?.index].account_id = payload?.newValue;
-      } else if (payload?.check === 'DefaultAcc') {
-        const newValue = {
-          ref_index: 9999,
-          account_id: payload?.newValue,
-          debit: 0,
-          credit: 0,
-          balance: 0,
-        };
-        state.paymentGEList = [...state.paymentGEList, newValue];
       } else if (payload?.name === 'mode_of_payment') {
         const glList = [...state.paymentGEList];
         const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
@@ -64,14 +55,15 @@ const BillsPaymentSlice = createSlice({
             debit: 0,
             credit: 0,
             balance: 0,
+            reference_id: payload?.newValue?.id,
           };
           state.paymentGEList = [...state.paymentGEList, newValue];
         }
-      } else if (payload.name === 'amount') {
-        var pgearr = [...state.paymentGEList];
+      } else if (payload?.name === 'amount') {
+        var pgearr = state.paymentGEList?.filter((i) => i?.ref_index !== 9999);
         let cumulativeDebit = 0;
         let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
-        state.paymentGEList?.forEach((item, pIdx) => {
+        pgearr?.forEach((item, pIdx) => {
           // Update the debit value for the row that matches the `payload.index`
           if (item?.ref_index == payload?.index) {
             pgearr[pIdx].debit = payload?.newValue;
@@ -89,7 +81,6 @@ const BillsPaymentSlice = createSlice({
                 (existingItem) =>
                   existingItem.ref_index === payload?.index && existingItem.account_id?.id === newObj?.id
               );
-              console.log(current(item), cumulativeDebit);
               if (accountRowExists > -1) {
                 var existItem = pgearr[accountRowExists];
                 var deductAmt = 0;
@@ -106,6 +97,7 @@ const BillsPaymentSlice = createSlice({
                   debit: deductAmt,
                   credit: 0,
                   balance: mainBalance,
+                  reference_id: linkedAcc1?.id,
                 };
                 pgearr[accountRowExists] = mainAccObj;
               } else {
@@ -124,6 +116,7 @@ const BillsPaymentSlice = createSlice({
                   debit: deductAmt,
                   credit: 0,
                   balance: mainBalance,
+                  reference_id: linkedAcc1?.id,
                 };
                 const creditEntryAccObj = {
                   ref_index: payload?.index,
@@ -131,7 +124,9 @@ const BillsPaymentSlice = createSlice({
                   debit: 0,
                   credit: deductAmt,
                   balance: mainBalance - deductAmt,
+                  reference_id: linkedAcc1?.id,
                 };
+
                 pgearr = [...pgearr, mainAccObj, creditEntryAccObj];
               }
             } else {
@@ -144,7 +139,130 @@ const BillsPaymentSlice = createSlice({
             pgearr[pIdx].balance = cumulativeDebit;
           }
         });
-        state.paymentGEList = pgearr;
+        var getCustomerAcc = state.singleSOPaymentObj?.cusotmers?.cash_customer_information?.account_information?.find(
+          (i) => i?.keyword === 'Default Receivable Account'
+        );
+        const findOne = state.paymentAccLsit?.find((i) => i?.id === getCustomerAcc?.account_information?.id);
+
+        const dAccValue = {
+          ref_index: 9999,
+          account_id: findOne,
+          debit: 0,
+          credit: pgearr[pgearr?.length - 1]?.balance || 0,
+          balance: 0,
+        };
+
+        state.paymentGEList = [...pgearr, dAccValue];
+      }
+      // else if (payload?.name === 'newAmount') {
+      //   const pMethodArr = [...state.SOPaymentModeJson];
+      //   var pgearr = [];
+      //   let cumulativeDebit = 0;
+      //   let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
+      //   pMethodArr?.map((item, index) => {
+      //     let linkedAcc1 = item?.mode_of_payment;
+      //     // Update the balance to be the cumulative sum of debits up to the current row
+      //     cumulativeDebit += Number(item?.amount || 0);
+      //     // Check if we need to add the charge_account information row, only once
+      //     const newObj = state.paymentAccLsit?.find((i) => i?.id === linkedAcc1?.charge_account_id);
+      //   });
+      //   return;
+      //   var pgearr = state.paymentGEList?.filter((i) => i?.ref_index !== 9999);
+      //   let cumulativeDebit = 0;
+      //   let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
+      //   pgearr?.forEach((item, pIdx) => {
+      //     // Update the debit value for the row that matches the `payload.index`
+      //     if (item?.ref_index == payload?.index) {
+      //       pgearr[pIdx].debit = payload?.newValue;
+      //       let linkedAcc1 = modeSelectedObj?.mode_of_payment;
+
+      //       // Update the balance to be the cumulative sum of debits up to the current row
+      //       cumulativeDebit += Number(payload?.newValue || 0);
+      //       pgearr[pIdx].balance = cumulativeDebit;
+
+      //       // Check if we need to add the charge_account information row, only once
+      //       const newObj = state.paymentAccLsit?.find((i) => i?.id === linkedAcc1?.charge_account_id);
+      //       if (linkedAcc1?.charge_account_id) {
+      //         // Check if a row for this account_id doesn't already exist
+      //         const accountRowExists = pgearr.findIndex(
+      //           (existingItem) =>
+      //             existingItem.ref_index === payload?.index && existingItem.account_id?.id === newObj?.id
+      //         );
+      //         if (accountRowExists > -1) {
+      //           var existItem = pgearr[accountRowExists];
+      //           var deductAmt = 0;
+      //           var mainBalance = 0;
+      //           if (linkedAcc1?.charges_type === '%') {
+      //             deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
+      //           }
+      //           if (linkedAcc1?.charges_type === 'AMT') {
+      //             deductAmt = Number(linkedAcc1?.apply_charges || 0);
+      //           }
+      //           mainBalance = Number(payload?.newValue) + deductAmt;
+      //           const mainAccObj = {
+      //             ...existItem,
+      //             debit: deductAmt,
+      //             credit: 0,
+      //             balance: mainBalance,
+      //             reference_id: linkedAcc1?.id,
+      //           };
+      //           pgearr[accountRowExists] = mainAccObj;
+      //         } else {
+      //           var deductAmt = 0;
+      //           var mainBalance = 0;
+      //           if (linkedAcc1?.charges_type === '%') {
+      //             deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
+      //           }
+      //           if (linkedAcc1?.charges_type === 'AMT') {
+      //             deductAmt = Number(linkedAcc1?.apply_charges || 0);
+      //           }
+      //           mainBalance = Number(pgearr[pIdx]?.balance || 0) + deductAmt;
+      //           const mainAccObj = {
+      //             ref_index: payload?.index,
+      //             account_id: newObj,
+      //             debit: deductAmt,
+      //             credit: 0,
+      //             balance: mainBalance,
+      //             reference_id: linkedAcc1?.id,
+      //           };
+      //           const creditEntryAccObj = {
+      //             ref_index: payload?.index,
+      //             account_id: item?.account_id,
+      //             debit: 0,
+      //             credit: deductAmt,
+      //             balance: mainBalance - deductAmt,
+      //             reference_id: linkedAcc1?.id,
+      //           };
+
+      //           pgearr = [...pgearr, mainAccObj, creditEntryAccObj];
+      //         }
+      //       } else {
+      //         // const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
+      //         // state.paymentGEList = accArr;
+      //       }
+      //     } else {
+      //       // Update the balance to be the cumulative sum of debits up to the current row
+      //       cumulativeDebit += Number(pgearr[pIdx]?.debit || 0);
+      //       pgearr[pIdx].balance = cumulativeDebit;
+      //     }
+      //   });
+      //   var getCustomerAcc = state.singleSOPaymentObj?.cusotmers?.cash_customer_information?.account_information?.find(
+      //     (i) => i?.keyword === 'Default Receivable Account'
+      //   );
+      //   const findOne = state.paymentAccLsit?.find((i) => i?.id === getCustomerAcc?.account_information?.id);
+
+      //   const dAccValue = {
+      //     ref_index: 9999,
+      //     account_id: findOne,
+      //     debit: 0,
+      //     credit: pgearr[pgearr?.length - 1]?.balance || 0,
+      //     balance: 0,
+      //   };
+
+      //   state.paymentGEList = [...pgearr, dAccValue];
+      // }
+      else if (payload?.check === 'list') {
+        state.paymentGEList = payload?.listArr;
       }
     },
     emptyPaymentLogs: (state, { payload }) => {
@@ -512,6 +630,7 @@ const BillsPaymentSlice = createSlice({
       state.paymentFooterCalc = null;
       state.refundPaymentsList = [];
       state.patientAdvncPaymentList = [];
+      state.paymentGEList = [];
     },
   },
   extraReducers: {

@@ -9,12 +9,13 @@ import { t } from 'i18next';
 import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadFileBaseUrl } from 'src/config/baseUrl';
 
-const ZatcaStyledBox = styled(Box)(({ color }) => ({
+const ZatcaStyledBox = styled(Box)(({ zStatus }) => ({
   marginBottom: '1rem',
   '.zStatus': {
     span: {
-      color: color,
+      color: zStatus === 'Warning' ? '#b76e00' : '#b71d18',
       fontWeight: 'bold',
       maginLeft: '10px',
     },
@@ -60,24 +61,49 @@ const InvZatcaInfo = () => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
-  console.log({ invZatcaArr });
-
   const ZErrorText = ({ item }) => {
+
+    const handleDXLSX = async (item) => {
+      const xmlFileUrl = `${downloadFileBaseUrl}${item?.xml}`; // Replace with your XML file URL
+      try {
+        // Step 1: Fetch the XML file
+        const response = await fetch(xmlFileUrl);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch XML');
+        }
+
+        // Step 2: Convert the response to text (XML content)
+        const xmlContent = await response.text();
+
+        // Step 3: Create a Blob from the XML content
+        const blob = new Blob([xmlContent], { type: 'application/xml' });
+
+        // Step 4: Create an anchor element and trigger the download
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'invoice.xml'; // Customize the file name if needed
+        link.click(); // Trigger the download
+      } catch (error) {
+        console.error('Error downloading XML:', error);
+      }
+    };
+
     return (
       <>
-        <ZatcaStyledBox color="red">
+        <ZatcaStyledBox zStatus={item?.responsestatus}>
           <Typography className="zStatus">
             Status: <Typography component="span">{item?.zatca_status || ''}</Typography>
           </Typography>
         </ZatcaStyledBox>
 
         <StyledTimeLine>
-          {item?.responsemsg?.map((item) => {
-            var logString = `${item?.status || ''}: ${item?.code || ''}, ${item?.category || ''}.`;
+          {item?.responsemsg?.map((i) => {
+            var logString = `${i?.status || ''}: ${i?.code || ''}, ${i?.category || ''}.`;
 
             return (
               <>
-                <TimelineItem key={item?.id}>
+                <TimelineItem key={i?.code}>
                   <TimelineSeparator>
                     <TimelineDot variant="outlined" color="primary" />
                     <TimelineConnector />
@@ -85,9 +111,22 @@ const InvZatcaInfo = () => {
 
                   <TimelineContent>
                     {logString}
-                    {item?.message && (
+                    {item?.responsestatus === 'Warning' && (
+                      <ZatcaXMLStyled>
+                        <AttachFileIcon />
+                        <p>{item?.xml}</p>
+                        <IconButton
+                          className="dIcon"
+                          onClick={() => handleDXLSX(item)}
+                          size="small"
+                        >
+                          <FileDownloadIcon />
+                        </IconButton>
+                      </ZatcaXMLStyled>
+                    )}
+                    {i?.message && (
                       <StyledZatcaComment direction="row" spacing={1}>
-                        {item?.message || ''}
+                        {i?.message || ''}
                       </StyledZatcaComment>
                     )}
                   </TimelineContent>
@@ -103,19 +142,54 @@ const InvZatcaInfo = () => {
   const ZSuccessText = ({ item }) => {
     const resObj = JSON.parse(item?.response || null);
     var logString = `Invoice is submitted to ZATCA at ${moment(item?.signing_time).format('lll') || ''}.`;
-    console.log({ resObj });
 
-    const handleDXLSX = (item) => {
-      const link = document.createElement('a');
-      link.href = `${item?.public_path}/${item?.xml}`;
-      link.download = item?.xml;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    const handleDXLSX = async (item) => {
+      const xmlFileUrl = `${downloadFileBaseUrl}${item?.xml}`; // Replace with your XML file URL
+      try {
+        // Step 1: Fetch the XML file
+        const response = await fetch(xmlFileUrl);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch XML');
+        }
+
+        // Step 2: Convert the response to text (XML content)
+        const xmlContent = await response.text();
+
+        // Step 3: Create a Blob from the XML content
+        const blob = new Blob([xmlContent], { type: 'application/xml' });
+
+        // Step 4: Create an anchor element and trigger the download
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'invoice.xml'; // Customize the file name if needed
+        link.click(); // Trigger the download
+      } catch (error) {
+        console.error('Error downloading XML:', error);
+      }
     };
+
+    var color = '';
+    var bgColor = '';
+    if (item?.responsestatus === 'Success') {
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else if (item?.responsestatus === 'Not Reported') {
+      color = 'rgb(183 0 0)';
+      bgColor = 'rgb(255 101 0 / 16%)';
+    } else if (item?.responsestatus === 'Warning') {
+      color = 'rgb(183, 110, 0)';
+      bgColor = 'rgba(255, 171, 0, 0.16)';
+    } else if (item?.responsestatus === 'Error') {
+      color = 'rgb(183, 29, 24)';
+      bgColor = 'rgba(255, 86, 48, 0.16)'; //red
+    } else {
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)'; //gray
+    }
     return (
       <>
-        <ZatcaStyledBox color="green">
+        <ZatcaStyledBox color={color}>
           <Typography className="zStatus">
             Status: <Typography component="span">{item?.zatca_status || ''}</Typography>
           </Typography>
@@ -161,9 +235,9 @@ const InvZatcaInfo = () => {
         <Grid item xs={12}>
           {invZatcaArr?.length > 0 &&
             invZatcaArr?.map((item) => {
-              if (item?.zatca_status === 'Error - NOT_REPORTED') {
+              if (item?.responsestatus === 'Warning' || item?.responsestatus === 'Error') {
                 return <ZErrorText item={item} />;
-              } else if (item?.zatca_status === 'Success - REPORTED' || item?.zatca_status === 'Warning - REPORTED') {
+              } else if (item?.responsestatus === 'Success') {
                 return <ZSuccessText item={item} />;
               }
             })}
@@ -174,3 +248,5 @@ const InvZatcaInfo = () => {
 };
 
 export default InvZatcaInfo;
+
+// item?.responsestatus === 'Not Reported'

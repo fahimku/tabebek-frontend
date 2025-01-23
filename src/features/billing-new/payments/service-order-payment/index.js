@@ -7,6 +7,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import SOPaymentAccountCollapse from './SOPaymentAccountCollapse';
 import SOPaymentTable from './SOPaymentTable';
+import { v4 as uuidv4 } from 'uuid';
 import {
   GetDraftSOPayment,
   GetPatientAdvancePayments,
@@ -76,6 +77,7 @@ const AddUpdateServiceOrderPayment = () => {
     patientAdvncPaymentList,
     paymentLoading,
     paymentAccLsit,
+    paymentGEList,
   } = useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
@@ -139,6 +141,33 @@ const AddUpdateServiceOrderPayment = () => {
               newArr: pArr,
             })
           );
+
+          dispatch(GetpaymentAccs())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                var listArr = [];
+                dObj?.general_ledger?.ledger?.map((i, index) => {
+                  const newObj = data?.data?.find((j) => j?.id === i?.account_id);
+                  listArr.push({
+                    id: i?.id,
+                    ref_index: i?.party_type === 'Customer' ? 9999 : index,
+                    account_id: newObj,
+                    debit: i?.debit,
+                    credit: i?.credit,
+                    balance: i?.balance,
+                    reference_id: i?.reference_id,
+                  });
+                });
+
+                dispatch(
+                  handlePaymentGE({
+                    check: 'list',
+                    listArr,
+                  })
+                );
+              }
+            });
 
           var arr = [];
           var totalValue = {
@@ -254,6 +283,33 @@ const AddUpdateServiceOrderPayment = () => {
               newArr: pArr,
             })
           );
+
+          dispatch(GetpaymentAccs())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                var listArr = [];
+                dObj?.general_ledger?.ledger?.map((i, index) => {
+                  const newObj = data?.data?.find((j) => j?.id === i?.account_id);
+                  listArr.push({
+                    id: i?.id,
+                    ref_index: i?.party_type === 'Customer' ? 9999 : index,
+                    account_id: newObj,
+                    debit: i?.debit,
+                    credit: i?.credit,
+                    balance: i?.balance,
+                    reference_id: i?.reference_id,
+                  });
+                });
+
+                dispatch(
+                  handlePaymentGE({
+                    check: 'list',
+                    listArr,
+                  })
+                );
+              }
+            });
           var arr = [];
           var advanceTotal = 0;
           var totalValue = {
@@ -381,23 +437,7 @@ const AddUpdateServiceOrderPayment = () => {
               })
             );
             if (paymentAccLsit?.length === 0) {
-              dispatch(GetpaymentAccs())
-                .unwrap()
-                .then(({ data }) => {
-                  if (data?.success) {
-                    var getCustomerAcc = dObj?.cusotmers?.cash_customer_information?.account_information?.find(
-                      (i) => i?.keyword === 'Default Receivable Account'
-                    );
-                    const findOne = data?.data?.find((i) => i?.id === getCustomerAcc?.account_information?.id);
-                    console.log({ ddd: data?.data, getCustomerAcc, findOne });
-                    dispatch(
-                      handlePaymentGE({
-                        check: 'DefaultAcc',
-                        newValue: findOne,
-                      })
-                    );
-                  }
-                });
+              dispatch(GetpaymentAccs());
             }
           }
         });
@@ -450,6 +490,7 @@ const AddUpdateServiceOrderPayment = () => {
     var totalPaidAmt = rAmt + advanceTotal;
     var modeArr = [];
     var isFilled = [];
+    var jlArr = [];
     var modeAmtSum = SOPaymentModeJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     SOPaymentModeJson?.map((i) => {
       if (!i?.mode_of_payment?.type || i?.amount <= 0 || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
@@ -466,6 +507,44 @@ const AddUpdateServiceOrderPayment = () => {
       }
       return i.mode_of_payment?.type;
     });
+
+    paymentGEList?.map((i) => {
+      var paryId = '';
+      var partyType = '';
+      var referenceSec = '';
+      var referenceId = '';
+      if (i?.ref_index === 9999) {
+        referenceSec = '';
+        referenceId = '';
+        partyType = 'Customer';
+        if (id) {
+          paryId = singleSOPaymentObj?.customer_information?.id;
+        } else {
+          paryId = singleSOPaymentObj?.cusotmers?.customer_id;
+        }
+      } else {
+        paryId = '';
+        partyType = '';
+        referenceSec = 'Mode Of Payment';
+        referenceId = i?.reference_id;
+      }
+      jlArr.push({
+        id: i?.id || '',
+        reference_id: referenceId, // payment method id
+        reference_section: referenceSec,
+        against_voucher_type: 'Service Order',
+        against_voucher_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
+        account_id: i?.account_id?.id,
+        debit: i?.debit,
+        credit: i?.credit,
+        balance: i?.balance,
+        party_type: partyType,
+        party_id: paryId,
+      });
+    });
+    var DefaultReceiveAcc = paymentGEList?.find((i) => i?.ref_index === 9999);
+    console.log({ jlArr, singleSOPaymentObj });
+    // return;
 
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
@@ -507,7 +586,7 @@ const AddUpdateServiceOrderPayment = () => {
           business_unit_id: singleSOPaymentObj?.business_unit_id,
           receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
           receipt_time: watch('receipt_time'),
-          cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id || '',
+          cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
           patient_id: singleSOPaymentObj?.patient_id,
           staff_id: singleSOPaymentObj?.staff_id,
           advance_amount: 0,
@@ -522,9 +601,13 @@ const AddUpdateServiceOrderPayment = () => {
           service_order: soObj,
           activity_log: '',
           practitioners: docArr,
-          customer_id: '106',
+          customer_id: id ? singleSOPaymentObj?.customer_information?.id : singleSOPaymentObj?.cusotmers?.customer_id,
           customer_advance_account: '',
-          customer_receivable_account: '7',
+          customer_receivable_account: DefaultReceiveAcc?.account_id?.id,
+          general_ledger: {
+            uuid: id ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
+            ledger: jlArr,
+          },
         },
       };
 

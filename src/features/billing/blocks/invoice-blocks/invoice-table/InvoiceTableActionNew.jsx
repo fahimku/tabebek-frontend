@@ -87,7 +87,9 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     const body = {
       invoice_id: row?.id,
     };
-    dispatch(SubmitInvoiceToZatca(body));
+    dispatch(SubmitInvoiceToZatca(body)).then(() => {
+      fetchList(0, 10);
+    });
   };
 
   const handleWhatsappLink = () => {
@@ -200,7 +202,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
             )}
-            {row?.zatca_information === 'Not Reported' && (
+            {row?.zatca_information === 'Not Reported' && row?.invoice_status !== 'Draft' && (
               <MenuItem onClick={() => handleSubmitToZatca()}>
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />

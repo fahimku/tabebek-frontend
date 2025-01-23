@@ -179,3 +179,18 @@ export const CancelInvoice = createAsyncThunk('cashInvoice/CancelInvoice', async
 
   return result;
 });
+
+export const downloadZatcaFile = createAsyncThunk('cashInvoice/downloadZatcaFile', async (id) => {
+  let result = await apiInstance
+    .post(`zatca-xml-download`, {
+      icv_id: id,
+    })
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
