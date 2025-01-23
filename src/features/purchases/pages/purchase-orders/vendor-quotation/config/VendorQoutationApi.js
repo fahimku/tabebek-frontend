@@ -104,7 +104,7 @@ export const AddSingleRequestQoutationVendorQoutation = createAsyncThunk(
   'vendorQoutation/AddSingleRequestQoutationVendorQoutation',
   async (id) => {
     let result = await apiInstance
-      .get(`view-draft-quotation-request/${id}`)
+      .get(`view-quotation-request/${id}`)
       .then((response) => {
         return response;
       })
@@ -133,7 +133,7 @@ export const AddSingleRequestForQoutationVendorQuotation = createAsyncThunk(
   'vendorQoutation/AddSingleMaterialRequestVendorQuotation',
   async (id) => {
     let result = await apiInstance
-      .get(`view-draft-quotation-request/${id}`)
+      .get(`view-quotation-request/${id}`)
       .then((response) => {
         return response;
       })

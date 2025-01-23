@@ -97,7 +97,6 @@ const PricingOrder = () => {
   };
 
   useEffect(() => {
-    console.log("useEffect")
     dispatch(clearItemsPurchaseOrder())
     setValue("vendor_id",filtersPurchaseOrder?.vendor_id)
     setLoading(true);
@@ -118,13 +117,11 @@ const PricingOrder = () => {
 
   
   const handlePageChange = useCallback((page) => {
-    console.log("handlePageChange")
     body.start_point = page - 1;
     fetchList(body);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
-    console.log("handlePerRowsChange")
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;

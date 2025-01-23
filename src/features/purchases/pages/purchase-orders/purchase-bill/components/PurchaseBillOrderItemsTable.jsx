@@ -6,13 +6,14 @@ import { StyledDataTable, tableInputStyle, TableInputWrapper } from "src/service
 import { fNumber } from "src/utils/formatNumber"
 import { handleUpdateQuantity } from "../config/PurchaseBillSlice"
 
-const PurchaseBillOrderItemsTable = () => {
+const PurchaseBillOrderItemsTable = ({setIsDraft, isViewOnly}) => {
 
     const dispatch = useDispatch();
 
     const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);
 
     const handleQty = (newValue, index) => {
+        setIsDraft(true);
         dispatch(handleUpdateQuantity({
             check: "QTY",
             newValue,
@@ -48,7 +49,8 @@ const PurchaseBillOrderItemsTable = () => {
                 <TableInputWrapper>
                 <MuiTextField
                     inputValue={Math.round(row?.quantity)}
-                    type="number"
+                        type="number"
+                        disabled={isViewOnly}
                     changehandler={(newValue) => handleQty(newValue, index)}
                 />
                 </TableInputWrapper>

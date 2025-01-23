@@ -11,6 +11,7 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { t } from 'i18next';
 import moment from 'moment';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList, body}) => {
     const navigate = useNavigate();
@@ -49,10 +50,10 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             sortable: false,
             selector: (row) => handlePurchaseOrderStatus(row?.paid_status) || '-',
         },
-        {
+        { 
             name: t('status'),
             sortable: false,
-            selector: (row) => handlePurchaseOrderStatus(row?.status) || '-',
+            selector: (row) => handleStatus(row?.status) || '-',
         },
 
         {

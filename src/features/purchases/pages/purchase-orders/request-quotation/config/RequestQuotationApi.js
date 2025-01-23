@@ -106,7 +106,7 @@ export const ViewSingleDraftRequestQuotation = createAsyncThunk(
   'requestQuotation/ViewSingleDraftRequestQuotation',
   async (id) => {
     let result = await apiInstance
-      .get(`view-draft-quotation-request/${id}`)
+      .get(`view-quotation-request/${id}`)
       .then((response) => {
         return response;
       })
