@@ -229,3 +229,8 @@ scrollbar-width: thin; */
 [data-tag='allowRowEvents'] {
   width: 100% !important;
 }
+
+#SvgjsG6790 text {
+  font-weight: bold !important;
+  font-size: 12px !important;
+}

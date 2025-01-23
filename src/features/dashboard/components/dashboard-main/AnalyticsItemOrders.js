@@ -13,7 +13,8 @@ const RootStyle = styled(Card)(({ theme }) => ({
   borderRadius: '16px',
   padding: theme.spacing(5, 0),
   color: theme.palette.warning.darker,
-  backgroundColor: '#FFF7CD',
+  border: '2px solid #FFF7CD',
+  // backgroundColor: '#FFF7CD',
 }));
 
 const IconWrapperStyle = styled('div')(({ theme }) => ({

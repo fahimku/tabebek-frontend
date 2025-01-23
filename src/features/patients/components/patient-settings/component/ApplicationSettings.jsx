@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiSwitch from 'src/components/form/MuiSwitch';
+import BadgeCom from 'src/components/shared/BadgeCom';
 import { GetPatientSettings, UpdatePatientSettings } from 'src/features/patients/config/PatientApi';
 
 const ApplicationSettings = () => {
@@ -89,185 +90,156 @@ const ApplicationSettings = () => {
           onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
           <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_webapp_appt1"
-                             label={t('Allow appointments')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Appointments</Typography>
-                           <MuiSwitch
-                             name="allow_webapp_aapt1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_cancel_appt1"
-                             label={t('Allow Cancel Appointments')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Cancel Appointments</Typography>
-                           <MuiSwitch
-                             name="allow_cancel_appt1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_status_change1"
-                             label={t('Allow Status Change')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Status Change</Typography>
-                           <MuiSwitch
-                             name="allow_status_change1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_add_docs1"
-                             label={t('Allow Add Documents')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Add Documents</Typography>
-                           <MuiSwitch
-                             name="allow_add_docs1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_notifications1"
-                             label={t('Allow Notifications')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Notifications</Typography>
-                           <MuiSwitch
-                             name="allow_notifications1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_service_type1"
-                             label={t('Allow Service Type')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Service Type</Typography>
-                           <MuiSwitch
-                             name="allow_service_type1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_purchases1"
-                             label={t('Allow Purchases')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Purchases</Typography>
-                           <MuiSwitch
-                             name="allow_purchases1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="allow_payments1"
-                             label={t('Allow Payments')}
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Payments</Typography>
-                           <MuiSwitch
-                             name="allow_payments1"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="sent_sms_billing"
-                             label="Allow Send SMS billing"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Send SMS Billing</Typography>
-                           <MuiSwitch
-                             name="allow_sent_sms_billing"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
-                         <Grid item xs={12} md={6} sx={itemStyle}>
-                           {/* <MuiCheckBox
-                             name="sent_email_billing"
-                             label="Allow Send Email billing"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           /> */}
-                           <Typography variant="body">Allow Send Email Billing</Typography>
-                           <MuiSwitch
-                             name="allow_sent_email_billing"
-                             control={control}
-                             rules={{
-                               required: false,
-                             }}
-                           />
-                         </Grid>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                1
+              </BadgeCom>
+                <Typography variant="body">Allow Appointments</Typography>
+            </Box>
+            <MuiSwitch
+              name="allow_webapp_aapt1"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} sx={itemStyle}>
+
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                2
+              </BadgeCom>
+              <Typography variant="body">Allow Cancel Appointments</Typography>
+            </Box>
+            <MuiSwitch
+              name="allow_cancel_appt1"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                3
+              </BadgeCom>
+            <Typography variant="body">Allow Status Change</Typography>
+            </Box>
+            <MuiSwitch
+              name="allow_status_change1"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                4
+              </BadgeCom>
+              <Typography variant="body">Allow Add Documents</Typography>
+            </Box>
+            <MuiSwitch
+              name="allow_add_docs1"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                5
+              </BadgeCom>
+              <Typography variant="body">Allow Notifications</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_notifications1"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                6
+              </BadgeCom>
+              <Typography variant="body">Allow Service Type</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_service_type1"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                7
+              </BadgeCom>
+              <Typography variant="body">Allow Purchases</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_purchases1"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                8
+              </BadgeCom>
+              <Typography variant="body">Allow Payments</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_payments1"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                9
+              </BadgeCom>
+              <Typography variant="body">Allow Send SMS Billing</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_sent_sms_billing"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                10
+              </BadgeCom>
+              <Typography variant="body">Allow Send Email Billing</Typography>
+            </Box>
+              <MuiSwitch
+                name="allow_sent_email_billing"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
           
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn type="submit" variant="contained" text={t('Save')} />
@@ -284,3 +256,4 @@ const itemStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
 };
+const childStyle = { display: "flex", alignItems: "center", gap: 1 }

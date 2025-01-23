@@ -19,6 +19,7 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import MuiTextField from 'src/components/form/MuiTextField';
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
 
 const TawuniyaReport = () => {
   const dispatch = useDispatch();
@@ -103,8 +104,14 @@ const TawuniyaReport = () => {
 
  
 
-  const handlePatient = (newValue) => {
-    setValue("patient_id", newValue|| "")
+  const handlePatientChange = (newValue) => {
+    dispatch(
+      handleFiltersTawuniyaReport({
+        check: "changeValue",
+        name: "patient_id",
+        value: newValue
+      })
+    )
   }
 
   const handleStartDate = (newValue) => {
@@ -158,6 +165,8 @@ const TawuniyaReport = () => {
       end_date: '',
       start_point: 0,
       limit: totalRows,
+      patient_id: "",
+      performa_number:""
     };
     dispatch(GetTawniyaSummary(body))
       .unwrap()
@@ -368,7 +377,10 @@ const TawuniyaReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <SearchInvoicePatient fetchData={handlePatient} isClear={clearPatientId} />
+        <SearchPatientForFilter
+          pObj={filtersTawuniya?.patient_id}
+          onObjChange={handlePatientChange}
+        />
       </Grid>
       <Grid item xs={6} md={3}>
         <CustomDatePicker

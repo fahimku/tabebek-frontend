@@ -28,6 +28,21 @@ import axios from 'axios';
 import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
 import useSettings from 'src/hooks/useSettings';
 import { toast } from 'react-toastify';
+import AnalyticsSchedualeHours from './components/dashboard-main/AnalyticsSchedualeHours';
+import AnalyticsAppointmentsServiceType from './components/dashboard-main/AnalyticsAppointmentsServiceType';
+import AnalyticsAppointmentStatus from './components/dashboard-main/AnalyticsAppointmentStatus';
+import AnalyticsRevenueServiceType from './components/dashboard-main/AnalyticsRevenueServiceType';
+import AnalyticspatientsBillType from './components/dashboard-main/AnalyticspatientsBillType';
+import AnalyticsRevenueDoctors from './components/dashboard-main/AnalyticsRevenueDoctors';
+import AnalyticsRevenueSpeciality from './components/dashboard-main/AnalyticsRevenueSpeciality';
+import AnalyticsPatientFileCompletetion from './components/dashboard-main/AnalyticsPatientFileCompletetion';
+import AnalyticsPatientsGender from './components/dashboard-main/AnalyticsPatientsGender';
+import AnalyticsPatientServiceOrders from './components/dashboard-main/AnalyticsPatientServiceOrders';
+import AnalyticstotalInvoice from './components/dashboard-main/AnlayticsTotalInvoice';
+import AnalyticsTotalPayment from './components/dashboard-main/AnalyticsTotalPayment';
+import AnalyticsAppointmentBySpeciality from './components/dashboard-main/AnalyticsAppointmentBySpeciality';
+import AnalyticsTotalSession from './components/dashboard-main/AnalyticsTotalSession';
+import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
@@ -36,7 +51,7 @@ const DashboardMain = () => {
   const { dashboardOverviewList } = useSelector((state) => state.DashboardSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // const { fireBaseData } = useSelector((state) => state.AuthSlice);
-  // console.log(fireBaseData);
+  console.log(dashboardOverviewList);
 
   const [loading, setLoading] = useState(false);
   const [loaddd, setloaddd] = useState(false);
@@ -1236,8 +1251,8 @@ const DashboardMain = () => {
         </Box>
         {loading ? (
           <Grid container spacing={2}>
-            {[1, 2, 3, 4]?.map((item) => (
-              <Grid item xs={12} sm={6} md={3} key={item}>
+            {[1, 2, 3, 4,5,6]?.map((item) => (
+              <Grid item xs={12} sm={6} md={4} lg={2} key={item}>
                 <Skeleton
                   variant="rectangular"
                   height={250}
@@ -1250,45 +1265,111 @@ const DashboardMain = () => {
           </Grid>
         ) : (
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
+                <AnalyticstotalInvoice dataObj={dashboardOverviewList?.invoice_summary} />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsNewUsers dataObj={dashboardOverviewList?.patient_category_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
             </Grid>
-
-            <Grid item xs={12} md={6} lg={8}>
-              <AnalyticsWebsiteVisits />
+            <Grid item xs={12} sm={6} md={4} lg={2}>
+              <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
+                <AnalyticsTotalPayment dataObj={dashboardOverviewList?.payment} />
             </Grid>
 
-            <Grid item xs={12} md={6} lg={4}>
-              <AnalyticsCurrentVisits />
-            </Grid>
+              <Grid item xs={12} md={6} lg={8}>
+                {/* <AnalyticsConversionRates /> */}
+                <AnalyticsAppointmentBySpeciality />
+              </Grid>
 
-            <Grid item xs={12} md={6} lg={8}>
-              <AnalyticsConversionRates />
-            </Grid>
-            <Grid item xs={12} md={6} lg={4}>
-              <AnalyticsCurrentSubject />
-            </Grid>
+              <Grid item xs={12} md={6} lg={4}>
+                <AnalyticsSchedualeHours />
 
-            <Grid item xs={12} md={6} lg={8}>
+              </Grid>
+              
+              <Grid item xs={12} md={6} lg={4}>
+                <AnalyticsRevenueServiceType />
+              </Grid>
+              <Grid item xs={12} md={6} lg={4}>
+                <AnalyticsConversionRates />
+              </Grid>
+
+              <Grid item xs={12} md={4} lg={4}>
+                <AnalyticsCurrentVisits />
+
+              </Grid>
+
+              
+              <Grid item xs={12} md={8} lg={8}>
+                <AnalyticsRevenueSpeciality />
+
+              </Grid>
+              <Grid item xs={12} md={4} lg={4}>
+                <AnalyticsTotalSession />
+
+              </Grid>
+
+
+              
+              <Grid item xs={12} md={8} lg={4}>
+                <AnalyticsRevenueDoctors />
+              </Grid>
+              <Grid item xs={12} md={8} lg={4}>
+                <AnalyticsAppointmentsServiceType />
+
+              </Grid>
+              <Grid item xs={12} md={4} lg={4}>
+                <AnalyticsClinicalNotes />
+              </Grid>
+
+
+              {/* <Grid item xs={12} md={8} lg={8}>
               <AnalyticsNewsUpdate />
-            </Grid>
 
-            <Grid item xs={12} md={6} lg={4}>
+              </Grid> */}
+              <Grid item xs={12} md={4} lg={4}>
+                <AnalyticsPatientFileCompletetion />
+              </Grid>
+              
+              
+            
+            {/* <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsPatientsGender />
+              </Grid> */}
+            {/* <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsWebsiteVisits />
+              </Grid> */}
+            {/* <Grid item xs={12} md={6} lg={4}>
+                <AnalyticsPatientServiceOrders />
+            </Grid> */}
+
+              
+              <Grid item xs={12} md={6} lg={4}>
+                {/* <AnalyticsCurrentVisits /> */}
+                <AnalyticsAppointmentStatus />
+
+
+              </Grid>
+              
+              <Grid item xs={12} md={6} lg={4}>
+                <AnalyticspatientsBillType />
+              </Grid>
+              
+            {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsOrderTimeline />
             </Grid>
 
             <Grid item xs={12} md={6} lg={4}>
               <AnalyticsTrafficBySite />
-            </Grid>
+            </Grid> */}
+           
 
             {/* <Grid item xs={12} md={6} lg={8}>
           <AnalyticsTasks />

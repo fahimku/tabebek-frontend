@@ -11,14 +11,9 @@ import { BtnWrapper } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import MuiSwitch from 'src/components/form/MuiSwitch';
+import BadgeCom from 'src/components/shared/BadgeCom';
 
-const BadgeCom = ({children}) => {
-    return (
-        <Box sx={{display:"flex",justifyContent:"center", alignItems:"center", width:20, height:20, borderRadius:"50%" , border:t => `2px solid ${t.palette.primary.main}`}}>
-            <Typography variant="caption" fontWeight="bold" >{children}</Typography>
-        </Box>
-    )
-}
+
 
 const QuickSettings = () => {
      const { id } = useParams();

@@ -13,7 +13,8 @@ const RootStyle = styled(Card)(({ theme }) => ({
   textAlign: 'center',
   padding: theme.spacing(5, 0),
   color: theme.palette.primary.darker,
-  backgroundColor: theme.palette.primary.lighter,
+  border:  `2px solid ${theme.palette.primary.light}`,
+  // backgroundColor: theme.palette.primary.lighter,
 }));
 
 const IconWrapperStyle = styled('div')(({ theme }) => ({
@@ -44,7 +45,7 @@ export default function AnalyticsWeeklySales({ dataObj }) {
       </IconWrapperStyle>
       <Typography variant="h3">{fShortenNumber(dataObj?.total_count)}</Typography>
       <Typography variant="subtitle2" sx={{ opacity: 0.72 }}>
-        Total Appointments
+        Total Invoices
       </Typography>
     </RootStyle>
   );

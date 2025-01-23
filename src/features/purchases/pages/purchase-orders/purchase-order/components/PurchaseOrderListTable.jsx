@@ -12,7 +12,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { t } from 'i18next';
 import moment from 'moment';
 
-const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList , body}) => {
+const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList, body}) => {
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
@@ -23,8 +23,8 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             sortable: false,
             omit: false,
             selector: (row, index) => (
-                <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/purchase-orders-view/${row?.id}` : `/buying/purchase-orders/${row?.id}`)} >
-                    {`${row.status === 'Approved' ? 'PUR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+                <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/purchase-orders-view/${row?.id}` : `/buying/purchase-orders/${row?.id}`)} >
+                    {`${row.status !== 'Draft' ? 'POR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
                 </Box>
             )
         },
@@ -42,6 +42,12 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             name: t('Draft Number'),
             sortable: false,
             selector: (row) => row?.draft_number || '-',
+        },
+        {
+            name: "Paid Status",
+            name: t('Paid Status'),
+            sortable: false,
+            selector: (row) => handlePurchaseOrderStatus(row?.paid_status) || '-',
         },
         {
             name: t('status'),
