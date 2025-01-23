@@ -27,6 +27,7 @@ import { CheckFileAccess, PatientCredit, SinglePatientInsurance } from '../confi
 import PatientCreditInfo from './PatientCreditInfo';
 import useFileAccess from 'src/hooks/useFileAccess';
 import FileAccessPasswordModal from './FileAccessPasswordModal';
+import PatientFinInfo from './patient-financial-info/PatientFinInfo';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
@@ -126,7 +127,7 @@ const AddUpdatePatient = () => {
     },
     {
       label: 'Financials',
-      TabPanel: <PatientFinancialInfo />,
+      TabPanel: <PatientFinInfo />,
       isShow: patient_financial_Information?.view,
     },
     {

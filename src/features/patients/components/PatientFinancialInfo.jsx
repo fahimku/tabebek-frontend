@@ -389,17 +389,6 @@ const PatientFinancialInfo = () => {
 
 export default PatientFinancialInfo;
 
-const tableHead = [
-  'sr',
-  'Business Unit',
-  'date',
-  'transaction',
-  'debit',
-  'credit',
-  'balance',
-  // "action",
-];
-
 const TableAction = () => {
   const [menu, setMenu] = useState(null);
   return (
@@ -421,55 +410,3 @@ const TableAction = () => {
     </>
   );
 };
-
-{
-  /* <TableRow>
-                <TableCell></TableCell>
-                <TableCell></TableCell>
-                <TableCell
-                  sx={{
-                    fontSize: '1rem',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  Total:{' '}
-                </TableCell>
-                <TableCell>
-                  <Box
-                    sx={{
-                      borderTop: '1px solid black !important',
-                      borderWidth: '1rem',
-                      marginTop: '-1rem',
-                      fontSize: '1rem',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {currencyFormate(debitTotal)}
-                  </Box>
-                </TableCell>
-                <TableCell>
-                  <Box
-                    sx={{
-                      borderTop: '1px solid black !important',
-                      marginTop: '-1rem',
-                      fontSize: '1rem',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {currencyFormate(creditTotal)}
-                  </Box>
-                </TableCell>
-                <TableCell>
-                  <Box
-                    sx={{
-                      borderTop: '1px solid black !important',
-                      marginTop: '-1rem',
-                      fontSize: '1rem',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {currencyFormate(balanceTotal)}
-                  </Box>
-                </TableCell>
-              </TableRow> */
-}

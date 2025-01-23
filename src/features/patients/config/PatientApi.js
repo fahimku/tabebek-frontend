@@ -217,7 +217,8 @@ export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', asy
 });
 
 export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialInfo', async (body) => {
-  let result = await AsyncInstance.post(`patient-financial-info`, body)
+  let result = await apiInstance
+    .post(`patient-financial-statement`, body)
     .then((response) => response)
     .catch((error) => error.response);
 
