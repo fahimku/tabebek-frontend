@@ -1,4 +1,14 @@
-import { Box, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import {
+  Box,
+  Grid,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  TableCell,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -27,7 +37,7 @@ import DataTable from 'react-data-table-component';
 import { Print, Settings } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { toast } from 'react-toastify';
 
@@ -36,8 +46,7 @@ const PatientFinancialInfo = () => {
   const dataFetchRef = useRef(false);
   const { id } = useParams();
 
-
-  const { control, watch , setValue} = useForm({
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -57,7 +66,7 @@ const PatientFinancialInfo = () => {
   const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(null);
   const [show, setShow] = useState(false);
-  const [wrongSelection, setWrongSelection] = useState(false)
+  const [wrongSelection, setWrongSelection] = useState(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
 
   const body = {
@@ -85,25 +94,23 @@ const PatientFinancialInfo = () => {
   }, []);
 
   useEffect(() => {
-    if (watch("start_date") > watch("end_date") && watch("end_date")) {
-      toast.warning("Wrong Date Selection")
-      setWrongSelection(true)
+    if (watch('start_date') > watch('end_date') && watch('end_date')) {
+      toast.warning('Wrong Date Selection');
+      setWrongSelection(true);
     }
-  },[watch("start_date"),watch("end_date")])
+  }, [watch('start_date'), watch('end_date')]);
 
   const handleStartDate = (newValue) => {
-    
-    setValue("start_date", newValue)
-    setWrongSelection(false)
+    setValue('start_date', newValue);
+    setWrongSelection(false);
 
     body.start_date = getDateFormate(newValue);
     fetchList();
   };
 
   const handleEndDate = (newValue) => {
-    
-    setValue("end_date", newValue)
-    setWrongSelection(false)
+    setValue('end_date', newValue);
+    setWrongSelection(false);
 
     body.end_date = getDateFormate(newValue);
     fetchList();
@@ -163,77 +170,92 @@ const PatientFinancialInfo = () => {
 
   const tableColumns = [
     {
-      name: "Sr.",
+      name: 'Sr.',
       sortable: false,
       omit: false,
-      selector:(row,index)=> `${index + 1 ?? "-"} ` || "-"
+      selector: (row, index) => `${index + 1 ?? '-'} ` || '-',
     },
     {
-      name: "Business Unit",
+      name: 'Business Unit',
       sortable: false,
       omit: false,
-      selector: row => row?.business_unit || '-'
+      cell: (row) => <CustomTableCell value={`${row?.business_unit || ''} `} />,
+      selector: (row) => row?.business_unit || '-',
     },
     {
-      name: "Date",
+      name: 'Date',
       sortable: false,
       omit: false,
-      selector: row => row?.date || '-'
+      cell: (row) => <CustomTableCell value={`${row?.date || ''} `} />,
+      selector: (row) => row?.date || '-',
     },
     {
-      name: "Transaction",
+      name: 'Transaction',
       sortable: false,
       omit: false,
-      selector: row => row?.transaction || '-'
+      cell: (row) => <CustomTableCell value={`${row?.transaction || ''} `} />,
+      selector: (row) => row?.transaction || '-',
     },
     {
-      name: "Debit",
+      name: 'Debit',
       sortable: false,
       omit: false,
       selector: (row) => {
         debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
-        return <Typography variant='caption' color="red" >
-          {fNumber(debitTotal)}
-        </Typography>
-      }
+        return (
+          <Typography variant="caption" color="red">
+            {fNumber(debitTotal)}
+          </Typography>
+        );
+      },
     },
     {
-      name: "Credit",
+      name: 'Credit',
       sortable: false,
       omit: false,
       selector: (row, index) => {
         creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
-        return <Typography variant='caption' sx={{
-                       color: '#008000',
-                            }} >
-          {fNumber(row?.credit)}
-        </Typography>
-      }
+        return (
+          <Typography
+            variant="caption"
+            sx={{
+              color: '#008000',
+            }}
+          >
+            {fNumber(row?.credit)}
+          </Typography>
+        );
+      },
     },
     {
-      name: "Balance",
+      name: 'Balance',
       sortable: false,
       omit: false,
       selector: (row, index) => {
         balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
-        return <Typography variant='caption' sx={{
-                      color: row?.balance.includes('(') || row?.balance.includes(')') ? '#008000' : 'red',
-                          }} >
-          {row?.balance || 0}
-        </Typography>
-      }   
+        return (
+          <Typography
+            variant="caption"
+            sx={{
+              color: row?.balance.includes('(') || row?.balance.includes(')') ? '#008000' : 'red',
+            }}
+          >
+            {row?.balance || 0}
+          </Typography>
+        );
+      },
     },
     {
-      name: <IconButton>
-        <Settings />
-      </IconButton>,
+      name: (
+        <IconButton>
+          <Settings />
+        </IconButton>
+      ),
       button: true,
       allowOverflow: true,
-      selector: row => (
-        <TableAction />
-      )
-    }
-  ]
+      selector: (row) => <TableAction />,
+    },
+  ];
 
   return (
     <>
@@ -283,7 +305,7 @@ const PatientFinancialInfo = () => {
             <CustomDatePicker
               name="start_date"
               label={t('start_date')}
-              selected={watch("start_date")}
+              selected={watch('start_date')}
               inputFormat="dd-MM-yyyy"
               onChange={(newValue) => handleStartDate(newValue)}
               control={control}
@@ -296,7 +318,7 @@ const PatientFinancialInfo = () => {
             <CustomDatePicker
               name="end_date"
               label={t('End Date')}
-              selected={watch("end_date")}
+              selected={watch('end_date')}
               inputFormat="dd-MM-yyyy"
               onChange={(newValue) => handleEndDate(newValue)}
               control={control}
@@ -309,28 +331,24 @@ const PatientFinancialInfo = () => {
           <MuiSubmitBtn type="button" text="Filter" onClick={() => handleFilter()} />
         </Grid> */}
           <Grid item xs={12}>
-            
-                  <DataTable
-                    data={wrongSelection ? [] : patientFinantialInfoList?.data}
-                    columns={tableColumns}
-                    pagination
-                    loading={loading}
-                    paginationComponent={DataTablePagination}
-                    paginationTotalRows={patientFinantialInfoList?.total_rows}
-                    progressComponent={<LinearIndeterminate />}
-                    direction="auto"
-                    fixedHeaderScrollHeight="75vh"
-                    responsive
-                    subHeaderAlign="right"
-                    subHeaderWrap
-                    fixedHeader
-                    highlightOnHover
-                    pointerOnHover
-                    customStyles={customStyles}
-                  />
-              
-             
-            
+            <DataTable
+              data={wrongSelection ? [] : patientFinantialInfoList?.data}
+              columns={tableColumns}
+              // pagination
+              // loading={loading}
+              // paginationComponent={DataTablePagination}
+              // paginationTotalRows={patientFinantialInfoList?.total_rows}
+              // progressComponent={<LinearIndeterminate />}
+              direction="auto"
+              fixedHeaderScrollHeight="75vh"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
           </Grid>
         </Grid>
       </Box>
@@ -382,28 +400,27 @@ const tableHead = [
   // "action",
 ];
 
-
 const TableAction = () => {
-  const [menu, setMenu] = useState(null)
- return ( <>
-    <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-      <MoreVertIcon />
-    </IconButton>
+  const [menu, setMenu] = useState(null);
+  return (
+    <>
+      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <MoreVertIcon />
+      </IconButton>
 
-    {menu && (
-      <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-
-         <MenuItem >
-          <ListItemIcon>
-            <Print fontSize='small' />
-          </ListItemIcon>
-          <ListItemText>Print</ListItemText>
-        </MenuItem>
-        
-      </DropDown>
-    )}
-  </>)
-}
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          <MenuItem>
+            <ListItemIcon>
+              <Print fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Print</ListItemText>
+          </MenuItem>
+        </DropDown>
+      )}
+    </>
+  );
+};
 
 {
   /* <TableRow>

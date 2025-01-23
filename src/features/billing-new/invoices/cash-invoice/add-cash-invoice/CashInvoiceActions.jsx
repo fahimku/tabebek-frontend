@@ -14,6 +14,7 @@ import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { useDispatch } from 'react-redux';
 import { SubmitInvoiceToZatca } from '../../config/InvoiceApi';
 import { t } from 'i18next';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -95,15 +96,26 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.invoice_status !== 'Draft' &&
     SOInvData?.invoice_status !== 'Cancelled';
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
+  const isShowZatca =
+    SOInvData?.zatca_status === 'Not Reported' &&
+    SOInvData?.invoice_status !== 'Draft' &&
+    SOInvData?.invoice_status !== 'Cancelled';
 
   const handleSubmitToZatca = () => {
     const body = {
       invoice_id: SOInvData?.id,
     };
-    dispatch(SubmitInvoiceToZatca(body));
+    dispatch(SubmitInvoiceToZatca(body))
+      .unwrap()
+      .then(({ data }) => {
+        navigate(`/billing/invoices/view-invoice/${SOInvData?.id}`, {
+          state: {
+            isView: true,
+            id: SOInvData?.id,
+          },
+        });
+      });
   };
-
-  console.log(invType === 'Cash Insurance' && state?.section !== 'Proforma')
 
   return (
     <>
@@ -142,7 +154,18 @@ const CashInvoiceActions = ({ setValue }) => {
             />
           )
         )}
-
+        {isShowZatca ? (
+          <MuiSubmitBtn
+            type="button"
+            variant="contained"
+            width="10rem"
+            height="2rem"
+            text="Submit to Zatca"
+            onClick={() => handleSubmitToZatca()}
+          />
+        ) : (
+          ''
+        )}
         {(isPayment || isCreditNote || isCancelInv) && (
           <IconButton onClick={(event) => setMenu(event.currentTarget)}>
             <MoreVertIcon />

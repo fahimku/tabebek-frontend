@@ -1052,7 +1052,7 @@ const MainRoutes = () => {
 
             <Route path="customer-ledger-summary" element={<CustomerLedgerSummaryMain />} />
             <Route path="supplier-ledger-summary" element={<SupplierLedgerSummaryMain />} />
-            <Route path="general-ledger" element={<GeneralLedgerMain />} />
+            <Route path="journal-ledger" element={<GeneralLedgerMain />} />
 
             <Route path="payment-entry" element={<PaymentEntryMain />} />
             <Route path="payment-entry/add" element={<AddUpdatePaymentEntry />} />

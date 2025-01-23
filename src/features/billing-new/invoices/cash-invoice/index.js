@@ -14,6 +14,52 @@ import CashInvoiceDetails from './add-cash-invoice/CashInvoiceDetails';
 import CashInvoiceConnections from './cash-invoice-connections';
 import CashInvoiceActions from './add-cash-invoice/CashInvoiceActions';
 import StatusChip from '../invoice-table/StatusChip';
+import { Chip, Stack } from '@mui/material';
+
+const ZStatus = ({ status }) => {
+  var str = `Zatca Status: ${status}`;
+  var color = '';
+  var bgColor = '';
+  if (status === 'Success') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Not Reported') {
+    color = 'rgb(183 0 0)';
+    bgColor = 'rgb(255 101 0 / 16%)';
+  } else if (status === 'Warning') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Error') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)'; //red
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)'; //gray
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        '.MuiChip-root': {
+          color: color,
+          backgroundColor: bgColor,
+          fontWeight: 600,
+          borderRadius: '5px',
+          height: '25px',
+          '.MuiChip-label': {
+            paddingLeft: '7px',
+            paddingRight: '7px',
+          },
+        },
+        margin: '0 1px',
+      }}
+    >
+      <Chip label={str} />
+    </Stack>
+  );
+};
 
 const CashInvoice = () => {
   const { id } = useParams();
@@ -22,7 +68,6 @@ const CashInvoice = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   var invType = state?.billType || SOInvData?.actual_type || SOInvData?.patient_information?.bill_type;
-  console.log({ invType });
 
   const [value, setValue] = useState(0);
 
@@ -103,6 +148,7 @@ const CashInvoice = () => {
   } else {
     invTitle = t(viewOnly ? '' : id ? '' : `${t('cash_invoice')} - ${invNumber}`);
   }
+
   return (
     <>
       <TitleWrapper>
@@ -110,6 +156,7 @@ const CashInvoice = () => {
         <HeadTitle>
           <Box marginRight={1}>{invTitle}</Box>
           {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />}
+          {SOInvData?.zatca_status ? <ZStatus status={SOInvData?.zatca_status} /> : ''}
         </HeadTitle>
         <Wrapper>
           <CashInvoiceActions setValue={setValue} />

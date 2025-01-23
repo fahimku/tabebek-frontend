@@ -52,7 +52,7 @@ const PaymentAccountDropDown = ({ row, index }) => {
         isRequired={true}
         disableClearable={true}
         list={paymentAccLsit || []}
-        disabled={viewOnly || id}
+        disabled={viewOnly}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => nameValue(option)}
         inputValue={accSearch || ''}

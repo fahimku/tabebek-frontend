@@ -23,9 +23,26 @@ import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/in
 import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 
-const ZatcaStatus = ({ row }) => {
-  var str = row?.zatca_information;
-  // row?.zatca_information === 'Not Reported' ? row?.zatca_information : row?.zatca_information?.split(' - ')[1];
+export const ZatcaStatus = ({ status, zatca_status }) => {
+  var str = zatca_status;
+  var color = '';
+  var bgColor = '';
+  if (status === 'Success') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Not Reported') {
+    color = 'rgb(183 0 0)';
+    bgColor = 'rgb(255 101 0 / 16%)';
+  } else if (status === 'Warning') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Error') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)'; //red
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)'; //gray
+  }
 
   return (
     <Stack
@@ -33,8 +50,8 @@ const ZatcaStatus = ({ row }) => {
       spacing={1}
       sx={{
         '.MuiChip-root': {
-          color: str === 'Not Reported' ? 'rgb(183, 29, 24)' : 'rgb(17, 141, 87)',
-          backgroundColor: str === 'Not Reported' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)',
+          color: color,
+          backgroundColor: bgColor,
           fontWeight: 600,
           borderRadius: '5px',
           height: '25px',
@@ -306,7 +323,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('Zatca status'),
       sortable: false,
       omit: false,
-      cell: (row) => <ZatcaStatus row={row} />,
+      minWidth: '10rem',
+      cell: (row) => <ZatcaStatus status={row?.zatca_status} zatca_status={row?.zatca_information} />,
       selector: (row) => row?.invoice_status,
     },
     {
@@ -314,7 +332,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       sortable: false,
       omit: false,
       cell: (row) => (
-        <Box display="flex">
+        <Box display="flex" alignItems="center">
           <Box sx={{ width: '6rem' }}>
             <StatusChip row={row} />
           </Box>
