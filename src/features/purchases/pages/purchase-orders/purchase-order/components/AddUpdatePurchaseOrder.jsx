@@ -16,6 +16,7 @@ import { handleStatus } from 'src/features/billing-new/service-orders/service-or
 import DropDowns from './DropDowns';
 import { useSelector } from 'react-redux';
 import { GetPurchaseBillFromPurchaseOrder } from '../../purchase-bill/config/PurchaseBillApi';
+import PurchaseOrderCloseHoldModal from './PurchaseOrderCloseHoldModal';
 
 const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
   const dispatch = useDispatch();
@@ -27,6 +28,7 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
+  const [showModal, setShowModal] = useState(false);
  
 
   const tabs = [
@@ -60,6 +62,12 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
     })
   }
 
+  const handleCloseStatus = () => {
+    if (updateItemData?.status !== "Closed") {
+      setShowModal(true)
+    }
+  }
+
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems:"center" }}>
@@ -70,13 +78,13 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
             <Box sx={{ ml: 1 }}>{handleStatus(id ? updateItemData?.status : "New")}</Box>
           </HeadTitle>
         </TitleWrapper>
-        {(updateItemData?.status !== "Draft" || updateItemData?.status !== "Cancel" ) && <DropDowns />}
+        {(updateItemData?.status !== "Draft" || updateItemData?.status === "Cancelled") && <DropDowns row={updateItemData} />}
         {updateItemData?.status !== "Draft"  && <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>}
         {/* three dot dropdown */}
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Cancel</MenuItem>
+          <MenuItem onClick={handleCloseStatus}>{updateItemData?.status === "Cancelled"  ?"Amend" : "Cancel"}</MenuItem>
           {(updateItemData?.status === "To Bill" || updateItemData?.status === "To Receive and Bill") && (
             <MenuItem onClick={handlePurchaseBill}>Purchase Bill</MenuItem> 
           ) }
@@ -99,7 +107,8 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
               ))}
           </Grid>
         </Grid>
-      </Box>
+      </Box> 
+      <PurchaseOrderCloseHoldModal show={showModal} close={()=>setShowModal(false)} row={updateItemData} status={""} setState={()=>{}} />
     </>
   );
 };

@@ -15,7 +15,7 @@ import { Add } from '@mui/icons-material';
 import ProductMaterialRequestVendorQoutationTable from './ProductMaterialRequestVendorQoutationTable';
 import AddProductMaterialRequestVendoeQoutation from './AddProductMaterialRequestVendoeQoutation';
 import { toast } from 'react-toastify';
-import { AddPurchaseOrder, GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
+import { AddPurchaseOrder, GetAllPurchaseOrder, GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
 import CalculationPurchaseOrderItems from './CalculationPurchaseOrderItems';
 import moment from 'moment';
 import { handlePurchaseOrderActivityLogs } from '../config/PurchaseOrderSlice';
@@ -122,7 +122,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
 
     dispatch(id ? UpdatePurchaseOrder(obj) : AddPurchaseOrder(obj)).unwrap().then(({ data }) => {
       if (data?.success) {
-        navigate("/buying/purchase-orders")
+        dispatch(ViewPurchaseOrder(data?.data?.id))
       }
     }) 
     

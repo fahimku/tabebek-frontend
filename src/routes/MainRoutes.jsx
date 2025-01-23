@@ -965,7 +965,9 @@ const MainRoutes = () => {
           <Route path="buying/purchase-orders-view/:id" element={<AddUpdatePurchaseOrder isViewOnly={true} />} />
 
           <Route path="buying/purchase-bill" element={<PurchaseBill />} />
-          <Route path="buying/purchase-bill/add" element={<AddUpdatePurchaseBill />} />
+          <Route path="buying/purchase-bill/add" element={<AddUpdatePurchaseBill isViewOnly={false} />} />
+          <Route path="buying/purchase-bill/:id" element={<AddUpdatePurchaseBill isViewOnly={false} />} />
+          <Route path="buying/purchase-view-bill/:id" element={<AddUpdatePurchaseBill isViewOnly={true} />} />
 
           <Route path="buying/purchase-return" element={<PricingReturn />} />
           <Route path="buying/purchase-return/add" element={<AddUpdatePurchaseReturn />} />

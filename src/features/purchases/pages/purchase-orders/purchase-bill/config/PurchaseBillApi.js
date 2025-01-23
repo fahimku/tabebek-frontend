@@ -15,3 +15,78 @@ export const GetPurchaseBillFromPurchaseOrder = createAsyncThunk(
     return result;
   }
 );
+
+export const AddPurchaseBillOrder = createAsyncThunk('purchaseBill/AddPurchaseBillOrder', async (body) => {
+  let result = await apiInstance
+    .post(`draft-purchase-bill`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetAllPurchaseBill = createAsyncThunk('purchaseBill/GetAllPurchaseBill', async (body) => {
+  let result = await apiInstance
+    .post(`purchase-bills`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+
+export const ViewPurchaseBill = createAsyncThunk('purchaseBill/ViewPurchaseBill', async (id) => {
+  let result = await apiInstance
+    .get(`view-purchase-bill/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const UpdatePurchaseBill = createAsyncThunk('purchaseBill/UpdatePurchaseBill', async ({id,...body}) => {
+  let result = await apiInstance
+    .post(`update-purchase-bill/${id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const ApprovePurchaseBill = createAsyncThunk('purchaseBill/ApprovePurchaseBill', async ({id,...body}) => {
+  let result = await apiInstance
+    .post(`approve-purchase-bill/${id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+
+
+export const DeletePurchaseBill = createAsyncThunk('purchaseBill/DeletePurchaseBill', async ({id,...body}) => {
+  let result = await apiInstance
+    .post(`delete-purchase-bill/${id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
