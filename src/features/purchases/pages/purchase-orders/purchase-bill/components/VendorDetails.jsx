@@ -17,6 +17,7 @@ const VendorDetails = ({ watch, setValue, control }) => {
                 setValue("vendor_name", purchaseOrderBill?.vendor_information?.name)
                 setValue("vendor_email", purchaseOrderBill?.vendor_information?.email)
                 setValue("vendor_phone", purchaseOrderBill?.vendor_information?.phone)
+                setValue("vendor_id", purchaseOrderBill?.vendor_information?.id)
            }
         },[])
   return (
@@ -38,9 +39,9 @@ const VendorDetails = ({ watch, setValue, control }) => {
                       value={watch('business_unit_id') || ''}
                       changehandler={(newValue) => { setValue("business_unit_id", newValue) }}
                       control={control}
-                      isRequired={true}
+                      isRequired={false}
                       rules={{
-                          required: true,
+                          required: false,
                       }}
                   />
               </Grid>
@@ -50,10 +51,10 @@ const VendorDetails = ({ watch, setValue, control }) => {
                       label={t("Name")}
                       disabled={purchaseOrderBill?.id}
                       inputValue={watch("vendor_name") || ""}
-                      isRequired={true}
+                      isRequired={false}
                       control={control}
                       rules={{
-                          required: true
+                          required: false
                       }}
                   />
               </Grid>
@@ -63,10 +64,10 @@ const VendorDetails = ({ watch, setValue, control }) => {
                       label={t("Email")}
                       disabled={purchaseOrderBill?.id}
                       inputValue={watch("vendor_email") || ""}
-                      isRequired={true}
+                      isRequired={false}
                       control={control}
                       rules={{
-                          required: true
+                          required: false
                       }}
                   />
               </Grid>
@@ -76,10 +77,10 @@ const VendorDetails = ({ watch, setValue, control }) => {
                       label={t("Phone")}
                       disabled={purchaseOrderBill?.id}
                       inputValue={watch("vendor_phone") || ""}
-                      isRequired={true}
+                      isRequired={false}
                       control={control}
                       rules={{
-                          required: true
+                          required: false
                       }}
                   />
               </Grid>
