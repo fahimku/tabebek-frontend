@@ -8,8 +8,9 @@ import { viewAppointmentTemplateNote } from 'src/features/clinical/config/Clinic
 import { handleBodyCharts, handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice'
 import { t } from 'i18next';
 
-const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh }) => {
+const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {
 
+    console.log(data,"cdata");
     
     
     const tableColumns = [
@@ -33,12 +34,12 @@ const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh
         {
         name: t('Status'),
         sortable: false,
-        selector: (row) => row?.share_status,
+        selector: (row) => row?.practitioner_status,
         },
         {
             name: "Action",
             sortable: false,
-            cell: row => <ClinicalTreatmentTableAction singleNoteId={singleNoteId} row={row} handleEdit={handleEdit} handleRefresh={handleRefresh}  />,
+            cell: row => <ClinicalTreatmentTableAction singleNoteId={singleNoteId} row={row} handleEdit={handleEdit} handleRefresh={handleRefresh} businessUnitId={businessUnitId} />,
             allowOverflow: true,
             button:true
         }

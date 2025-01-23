@@ -96,20 +96,18 @@ const ClinicalTreatmentForm = ({
     },
   });
 
-  // console.log(selectedTemplateForm,"selectedTemplateForm");
-
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false); 
   
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     // dispatch(GetTreatmentNotes(aptId));
     dispatch(ViewPatientTemplate({
-      business_unit_id: SingleAptClinicObj?.business_unit_id,
+      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
       patient_id: SingleAptClinicObj?.id || '',
       practitioner_id: SingleAptClinicObj?.staff_id || '',
       specialty_id: SingleAptClinicObj?.speciality_id || '',
@@ -312,8 +310,6 @@ const ClinicalTreatmentForm = ({
     },
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
-  console.log(selectedTemplate,"selectedTemplate");
-  
 
   const saveAptTmpltNote = (data) => {
     let err = false;
@@ -733,6 +729,7 @@ const ClinicalTreatmentForm = ({
                   handleRefresh={handleRefresh}
                   singleNoteId={singleNoteId}
                   handleEdit={handleEdit}
+                  businessUnitId={SingleAptClinicObj?.business_unit_id}
                 />
               </Grid>
             )}

@@ -13,14 +13,17 @@ import MuiModal from "src/components/ui/MuiModal";
 import { DeletePatientTemplate, ViewPatientIDTemplate } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi";
 import TemplateInvoicePDF from "src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplateInvoicePDF";
 import { handleApptAttendanceForm } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsSlice";
+import ShareIcon from '@mui/icons-material/Share';
+import SendToPApptTemplateForm from "src/features/schedules/add-update-appt/appt-forms/appt-template-forms/SendToPApptTemplateForm";
 
-const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh }) => {
+const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {
     const dispatch = useDispatch();
     const { userData } = useSelector((state) => state.AuthSlice);
     const [invoiceData, setInvoiceData] = useState(null);
     const [isConfirm, setIsConfirm] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
-    
+    const [show, setShow] = useState(false);
+
     const isEditAssetForm =
         row?.clinic_note_status === 'Finalize' && userData?.user_settings?.allow_edit_assesment_forms === 1;
     const [menu, setMenu] = useState(null);
@@ -63,8 +66,9 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
         // handleRefresh()
     };
 
-    // console.log(row,"row");
-    
+    const handleShareWithPatient = () => {
+      setShow(true);
+    };
   return (
       <>
           <Box
@@ -83,7 +87,16 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
 
               {menu && (
                   <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-                      {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') &&
+                    {row.practitioner_status === 'Draft' &&
+                      <MenuItem 
+                        onClick={() => handleShareWithPatient()}
+                        sx={menuItemStyle} 
+                      >
+                        <ShareIcon sx={{ mr: 1 }}/> Share
+                      </MenuItem>
+                    }
+                      {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
+                      {(isEditAssetForm || row?.practitioner_status === 'Approved') &&
                       <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)} ><Edit sx={{ mr: 1 }} /> Edit</MenuItem>}
                       {/* {row?.clinic_note_status !== 'Finalize' &&  */}
                       {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
@@ -96,7 +109,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
               
               <Box 
                 sx={{
-                  visibility: row.share_status === 'Approved' ? 'unset' : 'hidden',
+                  visibility: row.practitioner_status === 'Approved' ? 'unset' : 'hidden',
                 }}
               >
                   <InvoiceToolbar handleOpen={handleOpen}>
@@ -106,13 +119,14 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
               </Box>
                 
               
-                {openDelete && (
+              {openDelete && (
                     <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
                         <Typography align="center" fontSize={18}>
                             {t('delete_confirmation_msg')}
                         </Typography>
                     </MuiModal>
-            )}
+              )}
+              <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={row} businessUnitId={businessUnitId}/>
           </Box>
       </>
   )
