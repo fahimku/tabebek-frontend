@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography, DialogActions, Tooltip } from '@mui/material';
+import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography, DialogActions, Tooltip, Dialog, DialogTitle } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -42,6 +42,14 @@ import { ApptFormsSearch, ViewPatientIDTemplate, ViewPatientTemplate } from 'src
 import DialogAnimate from 'src/components/ui/DialogAnimate';
 import closeFill from '@iconify/icons-eva/close-fill';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import CloseIcon from '@mui/icons-material/Close';
+import Slide from '@mui/material/Slide';
+
+const Transition = React.forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 let templateID = "";
 const ClinicalTreatmentForm = ({
@@ -749,7 +757,7 @@ const ClinicalTreatmentForm = ({
           </>
         )}
 
-        <DialogAnimate fullScreen open={showEdit}>
+        {/* <DialogAnimate fullScreen open={showEdit}>
           <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
           <DialogActions
             sx={{
@@ -768,7 +776,27 @@ const ClinicalTreatmentForm = ({
               <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
           </Box>
           </Box>
-        </DialogAnimate>
+        </DialogAnimate> */}
+      <Dialog
+        fullScreen
+        open={showEdit}
+        onClose={handleEditClose}
+        TransitionComponent={Transition}
+      >
+        <AppBar sx={{ position: 'relative' }}>
+          <Toolbar>     
+            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+              
+            </Typography>
+            <Button autoFocus color="inherit" onClick={handleEditClose}>
+              <CloseIcon />
+            </Button>
+          </Toolbar>
+        </AppBar>
+        <Box>
+            <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+        </Box>
+      </Dialog>
     
       </Grid>
     </>

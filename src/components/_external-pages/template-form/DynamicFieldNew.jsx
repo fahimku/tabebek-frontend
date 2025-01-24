@@ -41,7 +41,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content }) {
+function DynamicFieldNew({ templateData, content, editTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -2591,8 +2591,9 @@ function DynamicFieldNew({ templateData, content }) {
         fullWidth
         color="primary"
         sx={{ marginTop: '20px' }}
+        disabled={editTemplate ? true: false}
       >
-        Submit
+        {editTemplate ? "Update" : "Submit"}
       </Button>
     </Box>
   );

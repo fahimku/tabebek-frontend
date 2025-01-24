@@ -329,6 +329,7 @@ const TemplateSignatureForm = ({editTemplate, templateID}) => {
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
               content={editTemplate ? templateData?.content?.sections: templateData?.content}
+              editTemplate={editTemplate}
             />
           </Box>
         </>
