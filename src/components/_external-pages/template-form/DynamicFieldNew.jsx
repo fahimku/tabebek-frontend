@@ -34,7 +34,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import ReactSignatureCanvas from 'react-signature-canvas';
 import { toast } from 'react-toastify';
 import { QuillEditor } from 'src/components/form/editor';
-import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { SubmitPatientTemplate, UpdatePatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -46,6 +46,7 @@ function DynamicFieldNew({ templateData, content, editTemplate }) {
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef();
+console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
@@ -260,19 +261,54 @@ function DynamicFieldNew({ templateData, content, editTemplate }) {
         sections: sectionContent,
       },
     };
-  
-    console.log(body, "body");
-  
-    try {
-      const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-      if (response?.data?.success) {
-        navigate('/thank-you');
+
+    const updateBody = {
+      id: templateData?.id,
+      body: {
+        template_id: templateData.template_id,
+        name: templateData?.template_information?.name,
+        template_type: templateData?.template_type,
+        version_code: templateData?.version_code,
+        version_date: templateData?.version_date,
+        comment: "",
+        activity_log: "",
+        content: {
+          sections: sectionContent,
+        },
       }
-    } catch (error) {
-      toast.error('An error occurred while submitting the form.');
-    } finally {
-      setIsSubmitting(false); // Reset loading state after API call
+    };
+  
+    console.log(updateBody, "updateBody");
+  
+    if(editTemplate) {
+      try {
+        const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+        console.log(response,"response");
+        if (response?.data?.success) {
+         
+         
+        }
+      } catch (error) {
+        console.log(error,"error");
+        toast.error('An error occurred while submitting the form.');
+      }
+      finally {
+        setIsSubmitting(false); // Reset loading state after API call
+      }
     }
+    else {
+      try {
+        const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+        if (response?.data?.success) {
+          navigate('/thank-you');
+        }
+      } catch (error) {
+        toast.error('An error occurred while submitting the form.');
+      } finally {
+        setIsSubmitting(false); // Reset loading state after API call
+      }
+    }
+    
   };
   
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
@@ -2591,7 +2627,6 @@ function DynamicFieldNew({ templateData, content, editTemplate }) {
         fullWidth
         color="primary"
         sx={{ marginTop: '20px' }}
-        disabled={editTemplate ? true: false}
       >
         {editTemplate ? "Update" : "Submit"}
       </Button>

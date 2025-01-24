@@ -165,3 +165,10 @@ export const ViewPatientIDTemplate = createAsyncThunk('apptforms/ViewPatientIDTe
 
   return result;
 });
+
+export const UpdatePatientTemplate = createAsyncThunk('apptforms/UpdatePatientTemplate', async (body) => {
+  return await apiInstance
+  .post(`update-patient-template/${body.id}`, body.body)
+  .then((response) => response)
+  .catch((error) => error.response);
+});
