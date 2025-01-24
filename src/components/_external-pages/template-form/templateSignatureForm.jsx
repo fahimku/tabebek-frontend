@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import DynamicFields from './DynamicFields';
 import DynamicFieldNew from './DynamicFieldNew';
-import { sharePatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { sharePatientTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -65,10 +65,9 @@ const SuccessBox = ({ isSubmitted }) => {
   );
 };
 
-const TemplateSignatureForm = () => {
+const TemplateSignatureForm = ({editTemplate, templateID}) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const { hash } = useLocation();
+  const { hash } = useLocation();  
 
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
@@ -88,38 +87,38 @@ const TemplateSignatureForm = () => {
   };
 
   useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    if (hash) {
-      dispatch(sharePatientTemplate(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setTemplateData(data?.data);
-            setIsSubmitted('form');
-            setLoading(false);
-          } else {
-            setLoading(false);
-            setIsSubmitted('submited');
-          }
-
-          // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
-          //   setSectionContent(data?.content);
-          // } else {
-          //   setSectionContent(JSON.parse(data?.content));
-          // }
-        });
-      // dispatch(ConsentHashedInfo(hash))
-      //   .unwrap()
-      //   .then(({ data }) => {
-      //     if (data?.success) {
-      //       setConsentData(data?.data);
-      //       setIsSubmitted('form');
-      //     } else {
-      //       setIsSubmitted('submited');
-      //     }
-      //   });
+    if(editTemplate) {
+      dispatch(ViewPatientIDTemplate(templateID))
+      .unwrap()
+      .then(({ data }) => {
+        console.log(data,"data");
+        
+        if (data?.success) {
+          setTemplateData(data?.data);
+          setIsSubmitted('form');
+          setLoading(false);
+        } else {
+          setLoading(false);
+          setIsSubmitted('submited');
+        }
+      });
+    } else {
+      if (hash) {
+        dispatch(sharePatientTemplate(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setTemplateData(data?.data);
+              setIsSubmitted('form');
+              setLoading(false);
+            } else {
+              setLoading(false);
+              setIsSubmitted('submited');
+            }
+          });
+      }
     }
+    
   }, []);
 
   const renderCard = useCallback(
@@ -220,7 +219,7 @@ const TemplateSignatureForm = () => {
               backgroundColor: '#fff',
               padding: 2,
               borderRadius: 2,
-              maxWidth: { xs: '100%', md: '80%', lg: '45%' },
+              maxWidth: { xs: '100%', md: '80%', lg: '60%' },
               margin: '1rem auto',
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
@@ -329,7 +328,7 @@ const TemplateSignatureForm = () => {
             <DynamicFieldNew
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
-              content={templateData?.content}
+              content={editTemplate ? templateData?.content?.sections: templateData?.content}
             />
           </Box>
         </>

@@ -32,10 +32,15 @@ const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh
             selector: (row) => row?.template_type || row?.template_information?.template_type || '',
         },
         {
-        name: t('Status'),
-        sortable: false,
-        selector: (row) => row?.practitioner_status,
+            name: t('Practitioner Status'),
+            sortable: false,
+            selector: (row) => row?.practitioner_status,
         },
+        {
+            name: t('Share Status'),
+            sortable: false,
+            selector: (row) => row?.share_status,
+            },
         {
             name: "Action",
             sortable: false,

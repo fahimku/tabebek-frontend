@@ -821,6 +821,9 @@ function DynamicFieldNew({ templateData, content }) {
     });
   };
 
+    console.log(sectionContent,"sectionContent");
+
+
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
       <React.Fragment key={section.id}>
@@ -958,7 +961,7 @@ function DynamicFieldNew({ templateData, content }) {
     ));
   };  
 
-  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
+  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -1139,18 +1142,18 @@ function DynamicFieldNew({ templateData, content }) {
                                             </Typography>
                                         )}
                                     </Typography>
-                                    {/* Inputs for English and Arabic */}
+                                    
                                     <TextField
                                         // label={question?.questionTitle}
                                         error={question?.isRequired && !Boolean(question?.questionAns)}
-                                        value={question?.questionAns || ''}
+                                        defaultValue={question?.questionAns || ''}
                                         size="small"
                                         onChange={(e) => {
                                             handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex, "english");
                                         }}
                                         fullWidth
                                         sx={{
-                                            direction: 'ltr', // English is left-aligned
+                                            direction: 'ltr', 
                                         }}
                                     />
                               </>
@@ -1244,7 +1247,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       placeholder="Enter English text..."
                                       value={question?.longText || ''}
                                       onChange={(val) => {
-                                        console.log(val,"val");
                                         // const newValue = val === "<p><br></p>" ? '' : val;
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
                                       }}
@@ -2577,8 +2579,6 @@ function DynamicFieldNew({ templateData, content }) {
       pointerEvents: 'none',
     },
   });
-
-  console.log(sectionContent,"sectionContent");
   
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>

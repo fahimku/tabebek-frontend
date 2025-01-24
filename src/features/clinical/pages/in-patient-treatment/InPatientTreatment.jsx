@@ -928,10 +928,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const contentStyle = {
     width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
-  };
-
-  console.log(SingleAptClinicObj,"SingleAptClinicObj");
-  
+  };  
 
   const disabledStatus =
     noEdit ||

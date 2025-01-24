@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography, DialogActions, Tooltip } from '@mui/material';
+import { Icon } from '@iconify/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -38,7 +39,11 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ClinicalTreatmentTable from './ClinicalTreatmentTable';
 import { ApptFormsSearch, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import DialogAnimate from 'src/components/ui/DialogAnimate';
+import closeFill from '@iconify/icons-eva/close-fill';
+import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 
+let templateID = "";
 const ClinicalTreatmentForm = ({
   control,
   reset,
@@ -101,6 +106,7 @@ const ClinicalTreatmentForm = ({
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
   const [show, setShow] = useState(false); 
+  const [showEdit, setShowEdit] = useState(false); 
   
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -518,28 +524,31 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const handleEdit = (data) => {
-    setShow(true);
+    templateID = data?.id; 
+    // setShow(true); 
+    setShowEdit(true); 
+    
     // dispatch(viewAppointmentTemplateNote(data?.id))
-    dispatch(ViewPatientIDTemplate(data?.id))
+    // dispatch(ViewPatientIDTemplate(data?.id))
 
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          setSelectedTemplate(null);
-          setLoading(true);
-          dispatch(
-            handleTreatmentNote({
-              type: 'edit',
-              singleObj: data.data,
-              // id: data.data?.template_note_id,
-              id: data.data?.template_id,
-            })
-          );
-          setTimeout(() => {
-            setLoading(false);
-          }, 1000);
-        }
-      });
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setSelectedTemplate(null);
+    //       setLoading(true);
+    //       dispatch(
+    //         handleTreatmentNote({
+    //           type: 'edit',
+    //           singleObj: data.data,
+    //           // id: data.data?.template_note_id,
+    //           id: data.data?.template_id,
+    //         })
+    //       );
+    //       setTimeout(() => {
+    //         setLoading(false);
+    //       }, 1000);
+    //     }
+    //   });
   };
 
   const handleBackToList = () => {
@@ -550,6 +559,10 @@ const ClinicalTreatmentForm = ({
   const handleNewForm = () => {
     setShow(true);
     handleRefresh();
+  };
+  const handleEditClose = () => {
+    setShowEdit(false);
+    templateID = "";
   };
   return (
     <>
@@ -735,6 +748,28 @@ const ClinicalTreatmentForm = ({
             )}
           </>
         )}
+
+        <DialogAnimate fullScreen open={showEdit}>
+          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <DialogActions
+            sx={{
+              zIndex: 9,
+              padding: '12px !important',
+              boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
+            }}
+          >
+            <Tooltip title="Close">
+              <IconButton color="inherit" onClick={handleEditClose}>
+                <Icon icon={closeFill} />
+              </IconButton>
+            </Tooltip>
+          </DialogActions>
+          <Box>
+              <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+          </Box>
+          </Box>
+        </DialogAnimate>
+    
       </Grid>
     </>
   );
