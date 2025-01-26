@@ -51,7 +51,6 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly}) =
             check: "DISC_TYPE", index, newValue
         }));
 
-        setIsDraft(true)
     }
 
     const removeItem = (row) => {
@@ -64,7 +63,17 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly}) =
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => row?.code || "-"
+            selector: (row) => {
+                if (row?.reference_section === "Product") {
+                    return `PRDT-${row?.code}`;
+                } else if (row?.reference_section === "Material Request Product") {
+                    return `MR-${row?.code}`;
+                } else if (row?.reference_section === "Request For Quotation") {
+                    return `QUO-${row?.code}`;
+                } else {
+                    return `POR-${row?.code}` || "-";
+                }
+            }
         },
         {
             name: "Type",

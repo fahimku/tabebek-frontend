@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Delete, Edit } from '@mui/icons-material';
+import { Delete, Edit, Visibility } from '@mui/icons-material';
 // import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 // import { handleServiceClone, handleServicesTable } from '';
 
@@ -36,19 +36,17 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
     }
   }, [isConfirm]);
 
-  //   const handleCustomerStatus = (statusId) => {
-  //     dispatch(ChangeCustomerStatus(statusId)).then(() => {
-  //       fetchList();
-  //       setMenu(null);
-  //     });
-  //   };
 
   const handleEdit = () => {
-    // navigate(`/customers/update/${selectedItem?.main_id}`);
-    navigate(selectedItem?.status === "Approved" ? `/buying/request-for-quotation-view/${selectedItem?.id}` : `/buying/request-for-quotation/${row?.id}`);
+    navigate(`/buying/request-for-quotation/${row?.id}`);
 
     setMenu(null);
   };
+
+  const handleView = () => {
+    navigate(`/buying/request-for-quotation-view/${selectedItem?.id}`);
+    setMenu(null)
+  }
 
   const handleClone = () => {
     // dispatch(handleServiceClone(selectedItem?.id));
@@ -72,19 +70,24 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
           {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
           )} */}
-          {customers?.edit && <MenuItem onClick={() => handleEdit()}>
+          {selectedItem?.status === "Draft" && <MenuItem onClick={() => handleEdit()}>
             <ListItemIcon>
               <Edit fontSize='small' />
             </ListItemIcon>
               <ListItemText>Edit</ListItemText>
           </MenuItem>}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>
+          {selectedItem?.status !== "Draft" && <MenuItem onClick={() => handleView()}>
+            <ListItemIcon>
+              <Visibility fontSize='small' />
+            </ListItemIcon>
+              <ListItemText>View</ListItemText>
+          </MenuItem>}
+          {selectedItem?.status === "Draft" && <MenuItem onClick={() => handleDelete()}>
             <ListItemIcon>
               <Delete fontSize='small' />
             </ListItemIcon>
             <ListItemText>Delete</ListItemText>
           </MenuItem>}
-          {/* <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem> */}
         </DropDown>
       )}
 

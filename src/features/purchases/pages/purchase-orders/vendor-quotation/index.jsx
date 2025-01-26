@@ -150,8 +150,8 @@ const VendorQuotation = () => {
       sortable: false,
       omit: false,
       selector: (row, index) => (
-        <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/vendor-quotations-view/${row?.id}` : `/buying/vendor-quotations/${row?.id}`)} >
-          {`${row.status === 'Approved' ? 'QUO' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+        <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/vendor-quotations-view/${row?.id}` : `/buying/vendor-quotations/${row?.id}`)} >
+          {`${row.status !== 'Draft' ? 'QUO' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
         </Box>
       )
     },

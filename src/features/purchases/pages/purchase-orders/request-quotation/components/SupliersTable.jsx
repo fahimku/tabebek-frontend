@@ -73,7 +73,7 @@ const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
             )
         },
         {
-            name: <IconButton onClick={() => {
+            name: <IconButton disabled={isViewOnly} onClick={() => {
                 setOpen(!open);
             }}>
                 <Settings />

@@ -3,13 +3,9 @@ import { Grid, MenuItem, Typography, Button, IconButton, Box } from '@mui/materi
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from 'src/components/ui/MuiModal';
 import { boxWrapper, HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer } from 'src/features/sales/pages/customers/config/CustomerApi';
-import { ExportFile } from 'src/services/shared/SharedApi';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
 import AddIcon from '@mui/icons-material/Add';
@@ -17,22 +13,16 @@ import GoBack from 'src/components/ui/GoBack';
 import { GetRequsetQuotation } from './config/RequestQuotationApi';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import RequestQuotationTable from './components/RequestQuotationTable';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { clearRequestQuotationFilters, handleRequestQuotationFilters } from './config/RequestQuotationSlice';
-import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import {  handleRequestQuotationFilters } from './config/RequestQuotationSlice';
 import { getDateFormate } from 'src/constants/helper';
 import RequestQuotationFilters from './components/RequestQuotationFilters';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-// import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const RequestQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const { requestQuotationList, filtersRequestQuotation } = useSelector((state) => state.RequestQuotationSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { customers } = roleHasPermissionList;
-  console.log(requestQuotationList);
   
   const { handleSubmit, control, reset, setValue, watch } = useForm({
           defaultValues: {
@@ -46,11 +36,9 @@ const RequestQuotation = () => {
 
  
   const [page1, setPage1] = useState(0);
-  const [openDlg, setOpenDlg] = useState(false);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
-  const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -85,20 +73,7 @@ const RequestQuotation = () => {
     fetchList();
   }, [page1, rowsPerPage1]);
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeleteCustomer(actionId)).then(() => {
-        fetchList();
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
-    }
-  }, [isConfirm]);
 
-  
-
-
-  
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
@@ -199,7 +174,7 @@ const RequestQuotation = () => {
          <HeadTitle>{t('Request For Quotation')}</HeadTitle>
         <Wrapper>
           <FilterGroupIcons isShow={isShowFilter} handleFilter={() => setIsShowFilter(!isShowFilter)} handleRefresh={handleRefresh} />
-          {customers?.add && (
+
             <Button
               sx={{ textTransform: 'capitalize' }}
               variant="outlined"
@@ -209,7 +184,7 @@ const RequestQuotation = () => {
             >
               {t('New')}
             </Button>
-          )}
+          
           <IconButton sx={{ ml: 0.5 }}>
             <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
           </IconButton>

@@ -83,7 +83,7 @@ const CalculationPurchaseOrderItems = ({ watch, setValue, isViewOnly=false }) =>
             <Grid item md={2} sm={6} xs={12}>
                 <MuiTextField
                     disabled
-                    label={"vat Amount"}
+                    label={"Vat Amount"}
                     name="vat_amount"
                     inputValue={getFixedAmount(watch('vat_amount') || 0)}
                 />

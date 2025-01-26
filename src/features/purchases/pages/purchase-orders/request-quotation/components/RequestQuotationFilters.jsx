@@ -118,6 +118,7 @@ const RequestQuotationFilters = ({control}) => {
                   label={t("Draft Number")}
                   inputValue={filtersRequestQuotation?.draft_number}
                   changehandler={newValue => handleDraftNumberChange(newValue)}
+                  placeholder="123456"
                   control={control}
                   rules={{
                       required: false

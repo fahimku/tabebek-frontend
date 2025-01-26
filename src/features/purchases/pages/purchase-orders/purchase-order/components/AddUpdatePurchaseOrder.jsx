@@ -17,9 +17,12 @@ import DropDowns from './DropDowns';
 import { useSelector } from 'react-redux';
 import { GetPurchaseBillFromPurchaseOrder } from '../../purchase-bill/config/PurchaseBillApi';
 import PurchaseOrderCloseHoldModal from './PurchaseOrderCloseHoldModal';
+import PurchaseOrderStatus from './PurchaseOrderStatus';
 
 const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
   const dispatch = useDispatch();
+
+  
 
   const { updateItemData } = useSelector(state => state.PurchaseOrderSlice);
 
@@ -63,8 +66,12 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
   }
 
   const handleCloseStatus = () => {
-    if (updateItemData?.status !== "Closed") {
+    if (updateItemData?.status === "Cancelled") {
+      setShow(null);
+      navigate("/buying/purchase-orders/add");
+    } else {
       setShowModal(true)
+      setShow(null);
     }
   }
 
@@ -74,12 +81,12 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/purchase-orders" />
-            {id ? t('Update Purchase Orders') : t('Add Purchase Orders')}
+            {id ? updateItemData?.status !== "Draft" ? t("Purchase Order") : t('Update Purchase Orders') : t('Add Purchase Orders')}
             <Box sx={{ ml: 1 }}>{handleStatus(id ? updateItemData?.status : "New")}</Box>
           </HeadTitle>
         </TitleWrapper>
-        {(updateItemData?.status !== "Draft" || updateItemData?.status === "Cancelled") && <DropDowns row={updateItemData} />}
-        {updateItemData?.status !== "Draft"  && <IconButton onClick={(e) => setShow(e.currentTarget)}>
+        {updateItemData?.status !== "Draft" && updateItemData?.status !== "Cancelled" && id && <PurchaseOrderStatus row={updateItemData} />}
+        {updateItemData?.status !== "Draft" && id && <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>}
         {/* three dot dropdown */}

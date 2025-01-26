@@ -34,7 +34,6 @@ const PurchaseOrderCloseHoldModal = ({ show, close, row,status, setStatus }) => 
                 close();
                 status !== "" && setStatus("");
                 setValue("comment", ""),
-                toast.success(data?.message);
                 dispatch(ViewPurchaseOrder(row?.id))
             }
         })
