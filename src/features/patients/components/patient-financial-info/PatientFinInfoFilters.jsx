@@ -1,15 +1,39 @@
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
 import React from 'react';
+import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
+import { GetBUInPatient } from '../../config/PatientApi';
+import { useDispatch } from 'react-redux';
 
-const PatientFinInfoFilters = () => {
-  const handleStartDate = (newValue) => {};
+const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) => {
+  const dispatch = useDispatch();
+  const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
+    const { userData } = useSelector((state) => state.AuthSlice);
 
-  const handleEndDate = (newValue) => {};
+  const handleBU = (newValue) => {
+    body.business_unit_id = newValue?.id;
+    fetchList();
+  };
+
+  const handleStartDate = (newValue) => {
+    setValue('start_date', newValue);
+    // setWrongSelection(false);
+
+    body.start_date = getDateFormate(newValue);
+    fetchList();
+  };
+
+  const handleEndDate = (newValue) => {
+    setValue('end_date', newValue);
+    // setWrongSelection(false);
+
+    body.end_date = getDateFormate(newValue);
+    fetchList();
+  };
 
   return (
     <>
@@ -56,9 +80,9 @@ const PatientFinInfoFilters = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      {/* <Grid item xs={6} md={2}>
         <MuiSubmitBtn type="button" text="Filter" onClick={() => handleFilter()} />
-      </Grid>
+      </Grid> */}
     </>
   );
 };

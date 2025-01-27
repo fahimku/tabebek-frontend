@@ -24,7 +24,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleRec
       setValue('advance_amount', newAdvance || 0);
     }
     if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
-      setValue('receipt_amount', newAdvance > 0 ? 0 : invFooterObj?.net_amount);
+      setValue('receipt_amount', newAdvance > 0 ? 0 : Number(invFooterObj?.net_amount)?.toFixed(2));
     }
   }, [ciAdvancePaymentsList]);
 

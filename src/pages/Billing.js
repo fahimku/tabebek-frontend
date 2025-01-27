@@ -114,12 +114,12 @@ const Billing = () => {
               hasPermission: billing_receipts?.view,
               navigate: '/billing/receipts/simple-payment',
             },
-            {
-              title: 'credit_notes',
-              redirect: '/billing/credit-notes',
-              hasPermission: billing_credit_notes?.view,
-              navigate: '/billing/credit-note/create-credit-note',
-            },
+            // {
+            //   title: 'credit_notes',
+            //   redirect: '/billing/credit-notes',
+            //   hasPermission: billing_credit_notes?.view,
+            //   navigate: '/billing/credit-note/create-credit-note',
+            // },
           ],
         },
       ],

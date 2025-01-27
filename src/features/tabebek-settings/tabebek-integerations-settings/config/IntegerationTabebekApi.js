@@ -18,9 +18,22 @@ export const ZatcaWithOnBoarding = createAsyncThunk('integeration-tabebek/ZatcaW
     .catch((error) => error.response);
 });
 
-export const ZatcaOnboardingView = createAsyncThunk('integeration-tabebek/ZatcaOnboardingView', async (body) => {
-  await apiInstance
-    .get('get-zatca-on-boarding')
-    .then((response) => response)
-    .catch((error) => error.response);
+// export const ZatcaOnboardingView = createAsyncThunk('integeration-tabebek/ZatcaOnboardingView', async (body) => {
+//   await apiInstance
+//     .get('get-zatca-on-boarding')
+//     .then((response) => response)
+//     .catch((error) => error.response);
+// });
+
+export const ZatcaOnboardingView = createAsyncThunk('integeration-tabebek/ZatcaOnboardingView', async () => {
+  let result = await apiInstance
+    .get(`get-zatca-on-boarding`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
 });
