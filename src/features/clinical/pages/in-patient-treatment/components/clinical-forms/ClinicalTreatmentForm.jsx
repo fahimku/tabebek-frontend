@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography, DialogActions, Tooltip, Dialog, DialogTitle } from '@mui/material';
+import { Icon } from '@iconify/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -38,7 +39,19 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ClinicalTreatmentTable from './ClinicalTreatmentTable';
 import { ApptFormsSearch, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import DialogAnimate from 'src/components/ui/DialogAnimate';
+import closeFill from '@iconify/icons-eva/close-fill';
+import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import CloseIcon from '@mui/icons-material/Close';
+import Slide from '@mui/material/Slide';
 
+const Transition = React.forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
+
+let templateID = "";
 const ClinicalTreatmentForm = ({
   control,
   reset,
@@ -101,6 +114,7 @@ const ClinicalTreatmentForm = ({
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
   const [show, setShow] = useState(false); 
+  const [showEdit, setShowEdit] = useState(false); 
   
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -518,28 +532,31 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const handleEdit = (data) => {
-    setShow(true);
+    templateID = data?.id; 
+    setShow(true); 
+    // setShowEdit(true); 
+    
     // dispatch(viewAppointmentTemplateNote(data?.id))
-    dispatch(ViewPatientIDTemplate(data?.id))
+    // dispatch(ViewPatientIDTemplate(data?.id))
 
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          setSelectedTemplate(null);
-          setLoading(true);
-          dispatch(
-            handleTreatmentNote({
-              type: 'edit',
-              singleObj: data.data,
-              // id: data.data?.template_note_id,
-              id: data.data?.template_id,
-            })
-          );
-          setTimeout(() => {
-            setLoading(false);
-          }, 1000);
-        }
-      });
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setSelectedTemplate(null);
+    //       setLoading(true);
+    //       dispatch(
+    //         handleTreatmentNote({
+    //           type: 'edit',
+    //           singleObj: data.data,
+    //           // id: data.data?.template_note_id,
+    //           id: data.data?.template_id,
+    //         })
+    //       );
+    //       setTimeout(() => {
+    //         setLoading(false);
+    //       }, 1000);
+    //     }
+    //   });
   };
 
   const handleBackToList = () => {
@@ -548,13 +565,19 @@ const ClinicalTreatmentForm = ({
   };
 
   const handleNewForm = () => {
+    templateID = "";
     setShow(true);
     handleRefresh();
+  };
+  const handleEditClose = () => {
+    setShowEdit(false);
+    templateID = "";
   };
   return (
     <>
       <Grid container spacing={2}>
-        {show && !disabledStatus && (
+        {/* {show && !disabledStatus && ( */}
+        {show && (
           <Grid item xs={12}>
             <Grid
               container
@@ -572,21 +595,25 @@ const ClinicalTreatmentForm = ({
                     ) : (
                       <ArrowForwardIcon onClick={() => handleBackToList()} />
                     )}
-                    {t(singleNoteId ? 'update note' : 'add note')}
+                    {/* {t(singleNoteId ? 'update note' : 'add note')} */}
+                    {t(templateID ? 'update template' : 'add template')}
+                    {!templateID &&
                     <IconButton onClick={() => handleRefresh()}>
                       <RefreshIcon />
                     </IconButton>
+                    }
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
-              {singleNoteId ? (
-                <Grid item xs={12} marginBottom={2}>
-                  <MuiTextField
-                    label=""
-                    inputValue={singleTreatmentNoteObj?.template_information?.name}
-                    disabled={true}
-                  />
-                </Grid>
+              {templateID ? (
+                // <Grid item xs={12} marginBottom={2}>
+                //   <MuiTextField
+                //     label=""
+                //     inputValue={singleTreatmentNoteObj?.template_information?.name}
+                //     disabled={true}
+                //   />
+                // </Grid>
+                ""
               ) : (
                 <>
                   <Grid item xs={12} marginBottom={2}>
@@ -636,9 +663,14 @@ const ClinicalTreatmentForm = ({
                   marginBottom: '1rem',
                 }}
               >
+                {templateID ?
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+                :
+                <TemplateSignatureForm/>
+                }
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
 
-                {singleNoteId || tempObj ? (
+                {/* {singleNoteId || tempObj ? (
                   <>
                     {singleTreatmentNoteObj.attach_service ||
                       (singleTreatmentNoteObj?.template_information?.attach_service && (
@@ -657,7 +689,7 @@ const ClinicalTreatmentForm = ({
                       ))}
                   </>
                 ) : null}
-                {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))} */}
                 {/* {singleNoteId || tempObj ? (
                   <>
                     {singleTreatmentNoteObj?.template_information?.attach_body_charts ||
@@ -665,11 +697,11 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null} */}
               </Grid>
-              <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+              {/* <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
-              </Grid>
+              </Grid> */}
             </Grid>
           </Grid>
         )}
@@ -691,7 +723,7 @@ const ClinicalTreatmentForm = ({
                     startIcon={<AddIcon />}
                     onClick={() => handleNewForm()}
                   />
-                  <PatientProgressNoteHistory disabledStatus={disabledStatus} />
+                  {/* <PatientProgressNoteHistory disabledStatus={disabledStatus} /> */}
                 </Wrapper>
               </TitleWrapper>
             </Grid>
@@ -735,6 +767,28 @@ const ClinicalTreatmentForm = ({
             )}
           </>
         )}
+
+      <Dialog
+        fullScreen
+        open={showEdit}
+        onClose={handleEditClose}
+        TransitionComponent={Transition}
+      >
+        <AppBar sx={{ position: 'relative' }}>
+          <Toolbar>     
+            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+              
+            </Typography>
+            <Button autoFocus color="inherit" onClick={handleEditClose}>
+              <CloseIcon />
+            </Button>
+          </Toolbar>
+        </AppBar>
+        <Box>
+            <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+        </Box>
+      </Dialog>
+    
       </Grid>
     </>
   );

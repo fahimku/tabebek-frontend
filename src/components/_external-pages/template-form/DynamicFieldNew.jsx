@@ -34,18 +34,19 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import ReactSignatureCanvas from 'react-signature-canvas';
 import { toast } from 'react-toastify';
 import { QuillEditor } from 'src/components/form/editor';
-import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { SubmitPatientTemplate, UpdatePatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content }) {
+function DynamicFieldNew({ templateData, content, editTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef();
+console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
@@ -260,19 +261,55 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
+
+    const updateBody = {
+      id: templateData?.id,
+      body: {
+        template_id: templateData.template_id,
+        name: templateData?.template_information?.name,
+        template_type: templateData?.template_type,
+        version_code: templateData?.version_code,
+        version_date: templateData?.version_date,
+        comment: "",
+        activity_log: "",
+        content: {
+          sections: sectionContent,
+        },
+      }
+    };
   
+    console.log(updateBody, "updateBody");
     console.log(body, "body");
   
-    try {
-      const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-      if (response?.data?.success) {
-        navigate('/thank-you');
+    if(editTemplate) {
+      try {
+        const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+        console.log(response,"response");
+        if (response?.data?.success) {
+         
+         
+        }
+      } catch (error) {
+        console.log(error,"error");
+        toast.error('An error occurred while updating the form.');
       }
-    } catch (error) {
-      toast.error('An error occurred while submitting the form.');
-    } finally {
-      setIsSubmitting(false); // Reset loading state after API call
+      finally {
+        setIsSubmitting(false);
+      }
     }
+    else {
+      try {
+        const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+        if (response?.data?.success) {
+          navigate('/thank-you');
+        }
+      } catch (error) {
+        toast.error('An error occurred while submitting the form.');
+      } finally {
+        setIsSubmitting(false); // Reset loading state after API call
+      }
+    }
+    
   };
   
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
@@ -821,6 +858,9 @@ function DynamicFieldNew({ templateData, content }) {
     });
   };
 
+    console.log(sectionContent,"sectionContent");
+
+
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
       <React.Fragment key={section.id}>
@@ -958,7 +998,7 @@ function DynamicFieldNew({ templateData, content }) {
     ));
   };  
 
-  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
+  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -1139,18 +1179,18 @@ function DynamicFieldNew({ templateData, content }) {
                                             </Typography>
                                         )}
                                     </Typography>
-                                    {/* Inputs for English and Arabic */}
+                                    
                                     <TextField
                                         // label={question?.questionTitle}
                                         error={question?.isRequired && !Boolean(question?.questionAns)}
-                                        value={question?.questionAns || ''}
+                                        defaultValue={question?.questionAns || ''}
                                         size="small"
                                         onChange={(e) => {
                                             handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex, "english");
                                         }}
                                         fullWidth
                                         sx={{
-                                            direction: 'ltr', // English is left-aligned
+                                            direction: 'ltr', 
                                         }}
                                     />
                               </>
@@ -1244,7 +1284,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       placeholder="Enter English text..."
                                       value={question?.longText || ''}
                                       onChange={(val) => {
-                                        console.log(val,"val");
                                         // const newValue = val === "<p><br></p>" ? '' : val;
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
                                       }}
@@ -1913,6 +1952,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
                                       control={
                                         <Checkbox
+                                          sx={{ paddingTop: '2px', alignItems: "start" }}
                                           checked={checkbox?.valueAns || false} // Ensure unique binding
                                           onChange={(e) => {
                                             const newValue = e.target.checked;
@@ -1928,7 +1968,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left' }}
+                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                     />
                                   ))
                                 )}
@@ -1976,6 +2016,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
                                           <Checkbox
+                                            sx={{ paddingTop: '2px', alignItems: "start" }}
                                             checked={checkbox?.valueAnsArabic || false} // Ensure unique binding
                                             onChange={(e) => {
                                               const newValue = e.target.checked;
@@ -1991,7 +2032,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
                                       />
                                     )
                                   )
@@ -2316,7 +2357,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={
-                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
+                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary" sx={{ marginTop: "6px"}}>
                                             {question?.questionTitle}
                                             {question?.isRequired && (
                                               <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -2330,6 +2371,7 @@ function DynamicFieldNew({ templateData, content }) {
                                             )}
                                           </Typography>
                                         }
+                                        sx={{ alignItems: "start"}}
                                       />
                                       {question.termsAndConditions && (
                                           <Box
@@ -2369,6 +2411,7 @@ function DynamicFieldNew({ templateData, content }) {
                                             fontSize: '12px',
                                             textAlign: 'right',
                                             direction: 'rtl',
+                                            marginTop: "6px"
                                         }}
                                     >
                                         {question?.questionTitleArabic}
@@ -2406,7 +2449,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           )}
                                         </Typography>
                                       }
-                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
                                     />
                                     {question.termsAndConditionsArabic && (
                                       <Box
@@ -2577,8 +2620,6 @@ function DynamicFieldNew({ templateData, content }) {
       pointerEvents: 'none',
     },
   });
-
-  console.log(sectionContent,"sectionContent");
   
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
@@ -2592,7 +2633,7 @@ function DynamicFieldNew({ templateData, content }) {
         color="primary"
         sx={{ marginTop: '20px' }}
       >
-        Submit
+        {editTemplate ? "Update" : "Submit"}
       </Button>
     </Box>
   );

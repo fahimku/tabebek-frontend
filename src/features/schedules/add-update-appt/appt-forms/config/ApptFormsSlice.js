@@ -96,6 +96,11 @@ const ApptFormsSlice = createSlice({
         state.selectedPatientTemplate = data?.data;
       }
     },
+    ['apptforms/UpdatePatientTemplate/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
