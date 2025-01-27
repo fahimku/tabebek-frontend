@@ -1,19 +1,16 @@
-import { Delete, Settings, Watch } from '@mui/icons-material'
+import { Delete, Settings } from '@mui/icons-material'
 import { IconButton, TextField } from '@mui/material'
 import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete'
-import CustomDatePicker from 'src/components/form/ReactDatePicker'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
 import { handleAddQuantity, handleDeleteProductMaterialItem, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice'
 import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
-import { toast } from 'react-toastify'
 import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
-import MuiTextField from 'src/components/form/MuiTextField'
 
-const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , remove , setIsDraft}) => {
+const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , setIsDraft}) => {
     const dispatch = useDispatch();
 
     const id = useParams()
@@ -25,8 +22,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , r
     const { productsMaterialAdded, singleRequestQuotation } = useSelector(state => state.RequestQuotationSlice);
     const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
 
-   
-    console.log(productsMaterialAdded);
+
     
     useEffect(() => {
         if (watch("business_unit_id")) {
@@ -138,7 +134,6 @@ const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , r
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                console.log(row);
                 return (
                     <MuiAutoComplete
                         disabled={isViewOnly}
@@ -178,7 +173,6 @@ const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , r
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                console.log(row);
                 return(
                     <MuiAutoComplete
                         isTable
@@ -247,7 +241,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , r
             )
         },
         {
-            name: <IconButton >
+            name: <IconButton disabled={true} >
                 <Settings />
             </IconButton>,
             button: true,

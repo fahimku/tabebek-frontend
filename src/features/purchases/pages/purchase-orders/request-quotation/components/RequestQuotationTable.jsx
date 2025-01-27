@@ -21,8 +21,8 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
             name: '#',
             sortable: false,
             selector: (row, index) => (
-                <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/request-for-quotation-view/${row?.id}` : `/buying/request-for-quotation/${row?.id}`)} >
-                    {`${row.status === 'Approved' ? 'RFQ' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+                <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/request-for-quotation-view/${row?.id}` : `/buying/request-for-quotation/${row?.id}`)} >
+                    {`${row.status !== 'Draft' ? 'RFQ' : 'DRFT'} - ${row[row.status !== 'Draft' ? 'code' : 'draft_number'] ?? '-'}`}
                 </Box>
             ),
         },
@@ -36,11 +36,6 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
             sortable: false,
             selector: (row) => moment(row?.required_by).format("DD-MM-YYYY") || '-',
         },
-        // {
-        //     name: 'Draft Number',
-        //     sortable: false,
-        //     selector: (row) => row?.draft_number || '-',
-        // },
         {
             name: 'Status',
             sortable: false,

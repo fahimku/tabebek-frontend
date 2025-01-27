@@ -12,6 +12,7 @@ import { Dropdown } from '@mui/joy';
 import DropDowns from './DropDowns';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import MuiChip from 'src/components/form/MuiChip';
+import { useSelector } from 'react-redux';
 
 export const handleReqForQoutStatus = (status) => {
   var color = '';
@@ -36,6 +37,9 @@ export const handleReqForQoutStatus = (status) => {
 const AddUpdateRequestQuotation = ({ isViewOnly }) => {
   const { id } = useParams();
 
+  const { singleRequestQuotation } = useSelector(state => state.RequestQuotationSlice);
+
+
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
 
@@ -56,8 +60,8 @@ const AddUpdateRequestQuotation = ({ isViewOnly }) => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/request-for-quotation" />
-            {id ? t('Update Request For Qoutation') : t('Add Request For Qoutation')}
-            <Box sx={{ ml: 1 }}>{handleReqForQoutStatus(isViewOnly ? 'Approved' : id ? 'Draft' : 'New')}</Box>
+            {id ? singleRequestQuotation?.status !== "Draft" ? t("Request For Qoutation"): t('Update Request For Qoutation') : t('Add Request For Qoutation')}
+            <Box sx={{ ml: 1 }}>{handleReqForQoutStatus(  id ? singleRequestQuotation?.status : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         {/* <DropDowns /> */}

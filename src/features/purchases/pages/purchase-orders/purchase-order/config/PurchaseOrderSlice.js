@@ -44,38 +44,38 @@ const PurchaseOrderSlice = createSlice({
         );
         if (sIndex > -1) {
           arr[sIndex].quantity++;
-          item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price);
+          item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price) || 0;
           item.net_before_vat =
             item?.discount_type === '%'
               ? item?.discount === 0 || item?.discount_amount === 0
-                ? item?.gross_amount
-                : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100)
-              : getFixedAmount(item.gross_amount - item.discount_amount);
-          item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-          item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+                ? item?.gross_amount || 0
+                : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100) || 0
+              : getFixedAmount(item.gross_amount - item.discount_amount) || 0;
+          item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100) || 0;
+          item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount) || 0;
         } else {
           arr.push({
             id: '',
-            item_id: payload?.newValue?.id,
-            product_id: payload?.newValue?.id,
-            product_name: payload?.newValue?.product_name,
+            item_id: payload?.newValue?.id || "",
+            product_id: payload?.newValue?.id || "",
+            product_name: payload?.newValue?.product_name || "",
             code: `PRDT-${payload?.newValue?.product_code || '-'}` || '-',
             reference_id: '',
             reference_item_id: '',
             reference_section: 'Product',
-            unit_of_measure_id: payload?.newValue?.unit_type_information?.id,
+            unit_of_measure_id: payload?.newValue?.unit_type_information?.id || "",
             target_warehouse_id: '',
             price: payload?.newValue?.price || 0,
             quantity: payload?.newValue?.quantity || 1,
-            gross_amount: getGrossAmount(item?.price || 0, item?.quantity),
+            gross_amount: getGrossAmount(item?.price || 0, item?.quantity) || 0,
             discount: payload?.newValue?.discount || 0,
             discount_amount: payload?.newValue?.discount_amount || 0,
             vat: payload?.newValue?.tax_information?.precentage || 0,
             discount_type: payload?.newValue?.discount_type || '%',
-            net_before_vat: fNumber(item?.gross_amount - item?.discount_amount),
-            vat_amount: getFixedAmount((item?.net_before_vat * item?.vat) / 100),
-            tax_id: payload?.newValue?.tax_information?.id,
-            net_amount: fNumber(item?.net_before_vat + item?.vat_amount),
+            net_before_vat: fNumber(item?.gross_amount - item?.discount_amount) || 0,
+            vat_amount: getFixedAmount((item?.net_before_vat * item?.vat) / 100) || 0,
+            tax_id: payload?.newValue?.tax_information?.id || "",
+            net_amount: fNumber(item?.net_before_vat + item?.vat_amount) || 0,
             cost_center_id: '',
           });
         }
@@ -84,32 +84,32 @@ const PurchaseOrderSlice = createSlice({
           const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
           if (sIndex > -1) {
             arr[sIndex].quantity++;
-            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price);
+            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price) || 0;
             item.net_before_vat =
               item?.discount_type === '%'
                 ? item?.discount === 0 || item?.discount_amount === 0
-                  ? item?.gross_amount
-                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100)
-                : getFixedAmount(item.gross_amount - item.discount_amount);
-            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+                  ? item?.gross_amount || 0
+                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100) || 0
+                : getFixedAmount(item.gross_amount - item.discount_amount) || 0;
+            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100) || 0;
+            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount) || 0;
           } else {
-            const vat = newItem?.reference_information?.tax_information?.precentage;
-            const gross_amount = getGrossAmount(newItem?.price || 0, newItem?.quantity || 1);
-            const net_before_vat = fNumber(+gross_amount || 0 - item?.discount_amount || 0);
-            const vat_amount = getFixedAmount((+net_before_vat * vat) / 100);
-            const net_amount = fNumber(+net_before_vat + +vat_amount);
+            const vat = newItem?.reference_information?.tax_information?.precentage || 0;
+            const gross_amount = getGrossAmount(newItem?.price || 0, newItem?.quantity || 1) || 0;
+            const net_before_vat = fNumber(+gross_amount || 0 - item?.discount_amount || 0) || 0;
+            const vat_amount = getFixedAmount((+net_before_vat * vat) / 100) || 0;
+            const net_amount = fNumber(+net_before_vat + +vat_amount) || 0;
             arr.push({
               id: '',
-              item_id: newItem?.id,
-              product_id: newItem.reference_information?.id,
-              product_name: newItem.reference_information?.product_name,
-              code: `MR-${newItem?.reference_information?.product_code || '-'}`,
-              reference_id: newItem?.reference_id,
+              item_id: newItem?.id || "",
+              product_id: newItem.reference_information?.id || "",
+              product_name: newItem.reference_information?.product_name || "",
+              code: `MR-${newItem?.reference_information?.product_code || '-'}` || "",
+              reference_id: newItem?.reference_id || "",
               reference_item_id: newItem?.id || '',
               reference_section: 'Material Request Product',
-              unit_of_measure_id: newItem?.unit_of_measure_infromation?.id,
-              target_warehouse_id: newItem?.target_warehouse_information?.id,
+              unit_of_measure_id: newItem?.unit_of_measure_infromation?.id || "",
+              target_warehouse_id: newItem?.target_warehouse_information?.id || "",
               price: newItem?.price || 0,
               quantity: newItem?.quantity || 1,
               gross_amount,
@@ -119,45 +119,61 @@ const PurchaseOrderSlice = createSlice({
               discount_type: item?.discount_type || '%',
               net_before_vat,
               vat_amount,
-              tax_id: newItem?.reference_information?.tax_information?.id,
+              tax_id: newItem?.reference_information?.tax_information?.id || "",
               net_amount,
               cost_center_id: '',
             });
           }
         });
       } else if (payload?.check === 'ADD_REQUEST_FOR_QOUTATION') {
+        console.log(payload?.newValue);
         payload?.newValue?.items.forEach((newItem) => {
           const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
           if (sIndex > -1) {
             arr[sIndex].quantity++;
-            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price);
+            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price) || 0;
             item.net_before_vat =
               item?.discount_type === '%'
                 ? item?.discount === 0 || item?.discount_amount === 0
-                  ? item?.gross_amount
-                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100)
-                : getFixedAmount(item.gross_amount - item.discount_amount);
-            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+                  ? item?.gross_amount || 0
+                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100) || 0
+                : getFixedAmount(item.gross_amount - item.discount_amount) || 0;
+            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100) || 0;
+            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount) || 0;
           } else {
-            const price = newItem?.product_information?.items?.price || 0;
-            const quantity = newItem?.product_information?.items?.quantity || 1;
-            const gross_amount = getGrossAmount(price, quantity);
-            const vat = newItem?.product_information?.items?.reference_information?.tax_information?.precentage || 0;
+            const price = newItem?.product_information?.items?.price || newItem?.price || 0;
+            const quantity =
+              newItem?.product_information?.items?.quantity || newItem?.quantity || 1;
+            const gross_amount = getGrossAmount(price, quantity) || 0;
+            const vat =
+              newItem?.product_information?.items?.reference_information?.tax_information?.precentage ||
+              newItem?.product_information?.tax_information?.precentage ||
+              0;
             const net_before_vat = fNumber(+gross_amount - +item?.discount_amount || 0);
             const vat_amount = getFixedAmount((+net_before_vat * +vat) / 100);
-            const net_amount = fNumber(+net_before_vat + +vat_amount);
+            const net_amount = fNumber(+net_before_vat + +vat_amount) || 0;
             arr.push({
               id: '',
-              item_id: newItem?.id,
-              product_id: newItem?.product_id,
-              product_name: newItem?.product_information?.items?.reference_information?.product_name,
-              code: `RFQ-${newItem?.product_information?.items?.reference_information?.product_code || '-'}`,
-              reference_id: newItem?.product_information?.items?.reference_id,
+              item_id: newItem?.id || '',
+              product_id: newItem?.product_id || '',
+              product_name:
+                newItem?.product_information?.items?.reference_information?.product_name ||
+                newItem?.product_information?.product_name ||
+                '',
+              code:
+                `RFQ-${newItem?.product_information?.items?.reference_information?.product_code || newItem?.product_information?.product_code || '-'}` ||
+                '',
+              reference_id: newItem?.product_information?.items?.reference_id || '',
               reference_item_id: newItem?.product_information?.items?.id || '',
               reference_section: 'Request For Quotation',
-              unit_of_measure_id: newItem?.product_information?.items?.unit_of_measure_infromation?.id,
-              target_warehouse_id: newItem?.product_information?.items?.target_warehouse_information?.id,
+              unit_of_measure_id:
+                newItem?.product_information?.items?.unit_of_measure_infromation?.id ||
+                newItem?.product_information?.unit_of_measure_infromation?.id ||
+                '',
+              target_warehouse_id:
+                newItem?.product_information?.items?.target_warehouse_information?.id ||
+                newItem?.product_information?.target_warehouse_information?.id ||
+                '',
               price,
               quantity,
               gross_amount,
@@ -167,7 +183,10 @@ const PurchaseOrderSlice = createSlice({
               discount_type: newItem.discount_type || '%',
               net_before_vat,
               vat_amount,
-              tax_id: newItem?.product_information?.items?.reference_information?.tax_information?.id,
+              tax_id:
+                newItem?.product_information?.items?.reference_information?.tax_information?.id ||
+                newItem?.product_information?.tax_information?.id ||
+                '',
               net_amount,
               cost_center_id: '',
             });
@@ -178,15 +197,15 @@ const PurchaseOrderSlice = createSlice({
           const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
           if (sIndex > -1) {
             arr[sIndex].quantity++;
-            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price);
+            item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price) || "";
             item.net_before_vat =
               item?.discount_type === '%'
                 ? item?.discount === 0 || item?.discount_amount === 0
-                  ? item?.gross_amount
-                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100)
-                : getFixedAmount(item.gross_amount - item.discount_amount);
-            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+                  ? item?.gross_amount || ""
+                  : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100) || ""
+                : getFixedAmount(item.gross_amount - item.discount_amount) || "";
+            item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100) || "";
+            item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount) || "";
           } else {
             arr.push({
               id: '',
@@ -273,6 +292,7 @@ const PurchaseOrderSlice = createSlice({
     },
     clearItemsPurchaseOrder: (state, _) => {
       state.productMaterialRequestvendorQoutationData = [];
+      state.updateItemData = [];
     },
     handlePurchaseOrderActivityLogs: (state, { payload }) => {
       const arr = [...state.activityLogs];

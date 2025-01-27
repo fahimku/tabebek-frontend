@@ -5,20 +5,19 @@ import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from '@mui/material';
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import RequestQuotationDetails from './VendorRequestDetails';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Dropdown } from '@mui/joy';
-import DropDowns from './DropDowns';
 import VendorRequestDetails from './VendorRequestDetails';
 import AddressAndQuotation from './AddressAndQuotation';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
-import { handleVendorQoutationStatus } from '..';
+import { useSelector } from 'react-redux';
 
 const AddUpdateVendorQuotation = ({isViewOnly}) => {
   const { id } = useParams();
+
+  const { updatedItem } = useSelector(state => state.VendorQoutationSlice)
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
@@ -52,8 +51,8 @@ const AddUpdateVendorQuotation = ({isViewOnly}) => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/vendor-quotations" />
-            {id ? t('Update Vendor Quotation') : t('Add Vendor Quotation')}
-            <Box sx={{ ml: 1 }}>{handleVendorQoutationStatus(isViewOnly ? "Approved" : id ? "Draft" : 'New')}</Box>
+            {id ? updatedItem?.status !== "Draft" ? t("Vendor Qoutation") : t('Update Vendor Quotation') : t('Add Vendor Quotation')}
+            <Box sx={{ ml: 1 }}>{handleStatus(id ? updatedItem?.status : "New")}</Box>
           </HeadTitle>
         </TitleWrapper>
         {/* <DropDowns /> */}

@@ -34,8 +34,8 @@ const TableAction = ({ selectedItem, fetchList , body }) => {
     setMenu(null);
   };
   const handleApproved = () => {
-    navigate(`/buying/purchase-order-view/${selectedItem?.id}`);
-
+    navigate(`/buying/purchase-orders-view/${selectedItem?.id}`);
+    
     setMenu(null);
   };
 
