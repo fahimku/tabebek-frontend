@@ -24,6 +24,7 @@ import SowtImage from '../../assets/images/sowt-logo.png';
 import EarthyImage from '../../assets/images/earthy-logo.png';
 import ChildSparkImage from '../../assets/images/childspark-logo.png';
 import MyoImage from '../../assets/images/myo-logo.png';
+import eradahImage from '../../assets/images/childWillLogo.jpg';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 import { toast } from 'react-toastify';
@@ -70,6 +71,8 @@ const getSideImage = () => {
     imgSource = ChildSparkImage;
   } else if (location === 'https://myo.tabebek.com') {
     imgSource = MyoImage;
+  } else if (location === 'https://eradah.tabebek.com') {
+    imgSource = eradahImage;
   } else {
     imgSource = SideImage;
   }

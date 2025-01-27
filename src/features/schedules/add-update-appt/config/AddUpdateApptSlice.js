@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { invoiceCreditServicesCalc } from 'src/features/billing-new/service-orders/credit-service-order/credit-service-order-detail/utils';
 import { serviceOrderInsCalc } from 'src/features/billing-new/service-orders/insurance-service-order/utils';
 import { fTimeString } from 'src/utils/formatTime';
-import { computeBlockedSlots } from '../../appt-calendar/config/ApptCalendarSlice';
+import { computeBlockedSlots, dateFormate } from '../../appt-calendar/config/ApptCalendarSlice';
 
 const recurWeek = [
   {
@@ -78,7 +78,7 @@ const AddUpdateApptSlice = createSlice({
     apptPatientSearchList: [],
     apptStaffList: [],
     apptSpList: [],
-    notes:[],
+    notes: [],
     // billing state:
     billAssignServicesList: [],
     billAssignPackagesList: [],
@@ -127,7 +127,7 @@ const AddUpdateApptSlice = createSlice({
     },
     handleNote: (state, { payload }) => {
       var arr = [...state.notes];
-      if (payload?.check === "EDIT_NOTE") {
+      if (payload?.check === 'EDIT_NOTE') {
         arr[payload?.index].note = payload?.newValue;
       }
       state.notes = arr;
@@ -677,22 +677,25 @@ const AddUpdateApptSlice = createSlice({
         state.apptStaffList = data?.data;
       }
     },
-    ['apptAddUpdate/GetApptStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.apptSpList = data?.data;
+    ['apptAddUpdate/GetApptStaffSp/fulfilled']: (state, { payload }) => {
+      const { result, body } = payload;
+      if (result?.status === 200) {
+        state.apptSpList = result?.data?.data;
         var newDocArr = [
           {
             id: state.apptModalDetails?.staff_id?.id,
             name: state.apptModalDetails?.staff_id?.name,
             resourceId: state.apptModalDetails?.staff_id?.id,
-            roster_info: data?.roster_info,
+            roster_info: result?.data?.roster_info,
           },
         ];
-        state.apptStaffRoster = data?.roster_info;
-        const newBlockObj = computeBlockedSlots({
-          practitioner: newDocArr,
-        });
-        console.log({ newBlockObj });
+        state.apptStaffRoster = result?.data?.roster_info;
+        const newBlockObj = computeBlockedSlots(
+          {
+            practitioner: newDocArr,
+          },
+          dateFormate(body?.date)
+        );
         state.singleBlockSlots = newBlockObj;
       }
     },
