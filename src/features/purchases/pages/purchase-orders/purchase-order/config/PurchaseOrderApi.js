@@ -187,3 +187,45 @@ export const DeletePurchaseOrder = createAsyncThunk('purchaseOrder/DeletePurchas
     });
   return result;
 });
+
+export const CloseOnHoldStatusPurchaseOrder = createAsyncThunk(
+  'purchaseOrder/CloseOnHoldStatusPurchaseOrder',
+  async ({ id, ...body }) => {
+    let result = await apiInstance
+      .post(`close-purchase-order/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
+export const ReopenStatusPurchaseOrder = createAsyncThunk('purchaseOrder/ReopenStatusPurchaseOrder', async (id) => {
+  let result = await apiInstance
+    .get(`reopen-purchase-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const CancelStatusPurchaseOrder = createAsyncThunk(
+  'purchaseOrder/CancelStatusPurchaseOrder',
+  async ({ id, ...body }) => {
+    let result = await apiInstance
+      .post(`cancel-purchase-orders/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);

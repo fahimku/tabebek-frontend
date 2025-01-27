@@ -7,9 +7,12 @@ import GoBack from "src/components/ui/GoBack";
 import { t } from "i18next";
 import { handleStatus } from "src/features/billing-new/service-orders/service-order-table";
 import { TabPanel } from "src/components/ui/TabPanel";
+import { useSelector } from "react-redux";
 
-const AddUpdatePurchaseBill = () => {
+const AddUpdatePurchaseBill = ({isViewOnly}) => {
     const { id } = useParams();
+
+    const { viewPurchaseBill } = useSelector(state => state.PurchaseBillSlice)
     
     const [valueTab, setValueTab] = useState(0);
     const [show, setShow] = useState(false);
@@ -17,7 +20,7 @@ const AddUpdatePurchaseBill = () => {
     const tabs = [
         {
             Tab: <Tab label="Details" value={0} />,
-            TabPanel: <PurchaseBillDetails />
+            TabPanel: <PurchaseBillDetails isViewOnly={isViewOnly} />
         },
         {
             Tab: <Tab label="Address & Contact" value={1} disabled={true} />,
@@ -43,7 +46,7 @@ const AddUpdatePurchaseBill = () => {
                   <HeadTitle>
                       <GoBack to="/buying/purchase-bill" />
                       {id ? t("Update Purchase Bill") : t("Add Purchase Bill")}
-                      <Box sx={{ml:1}} > {handleStatus(id ? "Draft" : "New")} </Box>
+                      <Box sx={{ml:1}} > {handleStatus(id ? viewPurchaseBill?.status : "New")} </Box>
                   </HeadTitle>
               </TitleWrapper>
           </Box>

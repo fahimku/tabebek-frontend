@@ -1,26 +1,22 @@
 import { Grid } from "@mui/material"
 import { t } from "i18next"
-import { useEffect } from "react"
-import { useSelector } from "react-redux"
 import { useParams } from "react-router-dom"
-import MuiAutoComplete from "src/components/form/MuiAutoComplete"
 import MuiCheckBox from "src/components/form/MuiCheckBox"
 import MuiTextField from "src/components/form/MuiTextField"
 import CustomDatePicker from "src/components/form/ReactDatePicker"
 import { HeadTitle, TitleWrapper } from "src/services/shared/sharedStyle"
+import { handlePurchaseBillActivityLogs } from "../config/PurchaseBillSlice"
+import { useSelector } from "react-redux"
+import { useDispatch } from "react-redux"
+import moment from "moment"
 
-const CustomerDetails = ({watch , control, setValue}) => {
+const CustomerDetails = ({ watch, control, setValue, setIsDraft , isViewOnly}) => {
+    const dispatch = useDispatch()
+    const { viewPurchaseBill } = useSelector(state => state.PurchaseBillSlice);
+
+    const {userData} = useSelector(state => state.AuthSlice)
 
     const { id } = useParams();
-
-    const { purchaseOrderBill } = useSelector(state => state.PurchaseBillSlice)
-    console.log(purchaseOrderBill)
-    useEffect(() => {
-        if (purchaseOrderBill?.id || id) {
-            setValue("business_unit_id", purchaseOrderBill?.business_unit_information);
-            setValue("customer_name", "")
-       }
-    },[])
   return (
       <>
           <Grid container spacing={2}>
@@ -33,7 +29,7 @@ const CustomerDetails = ({watch , control, setValue}) => {
                 <MuiTextField
                     name="customer_name"
                     label={t("Name")}
-                    disabled={purchaseOrderBill?.id}
+                    disabled={true}
                     inputValue={watch("customer_name") || ""}
                     isRequired={false}
                     control={control}
@@ -46,7 +42,23 @@ const CustomerDetails = ({watch , control, setValue}) => {
                    <MuiCheckBox
                         name="edit_date_time"
                         label={t('Edit date and time')}
-                        control={control}
+                      control={control}
+                      disabled={isViewOnly}
+                      changehandler={newValue => {
+                          setValue("edit_date_time", newValue.target.checked);
+                          setIsDraft(true)
+                          if (id) {
+                              dispatch(
+                                  handlePurchaseBillActivityLogs({
+                                      check: "addUpdate",
+                                      id: "Edit date and time",
+                                      newLogs: newValue.target.checked,
+                                      updatedBy: userData?.name,
+                                      prevValue: !newValue.target.checked
+                                  })
+                              )
+                          }
+                      }}
                         rules={{
                         required: false,
                         }}
@@ -58,8 +70,22 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       label={t("Date")}
                       inputFormat="dd-MM-yyyy"
                       selected={watch("create_date") || ""}
-                      disabled={!watch("edit_date_time")}
-                      onChange={newValue => setValue("create_date", newValue)}
+                      disabled={!watch("edit_date_time") || isViewOnly}
+                      onChange={newValue => {
+                          setValue("create_date", newValue);
+                          setIsDraft(true)
+                          if (id) {
+                              dispatch(
+                                  handlePurchaseBillActivityLogs({
+                                      check: "addUpdate",
+                                      id: "Create date",
+                                      newLogs: moment(newValue).format("DD-MM-YYYY"),
+                                      updatedBy: userData?.name,
+                                      prevValue: viewPurchaseBill?.create_date || ""
+                                  })
+                              )
+                          }
+                      }}
                       control={control}
                       isRequired={false}
                       rules={{
@@ -73,8 +99,22 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       label={t("Time")}
                       type="time"
                       selected={watch("create_time") || ""}
-                      disabled={!watch("edit_date_time")}
-                      onChange={newValue => setValue("create_date", newValue)}
+                      disabled={!watch("edit_date_time") || isViewOnly}
+                      onChange={newValue => {
+                          setValue("create_date", newValue);
+                          setIsDraft(true);
+                          if (id) {
+                              dispatch(
+                                  handlePurchaseBillActivityLogs({
+                                      check: "addUpdate",
+                                      id: "Create time",
+                                      newLogs: moment(newValue).format("DD-MM-YYYY"),
+                                      updatedBy: userData?.name,
+                                      prevValue: viewPurchaseBill?.create_time || ""
+                                  })
+                              )
+                          }
+                      }}
                       control={control}
                       isRequired={false}
                       rules={{
@@ -88,7 +128,22 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       label={t("Account Date")}
                       inputFormat="dd-MM-yyyy"
                       selected={watch("account_date") || ""}
-                      onChange={newValue => setValue("account_date", newValue)}
+                      disabled={isViewOnly}
+                      onChange={newValue => {
+                          setValue("account_date", newValue);
+                          setIsDraft(true)
+                          if (id) {
+                              dispatch(
+                                  handlePurchaseBillActivityLogs({
+                                      check: "addUpdate",
+                                      id: "Account Date",
+                                      newLogs: moment(newValue).format("DD-MM-YYYY"),
+                                      updatedBy: userData?.name,
+                                      prevValue: viewPurchaseBill?.account_date || ""
+                                  })
+                              )
+                          }
+                      }}
                       control={control}
                       isRequired={false}
                       rules={{
@@ -102,7 +157,20 @@ const CustomerDetails = ({watch , control, setValue}) => {
                       label={t("Due Date")}
                       inputFormat="dd-MM-yyyy"
                       selected={watch("due_date") || ""}
-                      onChange={newValue => setValue("due_date", newValue)}
+                      disabled={isViewOnly}
+                      onChange={newValue => {
+                          setValue("due_date", newValue);
+                          setIsDraft(true)
+                          if (id) {
+                              handlePurchaseBillActivityLogs({
+                                  check: "addUpdate",
+                                  id: "Due Date",
+                                  newLogs: moment(newValue).format("DD-MM-YYYY"),
+                                  updatedBy: userData?.name,
+                                  prevValue: viewPurchaseBill?.due_date || ""
+                              })
+                          }
+                      }}
                       control={control}
                       isRequired={false}
                       rules={{
