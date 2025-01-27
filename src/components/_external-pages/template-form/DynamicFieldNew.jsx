@@ -2017,7 +2017,12 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={2}
+                                sx={{
+                                  textAlign: 'right',
+                                  direction: 'rtl',
+                                }}
+                              >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
@@ -2237,7 +2242,12 @@ console.log(templateData,"templateData");
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}>
+                                  <Grid container spacing={2}
+                                  sx={{
+                                    textAlign: 'right',
+                                    direction: 'rtl',
+                                  }}
+                                  >
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (
