@@ -999,6 +999,8 @@ console.log(templateData,"templateData");
   };  
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
+    const alignment = question?.alignmentRdoOrChbx;
+    const columns = question?.alignmentRdoOrChbxClmns || 1;
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -1929,11 +1931,23 @@ console.log(templateData,"templateData");
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
+                                <Grid container spacing={2}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id}
                                         control={
@@ -1950,8 +1964,10 @@ console.log(templateData,"templateData");
                                         label={radio?.value}
                                         sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                       />
+                                      </Grid>
                                     )
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -1999,12 +2015,24 @@ console.log(templateData,"templateData");
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
+                                <Grid container spacing={2}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id_+"arabic"}
                                         control={
@@ -2021,8 +2049,10 @@ console.log(templateData,"templateData");
                                         label={radio?.valueArabic}
                                         sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
                                       />
+                                       </Grid>
                                     ))
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -2113,12 +2143,24 @@ console.log(templateData,"templateData");
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 sx={{ textAlign: 'left' }}
                               >
+                                <Grid container spacing={2}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
+                                    <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      }
+                                      key={checkboxIndex}
+                                    >
                                     <FormControlLabel
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
                                       control={
@@ -2141,8 +2183,10 @@ console.log(templateData,"templateData");
                                       label={checkbox?.value}
                                       sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                     />
+                                    </Grid>
                                   ))
                                 )}
+                                </Grid>
                               </FormGroup>
                             </FormControl>
                             </Box>
@@ -2190,12 +2234,24 @@ console.log(templateData,"templateData");
                             <Box display="flex" width="100%">
                               <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                                 <FormGroup 
-                                  row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                  // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
+                                  <Grid container spacing={2}>
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (
+                                      <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      }
+                                      key={checkboxIndex}
+                                    >
                                       <FormControlLabel
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
@@ -2218,9 +2274,11 @@ console.log(templateData,"templateData");
                                         label={checkbox?.valueArabic}
                                         sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
                                       />
+                                      </Grid>
                                     )
                                   )
                                   )}
+                                  </Grid>
                                 </FormGroup>
                               </FormControl>
                             </Box>
