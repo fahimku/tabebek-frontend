@@ -1,10 +1,11 @@
 // const development = 'http://localhost/backend-before-start-service-order';
 // const eradah = 'https://app.tabebek.com';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
-// const myopanel = 'https://myopanel.tabebek.com';
 // const localhost = 'http://localhost/EMR28May';
-const portal = 'https://portal.tabebek.com';
+// const portal = 'https://portal.tabebek.com';
+const portal = 'http://212.227.240.195/tabebek';
 const childsparkpanel = 'https://childsparkpanel.tabebek.com';
+const myopanel = 'https://myopanel.tabebek.com';
 const movepanel = 'https://movepanel.tabebek.com';
 const aocpanel = 'https://aocpanel.tabebek.com';
 const bhcfmspanel = 'https://bhcfmspanel.tabebek.com';
@@ -32,6 +33,8 @@ const getSideImage = () => {
     development = earthypanel;
   } else if (location === 'https://childspark.tabebek.com') {
     development = childsparkpanel;
+  }else if (location === 'https://myo.tabebek.com') {
+    development = myopanel;
   } else if (location === 'https://demo.tabebek.com') {
     development = portal;
   } else {

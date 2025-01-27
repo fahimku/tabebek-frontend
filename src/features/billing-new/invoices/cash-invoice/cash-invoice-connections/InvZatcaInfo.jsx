@@ -11,11 +11,11 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadFileBaseUrl } from 'src/config/baseUrl';
 
-const ZatcaStyledBox = styled(Box)(({ zStatus }) => ({
+const ZatcaStyledBox = styled(Box)(({ color }) => ({
   marginBottom: '1rem',
   '.zStatus': {
     span: {
-      color: zStatus === 'Warning' ? '#b76e00' : '#b71d18',
+      color: color,
       fontWeight: 'bold',
       maginLeft: '10px',
     },
@@ -62,7 +62,6 @@ const InvZatcaInfo = () => {
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
   const ZErrorText = ({ item }) => {
-
     const handleDXLSX = async (item) => {
       const xmlFileUrl = `${downloadFileBaseUrl}${item?.xml}`; // Replace with your XML file URL
       try {
@@ -115,11 +114,7 @@ const InvZatcaInfo = () => {
                       <ZatcaXMLStyled>
                         <AttachFileIcon />
                         <p>{item?.xml}</p>
-                        <IconButton
-                          className="dIcon"
-                          onClick={() => handleDXLSX(item)}
-                          size="small"
-                        >
+                        <IconButton className="dIcon" onClick={() => handleDXLSX(item)} size="small">
                           <FileDownloadIcon />
                         </IconButton>
                       </ZatcaXMLStyled>

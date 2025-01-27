@@ -213,9 +213,26 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientFinantialInfoList = data;
         var tableLastAmt = data?.data[data?.data?.length - 1];
         state.patientTransferAmt = tableLastAmt?.test_balance || 0;
+        var arr = [];
+        var cTotal = 0;
+        data?.data?.forEach((item) => {
+          if (item?.type === 'Debit') {
+            cTotal += Number(item?.amount);
+          }
+          if (item?.type === 'Credit') {
+            cTotal -= Number(item?.amount);
+          }
+          arr.push({
+            ...item,
+            balance: cTotal,
+          });
+        });
+        state.patientFinantialInfoList = {
+          ...data,
+          data: arr,
+        };
       }
     },
     ['patient/PatientPackagesApi/fulfilled']: (state, { payload: { data, status } }) => {
