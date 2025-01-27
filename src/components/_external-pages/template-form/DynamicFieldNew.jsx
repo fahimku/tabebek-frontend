@@ -2017,7 +2017,12 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={2}
+                                sx={{
+                                  textAlign: 'right',
+                                  direction: 'rtl',
+                                }}
+                              >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
@@ -2144,7 +2149,7 @@ console.log(templateData,"templateData");
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
-                                sx={{ textAlign: 'left' }}
+                                // sx={{ textAlign: 'left' }}
                               >
                                 <Grid container spacing={2}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
@@ -2158,7 +2163,7 @@ console.log(templateData,"templateData");
                                           : alignment === 'vertical'
                                             ? 12 // Full width for vertical
                                             : 'auto' // Inline for horizontal
-                                      }
+                                      } 
                                       key={checkboxIndex}
                                     >
                                     <FormControlLabel
@@ -2237,7 +2242,12 @@ console.log(templateData,"templateData");
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}>
+                                  <Grid container spacing={2}
+                                  sx={{
+                                    textAlign: 'right',
+                                    direction: 'rtl',
+                                  }}
+                                  >
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (

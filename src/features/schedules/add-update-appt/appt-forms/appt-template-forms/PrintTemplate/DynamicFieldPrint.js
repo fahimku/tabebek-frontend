@@ -185,6 +185,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   };
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
+    const alignment = question?.alignmentRdoOrChbx;
+    const columns = question?.alignmentRdoOrChbxClmns || 1;
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -361,6 +363,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <TextField
@@ -405,6 +420,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     
@@ -462,6 +490,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <Box
@@ -504,6 +545,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <Typography component="span" color={question?.longTextArabic !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
 
@@ -560,6 +614,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <CustomDPWrapper color={'#FF4842'}>
@@ -606,6 +673,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                             </Typography>
                           
                             <CustomDPWrapper color={'#FF4842'}>
@@ -663,6 +743,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
@@ -746,6 +839,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                             </Typography>
                             <Box display="flex" width="100%">
                               <ToggleButtonGroup
@@ -846,6 +952,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Select
@@ -901,6 +1020,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'right',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescriptionArabic}
+                                    </Typography>
+                                  )}
                             </Typography>
                             <Select
                               size="small"
@@ -1014,23 +1146,46 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'left',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescription}
+                                    </Typography>
+                                  )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
+                                <Grid container spacing={2}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id}
                                         control={
                                           <Radio
-                                          sx={{
-                                            pointerEvents: 'none',
-                                          }}
+                                          sx={{pointerEvents: 'none', paddingTop: '2px', alignItems: "start" }}
                                           inputProps={{
                                             readOnly: true, 
                                           }}
@@ -1040,10 +1195,12 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left' }}
+                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                       />
+                                       </Grid>
                                     )
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -1074,35 +1231,65 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                             </Typography>
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
+                              >
+                                <Grid container spacing={2}
+                                sx={{
+                                  textAlign: 'right',
+                                  direction: 'rtl',
+                                }}
                               >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id_+"arabic"}
                                         control={
                                           <Radio
+                                            sx={{ paddingTop: '2px', alignItems: "start", pointerEvents: 'none', }}
                                             value={radio.valueArabic}
                                             checked={question.questionAnsArabic === radio.valueArabic}
-                                            sx={{
-                                              pointerEvents: 'none',
-                                            }}
                                             inputProps={{
                                               readOnly: true, 
                                             }}
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
                                       />
+                                      </Grid>
                                     ))
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -1182,25 +1369,48 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'left',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescription}
+                                    </Typography>
+                                  )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 sx={{ textAlign: 'left' }}
                               >
+                                <Grid container spacing={2}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
+                                    <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      }
+                                      key={checkboxIndex}
+                                    >
                                     <FormControlLabel
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
                                       control={
                                         <Checkbox
-                                          checked={checkbox?.valueAns || false} // Ensure unique binding
-                                          sx={{
-                                            pointerEvents: 'none',
-                                          }}
+                                          sx={{ paddingTop: '2px', alignItems: "start", pointerEvents: 'none', }}
+                                          checked={checkbox?.valueAns || false} // Ensure unique binding 
                                           inputProps={{
                                             readOnly: true, 
                                           }}
@@ -1208,10 +1418,12 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left' }}
+                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                     />
+                                    </Grid>
                                   ))
                                 )}
+                                </Grid>
                               </FormGroup>
                             </FormControl>
                             </Box>
@@ -1242,35 +1454,65 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                             </Typography>
                             <Box display="flex" width="100%">
                               <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                                 <FormGroup 
-                                  row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                  // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
+                                  <Grid container spacing={2}
+                                  sx={{
+                                    textAlign: 'right',
+                                    direction: 'rtl',
+                                  }}
+                                  >
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (
+                                      <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      }
+                                      key={checkboxIndex}
+                                    >
                                       <FormControlLabel
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
                                           <Checkbox
-                                            checked={checkbox?.valueAnsArabic || false} // Ensure unique binding
-                                            sx={{
-                                              pointerEvents: 'none',
-                                            }}
+                                            sx={{ paddingTop: '2px', alignItems: "start", pointerEvents: 'none' }}
+                                            checked={checkbox?.valueAnsArabic || false} // Ensure unique binding 
                                             inputProps={{
                                               readOnly: true, 
                                             }}
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
                                       />
+                                       </Grid>
                                     )
                                   )
                                   )}
+                                  </Grid>
                                 </FormGroup>
                               </FormControl>
                             </Box>
@@ -1352,6 +1594,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <Box>
@@ -1391,6 +1646,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     
@@ -1452,6 +1720,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <RefreshIcon />
                                           </IconButton>
                                         )} */}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                               </>
                             
@@ -1480,6 +1761,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     {/* {question.signatureType === 'Draw' && (
@@ -1562,6 +1856,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               *
                             </Typography>
                           )}
+                          {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                         </Typography>
 
                         <FormControlLabel
@@ -1646,6 +1953,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               *
                             </Typography>
                           )}
+                          {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
                         </Typography>
 
                         <FormControlLabel
@@ -1742,6 +2062,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                               </>
                             )}
@@ -1771,6 +2104,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                             <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     
