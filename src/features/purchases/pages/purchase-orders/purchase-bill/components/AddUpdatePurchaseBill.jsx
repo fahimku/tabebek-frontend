@@ -1,4 +1,4 @@
-import { Box, Grid, Tab, Tabs } from "@mui/material";
+import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import PurchaseBillDetails from "./PurchaseBillDetails";
@@ -8,6 +8,10 @@ import { t } from "i18next";
 import { handleStatus } from "src/features/billing-new/service-orders/service-order-table";
 import { TabPanel } from "src/components/ui/TabPanel";
 import { useSelector } from "react-redux";
+import PurchaseBillStatus from "./PurchaseBillStatus";
+import { MoreVert } from "@mui/icons-material";
+import DropDown from "src/components/ui/DropDown";
+import PurchaseBillCloseHoldcancellModal from "./PurchaseBillCloseHoldcancel";
 
 const AddUpdatePurchaseBill = ({isViewOnly}) => {
     const { id } = useParams();
@@ -16,6 +20,8 @@ const AddUpdatePurchaseBill = ({isViewOnly}) => {
     
     const [valueTab, setValueTab] = useState(0);
     const [show, setShow] = useState(false);
+      const [showModal, setShowModal] = useState(false);
+    
 
     const tabs = [
         {
@@ -49,6 +55,13 @@ const AddUpdatePurchaseBill = ({isViewOnly}) => {
                       <Box sx={{ml:1}} > {handleStatus(id ? viewPurchaseBill?.status : "New")} </Box>
                   </HeadTitle>
               </TitleWrapper>
+            {viewPurchaseBill?.status !== "Draft" && viewPurchaseBill?.status !== "Cancelled" && id && <PurchaseBillStatus row={viewPurchaseBill} />}
+              {viewPurchaseBill?.status !== "Draft" && id && <IconButton onClick={(e) => setShow(e.currentTarget)}>
+                  <MoreVert />
+              </IconButton>}
+              <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+                  <MenuItem onClick={()=>setShowModal(true)}>{viewPurchaseBill?.status === "Cancelled" ? "Amend" : "Cancel"}</MenuItem>
+              </DropDown>
           </Box>
           
           <Box sx={boxWrapper} >
@@ -67,6 +80,7 @@ const AddUpdatePurchaseBill = ({isViewOnly}) => {
                   </Grid>
               </Grid>
           </Box>
+          <PurchaseBillCloseHoldcancellModal show={showModal} close={() => setShowModal(false)} row={viewPurchaseBill} status={""} setStatus={()=>{}} />
       </>
   )
 }

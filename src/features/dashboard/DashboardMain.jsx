@@ -1265,26 +1265,26 @@ const DashboardMain = () => {
           </Grid>
         ) : (
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
                 <AnalyticstotalInvoice dataObj={dashboardOverviewList?.invoice_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsNewUsers dataObj={dashboardOverviewList?.patient_category_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} lg={2}>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
                 <AnalyticsTotalPayment dataObj={dashboardOverviewList?.payment} />
             </Grid>
 
-              <Grid item xs={12} md={6} lg={8}>
+              <Grid item xs={12} md={12} lg={8}>
                 {/* <AnalyticsConversionRates /> */}
                 <AnalyticsAppointmentBySpeciality />
               </Grid>
@@ -1294,14 +1294,14 @@ const DashboardMain = () => {
 
               </Grid>
               
-              <Grid item xs={12} md={6} lg={4}>
+              <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsRevenueServiceType />
               </Grid>
-              <Grid item xs={12} md={6} lg={4}>
+              <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsConversionRates />
               </Grid>
 
-              <Grid item xs={12} md={4} lg={4}>
+              <Grid item xs={12} lg={8} xl={4}>
                 <AnalyticsCurrentVisits />
 
               </Grid>

@@ -15,7 +15,7 @@ import { Add } from '@mui/icons-material';
 import ProductMaterialRequestVendorQoutationTable from './ProductMaterialRequestVendorQoutationTable';
 import AddProductMaterialRequestVendoeQoutation from './AddProductMaterialRequestVendoeQoutation';
 import { toast } from 'react-toastify';
-import { AddPurchaseOrder, GetAllPurchaseOrder, GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
+import { AddPurchaseOrder,GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
 import CalculationPurchaseOrderItems from './CalculationPurchaseOrderItems';
 import moment from 'moment';
 import { handlePurchaseOrderActivityLogs } from '../config/PurchaseOrderSlice';
@@ -67,13 +67,13 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
 
 
   useEffect(() => { 
-    if (id) {
-      dispatch(ViewPurchaseOrder(id)).unwrap().then(({ data }) => {
+    if (id || updateItemData?.id) {
+      dispatch(ViewPurchaseOrder(id || updateItemData?.id)).unwrap().then(({ data }) => {
         if (data?.success) {
           setValue("business_unit_id", data?.data?.business_unit_information);
           setValue("vendor_id", data?.data?.vendor_information);
           setValue("date", data?.data?.create_date);
-          setValue("valid_till", data?.data?.valid_till);
+          setValue("required_by", data?.data?.required_by || "");
           setValue("discount_amount", data?.data?.discount_amount);
           setValue("quantity", data?.data?.quantity);
           setValue("gross_amount", data?.data?.gross_amount);
@@ -85,7 +85,6 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
           setValue("paid_amount", data?.data?.paid_amount);
           setValue("paid_status", data?.data?.paid_status);
           setValue("pending_amount", data?.data?.pending_amount);
-          
         }
       })
     }
@@ -115,14 +114,20 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
       paid_status: "Unpaid",
       pending_amount:watch("net_amount") || 0,
       comment:watch("comment") || "",
-      status: isDraft ? "Draft" : "Approved",
+      status: id ? (isDraft ? "Draft" : "Approved") : "Draft",
       ...(id && { activity_log: activityLogs ?? "" }),
-      items: productMaterialRequestvendorQoutationData,
+      ...(!id && updateItemData?.id && { parent_order_id: updateItemData?.id ?? "" }),
+      ...(!id && updateItemData?.id && { master_order_id: updateItemData?.amend_from_information?.master_order_id || updateItemData?.id }),
+      items: id ? productMaterialRequestvendorQoutationData : productMaterialRequestvendorQoutationData?.map(item => ({
+        ...item,
+        id:""
+      })),
     }
+
 
     dispatch(id ? UpdatePurchaseOrder(obj) : AddPurchaseOrder(obj)).unwrap().then(({ data }) => {
       if (data?.success) {
-        dispatch(ViewPurchaseOrder(data?.data?.id))
+        navigate(`/buying/purchase-orders`)
       }
     }) 
     
@@ -147,7 +152,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        <Grid item xs={6} md={3}>
+        <Grid item xs={12} sm={6} md={3}>
           <MuiAutoComplete
             name="business_unit_id"
             label={t('Business Unit')}
@@ -176,7 +181,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
+        <Grid item xs={12} sm={6} md={3}>
           <MuiAutoComplete
             size="small"
             name="vendor_id"
@@ -209,7 +214,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
+        <Grid item xs={12} sm={6} md={3}>
           <CustomDatePicker
             name="date"
             label={t('Date')}
@@ -238,7 +243,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
+        <Grid item xs={12} sm={6} md={3}>
           <CustomDatePicker
             name="required_by"
             label={t('Required By')}
@@ -267,6 +272,17 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
             }}
           />
         </Grid>
+
+        {updateItemData?.amend_from_information?.parent_order_id && (
+          <Grid item xs={12} sm={6} md={3}>
+            <MuiTextField
+              type="text"
+              label="Amended From"
+              disabled={true}
+              inputValue={`Order-${updateItemData?.amend_from_information?.parent_order_id}`}
+            />
+          </Grid>
+        )}
         
 
         <Grid item xs={12}>

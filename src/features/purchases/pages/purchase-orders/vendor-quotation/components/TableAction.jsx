@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Delete, Edit } from '@mui/icons-material';
+import { Delete, Edit, Visibility } from '@mui/icons-material';
 import { DeleteVendorQoutation } from '../config/VendorQoutationApi';
 // import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 // import { handleServiceClone, handleServicesTable } from '';
@@ -40,11 +40,15 @@ const TableAction = ({ selectedItem, body, fetchList }) => {
 
   const handleEdit = () => {
     navigate(`/buying/vendor-quotations/${selectedItem?.id}`);
-
+    
     setMenu(null);
   };
-
-
+  
+  
+  const handleView = () => {
+    navigate(`/buying/vendor-quotations-view/${selectedItem?.id}`);
+    setMenu(null);
+  }
 
   const handleDelete = () => {
     setOpenDelete(true);
@@ -62,13 +66,19 @@ const TableAction = ({ selectedItem, body, fetchList }) => {
           {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
           )} */}
-          {customers?.edit && <MenuItem onClick={() => handleEdit()}>
+          {selectedItem?.status === "Draft" && <MenuItem onClick={() => handleEdit()}>
             <ListItemIcon>
               <Edit fontSize='small' />
             </ListItemIcon>
             <ListItemText>Edit</ListItemText>
           </MenuItem>}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>
+          {selectedItem?.status !== "Draft" && <MenuItem onClick={() => handleEdit()}>
+            <ListItemIcon>
+              <Visibility fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>View</ListItemText>
+          </MenuItem>}
+          {selectedItem?.status === "Draft" && <MenuItem onClick={() => handleDelete()}>
             <ListItemIcon>
               <Delete fontSize='small' />
             </ListItemIcon>

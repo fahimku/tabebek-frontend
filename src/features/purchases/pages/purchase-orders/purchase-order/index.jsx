@@ -192,10 +192,11 @@ const PricingOrder = () => {
                     const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
                     result.push([
                       rowNumber,
-                      row?.create_date || "",
-                      row?.required_by || "",
+                      moment(row?.create_date).format("DD-MM-YYYY") || "",
+                      moment(row?.required_by).format("DD-MM-YYYY") || "",
                       row?.draft_number || "",
                       row?.status,
+                      row?.paid_status
                     ]);
                     return result;
                   }, []);
@@ -207,7 +208,8 @@ const PricingOrder = () => {
                       "CREATE DATE",
                       "REQUIRED BY",
                       "DRAFT NUMBER",
-                      "STATUS"
+                      "STATUS",
+                      'PAID_STATUS'
                     ],
                     ...(flattenedArray || []),
                   ],

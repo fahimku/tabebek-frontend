@@ -97,14 +97,12 @@ const RequestQuotationDetails = ({isViewOnly}) => {
           .unwrap()
           .then(({ data : {success, data} }) => {
             if (success) {
-              console.log(data);
               const vendors = data?.vendors.map(vendor => ({ vendor_id: vendor.vendor_id, id:vendor?.id }));
               setValue("business_unit_id", data?.business_unit_information);
               setValue("date", data?.request_date);
               setValue("required_by", data?.required_by);
               setValue("vendors", vendors);
               data?.items.map((item, index) => {
-                console.log(item.material_request_id)
                 setValue(`items[${index}].id`,item?.id)
                 setValue(`items[${index}].required_by`,item.required_by);
                 setValue(`items[${index}].quantity`, item.quantity);
@@ -150,7 +148,6 @@ const RequestQuotationDetails = ({isViewOnly}) => {
         item.unit_of_measure_id
       );
     });
-    console.log(items)
     if (!businessUnitId) {
       toast.warn("Please, select a business unit first.");
       return;
@@ -183,7 +180,6 @@ const RequestQuotationDetails = ({isViewOnly}) => {
         item.unit_of_measure_id
       );
     });
-    console.log(items)
     if (!businessUnitId) {
       toast.warn("Please, select a business unit first.");
       return;

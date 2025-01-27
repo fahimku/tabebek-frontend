@@ -61,7 +61,7 @@ const AddSupliersItem = ({ open, close, title, setIsDraft }) => {
             name: "Action",
             button: true,
             selector:(row) => (
-                <IconButton onClick={()=>handleAddItem(row)} >
+                <IconButton onClick={()=>handleAddItem(row)} disabled={isViewOnly} >
                     <AddBox />
                 </IconButton>
             )

@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Controller } from 'react-hook-form';
 import DatePicker from 'react-datepicker';
@@ -21,6 +21,37 @@ const CustomDatePickerFrmHok = ({
   errors,
   ...props
 }) => {
+  const parentCellRef = useRef(null);
+
+  const handleCalendarOpen = useCallback(() => {
+    // Find parent table cell when calendar opens
+    const input = document.activeElement;
+    const tableCell = input?.closest('.hZZlND');
+    if (tableCell) {
+      tableCell.style.overflow = 'visible';
+      parentCellRef.current = tableCell;
+    }
+  }, []);
+
+  const handleCalendarClose = useCallback(() => {
+    // Reset overflow when calendar closes
+    if (parentCellRef.current) {
+      parentCellRef.current.style.overflowY = 'hidden';
+      parentCellRef.current.style.overflowx = 'scroll';
+      parentCellRef.current = null;
+    }
+  }, []);
+
+  // Cleanup if component unmounts with open calendar
+  useEffect(() => {
+    return () => {
+      if (parentCellRef.current) {
+        parentCellRef.current.style.overflowY = 'hidden';
+        parentCellRef.current.style.overflowX = 'hidden';
+      }
+    };
+  }, []);
+
   return (
     <Controller
       name={name}
@@ -47,6 +78,8 @@ const CustomDatePickerFrmHok = ({
                 peekNextMonth
                 showMonthDropdown
                 showYearDropdown
+                onCalendarOpen={handleCalendarOpen}
+                onCalendarClose={handleCalendarClose}
                 dropdownMode="select"
                 todayButton="Today"
                 isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
@@ -55,7 +88,7 @@ const CustomDatePickerFrmHok = ({
             </CustomDPWrapper>
             {error && <FormHelperText error={Boolean(error)}>{error.message}</FormHelperText>}
           </>
-        );
+        )
       }}
     />
   );
