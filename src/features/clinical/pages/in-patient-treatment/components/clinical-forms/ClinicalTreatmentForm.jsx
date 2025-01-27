@@ -533,8 +533,8 @@ const ClinicalTreatmentForm = ({
 
   const handleEdit = (data) => {
     templateID = data?.id; 
-    // setShow(true); 
-    setShowEdit(true); 
+    setShow(true); 
+    // setShowEdit(true); 
     
     // dispatch(viewAppointmentTemplateNote(data?.id))
     // dispatch(ViewPatientIDTemplate(data?.id))
@@ -565,6 +565,7 @@ const ClinicalTreatmentForm = ({
   };
 
   const handleNewForm = () => {
+    templateID = "";
     setShow(true);
     handleRefresh();
   };
@@ -575,7 +576,8 @@ const ClinicalTreatmentForm = ({
   return (
     <>
       <Grid container spacing={2}>
-        {show && !disabledStatus && (
+        {/* {show && !disabledStatus && ( */}
+        {show && (
           <Grid item xs={12}>
             <Grid
               container
@@ -593,21 +595,25 @@ const ClinicalTreatmentForm = ({
                     ) : (
                       <ArrowForwardIcon onClick={() => handleBackToList()} />
                     )}
-                    {t(singleNoteId ? 'update note' : 'add note')}
+                    {/* {t(singleNoteId ? 'update note' : 'add note')} */}
+                    {t(templateID ? 'update template' : 'add template')}
+                    {!templateID &&
                     <IconButton onClick={() => handleRefresh()}>
                       <RefreshIcon />
                     </IconButton>
+                    }
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
-              {singleNoteId ? (
-                <Grid item xs={12} marginBottom={2}>
-                  <MuiTextField
-                    label=""
-                    inputValue={singleTreatmentNoteObj?.template_information?.name}
-                    disabled={true}
-                  />
-                </Grid>
+              {templateID ? (
+                // <Grid item xs={12} marginBottom={2}>
+                //   <MuiTextField
+                //     label=""
+                //     inputValue={singleTreatmentNoteObj?.template_information?.name}
+                //     disabled={true}
+                //   />
+                // </Grid>
+                ""
               ) : (
                 <>
                   <Grid item xs={12} marginBottom={2}>
@@ -657,9 +663,14 @@ const ClinicalTreatmentForm = ({
                   marginBottom: '1rem',
                 }}
               >
+                {templateID ?
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+                :
+                <TemplateSignatureForm/>
+                }
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
 
-                {singleNoteId || tempObj ? (
+                {/* {singleNoteId || tempObj ? (
                   <>
                     {singleTreatmentNoteObj.attach_service ||
                       (singleTreatmentNoteObj?.template_information?.attach_service && (
@@ -678,7 +689,7 @@ const ClinicalTreatmentForm = ({
                       ))}
                   </>
                 ) : null}
-                {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))} */}
                 {/* {singleNoteId || tempObj ? (
                   <>
                     {singleTreatmentNoteObj?.template_information?.attach_body_charts ||
@@ -686,11 +697,11 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null} */}
               </Grid>
-              <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+              {/* <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
-              </Grid>
+              </Grid> */}
             </Grid>
           </Grid>
         )}
@@ -712,7 +723,7 @@ const ClinicalTreatmentForm = ({
                     startIcon={<AddIcon />}
                     onClick={() => handleNewForm()}
                   />
-                  <PatientProgressNoteHistory disabledStatus={disabledStatus} />
+                  {/* <PatientProgressNoteHistory disabledStatus={disabledStatus} /> */}
                 </Wrapper>
               </TitleWrapper>
             </Grid>
@@ -757,26 +768,6 @@ const ClinicalTreatmentForm = ({
           </>
         )}
 
-        {/* <DialogAnimate fullScreen open={showEdit}>
-          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-          <DialogActions
-            sx={{
-              zIndex: 9,
-              padding: '12px !important',
-              boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
-            }}
-          >
-            <Tooltip title="Close">
-              <IconButton color="inherit" onClick={handleEditClose}>
-                <Icon icon={closeFill} />
-              </IconButton>
-            </Tooltip>
-          </DialogActions>
-          <Box>
-              <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
-          </Box>
-          </Box>
-        </DialogAnimate> */}
       <Dialog
         fullScreen
         open={showEdit}

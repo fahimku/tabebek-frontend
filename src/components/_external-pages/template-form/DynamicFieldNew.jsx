@@ -279,6 +279,7 @@ console.log(templateData,"templateData");
     };
   
     console.log(updateBody, "updateBody");
+    console.log(body, "body");
   
     if(editTemplate) {
       try {
@@ -290,10 +291,10 @@ console.log(templateData,"templateData");
         }
       } catch (error) {
         console.log(error,"error");
-        toast.error('An error occurred while submitting the form.');
+        toast.error('An error occurred while updating the form.');
       }
       finally {
-        setIsSubmitting(false); // Reset loading state after API call
+        setIsSubmitting(false);
       }
     }
     else {
@@ -1951,6 +1952,7 @@ console.log(templateData,"templateData");
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
                                       control={
                                         <Checkbox
+                                          sx={{ paddingTop: '2px', alignItems: "start" }}
                                           checked={checkbox?.valueAns || false} // Ensure unique binding
                                           onChange={(e) => {
                                             const newValue = e.target.checked;
@@ -1966,7 +1968,7 @@ console.log(templateData,"templateData");
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left' }}
+                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                     />
                                   ))
                                 )}
@@ -2014,6 +2016,7 @@ console.log(templateData,"templateData");
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
                                           <Checkbox
+                                            sx={{ paddingTop: '2px', alignItems: "start" }}
                                             checked={checkbox?.valueAnsArabic || false} // Ensure unique binding
                                             onChange={(e) => {
                                               const newValue = e.target.checked;
@@ -2029,7 +2032,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
                                       />
                                     )
                                   )
@@ -2354,7 +2357,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={
-                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
+                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary" sx={{ marginTop: "6px"}}>
                                             {question?.questionTitle}
                                             {question?.isRequired && (
                                               <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -2368,6 +2371,7 @@ console.log(templateData,"templateData");
                                             )}
                                           </Typography>
                                         }
+                                        sx={{ alignItems: "start"}}
                                       />
                                       {question.termsAndConditions && (
                                           <Box
@@ -2407,6 +2411,7 @@ console.log(templateData,"templateData");
                                             fontSize: '12px',
                                             textAlign: 'right',
                                             direction: 'rtl',
+                                            marginTop: "6px"
                                         }}
                                     >
                                         {question?.questionTitleArabic}
@@ -2444,7 +2449,7 @@ console.log(templateData,"templateData");
                                           )}
                                         </Typography>
                                       }
-                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
                                     />
                                     {question.termsAndConditionsArabic && (
                                       <Box
