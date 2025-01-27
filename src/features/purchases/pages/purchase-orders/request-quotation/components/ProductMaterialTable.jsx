@@ -88,7 +88,8 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                     }}
                     control={control}
                 />
-            )
+            ),
+            width:"12rem"
         },
         {
             name: "Quantity",

@@ -4,7 +4,7 @@ import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/share
 import { useNavigate } from 'react-router-dom';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { useCallback, useEffect, useState } from 'react';
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import PurchaseBillFilters from './components/PurchaseBillFilters';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -13,6 +13,10 @@ import moment from 'moment';
 import { GetAllPurchaseBill } from './config/PurchaseBillApi';
 import { handlePurchaseBillFilters } from './config/PurchaseBillSlice';
 import PurchaseBillDataTable from './components/PurchaseBillDataTable';
+import { MoreVert } from '@mui/icons-material';
+import DropDown from 'src/components/ui/DropDown';
+import ImportModal from 'src/components/ui/ImportModal';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PurchaseBill = () => {
     const dispatch = useDispatch();
@@ -38,6 +42,8 @@ const PurchaseBill = () => {
     const [rowsPerPage1, setRowsPerPage1] = useState(10);
     const [totalRows, setTotalRows] = useState(0);
     const [loading, setLoading] = useState(false);
+    const [menu1, setMenu1] = useState(null);
+    const [show1, setShow1] = useState(false);
 
     const body = {
         paid_status: "",
@@ -97,7 +103,6 @@ const PurchaseBill = () => {
           limit: 10,
           start_date: "",
           end_date: "",
-          required_by: "",
           business_unit_id: logedinBusinessunitList[0]?.id,
           status: '',
           draft_number: "",
@@ -122,7 +127,58 @@ const PurchaseBill = () => {
 
     const handleFilters = () => {
         fetchList(body);
-    }
+  }
+  
+  const handleExportExcel = async () => {
+    const body = {
+      start_point: 0,
+      limit: totalRows,
+      start_date: "",
+      end_date: "",
+      business_unit_id: logedinBusinessunitList[0]?.id,
+      status: "",
+      draft_number: "",
+      code: "",
+      vendor_id: "",
+      paid_status: ""
+    };
+
+    dispatch(GetAllPurchaseBill(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row, index) => {
+              const currentPage = 1;
+              const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
+              result.push([
+                rowNumber,
+                moment(row?.create_date).format("DD-MM_YYYY") || "",
+                row?.draft_number || "",
+                row?.status,
+                row?.paid_status,
+              ]);
+              return result;
+            }, []);
+
+          handleDownloadXLSX(
+            [
+              [
+                "CODE",
+                "CREATE DATE",
+                "DRAFT NUMBER",
+                "STATUS",
+                "PAID_STATUS"
+              ],
+              ...(flattenedArray || []),
+            ],
+            'Purchase Bill'
+          );
+        }
+    })
+  }
 
   return (
     <>
@@ -135,6 +191,14 @@ const PurchaseBill = () => {
             handleFilter={() => setIsShowFilter(!isShowFilter)}
             handleRefresh={handleRefresh}
           />
+          <IconButton sx={{ ml: 0.5 }}>
+            <MoreVert onClick={(e) => setMenu1(e.currentTarget)} />
+          </IconButton>
+          {/* <MuiIcon color="primary" statusImage={} /> */}
+          <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
+            <MenuItem onClick={() => setShow1(true)}>{t('import')}</MenuItem>
+            <MenuItem onClick={handleExportExcel}>{t('Export as excel')}</MenuItem>
+          </DropDown>
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -159,6 +223,8 @@ const PurchaseBill = () => {
           </Grid>        
         </Grid>
       </Box>
+      <ImportModal open={show1} close={() => setShow1(false)} name="customers" type="customer" />
+
     </>
   );
 };
