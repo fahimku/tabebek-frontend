@@ -2149,7 +2149,7 @@ console.log(templateData,"templateData");
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
-                                sx={{ textAlign: 'left' }}
+                                // sx={{ textAlign: 'left' }}
                               >
                                 <Grid container spacing={2}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
@@ -2163,7 +2163,7 @@ console.log(templateData,"templateData");
                                           : alignment === 'vertical'
                                             ? 12 // Full width for vertical
                                             : 'auto' // Inline for horizontal
-                                      }
+                                      } 
                                       key={checkboxIndex}
                                     >
                                     <FormControlLabel
