@@ -55,6 +55,7 @@ import {
   handleCalSlot,
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import { StarRate } from '@mui/icons-material';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -449,6 +450,64 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   };
 
   const tableColums = [
+    {
+      name: '#',
+      sortable: false,
+      omit: false,
+      grow: 0,
+      minWidth: '8rem',
+      cell: (_, index) => {
+        return (
+          <Box display="flex" alignItems="center">
+            {/* <IconButton
+              // onClick={() => handlePinedRow(item, index)}
+              sx={{
+                '.MuiSvgIcon-root': {
+                  fontSize: '20px',
+                  rotate: '30deg',
+                  // color: item?.pin_status ? 'green' : '#cfcfcf',
+                  '&:hover': {
+                    color: 'green',
+                  },
+                },
+              }}
+            >
+              <StarRate />
+            </IconButton> */}
+            <span>{`${index + 1}.`}</span>
+          </Box>
+        );
+      },
+      selector: (_, index) => `${index + 1}.`,
+    },
+    // {
+    //   name: t('appt_id'),
+    //   sortable: false,
+    //   omit: false,
+    //   grow: 0,
+    //   cell: (row) => {
+    //     return (
+    //       <>
+    //         <IconButton
+    //           // onClick={() => handlePinedRow(item, index)}
+    //           sx={{
+    //             '.MuiSvgIcon-root': {
+    //               fontSize: '20px',
+    //               rotate: '30deg',
+    //               color: item?.pin_status ? 'green' : '#cfcfcf',
+    //               '&:hover': {
+    //                 color: 'green',
+    //               },
+    //             },
+    //           }}
+    //         >
+    //           <StarRate />
+    //         </IconButton>
+    //       </>
+    //     );
+    //   },
+    //   selector: (row) => row?.appointment_id,
+    // },
     {
       name: t('date'),
       sortable: false,
