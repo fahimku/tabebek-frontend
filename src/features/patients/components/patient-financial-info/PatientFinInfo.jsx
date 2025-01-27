@@ -1,35 +1,32 @@
 import { pWrapper } from '../AddUpdatePatient';
-import {
-  Box,
-  Grid,
-  IconButton,
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-  TableCell,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import AddIcon from '@mui/icons-material/Add';
 import PatientFinInfoTable from './financial-info-table/PatientFinInfoTable';
 import { PatientFinantialInfo } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
-// import PatientFinInfoHeader from './PatientFinInfoHeader';
-// import PatientFinInfoFilters from './PatientFinInfoFilters';
+import PatientFinInfoHeader from './PatientFinInfoHeader';
+import PatientFinInfoFilters from './PatientFinInfoFilters';
+import { useForm } from 'react-hook-form';
 
 const PatientFinInfo = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const dataFetchRef = useRef(false);
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
+
+  const { control, watch, setValue } = useForm({
+    defaultValues: {
+      start_date: null,
+      end_date: null,
+      business_unit_id: null,
+    },
+  });
+
   const [loading, setLoading] = useState(false);
 
-  const body = {
+  var body = {
     patient_id: id,
     business_unit_id: '',
     start_date: '',
@@ -52,12 +49,19 @@ const PatientFinInfo = () => {
     dataFetchRef.current = true;
     fetchList();
   }, []);
+
   return (
     <>
       <Box sx={pWrapper}>
         <Grid container spacing={2} marginBottom>
-          {/* <PatientFinInfoHeader /> */}
-          {/* <PatientFinInfoFilters /> */}
+          <PatientFinInfoHeader fetchList={fetchList} />
+          <PatientFinInfoFilters
+            body={body}
+            fetchList={fetchList}
+            control={control}
+            setValue={setValue}
+            watch={watch}
+          />
           <PatientFinInfoTable tableData={patientFinantialInfoList?.data} loading={loading} />
         </Grid>
       </Box>

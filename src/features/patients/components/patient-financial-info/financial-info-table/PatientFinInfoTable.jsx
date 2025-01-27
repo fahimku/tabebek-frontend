@@ -1,5 +1,5 @@
 import { Grid, IconButton, Typography } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
@@ -7,45 +7,69 @@ import PatientFinInfoTableAction from './PatientFinInfoTableAction';
 import { Print, Settings } from '@mui/icons-material';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import moment from 'moment';
+import PatientFinInfoNestedTable from './PatientFinInfoNestedTable';
 
 const PatientFinInfoTable = ({ tableData, loading }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  const FinancialTrnscText = ({ row }) => {
+    var str = '';
+    if (row?.transaction_type === 'Invoice') {
+      str = `Invoice No. ${row?.code} `;
+    } else if (row?.transaction_type === 'Receipt') {
+      // var valuestr =
+      //   row?.invoice_receipt?.length > 0
+      //     ? `(${row?.invoice_receipt?.map((i) => `Invoice No. ${i?.code || ''}`).toString()})`
+      //     : `(${row?.service_order_receipts?.map((i) => `Service Order No. ${i?.order_number || ''}`).toString()})`;
+      str = `Receipt No. ${row?.code}`;
+    }
+    var fullStr = (
+      <>
+        {/* <span>{row?.transaction_type}</span>
+        <br /> */}
+        <span>{str}</span>
+      </>
+    );
+    return <CustomTableCell value={fullStr} />;
+  };
+
   const tableColumns = [
     {
-      name: 'Sr.',
+      name: '#',
       sortable: false,
       omit: false,
-      selector: (row, index) => `${index + 1 ?? '-'} ` || '-',
+      maxWidth: '80px',
+      selector: (row, index) => `${index + 1}. `,
     },
     {
       name: 'Business Unit',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.business_unit || ''} `} />,
-      selector: (row) => row?.business_unit || '-',
+      cell: (row) => <CustomTableCell value={`${row?.business_unit_information?.name || '-'} `} />,
+      selector: (row) => row?.business_unit_information?.name || '-',
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.date || ''} `} />,
-      selector: (row) => row?.date || '-',
+      cell: (row) => <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
+      selector: (row) => row?.create_date || '-',
     },
     {
       name: 'Transaction',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.transaction || ''} `} />,
-      selector: (row) => row?.transaction || '-',
+      cell: (row) => <FinancialTrnscText row={row} />,
+      selector: (row) => row?.transaction_type || '-',
     },
     {
       name: 'Debit',
       sortable: false,
       omit: false,
       selector: (row) => {
-        var debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
+        var debitTotal = row?.type === 'Debit' ? row?.amount : 0;
         return (
           <Typography variant="caption" color="red">
             {fNumber(debitTotal)}
@@ -58,7 +82,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       sortable: false,
       omit: false,
       selector: (row, index) => {
-        var creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
+        var creditTotal = row?.type === 'Credit' ? row?.amount : 0;
         return (
           <Typography
             variant="caption"
@@ -66,7 +90,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
               color: '#008000',
             }}
           >
-            {fNumber(row?.credit)}
+            {fNumber(creditTotal)}
           </Typography>
         );
       },
@@ -81,10 +105,10 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
           <Typography
             variant="caption"
             sx={{
-              color: row?.balance?.includes('(') || row?.balance?.includes(')') ? '#008000' : 'red',
+              color: row?.balance < 0 ? '#008000' : 'red',
             }}
           >
-            {row?.balance || 0}
+            {row?.balance < 0 ? `(${Math.abs(row?.balance)})` : row?.balance}
           </Typography>
         );
       },
@@ -114,6 +138,8 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
+  const ExpandedComponent = useCallback(({ data }) => <PatientFinInfoNestedTable selectedItem={data} />, []);
+
   return (
     <>
       <Grid item xs={12}>
@@ -133,6 +159,8 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
           fixedHeader
           highlightOnHover
           pointerOnHover
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
           customStyles={customStyles}
         />
         <DataTableSettingModal

@@ -61,11 +61,11 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const apptStatus = roleHasPermissionList?.appointment_status || null;
-  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(",")?.map(Number);
-  const filteredStatusArray = apptStatusList.filter(item => idsStatusArray?.includes(item?.id))
-  
+  const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+
   const [show1, setShow1] = useState(null);
 
   const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;
@@ -136,7 +136,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
         {selectedItem?.appt_status_information?.name}
       </Button>
       <DropDown control={show1} ddWidth="11rem" setcontrol={setShow1} mtop="1.7rem">
-        {apptStatusList?.map((item) => { 
+        {apptStatusList?.map((item) => {
           const isEnabled = filteredStatusArray.some((status) => status?.id === item?.id); // Check if the item is in filteredStatusArray
           return (
             <MenuItem
@@ -170,7 +170,6 @@ const TableApptStatus = ({ selectedItem, index }) => {
             </MenuItem>
           );
         })}
-
       </DropDown>
       <HtmlTooltip
         title={
@@ -566,7 +565,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
-  const ExpandedComponent = React.useCallback(({ data }) => <ServicesDetailsTable selectedItem={data} />, [tableData]);
+  const ExpandedComponent = React.useCallback(
+    ({ data }) => (data?.services?.length > 0 ? <ServicesDetailsTable selectedItem={data} /> : ''),
+    [tableData]
+  );
 
   const contextActions = React.useMemo(() => {
     const isStatus = selectedRows?.find((i) => i?.appt_status_information?.no_edit);
@@ -795,7 +797,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         highlightOnHover
         pointerOnHover
         expandableRows
-        expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+        expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
         expandableRowsComponent={ExpandedComponent}
       />
       <DataTableSettingModal

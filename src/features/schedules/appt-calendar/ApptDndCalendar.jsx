@@ -235,7 +235,17 @@ const ApptDndCalendar = () => {
 
   const slotPropGetter = (date, resourceId) => {
     const slotKey = `${date?.toISOString()}_${resourceId}`;
-    if (blockList?.has(slotKey)) {
+    const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === resourceId);
+    if (!selectedRoster?.roster_info?.roster?.available_status) {
+      return {
+        style: {
+          background: 'rgb(216 216 216 / 39%)',
+          borderTop: 'none',
+          pointerEvents: 'none', // Prevent interactions with disabled slots
+          cursor: 'not-allowed',
+        },
+      };
+    } else if (blockList?.has(slotKey)) {
       return {
         style: {
           background: 'rgb(216 216 216 / 39%)',

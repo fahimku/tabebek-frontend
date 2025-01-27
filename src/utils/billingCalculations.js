@@ -51,6 +51,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
         order_type: i?.service_type,
         patient_vat_amount: sVatAmt,
         net_patient_share: sNetAmt,
+        patient_share: sNetBeforeVat,
         net_ins_credit_share: 0,
         ins_credit_vat_amount: 0,
         ins_credit_vat_exempt: 0,
