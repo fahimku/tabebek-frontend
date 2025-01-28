@@ -12,7 +12,7 @@ import { handleAddSupplierItem } from '../config/RequestQuotationSlice'
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate'
 import DataTablePagination from 'src/components/ui/DataTablePagination'
 
-const AddSupliersItem = ({ open, close, title, setIsDraft }) => {
+const AddSupliersItem = ({ open, close, title, setIsDraft, isViewOnly }) => {
 
     const dispatch = useDispatch();
 

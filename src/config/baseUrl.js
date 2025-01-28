@@ -1,5 +1,7 @@
-const localWorking = 'http://212.227.240.195/tabebek';
-// const localWorking = 'http://localhost/tabebek-workingdirectory';
+
+// const localWorking = 'http://212.227.240.195/tabebek';
+const localWorking = 'http://localhost/tabebek-workingdirectory';
+// const portal = 'https://eradah.tabebek.net';
 const portal = 'https://portal.tabebek.com';
 // const portal = 'http://212.227.240.195/tabebek';
 const eradah = 'https://app.tabebek.com';
@@ -46,11 +48,11 @@ const getSideImage = () => {
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
 
-export const respondIOUrl = `https://api.respond.io/v2`;
-export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
-
-export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+// export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
 export const downloadFileBaseUrl = `${getSideImage()?.development}/public/invoice_xml/`;
+// export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
 
-// export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
-// export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
+export const respondIOUrl = `https://api.respond.io/v2`;
+
+export const baseUrl = 'https://portal.tabebek.com/public/apiV1/'; 
+export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

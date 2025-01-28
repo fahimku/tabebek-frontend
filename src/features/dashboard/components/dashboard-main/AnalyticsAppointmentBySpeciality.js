@@ -2,12 +2,15 @@ import { merge } from 'lodash';
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 // material
-import { Box, Card, CardHeader, MenuItem, Select, FormControl, Grid } from '@material-ui/core';
+import { Box, Card, CardHeader, MenuItem, Select, FormControl, Grid, Typography } from '@material-ui/core';
 // utils
 import { fNumber } from 'src/utils/formatNumber';
 //
 import { BaseOptionChart } from '../../charts';
 import styled from '@emotion/styled';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { Info } from '@mui/icons-material';
+import { IconButton } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -60,8 +63,8 @@ export default function AnalyticsAppointmentBySpeciality() {
       };
     } else if (selectedFilter === 'speciality') {
       return {
-        series: [{ data: [300, 500, 700, 900, 1100, 1300, 1500] }], // Example data for speciality
-        categories: ['Cardiology', 'Dermatology', 'Neurology', 'Orthopedics', 'Pediatrics', 'Radiology', 'Surgery'],
+        series: [{ data: [300, 500, 700] }], // Example data for speciality
+        categories: ['Consultation', 'Treatment', 'Oxygen Therapy'],
         title: 'Appointments By Speciality', // Dynamic title
       };
     }
@@ -73,6 +76,9 @@ export default function AnalyticsAppointmentBySpeciality() {
   };
 
   const { series, categories, title } = getChartData();
+
+  // Calculate the total number of appointments
+  const totalAppointments = series[0]?.data.reduce((sum, value) => sum + value, 0) || 0;
 
   // Dynamically update chart options
   const chartOptions = merge(BaseOptionChart(), {
@@ -106,9 +112,11 @@ export default function AnalyticsAppointmentBySpeciality() {
     },
     plotOptions: {
       bar: {
-        horizontal: true, // Make bars horizontal
-        barHeight: '28%', // Adjust bar height
-        borderRadius: 2, // Add rounded corners to bars
+        horizontal: true, 
+        barHeight: '60%', 
+        minHeight: "20px",
+        maxHeight:"30px",
+        borderRadius: 2, 
       },
     },
     xaxis: {
@@ -143,18 +151,45 @@ export default function AnalyticsAppointmentBySpeciality() {
           <CardHeader
             title={
               <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Box>{title}</Box> {/* Dynamic title based on filter */}
-                <FormControl variant="outlined" size="small">
-                  <Select
-                    value={selectedFilter}
-                    onChange={handleFilterChange}
-                    sx={{ minWidth: 120 }} // Adjust width as needed
-                  >
-                    <MenuItem value="serviceType">Service Type</MenuItem>
-                    <MenuItem value="doctors">Doctors</MenuItem>
-                    <MenuItem value="speciality">Speciality</MenuItem>
-                  </Select>
-                </FormControl>
+                <Box>
+                  <Typography variant="h6">{title}</Typography> {/* Dynamic title based on filter */}
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <IconButton size="small" color="primary">
+                      <HtmlTooltip
+                        title={
+                          <Typography variant="caption" color="textSecondary">
+                            Total Appointments: {fNumber(totalAppointments)}
+                          </Typography>
+                        }
+                      >
+                        <Info fontSize="small" />
+                      </HtmlTooltip>
+                    </IconButton>
+                    <Box
+                      sx={{
+                        borderRadius: 2,
+                        p: (t) => t.spacing(1, 2),
+                        border: (t) => `1px solid ${t.palette.grey[100]}`,
+                        fontSize: '12px',
+                      }}
+                    >
+                      {fNumber(totalAppointments)}
+                    </Box>
+                  </Box>
+                  <FormControl variant="outlined" size="small">
+                    <Select
+                      value={selectedFilter}
+                      onChange={handleFilterChange}
+                      sx={{ minWidth: 120 }} // Adjust width as needed
+                    >
+                      <MenuItem value="serviceType">Service Type</MenuItem>
+                      <MenuItem value="doctors">Doctors</MenuItem>
+                      <MenuItem value="speciality">Speciality</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Box>
               </Box>
             }
           />

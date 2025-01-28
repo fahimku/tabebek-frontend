@@ -82,6 +82,12 @@ const CreateBulkAppointments = () => {
   const newApptFetch = useRef();
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
+  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+    const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
+  const filteredStatusArray = apptStatusListBulk.filter(item => idsStatusArray?.includes(item?.id))
+
+  const idServiceArray = logedinBusinessunitList[0]?.allow_service_type?.split(",")?.map(Number);
+  const filteredServiceArray = apptServiceTypeListBulk?.filter(item => idServiceArray?.includes(item?.id))
 
   const viewOnly = false;
 
@@ -615,7 +621,7 @@ const CreateBulkAppointments = () => {
             }}
           />
         </Grid>
-
+            
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="appointment_status"
@@ -625,6 +631,13 @@ const CreateBulkAppointments = () => {
             list={apptStatusListBulk || []}
             isOptionEqualToValue={(option, value) => option.name === value.name}
             getOptionLabel={(option) => option.name || ''}
+            getOptionDisabled={(option) => {
+
+              if (filteredStatusArray?.length === 0) {
+                return true;
+              }
+              return !filteredStatusArray.some(status => status.id === option.id) ;
+            }}
             control={control}
             rules={{
               required: true,
@@ -732,6 +745,12 @@ const CreateBulkAppointments = () => {
             list={apptServiceTypeListBulk || []}
             isOptionEqualToValue={(option, value) => option?.name === value?.name}
             getOptionLabel={(option) => option.name || ''}
+            getOptionDisabled={option => {
+              if (filteredServiceArray?.length === 0) {
+                return true;
+              }
+              return !filteredServiceArray.some(status => status.id === option.id);
+            }}
             control={control}
             rules={{
               required: true,

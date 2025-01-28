@@ -201,7 +201,6 @@ const AddUpdatePolicyDetail = () => {
         /> */}
 
         <CustomDatePicker
-          maxDate={watch('expiry_date')}
           label={t('start_date')}
           selected={watch('start_date')}
           isClearable={false}
@@ -214,7 +213,6 @@ const AddUpdatePolicyDetail = () => {
         <CustomDatePicker
           label={t('expiry_date')}
           selected={watch('expiry_date')}
-          minDate={watch('start_date')}
           onChange={(date) => {
             setValue('expiry_date', date);
           }}

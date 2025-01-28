@@ -1294,38 +1294,38 @@ const DashboardMain = () => {
 
               </Grid>
               
-              <Grid item xs={12} lg={6} xl={4}>
+              {/* <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsRevenueServiceType />
               </Grid>
               <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsConversionRates />
-              </Grid>
+              </Grid> */}
 
-              <Grid item xs={12} lg={8} xl={4}>
+              <Grid item xs={12} md={6} lg={4}>
                 <AnalyticsCurrentVisits />
 
               </Grid>
 
               
-              <Grid item xs={12} md={8} lg={8}>
+              <Grid item xs={12} md={12} lg={8}>
                 <AnalyticsRevenueSpeciality />
 
               </Grid>
-              <Grid item xs={12} md={4} lg={4}>
+              <Grid item xs={12} md={6} lg={4}> 
                 <AnalyticsTotalSession />
 
               </Grid>
 
 
               
-              <Grid item xs={12} md={8} lg={4}>
+              {/* <Grid item xs={12} md={8} lg={4}>
                 <AnalyticsRevenueDoctors />
               </Grid>
               <Grid item xs={12} md={8} lg={4}>
                 <AnalyticsAppointmentsServiceType />
 
-              </Grid>
-              <Grid item xs={12} md={4} lg={4}>
+              </Grid> */}
+              <Grid item xs={12} md={6} lg={4}>
                 <AnalyticsClinicalNotes />
               </Grid>
 
@@ -1334,7 +1334,7 @@ const DashboardMain = () => {
               <AnalyticsNewsUpdate />
 
               </Grid> */}
-              <Grid item xs={12} md={4} lg={4}>
+              <Grid item xs={12} md={6} lg={4}>
                 <AnalyticsPatientFileCompletetion />
               </Grid>
               
@@ -1351,16 +1351,16 @@ const DashboardMain = () => {
             </Grid> */}
 
               
-              <Grid item xs={12} md={6} lg={4}>
-                {/* <AnalyticsCurrentVisits /> */}
+              {/* <Grid item xs={12} md={6} lg={4}>
+                {/* <AnalyticsCurrentVisits /> 
                 <AnalyticsAppointmentStatus />
 
 
-              </Grid>
+              </Grid> */}
               
-              <Grid item xs={12} md={6} lg={4}>
+              {/* <Grid item xs={12} md={6} lg={4}>
                 <AnalyticspatientsBillType />
-              </Grid>
+              </Grid> */}
               
             {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsOrderTimeline />
