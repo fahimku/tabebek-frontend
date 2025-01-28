@@ -407,6 +407,7 @@ const groupEventsByUser = (events) => {
 export const computeBlockedSlots = (SRObj, sDate) => {
   const blockedSlots = new Map();
   SRObj?.practitioner?.forEach((practitioner) => {
+    console.log({ practitioner });
     const rosterInfo = practitioner?.roster_info;
     // console.log(rosterInfo?.roster?.available_status);
     // if (!rosterInfo?.roster?.available_status) {

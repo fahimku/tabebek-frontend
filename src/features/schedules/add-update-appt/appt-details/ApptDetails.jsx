@@ -319,6 +319,14 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       data?.staff_id?.id,
       singleBlockSlots
     );
+    console.log(
+      { isBlocked },
+      convertTimeToISO(watch('start_time')),
+      convertTimeToISO(watch('end_time')),
+      data?.staff_id?.id,
+      singleBlockSlots
+    );
+    return;
     if (isBlocked?.status) {
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;

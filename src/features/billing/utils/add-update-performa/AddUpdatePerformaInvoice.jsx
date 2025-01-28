@@ -176,7 +176,7 @@ const AddupdatePerformaInvoice = () => {
           invoice_ids: PerformaInvIdsArr,
           previous_invoice_ids: prevArr,
           comment: watch('performaComment') || '',
-          invoice_date: getDateFormate(new Date(data?.posting_date)),
+          invoice_date: data?.posting_date ? getDateFormate(new Date(data?.posting_date)) : '',
           invoice_time: data?.posting_time,
           invoice_service: PerformaCalcItemsList,
 
@@ -226,7 +226,7 @@ const AddupdatePerformaInvoice = () => {
         class_id: '',
         invoice_ids: PerformaInvIdsArr,
         comment: watch('performaComment') || '',
-        invoice_date: getDateFormate(new Date(data?.posting_date)),
+        invoice_date: data?.posting_date ? getDateFormate(new Date(data?.posting_date)) : '',
         invoice_time: data?.posting_time,
         invoice_service: PerformaCalcItemsList,
         invoice_information: PerformaInvoiceTotal,
