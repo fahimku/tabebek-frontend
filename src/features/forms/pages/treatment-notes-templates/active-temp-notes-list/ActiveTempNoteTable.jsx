@@ -48,7 +48,7 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       selector: (row) => row?.section_count || '',
     },
     {
-      name: t('template_type'),
+      name: t('No. of questions'),
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',
