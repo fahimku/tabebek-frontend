@@ -63,6 +63,7 @@ console.log(templateData,"templateData");
     //   })),
     // },
   });
+
   const tableStyles = {
     borderCollapse: 'collapse',
     width: '100%',
@@ -858,8 +859,7 @@ console.log(templateData,"templateData");
     });
   };
 
-    console.log(sectionContent,"sectionContent");
-
+  console.log(sectionContent,"sectionContent");
 
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
@@ -2465,7 +2465,6 @@ console.log(templateData,"templateData");
                         >
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                            {/* Question Titles */}
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -2593,7 +2592,13 @@ console.log(templateData,"templateData");
                                       height: 200,
                                       className: 'signature-canvas',
                                     }}
-                                    ref={signatureRef}
+                                    // ref={signatureRef}
+                                    ref={(ref) => {
+                                      if (ref && question?.questionAns) {
+                                          ref.fromDataURL(question.questionAns); // Load default signature
+                                      }
+                                      signatureRef.current = ref;
+                                  }}
                                     // onEnd={() => formatIntoPng(index)}
                                     onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
                                   />

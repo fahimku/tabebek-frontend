@@ -586,9 +586,9 @@ const ClinicalTreatmentForm = ({
               container
               sx={treatmentFormStyle}
               spacing={1}
-              component={'form'}
-              noValidate
-              onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+              // component={'form'}
+              // noValidate
+              // onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
             >
               <Grid item xs={12}>
                 <TitleWrapper>
