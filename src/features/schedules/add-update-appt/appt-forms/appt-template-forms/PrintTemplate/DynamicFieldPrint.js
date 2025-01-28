@@ -757,60 +757,63 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           </Typography>
                                         )}
                             </Typography>
-                            {/* Inputs for English and Arabic */}
-                            <Box display="flex" width="100%">
-                              <ToggleButtonGroup
-                                value={question.questionAns}
-                                exclusive
-                                
-                                fullWidth
+                            
+                            <Box
+                              display="flex"
+                              width="100%"
+                              border="1px solid #ccc"
+                              borderRadius="4px"
+                              overflow="hidden"
+                              sx={{
+                                backgroundColor: "#fff",
+                              }}
+                            >
+                              {/* Yes Button */}
+                              <Box
+                                flex={1}
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="flex-start"
                                 sx={{
-                                  pointerEvents: 'none',
-                                }}
-                                inputProps={{
-                                  readOnly: true, 
+                                  backgroundColor: question.questionAns === "yes" ? "#f0f2f5" : "white",
+                                  color: question.questionAns === "yes" ? "#1976d2" : "inherit",
+                                  borderRight: "1px solid #ccc",
+                                  padding: "7px",
+                                  cursor: "pointer",
                                 }}
                               >
-                                <ToggleButton size="small" value={'yes'} style={{ flex: 1, justifyContent: 'flex-start' }}>
-                                  <Box display="flex" alignItems="center">
-                                    <Radio
-                                      checked={question.questionAns === 'yes'}
-                                      value={'yes'}
-                                      color="primary"
-                                      size="small"
-                                      sx={{
-                                        pointerEvents: 'none',
-                                      }}
-                                      inputProps={{
-                                        readOnly: true, 
-                                      }}
-                                      // disabled={disabled}
-                                      // disableRipple={disableRipple}
-                                    />
-                                    <Typography variant="button">{'Yes'}</Typography>
-                                  </Box>
-                                </ToggleButton>
+                                <Radio
+                                  checked={question.questionAns === "yes"}
+                                  value="yes"
+                                  color="primary"
+                                  size="small"
+                                  sx={{ pointerEvents: "none", padding: 0, marginRight: "5px" }}
+                                />
+                                <Typography fontWeight="bold">Yes</Typography>
+                              </Box>
 
-                                <ToggleButton size="small" value={'no'} style={{ flex: 1, justifyContent: 'flex-start' }}>
-                                  <Box display="flex" alignItems="center">
-                                    <Radio
-                                      checked={question.questionAns === 'no'}
-                                      value={'no'}
-                                      // disabled={disabled}
-                                      color="primary"
-                                      size="small"
-                                      sx={{
-                                        pointerEvents: 'none',
-                                      }}
-                                      inputProps={{
-                                        readOnly: true, 
-                                      }}
-                                      // disableRipple={disableRipple}
-                                    />
-                                    <Typography variant="button">{'No'}</Typography>
-                                  </Box>
-                                </ToggleButton>
-                              </ToggleButtonGroup>
+                              {/* No Button */}
+                              <Box
+                                flex={1}
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="flex-start"
+                                sx={{
+                                  backgroundColor: question.questionAns === "no" ? "#f0f2f5" : "white",
+                                  color: question.questionAns === "no" ? "#1976d2" : "inherit",
+                                  padding: "7px",
+                                  cursor: "pointer",
+                                }}
+                              >
+                                <Radio
+                                  checked={question.questionAns === "no"}
+                                  value="no"
+                                  color="primary"
+                                  size="small"
+                                  sx={{ pointerEvents: "none", padding: 0, marginRight: "5px" }}
+                                />
+                                <Typography>No</Typography>
+                              </Box>
                             </Box>
                       </>
                     </Grid>
@@ -853,68 +856,64 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           </Typography>
                                         )}
                             </Typography>
-                            <Box display="flex" width="100%">
-                              <ToggleButtonGroup
-                                value={question.questionAnsArabic}
-                                exclusive
-                                
+
+                            <Box
+                              display="flex"
+                              width="100%"
+                              border="1px solid #ccc"
+                              borderRadius="4px"
+                              overflow="hidden"
+                              sx={{
+                                backgroundColor: "#fff",
+                              }}
+                            >
+                              {/* Yes Button */}
+                              <Box
+                                flex={1}
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="flex-start"
                                 sx={{
-                                  pointerEvents: 'none',
+                                  backgroundColor: question.questionAnsArabic === 'نعم' ? "#f0f2f5" : "white",
+                                  color: question.questionAnsArabic === 'نعم' ? "#1976d2" : "inherit",
+                                  borderLeft: "1px solid #ccc",
+                                  padding: "7px",
+                                  cursor: "pointer",
                                 }}
-                                inputProps={{
-                                  readOnly: true, 
-                                }}
-                                fullWidth
                               >
-                                <ToggleButton size="small" value={'نعم'} style={{ flex: 1, justifyContent: 'flex-start' }}>
-                                  <Box display="flex" alignItems="center">
-                                    <Radio
-                                      checked={question.questionAnsArabic === 'نعم'}
-                                      value={'نعم'}
-                                      color="primary"
-                                      size="small"
-                                      sx={{
-                                        pointerEvents: 'none',
-                                      }}
-                                      inputProps={{
-                                        readOnly: true, 
-                                      }}
-                                      // disabled={disabled}
-                                      // disableRipple={disableRipple}
-                                    />
-                                    <Typography variant="button">{'نعم'}</Typography>
-                                  </Box>
-                                </ToggleButton>
+                                <Radio
+                                  checked={question.questionAnsArabic === 'نعم'}
+                                  value={'نعم'}
+                                  color="primary"
+                                  size="small"
+                                  sx={{ pointerEvents: "none", padding: 0, marginRight: "5px" }}
+                                />
+                                <Typography fontWeight="bold">{'نعم'}</Typography>
+                              </Box>
 
-                                <ToggleButton size="small" value={'لا'} 
-                                style={{ 
-                                  flex: 1, 
-                                  justifyContent: 'flex-start', 
-                                  borderLeft: "1px solid rgba(145, 158, 171, 0.24)",
-                                  borderRadius: "8px"
-
-                                }}>
-                                  <Box display="flex" alignItems="center">
-                                    <Radio
-                                      checked={question.questionAnsArabic === 'لا'}
-                                      value={'لا'}
-                                      // disabled={disabled}
-                                      color="primary"
-                                      size="small"
-                                      sx={{
-                                        pointerEvents: 'none',
-                                      }}
-                                      inputProps={{
-                                        readOnly: true, 
-                                      }}
-                                      // disableRipple={disableRipple}
-                                    />
-                                    <Typography variant="button">{'لا'}</Typography>
-                                  </Box>
-                                </ToggleButton>
-                              </ToggleButtonGroup>
+                              {/* No Button */}
+                              <Box
+                                flex={1}
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="flex-start"
+                                sx={{
+                                  backgroundColor: question.questionAnsArabic === 'لا' ? "#f0f2f5" : "white",
+                                  color: question.questionAnsArabic === 'لا' ? "#1976d2" : "inherit",
+                                  padding: "7px",
+                                  cursor: "pointer",
+                                }}
+                              >
+                                <Radio
+                                  checked={question.questionAnsArabic === 'لا'}
+                                  value='لا'
+                                  color="primary"
+                                  size="small"
+                                  sx={{ pointerEvents: "none", padding: 0, marginRight: "5px" }}
+                                />
+                                <Typography>{'لا'}</Typography>
+                              </Box>
                             </Box>
-                            
                         </>
                     </Grid>
                     )}
@@ -1166,7 +1165,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
@@ -1195,7 +1194,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                        sx={{ textAlign: 'left', alignItems: "start" }}
                                       />
                                        </Grid>
                                     )
@@ -1250,7 +1249,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}
+                                <Grid container spacing={1}
                                 sx={{
                                   textAlign: 'right',
                                   direction: 'rtl',
@@ -1284,7 +1283,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start"  }}
                                       />
                                       </Grid>
                                     ))
@@ -1390,7 +1389,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 sx={{ textAlign: 'left' }}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
@@ -1418,7 +1417,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                      sx={{ textAlign: 'left', alignItems: "start" }}
                                     />
                                     </Grid>
                                   ))
@@ -1474,7 +1473,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}
+                                  <Grid container spacing={1}
                                   sx={{
                                     textAlign: 'right',
                                     direction: 'rtl',
@@ -1506,7 +1505,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px"}}
                                       />
                                        </Grid>
                                     )

@@ -98,7 +98,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
               button,
               .MuiIconButton-root,
               .MuiModal-root {
-                display: none !important;
+                
               }
       
               .page-break {
@@ -119,6 +119,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                 margin-top: 0mm; /* Remove top margin on the first page */
                 padding-top: 0mm;
               }
+                
             }
           `;
           document.head.appendChild(style);
@@ -193,8 +194,12 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                       </MenuItem>
                     }
                       {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
-                      {(isEditAssetForm || row?.share_status === 'Approved') &&
-                      <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)} ><Edit sx={{ mr: 1 }} /> Edit</MenuItem>}
+                      {/* {(isEditAssetForm || row?.share_status === 'Approved') && */}
+                      {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
+                        <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)}>
+                          <Edit sx={{ mr: 1 }} /> Edit
+                        </MenuItem>
+                      }
                       {/* {row?.clinic_note_status !== 'Finalize' &&  */}
                       {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
                       <MenuItem onClick={() => {

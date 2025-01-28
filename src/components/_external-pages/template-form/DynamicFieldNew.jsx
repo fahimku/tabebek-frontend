@@ -63,6 +63,7 @@ console.log(templateData,"templateData");
     //   })),
     // },
   });
+
   const tableStyles = {
     borderCollapse: 'collapse',
     width: '100%',
@@ -858,8 +859,7 @@ console.log(templateData,"templateData");
     });
   };
 
-    console.log(sectionContent,"sectionContent");
-
+  console.log(sectionContent,"sectionContent");
 
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
@@ -1933,7 +1933,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
@@ -1962,7 +1962,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                        sx={{ textAlign: 'left', alignItems: "start" }}
                                       />
                                       </Grid>
                                     )
@@ -2017,7 +2017,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}
+                                <Grid container spacing={1}
                                 sx={{
                                   textAlign: 'right',
                                   direction: 'rtl',
@@ -2052,7 +2052,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start"  }}
                                       />
                                        </Grid>
                                     ))
@@ -2151,7 +2151,7 @@ console.log(templateData,"templateData");
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 // sx={{ textAlign: 'left' }}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
@@ -2186,7 +2186,7 @@ console.log(templateData,"templateData");
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                      sx={{ textAlign: 'left', alignItems: "start" }}
                                     />
                                     </Grid>
                                   ))
@@ -2242,7 +2242,7 @@ console.log(templateData,"templateData");
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}
+                                  <Grid container spacing={1}
                                   sx={{
                                     textAlign: 'right',
                                     direction: 'rtl',
@@ -2282,7 +2282,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                       </Grid>
                                     )
@@ -2465,7 +2465,6 @@ console.log(templateData,"templateData");
                         >
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                            {/* Question Titles */}
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -2593,7 +2592,13 @@ console.log(templateData,"templateData");
                                       height: 200,
                                       className: 'signature-canvas',
                                     }}
-                                    ref={signatureRef}
+                                    // ref={signatureRef}
+                                    ref={(ref) => {
+                                      if (ref && question?.questionAns) {
+                                          ref.fromDataURL(question.questionAns); // Load default signature
+                                      }
+                                      signatureRef.current = ref;
+                                  }}
                                     // onEnd={() => formatIntoPng(index)}
                                     onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
                                   />
