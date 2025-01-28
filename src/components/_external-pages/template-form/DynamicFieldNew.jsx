@@ -299,22 +299,30 @@ console.log(templateData,"templateData");
       }
     }
     else {
-      try {
-        const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-        if (response?.data?.success) {
-          if(newTemplate) {
-            onAddNewTemplate()
-          }
-          else {
-            navigate('/thank-you');
-          }
-
+      if(newTemplate) {
+        try {
+          onAddNewTemplate(sectionContent)
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        toast.error('An error occurred while submitting the form.');
-      } finally {
-        setIsSubmitting(false); // Reset loading state after API call
       }
+      else {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+              navigate('/thank-you');
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
+        }
+      }
+
+
+     
     }
     
   };
@@ -2632,7 +2640,7 @@ console.log(templateData,"templateData");
                                 mb: 1,
                                 display: 'flex',
                                 justifyContent: 'space-between', // English left, Arabic right
-                                alignItems: 'center',
+                                // alignItems: 'center',
                             }}
                         >
                           {(language === 'english' || language === 'both') && (
@@ -2707,9 +2715,9 @@ console.log(templateData,"templateData");
                                                 marginTop: '8px',
                                                 background: '#f9f9f9',
                                                 direction: 'ltr', 
-                                                maxHeight: '150px', 
-                                                height:'150px',
-                                                overflow: 'auto', 
+                                                // maxHeight: '150px', 
+                                                // height:'150px',
+                                                // overflow: 'auto', 
                                               }}
                                             />
                                         
@@ -2795,9 +2803,9 @@ console.log(templateData,"templateData");
                                           background: '#f9f9f9',
                                           textAlign: 'right',
                                           direction: 'rtl',
-                                          maxHeight: '150px',
-                                          height:'150px',
-                                          overflow: 'auto',
+                                          // maxHeight: '150px',
+                                          // height:'150px',
+                                          // overflow: 'auto',
                                         }}
                                       />
                                     )}

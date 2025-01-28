@@ -329,7 +329,7 @@ const TemplateSignatureForm = ({editTemplate, templateID}) => {
             <DynamicFieldNew
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
-              content={editTemplate ? templateData?.content?.sections: templateData?.content}
+              content={editTemplate ? templateData.share_status === "Draft" ? templateData?.content :templateData?.content?.sections: templateData?.content}
               editTemplate={editTemplate}
             />
           </Box>
