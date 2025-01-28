@@ -98,7 +98,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
               button,
               .MuiIconButton-root,
               .MuiModal-root {
-                display: none !important;
+                
               }
       
               .page-break {
@@ -119,6 +119,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                 margin-top: 0mm; /* Remove top margin on the first page */
                 padding-top: 0mm;
               }
+                
             }
           `;
           document.head.appendChild(style);

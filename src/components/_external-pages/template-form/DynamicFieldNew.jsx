@@ -1933,7 +1933,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
@@ -1962,7 +1962,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                        sx={{ textAlign: 'left', alignItems: "start" }}
                                       />
                                       </Grid>
                                     )
@@ -2017,7 +2017,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}
+                                <Grid container spacing={1}
                                 sx={{
                                   textAlign: 'right',
                                   direction: 'rtl',
@@ -2052,7 +2052,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start"  }}
                                       />
                                        </Grid>
                                     ))
@@ -2151,7 +2151,7 @@ console.log(templateData,"templateData");
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 // sx={{ textAlign: 'left' }}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
@@ -2186,7 +2186,7 @@ console.log(templateData,"templateData");
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                      sx={{ textAlign: 'left', alignItems: "start" }}
                                     />
                                     </Grid>
                                   ))
@@ -2242,7 +2242,7 @@ console.log(templateData,"templateData");
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}
+                                  <Grid container spacing={1}
                                   sx={{
                                     textAlign: 'right',
                                     direction: 'rtl',
@@ -2282,7 +2282,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                       </Grid>
                                     )
