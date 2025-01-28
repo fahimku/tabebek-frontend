@@ -1,104 +1,173 @@
-import { Card, CardHeader } from '@material-ui/core';
-import { Box } from '@mui/material';
-import { useState } from 'react';
+import { merge } from 'lodash';
+import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { Card, CardHeader, Grid, useTheme, MenuItem, Select, FormControl, Box } from '@mui/material';
+import { fNumber } from 'src/utils/formatNumber';
+import { BaseOptionChart } from '../../charts';
+import styled from '@emotion/styled';
 
-const AnalyticsClinicalNotes = () => {
-  const [state, setState] = useState({
-    series: [44, 55], // Example data for the chart
-    options: {
-      chart: {
-        type: 'donut',
-        height: 375, // Set the height of the chart
-      },
-      labels: ['From Clinical', 'Not From Clinical'], // Custom labels for the chart
-      legend: {
-        position: 'right', // Position the legend on the right
-      },
-      responsive: [
-        {
-          breakpoint: 5000,
-          options: {
-            chart: {
-              width: 500,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 2100,
-          options: {
-            chart: {
-              width: 400,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 1700,
-          options: {
-            chart: {
-              width: 300,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 1000,
-          options: {
-            chart: {
-              width: 300,
-            },
-            legend: {
-              position: 'bottom',
-            },
-          },
-        },
-        {
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200,
-            },
-            legend: {
-              position: 'bottom',
-            },
-          },
-        },
-      ],
+const ChartWrapperStyle = styled('div')(({ theme }) => ({
+  position: 'relative',
+  height: '100%',
+  padding: theme.spacing(1, 2),
+  '& .apexcharts-canvas svg': {
+    height: 'auto !important',
+    overflow: 'visible',
+  },
+  '& .apexcharts-legend': {
+    padding: theme.spacing(4, 0),
+    borderTop: `solid 1px ${theme.palette.divider}`,
+    position: 'relative !important',
+    justifyContent: 'center !important',
+    [theme.breakpoints.up('lg')]: {
+      position: 'absolute !important',
+      right: 0,
+      top: '0 !important',
+      transform: 'translateY(0)',
+      flexDirection: 'column',
+      borderTop: 'none',
+      padding: theme.spacing(0, 2),
     },
-  });
+    [theme.breakpoints.down('lg')]: {
+      position: 'relative !important',
+      bottom: '16px !important',
+      justifyContent: 'center !important',
+      flexDirection: 'row',
+      borderTop: `solid 1px ${theme.palette.divider}`,
+      overflow: 'hidden !important',
+      display:"none",
+      height: 48,
+    },
+  },
+}));
+
+const CLINICAL_DATA = [430, 545];
+const BILL_TYPE_DATA = [966, 158, 213];
+const STATUS_DATA = [966, 158, 213, 625, 13, 678, 123, 549];
+
+export default function AnalyticsClinicalNotes() {
+  const theme = useTheme();
+  const [selectedFilter, setSelectedFilter] = useState('clinicalNote');
+
+  const sharedOptions = {
+    chart: {
+      parentHeightOffset: 0,
+      animations: {
+        enabled: true,
+        easing: 'easeinout',
+        speed: 800,
+      },
+    },
+    stroke: { colors: [theme.palette.background.paper] },
+    legend: {
+      fontSize: '14px',
+      labels: { colors: theme.palette.text.primary },
+      position: 'right',
+      horizontalAlign: 'center',
+      itemMargin: { horizontal: 10, vertical: 5 },
+    },
+    dataLabels: {
+      enabled: true,
+      style: { fontSize: '12px' },
+    },
+    tooltip: {
+      fillSeriesColor: false,
+      y: {
+        formatter: (val) => `${val}`,
+        title: { formatter: () => '' },
+      },
+    },
+  };
+
+  const chartOptionsConfig = (colors, labels, data) =>
+    merge(BaseOptionChart(), sharedOptions, {
+      colors,
+      labels,
+      plotOptions: {
+        pie: {
+          donut: {
+            labels: {
+              show: true,
+              total: {
+                show: true,
+                label: 'Total',
+                color: theme.palette.text.primary,
+                fontSize: '18px',
+                formatter: () => data.reduce((a, b) => a + b, 0),
+              },
+            },
+          },
+        },
+      },
+    });
+
+  const clinicalNoteOptions = chartOptionsConfig(
+    ['rgb(0, 171, 85)', 'rgb(45, 153, 255)'],
+    ['Clinical', 'Not Clinical'],
+    CLINICAL_DATA
+  );
+
+  const billTypeOptions = chartOptionsConfig(
+    ['rgb(255, 99, 132)', 'rgb(54, 162, 235)', 'rgb(255, 205, 86)'],
+    ['Cash', 'Insurance', 'Credit'],
+    BILL_TYPE_DATA
+  );
+
+  const statusTypeOptions = chartOptionsConfig(
+    [
+      'rgb(255, 99, 132)',
+      'rgb(54, 162, 235)',
+      'rgb(75, 192, 192)',
+      'rgb(153, 102, 255)',
+      'rgb(255, 159, 64)',
+      'rgb(201, 203, 207)',
+      'rgb(123, 123, 245)',
+      'rgb(63, 191, 63)',
+    ],
+    ['Scheduled', 'Confirmed', 'Arrived', 'No Show', 'Rescheduled', 'MRI Checkup', 'Test', 'Completed'],
+    STATUS_DATA
+  );
+
+  const handleFilterChange = (event) => {
+    setSelectedFilter(event.target.value);
+  };
 
   return (
-    <Card
-      sx={{
-        boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
-        borderRadius: '16px',
-      }}
-    >
-      <CardHeader title="Appointment by Clinical Notes" />
-      <Box
-        mt={3}
-        display="flex"
-        justifyContent="center" // Center horizontally
-        alignItems="center" // Center vertically
-        height="100%" // Ensure the Box takes full height
-      >
-        <ReactApexChart
-          type="donut"
-          series={state.series}
-          options={state.options}
-          height={375} // Set the height of the chart
+    <Grid item xs={12}>
+      <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
+        <CardHeader
+          title={
+            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
+              <Box>
+                Appointments By{' '}
+                {selectedFilter === 'clinicalNote'
+                  ? 'Clinical Notes'
+                  : selectedFilter === 'billType'
+                    ? 'Bill Type'
+                    : 'Status'}
+              </Box>
+              <FormControl variant="outlined" size="small">
+                <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
+                  <MenuItem value="clinicalNote">Clinical Notes</MenuItem>
+                  <MenuItem value="billType">Bill Type</MenuItem>
+                  <MenuItem value="status">Status</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+          }
         />
-      </Box>
-    </Card>
+        <ChartWrapperStyle dir="ltr">
+          {selectedFilter === 'clinicalNote' && (
+            <ReactApexChart type="donut" series={CLINICAL_DATA} options={clinicalNoteOptions} height={380} />
+          )}
+          {selectedFilter === 'billType' && (
+            <ReactApexChart type="donut" series={BILL_TYPE_DATA} options={billTypeOptions} height={380} />
+          )}
+          {selectedFilter === 'status' && (
+            <ReactApexChart type="donut" series={STATUS_DATA} options={statusTypeOptions} height={380} />
+          )}
+        </ChartWrapperStyle>
+      </Card>
+    </Grid>
   );
-};
-
-export default AnalyticsClinicalNotes;
+}

@@ -404,6 +404,7 @@ import AlEtihadReport from 'src/features/reports/components/insuranceCompanyRepo
 import PatientFiles from 'src/features/reports/components/patient-reports/patient-files/PatientFiles';
 import PurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill';
 import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill/components/AddUpdatePurchaseBill';
+import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -1148,6 +1149,7 @@ const MainRoutes = () => {
             <Route path="sms-settings" element={<SMSSettingsMain />} />
             <Route path="general-settings" element={<GeneralSettingsMain />} />
             <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
+            <Route path="appointments-referrals" element={<AppointmentReferrals />} />
           </Route>
 
           {/* laboratory module routes starts over here */}

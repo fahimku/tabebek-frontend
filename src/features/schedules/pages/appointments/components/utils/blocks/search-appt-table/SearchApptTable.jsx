@@ -67,6 +67,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
 
+  
   const [show1, setShow1] = useState(null);
 
   const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;

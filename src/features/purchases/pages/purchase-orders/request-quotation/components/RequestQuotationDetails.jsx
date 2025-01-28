@@ -408,7 +408,7 @@ const RequestQuotationDetails = ({isViewOnly}) => {
           </AccordionStyle>
         </Grid>
       </Grid>
-      <AddSupliersItem setIsDraft={setIsDraft} open={openSuppliesModal} close={() => setOpenSuppliesModal(false)} title="Vendors" />
+      <AddSupliersItem setIsDraft={setIsDraft} open={openSuppliesModal} isViewOnly={isViewOnly} close={() => setOpenSuppliesModal(false)} title="Vendors" />
       
       
     </>

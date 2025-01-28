@@ -1,102 +1,151 @@
-import { Card, CardHeader } from '@material-ui/core';
-import { Box } from '@mui/material';
-import { useState } from 'react';
+import { Box, Card, CardHeader, useTheme } from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import styled from '@emotion/styled';
+import { merge } from 'lodash';
+import { BaseOptionChart } from '../../charts';
+import { fNumber } from 'src/utils/formatNumber';
 
+const ChartWrapperStyle = styled('div')(({ theme }) => ({
+  position: 'relative',
+  height: '100%',
+  padding: theme.spacing(1, 2),
+  '& .apexcharts-canvas svg': {
+    height: 'auto !important',
+    overflow: 'visible',
+  },
+  '& .apexcharts-legend': {
+    padding: theme.spacing(4, 0),
+    borderTop: `solid 1px ${theme.palette.divider}`,
+    position: 'relative !important',
+    justifyContent: 'center !important',
+    [theme.breakpoints.up('md')]: {
+      position: 'absolute !important',
+      right: 0,
+      top: '0 !important',
+      transform: 'translateY(0)',
+      flexDirection: 'column',
+      borderTop: 'none',
+      padding: theme.spacing(0, 2),
+    },
+    [theme.breakpoints.down('md')]: {
+      position: 'relative !important',
+      bottom: '16px !important',
+      justifyContent: 'center !important',
+      flexDirection: 'row',
+      borderTop: `solid 1px ${theme.palette.divider}`,
+      overflow: 'hidden !important',
+      height: 48,
+    },
+  },
+}));
+const COUNTRY_DATA = [1520, 505];
 const AnalyticsPatientFileCompletetion = () => {
-  const [state, setState] = useState({
-    series: [44, 55], // Example data for the chart
-    options: {
+  const theme = useTheme();
+  const sharedOptions = {
       chart: {
-        type: 'donut',
-        height: 375, // Set the height of the chart
+        parentHeightOffset: 0,
+        animations: {
+          enabled: true,
+          easing: 'easeinout',
+          speed: 800,
+        },
       },
-      labels: ['Complete', 'Not Complete'], // Custom labels for the chart
+      stroke: { colors: [theme.palette.background.paper] },
       legend: {
-        position: 'right', // Position the legend on the right
+        fontSize: '14px',
+        labels: { colors: theme.palette.text.primary },
+        position: 'right',
+        horizontalAlign: 'center',
+        itemMargin: { horizontal: 10, vertical: 5 },
+        onItemClick: { toggleDataSeries: true },
+        onItemHover: { highlightDataSeries: true },
+      },
+      dataLabels: {
+        enabled: true,
+        style: { fontSize: '12px' },
+        dropShadow: { enabled: false },
+      },
+      tooltip: {
+        fillSeriesColor: false,
+        y: {
+          formatter: (val) => fNumber(val),
+          title: { formatter: () => '' },
+        },
       },
       responsive: [
         {
-          breakpoint: 5000,
+          breakpoint: theme.breakpoints.values.md,
           options: {
-            chart: {
-              width: 500,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 2100,
-          options: {
-            chart: {
-              width: 400,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 1700,
-          options: {
-            chart: {
-              width: 300,
-            },
-            legend: {
-              position: 'right',
-            },
-          },
-        },
-        {
-          breakpoint: 1000,
-          options: {
-            chart: {
-              width: 300,
-            },
             legend: {
               position: 'bottom',
+              horizontalAlign: 'center',
+              itemMargin: { horizontal: 5, vertical: 2 },
+              fontSize: '12px',
+            },
+            plotOptions: {
+              pie: {
+                donut: {
+                  labels: {
+                    total: {
+                      fontSize: '16px',
+                    },
+                    value: {
+                      fontSize: '14px',
+                    },
+                  },
+                },
+              },
             },
           },
         },
         {
-          breakpoint: 480,
+          breakpoint: theme.breakpoints.values.sm,
           options: {
             chart: {
-              width: 200,
+              height: 300,
             },
             legend: {
-              position: 'bottom',
+              fontSize: '10px',
+              itemMargin: { horizontal: 3, vertical: 1 },
             },
           },
         },
       ],
-    },
-  });
+    };
 
+  const chartOptionsConfig = (colors, labels, data) =>
+      merge(BaseOptionChart(), sharedOptions, {
+        colors,
+        labels,
+        plotOptions: {
+          pie: {
+            donut: {
+              labels: {
+                show: true,
+                total: {
+                  show: true,
+                  label: 'Total',
+                  color: theme.palette.text.primary,
+                  fontSize: '18px',
+                  formatter: () => data.reduce((a, b) => a + b, 0),
+                },
+              },
+            },
+          },
+        },
+      });
+  const countryChartOptions = chartOptionsConfig(
+    ['rgb(0, 171, 85)', 'rgb(45, 153, 255)'],
+    ['Complete', 'Not Complete'],
+    COUNTRY_DATA
+  );
   return (
-    <Card
-      sx={{
-        boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
-        borderRadius: '16px',
-      }}
-    >
-      <CardHeader title="Patient File Completion" />
-      <Box
-        mt={3}
-        display="flex"
-        justifyContent="center" // Center horizontally
-        alignItems="center" // Center vertically
-        height="100%" // Ensure the Box takes full height
-      >
-        <ReactApexChart
-          type="donut"
-          series={state.series}
-          options={state.options}
-          height={375} // Set the height of the chart
-        />
-      </Box>
+    <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
+      <CardHeader title="Patients File Completion" />
+      <ChartWrapperStyle dir="ltr">
+        <ReactApexChart type="donut" series={COUNTRY_DATA} options={countryChartOptions} height={380} />
+      </ChartWrapperStyle>
     </Card>
   );
 };
