@@ -15,15 +15,20 @@ import WcOutlinedIcon from '@mui/icons-material/WcOutlined';
 import PermContactCalendarOutlinedIcon from '@mui/icons-material/PermContactCalendarOutlined';
 import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import { useSelector } from 'react-redux';
+import { ageCalculator } from 'src/constants/helper';
 
 const AppointmentInformation = ({ event, showModal }) => {
   const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
   const pInfo = event?.patient_information;
+  console.log({ event });
 
   const pName = pInfo?.patient_mrn
     ? `${pInfo?.patient_mrn} - ${pInfo?.first_name || ''} ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`
     : 'Not Available';
+
+  const { age, ageInHijri } = ageCalculator(pInfo?.date_of_birth || '');
+
   const appointmentData = [
     {
       id: 0,
@@ -43,7 +48,7 @@ const AppointmentInformation = ({ event, showModal }) => {
     {
       id: 3,
       icon: <PermContactCalendarOutlinedIcon />,
-      title: pInfo?.age || 'Not Available',
+      title: `${age?.years || 0} year, ${age?.months || 0} month, ${age?.days || 0} days. ` || 'Not Available',
     },
     {
       id: 4,
@@ -97,7 +102,9 @@ const AppointmentInformation = ({ event, showModal }) => {
         gap: 2,
         padding: (theme) => theme.spacing(2),
         transition: 'transform 0.5s ease',
-        backgroundColor: (theme) => theme.palette.primary.light,
+        backgroundColor: '#fff',
+        fontSize: '14px !important',
+        // backgroundColor: (theme) => theme.palette.primary.light,
         zIndex: (theme) => theme.zIndex.drawer + 2,
         '.MuiSvgIcon-root': {
           width: '1rem',
@@ -112,13 +119,13 @@ const AppointmentInformation = ({ event, showModal }) => {
           fontSize: '1rem',
         }}
       >
-        {`Appt - ${event?.appointment_information?.appointment_id || ''}`}
+        {`Appt - ${event?.appointment_id || ''}`}
       </Typography>
       <List>
         {appointmentData.map((item) => (
-          <ListItem key={item.id}>
-            <ListItemIcon>{item.icon}</ListItemIcon>
-            <ListItemText primary={<Typography variant="body1">{item.title}</Typography>} />
+          <ListItem key={item?.id}>
+            <ListItemIcon>{item?.icon}</ListItemIcon>
+            <ListItemText primary={<Typography variant="body1">{item?.title}</Typography>} />
           </ListItem>
         ))}
       </List>
@@ -131,14 +138,29 @@ const AppointmentInformation = ({ event, showModal }) => {
       >
         Notes
       </Typography>
-      <ListItem sx={{ display: "flex", flexDirection: "column", justifyContent:"flex-start" , textAlign:"left", alignItems:"flex-start"}}>
-        {event?.notes?.length > 0 ? event?.notes?.map(item => (
-        
-            <ListItemText primary={<>
-              <Typography variant="h3">{item?.note || 'Not Available'}</Typography>
-                <br />
-              </>} />
-        )) : <Typography variant="h6">{'No Notes'}</Typography>}
+      <ListItem
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          alignItems: 'flex-start',
+        }}
+      >
+        {event?.notes?.length > 0 ? (
+          event?.notes?.map((item) => (
+            <ListItemText
+              primary={
+                <>
+                  <Typography variant="h3">{item?.note || 'Not Available'}</Typography>
+                  <br />
+                </>
+              }
+            />
+          ))
+        ) : (
+          <Typography variant="h6">{'No Notes'}</Typography>
+        )}
       </ListItem>
     </Box>
   );

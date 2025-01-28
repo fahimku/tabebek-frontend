@@ -3,11 +3,20 @@ import ReferralsTable from './ReferralsTable';
 import { AppointmentReferral } from '../../../config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
-import { Autocomplete, Box, CircularProgress, Grid, IconButton, InputAdornment, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  CircularProgress,
+  Grid,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
@@ -16,13 +25,16 @@ import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 import { handleAppointmentReferralFilters } from '../../../config/AppointmentSlice';
-import { debounceFunc } from 'src/constants/helper';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import {
   CalendarPatient,
   CalendarSpStaff,
   CalendarStaff,
 } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { useNavigate } from 'react-router-dom';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const AptReferrals = () => {
   const dispatch = useDispatch();
@@ -40,6 +52,7 @@ const AptReferrals = () => {
 
   const [PLoading, setPLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
+  const [show, setShow] = useState(false);
   const patientRef = useRef('');
 
   const handlePatientSearch = useCallback(
@@ -173,15 +186,15 @@ const AptReferrals = () => {
       <Grid item xs={6} md={3}>
         <Autocomplete
           label={t('From Practitioner')}
-          value={appointmentReferralFilters.from_staff_id || ''}
-          getOptionLabel={(option) => option.name || ''}
+          value={appointmentReferralFilters?.from_staff_id || ''}
+          getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.name === value?.name}
           disableClearable={false}
           getOptionDisabled={(option) => {
-            if (option.name === 'All') {
+            if (option?.name === 'All') {
               return false;
             }
-            return option.name === appointmentReferralFilters.to_staff_id.name;
+            return option?.name === appointmentReferralFilters?.to_staff_id.name;
           }}
           size="small"
           onChange={(_, newValue) => {
@@ -213,14 +226,14 @@ const AptReferrals = () => {
         <Autocomplete
           label={t('To Practitioner')}
           value={appointmentReferralFilters.to_staff_id || ''}
-          getOptionLabel={(option) => option.name || ''}
+          getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.name === value?.name}
           disableClearable={false}
           getOptionDisabled={(option) => {
-            if (option.name === 'All') {
+            if (option?.name === 'All') {
               return false;
             }
-            return option.name === appointmentReferralFilters.from_staff_id.name;
+            return option?.name === appointmentReferralFilters?.from_staff_id?.name;
           }}
           size="small"
           onChange={(_, newValue) => {
@@ -253,8 +266,8 @@ const AptReferrals = () => {
         <Autocomplete
           label={t('Speciality')}
           disabled={!appointmentReferralFilters.from_staff_id && !appointmentReferralFilters.to_staff_id}
-          value={appointmentReferralFilters.speciality_id || ''}
-          getOptionLabel={(option) => option.speciality_name || ''}
+          value={appointmentReferralFilters?.speciality_id || ''}
+          getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
           disableClearable={true}
           size="small"
@@ -353,6 +366,80 @@ const AptReferrals = () => {
     </Grid>
   );
 
+  const downloadExcel = async () => {
+    const sDate = appointmentReferralFilters.start_date ? getDateFormate(appointmentReferralFilters.start_date) : null;
+    const eDate = appointmentReferralFilters.end_date ? getDateFormate(appointmentReferralFilters.end_date) : null;
+
+    const body = {
+      patient_id: (appointmentReferralFilters?.patient_id && appointmentReferralFilters?.patient_id?.id) || '',
+
+      to_staff_id:
+        appointmentReferralFilters?.to_staff_id && appointmentReferralFilters?.to_staff_id?.id !== -1
+          ? appointmentReferralFilters?.to_staff_id?.id
+          : '',
+      from_staff_id:
+        appointmentReferralFilters?.from_staff_id && appointmentReferralFilters?.from_staff_id?.id !== -1
+          ? appointmentReferralFilters?.from_staff_id?.id
+          : '',
+      speciality_id:
+        appointmentReferralFilters?.speciality_id && appointmentReferralFilters?.speciality_id?.id !== -1
+          ? appointmentReferralFilters?.speciality_id?.id
+          : '',
+      sub_speciality_id:
+        appointmentReferralFilters?.speciality_id && appointmentReferralFilters?.speciality_id?.id !== -1
+          ? appointmentReferralFilters?.speciality_id?.sub_specialities &&
+            appointmentReferralFilters?.speciality_id?.sub_specialities.length > 0 &&
+            appointmentReferralFilters?.speciality_id?.sub_specialities[0].id
+          : '',
+      bill_type: 'Cash',
+      status: appointmentReferralFilters.status || '',
+      start_date: sDate,
+      end_date: eDate,
+      start_point: 0,
+      limit: 10000000000,
+    };
+
+    dispatch(AppointmentReferral(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+        var flattenedArray = [];
+        if (data?.data?.length > 0) {
+          flattenedArray = data?.data?.reduce((result, row) => {
+            var staticArr1 = [
+              row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-',
+              `${row?.patient_information?.patient_mrn || ''}`,
+              `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
+              row?.speciality_information?.name || '-',
+              row?.sub_speciality_information?.name || '',
+              row?.to_staff_information?.name || '',
+              row?.from_staff_information?.name || '',
+              row?.from_business_unit_information?.name || '',
+              row?.status || '',
+              row?.note || '-',
+            ];
+            result.push([...staticArr1]);
+            return result;
+          }, []);
+        }
+
+        var mainTitles = [
+          'Date',
+          'Patient MRN',
+          'Patient Name',
+          'Speciality',
+          'Sub Speciality',
+          'Practitioner',
+          'Referred By',
+          'Referred By Business Unit',
+          'Status',
+          'Note',
+        ];
+
+        await handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'Referrals');
+      });
+  };
+
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'end' }}>
@@ -362,33 +449,44 @@ const AptReferrals = () => {
             {t('referral')}
           </HeadTitle>
         </TitleWrapper>
-        <IconButton
-          sx={{
-            backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-            color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-          }}
-          onClick={() => setIsShowFilter((o) => !o)}
-        >
-          <FilterAltIcon />
-        </IconButton>
-        <IconButton
-          onClick={() => {
-            formik.resetForm();
-          }}
-        >
-          <FilterAltOffIcon />
-        </IconButton>
-        <MuiSubmitBtn
-          text={t('new')}
-          type="button"
-          width="5rem"
-          height="2rem"
-          textSize="16px"
-          startIcon={<AddIcon />}
-          onClick={() => {
-            navigate('add');
-          }}
-        />
+
+        <Wrapper>
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
+              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton
+            onClick={() => {
+              formik.resetForm();
+            }}
+          >
+            <FilterAltOffIcon />
+          </IconButton>
+          <MuiSubmitBtn
+            text={t('new')}
+            type="button"
+            width="5rem"
+            height="2rem"
+            textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              navigate('add');
+            }}
+          />
+          <IconButton onClick={(event) => setShow(event.currentTarget)}>
+            <MoreVertIcon />
+          </IconButton>
+          {/* menu */}
+          <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+            <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+            <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
+          </DropDown>
+        </Wrapper>
       </Box>
       <Box sx={boxWrapper}>
         <ReferralsTable

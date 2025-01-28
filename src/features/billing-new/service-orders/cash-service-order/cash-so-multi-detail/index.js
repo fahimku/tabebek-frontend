@@ -177,6 +177,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       });
       if (secItem?.staff_type?.value === 'primary') {
         primaryDoc = secItem?.staff_id?.id;
+      } else {
+        primaryDoc = cashMultiStaffList[0]?.staff_id?.id;
       }
     });
 

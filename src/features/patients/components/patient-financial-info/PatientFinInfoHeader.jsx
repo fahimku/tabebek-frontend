@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Box,
   Grid,
@@ -12,9 +11,7 @@ import {
 } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -25,8 +22,9 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import PatientFinanceInfoPrint from '../ParientFinanceInfoPrint';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { fNumber } from 'src/utils/formatNumber';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
-const PatientFinInfoHeader = () => {
+const PatientFinInfoHeader = ({ fetchList }) => {
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
@@ -110,15 +108,15 @@ const PatientFinInfoHeader = () => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="9rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleTransferBalance()}>Transfer Balance</MenuItem>
-          <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
-          <MenuItem
+          {/* <MenuItem onClick={() => downloadExcel()}>Export</MenuItem> */}
+          {/* <MenuItem
             onClick={() => {
               setOpenPrint(true);
-              setPrintableObj({ ...singlePatientView, tableData: patientFinantialInfoList || [] });
+              setPrintableObj({ ...singlePatientView, tableData: patientFinantialInfoList?.data || [] });
             }}
           >
             Print
-          </MenuItem>
+          </MenuItem> */}
         </DropDown>
       )}
       <OpeningBalanceModal open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} />

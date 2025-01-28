@@ -999,6 +999,8 @@ console.log(templateData,"templateData");
   };  
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
+    const alignment = question?.alignmentRdoOrChbx;
+    const columns = question?.alignmentRdoOrChbxClmns || 1;
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -1178,6 +1180,19 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     
                                     <TextField
@@ -1219,6 +1234,19 @@ console.log(templateData,"templateData");
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     
@@ -1275,6 +1303,19 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <QuillEditor
@@ -1318,6 +1359,19 @@ console.log(templateData,"templateData");
                                             <Typography component="span" color={question?.longTextArabic !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
 
@@ -1376,6 +1430,19 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'left',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescription}
+                                  </Typography>
+                                )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             
@@ -1415,6 +1482,19 @@ console.log(templateData,"templateData");
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'right',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescriptionArabic}
+                                  </Typography>
                                 )}
                             </Typography>
                           
@@ -1467,6 +1547,19 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'left',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescription}
+                                    </Typography>
+                                  )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
@@ -1535,6 +1628,19 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'right',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescriptionArabic}
+                                    </Typography>
+                                  )}
                             </Typography>
                             <Box display="flex" width="100%">
                               <ToggleButtonGroup
@@ -1622,6 +1728,19 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'left',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescription}
+                                  </Typography>
+                                )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Select
@@ -1676,6 +1795,19 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'right',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescriptionArabic}
+                                    </Typography>
+                                  )}
                             </Typography>
                             <Select
                               size="small"
@@ -1781,20 +1913,46 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'left',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescription}
+                                  </Typography>
+                                )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
+                                <Grid container spacing={2}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id}
                                         control={
                                           <Radio
+                                            sx={{ paddingTop: '2px', alignItems: "start" }}
                                             value={radio.value} // Use the radio value directly
                                             checked={question.questionAns === radio.value} // Check if this radio button is selected
                                             onChange={(e) => {
@@ -1804,10 +1962,12 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left' }}
+                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                       />
+                                      </Grid>
                                     )
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -1838,20 +1998,51 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'right',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescriptionArabic}
+                                  </Typography>
+                                )}
                             </Typography>
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <RadioGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'}
+                              >
+                                <Grid container spacing={2}
+                                sx={{
+                                  textAlign: 'right',
+                                  direction: 'rtl',
+                                }}
                               >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
                                     radio?.isAdd && (
+                                      <Grid
+                                        item
+                                        xs={
+                                          alignment === 'columns'
+                                            ? 12 / columns // Multi-column layout
+                                            : alignment === 'vertical'
+                                              ? 12 // Full width for vertical
+                                              : 'auto' // Inline for horizontal
+                                        }
+                                        key={radioIndex}
+                                      >
                                       <FormControlLabel
                                         key={radio.id_+"arabic"}
                                         control={
                                           <Radio
+                                            sx={{ paddingTop: '2px', alignItems: "start" }}
                                             value={radio.valueArabic}
                                             checked={question.questionAnsArabic === radio.valueArabic}
                                             onChange={(e) => {
@@ -1861,10 +2052,12 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
                                       />
+                                       </Grid>
                                     ))
                                 )}
+                                </Grid>
                               </RadioGroup>
                             </FormControl>
                             </Box>
@@ -1937,17 +2130,42 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'left',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescription}
+                                  </Typography>
+                                )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup 
-                                row={question?.alignmentRdoOrChbx === 'horizontal'} 
-                                sx={{ textAlign: 'left' }}
+                                // row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                // sx={{ textAlign: 'left' }}
                               >
+                                <Grid container spacing={2}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
+                                    <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      } 
+                                      key={checkboxIndex}
+                                    >
                                     <FormControlLabel
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
                                       control={
@@ -1970,8 +2188,10 @@ console.log(templateData,"templateData");
                                       label={checkbox?.value}
                                       sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
                                     />
+                                    </Grid>
                                   ))
                                 )}
+                                </Grid>
                               </FormGroup>
                             </FormControl>
                             </Box>
@@ -2002,16 +2222,46 @@ console.log(templateData,"templateData");
                                         *
                                     </Typography>
                                 )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'right',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescriptionArabic}
+                                  </Typography>
+                                )}
                             </Typography>
                             <Box display="flex" width="100%">
                               <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                                 <FormGroup 
-                                  row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                  // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
+                                  <Grid container spacing={2}
+                                  sx={{
+                                    textAlign: 'right',
+                                    direction: 'rtl',
+                                  }}
+                                  >
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (
+                                      <Grid
+                                      item
+                                      xs={
+                                        alignment === 'columns'
+                                          ? 12 / columns // Multi-column layout
+                                          : alignment === 'vertical'
+                                            ? 12 // Full width for vertical
+                                            : 'auto' // Inline for horizontal
+                                      }
+                                      key={checkboxIndex}
+                                    >
                                       <FormControlLabel
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
@@ -2034,9 +2284,11 @@ console.log(templateData,"templateData");
                                         label={checkbox?.valueArabic}
                                         sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
                                       />
+                                      </Grid>
                                     )
                                   )
                                   )}
+                                  </Grid>
                                 </FormGroup>
                               </FormControl>
                             </Box>
@@ -2110,6 +2362,19 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <Box>
@@ -2148,6 +2413,19 @@ console.log(templateData,"templateData");
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     
@@ -2210,6 +2488,19 @@ console.log(templateData,"templateData");
                                             <RefreshIcon />
                                           </IconButton>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                               </>
                             
@@ -2245,7 +2536,19 @@ console.log(templateData,"templateData");
                                         <RefreshIcon />
                                       </IconButton>
                                     )}
-                          
+                                    {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                      <Typography
+                                        variant="body1"
+                                        fontStyle="italic"
+                                        mb={1}
+                                        sx={{
+                                          textAlign: 'left',
+                                          fontSize: '10px',
+                                        }}
+                                      >
+                                        {question?.questionDescriptionArabic}
+                                      </Typography>
+                                    )}
                                 </>
                           </Grid>
                           )}
@@ -2341,6 +2644,7 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
                                     <Box>
@@ -2364,10 +2668,18 @@ console.log(templateData,"templateData");
                                                 *
                                               </Typography>
                                             )}
-                                            {question.isShowQuestionDesc && (
-                                            <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
-                                              {question?.questionDescription}
-                                            </Typography>
+                                            {question?.isShowQuestionDesc && question?.questionDescription && (
+                                              <Typography
+                                                variant="body1"
+                                                fontStyle="italic"
+                                                mb={1}
+                                                sx={{
+                                                  textAlign: 'left',
+                                                  fontSize: '10px',
+                                                }}
+                                              >
+                                                {question?.questionDescription}
+                                              </Typography>
                                             )}
                                           </Typography>
                                         }
@@ -2420,6 +2732,7 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        
                                     </Typography>
                                     
                                     <Box>
@@ -2442,11 +2755,19 @@ console.log(templateData,"templateData");
                                               *
                                             </Typography>
                                           )}
-                                          {question.isShowQuestionDesc && (
-                                          <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
-                                            {question?.questionDescriptionArabic}
-                                          </Typography>
-                                          )}
+                                          {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                              <Typography
+                                                variant="body1"
+                                                fontStyle="italic"
+                                                mb={1}
+                                                sx={{
+                                                  textAlign: 'right',
+                                                  fontSize: '10px',
+                                                }}
+                                              >
+                                                {question?.questionDescriptionArabic}
+                                              </Typography>
+                                            )}
                                         </Typography>
                                       }
                                       sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
@@ -2511,6 +2832,19 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
                                     </Typography>
                               </>
                             )}
@@ -2540,6 +2874,19 @@ console.log(templateData,"templateData");
                                             <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
                                         )}
                                     </Typography>
                                     

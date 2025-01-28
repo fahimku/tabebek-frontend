@@ -60,7 +60,7 @@ export const CalendarApptsDayView = createAsyncThunk('apptCalendar/CalendarAppts
       return error.response;
     });
 
-  return result;
+  return { result, body };
 });
 
 export const CalendarApptsWeekMonthView = createAsyncThunk('apptCalendar/CalendarApptsWeekMonthView', async (body) => {

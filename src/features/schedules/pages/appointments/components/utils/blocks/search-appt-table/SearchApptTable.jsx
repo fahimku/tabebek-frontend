@@ -55,16 +55,18 @@ import {
   handleCalSlot,
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import { StarRate } from '@mui/icons-material';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const apptStatus = roleHasPermissionList?.appointment_status || null;
-  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
-  const filteredStatusArray = apptStatusList.filter(item => idsStatusArray?.includes(item?.id))
+  const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+
   
   const [show1, setShow1] = useState(null);
 
@@ -136,7 +138,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
         {selectedItem?.appt_status_information?.name}
       </Button>
       <DropDown control={show1} ddWidth="11rem" setcontrol={setShow1} mtop="1.7rem">
-        {apptStatusList?.map((item) => { 
+        {apptStatusList?.map((item) => {
           const isEnabled = filteredStatusArray.some((status) => status?.id === item?.id); // Check if the item is in filteredStatusArray
           return (
             <MenuItem
@@ -170,7 +172,6 @@ const TableApptStatus = ({ selectedItem, index }) => {
             </MenuItem>
           );
         })}
-
       </DropDown>
       <HtmlTooltip
         title={
@@ -451,6 +452,64 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
   const tableColums = [
     {
+      name: '#',
+      sortable: false,
+      omit: false,
+      grow: 0,
+      minWidth: '8rem',
+      cell: (_, index) => {
+        return (
+          <Box display="flex" alignItems="center">
+            {/* <IconButton
+              // onClick={() => handlePinedRow(item, index)}
+              sx={{
+                '.MuiSvgIcon-root': {
+                  fontSize: '20px',
+                  rotate: '30deg',
+                  // color: item?.pin_status ? 'green' : '#cfcfcf',
+                  '&:hover': {
+                    color: 'green',
+                  },
+                },
+              }}
+            >
+              <StarRate />
+            </IconButton> */}
+            <span>{`${index + 1}.`}</span>
+          </Box>
+        );
+      },
+      selector: (_, index) => `${index + 1}.`,
+    },
+    // {
+    //   name: t('appt_id'),
+    //   sortable: false,
+    //   omit: false,
+    //   grow: 0,
+    //   cell: (row) => {
+    //     return (
+    //       <>
+    //         <IconButton
+    //           // onClick={() => handlePinedRow(item, index)}
+    //           sx={{
+    //             '.MuiSvgIcon-root': {
+    //               fontSize: '20px',
+    //               rotate: '30deg',
+    //               color: item?.pin_status ? 'green' : '#cfcfcf',
+    //               '&:hover': {
+    //                 color: 'green',
+    //               },
+    //             },
+    //           }}
+    //         >
+    //           <StarRate />
+    //         </IconButton>
+    //       </>
+    //     );
+    //   },
+    //   selector: (row) => row?.appointment_id,
+    // },
+    {
       name: t('date'),
       sortable: false,
       omit: false,
@@ -566,7 +625,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
-  const ExpandedComponent = React.useCallback(({ data }) => <ServicesDetailsTable selectedItem={data} />, [tableData]);
+  const ExpandedComponent = React.useCallback(
+    ({ data }) => (data?.services?.length > 0 ? <ServicesDetailsTable selectedItem={data} /> : ''),
+    [tableData]
+  );
 
   const contextActions = React.useMemo(() => {
     const isStatus = selectedRows?.find((i) => i?.appt_status_information?.no_edit);
@@ -795,7 +857,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         highlightOnHover
         pointerOnHover
         expandableRows
-        expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+        expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
         expandableRowsComponent={ExpandedComponent}
       />
       <DataTableSettingModal
