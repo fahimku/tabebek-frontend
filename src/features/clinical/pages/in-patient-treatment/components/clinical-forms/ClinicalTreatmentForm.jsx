@@ -351,6 +351,23 @@ const ClinicalTreatmentForm = ({
       });
     }
 
+  const onUpdateTemplate = () => {
+          setShow(false);
+          dispatch(ViewPatientTemplate({
+            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+            patient_id: SingleAptClinicObj?.id || '',
+            practitioner_id: SingleAptClinicObj?.staff_id || '',
+            specialty_id: SingleAptClinicObj?.speciality_id || '',
+            appointment_id: aptId || '',
+            template_id:"",
+            template_type:"",
+            start_date:"",
+            end_date:"",
+            start_point:0,
+            limit:100000
+          }));
+    }
+
 
   const renderSection = useCallback(
     (card, index) => {
@@ -596,16 +613,8 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const handleEdit = (data) => {
-    console.log(data,"data");
-    // if(data.share_status === "Draft") {
-    //   setShow(true); 
-    // }
-    // else{
       templateID = data?.id; 
       setShow(true);
-    // }
-    
-    
     
     // dispatch(viewAppointmentTemplateNote(data?.id))
     // dispatch(ViewPatientIDTemplate(data?.id))
@@ -735,7 +744,7 @@ const ClinicalTreatmentForm = ({
                 }}
               >
                 {templateID ?
-                  <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate}/>
                 :
 
                 loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}

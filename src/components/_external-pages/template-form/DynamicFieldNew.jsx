@@ -41,7 +41,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -283,20 +283,34 @@ console.log(templateData,"templateData");
     console.log(body, "body");
   
     if(editTemplate) {
-      try {
-        const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
-        console.log(response,"response");
-        if (response?.data?.success) {
-         
-         
+      if(templateData?.share_status === "Draft") {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        console.log(error,"error");
-        toast.error('An error occurred while updating the form.');
       }
-      finally {
-        setIsSubmitting(false);
+      else {
+        try {
+          const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+          console.log(response,"response");
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          console.log(error,"error");
+          toast.error('An error occurred while updating the form.');
+        }
+        finally {
+          setIsSubmitting(false);
+        }
       }
+      
     }
     else {
       if(newTemplate) {
