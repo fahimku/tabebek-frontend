@@ -41,7 +41,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content, editTemplate }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -50,7 +50,7 @@ console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
-  const language = templateData?.template_information?.language;
+  const language = templateData?.template_information?.language || templateData.language;
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -255,7 +255,7 @@ console.log(templateData,"templateData");
   
     const body = {
       id: templateData.id,
-      name: templateData?.template_information?.name,
+      name: templateData?.template_information?.name || templateData.name,
       comment: "",
       activity_log: "",
       content: {
@@ -302,7 +302,13 @@ console.log(templateData,"templateData");
       try {
         const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
         if (response?.data?.success) {
-          navigate('/thank-you');
+          if(newTemplate) {
+            onAddNewTemplate()
+          }
+          else {
+            navigate('/thank-you');
+          }
+
         }
       } catch (error) {
         toast.error('An error occurred while submitting the form.');
