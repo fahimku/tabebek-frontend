@@ -17,7 +17,7 @@ const StyledChartWrapper = styled(Box)(({ theme }) => ({
     position: 'relative !important',
     justifyContent: 'center !important',
     bottom: '16px !important',
-    height: 48,
+    overflow:"hidden !important"
   },
 }));
 

@@ -78,6 +78,10 @@ const TabebekSettingMain = () => {
           name: t('gen_settings'),
           to: '/tabebek-settings/appointments-settings',
         },
+        {
+          name: t("Referrals"),
+          to:"/tabebek-settings/appointments-referrals"
+        }
       ],
     },
     {

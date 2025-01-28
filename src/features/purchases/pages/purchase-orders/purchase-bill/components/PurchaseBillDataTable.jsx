@@ -24,7 +24,7 @@ const PurchaseBillDataTable = ({ tableData, totalRows, loading, handlePageChange
             omit: false,
             selector: (row, index) => (
                 <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/purchase-view-bill/${row?.id}` : `/buying/purchase-bill/${row?.id}`)} >
-                    {`${row.status !== 'Draft' ? 'PBI' : 'DRFT'} - ${row[row.status !== 'Draft' ? 'code' : 'draft_number'] ?? '-'}`}
+                    {`${row.status !== 'Draft' ? 'PB' : 'DRFT'} - ${row[row.status !== 'Draft' ? 'code' : 'draft_number'] ?? '-'}`}
                 </Box>
             )
         },

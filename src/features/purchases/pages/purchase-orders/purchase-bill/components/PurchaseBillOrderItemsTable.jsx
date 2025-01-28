@@ -25,7 +25,7 @@ const PurchaseBillOrderItemsTable = ({setIsDraft, isViewOnly}) => {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `POR-${row?.product_code}` || "-"
+            selector: (row) => `PO-${row?.product_code}` || "-"
         },
         {
             name: "Desc.",
