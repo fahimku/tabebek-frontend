@@ -86,7 +86,7 @@ export const GetApptStaffSp = createAsyncThunk('apptAddUpdate/GetApptStaffSp', a
       return error.response;
     });
 
-  return result;
+  return { result, body };
 });
 
 export const ApptAssignedServices = createAsyncThunk('apptAddUpdate/ApptAssignedServices', async (body) => {
@@ -512,10 +512,9 @@ export const CreateApptFromWaiting = createAsyncThunk('apptAddUpdate/CreateApptF
   return result;
 });
 
-
 export const SendEmailToPatient = createAsyncThunk('apptAddUpdate/SendEmailToPatient', async (body) => {
   let result = await apiInstance
-    .post(`email-patient-template`,body)
+    .post(`email-patient-template`, body)
     .then((response) => {
       return response;
     })
