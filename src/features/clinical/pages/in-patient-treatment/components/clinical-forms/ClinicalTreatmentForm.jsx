@@ -46,6 +46,7 @@ import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import CloseIcon from '@mui/icons-material/Close';
 import Slide from '@mui/material/Slide';
+import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -115,6 +116,7 @@ const ClinicalTreatmentForm = ({
   const [mainObject, setMainObject] = useState('');
   const [show, setShow] = useState(false); 
   const [showEdit, setShowEdit] = useState(false); 
+  const [templateData, setTemplateData] = useState(); 
   
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -216,8 +218,10 @@ const ClinicalTreatmentForm = ({
         .then(({ data: { data } }) => {
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSelectedTemplate(data?.content);
+            setTemplateData(data);
           } else {
             setSelectedTemplate(JSON.parse(data?.content));
+            setTemplateData(JSON.parse(data));
           }
           // setSelectedTemplate(data?.content);
           setMainObject(data);
@@ -309,17 +313,37 @@ const ClinicalTreatmentForm = ({
   const renderSection = useCallback(
     (card, index) => {
       return (
-        <AddPatientTreatmentNote
-          key={card?.id}
-          index={index}
-          sectionCard={card}
-          setLoading={setLoading}
-          sectionContent={selectedTemplate}
-          setSectionContent={setSelectedTemplate}
-          prevNote={prevNote}
-          handleCopyPrevious={handleCopyPrevious}
-          control={control}
+        <Box
+            sx={{
+              backgroundColor: '#fff',
+              padding: 2,
+              borderRadius: 2,
+              minWidth: "99%",
+              maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+              margin: '1rem auto',
+              boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+            }}
+          >
+        <DynamicFieldNew
+          // setIsSubmitted={setIsSubmitted}
+          templateData={templateData}
+          content={selectedTemplate}
+          newTemplate={true}
+          onAddNewTemplate={handleBackToList}
+          // editTemplate={editTemplate}
         />
+        </Box>
+        // <AddPatientTreatmentNote
+        //   key={card?.id}
+        //   index={index}
+        //   sectionCard={card}
+        //   setLoading={setLoading}
+        //   sectionContent={selectedTemplate}
+        //   setSectionContent={setSelectedTemplate}
+        //   prevNote={prevNote}
+        //   handleCopyPrevious={handleCopyPrevious}
+        //   control={control}
+        // />
       );
     },
     [selectedTemplate, prevNote, handleCopyPrevious]
@@ -669,7 +693,7 @@ const ClinicalTreatmentForm = ({
                 {templateID ?
                   <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
                 :
-                
+
                 loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
                   {/* <TemplateSignatureForm/> */}
                 
@@ -702,11 +726,11 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null} */}
               </Grid>
-              <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+              {/* <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
-              </Grid>
+              </Grid> */}
             </Grid>
           </Grid>
         )}
