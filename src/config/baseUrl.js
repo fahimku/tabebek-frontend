@@ -1,5 +1,6 @@
-const localWorking = 'http://212.227.240.195/tabebek';
-// const localWorking = 'http://localhost/tabebek-workingdirectory';
+// const localWorking = 'http://212.227.240.195/tabebek';
+const localWorking = 'http://localhost/tabebek-workingdirectory';
+// const portal = 'https://eradah.tabebek.net';
 const portal = 'https://portal.tabebek.com';
 // const portal = 'http://212.227.240.195/tabebek';
 const eradah = 'https://app.tabebek.com';
@@ -12,7 +13,7 @@ const bellapanel = 'https://bellapanel.tabebek.com';
 const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
 
-const workingdirectory = localWorking;
+const workingdirectory = portal;
 
 const getSideImage = () => {
   var development = '';
