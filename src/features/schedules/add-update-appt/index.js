@@ -263,7 +263,8 @@ const AddUpdateAppt = () => {
               })
             )
               .unwrap()
-              .then(({ data }) => {
+              .then((response) => {
+                const data = response?.result?.data || null;
                 if (data?.success) {
                   setValue('speciality_id', data?.data[0]);
                   // console.log(data);
@@ -293,7 +294,8 @@ const AddUpdateAppt = () => {
           })
         )
           .unwrap()
-          .then(({ data }) => {
+          .then((response) => {
+            const data = response?.result?.data || null;
             if (data?.success) {
               dispatch(
                 handleStaffRosterBreak({
@@ -381,7 +383,8 @@ const AddUpdateAppt = () => {
           }
           dispatch(GetApptStaff())
             .unwrap()
-            .then(({ data }) => {
+            .then((response) => {
+              const data = response?.result?.data || null;
               if (data.success) {
                 dispatch(
                   GetApptStaffSp({
