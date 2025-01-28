@@ -41,7 +41,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -283,38 +283,60 @@ console.log(templateData,"templateData");
     console.log(body, "body");
   
     if(editTemplate) {
-      try {
-        const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
-        console.log(response,"response");
-        if (response?.data?.success) {
-         
-         
+      if(templateData?.share_status === "Draft") {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        console.log(error,"error");
-        toast.error('An error occurred while updating the form.');
       }
-      finally {
-        setIsSubmitting(false);
+      else {
+        try {
+          const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+          console.log(response,"response");
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          console.log(error,"error");
+          toast.error('An error occurred while updating the form.');
+        }
+        finally {
+          setIsSubmitting(false);
+        }
       }
+      
     }
     else {
-      try {
-        const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-        if (response?.data?.success) {
-          if(newTemplate) {
-            onAddNewTemplate()
-          }
-          else {
-            navigate('/thank-you');
-          }
-
+      if(newTemplate) {
+        try {
+          onAddNewTemplate(sectionContent)
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        toast.error('An error occurred while submitting the form.');
-      } finally {
-        setIsSubmitting(false); // Reset loading state after API call
       }
+      else {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+              navigate('/thank-you');
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
+        }
+      }
+
+
+     
     }
     
   };
@@ -2632,7 +2654,7 @@ console.log(templateData,"templateData");
                                 mb: 1,
                                 display: 'flex',
                                 justifyContent: 'space-between', // English left, Arabic right
-                                alignItems: 'center',
+                                // alignItems: 'center',
                             }}
                         >
                           {(language === 'english' || language === 'both') && (
@@ -2696,7 +2718,7 @@ console.log(templateData,"templateData");
                                         }
                                         sx={{ alignItems: "start"}}
                                       />
-                                      {question.termsAndConditions && (
+                                      {question.termsAndConditions !== "<p><br></p>" && (
                                           <Box
                                               dangerouslySetInnerHTML={{ __html: question.termsAndConditions || '' }}
                                               sx={{
@@ -2707,9 +2729,9 @@ console.log(templateData,"templateData");
                                                 marginTop: '8px',
                                                 background: '#f9f9f9',
                                                 direction: 'ltr', 
-                                                maxHeight: '150px', 
-                                                height:'150px',
-                                                overflow: 'auto', 
+                                                // maxHeight: '150px', 
+                                                // height:'150px',
+                                                // overflow: 'auto', 
                                               }}
                                             />
                                         
@@ -2783,7 +2805,7 @@ console.log(templateData,"templateData");
                                       }
                                       sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
                                     />
-                                    {question.termsAndConditionsArabic && (
+                                    {question.termsAndConditionsArabic !== "<p class=\"ql-align-right\"><br></p>" && (
                                       <Box
                                         dangerouslySetInnerHTML={{ __html: question.termsAndConditionsArabic || '' }}
                                         sx={{
@@ -2795,9 +2817,9 @@ console.log(templateData,"templateData");
                                           background: '#f9f9f9',
                                           textAlign: 'right',
                                           direction: 'rtl',
-                                          maxHeight: '150px',
-                                          height:'150px',
-                                          overflow: 'auto',
+                                          // maxHeight: '150px',
+                                          // height:'150px',
+                                          // overflow: 'auto',
                                         }}
                                       />
                                     )}

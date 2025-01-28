@@ -38,7 +38,7 @@ import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ClinicalTreatmentTable from './ClinicalTreatmentTable';
-import { ApptFormsSearch, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { ApptFormsSearch, AssignPatientTemplateToAppt, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import DialogAnimate from 'src/components/ui/DialogAnimate';
 import closeFill from '@iconify/icons-eva/close-fill';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
@@ -310,6 +310,65 @@ const ClinicalTreatmentForm = ({
     </Grid>
   ));
 
+  const onAddNewTemplate = (sectionContent) => {
+      let templateObj;
+      templateObj = {
+            template_id: templateData?.id,
+            name: templateData?.name,
+            template_type: templateData?.template_type,
+            version_code: templateData?.version_code,
+            version_date: templateData?.updated_at,
+            content: {
+              sections: sectionContent,
+            },
+      }
+      const saveObj = {
+        business_unit_id: SingleAptClinicObj?.business_unit_id,
+        practitioner_id: SingleAptClinicObj?.staff_id,
+        specialty_id: SingleAptClinicObj?.speciality_id,
+        appointment_id: aptId,
+        patient_id: patientId,
+        templates: [templateObj] || [],
+      };      
+
+      dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
+        if(res?.payload?.data?.success) {
+          setShow(false);
+          dispatch(ViewPatientTemplate({
+            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+            patient_id: SingleAptClinicObj?.id || '',
+            practitioner_id: SingleAptClinicObj?.staff_id || '',
+            specialty_id: SingleAptClinicObj?.speciality_id || '',
+            appointment_id: aptId || '',
+            template_id:"",
+            template_type:"",
+            start_date:"",
+            end_date:"",
+            start_point:0,
+            limit:100000
+          }));
+        }        
+      });
+    }
+
+  const onUpdateTemplate = () => {
+          setShow(false);
+          dispatch(ViewPatientTemplate({
+            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+            patient_id: SingleAptClinicObj?.id || '',
+            practitioner_id: SingleAptClinicObj?.staff_id || '',
+            specialty_id: SingleAptClinicObj?.speciality_id || '',
+            appointment_id: aptId || '',
+            template_id:"",
+            template_type:"",
+            start_date:"",
+            end_date:"",
+            start_point:0,
+            limit:100000
+          }));
+    }
+
+
   const renderSection = useCallback(
     (card, index) => {
       return (
@@ -324,15 +383,13 @@ const ClinicalTreatmentForm = ({
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
-        <DynamicFieldNew
-          // setIsSubmitted={setIsSubmitted}
-          templateData={templateData}
-          content={selectedTemplate}
-          newTemplate={true}
-          onAddNewTemplate={handleBackToList}
-          // editTemplate={editTemplate}
-        />
-        </Box>
+          <DynamicFieldNew
+            templateData={templateData}
+            content={selectedTemplate}
+            newTemplate={true}
+            onAddNewTemplate={onAddNewTemplate}
+          />
+          </Box>
         // <AddPatientTreatmentNote
         //   key={card?.id}
         //   index={index}
@@ -349,181 +406,178 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
-  console.log(selectedTemplate,"selectedTemplate");
-  
+  // const saveAptTmpltNote = (data) => {
+  //   let err = false;
+  //   selectedTemplate?.find((value) => {
+  //     if (err) {
+  //       return;
+  //     }
+  //     const chkArr = [
+  //       'Short Text',
+  //       'Date',
+  //       'Long Text',
+  //       'Terms and Conditions',
+  //       'Yes/No',
+  //       'Checkboxes',
+  //       'Radio Button',
+  //       'Star Rating',
+  //     ];
 
-  const saveAptTmpltNote = (data) => {
-    let err = false;
-    selectedTemplate?.find((value) => {
-      if (err) {
-        return;
-      }
-      const chkArr = [
-        'Short Text',
-        'Date',
-        'Long Text',
-        'Terms and Conditions',
-        'Yes/No',
-        'Checkboxes',
-        'Radio Button',
-        'Star Rating',
-      ];
+  //     value?.questionsContent &&
+  //       value?.questionsContent.length > 0 &&
+  //       value?.questionsContent.find((item) => {
+  //         if (1) {
+  //           // if (item?.isRequired) {
+  //           if (item.qType === 'Short Text' && (item?.questionAns?.length || 0) < Number(item?.inputLimit)) {
+  //             err = true;
+  //             return toast.warn(`Please Enter at least ${item?.inputLimit} characters`);
+  //           }
+  //           if (item.qType === 'Long Text') {
+  //             const textLength = (item?.questionAns && item?.questionAns.replace(/<[^>]*>/g, '').length) || 0;
 
-      value?.questionsContent &&
-        value?.questionsContent.length > 0 &&
-        value?.questionsContent.find((item) => {
-          if (1) {
-            // if (item?.isRequired) {
-            if (item.qType === 'Short Text' && (item?.questionAns?.length || 0) < Number(item?.inputLimit)) {
-              err = true;
-              return toast.warn(`Please Enter at least ${item?.inputLimit} characters`);
-            }
-            if (item.qType === 'Long Text') {
-              const textLength = (item?.questionAns && item?.questionAns.replace(/<[^>]*>/g, '').length) || 0;
+  //             if (textLength && textLength < Number(item?.inputLimit)) {
+  //               err = true;
+  //               return toast.warn(`Please do not exceed the limit of ${item?.inputLimit} characters`);
+  //             }
+  //           }
+  //         }
+  //         if (item?.isRequired || item?.type === 'section') {
+  //           if (err) {
+  //             return;
+  //           }
 
-              if (textLength && textLength < Number(item?.inputLimit)) {
-                err = true;
-                return toast.warn(`Please do not exceed the limit of ${item?.inputLimit} characters`);
-              }
-            }
-          }
-          if (item?.isRequired || item?.type === 'section') {
-            if (err) {
-              return;
-            }
+  //           if (item?.qType === 'Drop Down' && item?.isRequired) {
+  //             if (item?.questionAns?.subDropDownContent.length > 0) {
+  //               if (!item?.questionAns?.value || !item?.questionAns?.subValue) {
+  //                 err = true;
+  //                 return;
+  //               }
+  //             } else {
+  //               if (!item?.questionAns?.value) {
+  //                 err = true;
+  //                 return;
+  //               }
+  //             }
+  //           }
+  //           if (
+  //             item?.qType === 'Select Matrix' &&
+  //             item?.isRequired &&
+  //             item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
+  //           ) {
+  //             err = true;
+  //             return;
+  //           }
 
-            if (item?.qType === 'Drop Down' && item?.isRequired) {
-              if (item?.questionAns?.subDropDownContent.length > 0) {
-                if (!item?.questionAns?.value || !item?.questionAns?.subValue) {
-                  err = true;
-                  return;
-                }
-              } else {
-                if (!item?.questionAns?.value) {
-                  err = true;
-                  return;
-                }
-              }
-            }
-            if (
-              item?.qType === 'Select Matrix' &&
-              item?.isRequired &&
-              item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
-            ) {
-              err = true;
-              return;
-            }
+  //           if (item?.type === 'section') {
+  //             item?.questionsContent.find((val) => {
+  //               // if (item?.isRequired) {
+  //               if (1) {
+  //                 if (
+  //                   val?.qType &&
+  //                   ['Short Text', 'Long Text'].includes(val.qType) &&
+  //                   (val?.questionAns?.length || 0) < Number(val?.inputLimit)
+  //                 ) {
+  //                   err = true;
+  //                   return toast.warn(`Please enter at least ${val?.inputLimit} characters.`);
+  //                 }
+  //               }
+  //               if (val?.isRequired) {
+  //                 if (val?.qType === 'Drop Down' && val?.isRequired) {
+  //                   if (val?.questionAns?.subDropDownContent.length > 0) {
+  //                     if (!val?.questionAns?.value || !val?.questionAns?.subValue) {
+  //                       err = true;
+  //                       return;
+  //                     }
+  //                   } else {
+  //                     if (!val?.questionAns?.value) {
+  //                       err = true;
+  //                       return;
+  //                     }
+  //                   }
+  //                 }
+  //                 if (
+  //                   val?.qType === 'Select Matrix' &&
+  //                   val?.isRequired &&
+  //                   val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
+  //                 ) {
+  //                   err = true;
+  //                   return;
+  //                 }
 
-            if (item?.type === 'section') {
-              item?.questionsContent.find((val) => {
-                // if (item?.isRequired) {
-                if (1) {
-                  if (
-                    val?.qType &&
-                    ['Short Text', 'Long Text'].includes(val.qType) &&
-                    (val?.questionAns?.length || 0) < Number(val?.inputLimit)
-                  ) {
-                    err = true;
-                    return toast.warn(`Please enter at least ${val?.inputLimit} characters.`);
-                  }
-                }
-                if (val?.isRequired) {
-                  if (val?.qType === 'Drop Down' && val?.isRequired) {
-                    if (val?.questionAns?.subDropDownContent.length > 0) {
-                      if (!val?.questionAns?.value || !val?.questionAns?.subValue) {
-                        err = true;
-                        return;
-                      }
-                    } else {
-                      if (!val?.questionAns?.value) {
-                        err = true;
-                        return;
-                      }
-                    }
-                  }
-                  if (
-                    val?.qType === 'Select Matrix' &&
-                    val?.isRequired &&
-                    val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
-                  ) {
-                    err = true;
-                    return;
-                  }
+  //                 if (chkArr.includes(val?.qType) && !val?.questionAns) {
+  //                   err = true;
+  //                   return;
+  //                 } else if (val?.qType === 'Signature' && !val?.signature) {
+  //                   err = true;
+  //                   return;
+  //                 }
+  //               }
+  //             });
+  //           }
 
-                  if (chkArr.includes(val?.qType) && !val?.questionAns) {
-                    err = true;
-                    return;
-                  } else if (val?.qType === 'Signature' && !val?.signature) {
-                    err = true;
-                    return;
-                  }
-                }
-              });
-            }
+  //           if (chkArr.includes(item?.qType) && !item?.questionAns) {
+  //             err = true;
+  //             return;
+  //           } else if (item?.qType === 'Signature' && !item?.signature) {
+  //             err = true;
+  //             return;
+  //           }
+  //         }
+  //       });
+  //   });
 
-            if (chkArr.includes(item?.qType) && !item?.questionAns) {
-              err = true;
-              return;
-            } else if (item?.qType === 'Signature' && !item?.signature) {
-              err = true;
-              return;
-            }
-          }
-        });
-    });
+  //   if (err) {
+  //     return toast.warning('Please fill up required fields.');
+  //   }
 
-    if (err) {
-      return toast.warning('Please fill up required fields.');
-    }
+  //   const packages = [];
+  //   const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
+  //     if (type === 'Package') {
+  //       packages.push({ id, quantity });
+  //     } else {
+  //       return { id, quantity };
+  //     }
+  //   });
+  //   var bChartArr = [];
+  //   bodyCharts?.map((i) => {
+  //     if (!i?.id) {
+  //       bChartArr.push(i);
+  //     }
+  //   });
+  //   const obj = {
+  //     appointment_id: aptId,
+  //     bill_type: SingleAptClinicObj?.patient_type,
+  //     version_code: singleTreatmentNoteObj?.version_code,
+  //     version_date: singleTreatmentNoteObj[singleNoteId ? 'version_date' : 'updated_at'],
+  //     patient_id: patientId,
+  //     id: singleTreatmentNoteObj?.template_note_id,
+  //     content: { sections: selectedTemplate },
+  //     referral_appointment: {
+  //       staff_id: watch('staff_id')?.id || '',
+  //       speciality_id: watch('speciality_id')?.id || '',
+  //       sub_speciality_id: watch('sub_speciality_id')?.id || '',
+  //       note: watch('note') || '',
+  //       bill_type: SingleAptClinicObj?.patient_type,
+  //       services: services,
+  //       packages: packages,
+  //     },
+  //     body_chart: bChartArr,
+  //   };
 
-    const packages = [];
-    const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
-      if (type === 'Package') {
-        packages.push({ id, quantity });
-      } else {
-        return { id, quantity };
-      }
-    });
-    var bChartArr = [];
-    bodyCharts?.map((i) => {
-      if (!i?.id) {
-        bChartArr.push(i);
-      }
-    });
-    const obj = {
-      appointment_id: aptId,
-      bill_type: SingleAptClinicObj?.patient_type,
-      version_code: singleTreatmentNoteObj?.version_code,
-      version_date: singleTreatmentNoteObj[singleNoteId ? 'version_date' : 'updated_at'],
-      patient_id: patientId,
-      id: singleTreatmentNoteObj?.template_note_id,
-      content: { sections: selectedTemplate },
-      referral_appointment: {
-        staff_id: watch('staff_id')?.id || '',
-        speciality_id: watch('speciality_id')?.id || '',
-        sub_speciality_id: watch('sub_speciality_id')?.id || '',
-        note: watch('note') || '',
-        bill_type: SingleAptClinicObj?.patient_type,
-        services: services,
-        packages: packages,
-      },
-      body_chart: bChartArr,
-    };
-
-    dispatch(
-      singleNoteId
-        ? UpdateAppointmentTemplateNote({ urlId: singleTreatmentNoteObj?.id, ...obj })
-        : storeAppointmentTemplateNote(obj)
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          handleRefresh();
-          setShow(false);
-          dispatch(GetTreatmentNotes(aptId));
-        }
-      });
-  };
+  //   dispatch(
+  //     singleNoteId
+  //       ? UpdateAppointmentTemplateNote({ urlId: singleTreatmentNoteObj?.id, ...obj })
+  //       : storeAppointmentTemplateNote(obj)
+  //   )
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data.success) {
+  //         handleRefresh();
+  //         setShow(false);
+  //         dispatch(GetTreatmentNotes(aptId));
+  //       }
+  //     });
+  // };
 
   // useEffect(() => {
   //   if (singleNoteId) {
@@ -559,9 +613,8 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const handleEdit = (data) => {
-    templateID = data?.id; 
-    setShow(true); 
-    // setShowEdit(true); 
+      templateID = data?.id; 
+      setShow(true);
     
     // dispatch(viewAppointmentTemplateNote(data?.id))
     // dispatch(ViewPatientIDTemplate(data?.id))
@@ -691,7 +744,7 @@ const ClinicalTreatmentForm = ({
                 }}
               >
                 {templateID ?
-                  <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate}/>
                 :
 
                 loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
