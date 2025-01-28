@@ -669,6 +669,7 @@ const ClinicalTreatmentForm = ({
                 {templateID ?
                   <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
                 :
+                
                 loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
                   {/* <TemplateSignatureForm/> */}
                 
