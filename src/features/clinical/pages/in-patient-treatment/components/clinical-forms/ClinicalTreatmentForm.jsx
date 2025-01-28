@@ -325,6 +325,9 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
+  console.log(selectedTemplate,"selectedTemplate");
+  
+
   const saveAptTmpltNote = (data) => {
     let err = false;
     selectedTemplate?.find((value) => {
@@ -666,8 +669,9 @@ const ClinicalTreatmentForm = ({
                 {templateID ?
                   <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
                 :
-                <TemplateSignatureForm/>
-                }
+                loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                  {/* <TemplateSignatureForm/> */}
+                
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
 
                 {/* {singleNoteId || tempObj ? (
@@ -697,11 +701,11 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null} */}
               </Grid>
-              {/* <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+              <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
-              </Grid> */}
+              </Grid>
             </Grid>
           </Grid>
         )}
