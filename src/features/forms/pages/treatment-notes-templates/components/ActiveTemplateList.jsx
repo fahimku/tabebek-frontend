@@ -52,7 +52,7 @@ console.log(activeTemplateNotesList)
 
   return (
     <>
-      <Grid container spacing={2} marginTop>
+      <Grid container spacing={2} marginTop> 
         <Grid item xs={12}>
           {activeTemplateNotesList?.length !== 0 ? (
             <>
