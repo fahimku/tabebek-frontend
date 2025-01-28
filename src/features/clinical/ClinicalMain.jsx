@@ -115,6 +115,9 @@ const ClinicalMain = () => {
   const { isNotify } = useSelector((state) => state.SharedSlice);
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+  
+    
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       staff_id: filterObj.staff_id?.id || '',
@@ -135,6 +138,8 @@ const ClinicalMain = () => {
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
+  const filteredStatusArray = apptStatusList.filter(item => idsStatusArray?.includes(item?.id))
 
   const body = {
     staff_id: filterObj.staff_id?.id || '',
@@ -592,35 +597,40 @@ const ClinicalMain = () => {
       </Box>
 
       <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem" mtop="1.7rem">
-        {apptStatusList?.map((item) => (
-          <MenuItem
-            sx={{
-              fontSize: '14px !important',
-              width: '8rem',
-              color:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.font_colour
-                  : '#000',
-              backgroundColor:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.colour
-                  : '',
-              '&:hover': {
-                backgroundColor:
-                  selectedItem?.appt_status_information?.id === item?.id
-                    ? selectedItem?.appt_status_information?.colour
-                    : '',
+        {apptStatusList?.map((item) => {
+          const isEnabled = filteredStatusArray.some((status) => status?.id === item?.id); // Check if the item is in filteredStatusArray
+
+          return (
+            <MenuItem
+              sx={{
+                fontSize: '14px !important',
+                width: '8rem',
                 color:
                   selectedItem?.appt_status_information?.id === item?.id
                     ? selectedItem?.appt_status_information?.font_colour
                     : '#000',
-              },
-            }}
-            onClick={() => handleStatus(item)}
-          >
-            {item?.name}
-          </MenuItem>
-        ))}
+                backgroundColor:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
+                '&:hover': {
+                  backgroundColor:
+                    selectedItem?.appt_status_information?.id === item?.id
+                      ? selectedItem?.appt_status_information?.colour
+                      : '',
+                  color:
+                    selectedItem?.appt_status_information?.id === item?.id
+                      ? selectedItem?.appt_status_information?.font_colour
+                      : '#000',
+                },
+              }}
+              disabled={!isEnabled}
+              onClick={() => handleStatus(item)}
+            >
+              {item?.name}
+            </MenuItem>
+          )
+        })}
       </DropDown>
       <BodyChart {...{ open, setOpen }} />
     </>
