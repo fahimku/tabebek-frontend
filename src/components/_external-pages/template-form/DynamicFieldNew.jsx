@@ -2718,7 +2718,7 @@ console.log(templateData,"templateData");
                                         }
                                         sx={{ alignItems: "start"}}
                                       />
-                                      {question.termsAndConditions && (
+                                      {question.termsAndConditions !== "<p><br></p>" && (
                                           <Box
                                               dangerouslySetInnerHTML={{ __html: question.termsAndConditions || '' }}
                                               sx={{
@@ -2805,7 +2805,7 @@ console.log(templateData,"templateData");
                                       }
                                       sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
                                     />
-                                    {question.termsAndConditionsArabic && (
+                                    {question.termsAndConditionsArabic !== "<p class=\"ql-align-right\"><br></p>" && (
                                       <Box
                                         dangerouslySetInnerHTML={{ __html: question.termsAndConditionsArabic || '' }}
                                         sx={{
