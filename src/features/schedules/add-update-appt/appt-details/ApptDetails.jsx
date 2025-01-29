@@ -28,6 +28,7 @@ import {
   handleAptFrom,
   handleBillPackageService,
   handleStaffRosterBreak,
+  setApptModal,
 } from '../config/AddUpdateApptSlice';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
 import CancelApptModal from '../components/CancelApptModal';
@@ -420,6 +421,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
             if (watch('staff_id')?.allow_multiple_appointments === 0) {
               dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+              dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: data?.data }));
             }
             if (date1.isSame(date2, 'day') || viewType === 'week') {
               dispatch(
@@ -442,6 +444,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 })
               );
             }
+            // handleClose();
           }
         });
     } else {
@@ -478,6 +481,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
+              // handleClose();
             }
           });
       } else {
@@ -496,6 +500,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
+              // handleClose();
               if (window.location.origin === 'https://earthy.tabebek.com') {
                 const apptData = data?.data;
                 const body = {
@@ -569,19 +574,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     }
   };
 
-  // const handleClose = () => {
-  //   if (apptFilterObj?.staff_id?.allow_multiple_appointments == 0 && singleApptData?.id) {
-  //     dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
-  //     dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
-  //   }
-  //   dispatch(handleAptFrom(''));
-  //   dispatch(
-  //     handleApptData({
-  //       check: 'reset',
-  //     })
-  //   );
-  //   dispatch(setApptModal(false));
-  // };
+  const handleClose = () => {
+    dispatch(handleAptFrom(''));
+    dispatch(
+      handleApptData({
+        check: 'reset',
+      })
+    );
+    dispatch(setApptModal(false));
+  };
 
   const handleApptStatus = (newValue) => {
     if (newValue?.is_reschedule && singleApptData?.id) {
