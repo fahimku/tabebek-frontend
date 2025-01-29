@@ -747,7 +747,10 @@ const ClinicalTreatmentForm = ({
                   <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate}/>
                 :
 
-                loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
+                loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
+
+                }
                   {/* <TemplateSignatureForm/> */}
                 
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
