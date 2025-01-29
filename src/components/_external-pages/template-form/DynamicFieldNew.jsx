@@ -41,7 +41,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
-function DynamicFieldNew({ templateData, content, editTemplate }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -50,7 +50,7 @@ console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
-  const language = templateData?.template_information?.language;
+  const language = templateData?.template_information?.language || templateData.language;
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -63,6 +63,7 @@ console.log(templateData,"templateData");
     //   })),
     // },
   });
+
   const tableStyles = {
     borderCollapse: 'collapse',
     width: '100%',
@@ -254,7 +255,7 @@ console.log(templateData,"templateData");
   
     const body = {
       id: templateData.id,
-      name: templateData?.template_information?.name,
+      name: templateData?.template_information?.name || templateData.name,
       comment: "",
       activity_log: "",
       content: {
@@ -282,32 +283,60 @@ console.log(templateData,"templateData");
     console.log(body, "body");
   
     if(editTemplate) {
-      try {
-        const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
-        console.log(response,"response");
-        if (response?.data?.success) {
-         
-         
+      if(templateData?.share_status === "Draft") {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        console.log(error,"error");
-        toast.error('An error occurred while updating the form.');
       }
-      finally {
-        setIsSubmitting(false);
+      else {
+        try {
+          const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+          console.log(response,"response");
+          if (response?.data?.success) {
+            onUpdateTemplate()
+          }
+        } catch (error) {
+          console.log(error,"error");
+          toast.error('An error occurred while updating the form.');
+        }
+        finally {
+          setIsSubmitting(false);
+        }
       }
+      
     }
     else {
-      try {
-        const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-        if (response?.data?.success) {
-          navigate('/thank-you');
+      if(newTemplate) {
+        try {
+          onAddNewTemplate(sectionContent)
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
         }
-      } catch (error) {
-        toast.error('An error occurred while submitting the form.');
-      } finally {
-        setIsSubmitting(false); // Reset loading state after API call
       }
+      else {
+        try {
+          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+          if (response?.data?.success) {
+              navigate('/thank-you');
+          }
+        } catch (error) {
+          toast.error('An error occurred while submitting the form.');
+        } finally {
+          setIsSubmitting(false); // Reset loading state after API call
+        }
+      }
+
+
+     
     }
     
   };
@@ -858,8 +887,7 @@ console.log(templateData,"templateData");
     });
   };
 
-    console.log(sectionContent,"sectionContent");
-
+  console.log(sectionContent,"sectionContent");
 
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
@@ -1933,7 +1961,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
@@ -1962,7 +1990,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.value}
-                                        sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                        sx={{ textAlign: 'left', alignItems: "start" }}
                                       />
                                       </Grid>
                                     )
@@ -2017,7 +2045,7 @@ console.log(templateData,"templateData");
                               <RadioGroup 
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'}
                               >
-                                <Grid container spacing={2}
+                                <Grid container spacing={1}
                                 sx={{
                                   textAlign: 'right',
                                   direction: 'rtl',
@@ -2052,7 +2080,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px", alignItems: "start"  }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start"  }}
                                       />
                                        </Grid>
                                     ))
@@ -2151,7 +2179,7 @@ console.log(templateData,"templateData");
                                 // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                 // sx={{ textAlign: 'left' }}
                               >
-                                <Grid container spacing={2}>
+                                <Grid container spacing={1}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.value && (
                                   checkbox?.isAdd && (
@@ -2186,7 +2214,7 @@ console.log(templateData,"templateData");
                                         />
                                       }
                                       label={checkbox?.value}
-                                      sx={{ textAlign: 'left', marginBottom: "10px", alignItems: "start" }}
+                                      sx={{ textAlign: 'left', alignItems: "start" }}
                                     />
                                     </Grid>
                                   ))
@@ -2242,7 +2270,7 @@ console.log(templateData,"templateData");
                                   // row={question?.alignmentRdoOrChbx === 'horizontal'} 
                                   sx={{ textAlign: 'left' }}
                                 >
-                                  <Grid container spacing={2}
+                                  <Grid container spacing={1}
                                   sx={{
                                     textAlign: 'right',
                                     direction: 'rtl',
@@ -2282,7 +2310,7 @@ console.log(templateData,"templateData");
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", marginBottom: "10px" }}
+                                        sx={{ alignItems: "start", extAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                       </Grid>
                                     )
@@ -2465,7 +2493,6 @@ console.log(templateData,"templateData");
                         >
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                            {/* Question Titles */}
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -2593,7 +2620,13 @@ console.log(templateData,"templateData");
                                       height: 200,
                                       className: 'signature-canvas',
                                     }}
-                                    ref={signatureRef}
+                                    // ref={signatureRef}
+                                    ref={(ref) => {
+                                      if (ref && question?.questionAns) {
+                                          ref.fromDataURL(question.questionAns); // Load default signature
+                                      }
+                                      signatureRef.current = ref;
+                                  }}
                                     // onEnd={() => formatIntoPng(index)}
                                     onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
                                   />
@@ -2621,7 +2654,7 @@ console.log(templateData,"templateData");
                                 mb: 1,
                                 display: 'flex',
                                 justifyContent: 'space-between', // English left, Arabic right
-                                alignItems: 'center',
+                                // alignItems: 'center',
                             }}
                         >
                           {(language === 'english' || language === 'both') && (
@@ -2685,7 +2718,7 @@ console.log(templateData,"templateData");
                                         }
                                         sx={{ alignItems: "start"}}
                                       />
-                                      {question.termsAndConditions && (
+                                      {question.termsAndConditions !== "<p><br></p>" && (
                                           <Box
                                               dangerouslySetInnerHTML={{ __html: question.termsAndConditions || '' }}
                                               sx={{
@@ -2696,9 +2729,9 @@ console.log(templateData,"templateData");
                                                 marginTop: '8px',
                                                 background: '#f9f9f9',
                                                 direction: 'ltr', 
-                                                maxHeight: '150px', 
-                                                height:'150px',
-                                                overflow: 'auto', 
+                                                // maxHeight: '150px', 
+                                                // height:'150px',
+                                                // overflow: 'auto', 
                                               }}
                                             />
                                         
@@ -2772,7 +2805,7 @@ console.log(templateData,"templateData");
                                       }
                                       sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px", alignItems: "start" }}
                                     />
-                                    {question.termsAndConditionsArabic && (
+                                    {question.termsAndConditionsArabic !== "<p class=\"ql-align-right\"><br></p>" && (
                                       <Box
                                         dangerouslySetInnerHTML={{ __html: question.termsAndConditionsArabic || '' }}
                                         sx={{
@@ -2784,9 +2817,9 @@ console.log(templateData,"templateData");
                                           background: '#f9f9f9',
                                           textAlign: 'right',
                                           direction: 'rtl',
-                                          maxHeight: '150px',
-                                          height:'150px',
-                                          overflow: 'auto',
+                                          // maxHeight: '150px',
+                                          // height:'150px',
+                                          // overflow: 'auto',
                                         }}
                                       />
                                     )}

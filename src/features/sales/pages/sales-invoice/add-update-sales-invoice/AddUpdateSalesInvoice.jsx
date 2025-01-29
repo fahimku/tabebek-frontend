@@ -65,11 +65,11 @@ const AddUpdateSalesInvoice = () => {
           <MoreVertIcon />
         </IconButton>
         {/* three dot dropdown */}
-        <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+        {/* <DropDown ddlist={[]} control={show} setcontrol={setShow}>
           <MenuItem>Links</MenuItem>
           <MenuItem>New Material Request</MenuItem>
           <MenuItem>Print</MenuItem>
-        </DropDown>
+        </DropDown> */}
       </Box>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>

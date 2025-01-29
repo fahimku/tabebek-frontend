@@ -31,6 +31,28 @@ const FormsMain = () => {
     // );
   }, []);
 
+  const noteList = [
+    {
+      id: 1,
+      name: t('templates_library'),
+      icon: <FormatListBulletedIcon />,
+      to: 'treatment-note-templates',
+    },
+    // {
+    //   id: 2,
+    //   name: 'Patient form templates',
+    //   icon: <FormatListBulletedIcon />,
+    //   to: '',
+    //   to: 'patient-form-templates',
+    // },
+    // {
+    //   id: 3,
+    //   name: 'Consent Forms',
+    //   icon: <FormatListBulletedIcon />,
+    //   to: 'consent-forms',
+    // },
+  ];
+
   return (
     <>
       <TitleWrapper>
@@ -58,25 +80,3 @@ const FormsMain = () => {
 };
 
 export default FormsMain;
-
-const noteList = [
-  {
-    id: 1,
-    name: t('templates_library'),
-    icon: <FormatListBulletedIcon />,
-    to: 'treatment-note-templates',
-  },
-  // {
-  //   id: 2,
-  //   name: 'Patient form templates',
-  //   icon: <FormatListBulletedIcon />,
-  //   to: '',
-  //   to: 'patient-form-templates',
-  // },
-  // {
-  //   id: 3,
-  //   name: 'Consent Forms',
-  //   icon: <FormatListBulletedIcon />,
-  //   to: 'consent-forms',
-  // },
-];

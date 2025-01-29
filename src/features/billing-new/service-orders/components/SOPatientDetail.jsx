@@ -4,7 +4,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleSOPatient, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
-import { t } from 'i18next'; 
+import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
 import { ServiceOrderPatients } from '../config/ServiceOrderApi';
@@ -80,21 +80,22 @@ const SOPatientDetail = ({ setValue }) => {
         if (data?.success) {
           const currentDate = moment();
           const isExpire = moment(data?.data?.expiry_date).isBefore(currentDate);
-
-          if (isExpire) {
-            dispatch(
-              handleSOPatient({
-                check: 'CHANGE_VALUE',
-                name: 'patient_id',
-                value:
-                  {
-                    ...newValue,
-                    bill_type: 'Cash',
-                  } || null,
-              })
-            );
+          if (!data?.data?.id) {
+            toast.warn('Insurance not assigned yet.');
+          } else if (isExpire) {
             toast.warn('Insurance Expired.');
           }
+          dispatch(
+            handleSOPatient({
+              check: 'CHANGE_VALUE',
+              name: 'patient_id',
+              value:
+                {
+                  ...newValue,
+                  bill_type: !data?.data?.id || isExpire ? 'Cash' : 'Insurance',
+                } || null,
+            })
+          );
         }
       });
   };
@@ -161,19 +162,26 @@ const SOPatientDetail = ({ setValue }) => {
       ...soPatient?.patient_id,
       bill_type: newValue,
     };
-    dispatch(
-      handleSOPatient({
-        check: 'CHANGE_VALUE',
-        name: 'patient_id',
-        value: newObj || null,
-      })
-    );
 
     if (newValue === 'Cash') {
       pCash();
+      dispatch(
+        handleSOPatient({
+          check: 'CHANGE_VALUE',
+          name: 'patient_id',
+          value: newObj || null,
+        })
+      );
     }
     if (newValue === 'Credit') {
       pCredit(soPatient?.patient_id?.id);
+      dispatch(
+        handleSOPatient({
+          check: 'CHANGE_VALUE',
+          name: 'patient_id',
+          value: newObj || null,
+        })
+      );
     }
     if (newValue === 'Insurance') {
       pIns(soPatient?.patient_id?.id, soPatient?.patient_id);

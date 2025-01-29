@@ -254,7 +254,7 @@ const AddUpdateAppt = () => {
         .unwrap()
         .then(({ data }) => {
           if (data.success && data?.data?.length > 0) {
-            setValue('staff_id', data?.data[0]);
+            // setValue('staff_id', data?.data[0]);
             dispatch(
               GetApptStaffSp({
                 date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
@@ -263,22 +263,23 @@ const AddUpdateAppt = () => {
               })
             )
               .unwrap()
-              .then(({ data }) => {
+              .then((response) => {
+                const data = response?.result?.data || null;
                 if (data?.success) {
-                  setValue('speciality_id', data?.data[0]);
+                  // setValue('speciality_id', data?.data[0]);
                   // console.log(data);
-                  dispatch(
-                    handleStaffRosterBreak({
-                      type: 'breakArr',
-                      obj: data?.roster_info,
-                    })
-                  );
+                  // dispatch(
+                  //   handleStaffRosterBreak({
+                  //     type: 'breakArr',
+                  //     obj: data?.roster_info,
+                  //   })
+                  // );
                 }
               });
           }
         });
 
-      setValue('patient_id', singlePatientView?.patient_information);
+      // setValue('patient_id', singlePatientView?.patient_information);
     } else {
       setValue('staff_id', apptModalDetails?.staff_id);
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
@@ -293,7 +294,8 @@ const AddUpdateAppt = () => {
           })
         )
           .unwrap()
-          .then(({ data }) => {
+          .then((response) => {
+            const data = response?.result?.data || null;
             if (data?.success) {
               dispatch(
                 handleStaffRosterBreak({
@@ -381,7 +383,8 @@ const AddUpdateAppt = () => {
           }
           dispatch(GetApptStaff())
             .unwrap()
-            .then(({ data }) => {
+            .then((response) => {
+              const data = response?.result?.data || null;
               if (data.success) {
                 dispatch(
                   GetApptStaffSp({

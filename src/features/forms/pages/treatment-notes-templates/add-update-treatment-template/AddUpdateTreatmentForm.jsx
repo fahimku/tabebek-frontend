@@ -456,7 +456,8 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   const templateTypeArr = [
     'For Intake Forms',
     'For Progress Notes',
-    'For Template Planes',
+    // 'For Template Planes', Before used type
+    'For Treatment Plans',
     'For Other Documents',
     'For Summary',
     'For Policy',

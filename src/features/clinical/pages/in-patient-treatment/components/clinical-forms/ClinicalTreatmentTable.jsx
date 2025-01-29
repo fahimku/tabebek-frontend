@@ -8,10 +8,7 @@ import { viewAppointmentTemplateNote } from 'src/features/clinical/config/Clinic
 import { handleBodyCharts, handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice'
 import { t } from 'i18next';
 
-const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {
-
-    console.log(data,"cdata");
-    
+const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {    
     
     const tableColumns = [
         {

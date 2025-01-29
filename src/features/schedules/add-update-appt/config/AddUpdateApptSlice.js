@@ -696,6 +696,7 @@ const AddUpdateApptSlice = createSlice({
           },
           dateFormate(body?.date)
         );
+        console.log({ newBlockObj });
         state.singleBlockSlots = newBlockObj;
       }
     },
