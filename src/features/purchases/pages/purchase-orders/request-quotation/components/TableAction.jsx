@@ -8,12 +8,10 @@ import DropDown from 'src/components/ui/DropDown';
 import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Delete, Edit, Visibility } from '@mui/icons-material';
-// import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
-// import { handleServiceClone, handleServicesTable } from '';
+import { DeleteRequestQoutation } from '../config/RequestQuotationApi';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { customers } = roleHasPermissionList;
+
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -24,7 +22,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteCustomer(selectedItem?.main_id))
+      dispatch(DeleteRequestQoutation(selectedItem?.main_id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

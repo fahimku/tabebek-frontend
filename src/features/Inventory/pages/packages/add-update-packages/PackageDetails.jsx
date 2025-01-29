@@ -618,7 +618,7 @@ const PackageDetails = ({ handleChange }) => {
         </Grid>
       </Box>
       {show && (
-        <ServicesInPackageSideModal tableData={SubClasifWiseServicesList} open={show} close={() => setShow(false)} />
+        <ServicesInPackageSideModal tableData={SubClasifWiseServicesList} open={show} control={control} close={() => setShow(false)} />
       )}
     </>
   );
