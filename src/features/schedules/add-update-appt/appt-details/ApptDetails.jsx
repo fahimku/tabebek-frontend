@@ -63,20 +63,17 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-  
+
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [tempPatient, setTempPatient] = useState(false);
- const [data, setData] = useState([])
-  const idsStatusArray = buObj?.allow_appointment_status?.split(",")?.map(Number);
-  const filteredStatusArray = apptStatusList?.filter(item => idsStatusArray?.includes(item?.id));
+  const [data, setData] = useState([]);
+  const idsStatusArray = buObj?.allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusList?.filter((item) => idsStatusArray?.includes(item?.id));
 
-  const idServiceArray = buObj?.allow_service_type?.split(",")?.map(Number);
-  const filteredServiceArray = apptServiceTypeList?.filter(item => idServiceArray?.includes(item?.id))
-
-
-
+  const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
+  const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
 
   var availableBody = {
     start_time: fTime24(watch('start_time')),
@@ -142,7 +139,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       })
     )
       .unwrap()
-      .then(({ data }) => {
+      .then((response) => {
+        const data = response?.result?.data || null;
+        console.log(data);
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
 
@@ -320,6 +319,14 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       data?.staff_id?.id,
       singleBlockSlots
     );
+    console.log(
+      { isBlocked },
+      convertTimeToISO(watch('start_time')),
+      convertTimeToISO(watch('end_time')),
+      data?.staff_id?.id,
+      singleBlockSlots
+    );
+    return;
     if (isBlocked?.status) {
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
@@ -397,11 +404,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            dispatch(ViewSingleAppt(singleApptData?.id)).unwrap().then(({ data }) => {
-              if (data?.success) {
-                setData(data?.data)
-              }
-            })
+            dispatch(ViewSingleAppt(singleApptData?.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setData(data?.data);
+                }
+              });
 
             if (watch('staff_id')?.allow_multiple_appointments === 0) {
               dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
@@ -569,7 +578,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const matchedStaff = apptStaffList?.find((staff) => staff?.id === watch('staff_id')?.id);
   const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
 
-  
   return (
     <>
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
@@ -727,11 +735,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               disableClearable={true}
               disabled={viewOnly || !appointment_status?.edit}
               getOptionDisabled={(option) => {
-                
                 if (filteredStatusArray?.length === 0) {
                   return true;
                 }
-                return !filteredStatusArray.some(status => status.id === option.id) || (option?.is_reschedule && singleApptData?.id);
+                return (
+                  !filteredStatusArray.some((status) => status.id === option.id) ||
+                  (option?.is_reschedule && singleApptData?.id)
+                );
               }}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptStatusList}
@@ -792,11 +802,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               list={apptServiceTypeList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.name || ''}
-              getOptionDisabled={option => {
+              getOptionDisabled={(option) => {
                 if (filteredServiceArray?.length === 0) {
                   return true;
                 }
-                return !filteredServiceArray.some(status => status.id === option.id);
+                return !filteredServiceArray.some((status) => status.id === option.id);
               }}
               control={control}
               rules={{
@@ -836,7 +846,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             />
           </Grid>
           <Grid item xs={12}>
-              {singleApptData&& singleApptData?.notes&& singleApptData?.notes?.length > 0 && <EditNotesTable />}
+            {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <EditNotesTable />}
           </Grid>
         </Grid>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
