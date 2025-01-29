@@ -22,7 +22,13 @@ import {
 import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { handleApptBulkServices, handleBillPackageService, handleStaffRosterBreak } from '../config/AddUpdateApptSlice';
+import {
+  handleApptBulkServices,
+  handleApptData,
+  handleAptFrom,
+  handleBillPackageService,
+  handleStaffRosterBreak,
+} from '../config/AddUpdateApptSlice';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
 import CancelApptModal from '../components/CancelApptModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
@@ -58,7 +64,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     waitingReqData,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
+  const { calSlotObj, selectedDay, viewType, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
@@ -319,14 +325,14 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       data?.staff_id?.id,
       singleBlockSlots
     );
-    console.log(
-      { isBlocked },
-      convertTimeToISO(watch('start_time')),
-      convertTimeToISO(watch('end_time')),
-      data?.staff_id?.id,
-      singleBlockSlots
-    );
-    return;
+    // console.log(
+    //   { isBlocked },
+    //   convertTimeToISO(watch('start_time')),
+    //   convertTimeToISO(watch('end_time')),
+    //   data?.staff_id?.id,
+    //   singleBlockSlots
+    // );
+    // return;
     if (isBlocked?.status) {
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
@@ -562,6 +568,20 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       }
     }
   };
+
+  // const handleClose = () => {
+  //   if (apptFilterObj?.staff_id?.allow_multiple_appointments == 0 && singleApptData?.id) {
+  //     dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
+  //     dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
+  //   }
+  //   dispatch(handleAptFrom(''));
+  //   dispatch(
+  //     handleApptData({
+  //       check: 'reset',
+  //     })
+  //   );
+  //   dispatch(setApptModal(false));
+  // };
 
   const handleApptStatus = (newValue) => {
     if (newValue?.is_reschedule && singleApptData?.id) {

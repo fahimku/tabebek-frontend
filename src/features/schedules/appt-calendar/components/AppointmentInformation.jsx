@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Box, List, ListItem, ListItemIcon, ListItemText, Typography } from '@mui/material';
+import { Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
@@ -33,56 +33,67 @@ const AppointmentInformation = ({ event, showModal }) => {
     {
       id: 0,
       icon: <AccountCircleOutlinedIcon />,
+      iconText: 'Name',
       title: pName,
     },
     {
       id: 1,
       icon: <ContactEmergencyOutlinedIcon />,
+      iconText: 'ID Or Iqama',
       title: pInfo?.iqama_id_no || 'Not Available',
     },
     {
       id: 2,
       icon: <WcOutlinedIcon />,
+      iconText: 'Gender',
       title: pInfo?.gender || 'Not Available',
     },
     {
       id: 3,
       icon: <PermContactCalendarOutlinedIcon />,
+      iconText: 'Age',
       title: `${age?.years || 0} year, ${age?.months || 0} month, ${age?.days || 0} days. ` || 'Not Available',
     },
     {
       id: 4,
       icon: <LocalPhoneOutlinedIcon />,
+      iconText: 'Phone',
       title: pInfo?.phone || 'Not Available',
     },
     {
       id: 5,
       icon: <SellOutlinedIcon />,
+      iconText: 'Bill Type',
       title: event?.bill_type || 'Not Available',
     },
     {
       id: 6,
       icon: <AccessTimeOutlinedIcon />,
+      iconText: 'Appt. Time',
       title: `${fTimeString(event?.start_time || '')} - ${fTimeString(event?.end_time || '')}`,
     },
     {
       id: 7,
       icon: <CalendarMonthOutlinedIcon />,
+      iconText: 'Appt. Date',
       title: event?.appointment_date ? moment(event?.appointment_date).format('DD-MM-YYYY') : 'Not Available',
     },
     {
       id: 8,
       icon: <AssignmentIndOutlinedIcon />,
+      iconText: 'Practitioner',
       title: selectedDocObj?.name || 'Not Available',
     },
     {
       id: 9,
       icon: <BoltOutlinedIcon />,
+      iconText: 'Appt. Status',
       title: event?.appt_status_information?.name || 'Not Available',
     },
     {
       id: 10,
       icon: <BorderClearOutlinedIcon />,
+      iconText: 'Service Type',
       title: event?.service_type_information?.name || 'Not Available',
     },
   ];
@@ -103,6 +114,7 @@ const AppointmentInformation = ({ event, showModal }) => {
         padding: (theme) => theme.spacing(2),
         transition: 'transform 0.5s ease',
         backgroundColor: '#fff',
+        color: '#000 !important',
         fontSize: '14px !important',
         // backgroundColor: (theme) => theme.palette.primary.light,
         zIndex: (theme) => theme.zIndex.drawer + 2,
@@ -124,8 +136,25 @@ const AppointmentInformation = ({ event, showModal }) => {
       <List>
         {appointmentData.map((item) => (
           <ListItem key={item?.id}>
-            <ListItemIcon>{item?.icon}</ListItemIcon>
-            <ListItemText primary={<Typography variant="body1">{item?.title}</Typography>} />
+            {/* <ListItemButton>
+              <HtmlTooltip title="You don't have permission to view the full email">
+                <ListItemIcon>{item?.icon}</ListItemIcon>
+              </HtmlTooltip>
+            </ListItemButton> */}
+            <ListItemText
+              primary={
+                <Typography variant="body1" fontWeight="bold" textAlign="left">
+                  {`${item?.iconText}:`}
+                </Typography>
+              }
+            />
+            <ListItemText
+              primary={
+                <Typography variant="body1" textAlign="right">
+                  {item?.title}
+                </Typography>
+              }
+            />
           </ListItem>
         ))}
       </List>

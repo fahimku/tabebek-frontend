@@ -67,7 +67,6 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
 
-  
   const [show1, setShow1] = useState(null);
 
   const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;
@@ -691,6 +690,24 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         });
     };
 
+    const handleDay = (dVAlue) => {
+      // Define the array of days in English
+      const englishDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      // Define the corresponding Arabic days
+      const arabicDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+      // Create a mapping of English days to Arabic days
+      const daysMap = englishDays.reduce((map, day, index) => {
+        map[day] = arabicDays[index];
+        return map;
+      }, {});
+
+      // Output the result
+      console.log(daysMap[dVAlue]);
+      return daysMap[dVAlue];
+    };
+
     const handleWhatsappLink = async () => {
       if (selectedRows.length === 0) {
         return toast.warn('No patients selected.');
@@ -715,13 +732,15 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
       let hasMultiplePatients = false;
 
-      selectedRows.forEach((item) => {
+      selectedRows?.forEach((item) => {
         if (item?.patient_information?.phone !== firstItem?.patient_information?.phone) {
           hasMultiplePatients = true;
         } else {
           const ApptTime = fTimeString(item?.start_time) || '';
           const apptDate = moment(item?.appointment_date).format('DD-MM-YYYY');
-          totalStr += `جلسة في ${apptDate} ${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
+          const dateDay = handleDay(moment(item?.appointment_date).format('dddd'));
+
+          totalStr += `جلسة في ${apptDate} يوم ${dateDay} ${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
         }
       });
 
