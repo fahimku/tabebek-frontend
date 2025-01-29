@@ -13,25 +13,18 @@ const ApptRefreshIcon = () => {
   const { apptFilterObj, viewType, selectedDay } = useSelector((state) => state.ApptCalendarSlice);
 
   const handleRefresh = () => {
-    console.log(apptFilterObj)
-    var subSpValue = null;
-    if (apptFilterObj?.sp_id?.id !== -1) {
-      subSpValue =
-        apptFilterObj?.sp_id?.sub_specialities?.length > 0 ? apptFilterObj?.sp_id?.sub_specialities[0]?.id : '';
-    } else {
-      subSpValue = '';
-    }
+    console.log(apptFilterObj);
     const body = {
       date: moment(selectedDay || new Date()).format('DD-MM-YYYY'),
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: apptFilterObj?.appt_status?.id === 'All' ? '' : apptFilterObj?.appt_status?.id,
-      practitioner_id: apptFilterObj?.staff_id?.id || '',
-      sub_speciality_id: subSpValue,
+      appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
+      practitioner_id: apptFilterObj?.staff_id?.map((i) => i?.id) || [],
+      sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
 
-    // toast.warn('Please select practitioner to view appointments.');
-    if (!apptFilterObj?.staff_id?.id) return;
-    if (viewType === 'agenda') {
+    //
+    if (!apptFilterObj?.staff_id?.length === 0) return toast.warn('Please select practitioner to view appointments.');
+    else if (viewType === 'agenda') {
       dispatch(CalendarApptsListView(body));
     } else if (viewType === 'day') {
       dispatch(CalendarApptsDayView(body));
