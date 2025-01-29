@@ -293,14 +293,14 @@ const ClinicalMain = () => {
       check: 'appointment_status',
     });
     handleFilter({
-      value: calendarStaffList?.length > 0 ? calendarStaffList[0] : null,
+      value: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id)  : null,
       check: 'staff_id',
     });
     reset();
     setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
-      staff_id: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
+      staff_id: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id) : '',
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',

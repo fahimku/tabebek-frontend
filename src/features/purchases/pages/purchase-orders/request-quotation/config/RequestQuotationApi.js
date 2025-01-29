@@ -129,3 +129,15 @@ export const UpdateRequestQuotation = createAsyncThunk('requestQuotation/UpdateR
     });
   return result;
 });
+
+export const DeleteRequestQoutation = createAsyncThunk('requestQuotation/DeleteRequestQoutation', async (id) => {
+  let result = await apiInstance
+    .get(`delete-quotation-request/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
