@@ -719,7 +719,7 @@ const ClinicalTreatmentForm = ({
                       endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
                     />
                   </Grid>
-                  {prevNote?.id && (
+                  {/* {prevNote?.id && (
                     <Grid item xs={12}>
                       <Button
                         disabled={disabledStatus}
@@ -731,7 +731,7 @@ const ClinicalTreatmentForm = ({
                         Copy Previous Note
                       </Button>
                     </Grid>
-                  )}
+                  )} */}
                 </>
               )}
               <Grid
@@ -747,7 +747,10 @@ const ClinicalTreatmentForm = ({
                   <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate}/>
                 :
 
-                loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
+                loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
+
+                }
                   {/* <TemplateSignatureForm/> */}
                 
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
