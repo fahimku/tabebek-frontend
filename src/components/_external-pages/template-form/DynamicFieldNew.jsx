@@ -40,17 +40,19 @@ import styled from '@emotion/styled';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
-  const reactQuillRef = useRef();
+  const reactQuillRef = useRef(null);
 console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
-  const language = templateData?.template_information?.language || templateData.language;
+  const language = templateData?.template_information?.language || templateData?.language;
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -255,7 +257,7 @@ console.log(templateData,"templateData");
   
     const body = {
       id: templateData.id,
-      name: templateData?.template_information?.name || templateData.name,
+      name: templateData?.template_information?.name || templateData?.name,
       comment: "",
       activity_log: "",
       content: {
@@ -887,8 +889,6 @@ console.log(templateData,"templateData");
     });
   };
 
-  console.log(sectionContent,"sectionContent");
-
   const renderSections = (sectionContent, language) => {
     return sectionContent?.map((section, sectionIndex) => (
       <React.Fragment key={section.id}>
@@ -1024,7 +1024,7 @@ console.log(templateData,"templateData");
         )}
       </React.Fragment>
     ));
-  };  
+  };
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
     const alignment = question?.alignmentRdoOrChbx;
@@ -1346,9 +1346,10 @@ console.log(templateData,"templateData");
                                         )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
-                                    <QuillEditor
+                                    {/* <QuillEditor
+                                      key={`longText${sectionIndex}_${subSectionIndex}_${questionIndex}_${question.id}`}
                                       style={{ width: '100%' }}
-                                      id={`longText${question.id}_${questionIndex}_`}
+                                      id={`longText${sectionIndex}_${subSectionIndex}_${questionIndex}_${question.id}`}
                                       reactQuillRef={reactQuillRef}
                                       placeholder="Enter English text..."
                                       value={question?.longText || ''}
@@ -1359,7 +1360,21 @@ console.log(templateData,"templateData");
                                       sx={{
                                         direction: 'ltr',
                                       }}
-                                    />
+                                    /> */}
+
+                                    <ReactQuill
+                                          ref={reactQuillRef} // Correctly passing ref
+                                          style={{ width: "100%" }}
+                                          id={`longText${question.id}_${questionIndex}_`}
+                                          placeholder="Enter English text..."
+                                          value={question?.longText || ""}
+                                          onChange={(val) => {
+                                            changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
+                                          }}
+                                          sx={{
+                                            direction: "ltr",
+                                          }}
+                                        />
                                     
                               </>
                           </Grid>
@@ -1403,7 +1418,7 @@ console.log(templateData,"templateData");
                                         )}
                                     </Typography>
 
-                                    <QuillEditor
+                                    {/* <QuillEditor
                                       style={{ width: '100%', textAlign: "right"}}
                                       id={`longText${question.id}_${questionIndex}_arabic`}
                                       reactQuillRef={reactQuillRef}
@@ -1411,6 +1426,20 @@ console.log(templateData,"templateData");
                                       value={question?.longTextArabic || ''}
                                       onChange={(val) => {
                                         // const newValue = val === "<p><br></p>" ? '' : val;
+                                        changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                      }}
+                                      sx={{
+                                        direction: 'rtl',
+                                        textAlign: "right" 
+                                      }}
+                                    /> */}
+                                    <ReactQuill
+                                      ref={reactQuillRef} // Correctly passing ref
+                                      style={{ width: "100%" }}
+                                      id={`longText${question.id}_${questionIndex}_`}
+                                      placeholder="أدخل النص الإنجليزي..."
+                                      value={question?.longTextArabic || ""}
+                                      onChange={(val) => {
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                       }}
                                       sx={{
@@ -3000,7 +3029,7 @@ console.log(templateData,"templateData");
       pointerEvents: 'none',
     },
   });
-  
+  console.log(sectionContent,"sectionContent");
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
       {sectionContent && renderSections(sectionContent, language)}
