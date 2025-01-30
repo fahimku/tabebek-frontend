@@ -115,6 +115,7 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
   };
   const documentFile = docMode ? newUploadFile || '' : customerDoc;
 
+
   const handleCustomerDocs = (data) => {
     const obj = {
       id: docMode || '',
@@ -126,6 +127,13 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
       status: 'Approved',
       activity_logs: '',
     };
+    
+
+    if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
+      toast.warning("Please, add valid extension file");
+      return;
+    }
+    
 
     if (docMode) {
       dispatch(EditPatientDocument(obj))
@@ -299,7 +307,10 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                       <IconButton onClick={() => handleUpdateDoc(item)}>
                         <BorderColorIcon />
                       </IconButton>
-                      <IconButton onClick={() => dispatch(DownloadDocument(item))}>
+                      <IconButton onClick={() => {
+                        dispatch(DownloadDocument(item));
+                        console.log(item);
+                      }}>
                         <SystemUpdateAltIcon />
                       </IconButton>
                     </TableCell>
