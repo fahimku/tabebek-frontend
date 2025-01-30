@@ -1,10 +1,10 @@
 // const localWorking = 'http://212.227.240.195/tabebek';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
-// const myopanel = 'https://myopanel.tabebek.com';
-// const localhost = 'http://localhost/EMR28May';
+// const portal = 'https://eradah.tabebek.net';
 // const portal = 'https://portal.tabebek.com';
 const portal = 'http://212.227.240.195/tabebek';
-const eradah = 'https://app.tabebek.com';
+// const eradah = 'https://app.tabebek.com';
+
 const childsparkpanel = 'https://childsparkpanel.tabebek.com';
 const myopanel = 'https://myopanel.tabebek.com';
 const movepanel = 'https://movepanel.tabebek.com';

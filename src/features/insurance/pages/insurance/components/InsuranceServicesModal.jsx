@@ -7,7 +7,10 @@ import * as Yup from 'yup';
 import DataTable from 'react-data-table-component';
 import i18next, { t } from 'i18next';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { BUServiceClassification, labInvestigationServicesListBranch } from '../../../../Inventory/pages/services/config/ServicesApi';
+import {
+  BUServiceClassification,
+  labInvestigationServicesListBranch,
+} from '../../../../Inventory/pages/services/config/ServicesApi';
 import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
 import { SharedServiceTableBU, GetClassificationList } from '../config/InsuranceApi';
 
@@ -20,6 +23,14 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable }) => {
+  const dispatch = useDispatch();
+
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
+  const { insuranceActiveServicesList, insuranceArchivedServicesList } = useSelector(
+    (state) => state.InsuranceSlice //sharedServiceTableList
+  );
+
   const [forceUpdate, setForceUpdate] = useState(1);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -30,17 +41,8 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const [displayedData, setDisplayedData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [omittedColumns, setOmittedColumns] = useState([]);
-
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
 
-  const dispatch = useDispatch();
-
-  const { default_login_business_unit_id } = useSelector(
-    (state) => state.AuthSlice.userData //sharedServiceTableList
-  );
-  const { insuranceActiveServicesList, insuranceArchivedServicesList } = useSelector(
-    (state) => state.InsuranceSlice //sharedServiceTableList
-  );
   const validationSchema = Yup.object().shape({
     search: Yup.string().optional(),
     classification_id: Yup.object().nullable().optional(),
@@ -64,16 +66,17 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   }, []);
 
   useEffect(() => {
-    dispatch(GetClassificationList(default_login_business_unit_id)).then((data) => {
+    dispatch(GetClassificationList(buID)).then((data) => {
       if (data.payload.data.success) {
         setServiceClassificationList(data.payload.data.data);
       }
     });
   }, []);
+
   useEffect(() => {
     dispatch(
       SharedServiceTableBU({
-        id: default_login_business_unit_id,
+        id: buID,
         classification_id: [],
         sub_classification_id: [],
         search: '',
@@ -260,7 +263,6 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           onClick={() => {
             setHideShowOpen(!hideShowOpen);
             setOpenM(!hideShowOpen);
-
           }}
         >
           <SettingsIcon />
@@ -351,13 +353,13 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           max_discount_amount: item?.max_discount_amount,
         };
 
-        if (item.service_type === "Laboratory") {
+        if (item.service_type === 'Laboratory') {
           dispatch(labInvestigationServicesListBranch(item?.id))
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 const flattenedData = data?.data?.reduce((acc, labTest) => {
-                  const investigations = labTest?.test_investigation.map(investigation => ({
+                  const investigations = labTest?.test_investigation.map((investigation) => ({
                     ...investigation,
                     lab_test_title: labTest.title,
                     lab_test_id: labTest.lab_test_id,
@@ -385,7 +387,6 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
             })
           );
         }
-
       }
     }
     // selectedRows([]);

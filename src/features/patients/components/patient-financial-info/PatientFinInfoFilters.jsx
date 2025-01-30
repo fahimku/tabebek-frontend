@@ -12,10 +12,10 @@ import { useDispatch } from 'react-redux';
 const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
-    const { userData } = useSelector((state) => state.AuthSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const handleBU = (newValue) => {
-    body.business_unit_id = newValue?.id;
+    body.business_unit_id = [newValue?.id];
     fetchList();
   };
 
@@ -46,7 +46,7 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
           getOptionLabel={(option) => option?.name || buInPatientList[0]?.name || ''}
           changehandler={(newValue) => handleBU(newValue)}
           onOpen={() => {
-            dispatch(GetBUInPatient(userData?.id));
+            if (buInPatientList?.length === 0) dispatch(GetBUInPatient(userData?.id));
           }}
           control={control}
           rules={{

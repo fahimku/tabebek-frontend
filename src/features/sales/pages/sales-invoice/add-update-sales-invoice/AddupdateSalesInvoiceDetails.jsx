@@ -57,47 +57,51 @@ const AddupdateSalesInvoiceDetails = () => {
 
   const [open, setOpen] = useState(false);
 
+  const handleViewProformaInv = (pId) => {
+    dispatch(ViewTaxInvoice(pId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const viewObj = data?.data;
+          dispatch(GetReportBUApi(viewObj?.business_unit_id));
+          setValue('business_unit_id', viewObj?.business_unit_information);
+          dispatch(GetBuUsers(viewObj?.business_unit_id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
+                setValue('customer_id', findOne);
+              }
+            });
+          var newObj = {
+            gross_amount: viewObj?.gross_amount,
+            discount_amount: viewObj?.discount_amount,
+            net_before_vat: viewObj?.net_before_vat,
+            tax: viewObj?.tax,
+            co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+            vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+            vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+            insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+            vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+            vat_exemption_insurance_credit_receivable:
+              viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+            net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+            net_amount: viewObj?.performa_invoice_information?.net_amount,
+          };
+          dispatch(
+            handleSalesInvTableData({
+              check: 'list',
+              newList: viewObj?.services,
+              newObj,
+            })
+          );
+        }
+      });
+  };
+
   useEffect(() => {
     if (id) {
-      dispatch(ViewTaxInvoice(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            const viewObj = data?.data;
-            dispatch(GetReportBUApi(viewObj?.business_unit_id));
-            setValue('business_unit_id', viewObj?.business_unit_information);
-            dispatch(GetBuUsers(viewObj?.business_unit_id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
-                  setValue('customer_id', findOne);
-                }
-              });
-            var newObj = {
-              gross_amount: viewObj?.gross_amount,
-              discount_amount: viewObj?.discount_amount,
-              net_before_vat: viewObj?.net_before_vat,
-              tax: viewObj?.tax,
-              co_insurance: viewObj?.performa_invoice_information?.co_insurance,
-              vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
-              vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
-              insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
-              vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
-              vat_exemption_insurance_credit_receivable:
-                viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
-              net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
-              net_amount: viewObj?.performa_invoice_information?.net_amount,
-            };
-            dispatch(
-              handleSalesInvTableData({
-                check: 'list',
-                newList: viewObj?.services,
-                newObj,
-              })
-            );
-          }
-        });
+      handleViewProformaInv(id);
     } else {
       if (userData?.id) {
         dispatch(GetReportBUApi(userData?.id))
@@ -203,6 +207,10 @@ const AddupdateSalesInvoiceDetails = () => {
         net_amount: i?.net_insurance_credit_receivable,
         service_duration: '',
         no_of_session: '',
+        patient_vat_amount: i?.patient_vat_amount,
+        net_patient_share: i?.net_patient_share,
+        ins_credit_vat_amount: i?.ins_credit_vat_amount,
+        net_ins_credit_share: i?.net_ins_credit_share,
       });
     });
     return { invArr };
@@ -259,6 +267,8 @@ const AddupdateSalesInvoiceDetails = () => {
           });
       }
     } else {
+      console.log({ body });
+      // return;
       dispatch(DraftTaxInvoice(body))
         .unwrap()
         .then(({ data }) => {
@@ -269,6 +279,7 @@ const AddupdateSalesInvoiceDetails = () => {
                 check: 'reset',
               })
             );
+            handleViewProformaInv(id);
           }
         });
     }

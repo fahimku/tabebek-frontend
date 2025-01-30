@@ -21,6 +21,16 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
 
   const [doctors, setDoctors] = useState([]);
 
+  const handleBUChange = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'business_unit_id',
+        value: newValue,
+      })
+    );
+  };
+
   const handlePatientChange = (newValue) => {
     setIsClear(false);
     dispatch(
@@ -145,6 +155,19 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   return (
     <>
       <Grid container spacing={2} noValidate>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
+          <Autocomplete
+            name="business_unit_id"
+            size="small"
+            fullWidth
+            options={logedinBusinessunitList}
+            getOptionLabel={(option) => option?.name || ''}
+            value={soFilterObj?.business_unit_id}
+            onChange={(e, newValue) => handleBUChange(newValue)}
+            renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('choose')} />}
+            onKeyDown={handleKeyPress}
+          />
+        </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={soFilterObj?.patient_id}

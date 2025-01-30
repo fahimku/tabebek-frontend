@@ -100,6 +100,11 @@ const SalesInvoiceSlice = createSlice({
           vat_on_insurance_credit_receivable: 0,
           vat_exemption_insurance_credit_receivable: 0,
           net_insurance_credit_receivable: 0,
+          // new parameters
+          patient_vat_amount: 0,
+          net_patient_share: 0,
+          ins_credit_vat_amount: 0,
+          net_ins_credit_share: 0,
         };
         var creditNoteObj = {
           gross_amount: 0,
@@ -113,6 +118,11 @@ const SalesInvoiceSlice = createSlice({
           vat_on_insurance_credit_receivable: 0,
           vat_exemption_insurance_credit_receivable: 0,
           net_insurance_credit_receivable: 0,
+          // new parameters
+          patient_vat_amount: 0,
+          net_patient_share: 0,
+          ins_credit_vat_amount: 0,
+          net_ins_credit_share: 0,
         };
         var finalObj = {
           id: '',
@@ -131,6 +141,11 @@ const SalesInvoiceSlice = createSlice({
           vat_exemption_insurance_credit_receivable: 0,
           net_insurance_credit_receivable: 0,
           net_amount: 0,
+          // new parameters
+          patient_vat_amount: 0,
+          net_patient_share: 0,
+          ins_credit_vat_amount: 0,
+          net_ins_credit_share: 0,
         };
         var idsArr = [];
         payload?.pArr?.map((item) => {
@@ -148,43 +163,70 @@ const SalesInvoiceSlice = createSlice({
           invObj.vat_exemption_insurance_credit_receivable += item?.vat_exemption_amount || 0;
           invObj.net_insurance_credit_receivable += item?.net_receivable || 0;
           // credit note calc.
-          creditNoteObj.gross_amount += item?.credit_note?.gross_amount || 0;
-          creditNoteObj.discount_amount += item?.credit_note?.discount_amount || 0;
-          creditNoteObj.net_before_vat += item?.credit_note?.net_before_vat || 0;
-          creditNoteObj.tax += item?.credit_note?.tax || 0;
-          creditNoteObj.co_insurance += item?.cash_credit_note?.co_insurance || 0;
-          creditNoteObj.vat_on_co_insurance += item?.cash_credit_note?.vat_on_co_insurance || 0;
-          creditNoteObj.vat_exemption_co_insurance += item?.cash_credit_note?.citizen_vat_exemption || 0;
-          creditNoteObj.insurance_credit_receivable += item?.insurance_credit_note?.receivable_amount || 0;
-          creditNoteObj.vat_on_insurance_credit_receivable += item?.insurance_credit_note?.vat_amount || 0;
-          creditNoteObj.vat_exemption_insurance_credit_receivable +=
-            item?.insurance_credit_note?.vat_exemption_amount || 0;
-          creditNoteObj.net_insurance_credit_receivable += item?.insurance_credit_note?.net_receivable || 0;
+          // creditNoteObj.gross_amount += item?.credit_note?.gross_amount || 0;
+          // creditNoteObj.discount_amount += item?.credit_note?.discount_amount || 0;
+          // creditNoteObj.net_before_vat += item?.credit_note?.net_before_vat || 0;
+          // creditNoteObj.tax += item?.credit_note?.tax || 0;
+          // creditNoteObj.co_insurance += item?.cash_credit_note?.co_insurance || 0;
+          // creditNoteObj.vat_on_co_insurance += item?.cash_credit_note?.vat_on_co_insurance || 0;
+          // creditNoteObj.vat_exemption_co_insurance += item?.cash_credit_note?.citizen_vat_exemption || 0;
+          // creditNoteObj.insurance_credit_receivable += item?.insurance_credit_note?.receivable_amount || 0;
+          // creditNoteObj.vat_on_insurance_credit_receivable += item?.insurance_credit_note?.vat_amount || 0;
+          // creditNoteObj.vat_exemption_insurance_credit_receivable +=
+          //   item?.insurance_credit_note?.vat_exemption_amount || 0;
+          // creditNoteObj.net_insurance_credit_receivable += item?.insurance_credit_note?.net_receivable || 0;
         });
 
-        var netBeforeVat = invObj.net_before_vat - creditNoteObj.net_before_vat;
-        var coInsVat = invObj.vat_on_co_insurance - creditNoteObj.vat_on_co_insurance;
-        var coInsExmptVat = invObj.vat_exemption_co_insurance - creditNoteObj.vat_exemption_co_insurance;
-        var insCrdtVat = invObj.vat_on_insurance_credit_receivable - creditNoteObj.vat_on_insurance_credit_receivable;
+        var fPrice = invObj?.gross_amount - creditNoteObj?.gross_amount;
+        var fDiscAmt = invObj?.discount_amount - creditNoteObj?.discount_amount;
+        var netBeforeVat = invObj?.net_before_vat - creditNoteObj?.net_before_vat;
+        var fTax = invObj?.tax - creditNoteObj?.tax;
+        // patient calc.
+        var fCoIns = invObj?.co_insurance - creditNoteObj?.co_insurance;
+        var coInsVat = invObj?.vat_on_co_insurance - creditNoteObj?.vat_on_co_insurance;
+        var coInsExmptVat = invObj?.vat_exemption_co_insurance - creditNoteObj?.vat_exemption_co_insurance;
+        // ins || credit calc.
+        var fInsCrdtVatRec = invObj?.insurance_credit_receivable - creditNoteObj?.insurance_credit_receivable;
+        var insCrdtVat = invObj?.vat_on_insurance_credit_receivable - creditNoteObj?.vat_on_insurance_credit_receivable;
         var insCrdtExmptVat =
-          invObj.vat_exemption_insurance_credit_receivable - creditNoteObj.vat_exemption_insurance_credit_receivable;
+          invObj?.vat_exemption_insurance_credit_receivable - creditNoteObj?.vat_exemption_insurance_credit_receivable;
+        var fNetInsCrdtRec = invObj?.net_insurance_credit_receivable - creditNoteObj?.net_insurance_credit_receivable;
+        // new parameters
+        var fNetPShare = fCoIns + coInsVat - coInsExmptVat;
+        var fNetInsCrdtShare = fInsCrdtVatRec + insCrdtVat - insCrdtExmptVat;
+        // net amount
+        var fNetAmt = fNetPShare + fNetInsCrdtShare;
+        // console.log({
+        //   fCoIns,
+        //   coInsVat,
+        //   coInsExmptVat,
+        //   fInsCrdtVatRec,
+        //   insCrdtVat,
+        //   insCrdtExmptVat,
+        // });
+
         // final calc.
         finalObj.english_description = 'Medical Service';
-        finalObj.price = invObj.gross_amount - creditNoteObj.gross_amount;
-        finalObj.gross_amount = invObj.gross_amount - creditNoteObj.gross_amount;
-        finalObj.discount_amount = invObj.discount_amount - creditNoteObj.discount_amount;
+        finalObj.price = fPrice;
+        finalObj.gross_amount = fPrice;
+        finalObj.discount_amount = fDiscAmt;
         finalObj.net_before_vat = netBeforeVat;
-        finalObj.tax = invObj.tax - creditNoteObj.tax;
-        finalObj.co_insurance = invObj.co_insurance - creditNoteObj.co_insurance;
+        finalObj.tax = fTax;
+        // patient calc.
+        finalObj.co_insurance = fCoIns;
         finalObj.vat_on_co_insurance = coInsVat;
         finalObj.vat_exemption_co_insurance = coInsExmptVat;
-        finalObj.insurance_credit_receivable =
-          invObj.insurance_credit_receivable - creditNoteObj.insurance_credit_receivable;
+        // ins || credit calc.
+        finalObj.insurance_credit_receivable = fInsCrdtVatRec;
         finalObj.vat_on_insurance_credit_receivable = insCrdtVat;
         finalObj.vat_exemption_insurance_credit_receivable = insCrdtExmptVat;
-        finalObj.net_insurance_credit_receivable =
-          invObj.net_insurance_credit_receivable - creditNoteObj.net_insurance_credit_receivable;
-        finalObj.net_amount = netBeforeVat + coInsVat + insCrdtVat - (coInsExmptVat + insCrdtExmptVat);
+        finalObj.net_insurance_credit_receivable = fNetInsCrdtRec;
+        finalObj.net_amount = fNetAmt; // net_patient_share + net_ins_credit_share
+        // new parameters
+        finalObj.patient_vat_amount = coInsVat;
+        finalObj.net_patient_share = fNetPShare; // patient_share + patient_vat_amount+ - vat_exemption
+        finalObj.ins_credit_vat_amount = insCrdtVat;
+        finalObj.net_ins_credit_share = fNetInsCrdtShare; // credit_insurance_share+ ins_credit_vat_amount - ins_credit_vat_exempt
 
         var finalarr = [finalObj];
         finalarr?.map((item) => {
@@ -272,7 +314,7 @@ const SalesInvoiceSlice = createSlice({
     ['salesInvoice/ViewTaxInvoice/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.taxInvObj = data?.data;
-        state.saleInvIds = data?.data?.invoice_ids
+        state.saleInvIds = data?.data?.invoice_ids;
       }
     },
     ['salesInvoice/UpdateTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {

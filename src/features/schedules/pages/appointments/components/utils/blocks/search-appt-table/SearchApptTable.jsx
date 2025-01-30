@@ -36,7 +36,7 @@ import MessageIcon from '@mui/icons-material/Message';
 import Fade from '@mui/material/Fade';
 import { fTimeString } from 'src/utils/formatTime';
 import { handleApptList } from '../../../../config/AppointmentSlice';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import NotSubmittedDataModel from './NotSubmittedDataModel';
 import MultipleApptPrint from '../print-appt/MultipleApptPrint';
@@ -262,6 +262,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const [toggledClearRows, setToggleClearRows] = React.useState(false);
 
   const ShowSvrc = ({ row }) => {
+    const [anchorEl, setAnchorEl] = useState(null);
     const grandAmt = row?.so_receipt_information?.net_amount;
 
     var receiptAmt =
@@ -312,6 +313,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         &nbsp; <div>{` ${row?.duration}m`}</div>
       </Box>
     );
+    const handleNotesShow = (event) => {
+      setAnchorEl(event.currentTarget);
+    };
     return (
       <>
         <Box
@@ -329,7 +333,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
         /> */}
         <CustomTableCell value={sBox} />
-        {row?.comment && (
+        {/* {row?.notes?.length > 0 && (
           <HtmlTooltip
             title={
               <Typography variant="caption" color="inherit">
@@ -341,6 +345,52 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
               <MessageIcon />
             </IconButton>
           </HtmlTooltip>
+        )} */}
+
+        {row?.notes?.length > 0 && (
+          // <IconButton onClick={(event) => handleNotesShow(event)}>
+          //   <NotesIcon
+          //     sx={{
+          //       fontSize: '14px',
+          //     }}
+          //   />
+          // </IconButton>
+          <IconButton onClick={(event) => handleNotesShow(event)}>
+            <MessageIcon />
+          </IconButton>
+        )}
+        {anchorEl && (
+          <Menu
+            id="menu-appbar"
+            anchorEl={anchorEl}
+            setcontrol={setAnchorEl}
+            open={Boolean(anchorEl)}
+            onClose={() => setAnchorEl(null)}
+            PaperProps={menuPaperStyle}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            sx={{
+              '.MuiMenu-list': {
+                overflow: 'scroll',
+              },
+              '.MuiListItem-root': {
+                paddingTop: '0px',
+                paddingBottom: '0px',
+              },
+              '.MuiListItemIcon-root': {
+                minWidth: '25px',
+              },
+            }}
+          >
+            {row?.notes?.map((cmm) => (
+              <ListItem>
+                {/* <ListItemIcon> */}
+                <UlDot />
+                {/* </ListItemIcon> */}
+                <ListItemText>{cmm?.note || ''}</ListItemText>
+              </ListItem>
+            ))}
+          </Menu>
         )}
       </>
     );

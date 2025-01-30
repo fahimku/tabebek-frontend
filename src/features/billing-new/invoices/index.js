@@ -45,7 +45,7 @@ const Invoices = () => {
       created_by_id: invFilterObj?.created_by_id?.id || '',
       approved_by_id: invFilterObj?.approved_by_id?.id || '',
       invoice_status: invFilterObj?.invoice_status || '',
-      business_unit_id: '',
+      business_unit_id: invFilterObj?.business_unit_id?.id ? [invFilterObj?.business_unit_id?.id] : [],
       customer_id: '',
       section: ['Invoice', 'So Return'],
     };
