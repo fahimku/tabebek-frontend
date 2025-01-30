@@ -172,7 +172,9 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
     reset();
   };
 
-  const docTitles = isCompType ? ['document_title', 'issue_date', 'expiry_date', 'action'] : ['title', 'action'];
+  const docTitles = isCompType
+    ? ['document_title', 'expiry_date', 'action']
+    : ['title', 'Created By', 'Date', 'Time', 'action'];
 
   return (
     <Grid
@@ -279,6 +281,9 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                 <>
                   <TableRow hover key={item?.id}>
                     <TableCell>{item.title}</TableCell>
+                    <TableCell>{item?.created_information?.name || ''}</TableCell>
+                    <TableCell>{moment(item?.create_date).format('MM-DD-YYYY')}</TableCell>
+                    <TableCell>{moment(item?.create_date).format('hh:MM A')}</TableCell>
                     {isCompType ? (
                       <>
                         <TableCell>{moment(item?.issue_date).format('MM-DD-YYYY')}</TableCell>

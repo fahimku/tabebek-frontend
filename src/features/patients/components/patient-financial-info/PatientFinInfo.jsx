@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinInfoTable from './financial-info-table/PatientFinInfoTable';
-import { PatientFinantialInfo } from '../../config/PatientApi';
+import { GetBUInPatient, PatientFinantialInfo } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
 import PatientFinInfoHeader from './PatientFinInfoHeader';
 import PatientFinInfoFilters from './PatientFinInfoFilters';
@@ -15,6 +15,7 @@ const PatientFinInfo = () => {
   const { id } = useParams();
   const dataFetchRef = useRef(false);
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const { control, watch, setValue } = useForm({
     defaultValues: {
@@ -35,11 +36,23 @@ const PatientFinInfo = () => {
 
   const fetchList = () => {
     setLoading(true);
-    dispatch(PatientFinantialInfo(body))
+    dispatch(GetBUInPatient(userData?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
+          setValue('business_unit_id', data?.data[0]);
+          dispatch(
+            PatientFinantialInfo({
+              ...body,
+              business_unit_id: data?.data[0]?.id ? [data?.data[0]?.id] : [],
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+              }
+              setLoading(false);
+            });
         }
       });
   };

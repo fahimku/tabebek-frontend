@@ -11,6 +11,7 @@ import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
 import SearchCreatedByForFilter from 'src/components/ui/SearchCreatedByForFilter';
 import SearchApprovedByForFilter from 'src/components/ui/SearchApprovedByForFilter';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const dispatch = useDispatch();
@@ -39,6 +40,16 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
           setDoctors(data?.data || []);
         });
     }
+  };
+
+  const handleBUChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'business_unit_id',
+        value: newValue,
+      })
+    );
   };
 
   const handleDoctorChange = (newValue) => {
@@ -160,9 +171,24 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     // }
   };
 
+  console.log({ invFilterObj });
+
   return (
     <>
       <Grid container spacing={2} marginTop marginBottom noValidate>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
+          <Autocomplete
+            name="business_unit_id"
+            size="small"
+            fullWidth
+            options={logedinBusinessunitList}
+            getOptionLabel={(option) => option?.name || ''}
+            value={invFilterObj?.business_unit_id}
+            onChange={(e, newValue) => handleBUChange(newValue)}
+            renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('choose')} />}
+            onKeyDown={handleKeyPress}
+          />
+        </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={invFilterObj?.patient_id}

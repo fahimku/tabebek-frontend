@@ -35,7 +35,7 @@ const ServiceOrders = () => {
       staff_id: soFilterObj.staff_id?.id || '',
       created_by_id: soFilterObj.created_by_id?.id || '',
       appointment_number: soFilterObj.appointment_number || '',
-      business_unit_id: '',
+      business_unit_id: soFilterObj.business_unit_id?.id ? [soFilterObj.business_unit_id?.id] : [],
       customer_id: '',
       start_point: sPoint,
       limit: limit,
@@ -106,7 +106,7 @@ const ServiceOrders = () => {
       order_number: '',
       status: '',
       appointment_number: '',
-      business_unit_id: '',
+      business_unit_id: [],
       customer_id: '',
     };
     dispatch(
