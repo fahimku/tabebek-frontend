@@ -67,8 +67,6 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
     }
   }, []);
 
-  console.log(patientDocuments);
-
   useEffect(() => {
     if (isConfirm) {
       dispatch(DeletePatientDocument(actionId))
