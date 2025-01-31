@@ -176,6 +176,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
   const performaInfo = invoice?.performa_invoice_information;
   var vatAmount = (Number(performaInfo?.insurance_receivable || 0) / 100) * 15;
   var netInsRecv = Number(performaInfo?.insurance_receivable || 0) + vatAmount;
+  console.log({ invoice });
 
   return (
     <>
@@ -195,8 +196,9 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>Invoice Serial Number</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>16</Text>
-                {/* //{buInfo?.tax_number} */}
+                <Text style={styles.titleEng1}>
+                  {invoice?.invoice_number ? invoice?.invoice_number : invoice?.draft_number || ''}
+                </Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}> :رقم الفاتورة التسلسلي </Text>
@@ -207,8 +209,8 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>Provider Name</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}> مركز شعلة الطفل للعلاج الطبيعي</Text>
-                {/* <Text style={styles.titleArabic1}>{buInfo?.name}</Text> */}
+                {/* <Text style={styles.titleArabic1}> مركز شعلة الطفل للعلاج الطبيعي</Text> */}
+                <Text style={styles.titleArabic1}>{buInfo?.name || ''}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>:اسم المورد بالكامل</Text>
@@ -219,7 +221,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>Provider ID in Tawuniya :</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>560135 </Text>
+                <Text style={styles.titleEng1}>{invoice?.insurance_information?.provider_id || ''} </Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>:رقم مقدم الخدمة لدى التعاونية </Text>
@@ -230,7 +232,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>VAT Registry No. For Service Provider :</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>310914776700003 </Text>
+                <Text style={styles.titleEng1}>{buInfo?.tax_number || ''} </Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>الرقم الضريبي لمقدم الخدمة: </Text>
@@ -243,7 +245,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleEng1}>
                   {
-                    // invoice?.invoice_number ||
+                    // invoice?.create_date ? moment(invoice?.create_date).format('MMMM YYYY') : '-'
                     'December 2024'
                   }
                 </Text>

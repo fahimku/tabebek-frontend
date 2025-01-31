@@ -42,6 +42,7 @@ const SalesInvoiceSlice = createSlice({
     saleInvStatus: false,
     isSaleInvLoading: false,
     saleInvIds: [],
+    taxInvObj: null,
   },
   reducers: {
     handleInvFilters: (state, { payload }) => {
@@ -318,6 +319,21 @@ const SalesInvoiceSlice = createSlice({
       }
     },
     ['salesInvoice/UpdateTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['salesInvoice/ApproveTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['salesInvoice/ViewApprovedTaxInvoice/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.taxInvObj = data?.data;
+      }
+    },
+    ['salesInvoice/DeleteTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

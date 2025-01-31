@@ -9,8 +9,9 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DraftInvoiceDelete } from 'src/features/billing/config/BillingApi';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { DeleteTaxInvoice } from 'src/features/sales/pages/sales-invoice/config/SalesInvoiceApi';
 
-const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
+const DraftDeleteReasonModal = ({ billType, serviceid, fetchList, row }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue } = useForm();
 
@@ -18,22 +19,44 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
   const [show, setShow] = useState(false);
 
   const handleDeleteWithReason = (data) => {
-    const body = {
-      delete_reason: data?.delete_reason?.title,
-      comment: data?.delete_comments,
-      invoice_id: serviceid,
-      bill_type: billType,
-    };
-    dispatch(DraftInvoiceDelete(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          fetchList(0, 10);
-          setValue('delete_reason', { title: '' });
-          setValue('delete_comments', '');
-          setShow(false);
-        }
-      });
+    if (row?.section === 'Tax Invoice') {
+      const body = {
+        id: serviceid,
+        obj: {
+          business_unit_id: row?.business_unit_id,
+          delete_reason: data?.delete_reason?.title,
+          comment: data?.delete_comments,
+          invoice_type: row?.invoice_type,
+        },
+      };
+      dispatch(DeleteTaxInvoice(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList(0, 10);
+            setValue('delete_reason', { title: '' });
+            setValue('delete_comments', '');
+            setShow(false);
+          }
+        });
+    } else {
+      const body = {
+        delete_reason: data?.delete_reason?.title,
+        comment: data?.delete_comments,
+        invoice_id: serviceid,
+        bill_type: billType,
+      };
+      dispatch(DraftInvoiceDelete(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList(0, 10);
+            setValue('delete_reason', { title: '' });
+            setValue('delete_comments', '');
+            setShow(false);
+          }
+        });
+    }
   };
 
   return (

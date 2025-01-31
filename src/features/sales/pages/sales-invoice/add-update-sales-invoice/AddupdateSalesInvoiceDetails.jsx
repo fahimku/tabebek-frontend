@@ -11,7 +11,14 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import { currentTime, getDateFormate, getDiscountPercent, getToday } from 'src/constants/helper';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { DraftTaxInvoice, GetBuUsers, UpdateTaxInvoice, ViewTaxInvoice } from '../config/SalesInvoiceApi';
+import {
+  ApproveTaxInvoice,
+  DraftTaxInvoice,
+  GetBuUsers,
+  UpdateTaxInvoice,
+  ViewApprovedTaxInvoice,
+  ViewTaxInvoice,
+} from '../config/SalesInvoiceApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import SalesInvSideModal from './sales-inv-side-modal';
@@ -57,8 +64,50 @@ const AddupdateSalesInvoiceDetails = () => {
 
   const [open, setOpen] = useState(false);
 
-  const handleViewProformaInv = (pId) => {
+  const handleDraftViewProformaInv = (pId) => {
     dispatch(ViewTaxInvoice(pId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const viewObj = data?.data;
+          dispatch(GetReportBUApi(viewObj?.business_unit_id));
+          setValue('business_unit_id', viewObj?.business_unit_information);
+          dispatch(GetBuUsers(viewObj?.business_unit_id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
+                setValue('customer_id', findOne);
+              }
+            });
+          var newObj = {
+            gross_amount: viewObj?.gross_amount,
+            discount_amount: viewObj?.discount_amount,
+            net_before_vat: viewObj?.net_before_vat,
+            tax: viewObj?.tax,
+            co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+            vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+            vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+            insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+            vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+            vat_exemption_insurance_credit_receivable:
+              viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+            net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+            net_amount: viewObj?.performa_invoice_information?.net_amount,
+          };
+          dispatch(
+            handleSalesInvTableData({
+              check: 'list',
+              newList: viewObj?.services,
+              newObj,
+            })
+          );
+        }
+      });
+  };
+
+  const handleApproveViewProformaInv = (pId) => {
+    dispatch(ViewApprovedTaxInvoice(pId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -101,7 +150,11 @@ const AddupdateSalesInvoiceDetails = () => {
 
   useEffect(() => {
     if (id) {
-      handleViewProformaInv(id);
+      if (viewOnly) {
+        handleApproveViewProformaInv(id);
+      } else {
+        handleDraftViewProformaInv(id);
+      }
     } else {
       if (userData?.id) {
         dispatch(GetReportBUApi(userData?.id))
@@ -236,24 +289,24 @@ const AddupdateSalesInvoiceDetails = () => {
       paid_status: 'Unpaid',
     };
     const body = {
-      invoice_date: getDateFormate(watch('invoice_date') || getToday()),
-      invoice_time: watch('invoice_time'),
-      business_unit_id: watch('business_unit_id')?.id,
-      invoice_type: 'Insurance',
-      invoice_ids: saleInvIds,
-      comment: watch('comment') || '',
-      activity_log: '',
-      invoice_service: invArr,
-      invoice_information: insObj,
-      customer_id: watch('customer_id')?.customer_id,
+      id,
+      obj: {
+        invoice_date: getDateFormate(watch('invoice_date') || getToday()),
+        invoice_time: watch('invoice_time'),
+        business_unit_id: watch('business_unit_id')?.id,
+        invoice_type: 'Insurance',
+        invoice_ids: saleInvIds,
+        comment: watch('comment') || '',
+        activity_log: '',
+        invoice_service: invArr,
+        invoice_information: insObj,
+        customer_id: watch('customer_id')?.customer_id,
+      },
     };
     if (id) {
       if (type === 'Approved') {
-      }
-
-      if (type === 'Draft') {
-        body.performa_invoice_id = taxInvObj?.performa_invoice_id;
-        dispatch(UpdateTaxInvoice(body))
+        body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
+        dispatch(ApproveTaxInvoice(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -266,10 +319,27 @@ const AddupdateSalesInvoiceDetails = () => {
             }
           });
       }
+
+      if (type === 'Draft') {
+        body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
+        dispatch(UpdateTaxInvoice(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              reset();
+              dispatch(
+                handleSalesInvTableData({
+                  check: 'reset',
+                })
+              );
+              handleViewProformaInv(id);
+            }
+          });
+      }
     } else {
       console.log({ body });
       // return;
-      dispatch(DraftTaxInvoice(body))
+      dispatch(DraftTaxInvoice(body.obj))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -344,7 +414,7 @@ const AddupdateSalesInvoiceDetails = () => {
                 name={'invoice_date'}
                 control={control}
                 label="Date"
-                readOnly={!watch('show_time_date')}
+                disabled={!watch('show_time_date')}
                 errors={errors}
                 selected={watch('invoice_date')}
                 onChange={(newValue) => {
@@ -386,6 +456,7 @@ const AddupdateSalesInvoiceDetails = () => {
             type="button"
             width="5rem"
             height="2rem"
+            disabled={viewOnly}
             textSize="16px"
             startIcon={<AddIcon />}
             onClick={() => handleAddItems()}

@@ -26,6 +26,7 @@ import { ApproveInvPdf } from 'src/features/billing-new/invoices/cash-invoice/co
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import InsurancePrint from '../../invoicesPrintFormates/InsurancePrint';
 import { TawuniyaInvoicePrint } from '../../invoicesPrintFormates/TawuniyaInvoicePrint';
+import { findInsCompanyName } from 'src/utils/formatString';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -121,6 +122,8 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
   const isApprovePrint =
     row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
+  const insCompanyName = findInsCompanyName(row?.insurance_company_information?.name || '');
+
   return (
     <>
       <Box
@@ -135,7 +138,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {row?.invoice_status !== 'Approved' && invoice_print?.view && (
+            {row?.invoice_status !== 'Approved' && invoice_print?.view && row?.section !== 'Tax Invoice' && (
               <MenuItem onClick={() => handleEdit()}>
                 <ListItemIcon>
                   <EditIcon fontSize="small" />
@@ -143,7 +146,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemText>{t('edit')}</ListItemText>
               </MenuItem>
             )}
-            {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
+            {row?.invoice_status !== 'Draft' && approve_invoice?.view && row?.section !== 'Tax Invoice' && (
               <MenuItem onClick={() => handleView()}>
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />
@@ -157,19 +160,19 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             )}
 
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
-              (row?.insurance_company_information?.id === 102 ? (
+              (insCompanyName === 'etihad' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : row?.insurance_company_information?.id === 103 ? (
+              ) : insCompanyName === 'medgulf' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <MedGulfInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : row?.insurance_company_information?.id === 101 ? (
+              ) : insCompanyName === 'bupa' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <BupaInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : row?.insurance_company_information?.id === 100 ? (
+              ) : insCompanyName === 'tawuniya' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <TawuniyaInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
@@ -191,7 +194,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               />
             )}
 
-            {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
+            {row?.invoice_status !== 'Draft' && approve_invoice?.view && row?.section !== 'Tax Invoice' && (
               <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
@@ -200,16 +203,23 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               </MenuItem>
             )}
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
-              <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
+              <DraftDeleteReasonModal
+                billType={checkInvoiceType(row)}
+                serviceid={row?.id}
+                fetchList={fetchList}
+                row={row}
+              />
             )}
-            {row?.zatca_information === 'Not Reported' && row?.invoice_status !== 'Draft' && (
-              <MenuItem onClick={() => handleSubmitToZatca()}>
-                <ListItemIcon>
-                  <RemoveRedEyeIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText>{t('Submit to ZATCA')}</ListItemText>
-              </MenuItem>
-            )}
+            {row?.zatca_information === 'Not Reported' &&
+              row?.invoice_status !== 'Draft' &&
+              row?.section !== 'Tax Invoice' && (
+                <MenuItem onClick={() => handleSubmitToZatca()}>
+                  <ListItemIcon>
+                    <RemoveRedEyeIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>{t('Submit to ZATCA')}</ListItemText>
+                </MenuItem>
+              )}
           </DropDown>
         )}
       </Box>

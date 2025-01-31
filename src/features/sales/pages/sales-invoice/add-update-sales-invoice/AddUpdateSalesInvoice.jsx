@@ -56,8 +56,8 @@ const AddUpdateSalesInvoice = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/sales/sales-invoices" />
-            {id ? t('Update Sales Invoice') : t('Add Sales Invoice')}
-            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+            {t('Add Sales Invoice')}
+            {/* <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box> */}
           </HeadTitle>
         </TitleWrapper>
         {/* <DropDowns /> */}
