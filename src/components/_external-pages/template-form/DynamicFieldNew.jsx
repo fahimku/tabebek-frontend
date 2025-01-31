@@ -48,7 +48,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef(null);
-console.log(templateData,"templateData");
+  console.log(templateData,"templateData");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content);
@@ -317,12 +317,13 @@ console.log(templateData,"templateData");
     else {
       if(newTemplate) {
         try {
-          onAddNewTemplate(sectionContent)
+          await onAddNewTemplate(sectionContent)
         } catch (error) {
           toast.error('An error occurred while submitting the form.');
         } finally {
           setIsSubmitting(false); // Reset loading state after API call
         }
+        return
       }
       else {
         try {

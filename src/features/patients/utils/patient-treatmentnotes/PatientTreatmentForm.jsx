@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CircularProgress, FormControlLabel, Grid, IconButton, Radio, Skeleton, Typography } from '@mui/material';
+import { Box, CircularProgress, FormControlLabel, Grid, IconButton, Radio, Skeleton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -24,18 +24,17 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 // import { InvoiceToolbar } from './treatmentnote-print';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { ApptFormsSearch } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { ApptFormsSearch, AssignPatientTemplateToAppt } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
 
 const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const dataFetchRef = useRef(false);
-  const { singlePatientAptList, templateNoteSearchList,  } = useSelector((state) => state.ClinicalSlice);
+  const { singlePatientAptList, templateNoteSearchList,SingleAptClinicObj  } = useSelector((state) => state.ClinicalSlice);
   const { patientSingleTreatmentNote, singleNoteId } = useSelector((state) => state.PatientSlice);
   const {attendanceFormsList } = useSelector((state) => state.ApptFormsSlice);
-  console.log(patientSingleTreatmentNote,"patientSingleTreatmentNote");
-  console.log(attendanceFormsList,"attendanceFormsList");
-  console.log(singleNoteId,"singleNoteId");
+  console.log(SingleAptClinicObj,"SingleAptClinicObj");
 
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -43,6 +42,8 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const [aptLoading, setAptLoading] = useState(false);
   const [aptsearch, setAptSearch] = useState('');
   const [aptsearchObj, setAptSearchObj] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useState(); 
+  const [templateData, setTemplateData] = useState(); 
 
   useEffect(() => {
     // if (dataFetchRef.current) return;
@@ -100,8 +101,12 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     setLoading(true);
     if (newValue?.id) {
       // reset();
-      dispatch(GetPatientSingleTreatmentNote(newValue?.id)).then(() => {
-        setLoading(false);
+      dispatch(GetPatientSingleTreatmentNote(newValue?.id)).then((res) => {
+        if(res.payload.data.success) {
+          setSelectedTemplate(res.payload?.data?.data?.content);
+          setTemplateData(res.payload?.data?.data);
+          setLoading(false);
+        } 
       });
     }
   };
@@ -302,23 +307,136 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   };
 
   const onUpdateTemplate = () => {
-    handleRefresh();
-    // setShow(false);
-    // dispatch(ViewPatientTemplate({
-    //   business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-    //   patient_id: SingleAptClinicObj?.id || '',
-    //   practitioner_id: SingleAptClinicObj?.staff_id || '',
-    //   specialty_id: SingleAptClinicObj?.speciality_id || '',
-    //   appointment_id: aptId || '',
-    //   template_id:"",
-    //   template_type:"",
-    //   start_date:"",
-    //   end_date:"",
-    //   start_point:0,
-    //   limit:100000
-    // }));
+    setIsCreate(false);
   }
-  // console.log(singleNoteId);
+  
+  // const onAddNewTemplate = (sectionContent) => {
+  //   let templateObj;
+  //   templateObj = {
+  //         template_id: templateData?.id,
+  //         name: templateData?.name,
+  //         template_type: templateData?.template_type,
+  //         version_code: templateData?.version_code,
+  //         version_date: templateData?.updated_at,
+  //         content: {
+  //           sections: sectionContent,
+  //         },
+  //   }
+  //   const saveObj = {
+  //     business_unit_id: "",
+  //     practitioner_id: "",
+  //     specialty_id: "",
+  //     appointment_id: "",
+  //     patient_id: id,
+  //     templates: [templateObj] || [],
+  //   };      
+
+  //   dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
+  //     if(res?.payload?.data?.success) {
+  //       setIsCreate(false);
+  //       // dispatch(ViewPatientTemplate({
+  //       //   business_unit_id: '',
+  //       //   practitioner_id:  '',
+  //       //   specialty_id: '',
+  //       //   appointment_id: '',
+  //       //   patient_id: id,
+  //       //   template_id:"",
+  //       //   template_type:"",
+  //       //   start_date:"",
+  //       //   end_date:"",
+  //       //   start_point:0,
+  //       //   limit:100000
+  //       // }));
+  //     }        
+  //   });
+  // }
+  const isCalledRef = useRef(false);
+  const onAddNewTemplate = (sectionContent) => {    
+    
+
+    if (isCalledRef.current) {
+        return; // Prevent duplicate calls
+    }
+    
+    isCalledRef.current = true; // Mark as called
+
+    let templateObj = {
+        template_id: templateData?.id,
+        name: templateData?.name,
+        template_type: templateData?.template_type,
+        version_code: templateData?.version_code,
+        version_date: templateData?.updated_at,
+        content: {
+            sections: sectionContent,
+        },
+    };
+
+    const saveObj = {
+        business_unit_id: SingleAptClinicObj?.business_unit_id || "",
+        practitioner_id: SingleAptClinicObj?.staff_id || "",
+        specialty_id: SingleAptClinicObj?.speciality_id || "",
+        appointment_id: "",
+        patient_id: id || "",
+        templates: [templateObj] || [],
+    };      
+
+    dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
+        if (res?.payload?.data?.success) {
+            setShow(false);
+            dispatch(ViewPatientTemplate({
+                business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+                patient_id: id || '',
+                practitioner_id: SingleAptClinicObj?.staff_id || '',
+                specialty_id: SingleAptClinicObj?.speciality_id || '',
+                appointment_id:  '',
+                template_id: "",
+                template_type: "",
+                start_date: "",
+                end_date: "",
+                start_point: 0,
+                limit: 100000
+            }));
+        }
+        isCalledRef.current = false; // Reset after API call completes
+    });
+  };
+
+  const skeletonView = [1, 2, 3, 4]?.map((item) => (
+    <Grid item xs={12} key={item}>
+      <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
+    </Grid>
+  ));
+
+  const renderSection = useCallback(
+    (card, index) => {
+      return (
+        <Grid item xs={12}>
+        <Box
+            sx={{
+              backgroundColor: '#fff',
+              padding: 2,
+              borderRadius: 2,
+              minWidth: "99%",
+              maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+              margin: '1rem auto',
+              boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+            }}
+          >
+          <DynamicFieldNew
+            templateData={templateData}
+            content={selectedTemplate}
+            newTemplate={true}
+            onAddNewTemplate={onAddNewTemplate}
+          />
+          </Box>
+          </Grid>
+      );
+    },
+    [selectedTemplate]
+  );
+
+  console.log(selectedTemplate,"selectedTemplate");
+  
 
   return (
     <>
@@ -351,7 +469,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
               inputValue={search}
               onInputChange={(newValue) => setSearch(newValue)}
               handleKeyDown={(e) => handleSearchKeyDown(e)}
-              value={searchObj}
+              value={searchObj} 
               changehandler={(newValue) => handleSearchObj(newValue)}
               endIcon={loading && <CircularProgress color="inherit" size={20} />}
             />
@@ -397,7 +515,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           {singleNoteId ? 
             <TemplateSignatureForm editTemplate={true} templateID={singleNoteId} onUpdateTemplate={onUpdateTemplate}/>
             :
-            ""
+            loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
           }
             {/* <Grid item xs={12}>
               <HeadTitle>{patientSingleTreatmentNote?.name}</HeadTitle>

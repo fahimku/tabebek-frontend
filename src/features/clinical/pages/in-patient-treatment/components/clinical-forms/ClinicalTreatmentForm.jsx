@@ -309,47 +309,56 @@ const ClinicalTreatmentForm = ({
       <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
     </Grid>
   ));
+  const isCalledRef = useRef(false);
+  const onAddNewTemplate = (sectionContent) => {    
+    
 
-  const onAddNewTemplate = (sectionContent) => {
-      let templateObj;
-      templateObj = {
-            template_id: templateData?.id,
-            name: templateData?.name,
-            template_type: templateData?.template_type,
-            version_code: templateData?.version_code,
-            version_date: templateData?.updated_at,
-            content: {
-              sections: sectionContent,
-            },
-      }
-      const saveObj = {
+    if (isCalledRef.current) {
+        return; // Prevent duplicate calls
+    }
+    
+    isCalledRef.current = true; // Mark as called
+
+    let templateObj = {
+        template_id: templateData?.id,
+        name: templateData?.name,
+        template_type: templateData?.template_type,
+        version_code: templateData?.version_code,
+        version_date: templateData?.updated_at,
+        content: {
+            sections: sectionContent,
+        },
+    };
+
+    const saveObj = {
         business_unit_id: SingleAptClinicObj?.business_unit_id,
         practitioner_id: SingleAptClinicObj?.staff_id,
         specialty_id: SingleAptClinicObj?.speciality_id,
         appointment_id: aptId,
         patient_id: patientId,
         templates: [templateObj] || [],
-      };      
+    };      
 
-      dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
-        if(res?.payload?.data?.success) {
-          setShow(false);
-          dispatch(ViewPatientTemplate({
-            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-            patient_id: SingleAptClinicObj?.id || '',
-            practitioner_id: SingleAptClinicObj?.staff_id || '',
-            specialty_id: SingleAptClinicObj?.speciality_id || '',
-            appointment_id: aptId || '',
-            template_id:"",
-            template_type:"",
-            start_date:"",
-            end_date:"",
-            start_point:0,
-            limit:100000
-          }));
-        }        
-      });
-    }
+    dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
+        if (res?.payload?.data?.success) {
+            setShow(false);
+            dispatch(ViewPatientTemplate({
+                business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+                patient_id: SingleAptClinicObj?.id || '',
+                practitioner_id: SingleAptClinicObj?.staff_id || '',
+                specialty_id: SingleAptClinicObj?.speciality_id || '',
+                appointment_id: aptId || '',
+                template_id: "",
+                template_type: "",
+                start_date: "",
+                end_date: "",
+                start_point: 0,
+                limit: 100000
+            }));
+        }
+        isCalledRef.current = false; // Reset after API call completes
+    });
+  };
 
   const onUpdateTemplate = () => {
           setShow(false);
@@ -367,7 +376,6 @@ const ClinicalTreatmentForm = ({
             limit:100000
           }));
     }
-
 
   const renderSection = useCallback(
     (card, index) => {
@@ -403,7 +411,7 @@ const ClinicalTreatmentForm = ({
         // />
       );
     },
-    [selectedTemplate, prevNote, handleCopyPrevious]
+    [selectedTemplate]
   );
 
   // const saveAptTmpltNote = (data) => {
@@ -748,7 +756,7 @@ const ClinicalTreatmentForm = ({
                 :
 
                 // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
-                loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
+                loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate) 
 
                 }
                   {/* <TemplateSignatureForm/> */}
