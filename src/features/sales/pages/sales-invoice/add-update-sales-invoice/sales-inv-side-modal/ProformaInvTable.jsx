@@ -9,7 +9,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { GetProformaInvoices } from '../../config/SalesInvoiceApi';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -19,6 +19,7 @@ import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/Sales
 const ProformaInvTable = ({ watch, close }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams();
   const fetchRef = useRef(false);
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -46,6 +47,7 @@ const ProformaInvTable = ({ watch, close }) => {
       start_point: 0,
       limit: 10,
       invoice_ids: [],
+      invoice_id: id || '',
     };
     setLoading(true);
     dispatch(GetProformaInvoices(body)).then(() => {
@@ -143,7 +145,7 @@ const ProformaInvTable = ({ watch, close }) => {
     }
   }, []);
 
-  const rowSelectCritera = useCallback((row) => PerformaInvIdsArr?.includes(row?.brach_invoice_id), []);
+  const rowSelectCritera = useCallback((row) => row?.checked_status, []);
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
