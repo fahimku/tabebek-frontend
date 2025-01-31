@@ -21,15 +21,21 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { debounceFunc } from 'src/constants/helper';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 // import { InvoiceToolbar } from './treatmentnote-print';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { ApptFormsSearch } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 
-const PatientTreatmentForm = ({ watch, control, reset }) => {
+const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const dataFetchRef = useRef(false);
-  const { singlePatientAptList, templateNoteSearchList } = useSelector((state) => state.ClinicalSlice);
+  const { singlePatientAptList, templateNoteSearchList,  } = useSelector((state) => state.ClinicalSlice);
   const { patientSingleTreatmentNote, singleNoteId } = useSelector((state) => state.PatientSlice);
-  // console.log(patientSingleTreatmentNote);
+  const {attendanceFormsList } = useSelector((state) => state.ApptFormsSlice);
+  console.log(patientSingleTreatmentNote,"patientSingleTreatmentNote");
+  console.log(attendanceFormsList,"attendanceFormsList");
+  console.log(singleNoteId,"singleNoteId");
 
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -39,15 +45,29 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
   const [aptsearchObj, setAptSearchObj] = useState(null);
 
   useEffect(() => {
-    if (dataFetchRef.current) return;
-    dataFetchRef.current = true;
-    dispatch(
-      SinglePatientApt({
-        patient_id: id,
-        text: '',
-      })
-    );
-    dispatch(TemplateNoteSearch(''));
+    // if (dataFetchRef.current) return;
+    // dataFetchRef.current = true;
+    // dispatch(
+    //   SinglePatientApt({
+    //     patient_id: id,
+    //     text: '',
+    //   })
+    // );
+    // dispatch(TemplateNoteSearch(''));
+    if (!singleNoteId) {
+      dispatch(
+        ApptFormsSearch({ 
+          business_unit_id: '',
+          staff_id: '',
+          speciality_id: '',
+          patient_id: id,
+          search: '',
+          template_type: '',
+          start_point: 0,
+          limit: 100000,
+        })
+      );
+    }
   }, []);
 
   //  call debounce callback for search
@@ -70,7 +90,7 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
     const { value } = e.target;
     if (value.length !== '' && value !== undefined) {
       setLoading(true);
-      reset();
+      // reset();
       handlePatientSearch(value);
     }
   };
@@ -79,7 +99,7 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
     setSearchObj(newValue);
     setLoading(true);
     if (newValue?.id) {
-      reset();
+      // reset();
       dispatch(GetPatientSingleTreatmentNote(newValue?.id)).then(() => {
         setLoading(false);
       });
@@ -276,6 +296,28 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
       })
     );
   };
+
+  const handleBackToList = () => {
+    setIsCreate(false);
+  };
+
+  const onUpdateTemplate = () => {
+    handleRefresh();
+    // setShow(false);
+    // dispatch(ViewPatientTemplate({
+    //   business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+    //   patient_id: SingleAptClinicObj?.id || '',
+    //   practitioner_id: SingleAptClinicObj?.staff_id || '',
+    //   specialty_id: SingleAptClinicObj?.speciality_id || '',
+    //   appointment_id: aptId || '',
+    //   template_id:"",
+    //   template_type:"",
+    //   start_date:"",
+    //   end_date:"",
+    //   start_point:0,
+    //   limit:100000
+    // }));
+  }
   // console.log(singleNoteId);
 
   return (
@@ -284,23 +326,27 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
-              {t('Template')}
-              <IconButton onClick={() => handleRefresh()}>
-                <RefreshIcon />
+              <IconButton onClick={() => handleBackToList()} sx={{ width: '18px', mr: 1 }}>
+                <ArrowBackIcon sx={{ color: "#4fb6bb" }}/>
               </IconButton>
+              {singleNoteId ? 'Update Template' : 'Add Template'}
+              {/* <IconButton onClick={() => handleRefresh()}>
+                <RefreshIcon />
+              </IconButton> */}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={5}>
+        <Grid item xs={12} md={12}>
           {singleNoteId ? (
-            <MuiTextField label="" inputValue={patientSingleTreatmentNote?.template_informaion?.name} disabled={true} />
+            // <MuiTextField label="" inputValue={patientSingleTreatmentNote?.template_informaion?.name} disabled={true} />
+            null
           ) : (
             <MuiAutoComplete
               name="search_template"
               label="Template"
-              placeholder="search..."
+              placeholder="Choose"
               loading={loading}
-              list={templateNoteSearchList}
+              list={attendanceFormsList}
               getOptionLabel={(option) => option?.name || option?.id || ''}
               inputValue={search}
               onInputChange={(newValue) => setSearch(newValue)}
@@ -311,7 +357,7 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
             />
           )}
         </Grid>
-        <Grid item xs={12} md={5}>
+        {/* <Grid item xs={12} md={5}>
           {singleNoteId ? (
             <MuiTextField
               label=""
@@ -338,7 +384,7 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
               />
             </>
           )}
-        </Grid>
+        </Grid> */}
 
         {loading ? (
           [1, 2, 3, 4, 5, 6, 7, 8]?.map((item) => (
@@ -348,7 +394,12 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
           ))
         ) : (
           <>
-            <Grid item xs={12}>
+          {singleNoteId ? 
+            <TemplateSignatureForm editTemplate={true} templateID={singleNoteId} onUpdateTemplate={onUpdateTemplate}/>
+            :
+            ""
+          }
+            {/* <Grid item xs={12}>
               <HeadTitle>{patientSingleTreatmentNote?.name}</HeadTitle>
             </Grid>
             {patientSingleTreatmentNote?.content?.sections?.map((item, sectionIndex) => {
@@ -513,14 +564,13 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
                       </>
                     );
                   })}
-                  {/* <Divider className="HLine" /> */}
                 </>
               );
-            })}
+            })} */}
           </>
         )}
 
-        {patientSingleTreatmentNote?.content && (
+        {/* {patientSingleTreatmentNote?.content && (
           <Grid
             item
             xs={12}
@@ -532,7 +582,7 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
             <MuiSubmitBtn variant="contained" text="save" onClick={() => handleSubmitForm('save')} />
             <MuiSubmitBtn variant="contained" text="draft" onClick={() => handleSubmitForm('Finalize')} />
           </Grid>
-        )}
+        )} */}
       </Grid>
     </>
   );

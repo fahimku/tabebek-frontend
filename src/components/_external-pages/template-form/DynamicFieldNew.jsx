@@ -1403,7 +1403,7 @@ console.log(templateData,"templateData");
                                                 *
                                             </Typography>
                                         )}
-                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
                                           <Typography
                                             variant="body1"
                                             fontStyle="italic"
@@ -1413,7 +1413,7 @@ console.log(templateData,"templateData");
                                               fontSize: '10px',
                                             }}
                                           >
-                                            {question?.questionDescriptionArabic}
+                                            {question?.questionDescriptionArabic || "-"}
                                           </Typography>
                                         )}
                                     </Typography>

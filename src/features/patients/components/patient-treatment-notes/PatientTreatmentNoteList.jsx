@@ -17,6 +17,7 @@ import { useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
+import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 
 const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const dispatch = useDispatch();
@@ -32,6 +33,9 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const { patientTemplateNotesList } = useSelector((state) => state.PatientSlice);
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
 
+  const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
+  console.log(selectedTemplateForm,"selectedTemplateForm");  
+
   const [multiSpList, setMultiSpList] = useState([]);
   const [multiDocList, setMultiDocList] = useState([]);
 
@@ -44,35 +48,65 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const [totalRows, setTotalRows] = useState(0);
 
   const body = {
-    start_point: 0,
-    limit: rowsPerPage,
-    business_unit_id: [],
-    speciality_id: [],
-    staff_id: [],
-    start_date: null,
-    end_date: null,
+    // start_point: 0,
+    // limit: rowsPerPage,
+    // business_unit_id: [],
+    // speciality_id: [],
+    // staff_id: [],
+    // start_date: null,
+    // end_date: null,
+      patient_id: id,
+      appointment_id: '',
+      template_id:"",
+      template_type:"",
+      start_date:"",
+      end_date:"",
+      start_point:0,
+      limit:rowsPerPage
   };
+
+  // const fetchList = () => {
+  //   setLoading(true);
+  //   let buIds = buSelected.map((a) => a.id);
+  //   let spIds = spSelected.map((a) => a.speciality_id);
+  //   let docIds = docSelected.map((a) => a.id);
+
+  //   body.business_unit_id = buIds;
+  //   body.speciality_id = spIds;
+  //   body.staff_id = docIds;
+  //   body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+  //   body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
+
+  //   dispatch(
+  //     GetPatientTemplateNotes({
+  //       id,
+  //       filterObj: body,
+  //     })
+  //   )
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         setLoading(false);
+  //         setTotalRows(data?.total_rows);
+  //       }
+  //     });
+  // };
 
   const fetchList = () => {
     setLoading(true);
     let buIds = buSelected.map((a) => a.id);
-    let spIds = spSelected.map((a) => a.speciality_id);
+    let spIds = spSelected.map((a) => a.speciality_id); 
     let docIds = docSelected.map((a) => a.id);
 
     body.business_unit_id = buIds;
-    body.speciality_id = spIds;
-    body.staff_id = docIds;
+    body.specialty_id = spIds;
+    body.practitioner_id = docIds;
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
 
-    dispatch(
-      GetPatientTemplateNotes({
-        id,
-        filterObj: body,
-      })
-    )
+    dispatch(ViewPatientTemplate(body))
       .unwrap()
-      .then(({ data }) => {
+      .then(({ data }) => {        
         if (data?.success) {
           setLoading(false);
           setTotalRows(data?.total_rows);
@@ -149,7 +183,6 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   };
 
   const handlePageChange = useCallback((page) => {
-    // console.log(body);
     body.start_point = page - 1;
     fetchList();
   }, []);
@@ -300,7 +333,8 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         </HeadTitle>
       </TitleWrapper>
       <PatientTreatmentNoteTable
-        tableData={patientTemplateNotesList}
+        // tableData={patientTemplateNotesList}
+        tableData={selectedTemplateForm}
         filters={filters}
         loading={loading}
         totalRows={totalRows}

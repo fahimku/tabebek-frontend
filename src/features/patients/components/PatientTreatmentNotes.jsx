@@ -13,7 +13,7 @@ import PatientTreatmentNoteList from './patient-treatment-notes/PatientTreatment
 export default function PatientTreatmentNotes() {
   const { treatmentNotesList } = useSelector((state) => state.ClinicalSlice);
   const { pathname } = useLocation();
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false);  
 
   const aptId = pathname.split('/')[3];
   const patientId = pathname.split('/')[4];
