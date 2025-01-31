@@ -13,7 +13,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { labInvestigationServicesListBranch } from '../../../services/config/ServicesApi';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 
-const ServicesInPackageSideModal = ({ tableData, open, close }) => {
+const ServicesInPackageSideModal = ({ tableData, open, close , control }) => {
   const dispatch = useDispatch();
 
   const handleAdd = (row) => {
@@ -105,7 +105,7 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12}>
-        <MuiTextField name="search" label={t('search')} placeholder={t('search')} />
+        <MuiTextField name="search" label={t('search')} placeholder={t('search')} control={control} />
       </Grid>
     </Grid>
   );

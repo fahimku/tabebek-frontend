@@ -629,8 +629,9 @@ const CashInvoiceDetails = () => {
     var invServiceArr = [];
     selectedInvServices?.map((i) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
-      const isDup = docArr.find((i) => i?.staff_id === isDoc?.staff_id);
-      if (isDoc?.id && !isDup) {
+      const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
+      console.log({ isDoc, isDup });
+      if (isDoc?.staff_id && !isDup) {
         docArr.push({
           staff_id: isDoc?.staff_id,
           specialty_id: isDoc?.specialty_id,
@@ -827,6 +828,9 @@ const CashInvoiceDetails = () => {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
 
+      console.log({ docArr });
+      // return;
+
       ciAdvancePaymentsList?.map((item) => {
         var allocateAmt = Number(item?.allocate_amount || 0);
         if (allocateAmt > 0) {
@@ -869,8 +873,16 @@ const CashInvoiceDetails = () => {
         Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);
 
       var staffSpIDs = [];
+      var staffObjArr = [];
       SOInvData?.practitioners?.map((i) => {
         staffSpIDs.push(i?.specialty_id);
+        staffObjArr.push({
+          staff_id: i?.staff_id,
+          specialty_id: i?.specialty_id,
+          sub_specialty_id: i?.sub_specialty_id,
+          type: i?.type || '',
+          amount: netAmt / SOInvData?.practitioners?.length,
+        });
       });
 
       const body = {
@@ -927,7 +939,7 @@ const CashInvoiceDetails = () => {
           advance_use: usedAdvance,
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
           type: state?.aptType || SOInvData?.type,
-          practitioners: docArr,
+          practitioners: state?.section_type === 'Calendar' || id ? staffObjArr : docArr,
           section: state?.inv_section || SOInvData?.section || '',
           invoice_type: invType || '',
           origin_url: `${window.location.origin}/invoice/`,

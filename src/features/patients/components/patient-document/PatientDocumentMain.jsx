@@ -113,6 +113,7 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
   };
   const documentFile = docMode ? newUploadFile || '' : customerDoc;
 
+
   const handleCustomerDocs = (data) => {
     const obj = {
       id: docMode || '',
@@ -124,6 +125,13 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
       status: 'Approved',
       activity_logs: '',
     };
+    
+
+    if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
+      toast.warning("Please, add valid extension file");
+      return;
+    }
+    
 
     if (docMode) {
       dispatch(EditPatientDocument(obj))
@@ -170,7 +178,9 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
     reset();
   };
 
-  const docTitles = isCompType ? ['document_title', 'issue_date', 'expiry_date', 'action'] : ['title', 'action'];
+  const docTitles = isCompType
+    ? ['document_title', 'expiry_date', 'action']
+    : ['title', 'Created By', 'Date', 'Time', 'action'];
 
   return (
     <Grid
@@ -277,6 +287,9 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                 <>
                   <TableRow hover key={item?.id}>
                     <TableCell>{item.title}</TableCell>
+                    <TableCell>{item?.created_information?.name || ''}</TableCell>
+                    <TableCell>{moment(item?.create_date).format('MM-DD-YYYY')}</TableCell>
+                    <TableCell>{moment(item?.create_date).format('hh:MM A')}</TableCell>
                     {isCompType ? (
                       <>
                         <TableCell>{moment(item?.issue_date).format('MM-DD-YYYY')}</TableCell>
@@ -297,7 +310,10 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                       <IconButton onClick={() => handleUpdateDoc(item)}>
                         <BorderColorIcon />
                       </IconButton>
-                      <IconButton onClick={() => dispatch(DownloadDocument(item))}>
+                      <IconButton onClick={() => {
+                        dispatch(DownloadDocument(item));
+                        console.log(item);
+                      }}>
                         <SystemUpdateAltIcon />
                       </IconButton>
                     </TableCell>

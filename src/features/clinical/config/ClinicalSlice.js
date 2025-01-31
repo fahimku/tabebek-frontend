@@ -804,34 +804,57 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/GetAptClinic/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        var newArr = data?.data?.map((i) => {
-          var dateArr = i?.appointment_date?.split('-')?.map(Number);
-          const [hourString, minute] = i?.appointment_time.split(':');
-          const hour = +hourString % 24;
-          const newTimeStr = (hour % 12 || 12) + ':' + minute;
-          var timeArr = newTimeStr?.split(':')?.map(Number);
-          var dateTimeArr = dateArr.concat(timeArr);
-          var sDate = new Date(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
+        // var newArr = data?.data?.map((i) => {
+        //   var dateArr = i?.appointment_date?.split('-')?.map(Number);
+        //   const [hourString, minute] = i?.appointment_time.split(':');
+        //   const hour = +hourString % 24;
+        //   const newTimeStr = (hour % 12 || 12) + ':' + minute;
+        //   var timeArr = newTimeStr?.split(':')?.map(Number);
+        //   var dateTimeArr = dateArr.concat(timeArr);
+        //   var sDate = new Date(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
 
-          const newTime = toHoursAndMinutes(toSeconds(i?.appointment_time) + i?.duration * 60);
-          const [hString, min] = newTime.split(':');
-          const newhour = +hString % 24;
-          const newTStr = (newhour % 12 || 12) + ':' + min;
-          var timeArr = newTStr?.split(':')?.map(Number);
-          var newDateTArr = dateArr.concat(timeArr);
-          var endDate = new Date(newDateTArr[0], newDateTArr[1] - 1, newDateTArr[2], newDateTArr[3], newDateTArr[4]);
-          // console.log(hString, min, newTime, newTime.split(':'));
+        //   const newTime = toHoursAndMinutes(toSeconds(i?.appointment_time) + i?.duration * 60);
+        //   const [hString, min] = newTime.split(':');
+        //   const newhour = +hString % 24;
+        //   const newTStr = (newhour % 12 || 12) + ':' + min;
+        //   var timeArr = newTStr?.split(':')?.map(Number);
+        //   var newDateTArr = dateArr.concat(timeArr);
+        //   var endDate = new Date(newDateTArr[0], newDateTArr[1] - 1, newDateTArr[2], newDateTArr[3], newDateTArr[4]);
+        //   // console.log(hString, min, newTime, newTime.split(':'));
 
-          return {
-            ...i,
-            title: `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`,
-            start: sDate,
-            end: endDate,
-          };
+        //   return {
+        //     ...i,
+        //     title: `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`,
+        //     start: sDate,
+        //     end: endDate,
+        //   };
+        // });
+        // state.aptClinicList = {
+        //   ...data,
+        //   data: newArr,
+        // };
+        var cardArr = [];
+        data?.count?.map((item) => {
+          cardArr.push({
+            id: item?.id,
+            title: item?.name || '',
+            bgColor: item?.colour || '',
+            count: item?.count || 0,
+            icon: '',
+          });
         });
         state.aptClinicList = {
           ...data,
-          data: newArr,
+          count: [
+            {
+              id: '',
+              title: 'Total Patients',
+              bgColor: 'green',
+              count: data?.new_patient || 0,
+              icon: '',
+            },
+            ...cardArr,
+          ],
         };
       }
     },

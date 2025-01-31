@@ -20,7 +20,7 @@ const ServiceOrderSlice = createSlice({
       order_number: '',
       status: '',
       appointment_number: '',
-      business_unit_id: '',
+      business_unit_id: [],
       customer_id: '',
     },
     serviceOrderList: [],

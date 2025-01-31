@@ -36,7 +36,7 @@ import MessageIcon from '@mui/icons-material/Message';
 import Fade from '@mui/material/Fade';
 import { fTimeString } from 'src/utils/formatTime';
 import { handleApptList } from '../../../../config/AppointmentSlice';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import NotSubmittedDataModel from './NotSubmittedDataModel';
 import MultipleApptPrint from '../print-appt/MultipleApptPrint';
@@ -67,7 +67,6 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
 
-  
   const [show1, setShow1] = useState(null);
 
   const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;
@@ -263,6 +262,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const [toggledClearRows, setToggleClearRows] = React.useState(false);
 
   const ShowSvrc = ({ row }) => {
+    const [anchorEl, setAnchorEl] = useState(null);
     const grandAmt = row?.so_receipt_information?.net_amount;
 
     var receiptAmt =
@@ -313,6 +313,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         &nbsp; <div>{` ${row?.duration}m`}</div>
       </Box>
     );
+    const handleNotesShow = (event) => {
+      setAnchorEl(event.currentTarget);
+    };
     return (
       <>
         <Box
@@ -330,7 +333,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
         /> */}
         <CustomTableCell value={sBox} />
-        {row?.comment && (
+        {/* {row?.notes?.length > 0 && (
           <HtmlTooltip
             title={
               <Typography variant="caption" color="inherit">
@@ -342,6 +345,52 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
               <MessageIcon />
             </IconButton>
           </HtmlTooltip>
+        )} */}
+
+        {row?.notes?.length > 0 && (
+          // <IconButton onClick={(event) => handleNotesShow(event)}>
+          //   <NotesIcon
+          //     sx={{
+          //       fontSize: '14px',
+          //     }}
+          //   />
+          // </IconButton>
+          <IconButton onClick={(event) => handleNotesShow(event)}>
+            <MessageIcon />
+          </IconButton>
+        )}
+        {anchorEl && (
+          <Menu
+            id="menu-appbar"
+            anchorEl={anchorEl}
+            setcontrol={setAnchorEl}
+            open={Boolean(anchorEl)}
+            onClose={() => setAnchorEl(null)}
+            PaperProps={menuPaperStyle}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            sx={{
+              '.MuiMenu-list': {
+                overflow: 'scroll',
+              },
+              '.MuiListItem-root': {
+                paddingTop: '0px',
+                paddingBottom: '0px',
+              },
+              '.MuiListItemIcon-root': {
+                minWidth: '25px',
+              },
+            }}
+          >
+            {row?.notes?.map((cmm) => (
+              <ListItem>
+                {/* <ListItemIcon> */}
+                <UlDot />
+                {/* </ListItemIcon> */}
+                <ListItemText>{cmm?.note || ''}</ListItemText>
+              </ListItem>
+            ))}
+          </Menu>
         )}
       </>
     );
@@ -691,6 +740,24 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         });
     };
 
+    const handleDay = (dVAlue) => {
+      // Define the array of days in English
+      const englishDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      // Define the corresponding Arabic days
+      const arabicDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+      // Create a mapping of English days to Arabic days
+      const daysMap = englishDays.reduce((map, day, index) => {
+        map[day] = arabicDays[index];
+        return map;
+      }, {});
+
+      // Output the result
+      console.log(daysMap[dVAlue]);
+      return daysMap[dVAlue];
+    };
+
     const handleWhatsappLink = async () => {
       if (selectedRows.length === 0) {
         return toast.warn('No patients selected.');
@@ -715,13 +782,15 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
       let hasMultiplePatients = false;
 
-      selectedRows.forEach((item) => {
+      selectedRows?.forEach((item) => {
         if (item?.patient_information?.phone !== firstItem?.patient_information?.phone) {
           hasMultiplePatients = true;
         } else {
           const ApptTime = fTimeString(item?.start_time) || '';
           const apptDate = moment(item?.appointment_date).format('DD-MM-YYYY');
-          totalStr += `جلسة في ${apptDate} ${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
+          const dateDay = handleDay(moment(item?.appointment_date).format('dddd'));
+
+          totalStr += `جلسة في ${apptDate} يوم ${dateDay} ${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
         }
       });
 

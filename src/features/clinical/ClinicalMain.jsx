@@ -50,6 +50,7 @@ import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 import BlinkingDot from 'src/components/ui/BlinkDot';
 import { StarRate } from '@mui/icons-material';
+import { MiniDashboardCard } from 'src/components/ui/MiniDashboardCard';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -115,9 +116,8 @@ const ClinicalMain = () => {
   const { isNotify } = useSelector((state) => state.SharedSlice);
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
-  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
-  
-    
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       staff_id: filterObj.staff_id?.id || '',
@@ -138,8 +138,10 @@ const ClinicalMain = () => {
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
-  const filteredStatusArray = apptStatusList.filter(item => idsStatusArray?.includes(item?.id))
+  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+
+  console.log({ aptClinicList });
 
   const body = {
     staff_id: filterObj.staff_id?.id || '',
@@ -217,44 +219,6 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
-  const dashboardList = [
-    {
-      name: 'Total Patients',
-      number: aptClinicList?.new_patient || 0,
-      bgcolor: filterObj?.appointment_status === 'Total Patients' ? '#6cdbff' : '#c6f1ff',
-      color: filterObj?.appointment_status === 'Total Patients' ? '#fff' : '#000',
-      image: dPatient,
-    },
-    {
-      name: 'Arrived',
-      number: aptClinicList?.nurse_seen || 0,
-      bgcolor: filterObj?.appointment_status === 'Arrived' ? '#60db60' : '#EBFFEB',
-      color: filterObj?.appointment_status === 'Arrived' ? '#fff' : '#000',
-      image: dNurse,
-    },
-    {
-      name: 'In Progress',
-      number: aptClinicList?.doctor_seen || 0,
-      bgcolor: filterObj?.appointment_status === 'In Progress' ? '#b9b9b9' : '#F5F5F4',
-      color: filterObj?.appointment_status === 'In Progress' ? '#fff' : '#000',
-      image: dDoctor,
-    },
-    {
-      name: 'Completed',
-      number: aptClinicList?.visit_complete || 0,
-      bgcolor: filterObj?.appointment_status === 'Completed' ? '#ebff93' : '#F9FFDF',
-      color: filterObj?.appointment_status === 'Completed' ? '#fff' : '#000',
-      image: dCompleteinvoice,
-    },
-    {
-      name: 'Cancelled',
-      number: aptClinicList?.cancel_appt || 0,
-      bgcolor: filterObj?.appointment_status === 'Cancelled' ? '#ff7676' : '#ffd9d9',
-      color: filterObj?.appointment_status === 'Cancelled' ? '#fff' : '#000',
-      image: dCompleteinvoice,
-    },
-  ];
-
   const handleStatus = (item) => {
     setShow1(null);
     if (item?.is_reschedule) {
@@ -293,14 +257,14 @@ const ClinicalMain = () => {
       check: 'appointment_status',
     });
     handleFilter({
-      value: calendarStaffList?.length > 0 ? calendarStaffList[0] : null,
+      value: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id) : null,
       check: 'staff_id',
     });
     reset();
     setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
-      staff_id: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
+      staff_id: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id)?.id : '',
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',
@@ -337,10 +301,10 @@ const ClinicalMain = () => {
 
   const handleCardFilter = (item) => {
     handleFilter({
-      value: item?.name,
+      value: item?.title,
       check: 'appointment_status',
     });
-    body.appointment_status = item?.name === 'Total Patients' ? '' : item?.name;
+    body.appointment_status = item?.title === 'Total Patients' ? '' : item?.id;
     dispatch(GetAptClinic(body));
   };
 
@@ -366,6 +330,27 @@ const ClinicalMain = () => {
 
   return (
     <>
+      <Grid container spacing={2}>
+        {aptClinicList?.count?.map((item) => {
+          return (
+            <Grid item xs={12} md={4} lg={2} xl={1.5}>
+              <DoctorPatientCard
+                bgcolor={item?.title === filterObj?.appointment_status ? item?.bgColor : ''}
+                color={item?.color || ''}
+                isShadow={item?.title === filterObj?.appointment_status}
+                onClick={() => handleCardFilter(item)}
+              >
+                <Box>
+                  <Typography className="title">{item?.title}</Typography>
+                  <Typography className="number">{item?.count}</Typography>
+                </Box>
+                {/* <Avatar src={item?.image} /> */}
+              </DoctorPatientCard>
+              {/* <MiniDashboardCard item={item} /> */}
+            </Grid>
+          );
+        })}
+      </Grid>
       <Box sx={boxWrapper}>
         {/* <Button
           onClick={() => {
@@ -375,7 +360,7 @@ const ClinicalMain = () => {
           Coming soon Doctor Calendar ...
         </Button> */}
         <Grid container spacing={2}>
-          {dashboardList?.map((item) => (
+          {/* {dashboardList?.map((item) => (
             <Grid item xs={12} md={2.4}>
               <DoctorPatientCard
                 bgcolor={item?.bgcolor}
@@ -390,7 +375,7 @@ const ClinicalMain = () => {
                 <Avatar src={item?.image} />
               </DoctorPatientCard>
             </Grid>
-          ))}
+          ))} */}
         </Grid>
 
         <Grid container spacing={2} marginTop>
@@ -629,7 +614,7 @@ const ClinicalMain = () => {
             >
               {item?.name}
             </MenuItem>
-          )
+          );
         })}
       </DropDown>
       <BodyChart {...{ open, setOpen }} />
@@ -674,3 +659,40 @@ const EmptyBox = styled('div')(({ theme, color }) => ({
   borderRadius: '50%',
   margin: 5,
 }));
+// const dashboardList = [
+//   {
+//     name: 'Total Patients',
+//     number: aptClinicList?.new_patient || 0,
+//     bgcolor: filterObj?.appointment_status === 'Total Patients' ? '#6cdbff' : '#c6f1ff',
+//     color: filterObj?.appointment_status === 'Total Patients' ? '#fff' : '#000',
+//     image: dPatient,
+//   },
+//   {
+//     name: 'Arrived',
+//     number: aptClinicList?.nurse_seen || 0,
+//     bgcolor: filterObj?.appointment_status === 'Arrived' ? '#60db60' : '#EBFFEB',
+//     color: filterObj?.appointment_status === 'Arrived' ? '#fff' : '#000',
+//     image: dNurse,
+//   },
+//   {
+//     name: 'In Progress',
+//     number: aptClinicList?.doctor_seen || 0,
+//     bgcolor: filterObj?.appointment_status === 'In Progress' ? '#b9b9b9' : '#F5F5F4',
+//     color: filterObj?.appointment_status === 'In Progress' ? '#fff' : '#000',
+//     image: dDoctor,
+//   },
+//   {
+//     name: 'Completed',
+//     number: aptClinicList?.visit_complete || 0,
+//     bgcolor: filterObj?.appointment_status === 'Completed' ? '#ebff93' : '#F9FFDF',
+//     color: filterObj?.appointment_status === 'Completed' ? '#fff' : '#000',
+//     image: dCompleteinvoice,
+//   },
+//   {
+//     name: 'Cancelled',
+//     number: aptClinicList?.cancel_appt || 0,
+//     bgcolor: filterObj?.appointment_status === 'Cancelled' ? '#ff7676' : '#ffd9d9',
+//     color: filterObj?.appointment_status === 'Cancelled' ? '#fff' : '#000',
+//     image: dCompleteinvoice,
+//   },
+// ];

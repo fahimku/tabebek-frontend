@@ -34,7 +34,7 @@ const AddUpdateInsurance = () => {
       component: (
         <Grid container spacing={3}>
           <Grid item xs={12}>
-            <InsuranceCompanyDetails />
+            <InsuranceCompanyDetails /> 
           </Grid>
           {/* <Grid item xs={12} lg={5}>
             <CustomerDetail />

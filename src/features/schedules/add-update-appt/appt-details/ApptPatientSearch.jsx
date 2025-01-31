@@ -24,13 +24,13 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     (state) => state.AddUpdateApptSlice
   );
 
-  console.log(watch("patient_id"))
+  console.log(watch('patient_id'));
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
-  const [allComments , setAllComments] = useState([])
+  const [allComments, setAllComments] = useState([]);
   const [open, setOpen] = useState(false);
 
   //  call debounce callback for search
@@ -118,20 +118,19 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     setOpen(false);
   };
 
-
   const handleGetAllComment = () => {
     const body = {
       start_point: 0,
       limit: 100000,
-      patient_id: watch("patient_id")?.id || "",
-      updated_by_id: watch('updated_by_id') || "",
-      created_by_id: watch('created_by_id') || "",
+      patient_id: watch('patient_id')?.id || '',
+      updated_by_id: watch('updated_by_id') || '',
+      created_by_id: watch('created_by_id') || '',
       start_date: null,
       end_date: null,
       status: true,
     };
     dispatch(GetPatientComments(body));
-  }
+  };
   // const PName = (option) => {
   //   return (
   //     <div>
@@ -153,6 +152,8 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     i?.patient_mrn
       ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
       : '';
+
+  console.log(singleApptData?.id, waitingReqData?.id, tempPatient, isapptEdit, 'SADFffffff');
 
   return (
     <>
@@ -201,13 +202,16 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
       <ShowBtnComment watch={watch} setOpen={setOpen} open={open} onClick={handleGetAllComment} />
 
       <StyledDialog open={open} setOpen={setOpen}>
-        {patientCommentsList?.length > 0 ?
+        {patientCommentsList?.length > 0 ? (
           patientCommentsList?.map((item, index) => (
             <React.Fragment key={item.id || index}>
               <Typography variant="body1">{item.comment}</Typography>
-              {index < patientCommentsList.length - 1 && <Divider sx={{mt:1 , mb:1}} />}
+              {index < patientCommentsList.length - 1 && <Divider sx={{ mt: 1, mb: 1 }} />}
             </React.Fragment>
-          )) : <Typography variant="caption">No Comment</Typography>}
+          ))
+        ) : (
+          <Typography variant="caption">No Comment</Typography>
+        )}
       </StyledDialog>
     </>
   );

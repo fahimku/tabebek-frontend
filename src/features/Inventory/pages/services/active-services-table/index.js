@@ -29,14 +29,15 @@ const ActiveServices = () => {
   });
   
   const [loading, setLoading] = useState(false);
+  const [page1, setpage1] = useState(0)
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
   const body = {
-    start_point: 0,
-    limit: rowsPerPage || 10,
+    start_point: page1,
+    limit: rowsPerPage,
     type: 'Active',
     search: '',
     classification_id: '',
@@ -46,8 +47,9 @@ const ActiveServices = () => {
   };
 
 
-  const fetchList = () => {
+  const fetchList = (body) => {
     setLoading(true);
+     
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -62,8 +64,16 @@ const ActiveServices = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    fetchList();
-  }, []);
+    body.start_point = page1;
+    body.limit = rowsPerPage;
+    body.type = 'Active';
+    body.search = '';
+    body.classification_id = '';
+    body.sub_classification_id = '';
+    body.service_type = '';
+    body.created_by_id = '';
+    fetchList(body);
+  }, [page1,rowsPerPage]);
 
   const handleFilters = (data) => {
     setLoading(true);
@@ -84,23 +94,21 @@ const ActiveServices = () => {
       });
   };
 
-  const handlePageChange = useCallback(
-    (page) => {
-      body.start_point = page - 1;
-      dispatch(handleActiveSFilter(body));
-      fetchList();
-    },
-    []
-  );
-
+ 
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    // dispatch(handleActiveSFilter(body));
+    fetchList(body);
+  }, []);
+  
   const handlePerRowsChange = useCallback(
     (newPerPage, page) => {
-      // page = 0;
+      page = 0;
       body.start_point = 0;
       body.limit = newPerPage;
-      dispatch(handleActiveSFilter(body));
-      fetchList();
       setRowsPerPage(newPerPage);
+      // dispatch(handleActiveSFilter(body));
+      fetchList(body);
     },
     []
   );
