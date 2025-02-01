@@ -345,7 +345,9 @@ const SOPatientDetail = ({ setValue }) => {
             list={soTypeList || []}
             disableClearable={true}
             disabled={!soPatient?.patient_id?.id || viewOnly}
-            getOptionDisabled={(value) => value === 'Group'}
+            getOptionDisabled={(value) =>
+              value === 'Group' || (value === 'Multiple' && soPatient?.patient_id?.bill_type !== 'Cash')
+            }
             // disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.so_type === 'Insurance'}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}

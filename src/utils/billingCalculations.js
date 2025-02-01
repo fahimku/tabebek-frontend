@@ -243,15 +243,15 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
         totalCreditReceivableVat += creditReceivableVat;
         // end credit receivable
 
-        const combineVatExmpt = vatExmpt + creditVatExmpt;
-        netAmount = singlePriceBeforeVat + vatAmount - combineVatExmpt;
-        //  + patientVat - vatExmpt
+        var netPatientShare = allPatientShare + patientVat - vatExmpt;
+        var netCrdtReceivable = creditReceivable + creditReceivableVat - creditVatExmpt;
+
+        netAmount = netPatientShare + netCrdtReceivable;
 
         console.log({
           netAmount,
           singlePriceBeforeVat,
           vatAmount,
-          combineVatExmpt,
           vatExmpt,
           creditVatExmpt,
           patientVat,
@@ -265,6 +265,11 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
           gross_amount: grossAmount,
           discount_amount: sDiscAmt,
           vat: vatAmount,
+          tax: taxValue,
+          patient_vat_amount: patientVat,
+          net_patient_share: netPatientShare,
+          ins_credit_vat_amount: creditReceivableVat,
+          net_ins_credit_share: netCrdtReceivable,
           net_amount: netAmount,
           credit_insurance_share: creditReceivable,
           patient_share: allPatientShare,

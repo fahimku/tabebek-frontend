@@ -23,6 +23,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
       setValue('receipt_amount', newAdvance > 0 ? 0 : invFooterObj?.net_amount);
     }
   }, [ciAdvancePaymentsList]);
+  console.log({ invFooterObj });
 
   return (
     <>
@@ -30,10 +31,13 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
       <Grid item xs={12} md={4} lg={3.5} xl={2.5}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
+            <MuiTextField label="Patient Share" disabled={true} inputValue={fNumber(invFooterObj?.co_insurance || 0)} />
+          </Grid>
+          <Grid item xs={12}>
             <MuiTextField
-              label="Patient Share with VAT"
+              label="Patient VAT"
               disabled={true}
-              inputValue={Number(invFooterObj?.co_insurance_with_vat || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.vat_on_co_insurance || 0)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -47,7 +51,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             <MuiTextField
               label="Net Patient Share"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_amount || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.co_insurance_with_vat || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -100,7 +104,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             <MuiTextField
               label="Total Before VAT"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_before_vat || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.before_vat || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>

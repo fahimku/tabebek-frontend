@@ -454,6 +454,7 @@ const CreditServiceOrderMain = () => {
     dispatch(handleServiceOrderStatus(value));
   };
 
+
   return (
     <>
       <Grid container marginTop spacing={2}>
@@ -463,7 +464,7 @@ const CreditServiceOrderMain = () => {
         <Grid item xs={12} lg={6}>
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} setValue={setValue} />
         </Grid>
-        {!soPatient.so_type === 'Multiple' ? (
+        {soPatient?.so_type === 'Single' && (
           <CreditSOSingleDetail
             control={control}
             watch={watch}
@@ -471,7 +472,8 @@ const CreditServiceOrderMain = () => {
             handleSODraft={handleSODraft}
             handleSOView={handleSOView}
           />
-        ) : (
+        )}
+        {soPatient?.so_type === 'Multiple' && (
           <Grid item xs={12}>
             <CreditSOMultiPractitioners />
           </Grid>
