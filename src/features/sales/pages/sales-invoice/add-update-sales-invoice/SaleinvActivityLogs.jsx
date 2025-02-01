@@ -16,10 +16,10 @@ import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/share
 import { handleSaleInvStatus } from '../config/SalesInvoiceSlice';
 
 const CashInvActivityLogs = () => {
-  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const { taxInvObj } = useSelector((state) => state.SalesInvoiceSlice);
   return (
     <StyledTimeLine>
-      {SOInvData?.invoice_log?.map((item) => {
+      {taxInvObj?.invoice_log?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
@@ -95,7 +95,7 @@ const SaleinvActivityLogs = ({ control, viewOnly }) => {
               }}
             />
           )}
-          {/* <CashInvActivityLogs /> */}
+          <CashInvActivityLogs />
         </AccordionDetails>
       </AccordionStyle>
     </>

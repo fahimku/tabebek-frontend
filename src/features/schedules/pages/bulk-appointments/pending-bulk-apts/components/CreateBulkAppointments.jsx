@@ -466,7 +466,7 @@ const CreateBulkAppointments = () => {
           .unwrap()
           .then(({ data: { data } }) => {
             setValue('business_unit', data[0]);
-            handleBulkNumber(data[0]?.id);
+            // handleBulkNumber(data[0]?.id);
             dispatch(CalendarStaff())
               .unwrap()
               .then(({ data }) => {

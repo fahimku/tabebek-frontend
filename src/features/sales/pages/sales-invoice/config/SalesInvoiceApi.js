@@ -100,3 +100,39 @@ export const UpdateTaxInvoice = createAsyncThunk('salesInvoice/UpdateTaxInvoice'
 
   return result;
 });
+
+export const ApproveTaxInvoice = createAsyncThunk('salesInvoice/ApproveTaxInvoice', async (body) => {
+  let result = await AsyncInstance.post(`approve-tax-invoice/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewApprovedTaxInvoice = createAsyncThunk('salesInvoice/ViewApprovedTaxInvoice', async (id) => {
+  let result = await AsyncInstance.get(`view-approve-tax-invoice/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteTaxInvoice = createAsyncThunk('salesInvoice/DeleteTaxInvoice', async (body) => {
+  let result = await AsyncInstance.post(`delete-tax-invoice/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

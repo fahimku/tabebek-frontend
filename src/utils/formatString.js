@@ -158,3 +158,15 @@ export const getAlphaLabel = (index) => {
   }
   return label;
 };
+
+export function findInsCompanyName(mainString) {
+  var arr = ['etihad', 'tawuniya', 'bupa', 'medgulf'];
+  mainString = mainString.toLowerCase(); // Convert input string to lowercase
+
+  for (let i = 0; i < arr.length; i++) {
+    if (mainString.includes(arr[i])) {
+      return arr[i]; // Returns the first found substring
+    }
+  }
+  return null; // Returns null if no match is found
+}

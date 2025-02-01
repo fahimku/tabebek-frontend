@@ -126,18 +126,23 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
     dispatch(handleCashInvoiceStatus(false));
     var move = '';
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-      var invType = row?.invoice_type;
-      navigate(`/billing/invoices/view-invoice/${row?.id}`, {
+      // var invType = row?.invoice_type;
+      // navigate(`/billing/invoices/view-invoice/${row?.id}`, {
+      //   state: {
+      //     isView: true,
+      //     billType:
+      //       invType === 'Cash'
+      //         ? 'Cash'
+      //         : invType === 'Cash Insurance' || invType === 'Insurance'
+      //           ? 'Insurance'
+      //           : invType === 'Cash Credit' || invType === 'Credit'
+      //             ? 'Credit'
+      //             : 'Cash',
+      //   },
+      // });
+      navigate(`/sales/sales-invoices/${row?.id}`, {
         state: {
           isView: true,
-          billType:
-            invType === 'Cash'
-              ? 'Cash'
-              : invType === 'Cash Insurance' || invType === 'Insurance'
-                ? 'Insurance'
-                : invType === 'Cash Credit' || invType === 'Credit'
-                  ? 'Credit'
-                  : 'Cash',
         },
       });
     } else if (invoices_section?.edit) {
@@ -153,16 +158,16 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       //     : row?.invoice_type === 'Cash Credit'
       //     ? `/invoice/update-credit-invoice/${row?.id}`
       //     : ``;
-      if (row?.invoice_type === 'Cash Insurance' || row?.invoice_type === 'Insurance') {
-        navigate(`/billing/performa/update-simple-invoice/${row?.id}`, {
-          state: {
-            invoiceType: 'Customer',
-          },
-        });
-      } else {
-        navigate(`/billing/invoices/update-invoice/${row?.id}`);
-      }
-      // navigate(`/sales/sales-invoices/${row?.id}`);
+      // if (row?.invoice_type === 'Cash Insurance' || row?.invoice_type === 'Insurance') {
+      //   navigate(`/billing/performa/update-simple-invoice/${row?.id}`, {
+      //     state: {
+      //       invoiceType: 'Customer',
+      //     },
+      //   });
+      // } else {
+      //   navigate(`/billing/invoices/update-invoice/${row?.id}`);
+      // }
+      navigate(`/sales/sales-invoices/${row?.id}`);
     }
     // if (!row?.appointment_id) {
     //   navigate(`/performa/update-simple-invoice/${row?.id}`, {
