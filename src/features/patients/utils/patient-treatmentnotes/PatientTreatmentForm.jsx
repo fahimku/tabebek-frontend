@@ -24,7 +24,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 // import { InvoiceToolbar } from './treatmentnote-print';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { ApptFormsSearch, AssignPatientTemplateToAppt, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { ApptFormsSearch, AssignPatientTemplateToAppt } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
 
 const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
@@ -111,12 +111,6 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           setLoading(false);
         } 
       });
-      dispatch(ViewPatientIDTemplate(newValue?.id)).then((res) => {
-        if(res.payload.data.success) {
-          
-        } 
-      });
-      
     }
   };
 
