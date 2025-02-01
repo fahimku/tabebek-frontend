@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem, Stack } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack, Typography } from '@mui/material';
 import React, {useEffect, useState, useRef} from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -7,18 +7,44 @@ import { InvoiceToolbar } from '../../utils/patient-treatmentnotes/treatmentnote
 import TreatmentNoteInvoicePDF from '../../utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
-import { ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { DeletePatientTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 import { useReactToPrint } from "react-to-print";
-import { Edit } from '@mui/icons-material';
+import { Delete, Edit } from '@mui/icons-material';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from "i18next";
 
-const PatientTreatmentNoteAction = ({ singleNote, setIsCreate }) => {
+const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) => {
   const dispatch = useDispatch();
   const printRef = useRef();  
 
   const [menu, setMenu] = useState(null);
   const [isReadyToPrint, setIsReadyToPrint] = useState(false);
   const [invoiceData, setInvoiceData] = useState(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      // dispatch(DeleteTreatmentNote(row?.id))
+      dispatch(DeletePatientTemplate(singleNote?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            // if (singleNoteId) {
+              handleRefresh();
+            // }
+            // dispatch(
+            //   handleApptAttendanceForm({
+            //     check: 'DELETE',
+            //     id: singleNote?.id,
+            //   })
+            // );
+            setOpenDelete(false);
+          }
+        });
+    }
+  }, [isConfirm]);
 
   const handleEdit = () => {
     setIsCreate(true);
@@ -31,7 +57,6 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate }) => {
     );
   };
 
-  // const handleOpen = () => {};
   const handleOpen = (singleNote) => {
     dispatch(ViewPatientIDTemplate(singleNote?.id))
       .unwrap()
@@ -134,9 +159,7 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate }) => {
       </div>
     );
   });
-  // console.log(singleNote,"singleNote");
   
-
   return (
     <>
       <Box
@@ -158,13 +181,18 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate }) => {
         </IconButton>
         {menu && singleNote?.clinic_note_status !== 'Finalize' && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {singleNote?.clinic_note_status !== 'Finalize' && 
-            // <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+            {singleNote?.clinic_note_status !== 'Finalize' && <>
+            {/* // <MenuItem onClick={() => handleEdit()}>Edit</MenuItem> */}
             <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
               <Edit sx={{ mr: 1 }} /> Edit
             </MenuItem>
+            <MenuItem onClick={() => {setOpenDelete(true)}} sx={menuItemStyle} >
+              <Delete sx={{ mr: 1 }} /> Delete
+              </MenuItem>
+              </>
             }
           </DropDown>
+          
         )}
         <Box 
           sx={{
@@ -188,6 +216,13 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate }) => {
         <div style={{ display: "none" }}>
         <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
         </div>
+        {openDelete && (
+              <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+                  <Typography align="center" fontSize={18}>
+                      {t('delete_confirmation_msg')}
+                  </Typography>
+              </MuiModal>
+        )}
       </Box>
     </>
   );

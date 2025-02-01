@@ -341,6 +341,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         setIsCreate={setIsCreate}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
+        handleRefresh={() => fetchList()}
       />
     </>
   );

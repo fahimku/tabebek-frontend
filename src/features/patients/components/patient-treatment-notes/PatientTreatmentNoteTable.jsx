@@ -19,6 +19,7 @@ const PatientTreatmentNoteTable = ({
   setIsCreate,
   handlePageChange,
   handlePerRowsChange,
+  handleRefresh
 }) => {
   const tableColums = [
     {
@@ -191,7 +192,7 @@ const PatientTreatmentNoteTable = ({
     // },
     {
       name: 'Action',
-      cell: (row) => <PatientTreatmentNoteAction size="small" singleNote={row} setIsCreate={setIsCreate} />,
+      cell: (row) => <PatientTreatmentNoteAction size="small" singleNote={row} setIsCreate={setIsCreate} handleRefresh={handleRefresh} />,
       allowOverflow: true,
       button:true
     },

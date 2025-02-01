@@ -3,7 +3,7 @@ import { Box, CircularProgress, FormControlLabel, Grid, IconButton, Radio, Skele
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { SinglePatientApt, TemplateNoteSearch } from 'src/features/clinical/config/ClinicalApi';
+import { GetTreatmentNotes, SinglePatientApt, TemplateNoteSearch } from 'src/features/clinical/config/ClinicalApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -34,7 +34,11 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const { singlePatientAptList, templateNoteSearchList,SingleAptClinicObj  } = useSelector((state) => state.ClinicalSlice);
   const { patientSingleTreatmentNote, singleNoteId } = useSelector((state) => state.PatientSlice);
   const {attendanceFormsList } = useSelector((state) => state.ApptFormsSlice);
-  console.log(SingleAptClinicObj,"SingleAptClinicObj");
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+
+  console.log(logedInBUObj,"logedInBUObj");
+  
 
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -54,7 +58,6 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     //     text: '',
     //   })
     // );
-    // dispatch(TemplateNoteSearch(''));
     if (!singleNoteId) {
       dispatch(
         ApptFormsSearch({ 
@@ -96,7 +99,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     }
   };
 
-  const handleSearchObj = (newValue) => {
+  const handleSearchObj = (newValue) => {      
     setSearchObj(newValue);
     setLoading(true);
     if (newValue?.id) {
@@ -310,46 +313,6 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     setIsCreate(false);
   }
   
-  // const onAddNewTemplate = (sectionContent) => {
-  //   let templateObj;
-  //   templateObj = {
-  //         template_id: templateData?.id,
-  //         name: templateData?.name,
-  //         template_type: templateData?.template_type,
-  //         version_code: templateData?.version_code,
-  //         version_date: templateData?.updated_at,
-  //         content: {
-  //           sections: sectionContent,
-  //         },
-  //   }
-  //   const saveObj = {
-  //     business_unit_id: "",
-  //     practitioner_id: "",
-  //     specialty_id: "",
-  //     appointment_id: "",
-  //     patient_id: id,
-  //     templates: [templateObj] || [],
-  //   };      
-
-  //   dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
-  //     if(res?.payload?.data?.success) {
-  //       setIsCreate(false);
-  //       // dispatch(ViewPatientTemplate({
-  //       //   business_unit_id: '',
-  //       //   practitioner_id:  '',
-  //       //   specialty_id: '',
-  //       //   appointment_id: '',
-  //       //   patient_id: id,
-  //       //   template_id:"",
-  //       //   template_type:"",
-  //       //   start_date:"",
-  //       //   end_date:"",
-  //       //   start_point:0,
-  //       //   limit:100000
-  //       // }));
-  //     }        
-  //   });
-  // }
   const isCalledRef = useRef(false);
   const onAddNewTemplate = (sectionContent) => {    
     
@@ -372,30 +335,31 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     };
 
     const saveObj = {
-        business_unit_id: SingleAptClinicObj?.business_unit_id || "",
-        practitioner_id: SingleAptClinicObj?.staff_id || "",
-        specialty_id: SingleAptClinicObj?.speciality_id || "",
+        business_unit_id: logedInBUObj?.id || "",
+        practitioner_id: "",
+        specialty_id:  "",
         appointment_id: "",
         patient_id: id || "",
         templates: [templateObj] || [],
-    };      
+    };  
 
     dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
         if (res?.payload?.data?.success) {
-            setShow(false);
-            dispatch(ViewPatientTemplate({
-                business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-                patient_id: id || '',
-                practitioner_id: SingleAptClinicObj?.staff_id || '',
-                specialty_id: SingleAptClinicObj?.speciality_id || '',
-                appointment_id:  '',
-                template_id: "",
-                template_type: "",
-                start_date: "",
-                end_date: "",
-                start_point: 0,
-                limit: 100000
-            }));
+            setIsCreate(false);
+            // setShow(false);
+            // dispatch(ViewPatientTemplate({
+            //     business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+            //     patient_id: id || '',
+            //     practitioner_id: SingleAptClinicObj?.staff_id || '',
+            //     specialty_id: SingleAptClinicObj?.speciality_id || '',
+            //     appointment_id:  '',
+            //     template_id: "",
+            //     template_type: "",
+            //     start_date: "",
+            //     end_date: "",
+            //     start_point: 0,
+            //     limit: 100000
+            // }));
         }
         isCalledRef.current = false; // Reset after API call completes
     });
@@ -434,9 +398,6 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     },
     [selectedTemplate]
   );
-
-  console.log(selectedTemplate,"selectedTemplate");
-  
 
   return (
     <>
@@ -688,7 +649,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           </>
         )}
 
-        {/* {patientSingleTreatmentNote?.content && (
+        {patientSingleTreatmentNote?.content && (
           <Grid
             item
             xs={12}
@@ -700,7 +661,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             <MuiSubmitBtn variant="contained" text="save" onClick={() => handleSubmitForm('save')} />
             <MuiSubmitBtn variant="contained" text="draft" onClick={() => handleSubmitForm('Finalize')} />
           </Grid>
-        )} */}
+        )}
       </Grid>
     </>
   );
