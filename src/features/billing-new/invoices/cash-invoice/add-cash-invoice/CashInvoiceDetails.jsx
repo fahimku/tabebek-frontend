@@ -142,8 +142,8 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 c_id: pInfo?.country_id,
                 billType: 'Credit',
-                co_ins_max: customerObj?.patient_credit_information?.maximum_payable,
-                co_ins_patient_share: customerObj?.patient_credit_information?.patient_share,
+                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
+                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
               })
             );
           } else if (pInfo?.bill_type === 'Insurance') {
@@ -267,8 +267,8 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 c_id: pInfo?.country_id,
                 billType: 'Credit',
-                co_ins_max: customerObj?.patient_credit_information?.maximum_payable,
-                co_ins_patient_share: customerObj?.patient_credit_information?.patient_share,
+                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
+                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
               })
             );
           } else if (newObj?.bill_type === 'Insurance') {
@@ -396,8 +396,8 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 c_id: pInfo?.country_id,
                 billType: 'Credit',
-                co_ins_max: customerObj?.patient_credit_information?.maximum_payable,
-                co_ins_patient_share: customerObj?.patient_credit_information?.patient_share,
+                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
+                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
               })
             );
           } else if (newObj?.actual_type === 'Insurance') {
@@ -857,7 +857,7 @@ const CashInvoiceDetails = () => {
       }
       if (watch('customer_id')?.bill_type === 'Credit') {
         cashObj = SOInvData?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
-        insCreditObj = watch('customer_id');
+        insCreditObj = SOInvData?.credit_customer_information;
         invType = 'Cash Credit';
         pType = 'Credit';
       }
@@ -918,7 +918,7 @@ const CashInvoiceDetails = () => {
             credit_applied: advanceAmt || 0,
             credit_by_id: null,
             paid_status: '',
-            credit_id: insCreditObj?.patient_credit_information?.credit_id || '',
+            credit_id: insCreditObj?.credit_id || '',
             insurance_id: SOInvData?.insurance_company_id || '',
             policy_id: SOInvData?.policy_id || '',
             class_id: SOInvData?.class_id || '',

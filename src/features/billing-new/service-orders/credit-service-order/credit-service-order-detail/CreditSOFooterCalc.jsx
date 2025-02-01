@@ -105,8 +105,8 @@ const CreditSOFooterCalc = () => {
 
       {viewOnly && (
         <>
-          <Grid item xs={12} md={2} lg={5} xl={6} />
-          <Grid item xs={12} md={10} lg={7} xl={6}>
+          <Grid item xs={12} lg={6} xl={8} />
+          <Grid item xs={12} lg={6} xl={4}>
             <AccordionStyle>
               <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
                 <HeadTitle>{t('package_details')}</HeadTitle>

@@ -117,8 +117,8 @@ const CashInvoiceSlice = createSlice({
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
           var coInsWithVat = 0;
-          var netAmount = 0;
           var net_credit_receivable = 0;
+          console.log({ c_id, coInsPatientShare, coInsMax });
           const {
             newArr,
             totalGrossAmount,
@@ -135,19 +135,24 @@ const CashInvoiceSlice = createSlice({
             totalPatientVat,
           } = invoiceCreditItemsCalc(arr, c_id, coInsPatientShare, coInsMax);
 
-          coInsWithVat = totalPatientShare + totalPatientVat;
-          netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+          coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
           state.selectedInvServices = newArr;
+          console.log({
+            totalCreditReceivable,
+            totalCreditReceivableVat,
+            totalCreditVatExmpt,
+          });
+
           state.invFooterObj = {
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
             discount_amount: totalDiscountAmount,
-            net_before_vat: totalBeforeVat,
-            tax: totalVatAmount,
+            before_vat: totalBeforeVat,
+            vat: totalVatAmount,
             // cash_invoice_information
             citizen_vat_exemption: totalVatExmpt,
-            net_amount: netAmount,
+            net_amount: coInsWithVat,
             quantity: totalQty,
             co_insurance_with_vat: coInsWithVat,
             co_insurance: totalPatientShare,
