@@ -93,7 +93,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
       hideShowValue: 'nphies_code',
       sortable: false,
 
-      cell: (row) => row?.nphies_code || '-',
+      cell: (row) => row?.other_code || '-',
     },
     {
       name: 'Description',

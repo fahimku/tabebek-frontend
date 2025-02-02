@@ -34,7 +34,7 @@ import { TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const [sectionContent, setSectionContent] = useState(content?.sections || []);
   const language = templateData?.template_information?.language;
-
+ 
   const tableStyles = {
     borderCollapse: 'collapse',
     width: '100%',
@@ -48,7 +48,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   };
 
   const renderSections = (sectionContent, language) => {
-    return sectionContent?.map((section, sectionIndex) => (
+    const sections = sectionContent?.sections || sectionContent;
+    return sections?.map((section, sectionIndex) => (
       <React.Fragment key={section.id}>
         <Box
           sx={{
