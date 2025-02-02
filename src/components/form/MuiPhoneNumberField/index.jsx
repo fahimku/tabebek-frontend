@@ -29,8 +29,16 @@ export const MuiPhoneNumberField = ({
       name={name}
       control={control}
       rules={{
-        required: required && 'Phone number is required',
-        validate: (value) => (value && /^(\+?\d{1,4}[-.\s]?|\d)?[1-9]\d{8}$/.test(value)) || 'Invalid phone number',
+        required: required ? 'Phone number is required' : false,
+        validate: (value) => {
+          if (required && !value) {
+            return 'Phone number is required';
+          }
+          if (value && !/^(\+?\d{1,4}[-.\s]?)?[1-9]\d{2,}[-.\s]?\d{3,}[-.\s]?\d{3,}$/.test(value)) {
+            return 'Invalid phone number';
+          }
+          return true; // Validation passed
+        },
         ...rules,
       }}
       render={({ field: { onChange, value }, fieldState: { error } }) => (

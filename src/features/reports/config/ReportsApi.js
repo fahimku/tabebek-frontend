@@ -137,74 +137,133 @@ export const GetPatientAnalysisSummary = createAsyncThunk(
  
 // Insurance company reports
 // Tawniya insurance company
+
+
 export const GetTawniyaSummary = createAsyncThunk(
   'reports/GetTawniyaSummary',
-  async (body) =>
-    await AsyncInstance.post(`tawuniya-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`tawuniya-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+      return result; 
+  }    
 );
 
 // Bupa insurance company
 export const GetBupaSummary = createAsyncThunk(
   'reports/GetBupaSummary',
-  async (body) =>
-    await AsyncInstance.post(`bupa-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`bupa-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // Al Etihad insurance company
 export const GetAlEtihadSummary = createAsyncThunk(
   'reports/GetAlEtihadSummary',
-  async (body) =>
-    await AsyncInstance.post(`al-etihad-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`al-etihad-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // Medgulf insurance company
 export const GetMedgulfSummary = createAsyncThunk(
   'reports/GetMedgulfSummary',
-  async (body) =>
-    await AsyncInstance.post(`medgulf-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`medgulf-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // Malath insurance company
 export const GetMalathSummary = createAsyncThunk(
   'reports/GetMalathSummary',
-  async (body) =>
-    await AsyncInstance.post(`malath-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`malath-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;;
+      });
+    
+    return result;
+  }
+    
 );
 
 // TCS insurance sumamry report
 export const GetTcsSummary = createAsyncThunk(
   'reports/GetTcsSummary',
-  async (body) =>
-    await AsyncInstance.post(`tcs-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await AsyncInstance.post(`tcs-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 // Next care health sumamry report
 export const GetNextCareHealthSummary = createAsyncThunk(
   'reports/GetNextCareHealthSummary',
-  async (body) =>
-    await AsyncInstance.post(`nextcare-health-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance
+      .post(`nextcare-health-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // AXA insurance sumamry report
 export const GetAxaSummary = createAsyncThunk(
   'reports/GetAxaSummary',
-  async (body) =>
-    await AsyncInstance.post(`axa-insurance-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance.post(`axa-insurance-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // Daily cash summary
