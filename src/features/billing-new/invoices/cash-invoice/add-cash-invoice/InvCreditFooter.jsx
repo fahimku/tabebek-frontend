@@ -108,7 +108,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(invFooterObj?.tax || 0)?.toFixed(2)} />
+            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(invFooterObj?.vat || 0)?.toFixed(2)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField

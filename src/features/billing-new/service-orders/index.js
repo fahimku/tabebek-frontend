@@ -15,7 +15,9 @@ const ServiceOrders = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const fetchData = useRef(false);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { serviceOrderList, soFilterObj } = useSelector((state) => state.ServiceOrderSlice);
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   // console.log(roleHasPermissionList);
 
   const [loading, setLoading] = useState(false);
@@ -35,7 +37,8 @@ const ServiceOrders = () => {
       staff_id: soFilterObj.staff_id?.id || '',
       created_by_id: soFilterObj.created_by_id?.id || '',
       appointment_number: soFilterObj.appointment_number || '',
-      business_unit_id: soFilterObj.business_unit_id?.id ? [soFilterObj.business_unit_id?.id] : [],
+      // business_unit_id: soFilterObj.business_unit_id?.id ? [soFilterObj.business_unit_id?.id] : [],
+      business_unit_id: logedInBUObj?.id ? [logedInBUObj?.id] : [],
       customer_id: '',
       start_point: sPoint,
       limit: limit,

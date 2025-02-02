@@ -176,7 +176,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   return (
     <>
       <Grid container spacing={2} marginTop marginBottom noValidate>
-        <Grid item xs={12} sm={6} md={3} xl={2}>
+        {/* <Grid item xs={12} sm={6} md={3} xl={2}>
           <Autocomplete
             name="business_unit_id"
             size="small"
@@ -188,7 +188,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('choose')} />}
             onKeyDown={handleKeyPress}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={invFilterObj?.patient_id}
