@@ -169,8 +169,8 @@ const TawuniyaReport = () => {
       performa_number:""
     };
     dispatch(GetTawniyaSummary(body))
-      .unwrap()
-      .then(({ data }) => {
+    .unwrap()
+    .then(({ data }) => {
         if (data?.success) {
           const flattenedArray =
             data?.data &&
@@ -333,6 +333,7 @@ const TawuniyaReport = () => {
           );
         }
       });
+    
   };
 
   const handleRefresh = () => {

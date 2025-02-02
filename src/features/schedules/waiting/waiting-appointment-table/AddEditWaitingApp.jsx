@@ -148,7 +148,7 @@ const AddEditWaitingApp = ({
       // speciality_id: sp.toString(),
       // sub_speciality_id: subSp.toString(),
       appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
-      patient_id: data?.patient_id.country_information ? data?.patient_id?.id : data?.patient_id?.patient_id,
+      patient_id: data?.patient_id?.country_information ? data?.patient_id?.id : data?.patient_id?.patient_id,
       speciality_id: data?.speciality_id?.id,
       sub_speciality_id:
         data?.speciality_id?.sub_specialities &&

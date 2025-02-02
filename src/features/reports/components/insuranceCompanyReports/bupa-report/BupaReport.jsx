@@ -160,6 +160,8 @@ const BupaReport = () => {
       end_date: '',
       start_point: 0,
       limit: totalRows,
+      patient_id: "",
+      performa_number:""
     };
     dispatch(GetBupaSummary(body))
       .unwrap()
