@@ -695,7 +695,7 @@ const ReportsSlice = createSlice({
     },
     ['reports/GetAgingSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.agingSummaryList = data;
+        state.agingSummaryList = data || [];
       }
     },
     ['reports/GetInsuranceReport/fulfilled']: (state, { payload: { data, status } }) => {
