@@ -226,6 +226,15 @@ export const GetAgingSummary = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+// Insurance Report
+export const GetInsuranceReport = createAsyncThunk(
+  'reports/GetInsuranceReport',
+  async (body) =>
+    await AsyncInstance.post(`insurance-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 // invoice service sale sumamry
 export const GetInvoiceServiceSaleSummary = createAsyncThunk(
   'reports/GetInvoiceServiceSaleSummary',
