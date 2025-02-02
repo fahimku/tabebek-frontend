@@ -42,6 +42,7 @@ import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { m } from 'framer-motion';
 
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
@@ -90,6 +91,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
+
+  
 
   const onSubmit = async () => {
     setIsSubmitting((prevSubmitting) => {
@@ -245,8 +248,9 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       });
     };
   
+    const sections = sectionContent?.sections || sectionContent;
     // Validate all sections and their content
-    sectionContent.some((section) => {
+    sections?.some((section) => {
       return validateQuestions(section.questionsContent || []);
     });
   
@@ -281,8 +285,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       }
     };
   
-    console.log(updateBody, "updateBody");
-    console.log(body, "body");
+    
   
     if(editTemplate) {
       if(templateData?.share_status === "Draft") {
@@ -293,7 +296,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           }
         } catch (error) {
           toast.error('An error occurred while submitting the form.');
-        } finally {
+        } finally { 
           setIsSubmitting(false); // Reset loading state after API call
         }
       }
@@ -303,6 +306,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           console.log(response,"response");
           if (response?.data?.success) {
             onUpdateTemplate()
+            
+            
           }
         } catch (error) {
           console.log(error,"error");
@@ -382,10 +387,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleRadioAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
     setSectionContent((prevContent) => {
-        // Get the current radio options to find the corresponding Arabic/English values
+      // Get the current radio options to find the corresponding Arabic/English values
+      const sections = prevContent?.sections || prevContent;
         const radioOptions = subSectionIndex !== null
-            ? prevContent[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].radioBtnContent
-            : prevContent[sectionIndex].questionsContent[questionIndex].radioBtnContent;
+            ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].radioBtnContent
+            : sections[sectionIndex].questionsContent[questionIndex].radioBtnContent;
 
         // Find the corresponding Arabic/English value for the selected option
         const selectedRadio = radioOptions.find(
@@ -398,7 +404,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
         if (subSectionIndex !== null) {
             // Update in sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -416,7 +422,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update in main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -434,9 +440,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -453,7 +460,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update a question in the main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -470,9 +477,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleTermConditonAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -490,7 +498,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update a question in the main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -508,10 +516,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
     setSectionContent((prevCards) => {
+      const sections = prevCards?.sections || prevCards;
         const updatedCheckboxValues = (
             subSectionIndex !== null
-                ? prevCards[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].checkBoxContent
-                : prevCards[sectionIndex].questionsContent[questionIndex].checkBoxContent
+                ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].checkBoxContent
+                : sections[sectionIndex].questionsContent[questionIndex].checkBoxContent
         ).map((checkbox, index) => {
             if (index === checkboxIndex) {
                 // Update both valueAns and valueAnsArabic
@@ -539,7 +548,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
         if (subSectionIndex !== null) {
             // Update in sub-section
-            return update(prevCards, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -558,7 +567,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update in main section
-            return update(prevCards, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -577,6 +586,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   
   const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex ) => {
     setSectionContent((prevCards) => {
+      const sections = prevCards?.sections || prevCards;
       // Utility function to update matrix rows and `questionAns`
       const updateMatrix = (questions) => {
         // Update matrix rows
@@ -613,7 +623,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   
       if (subSectionIndex !== null) {
         // Update a matrix in a sub-section
-        return update(prevCards, {
+        return update(sections, {
           [sectionIndex]: {
             questionsContent: {
               [subSectionIndex]: {
@@ -628,7 +638,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         });
       } else {
         // Update a matrix in the main section
-        return update(prevCards, {
+        return update(sections, {
           [sectionIndex]: {
             questionsContent: {
               [questionIndex]: {
@@ -649,9 +659,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     };
 
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -664,7 +675,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update a question in the main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: { $merge: valueToSet },
@@ -677,10 +688,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         // Get the dropdown options to find the corresponding English/Arabic values
         const dropDownOptions = subSectionIndex !== null
-            ? prevContent[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].dropDownContent
-            : prevContent[sectionIndex].questionsContent[questionIndex].dropDownContent;
+            ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].dropDownContent
+            : sections[sectionIndex].questionsContent[questionIndex].dropDownContent;
 
         // Find the corresponding English and Arabic values
         const selectedOption = dropDownOptions.find(
@@ -693,7 +705,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
         if (subSectionIndex !== null) {
             // Update in sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -711,7 +723,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update in main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -729,9 +741,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update in sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -749,7 +762,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update in main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -782,9 +795,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     const arabicValue = language === "arabic" ? value : valueMapping.english[value];
 
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update in sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -802,7 +816,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update in main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -820,9 +834,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleDetailAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -839,7 +854,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update a question in the main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -856,9 +871,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleBodyChart = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [subSectionIndex]: {
@@ -875,7 +891,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             });
         } else {
             // Update a question in the main section
-            return update(prevContent, {
+            return update(sections, {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
@@ -891,7 +907,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const renderSections = (sectionContent, language) => {
-    return sectionContent?.map((section, sectionIndex) => (
+    const sections = sectionContent?.sections || sectionContent;
+    return sections?.map((section, sectionIndex) => (
       <React.Fragment key={section.id}>
         <Box
           sx={{
