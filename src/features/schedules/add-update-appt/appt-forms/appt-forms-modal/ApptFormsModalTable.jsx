@@ -91,16 +91,16 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
       cell: (row) => <CustomTableCell value={row?.name || ''} />,
       selector: (row) => row?.name || '' || '',
     },
-    {
-      name: t('Version Code'),
-      sortable: false,
-      selector: (row) => row?.version_code || '',
-    },
-    {
-      name: t('Template Code'),
-      sortable: false,
-      selector: (row) => row?.template_code || '',
-    },
+    // {
+    //   name: t('Version Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.version_code || '',
+    // },
+    // {
+    //   name: t('Template Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.template_code || '',
+    // },
     {
       name: t('Template Type'),
       sortable: false,

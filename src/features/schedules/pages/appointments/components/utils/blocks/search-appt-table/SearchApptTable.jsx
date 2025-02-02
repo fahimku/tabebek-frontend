@@ -758,7 +758,70 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       return daysMap[dVAlue];
     };
 
-    const handleWhatsappLink = async () => {
+    const handleWhatsappSameDateLink = async () => {
+      if (selectedRows.length === 0) {
+        return toast.warn('No patients selected.');
+      }
+
+      const firstItem = selectedRows[0];
+      if (!firstItem?.patient_information?.phone) {
+        return toast.warn('Selected patient has no phone number.');
+      }
+
+      const pName = [
+        firstItem?.patient_information?.first_name || '',
+        firstItem?.patient_information?.middle_name || '',
+        firstItem?.patient_information?.family_name || '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const apptDate = selectedRows[0]?.appointment_date;
+      const dateDay = handleDay(moment(apptDate).format('dddd'));
+      const arrr = [
+        'الجلسة الأولى',
+        'الجلسة الثانية',
+        'الجلسة الثالثة',
+        'الجلسة الرابعة',
+        'الجلسة الخامسة',
+        'الجلسة السادسة',
+        'الجلسة السابعة',
+        'الجلسة الثامنة',
+        'الجلسة التاسعة',
+        'الجلسة العاشرة',
+      ];
+
+      let totalStr = `عميلنا العزيز ${pName}\n`;
+      totalStr += 'مرحبا بك في مركز الأفق المشرق للخدمات الطبية\n';
+      // totalStr += ` لجلسة يوم الأربعاء في نذكركم بوجود موعد ${apptDate} ${dateDay} \n`;
+      totalStr += `نذكركم بوجود موعد لجلسة`;
+      totalStr += `يوم ${dateDay} في ${apptDate}\n`;
+
+      let hasMultiplePatients = false;
+
+      selectedRows?.forEach((item, index) => {
+        if (item?.patient_information?.phone !== firstItem?.patient_information?.phone) {
+          hasMultiplePatients = true;
+        } else {
+          const ApptTime = fTimeString(item?.start_time) || '';
+          totalStr += `${arrr[index]}\n`;
+          totalStr += `${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
+        }
+      });
+
+      totalStr += 'Notes: \n';
+      totalStr += 'مع أطيب التحيات - مركز الأفق المشرق';
+
+      if (hasMultiplePatients) {
+        return toast.warn('Please select one patient at a time.');
+      } else {
+        window.open(
+          `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
+        );
+        handleClearRows();
+      }
+    };
+
+    const handleWhatsappMultiLink = async () => {
       if (selectedRows.length === 0) {
         return toast.warn('No patients selected.');
       }
@@ -803,6 +866,14 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
         );
         handleClearRows();
+      }
+    };
+
+    const handleWDate = () => {
+      if (selectedRows?.every((item) => item?.appointment_date === selectedRows[0]?.appointment_date)) {
+        handleWhatsappSameDateLink();
+      } else {
+        handleWhatsappMultiLink();
       }
     };
 
@@ -882,7 +953,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           {/* <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} /> */}
           {console.log(window.location.origin)}
           {window.location.origin === 'https://bhcfms.tabebek.com' && apptSendWhatsapp?.view && (
-            <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
+            <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWDate()} />
           )}
           {window.location.origin === 'https://sowt.tabebek.com' && apptSendWhatsapp?.view && (
             <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleSowtWhatsappLink()} />
