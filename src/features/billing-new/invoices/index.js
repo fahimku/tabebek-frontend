@@ -15,9 +15,11 @@ const Invoices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { state } = useLocation();
+    const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { invoiceList, invFilterObj } = useSelector((state) => state.InvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_performa_invoice } = roleHasPermissionList;
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   // console.log(invoiceList);
 
   const [loading, setLoading] = useState(false);
@@ -45,7 +47,8 @@ const Invoices = () => {
       created_by_id: invFilterObj?.created_by_id?.id || '',
       approved_by_id: invFilterObj?.approved_by_id?.id || '',
       invoice_status: invFilterObj?.invoice_status || '',
-      business_unit_id: invFilterObj?.business_unit_id?.id ? [invFilterObj?.business_unit_id?.id] : [],
+      // business_unit_id: invFilterObj.business_unit_id?.id ? [invFilterObj.business_unit_id?.id] : [],
+      business_unit_id: logedInBUObj?.id ? [logedInBUObj?.id] : [],
       customer_id: '',
       section: ['Invoice', 'So Return'],
     };
