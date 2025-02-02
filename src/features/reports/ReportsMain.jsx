@@ -294,6 +294,12 @@ const ReportsMain = () => {
       reportImg: <AssessmentIcon />,
       reports: [
         {
+          id: 0,
+          name: 'Insurance Summary',
+          to: 'insurance-summary',
+          isShow: tawuniya_insurance_summary_report?.view,
+        },
+        {
           id: 1,
           name: 'Tawuniya Insurance Summary',
           to: 'tawniya-insurance-summary',

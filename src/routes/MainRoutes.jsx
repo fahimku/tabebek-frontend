@@ -405,6 +405,7 @@ import PatientFiles from 'src/features/reports/components/patient-reports/patien
 import PurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill';
 import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill/components/AddUpdatePurchaseBill';
 import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
+import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -898,6 +899,7 @@ const MainRoutes = () => {
             <Route path="all-appointment-summary" element={<AllAppointmenReport />} />
             <Route path="appointments-analytics" element={<AppointmentAnalytics />} />
             <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
+            <Route path="insurance-summary" element={<InsuranceReport />} />
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
             <Route path="bupa-insurance-summary" element={<BupaReport />} />
             <Route path="al-etihad-insurance-sumamry" element={<AlEtihadReport />} />
