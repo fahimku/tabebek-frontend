@@ -1,11 +1,11 @@
 import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
+import * as XLSX from 'xlsx';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MoreVerticalIcon from '@mui/icons-material/MoreVert';
 import { getDateFormate, getToday } from 'src/constants/helper';
@@ -21,6 +21,7 @@ import InsuranceReportTable from './InsuranceReportTable';
 import { multiDownloadXLSX } from 'src/utils/fileFunctions';
 import moment from 'moment';
 import { reportTableWrapper } from '../insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const tArr1 = [
   'Claim_Seq_No',
@@ -207,174 +208,185 @@ const InsuranceReport = () => {
       insurance_id: watch('insurance_id')?.id || '',
       start_date: getDateFormate(watch('start_date')),
       end_date: getDateFormate(watch('end_date')),
+      start_point:0,
+      limit:totalRows
     };
 
-    // dispatch(ExportInsuranceMainSummary(body))
-    //   .unwrap()
-    //   .then(async ({ data }) => {
-    //     const mainObj = data?.data;
-    //     // flattened Arrays
-    //     const fArr1 =
-    //       mainObj?.length > 0 &&
-    //       mainObj?.reduce((result, row, index) => {
-    //         console.log({ row });
-    //         var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-    //         const seq = isInvIdSame ? index : index + 1;
-    //         const policyInfo = JSON.parse(row?.invoice_information?.policy_info || null);
-    //         const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
-    //         const pName = `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
-    //         const pIdType =
-    //           row?.id_type === 'Iqama'
-    //             ? '1'
-    //             : row?.id_type === 'NationalID' || row?.id_type === 'ID'
-    //               ? '3'
-    //               : row?.id_type === 'Passport Number'
-    //                 ? '2'
-    //                 : row?.id_type === 'Visa'
-    //                   ? '4'
-    //                   : '';
-    //         const fEpisode = `${moment(new Date()).format('MM/DD/YYYY')}-${seq}`;
-    //         const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
-    //         const fDOB = moment(row?.date_of_birth).format('MM/DD/YYYY');
-    //         const visitType =
-    //           row?.visit_type === 'Standard'
-    //             ? '1'
-    //             : row?.visit_type === 'Followup'
-    //               ? '2'
-    //               : row?.visit_type === 'Referral'
-    //                 ? '5'
-    //                 : '';
-    //         result.push([
-    //           seq || '',
-    //           row?.invoice_information?.member_id || '',
-    //           row?.patient_mrn || '',
-    //           pName || '',
-    //           policyInfo?.policy_number || '',
-    //           pIdType || '',
-    //           row?.iqama_id_no || '',
-    //           row?.invoice_information?.class_info || '',
-    //           row?.gender === 'Female' ? 'F' : 'M' || '',
-    //           fDOB || '',
-    //           row?.country_name || '',
-    //           fInvDate || '',
-    //           fEpisode || '',
-    //           row?.performa_number || '',
-    //           fInvDate || '',
-    //           row?.license_no || '',
-    //           row?.invoice_information?.practitioner_info || '',
-    //           spInfo?.specialityName || '',
-    //           row?.chiefComplaint || '',
-    //           'O' || '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           policyInfo?.policy_holder_name || '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           visitType,
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           row?.profession || '',
-    //           row?.religion || '',
-    //           row?.marital_status || '',
-    //           row?.medicalHistory?.treatment_plan || '',
-    //           row?.medicalHistory?.patient_history || '',
-    //           row?.medicalHistory?.physical_examination || '',
-    //           row?.medicalHistory?.present_illness || '',
-    //         ]);
+    dispatch(GetInsuranceReport(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        const mainObj = data?.data;
+        // flattened Arrays
+        const fArr1 =
+          mainObj?.length > 0 &&
+          mainObj?.reduce((result, row, index) => {
+            console.log({ row });
+            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
+            const seq = isInvIdSame ? index : index + 1;
+            const policyInfo = JSON.parse(row?.invoice_information?.policy_info || null);
+            const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
+            const pName = `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
+            const pIdType =
+              row?.id_type === 'Iqama'
+                ? '1'
+                : row?.id_type === 'NationalID' || row?.id_type === 'ID'
+                  ? '3'
+                  : row?.id_type === 'Passport Number'
+                    ? '2'
+                    : row?.id_type === 'Visa'
+                      ? '4'
+                      : '';
+            const fEpisode = `${moment(new Date()).format('MM/DD/YYYY')}-${seq}`;
+            const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
+            const fDOB = moment(row?.date_of_birth).format('MM/DD/YYYY');
+            const visitType =
+              row?.visit_type === 'Standard'
+                ? '1'
+                : row?.visit_type === 'Followup'
+                  ? '2'
+                  : row?.visit_type === 'Referral'
+                    ? '5'
+                    : '';
+            result.push([
+              seq || '',
+              row?.invoice_information?.member_id || '',
+              row?.patient_mrn || '',
+              pName || '',
+              policyInfo?.policy_number || '',
+              pIdType || '',
+              row?.iqama_id_no || '',
+              row?.invoice_information?.class_info || '',
+              row?.gender === 'Female' ? 'F' : 'M' || '',
+              fDOB || '',
+              row?.country_name || '',
+              fInvDate || '',
+              fEpisode || '',
+              row?.performa_number || '',
+              fInvDate || '',
+              row?.license_no || '',
+              row?.invoice_information?.practitioner_info || '',
+              spInfo?.specialityName || '',
+              row?.chiefComplaint || '',
+              'O' || '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              policyInfo?.policy_holder_name || '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              visitType,
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              row?.profession || '',
+              row?.religion || '',
+              row?.marital_status || '',
+              row?.medicalHistory?.treatment_plan || '',
+              row?.medicalHistory?.patient_history || '',
+              row?.medicalHistory?.physical_examination || '',
+              row?.medicalHistory?.present_illness || '',
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]);
 
-    //         return result;
-    //       }, []);
-    //     const fArr2 =
-    //       mainObj?.length > 0 &&
-    //       mainObj?.reduce((result, row, index) => {
-    //         var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-    //         const seq = isInvIdSame ? index : index + 1;
-    //         const pVatAmt = (row?.deductible_co_insurance_amount / 100) * row?.vat;
-    //         const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
-    //         const netVatAmt = (row?.deductible_credit_insurance_amount / 100) * row?.vat;
-    //         const discAmt = parseInt((row?.gross_amt / 100) * row?.discount);
-    //         const netAfterDisc = row?.gross_amt - discAmt;
-    //         result.push([
-    //           seq || '',
-    //           row?.performa_number || '',
-    //           row?.service_code || '',
-    //           row?.attendance_count || 0,
-    //           row?.service_description_english || '',
-    //           '',
-    //           fInvDate || '',
-    //           row?.quantity || '',
-    //           row?.unit_price || 0,
-    //           row?.gross_amt || 0,
-    //           // `${row?.discount}%` || '',
-    //           discAmt || '',
-    //           netAfterDisc || 0,
-    //           row?.deductible_co_insurance_amount || 0,
-    //           row?.deductible_credit_insurance_amount || 0,
-    //           row?.vat || '',
-    //           pVatAmt || 0,
-    //           netVatAmt || 0,
-    //           '1',
-    //           row?.approval_information?.approval_no || '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           '',
-    //           'Service Management',
-    //         ]);
+            return result;
+          }, []);
+        const fArr2 =
+          mainObj?.length > 0 &&
+          mainObj?.reduce((result, row, index) => {
+            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
+            const seq = isInvIdSame ? index : index + 1;
+            const pVatAmt = (row?.deductible_co_insurance_amount / 100) * row?.vat;
+            const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
+            const netVatAmt = (row?.deductible_credit_insurance_amount / 100) * row?.vat;
+            const discAmt = parseInt((row?.gross_amt / 100) * row?.discount);
+            const netAfterDisc = row?.gross_amt - discAmt;
+            result.push([
+              seq || '',
+              row?.performa_number || '',
+              row?.service_code || '',
+              row?.attendance_count || 0,
+              row?.service_description_english || '',
+              '',
+              fInvDate || '',
+              row?.quantity || '',
+              row?.unit_price || 0,
+              row?.gross_amt || 0,
+              // `${row?.discount}%` || '',
+              discAmt || '',
+              netAfterDisc || 0,
+              row?.deductible_co_insurance_amount || 0,
+              row?.deductible_credit_insurance_amount || 0,
+              row?.vat || '',
+              pVatAmt || 0,
+              netVatAmt || 0,
+              '1',
+              row?.approval_information?.approval_no || '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              'Service Management',
+              "",
+              "",
+              ""
+            ]);
 
-    //         return result;
-    //       }, []);
-    //     const fArr3 =
-    //       mainObj?.length > 0 &&
-    //       mainObj?.reduce((result, row, index) => {
-    //         var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-    //         const seq = isInvIdSame ? index : index + 1;
-    //         result.push([seq || '', row?.performa_number || '', row?.diagnosiscode || '', '1', '']);
-    //         return result;
-    //       }, []);
+            return result;
+          }, []);
+        const fArr3 =
+          mainObj?.length > 0 &&
+          mainObj?.reduce((result, row, index) => {
+            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
+            const seq = isInvIdSame ? index : index + 1;
+            result.push([seq || '', row?.performa_number || '', row?.diagnosiscode || '', '1', '',""]);
+            return result;
+          }, []);
 
-    //     // fArr1?.sort((a, b) => {
-    //     //   const nameA = a[3].toUpperCase();
-    //     //   const nameB = b[3].toUpperCase();
-    //     //   if (nameA < nameB) return -1;
-    //     //   if (nameA > nameB) return 1;
-    //     //   return 0;
-    //     // });
+        // fArr1?.sort((a, b) => {
+        //   const nameA = a[3].toUpperCase();
+        //   const nameB = b[3].toUpperCase();
+        //   if (nameA < nameB) return -1;
+        //   if (nameA > nameB) return 1;
+        //   return 0;
+        // });
 
-    //     var multiDArr = [
-    //       {
-    //         name: 'Main',
-    //         arr: [tArr1, ...(fArr1 || [])],
-    //       },
-    //       {
-    //         name: 'Services',
-    //         arr: [tArr2, ...(fArr2 || [])],
-    //       },
-    //       {
-    //         name: 'Diagnosis',
-    //         arr: [tArr3, ...(fArr3 || [])],
-    //       },
-    //     ];
-    //     // console.log(multiDArr);
+        const wb = XLSX.utils.book_new();
 
-    //     await multiDownloadXLSX(multiDArr, 'Insurance-Summary');
-    //   });
+        // Convert arrays to worksheets
+        const ws1 = XLSX.utils.aoa_to_sheet([tArr1, ...fArr1]);
+        const ws2 = XLSX.utils.aoa_to_sheet([tArr2, ...fArr2]);
+        const ws3 = XLSX.utils.aoa_to_sheet([tArr3, ...fArr3]);
+
+        // Add worksheets to the workbook
+        XLSX.utils.book_append_sheet(wb, ws1, 'Main');
+        XLSX.utils.book_append_sheet(wb, ws2, 'Services');
+        XLSX.utils.book_append_sheet(wb, ws3, 'Diagnosis');
+
+        // Write the workbook to a file and trigger download
+        XLSX.writeFile(wb, 'Insurance-Summary.xlsx');
+      });
   };
+  
 
   const filters = (
     <Grid
@@ -417,11 +429,11 @@ const InsuranceReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        <CustomDatePicker
           name="start_date"
           label={t('Start date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
+          selected={watch("start_date")}
+          onChange={newValue => setValue("start_date",newValue)}
           control={control}
           rules={{
             required: false,
@@ -429,11 +441,11 @@ const InsuranceReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        <CustomDatePicker
           name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
+          selected={watch("end_date")}
+          onChange={newValue => setValue("end_date",newValue)}
           control={control}
           rules={{
             required: false,

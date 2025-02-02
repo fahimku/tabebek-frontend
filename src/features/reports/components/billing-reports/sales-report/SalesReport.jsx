@@ -27,6 +27,7 @@ import moment from 'moment';
 import { fNumber } from 'src/utils/formatNumber';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SalesReportFooter, { invSalesRptFooterCalc } from './SalesReportFooter';
+import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -40,12 +41,14 @@ const SalesReport = () => {
       patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
+      service_type:""
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, salesReportList, reportBUCreditList, reportBUInsuranceList } = useSelector(
     (state) => state.ReportsSlice
   );
+  const { apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,6 +67,7 @@ const SalesReport = () => {
     limit: rowsPerPage,
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
+    service_type: watch("service_type")?.id || "",
   };
 
   const fetchList = () => {
@@ -76,7 +80,7 @@ const SalesReport = () => {
     body.type = watch('type') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
-
+    body.service_type = watch("service_type")?.id || "",
     dispatch(GetSalesReport(body))
       .unwrap()
       .then(({ data }) => {
@@ -86,6 +90,11 @@ const SalesReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
+
+        if (!watch('service_type')) {
+          setValue('service_type', 'Choose');
+        }
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -107,6 +116,7 @@ const SalesReport = () => {
             type: '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
+            service_type:"",
           };
           dispatch(GetSalesReport(body))
             .unwrap()
@@ -198,6 +208,7 @@ const SalesReport = () => {
               row?.invoice_status,
               getPaymentMethod(row)?.methodStr,
               getPaymentMethod(row)?.refStr,
+              row?.service_type || "",
               row?.invoice_information?.created_by,
             ]);
 
@@ -277,6 +288,7 @@ const SalesReport = () => {
               'Status',
               'Payment Method',
               'Payment Reference Number',
+              'Service Type',
               'Invoice Created By',
             ],
             ...(flattenedArray || []),
@@ -390,6 +402,19 @@ const SalesReport = () => {
           />
         </Grid>
       )}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          label={t('service_type')}
+          name="service_type"
+          value={watch("service_type")?.id}
+          list={apptServiceTypeList}
+          getOptionLabel={option => option?.name || ""}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
