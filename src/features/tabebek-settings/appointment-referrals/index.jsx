@@ -6,9 +6,8 @@ import GoBack from 'src/components/ui/GoBack';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import AppointmentStatusMain from '../appointment-gen-settings/appointment-status';
-import AppointmentTypeMain from '../appointment-gen-settings/appointment-type';
-import ServiceTypeMain from '../appointment-gen-settings/service-type';
+import ReferralsTypesMain from './referrals-types/ReferralsTypesMain';
+import ReferralsMain from './referrals/ReferralsMain';
 
 const AppointmentReferrals = () => {
     const MQ900 = useMediaQuery('(max-width:900px)');
@@ -16,26 +15,26 @@ const AppointmentReferrals = () => {
     const [tabIndex, setTabIndex] = useState(0);
     const tabs = [
         {
-            label: t('appointment'),
-            content: <AppointmentStatusMain />,
+            label: t('Referral Types'),
+            content: <ReferralsTypesMain />,
             handleTabChange: (e, index) => {
                 setTabIndex(index);
             },
         },
         {
-            label: t('service_order'),
-            content: <AppointmentTypeMain />,
+            label: t('Referrals'),
+            content: <ReferralsMain />,
             handleTabChange: (e, index) => {
                 setTabIndex(index);
             },
         },
-        {
-            label: t('invoice'),
-            content: <ServiceTypeMain />,
-            handleTabChange: (e, index) => {
-                setTabIndex(index);
-            },
-        },
+        // {
+        //     label: t('invoice'),
+        //     content: <ServiceTypeMain />,
+        //     handleTabChange: (e, index) => {
+        //         setTabIndex(index);
+        //     },
+        // },
     ];
   return (
       <>

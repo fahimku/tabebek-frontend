@@ -78,12 +78,17 @@ const InsApptAllServices = () => {
     // );
   };
 
-  const tableColums = [
+  const tableColums = [ 
     {
       name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => `SER - ${row?.code}` || '',
+    },
+    {
+      name: t("Nphies Code"),
+      sortable: false,
+      selector:row => row?.other_code || ''
     },
     {
       name: t('desc'),

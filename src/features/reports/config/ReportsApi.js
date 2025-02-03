@@ -31,10 +31,18 @@ export const GetApprovalSummary = createAsyncThunk(
 // Daily Cash Summary
 export const GetDailyCashSummary = createAsyncThunk(
   'reports/GetDailyCashSummary',
-  async (body) =>
-    await AsyncInstance.post(`cash-collection-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await apiInstance
+      .post(`cash-collection-sumamry-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+    
 );
 
 // Package Summary

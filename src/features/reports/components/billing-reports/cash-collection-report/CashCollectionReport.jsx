@@ -9,7 +9,7 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -48,8 +48,6 @@ const CashCollectionReport = () => {
       staff_id: '',
       payment_mode_id: '',
       patient_id: '',
-      start_point: 0,
-      limit: 10,
       service_type:"",
       start_date: getToday(),
       end_date: getToday(),
@@ -68,6 +66,7 @@ const CashCollectionReport = () => {
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [show, setShow] = useState(false);
+  const [page1, setPage1] = useState(0)
   const [loading, setLoading] = useState(false);
   const [doctors, setDoctors] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -84,25 +83,16 @@ const CashCollectionReport = () => {
     service_type:"",
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
-    start_point: 0,
+    start_point: page1,
     limit: rowsPerPage,
   };
 
-  const fetchList = () => {
+  const fetchList = (body) => {
     setLoading(true);
     var arr1 = [];
     selectedReceptionist?.map((item) => {
       arr1.push(item?.id);
     });
-    body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.staff_id = watch('staff_id')?.id || '';
-    body.userIds = arr1;
-    body.patient_id = watch('patient_id') || '';
-    body.status = watch('status') === 'All' ? '' : watch('status');
-    body.service_type = watch("service_type")?.id || "",
-    body.payment_mode_id = watch('payment_mode_id')?.id || '';
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
 
     dispatch(GetDailyCashSummary(body))
       .unwrap()
@@ -133,20 +123,6 @@ const CashCollectionReport = () => {
           var buId = data?.length > 0 ? data[0]?.id : '';
           setValue('business_unit_id', buId && data[0]);
           dispatch(GetReportReceptionistUsers(buId));
-
-          const body = {
-            business_unit_id: buId,
-            staff_id: '',
-            userIds: [],
-            patient_id: '',
-            status: '',
-            payment_mode_id: '',
-            service_type:"",
-            start_date: getDateFormate(getToday()),
-            end_date: getDateFormate(getToday()),
-            start_point: 0,
-            limit: 10,
-          };
           dispatch(GetDailyCashSummary(body))
             .unwrap()
             .then(({ data }) => {
@@ -155,7 +131,7 @@ const CashCollectionReport = () => {
             });
         });
     }
-  }, []);
+  }, [page1, rowsPerPage]);
 
   const handleOpenPaymentMethod = () => {
     if (payments?.length === 0) {
@@ -186,18 +162,19 @@ const CashCollectionReport = () => {
   };
 
   const handleFilters = () => {
-    fetchList();
+    fetchList(body);
   };
 
-  const handlePageChange = (page) => {
+  const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
-  };
+    fetchList(body);
+  },[])
 
   const handlePerRowsChange = (newPerPage, page) => {
+    page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
-    fetchList();
+    fetchList(body);
     setRowsPerPage(newPerPage);
   };
 
