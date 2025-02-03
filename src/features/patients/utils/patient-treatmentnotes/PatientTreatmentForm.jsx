@@ -646,7 +646,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           </>
         )}
 
-        {patientSingleTreatmentNote?.content && (
+        {/* {patientSingleTreatmentNote?.content && (
           <Grid
             item
             xs={12}
@@ -658,7 +658,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             <MuiSubmitBtn variant="contained" text="save" onClick={() => handleSubmitForm('save')} />
             <MuiSubmitBtn variant="contained" text="draft" onClick={() => handleSubmitForm('Finalize')} />
           </Grid>
-        )}
+        )} */}
       </Grid>
     </>
   );
