@@ -209,7 +209,7 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
   }
   if (!templateData && isSubmitted === "form") {
     return 'No Data Found';
-  }
+  }  
   return (
     <>
       {isSubmitted === 'form' ? (
@@ -329,7 +329,8 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
             <DynamicFieldNew
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
-              content={editTemplate ? templateData.share_status === "Draft" ? templateData?.content :templateData?.content?.sections: templateData?.content}
+              // content={editTemplate ? templateData.share_status === "Draft" ? templateData?.content : templateData?.content?.sections : templateData?.content}
+              content={templateData?.content}
               editTemplate={editTemplate}
               onUpdateTemplate={onUpdateTemplate}
             />

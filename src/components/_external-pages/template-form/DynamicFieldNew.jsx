@@ -50,9 +50,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const navigate = useNavigate();
   const reactQuillRef = useRef(null);
   console.log(templateData,"templateData");
+  console.log(editTemplate,"editTemplate");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [sectionContent, setSectionContent] = useState(content);
+  const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections : content);
   const language = templateData?.template_information?.language || templateData?.language;
 
   const { control, handleSubmit, setValue } = useForm({
@@ -91,8 +92,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
-
-  
 
   const onSubmit = async () => {
     setIsSubmitting((prevSubmitting) => {
@@ -3047,6 +3046,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       pointerEvents: 'none',
     },
   });
+
   console.log(sectionContent,"sectionContent");
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
