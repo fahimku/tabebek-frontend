@@ -102,6 +102,7 @@ const AddUpdateApptSlice = createSlice({
     aptUniqueId: null,
     calSlotObj: null,
     aptViewFrom: '',
+    appointmentAvaliablity: [],
     aptRecurringweek: recurWeek,
     recurringList: [],
     isRepeatAppt: false,
@@ -196,6 +197,12 @@ const AddUpdateApptSlice = createSlice({
         state.apptSoList = [];
         state.waitingReqData = null;
         state.bulkAptsServicesList = [];
+      }
+    },
+    handleChangeAppointmentStatus: (state, { payload }) => {
+      const { index, data } = payload;
+      if (state.appointmentAvaliablity[index]) {
+        state.appointmentAvaliablity[index].appointment_status = data?.id;
       }
     },
     handleBillPackageService: (state, { payload }) => {
@@ -630,6 +637,7 @@ const AddUpdateApptSlice = createSlice({
       if (status === 200) {
         state.singleApptData = data?.data;
         state.notes = data?.data?.notes;
+
         var recurappts = data?.data?.recuring_appointment?.appointments;
         if (recurappts?.length > 0) {
           var arr1 = [];
@@ -669,6 +677,7 @@ const AddUpdateApptSlice = createSlice({
           state.isRepeatAppt = findOne;
           state.aptRecurringweek = arr1;
           state.recurringList = arr2;
+          state.appointmentAvaliablity = recurappts;
         }
       }
     },
@@ -1062,6 +1071,7 @@ export const {
   handleApptCheifComplaint,
   handleApptIcdCode,
   handleApptBulk,
+  handleChangeAppointmentStatus,
   handleNote,
 } = AddUpdateApptSlice.actions;
 

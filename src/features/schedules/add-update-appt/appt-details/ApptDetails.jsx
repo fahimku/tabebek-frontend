@@ -296,6 +296,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         duration: watch('duration'),
         end_time: fTime24(watch('end_time')),
         practitioner_id: i?.practitioner_id,
+        appointment_status:watch("appointment_status")?.id,
       });
     });
     const newRecurrObj = {

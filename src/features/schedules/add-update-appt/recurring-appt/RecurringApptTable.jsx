@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { handleAptRecurring } from '../config/AddUpdateApptSlice';
+import { handleAptRecurring, handleChangeAppointmentStatus } from '../config/AddUpdateApptSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
 import { t } from 'i18next';
+import DropDown from 'src/components/ui/DropDown';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 // import MuiModal from 'src/components/ui/MuiModal';
 // import { t } from 'i18next';
 
@@ -58,12 +61,18 @@ const RecurringApptTableAction = ({ row, index }) => {
   );
 };
 
-const RecurringApptTable = ({ watch }) => {
+const RecurringApptTable = ({ watch , control}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { aptRecurringweek, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleApptData, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
+  const { apptStatusList, appointmentAvaliablity } = useSelector((state) => state.AddUpdateApptSlice);
+    const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+  
+  console.log(appointmentAvaliablity);
 
   const RecurringStatus = ({ row }) => {
     const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
@@ -75,6 +84,16 @@ const RecurringApptTable = ({ watch }) => {
       />
     );
   };
+
+  
+
+  const handleAppointmentStatus = (newValue, index) => {
+    dispatch(handleChangeAppointmentStatus({
+      index,
+      data:newValue
+    }))
+  }
+
 
   const tableColums = [
     {
@@ -118,11 +137,34 @@ const RecurringApptTable = ({ watch }) => {
       selector: (row) => row?.end_time || '-',
     },
     {
+      name: t("Appt. Status"),
+      sortable: false,
+      omit: false,
+      cell: (row, index) => {
+        const data = apptStatusList?.filter(item => item?.id === row?.appointment_status);
+        console.log(row, row?.appointment_status)
+        return (
+          (
+            <MuiAutoComplete
+              name="appointment_status"
+              list={apptStatusList}
+              getOptionLabel={(option) => option?.name || ""}
+              value={data || watch("appointment_status")}
+              disabled={!singleApptData?.id}
+              changehandler={newValue => handleAppointmentStatus(newValue, index)}
+              control={control}
+            />
+          )
+        )
+      },
+      minWidth:"16rem"
+    },
+    {
       name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => <RecurringStatus row={row} />,
-    },
+    }, 
     {
       name: t('action'),
       sortable: false,
@@ -167,3 +209,4 @@ const RecurringApptTable = ({ watch }) => {
 };
 
 export default RecurringApptTable;
+

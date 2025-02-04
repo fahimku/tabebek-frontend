@@ -91,12 +91,12 @@ const InsSOAllServices = ({ mainArrIndex = 0 }) => {
   };
 
   const tableColums = [
-    {
-      name: 'Code',
-      sortable: false,
-      grow: '0',
-      selector: (row) => `SER - ${row?.code}` || '',
-    },
+    // {
+    //   name: 'Code',
+    //   sortable: false,
+    //   grow: '0',
+    //   selector: (row) => `SER - ${row?.code}` || '',
+    // },
     {
       name: "Nphies Code",
       sortable: false,
