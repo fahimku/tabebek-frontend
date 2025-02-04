@@ -10,7 +10,7 @@ import { handleAptRecurring } from '../config/AddUpdateApptSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
 import { t } from 'i18next';
-// import MuiModal from 'src/components/ui/MuiModal';
+// import MuiModal from 'src/components/ui/MuiModal'; 
 // import { t } from 'i18next';
 
 const RecurringApptTableAction = ({ row, index }) => {
