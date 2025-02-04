@@ -53,12 +53,14 @@ const RecurringAppt = ({ control, watch }) => {
         start_date: startDate.format('DD-MM-YYYY'),
         end_date: moment(watch('till_date')).format('DD-MM-YYYY'),
         quantity: dayArr?.length,
-        no_of_session: 1,
+        no_of_session: 1, 
+        appointemnt_status:watch("appointment_status"),
         start_time: fTime24(watch('start_time')) || '',
         duration: watch('duration'),
         staff_id: watch('staff_id')?.id,
         sub_specialty_id: subSp?.length > 0 ? subSp[0]?.id : '',
       };
+      
       dispatch(RecurringApptApi(body));
     }
   };
@@ -134,7 +136,7 @@ const RecurringAppt = ({ control, watch }) => {
         )}
         {show && (
           <Grid item xs={12}>
-            <RecurringApptTable watch={watch} />
+            <RecurringApptTable watch={watch} control={control} />
           </Grid>
         )}
       </RecurringWrapper>

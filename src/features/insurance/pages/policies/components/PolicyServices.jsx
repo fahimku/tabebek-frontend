@@ -61,14 +61,14 @@ const PolicyServices = () => {
   }, [isConfirm]);
 
   const tableColumns = [
-    {
-      name: 'Code',
-      hideShowValue: 'code',
-      sortable: false,
+    // {
+    //   name: 'Code',
+    //   hideShowValue: 'code',
+    //   sortable: false,
 
-      cell: (row) => 'SER - ' + row?.code || '-',
-      width: 20,
-    },
+    //   cell: (row) => 'SER - ' + row?.code || '-',
+    //   width: 20,
+    // },
     {
       name: 'Nphies Code',
       hideShowValue: 'nphies_code',
