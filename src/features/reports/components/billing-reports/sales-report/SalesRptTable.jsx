@@ -14,6 +14,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { fNumber } from 'src/utils/formatNumber';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import { t } from 'i18next';
+import moment from 'moment';
 
 export const getCompName = (row) => {
   console.log(row);
@@ -45,6 +46,17 @@ export const calcTotalVatExmpt = (row) => {
   return { totalVatExmpt, totalNetWithVat };
 };
 
+export const calcTotalTax = (row) => {
+  var totalVat = 0;
+  var cashVat = row?.cash_invoice_information?.vat_on_co_insurance || 0;
+  var creditVat = row?.credit_invoice_information?.vat_on_credit_receivable || 0;
+  var insVat = row?.performa_invoice_information?.vat_on_insurance_receivable || 0;
+
+  totalVat = parseFloat(cashVat) + parseFloat(creditVat) + parseFloat(insVat);
+
+  return totalVat;
+};
+
 export const getPaymentMethod = (row) => {
   var methodArr = [],
     refArr = [];
@@ -74,19 +86,13 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       name: t('date'),
       sortable: false,
       omit: false,
-      selector: (row) => getDateFormate(new Date(row?.create_date)) || '-',
+      selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
     },
     {
       name: t('appt_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
-    },
-    {
-      name: t('Service Type'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
     },
     {
       name: t('patient_mrn'),
@@ -142,6 +148,12 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       // ),
     },
     {
+      name: t('Service Type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
+    },
+    {
       name: t('invoice_type'),
       sortable: false,
       omit: false,
@@ -185,7 +197,7 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       name: t('vat'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.tax) || 0,
+      selector: (row) => getFixedAmount(calcTotalTax(row)) || 0,
       // selector: (row) => (calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax) || 0),
     },
     {

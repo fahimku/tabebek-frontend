@@ -20,7 +20,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
-import SalesRptTable, { calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
+import SalesRptTable, { calcTotalTax, calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
@@ -74,14 +74,16 @@ const SalesReport = () => {
 
   const fetchList = () => {
     setLoading(true);
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.business_unit_id = watch('business_unit_id')?.id || '';
     body.insurance_company_id = watch('insurance_company_id')?.id || '';
     body.credit_company_id = watch('credit_company_id')?.id || '';
     body.statff_id = watch('statff_id')?.id || '';
     body.patient_id = watch('patient_id') || '';
     body.type = watch('type') || '';
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
+    body.start_date = sDate;
+    body.end_date = eDate;
     body.service_type = watch('service_type')?.id || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
@@ -166,15 +168,19 @@ const SalesReport = () => {
   };
 
   const downloadExcel = () => {
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     const body = {
       business_unit_id: watch('business_unit_id')?.id || '',
       credit_company_id: watch('credit_company_id')?.id || '',
       statff_id: watch('statff_id')?.id || '',
       insurance_company_id: watch('insurance_company_id')?.id || '',
       patient_id: watch('patient_id') || '',
-      type: watch('type'),
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
+      type: watch('type') || '',
+      start_date: sDate,
+      end_date: eDate,
+      status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
+      service_type: watch('service_type')?.id || '',
       start_point: 0, // Adjust this according to your API
       limit: totalRows,
     };
@@ -195,29 +201,28 @@ const SalesReport = () => {
 
             const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
             result.push([
-              moment(row?.create_date).format('DD-MM-YYYY'),
+              row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
               row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
-              row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
               row?.patient_information?.patient_mrn || '',
               `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
               row?.patient_information?.iqama_id_no,
               row?.patient_information?.country_name,
               buInfo(row)?.name || '',
               row?.staff_information?.map((i) => i?.staff_information?.name)?.toString(),
+              row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
               isInvoiceType(row?.invoice_type),
               getCompName(row),
               row?.invoice_number ? row?.invoice_number : row?.performa_number,
               fNumber(row?.gross_amount),
               fNumber(row?.discount_amount),
               row?.net_before_vat,
-              calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
-              calcTotalVatExmpt(row)?.totalVatExmpt,
-              calcTotalVatExmpt(row)?.totalNetWithVat,
+              getFixedAmount(calcTotalTax(row)),
+              getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
+              getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
               crdtSum || 0,
               row?.invoice_status,
               getPaymentMethod(row)?.methodStr,
               getPaymentMethod(row)?.refStr,
-              row?.service_type || '',
               row?.invoice_information?.created_by,
             ]);
 
@@ -236,15 +241,15 @@ const SalesReport = () => {
           totalAmt,
         } = invSalesRptFooterCalc(data);
         const newObj = {
-          'Gross Amount': totalGrossAmt,
-          'Discount Amount': totalDiscAmt,
-          'Net Before VAT': totalBeforeAmt,
-          'Vat Amount': totalVatAmt,
-          'Vat Exemption Amount': totalVatExmptAmt,
-          'Net Amount': totalNetAmt,
-          'Cancelled Amount': totalCancelledAmt,
-          'Credit Net Amount': totalCreditNetAmt,
-          'Total Amount': totalAmt,
+          'Gross Amount': fNumber(totalGrossAmt),
+          'Discount Amount': fNumber(totalDiscAmt),
+          'Net Before VAT': fNumber(totalBeforeAmt),
+          'Vat Amount': fNumber(totalVatAmt),
+          'Vat Exemption Amount': fNumber(totalVatExmptAmt),
+          'Net Amount': fNumber(totalNetAmt),
+          'Cancelled Amount': fNumber(totalCancelledAmt),
+          'Credit Net Amount': fNumber(totalCreditNetAmt),
+          'Total Amount': fNumber(totalAmt),
         };
         Object.entries(newObj).map(([key, value]) => {
           flattenedArray?.push([
@@ -278,13 +283,13 @@ const SalesReport = () => {
             [
               'Date',
               'Appt. ID',
-              'Service Type',
               'Patient MRN',
               'Patient Name',
               'Patient ID',
               'Nationality',
               'Branch',
               'Practitioner',
+              'Service Type',
               'Invoice Type',
               'Cash/Insurance/Creditor',
               'Invoice No.',
@@ -298,7 +303,6 @@ const SalesReport = () => {
               'Status',
               'Payment Method',
               'Payment Reference Number',
-              'Service Type',
               'Invoice Created By',
             ],
             ...(flattenedArray || []),
