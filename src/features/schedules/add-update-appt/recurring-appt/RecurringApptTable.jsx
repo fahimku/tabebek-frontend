@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
+import { Autocomplete, Box, Button, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -10,9 +10,6 @@ import { handleAptRecurring, handleChangeAppointmentStatus } from '../config/Add
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
 import { t } from 'i18next';
-import DropDown from 'src/components/ui/DropDown';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 // import MuiModal from 'src/components/ui/MuiModal';
 // import { t } from 'i18next';
 
@@ -72,7 +69,6 @@ const RecurringApptTable = ({ watch , control}) => {
   const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
   
-  console.log(appointmentAvaliablity);
 
   const RecurringStatus = ({ row }) => {
     const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
@@ -87,12 +83,7 @@ const RecurringApptTable = ({ watch , control}) => {
 
   
 
-  const handleAppointmentStatus = (newValue, index) => {
-    dispatch(handleChangeAppointmentStatus({
-      index,
-      data:newValue
-    }))
-  }
+  
 
 
   const tableColums = [
@@ -137,28 +128,39 @@ const RecurringApptTable = ({ watch , control}) => {
       selector: (row) => row?.end_time || '-',
     },
     {
-      name: t("Appt. Status"),
-      sortable: false,
-      omit: false,
+          name: 'Appt. Status',
+          omit: apptStatusList && apptStatusList?.length ? false : true,
+    
+          // selector: (row) => row?.speciality || '',
       cell: (row, index) => {
-        const data = apptStatusList?.filter(item => item?.id === row?.appointment_status);
-        console.log(row, row?.appointment_status)
+          
         return (
-          (
-            <MuiAutoComplete
-              name="appointment_status"
-              list={apptStatusList}
-              getOptionLabel={(option) => option?.name || ""}
-              value={data || watch("appointment_status")}
-              disabled={!singleApptData?.id}
-              changehandler={newValue => handleAppointmentStatus(newValue, index)}
-              control={control}
-            />
-          )
-        )
-      },
-      minWidth:"16rem"
-    },
+              <Box width={'100%'}>
+                <Autocomplete
+                  name="appointment_status"
+                  label={t('')}
+                  fullWidth
+              value={singleApptData?.id ? row?.appt_status_information : watch("appointment_status")}
+                  disableClearable={true}
+                  disabled={!singleApptData?.id}
+                  options={apptStatusList || []}
+                  isOptionEqualToValue={(option, value) => option.name === value.name}
+                  getOptionLabel={(option) => option.name || ''}
+                  renderOption={(props, option) => (
+                    <li {...props} key={option.name}>
+                      {option?.name}
+                    </li>
+                  )}
+                  renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
+                  onChange={(_, newValue) => {
+                    dispatch(handleChangeAppointmentStatus({ check:"CHANGE_APPT_STATUS" ,newValue, index }));
+      
+                  }}
+                />
+              </Box>
+            );
+          },
+        },
     {
       name: t('status'),
       sortable: false,

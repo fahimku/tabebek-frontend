@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Divider, Grid, styled } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
@@ -32,7 +32,14 @@ const RecurringAppt = ({ control, watch }) => {
   );
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
-  const [show, setShow] = useState(false);
+    const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (singleApptData) {
+      setShow(true)
+    }
+  },[])
+  
 
   const checkApptAvailability = (dArr) => {
     const isTrue = watch('staff_id')?.id && watch('speciality_id')?.id;
@@ -130,7 +137,9 @@ const RecurringAppt = ({ control, watch }) => {
             <MuiCheckBox
               label={t('want_to_see_availability')}
               value={show}
-              changehandler={(newValue) => setShow(newValue)}
+              changehandler={(newValue) => {
+                setShow(newValue);
+              }}
             />
           </Grid>
         )}
