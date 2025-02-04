@@ -216,7 +216,6 @@ const InsuranceReport = () => {
       .unwrap()
       .then(async ({ data }) => {
         const mainObj = data?.data;
-        // flattened Arrays
         const fArr1 =
           mainObj?.length > 0 &&
           mainObj?.reduce((result, row, index) => {
@@ -266,7 +265,7 @@ const InsuranceReport = () => {
               row?.license_no || '',
               row?.invoice_information?.practitioner_info || '',
               spInfo?.specialityName || '',
-              row?.chiefComplaint || '',
+              row?.chief_complaints[0]?.chief_complaint || '',
               'O' || '',
               '',
               '',
@@ -339,7 +338,7 @@ const InsuranceReport = () => {
               pVatAmt || 0,
               netVatAmt || 0,
               '1',
-              row?.approval_information?.approval_no || '',
+              row?.approval_information?.approval_number || '',
               '',
               '',
               '',
@@ -358,7 +357,7 @@ const InsuranceReport = () => {
           mainObj?.reduce((result, row, index) => {
             var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
             const seq = isInvIdSame ? index : index + 1;
-            result.push([seq || '', row?.performa_number || '', row?.diagnosiscode || '', '1', '',""]);
+            result.push([seq || '', row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '',""]);
             return result;
           }, []);
 

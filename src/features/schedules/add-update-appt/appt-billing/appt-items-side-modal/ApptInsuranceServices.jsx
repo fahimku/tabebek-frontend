@@ -91,6 +91,11 @@ const ApptInsuranceServices = ({ isAdded, c_id }) => {
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
+      name: "Nphies Code",
+      sortable: false,
+      selector:row => row?.other_code || "-"
+    },
+    {
       name: 'Desc.',
       sortable: false,
       grow: '3',

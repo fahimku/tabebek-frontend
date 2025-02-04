@@ -15,6 +15,7 @@ import { ViewReviewApr } from '../config/ApprovalApi';
 import { useNavigate } from 'react-router-dom';
 
 const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  console.log(tableData)
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const pName = (row) => {
