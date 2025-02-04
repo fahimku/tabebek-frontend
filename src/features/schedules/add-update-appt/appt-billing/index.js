@@ -34,6 +34,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_services } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  console.log({ apptModalDetails });
 
   const pType = apptModalDetails?.patient_type;
 

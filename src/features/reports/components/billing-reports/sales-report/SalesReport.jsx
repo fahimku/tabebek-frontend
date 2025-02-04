@@ -41,7 +41,8 @@ const SalesReport = () => {
       patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
-      service_type:""
+      service_type: '',
+      status: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -65,9 +66,10 @@ const SalesReport = () => {
     type: watch('type'),
     start_point: 0,
     limit: rowsPerPage,
+    status: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
-    service_type: watch("service_type")?.id || "",
+    service_type: watch('service_type')?.id || '',
   };
 
   const fetchList = () => {
@@ -80,7 +82,8 @@ const SalesReport = () => {
     body.type = watch('type') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
-    body.service_type = watch("service_type")?.id || "",
+    body.service_type = watch('service_type')?.id || '';
+    body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
       .then(({ data }) => {
@@ -92,9 +95,13 @@ const SalesReport = () => {
   useEffect(() => {
     dispatch(GetApptServiceType());
 
-        if (!watch('service_type')) {
-          setValue('service_type', 'Choose');
-        }
+    if (!watch('status')) {
+      setValue('status', 'All');
+    }
+
+    if (!watch('service_type')) {
+      setValue('service_type', 'Choose');
+    }
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -116,7 +123,8 @@ const SalesReport = () => {
             type: '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
-            service_type:"",
+            service_type: '',
+            status: '',
           };
           dispatch(GetSalesReport(body))
             .unwrap()
@@ -188,7 +196,8 @@ const SalesReport = () => {
             const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
             result.push([
               moment(row?.create_date).format('DD-MM-YYYY'),
-              row?.appointment_id,
+              row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
+              row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
               row?.patient_information?.patient_mrn || '',
               `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
               row?.patient_information?.iqama_id_no,
@@ -208,7 +217,7 @@ const SalesReport = () => {
               row?.invoice_status,
               getPaymentMethod(row)?.methodStr,
               getPaymentMethod(row)?.refStr,
-              row?.service_type || "",
+              row?.service_type || '',
               row?.invoice_information?.created_by,
             ]);
 
@@ -269,6 +278,7 @@ const SalesReport = () => {
             [
               'Date',
               'Appt. ID',
+              'Service Type',
               'Patient MRN',
               'Patient Name',
               'Patient ID',
@@ -331,24 +341,6 @@ const SalesReport = () => {
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiSelect
-          name="type"
-          label={t('bill_type')}
-          changeHandler={(newValue) => handleBillType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Cash', 'Credit', 'Insurance'].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="statff_id"
           label={t('practitioner')}
@@ -367,6 +359,24 @@ const SalesReport = () => {
             required: false,
           }}
         />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          name="type"
+          label={t('bill_type')}
+          changeHandler={(newValue) => handleBillType(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {['Cash', 'Credit', 'Insurance'].map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
       </Grid>
       {(watch('type') === 'Insurance' || watch('type') === '') && (
         <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -404,11 +414,24 @@ const SalesReport = () => {
       )}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
+          name="status"
+          label={t('status')}
+          list={paymentStatusList}
+          getOptionLabel={(option) => option || ''}
+          // changehandler={(newValue) => handlePaymentMode(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
           label={t('service_type')}
           name="service_type"
-          value={watch("service_type")?.id}
+          value={watch('service_type')?.id}
           list={apptServiceTypeList}
-          getOptionLabel={option => option?.name || ""}
+          getOptionLabel={(option) => option?.name || ''}
           control={control}
           rules={{
             required: false,
@@ -470,6 +493,8 @@ const SalesReport = () => {
 };
 
 export default SalesReport;
+
+const paymentStatusList = ['All', 'Completed', 'Cancelled'];
 
 {
   /* <Autocomplete

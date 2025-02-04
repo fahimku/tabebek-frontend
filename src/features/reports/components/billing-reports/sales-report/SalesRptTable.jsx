@@ -80,7 +80,13 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       name: t('appt_id'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id || '-',
+      selector: (row) => row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
+    },
+    {
+      name: t('Service Type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
     },
     {
       name: t('patient_mrn'),
@@ -179,7 +185,8 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       name: t('vat'),
       sortable: false,
       omit: false,
-      selector: (row) => (calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax) || 0),
+      selector: (row) => getFixedAmount(row?.tax) || 0,
+      // selector: (row) => (calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax) || 0),
     },
     {
       name: t('vat_exemption'),

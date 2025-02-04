@@ -28,6 +28,7 @@ const AssignedServices = ({ isAdded, c_id }) => {
   var spId = apptModalDetails?.speciality_id?.sub_specialities;
 
   const fetchList = () => {
+    console.log({ fetchList });
     const body = {
       specialty_id: [apptModalDetails?.speciality_id?.id],
       sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
@@ -46,6 +47,7 @@ const AssignedServices = ({ isAdded, c_id }) => {
   };
 
   useEffect(() => {
+    console.log({ sd: 'ASF' });
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();

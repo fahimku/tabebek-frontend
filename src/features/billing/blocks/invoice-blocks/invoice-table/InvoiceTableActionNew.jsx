@@ -160,19 +160,19 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             )}
 
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
-              (insCompanyName === 'etihad' ? (
+              (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : insCompanyName === 'medgulf' ? (
+              ) : insCompanyName === 'medgulf' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <MedGulfInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : insCompanyName === 'bupa' ? (
+              ) : insCompanyName === 'bupa' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <BupaInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
-              ) : insCompanyName === 'tawuniya' ? (
+              ) : insCompanyName === 'tawuniya' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <TawuniyaInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>

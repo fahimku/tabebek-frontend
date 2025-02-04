@@ -100,6 +100,12 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
       selector: (row) => row?.doctor || '-',
     },
+    {
+      name: 'Service Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_type || '-',
+    },
     // {
     //   name: 'Receipt Type',
     //   sortable: false,
