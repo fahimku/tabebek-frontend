@@ -200,10 +200,13 @@ const AddUpdateApptSlice = createSlice({
       }
     },
     handleChangeAppointmentStatus: (state, { payload }) => {
-      const { index, data } = payload;
-      if (state.appointmentAvaliablity[index]) {
-        state.appointmentAvaliablity[index].appointment_status = data?.id;
+      const { index, newValue , check } = payload;
+      var arr = [...state.recurringList];
+      if (check === "CHANGE_APPT_STATUS") {
+          arr[index].appointment_status = newValue?.id;
+        arr[index].appt_status_information = newValue;
       }
+      state.recurringList = arr;
     },
     handleBillPackageService: (state, { payload }) => {
       if (payload?.check === 'addService') {
