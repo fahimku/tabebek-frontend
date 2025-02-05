@@ -26,7 +26,7 @@ import {
 } from '../../../config/ReportsApi';
 import { handleSelectedReceptionist } from '../../../config/ReportsSlice';
 import DropDown from 'src/components/ui/DropDown';
-import CashCollectionRptTable from './CashCollectionRptTable';
+import CashCollectionRptTable, { formatInvoiceOrServiceOrder } from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -198,13 +198,11 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     const getSection = (row) => {
-      let section = '';
-      if (row.section === 'Invoice') {
-        section = row?.receipt_invoice.map((v) => `INV-${v?.invoice_number || '-'}`).join(', ');
+      if (row?.section === 'Invoice') {
+        return formatInvoiceOrServiceOrder(row?.receipt_invoice, 'INV');
       } else {
-        section = row?.service_order.map((v) => `SO-${v?.order_number || '-'}`).join(', ');
+        return formatInvoiceOrServiceOrder(row?.service_order, 'SO');
       }
-      return section;
     };
 
     const body = {
@@ -212,8 +210,9 @@ const CashCollectionReport = () => {
       staff_id: watch('staff_id')?.id || '',
       userIds: arr1,
       patient_id: watch('patient_id') || '',
-      status: watch('status') === 'All' ? '' : watch('status'),
+      status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
       payment_mode_id: watch('payment_mode_id')?.id || '',
+      service_type: watch('service_type')?.id || '',
       start_date: sDate,
       end_date: eDate,
       start_point: 0,
@@ -240,14 +239,14 @@ const CashCollectionReport = () => {
               row?.receipt_number || '-',
               row?.business_unit_name || '-',
               row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || '-',
+              row?.service_type || '',
               beforeVatAmt || 0,
               vatAmt.toFixed(2) || 0,
               row?.amount || '-',
               (row?.mode ? row?.mode : row?.payment_method || '') || '',
               row?.payment_transaction_id || '',
-              row?.receipt_status,
-              row?.service_type || '-',
-              row?.created_by,
+              row?.receipt_status || '',
+              row?.created_by || '',
             ];
             result.push([...staticArr1]);
             return result;
@@ -268,13 +267,13 @@ const CashCollectionReport = () => {
           'Receipt No.',
           'Branch',
           'Practitioner',
+          'Service Type',
           'Before Vat Amt.',
           'Vat Amt.',
           'Receipt Amount',
           'payment method',
           'Payment Ref. No.',
           'Status',
-          'Service Type',
           'Create By',
         ];
 

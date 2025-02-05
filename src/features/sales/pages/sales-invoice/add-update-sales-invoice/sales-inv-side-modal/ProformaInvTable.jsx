@@ -1,7 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Grid, IconButton, Tooltip, Typography } from '@mui/material';
-import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+import {
+  Autocomplete,
+  Box,
+  Chip,
+  CircularProgress,
+  Grid,
+  IconButton,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { debounceFunc, getDateFormate, getFixedAmount } from 'src/constants/helper';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
@@ -15,35 +25,101 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import SearchInvoiceDoctor from 'src/features/billing-new/invoices/invoice-table/SearchInvoiceDoctor';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import { useForm } from 'react-hook-form';
+import { FindPatient } from 'src/features/billing-new/proforma-invoices/config/ProformaInvoiceApi';
+import parse from 'autosuggest-highlight/parse';
+import match from 'autosuggest-highlight/match';
+import moment from 'moment';
+import { GetInsPolicy } from 'src/features/billing/config/BillingApi';
+import SearchInvoicePatient from '../../sales-invoice-table/SearchInvoicePatient';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
-const ProformaInvTable = ({ watch, close }) => {
+const Tags = (tagValue, getTagProps) =>
+  tagValue?.slice(0, 1)?.map((option, index) => {
+    return (
+      <>
+        <Chip {...getTagProps({ index })} label={`${option?.policy_holder_name}(${option?.policy_number})`} />
+        {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+      </>
+    );
+  });
+
+const CustomOptions = (props, option, { inputValue }) => {
+  const matches = match(`${option?.policy_holder_name}(${option?.policy_number})`, inputValue, {
+    insideWords: true,
+  });
+  const parts = parse(`${option?.policy_holder_name}(${option?.policy_number})`, matches);
+
+  return (
+    <li {...props} key={option?.id}>
+      <div>
+        {parts?.map((part, index) => (
+          <span
+            key={index}
+            style={{
+              fontWeight: part.highlight ? 700 : 400,
+            }}
+          >
+            {part.text}
+          </span>
+        ))}
+      </div>
+    </li>
+  );
+};
+
+const InputField = (params) => <TextField focused {...params} label="Policy Name" placeholder="Choose" />;
+
+const ProformaInvTable = ({ customerID, buID, close }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+  const patientRef = useRef();
   const fetchRef = useRef(false);
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { PerformaInvIdsArr, proformaInvoices } = useSelector((state) => state?.SalesInvoiceSlice);
   // console.log(PerformaInvIdsArr);
+  const { control, setValue, watch, reset } = useForm({
+    defaultValues: {
+      performa_id: '',
+      patient_id: '',
+      staff_id: '',
+      start_date: null,
+      end_date: null,
+    },
+  });
+  const { insPolicyList } = useSelector((state) => state.BillingSlice);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [patientList, setPatientList] = useState([]);
+  const [selectedPolicy, setSelectedPolicy] = useState([]);
 
   var isDisable = selectedItems?.length < 1;
 
-  const fetchList = () => {
+  const fetchList = (newValue) => {
+    var arr = [];
+    newValue?.map((i) => {
+      arr.push(i?.id);
+    });
     const body = {
       type: 'Insurance', //
-      customer_id: watch('customer_id')?.id || '',
-      policy_id: '',
+      customer_id: customerID,
+      policy_id: arr,
       class_id: '',
-      patient_id: '',
-      staff_id: '',
+      patient_id: watch('patient_id') || '',
+      staff_id: watch('staff_id')?.id || '',
       performa_number: '',
-      start_date: '',
-      end_date: '',
-      business_unit_id: watch('business_unit_id')?.id || '',
+      start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : '',
+      end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : '',
+      business_unit_id: buID,
       start_point: 0,
       limit: 10,
       invoice_ids: [],
@@ -56,10 +132,36 @@ const ProformaInvTable = ({ watch, close }) => {
   };
 
   useEffect(() => {
+    if (insPolicyList?.length === 0) dispatch(GetInsPolicy(customerID));
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
   }, []);
+
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+    fetchList();
+  };
+
+  const handleDocName = (newValue) => {
+    setValue('staff_id', newValue);
+    fetchList();
+  };
+
+  const handlePolicy = (e, newValue) => {
+    setSelectedPolicy(newValue);
+    fetchList(newValue);
+  };
+
+  const handleStartDate = (newValue) => {
+    setValue('start_date', newValue);
+    fetchList();
+  };
+
+  const handleEndDate = (newValue) => {
+    setValue('end_date', newValue);
+    fetchList();
+  };
 
   const tableColums = [
     {
@@ -103,17 +205,22 @@ const ProformaInvTable = ({ watch, close }) => {
       },
     },
     {
-      name: 'Net Amount',
+      name: 'Receivable',
       sortable: false,
       fixed: true,
-      selector: (row) => getFixedAmount(row?.net_receivable || 0) || '-',
+      selector: (row) => getFixedAmount(row?.receivable_amount || 0) || '-',
     },
     {
       name: 'Vat',
       sortable: false,
       fixed: true,
-      selector: (row) =>
-        getFixedAmount(row?.vat_on_insurance_credit_receivable - row?.vat_exemption_insurance_credit_receivable) || '-',
+      selector: (row) => getFixedAmount(row?.vat_amount || 0 - row?.vat_exemption_amount || 0) || '-',
+    },
+    {
+      name: 'Net Receivable',
+      sortable: false,
+      fixed: true,
+      selector: (row) => getFixedAmount(row?.net_receivable || 0) || '-',
     },
     {
       name: (
@@ -164,7 +271,78 @@ const ProformaInvTable = ({ watch, close }) => {
 
   return (
     <>
-      <Grid container spacing={2}>
+      <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
+        {/* <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="performa_id"
+            label={t('Performa No.')}
+            changehandler={(newValue) => handlePerformaNo(newValue)}
+            required={false}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid> */}
+        <Grid item xs={12} md={4}>
+          <SearchInvoicePatient fetchData={handlePatientName} />
+          {/* <MuiAutoComplete
+            ref={patientRef}
+            name="patient_id"
+            label={t('patient_name')}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            placeholder="search patient by name/ MRN/ Phone/ ID"
+            list={patientList}
+            getOptionLabel={(option) => option?.name || ''}
+            onInputChange={(newValue) => {
+              patientRef.current = newValue;
+            }}
+            changehandler={(newValue) => handlePatient(newValue)}
+            handleKeyDown={(e) => handlePatientSearch(e)}
+            endIcon={searchLoading && <CircularProgress color="inherit" size={20} />}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          /> */}
+        </Grid>
+        {/* <Grid item xs={12} md={4}>
+          <SearchInvoiceDoctor fetchData={handleDocName} />
+        </Grid> */}
+        <Grid item xs={12} md={4}>
+          <Autocomplete
+            multiple
+            sx={policyListStyl}
+            limitTags={1}
+            size="small"
+            disableCloseOnSelect
+            options={insPolicyList || []}
+            isOptionEqualToValue={(option, value) =>
+              `${option?.policy_holder_name}(${option?.policy_number})` ===
+              `${value?.policy_holder_name}(${value?.policy_number})`
+            }
+            getOptionLabel={(option) => `${option?.policy_holder_name || ''}(${option?.policy_number || ''})` || ''}
+            value={selectedPolicy}
+            onChange={(e, newValue) => handlePolicy(e, newValue)}
+            renderTags={Tags}
+            renderOption={CustomOptions}
+            renderInput={InputField}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <CustomDatePicker
+            label={t('start_date')}
+            selected={watch('start_date')}
+            onChange={(date) => handleStartDate(date)}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <CustomDatePicker
+            label={t('end_date')}
+            selected={watch('end_date')}
+            onChange={(date) => handleEndDate(date)}
+          />
+        </Grid>
         <Grid item xs={12}>
           <DataTable
             columns={visibleColumns}
@@ -212,3 +390,19 @@ const ProformaInvTable = ({ watch, close }) => {
 };
 
 export default ProformaInvTable;
+const policyListStyl = {
+  // '& .MuiOutlinedInput-root': {
+  //   height: '2rem',
+  // },
+  // '&  .MuiAutocomplete-input': {
+  //   height: '1rem',
+  // },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '12px !important',
+    maxWidth: '70px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
