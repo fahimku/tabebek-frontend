@@ -452,130 +452,153 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
             {question.qType === 'Long Text' && (
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
+                  {/* Question Titles (Outside the Box) */}
                   <Box
                     sx={{
-                      mb: 1,
                       display: 'flex',
                       justifyContent: 'space-between', // English left, Arabic right
-                      alignItems: 'center',
+                      alignItems: 'flex-start', // Align titles to the top
+                      gap: '10px', // Add gap between titles
+                      mb: 1, // Margin below titles
                     }}
                   >
                     {(language === 'english' || language === 'both') && (
-                      <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px' }}>
-                        {/* Question Titles */}
-                        <>
-                          {/* English Title */}
-                          <Typography
-                            variant="p"
-                            sx={{
-                              fontWeight: '500',
-                              fontSize: '12px',
-                              textAlign: 'left',
-                              direction: 'ltr',
-                            }}
-                          >
-                            {question?.questionTitle}
-                            {question?.isRequired && (
-                              <Typography
-                                component="span"
-                                color={question?.longText !== '<p><br></p>' ? 'primary' : 'error'}
-                              >
-                                *
-                              </Typography>
-                            )}
-                            {question?.isShowQuestionDesc && question?.questionDescription && (
-                              <Typography
-                                variant="body1"
-                                fontStyle="italic"
-                                mb={1}
-                                sx={{
-                                  textAlign: 'left',
-                                  fontSize: '10px',
-                                }}
-                              >
-                                {question?.questionDescription}
-                              </Typography>
-                            )}
-                          </Typography>
-                          {/* Inputs for English and Arabic */}
-                          <Box
-                            dangerouslySetInnerHTML={{ __html: question.longText || '' }}
-                            sx={{
-                              padding: '8px',
-                              border: '1px solid #ddd',
-                              borderRadius: '4px',
-                              marginTop: '8px',
-                              background: '#f9f9f9',
-                              direction: 'ltr',
-                              maxHeight: '150px',
-                              height: '150px',
-                              overflow: 'auto',
-                            }}
-                          />
-                        </>
-                      </Grid>
+                      <Box sx={{ flex: language === 'both' ? 1 : 1 }}>
+                        {/* English Title */}
+                        <Typography
+                          variant="p"
+                          sx={{
+                            fontWeight: '500',
+                            fontSize: '12px',
+                            textAlign: 'left',
+                            direction: 'ltr',
+                          }}
+                        >
+                          {question?.questionTitle}
+                          {question?.isRequired && (
+                            <Typography
+                              component="span"
+                              color={question?.longText !== '<p><br></p>' ? 'primary' : 'error'}
+                            >
+                              *
+                            </Typography>
+                          )}
+                          {question?.isShowQuestionDesc && question?.questionDescription && (
+                            <Typography
+                              variant="body1"
+                              fontStyle="italic"
+                              mb={1}
+                              sx={{
+                                textAlign: 'left',
+                                fontSize: '10px',
+                              }}
+                            >
+                              {question?.questionDescription}
+                            </Typography>
+                          )}
+                        </Typography>
+                      </Box>
                     )}
+
                     {(language === 'arabic' || language === 'both') && (
-                      <Grid
-                        item
-                        xs={language === 'both' ? 6 : 12}
+                      <Box
                         sx={{
+                          flex: language === 'both' ? 1 : 1,
                           textAlign: 'right',
                           direction: 'rtl',
                         }}
                       >
-                        <>
-                          {/* Arabic Title */}
-                          <Typography
-                            variant="p"
-                            sx={{
-                              fontWeight: '500',
-                              fontSize: '12px',
-                              textAlign: 'right',
-                              direction: 'rtl',
-                            }}
-                          >
-                            {question?.questionTitleArabic}
-                            {question?.isRequired && (
-                              <Typography
-                                component="span"
-                                color={question?.longTextArabic !== '<p><br></p>' ? 'primary' : 'error'}
-                              >
-                                *
-                              </Typography>
-                            )}
-                            {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
-                              <Typography
-                                variant="body1"
-                                fontStyle="italic"
-                                mb={1}
-                                sx={{
-                                  textAlign: 'right',
-                                  fontSize: '10px',
-                                }}
-                              >
-                                {question?.questionDescriptionArabic}
-                              </Typography>
-                            )}
-                          </Typography>
+                        {/* Arabic Title */}
+                        <Typography
+                          variant="p"
+                          sx={{
+                            fontWeight: '500',
+                            fontSize: '12px',
+                            textAlign: 'right',
+                            direction: 'rtl',
+                          }}
+                        >
+                          {question?.questionTitleArabic}
+                          {question?.isRequired && (
+                            <Typography
+                              component="span"
+                              color={question?.longTextArabic !== '<p><br></p>' ? 'primary' : 'error'}
+                            >
+                              *
+                            </Typography>
+                          )}
+                          {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                            <Typography
+                              variant="body1"
+                              fontStyle="italic"
+                              mb={1}
+                              sx={{
+                                textAlign: 'right',
+                                fontSize: '10px',
+                              }}
+                            >
+                              {question?.questionDescriptionArabic}
+                            </Typography>
+                          )}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
 
-                          <Box
-                            dangerouslySetInnerHTML={{ __html: question.longTextArabic || '' }}
-                            sx={{
-                              padding: '8px',
-                              border: '1px solid #ddd',
-                              borderRadius: '4px',
-                              marginTop: '8px',
-                              background: '#f9f9f9',
-                              direction: 'rtl',
-                              textAlign: 'right',
-                              maxHeight: '150px',
-                              height: '150px',
-                              overflow: 'auto',
-                            }}
-                          />
-                        </>
-                      </Grid>
+                  {/* Boxes for Long Text (Same Height) */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'stretch', // Ensure both boxes stretch to the same height
+                      gap: '10px', // Add gap between the boxes
+                    }}
+                  >
+                    {(language === 'english' || language === 'both') && (
+                      <Box
+                        sx={{
+                          flex: language === 'both' ? 1 : 1, // Equal width for both boxes
+                          background: '#f9f9f9',
+                          border: '1px solid #ddd',
+                          borderRadius: '4px',
+                          padding: '8px',
+                          height: 'auto', // Height adjusts to content
+                          minHeight: '100%', // Ensure it stretches to match the taller box
+                        }}
+                      >
+                        {/* Input for English */}
+                        <Box
+                          dangerouslySetInnerHTML={{ __html: question.longText || '' }}
+                          sx={{
+                            direction: 'ltr',
+                            overflow: 'auto',
+                          }}
+                        />
+                      </Box>
+                    )}
+
+                    {(language === 'arabic' || language === 'both') && (
+                      <Box
+                        sx={{
+                          flex: language === 'both' ? 1 : 1, // Equal width for both boxes
+                          background: '#f9f9f9',
+                          border: '1px solid #ddd',
+                          borderRadius: '4px',
+                          padding: '8px',
+                          height: 'auto', // Height adjusts to content
+                          minHeight: '100%', // Ensure it stretches to match the taller box
+                        }}
+                      >
+                        {/* Input for Arabic */}
+                        <Box
+                          dangerouslySetInnerHTML={{ __html: question.longTextArabic || '' }}
+                          sx={{
+                            direction: 'rtl',
+                            textAlign: 'right',
+                            overflow: 'auto',
+                          }}
+                        />
+                      </Box>
                     )}
                   </Box>
                 </Grid>

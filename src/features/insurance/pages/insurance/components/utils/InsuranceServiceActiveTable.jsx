@@ -557,7 +557,7 @@ const InsuranceServiceActiveTable = () => {
     );
   };
 
-  // console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
+  console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
 
   return (
     <>
@@ -592,15 +592,16 @@ const InsuranceServiceActiveTable = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell style={{ minWidth: '4rem' }}></TableCell>
-                    <TableCell>Code</TableCell>
                     <TableCell>Naphis code</TableCell>
                     <TableCell>Other Code</TableCell>
+                    <TableCell>Code</TableCell>
                     <TableCell>Desc.</TableCell>
                     <TableCell>Other Desc.</TableCell>
                     <TableCell>Classification</TableCell>
                     <TableCell>Price</TableCell>
                     {/* <TableCell>Max Discount (%)</TableCell> */}
                     <TableCell>{t('discount')}</TableCell>
+                    <TableCell>Net Amt.</TableCell>
                     <TableCell>Service Duration</TableCell>
                     <TableCell>Approval</TableCell>
                     <TableCell>Action</TableCell>
@@ -617,7 +618,6 @@ const InsuranceServiceActiveTable = () => {
                             </IconButton>
                           )}
                         </TableCell>
-                        <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
                         
                         <TableCell className="tableDiscDropDown" sx={{minWidth:"15rem"}}>
                           <Box sx={tableInputStyle}>
@@ -629,7 +629,7 @@ const InsuranceServiceActiveTable = () => {
                                   handlePayersSelectedServices({ newValue: value, check: 'nphies_code', index, row })
                                 )
                               }
-                            />
+                              />
                           </Box>
                         </TableCell>
                         <TableCell className="tableDiscDropDown" sx={{minWidth:"15rem"}}>
@@ -642,9 +642,10 @@ const InsuranceServiceActiveTable = () => {
                                   handlePayersSelectedServices({ newValue: value, check: 'other_code', index, row })
                                 )
                               }
-                            />
+                              />
                           </Box>
                         </TableCell>
+                              <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
                         <TableCell className="tableDiscDropDown" sx={{minWidth:"20rem"}}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
@@ -686,7 +687,7 @@ const InsuranceServiceActiveTable = () => {
                             value={row?.classification_id?.name || row?.classification_information?.name || '-'}
                           />
                         </TableCell>
-                        <TableCell sx={{ minWidth: "10rem" }}>
+                        <TableCell className='tableDiscDropDown' sx={{ minWidth: "10rem" }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -741,6 +742,9 @@ const InsuranceServiceActiveTable = () => {
                               </Box>
                             )}
                           </TableInputWrapper>
+                        </TableCell>
+                        <TableCell>
+                          {getFixedAmount(row?.net_amount || 0)}
                         </TableCell>
 
                         <TableCell className="tableDiscDropDown" sx={{ minWidth: "10rem" }}>

@@ -3,7 +3,7 @@ import { Divider, Grid, styled } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { handleAptRecurring } from '../config/AddUpdateApptSlice';
+import { handleAppointmentRepeatSaving, handleAptRecurring } from '../config/AddUpdateApptSlice';
 import { t } from 'i18next';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { RecurringApptApi } from '../config/AddUpdateApptApi';
@@ -26,10 +26,9 @@ const RecurringWrapper = styled(Grid)(({ theme }) => ({
 
 const RecurringAppt = ({ control, watch }) => {
   const dispatch = useDispatch();
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptModalDetails, aptRecurringweek, recurringList, minTillDate, singleApptData } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
+  const { userData, } = useSelector((state) => state.AuthSlice);
+  const { apptModalDetails, appointmentAvaliablity, aptRecurringweek, recurringList, minTillDate, singleApptData } =
+    useSelector((state) => state.AddUpdateApptSlice);
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
     const [show, setShow] = useState(false);
@@ -68,7 +67,7 @@ const RecurringAppt = ({ control, watch }) => {
         sub_specialty_id: subSp?.length > 0 ? subSp[0]?.id : '',
       };
       
-      dispatch(RecurringApptApi(body));
+      dispatch(RecurringApptApi(body))
     }
   };
 
