@@ -122,42 +122,41 @@ const RecurringApptTable = ({ watch, control }) => {
       selector: (row) => row?.end_time || '-',
     },
     {
-      name: 'Appt. Status',
-      omit: apptStatusList && apptStatusList?.length ? false : true,
 
-      selector: (row) => {
-        console.log({ row });
-        return watch('appointment_status')?.name || '';
-        // return singleApptData?.id ? row?.appt_status_information?.name : watch('appointment_status')?.name || '';
-      },
+          name: 'Appt. Status',
+          omit: apptStatusList && apptStatusList?.length ? false : true,
+    
+          // selector: (row) => row?.speciality || '',
+      cell: (row, index) => {
+          
+        return (
+              <Box width={'100%'}>
+                <Autocomplete
+                  name="appointment_status"
+                  label={t('')}
+                  fullWidth
+                  value={singleApptData?.id ? row?.appt_status_information : watch("appointment_status")}
+                  disableClearable={true}
+                  disabled={!singleApptData?.id}
+                  options={apptStatusList || []}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => option?.name || ''}
+                  renderOption={(props, option) => (
+                    <li {...props} key={option.name}>
+                      {option?.name}
+                    </li>
+                  )}
+                  renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
+                  onChange={(_, newValue) => {
+                    dispatch(handleChangeAppointmentStatus({ check:"CHANGE_APPT_STATUS" ,newValue, index }));
+      
+                  }}
+                />
+              </Box>
+            );
+          },
+        },
 
-      // cell: (row, index) => {
-      //   return (
-      //     <Box width={'100%'}>
-      //       <Autocomplete
-      //         name="appointment_status"
-      //         label={t('')}
-      //         fullWidth
-      //         value={singleApptData?.id ? row?.appt_status_information : watch('appointment_status')}
-      //         disableClearable={true}
-      //         disabled={!singleApptData?.id}
-      //         options={apptStatusList || []}
-      //         isOptionEqualToValue={(option, value) => option?.name === value?.name}
-      //         getOptionLabel={(option) => option.name || ''}
-      //         renderOption={(props, option) => (
-      //           <li {...props} key={option.name}>
-      //             {option?.name}
-      //           </li>
-      //         )}
-      //         renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
-      //         onChange={(_, newValue) => {
-      //           dispatch(handleChangeAppointmentStatus({ check: 'CHANGE_APPT_STATUS', newValue, index }));
-      //         }}
-      //       />
-      //     </Box>
-      //   );
-      // },
-    },
     {
       name: t('status'),
       sortable: false,
