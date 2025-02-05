@@ -15,7 +15,12 @@ import { t } from 'i18next';
 
 const RecurringApptTableAction = ({ row, index }) => {
   const dispatch = useDispatch();
-  const isDisabled = row?.so_transaction || row?.package_transaction || row?.appointment_status === 'Cancelled';
+  const { singleApptData, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
+  
+  const isDisabled = singleApptData?.recuring_appointment?.appointments?.some(recurringItem => recurringItem.id === row.id) ||
+    row?.so_transaction ||
+    row?.package_transaction ||
+    row?.appointment_status === 'Cancelled';
 
   // const [isConfirm, setIsConfirm] = useState(false);
   // const [openDelete, setOpenDelete] = useState(false);
@@ -66,8 +71,10 @@ const RecurringApptTable = ({ watch, control }) => {
   const { billing_service_order } = roleHasPermissionList;
   const { apptStatusList, appointmentAvaliablity } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
-  const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+ 
+ const apptStatusData = apptStatusList?.filter(item => item?.name !== "Rescheduled" && item?.name !== "Cancelled")
+
+  console.log(recurringList);
 
   const RecurringStatus = ({ row }) => {
     const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
@@ -135,10 +142,10 @@ const RecurringApptTable = ({ watch, control }) => {
                   name="appointment_status"
                   label={t('')}
                   fullWidth
-                  value={singleApptData?.id ? row?.appt_status_information : watch("appointment_status")}
+                  value={ row?.appt_status_information || watch("appointment_status")}
                   disableClearable={true}
                   disabled={!singleApptData?.id}
-                  options={apptStatusList || []}
+                  options={apptStatusData || []}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   getOptionLabel={(option) => option?.name || ''}
                   renderOption={(props, option) => (

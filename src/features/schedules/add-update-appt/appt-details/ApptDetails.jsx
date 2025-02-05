@@ -297,7 +297,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         duration: watch('duration'),
         end_time: fTime24(watch('end_time')),
         practitioner_id: i?.practitioner_id,
-        appointment_status:i?.appointment_status,
+        appointment_status:i?.appointment_status || watch("appointment_status")?.id,
       });
     });
     const newRecurrObj = {
@@ -500,6 +500,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(ViewSingleAppt(data?.data?.id))
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
