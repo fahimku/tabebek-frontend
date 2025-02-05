@@ -61,7 +61,7 @@ const RecurringAppt = ({ control, watch }) => {
         end_date: moment(watch('till_date')).format('DD-MM-YYYY'),
         quantity: dayArr?.length,
         no_of_session: 1, 
-        appointemnt_status:watch("appointment_status"),
+        appointment_status:watch("appointment_status")?.id,
         start_time: fTime24(watch('start_time')) || '',
         duration: watch('duration'),
         staff_id: watch('staff_id')?.id,

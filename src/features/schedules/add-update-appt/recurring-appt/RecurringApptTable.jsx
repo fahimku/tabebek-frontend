@@ -140,12 +140,12 @@ const RecurringApptTable = ({ watch , control}) => {
                   name="appointment_status"
                   label={t('')}
                   fullWidth
-              value={singleApptData?.id ? row?.appt_status_information : watch("appointment_status")}
+                  value={singleApptData?.id ? row?.appt_status_information : watch("appointment_status")}
                   disableClearable={true}
                   disabled={!singleApptData?.id}
                   options={apptStatusList || []}
-                  isOptionEqualToValue={(option, value) => option.name === value.name}
-                  getOptionLabel={(option) => option.name || ''}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => option?.name || ''}
                   renderOption={(props, option) => (
                     <li {...props} key={option.name}>
                       {option?.name}

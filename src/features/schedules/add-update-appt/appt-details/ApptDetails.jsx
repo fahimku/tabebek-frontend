@@ -88,6 +88,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id,
+    appointment_status:watch("appointment_status")?.id
   };
 
   const isPatientavailed = () => {
