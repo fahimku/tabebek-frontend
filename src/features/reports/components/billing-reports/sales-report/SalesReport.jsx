@@ -20,7 +20,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
-import SalesRptTable, { calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
+import SalesRptTable, { calcTotalTax, calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
@@ -41,7 +41,8 @@ const SalesReport = () => {
       patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
-      service_type:""
+      service_type: '',
+      status: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -65,22 +66,26 @@ const SalesReport = () => {
     type: watch('type'),
     start_point: 0,
     limit: rowsPerPage,
+    status: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
-    service_type: watch("service_type")?.id || "",
+    service_type: watch('service_type')?.id || '',
   };
 
   const fetchList = () => {
     setLoading(true);
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.business_unit_id = watch('business_unit_id')?.id || '';
     body.insurance_company_id = watch('insurance_company_id')?.id || '';
     body.credit_company_id = watch('credit_company_id')?.id || '';
     body.statff_id = watch('statff_id')?.id || '';
     body.patient_id = watch('patient_id') || '';
     body.type = watch('type') || '';
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
-    body.service_type = watch("service_type")?.id || "",
+    body.start_date = sDate;
+    body.end_date = eDate;
+    body.service_type = watch('service_type')?.id || '';
+    body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
       .then(({ data }) => {
@@ -92,9 +97,13 @@ const SalesReport = () => {
   useEffect(() => {
     dispatch(GetApptServiceType());
 
-        if (!watch('service_type')) {
-          setValue('service_type', 'Choose');
-        }
+    if (!watch('status')) {
+      setValue('status', 'All');
+    }
+
+    if (!watch('service_type')) {
+      setValue('service_type', 'Choose');
+    }
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -116,7 +125,8 @@ const SalesReport = () => {
             type: '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
-            service_type:"",
+            service_type: '',
+            status: '',
           };
           dispatch(GetSalesReport(body))
             .unwrap()
@@ -158,15 +168,19 @@ const SalesReport = () => {
   };
 
   const downloadExcel = () => {
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     const body = {
       business_unit_id: watch('business_unit_id')?.id || '',
       credit_company_id: watch('credit_company_id')?.id || '',
       statff_id: watch('statff_id')?.id || '',
       insurance_company_id: watch('insurance_company_id')?.id || '',
       patient_id: watch('patient_id') || '',
-      type: watch('type'),
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
+      type: watch('type') || '',
+      start_date: sDate,
+      end_date: eDate,
+      status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
+      service_type: watch('service_type')?.id || '',
       start_point: 0, // Adjust this according to your API
       limit: totalRows,
     };
@@ -187,28 +201,28 @@ const SalesReport = () => {
 
             const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
             result.push([
-              moment(row?.create_date).format('DD-MM-YYYY'),
-              row?.appointment_id,
+              row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
+              row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
               row?.patient_information?.patient_mrn || '',
               `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
               row?.patient_information?.iqama_id_no,
               row?.patient_information?.country_name,
               buInfo(row)?.name || '',
               row?.staff_information?.map((i) => i?.staff_information?.name)?.toString(),
+              row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
               isInvoiceType(row?.invoice_type),
               getCompName(row),
               row?.invoice_number ? row?.invoice_number : row?.performa_number,
               fNumber(row?.gross_amount),
               fNumber(row?.discount_amount),
               row?.net_before_vat,
-              calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
-              calcTotalVatExmpt(row)?.totalVatExmpt,
-              calcTotalVatExmpt(row)?.totalNetWithVat,
+              getFixedAmount(calcTotalTax(row)),
+              getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
+              getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
               crdtSum || 0,
               row?.invoice_status,
               getPaymentMethod(row)?.methodStr,
               getPaymentMethod(row)?.refStr,
-              row?.service_type || "",
               row?.invoice_information?.created_by,
             ]);
 
@@ -227,15 +241,15 @@ const SalesReport = () => {
           totalAmt,
         } = invSalesRptFooterCalc(data);
         const newObj = {
-          'Gross Amount': totalGrossAmt,
-          'Discount Amount': totalDiscAmt,
-          'Net Before VAT': totalBeforeAmt,
-          'Vat Amount': totalVatAmt,
-          'Vat Exemption Amount': totalVatExmptAmt,
-          'Net Amount': totalNetAmt,
-          'Cancelled Amount': totalCancelledAmt,
-          'Credit Net Amount': totalCreditNetAmt,
-          'Total Amount': totalAmt,
+          'Gross Amount': fNumber(totalGrossAmt),
+          'Discount Amount': fNumber(totalDiscAmt),
+          'Net Before VAT': fNumber(totalBeforeAmt),
+          'Vat Amount': fNumber(totalVatAmt),
+          'Vat Exemption Amount': fNumber(totalVatExmptAmt),
+          'Net Amount': fNumber(totalNetAmt),
+          'Cancelled Amount': fNumber(totalCancelledAmt),
+          'Credit Net Amount': fNumber(totalCreditNetAmt),
+          'Total Amount': fNumber(totalAmt),
         };
         Object.entries(newObj).map(([key, value]) => {
           flattenedArray?.push([
@@ -275,6 +289,7 @@ const SalesReport = () => {
               'Nationality',
               'Branch',
               'Practitioner',
+              'Service Type',
               'Invoice Type',
               'Cash/Insurance/Creditor',
               'Invoice No.',
@@ -288,7 +303,6 @@ const SalesReport = () => {
               'Status',
               'Payment Method',
               'Payment Reference Number',
-              'Service Type',
               'Invoice Created By',
             ],
             ...(flattenedArray || []),
@@ -331,24 +345,6 @@ const SalesReport = () => {
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiSelect
-          name="type"
-          label={t('bill_type')}
-          changeHandler={(newValue) => handleBillType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Cash', 'Credit', 'Insurance'].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="statff_id"
           label={t('practitioner')}
@@ -367,6 +363,24 @@ const SalesReport = () => {
             required: false,
           }}
         />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          name="type"
+          label={t('bill_type')}
+          changeHandler={(newValue) => handleBillType(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {['Cash', 'Credit', 'Insurance'].map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
       </Grid>
       {(watch('type') === 'Insurance' || watch('type') === '') && (
         <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -404,11 +418,24 @@ const SalesReport = () => {
       )}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
+          name="status"
+          label={t('status')}
+          list={paymentStatusList}
+          getOptionLabel={(option) => option || ''}
+          // changehandler={(newValue) => handlePaymentMode(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
           label={t('service_type')}
           name="service_type"
-          value={watch("service_type")?.id}
+          value={watch('service_type')?.id}
           list={apptServiceTypeList}
-          getOptionLabel={option => option?.name || ""}
+          getOptionLabel={(option) => option?.name || ''}
           control={control}
           rules={{
             required: false,
@@ -470,6 +497,8 @@ const SalesReport = () => {
 };
 
 export default SalesReport;
+
+const paymentStatusList = ['All', 'Completed', 'Cancelled'];
 
 {
   /* <Autocomplete

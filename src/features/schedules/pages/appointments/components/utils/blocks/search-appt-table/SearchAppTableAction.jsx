@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
@@ -25,10 +25,14 @@ import moment from 'moment';
 import { handleInvFilters } from 'src/features/billing-new/invoices/config/InvoiceSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
+import { ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
+import { useReactToPrint } from 'react-to-print';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const printRef = useRef();
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const apptPermissions = roleHasPermissionList?.appointment_information || null;
   const apptPrints = roleHasPermissionList?.appointment_print || null;
@@ -37,8 +41,11 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
+  const [attData, setAttData] = useState(null);
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [isReadyToPrint, setIsReadyToPrint] = useState(false); // Track when print is ready
   var invQtySum = 0;
   selectedItem?.services?.map((i) => (invQtySum += i?.pending_inv_qty));
 
@@ -108,7 +115,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
             // ...(newObj?.bulk_service || []),
             ...(newObj?.assign_services || []),
           ];
-          setInvoiceData({
+          setAttData({
             ...newObj,
             services: servicesArr,
           });
@@ -188,6 +195,108 @@ const SearchAppTableAction = ({ selectedItem }) => {
     window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(totalPart)}`);
   };
 
+  const handleAttendance = () => {
+    dispatch(ViewPatientIDTemplate(selectedItem?.appointment_attendance?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setAttData(data?.data);
+          setIsReadyToPrint(true);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (isReadyToPrint) {
+      handlePrint();
+    }
+  }, [isReadyToPrint]);
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+    documentTitle: attData?.template_information?.name || 'Template Form',
+    pageStyle: `
+        @page {
+          margin-top: 0; /* Removes the default header margin */
+          margin-bottom: 20mm; /* Keeps space for the footer */
+          margin-left: 20mm; /* Optional: Adjust as needed */
+          margin-right: 20mm; /* Optional: Adjust as needed */
+        }
+        body {
+          margin: 0; /* Ensure body has no margin */
+          -webkit-print-color-adjust: exact; /* Preserve colors in print */
+        }
+      `,
+    onAfterPrint: () => {
+      // Reset isReadyToPrint to false after the print dialog is closed
+      setIsReadyToPrint(false);
+    },
+  });
+
+  const PrintForm = React.forwardRef((props, ref) => {
+    const templateData = props?.invoice;
+    const printedName = props?.printedName;
+
+    useEffect(() => {
+      const style = document.createElement('style');
+      style.type = 'text/css';
+      style.textContent = `
+        @media print {
+          body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-size: 12px;
+            line-height: 1.6;
+          }
+  
+          .print-container {
+            padding: 20px;
+            margin: 0 auto;
+            width: 90%;
+            position: relative;
+          }
+  
+          button,
+          .MuiIconButton-root,
+          .MuiModal-root {
+            display: none !important;
+          }
+  
+          .page-break {
+            page-break-before: always;
+            margin-top: 20px;
+            margin-bottom: 20px;
+          }
+  
+          @page {
+            margin-top: 0mm; /* Removes the default header */
+            margin-bottom: 20mm; /* Leaves space for footer */
+            margin-left: 0mm;
+            margin-right: 0mm;
+            padding-top: 20mm;
+          }
+  
+          @page:first {
+            margin-top: 0mm; /* Remove top margin on the first page */
+            padding-top: 0mm;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+
+      return () => {
+        document.head.removeChild(style);
+      };
+    }, []);
+
+    return (
+      <div ref={ref} className="print-container">
+        <TemplatePDFPrint templateData={templateData} printedName={printedName} />
+      </div>
+    );
+  });
+
   const isViewAppt = apptPermissions?.view;
   const isViewPrint = apptPrints?.view;
   const isViewWhtsap = apptSendWhatsapp?.view;
@@ -195,6 +304,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   return (
     <>
+      <div style={{ display: 'none' }}>
+        <PrintForm ref={printRef} invoice={attData} printedName={attData?.template_information?.name} />
+      </div>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
@@ -263,6 +375,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
           <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
         )}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
+        <MenuItem disabled={!selectedItem?.appointment_attendance?.id} onClick={() => handleAttendance()}>
+          {t('Print Attendance')}
+        </MenuItem>
         {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
       </DropDown>
 

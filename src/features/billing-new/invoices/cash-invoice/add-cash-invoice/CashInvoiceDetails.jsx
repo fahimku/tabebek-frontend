@@ -376,8 +376,6 @@ const CashInvoiceDetails = () => {
             };
           });
 
-          console.log({ customerNewArr });
-
           if (newObj?.actual_type === 'Cash') {
             setValue('customer_id', customerNewArr[0]);
             dispatch(
@@ -630,7 +628,6 @@ const CashInvoiceDetails = () => {
     selectedInvServices?.map((i) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
       const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
-      console.log({ isDoc, isDup });
       if (isDoc?.staff_id && !isDup) {
         docArr.push({
           staff_id: isDoc?.staff_id,
@@ -737,6 +734,8 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
+  console.log({ tes: state?.section_type });
+
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
     var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
@@ -828,7 +827,6 @@ const CashInvoiceDetails = () => {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
 
-      console.log({ docArr });
       // return;
 
       ciAdvancePaymentsList?.map((item) => {

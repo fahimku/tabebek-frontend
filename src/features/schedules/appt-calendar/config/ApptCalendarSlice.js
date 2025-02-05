@@ -273,7 +273,7 @@ const ApptCalendarSlice = createSlice({
         // console.log(loopApptList, 'loopApptList');
         state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...loopApptList];
 
-        state.apptCount = data?.data?.length;
+        state.apptCount = groupEventsByUser(data?.data);
       }
     },
     ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {

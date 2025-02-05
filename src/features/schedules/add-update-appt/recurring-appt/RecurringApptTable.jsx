@@ -58,17 +58,16 @@ const RecurringApptTableAction = ({ row, index }) => {
   );
 };
 
-const RecurringApptTable = ({ watch , control}) => {
+const RecurringApptTable = ({ watch, control }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { singleApptData, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
   const { apptStatusList, appointmentAvaliablity } = useSelector((state) => state.AddUpdateApptSlice);
-    const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
-  
 
   const RecurringStatus = ({ row }) => {
     const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
@@ -80,11 +79,6 @@ const RecurringApptTable = ({ watch , control}) => {
       />
     );
   };
-
-  
-
-  
-
 
   const tableColums = [
     {
@@ -128,6 +122,7 @@ const RecurringApptTable = ({ watch , control}) => {
       selector: (row) => row?.end_time || '-',
     },
     {
+
           name: 'Appt. Status',
           omit: apptStatusList && apptStatusList?.length ? false : true,
     
@@ -161,12 +156,13 @@ const RecurringApptTable = ({ watch , control}) => {
             );
           },
         },
+
     {
       name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => <RecurringStatus row={row} />,
-    }, 
+    },
     {
       name: t('action'),
       sortable: false,
@@ -211,4 +207,3 @@ const RecurringApptTable = ({ watch , control}) => {
 };
 
 export default RecurringApptTable;
-

@@ -145,7 +145,11 @@ const AddUpdateAppt = () => {
             ?.unwrap()
             .then(({ data }) => {
               var selected = data?.data?.find((i) => i?.id == newObj?.appointment_status);
-              setValue('appointment_status', selected || null);
+              if (selected) {
+                setValue('appointment_status', selected || null);
+              } else {
+                setValue('appointment_status', newObj?.appt_status_information || null);
+              }
             });
           dispatch(GetApptServiceType())
             ?.unwrap()
