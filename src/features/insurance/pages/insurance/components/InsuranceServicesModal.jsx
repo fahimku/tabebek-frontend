@@ -171,14 +171,14 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   };
 
   const tableColumns = [
-    {
-      name: 'Code',
-      hideShowValue: 'code',
-      sortable: false,
-      omit: !isShowColumn('code'),
-      cell: (row) => row?.code || '-',
-      width: 20,
-    },
+    // {
+    //   name: 'Code',
+    //   hideShowValue: 'code',
+    //   sortable: false,
+    //   omit: !isShowColumn('code'),
+    //   cell: (row) => row?.code || '-',
+    //   width: 20,
+    // },
     {
       name: 'Nphies Code',
       hideShowValue: 'nphies_code',

@@ -102,6 +102,7 @@ const AddUpdateApptSlice = createSlice({
     aptUniqueId: null,
     calSlotObj: null,
     aptViewFrom: '',
+    appointmentAvaliablity: [],
     aptRecurringweek: recurWeek,
     recurringList: [],
     isRepeatAppt: false,
@@ -197,6 +198,15 @@ const AddUpdateApptSlice = createSlice({
         state.waitingReqData = null;
         state.bulkAptsServicesList = [];
       }
+    },
+    handleChangeAppointmentStatus: (state, { payload }) => {
+      const { index, newValue , check } = payload;
+      var arr = [...state.recurringList];
+      if (check === "CHANGE_APPT_STATUS") {
+          arr[index].appointment_status = newValue?.id;
+        arr[index].appt_status_information = newValue;
+      }
+      state.recurringList = arr;
     },
     handleBillPackageService: (state, { payload }) => {
       if (payload?.check === 'addService') {
@@ -494,6 +504,9 @@ const AddUpdateApptSlice = createSlice({
         state.selectedBulkServices = [];
       }
     },
+    handleAppointmentRepeatSaving: (state, { payload }) => {
+      state.recurringList = payload?.data;
+    },
     handlePatientApptAvailability: (state, { payload }) => {
       if (payload?.check === 'okay') {
         state.isPatientApptAvailable = payload.newValue;
@@ -507,8 +520,9 @@ const AddUpdateApptSlice = createSlice({
     },
     handleStaffRosterBreak: (state, { payload }) => {
       if (payload.type === 'add') {
+        // Ensure recentStaffBreak exists and is an array
         state.recentStaffBreak = [
-          ...state.recentStaffBreak,
+          ...(state.recentStaffBreak || []), // Fallback to empty array if undefined
           {
             id: payload?.newAptObj?.id,
             start_time: payload?.newAptObj?.start_time,
@@ -630,7 +644,10 @@ const AddUpdateApptSlice = createSlice({
       if (status === 200) {
         state.singleApptData = data?.data;
         state.notes = data?.data?.notes;
+
         var recurappts = data?.data?.recuring_appointment?.appointments;
+          state.appointmentAvaliablity= data?.data?.recuring_appointment?.appointments;
+
         if (recurappts?.length > 0) {
           var arr1 = [];
           var arr2 = [];
@@ -903,10 +920,26 @@ const AddUpdateApptSlice = createSlice({
           const findOne = newArr?.find((z) => z?.so_transaction || z?.package_transaction);
           state.minTillDate = maxDate;
           state.isRepeatAppt = findOne;
-          state.recurringList = newArr;
+          if (state?.appointmentAvaliablity?.length > newArr?.length) {
+            state.recurringList = (state.appointmentAvaliablity || []).map((item) => ({
+              ...item,
+              isAvailable: true,
+              start_time: fTimeString(item?.start_time),
+              end_time: fTimeString(item?.end_time),
+              practitioner_name: item?.staff_information?.name || 'Unknown', // Default if name is missing
+            }));
+          } else {
+            state.recurringList = newArr.map((item, index) => ({
+              isAvailable: true,
+              appointment_status: state.appointmentAvaliablity[index]?.appointment_status || item?.appointemnt_status,
+              appt_status_information:
+                state.appointmentAvaliablity[index]?.appt_status_information || item?.appt_status_information,
+              ...item,
+            }));
+          }
         } else {
           const newArr = handleRecurringData(data?.data, st, et);
-          state.recurringList = newArr;
+            state.recurringList = newArr;
         }
       }
     },
@@ -1062,6 +1095,8 @@ export const {
   handleApptCheifComplaint,
   handleApptIcdCode,
   handleApptBulk,
+  handleAppointmentRepeatSaving,
+  handleChangeAppointmentStatus,
   handleNote,
 } = AddUpdateApptSlice.actions;
 

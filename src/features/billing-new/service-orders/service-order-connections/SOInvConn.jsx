@@ -16,9 +16,9 @@ const SOInvConn = () => {
 
   //   console.log({ soInvConnections });
 
-  const InvText = ({ item }) => {
+  const InvText = ({ item , index }) => {
     var invStr =
-      `PRO - ${item?.performa_number}, INV - ${item?.invoice_number}` || `DRFT - ${item?.draft_number}` || '';
+      `PRO - ${item?.performa_number || index + 1}, INV - ${item?.invoice_number}` || `DRFT - ${item?.draft_number}` || '';
     const handleInvMove = () => {
       navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
@@ -53,11 +53,11 @@ const SOInvConn = () => {
         <Grid item xs={12}>
           <List dense="dense">
             {soInvConnections?.length > 0 &&
-              soInvConnections?.map((item) => {
+              soInvConnections?.map((item,index) => {
                 return (
                   <ListItem>
                     <UlDot />
-                    <ListItemText primary={<InvText item={item} />} />
+                    <ListItemText primary={<InvText item={item} index={index} />} />
                   </ListItem>
                 );
               })}

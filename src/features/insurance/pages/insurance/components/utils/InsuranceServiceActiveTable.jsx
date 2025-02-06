@@ -72,42 +72,43 @@ const InsuranceServiceActiveTable = () => {
 
   const handleDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
 
-    if (newValue > itemMaxDisc) toast.warn(`Maximum discount limit on this Item is ${itemMaxDisc}%.`);
-    else {
-      dispatch(
-        handlePayersSelectedServices({
-          check: 'disc',
-          index,
-          newValue: newValue,
-          price: row?.price,
-        })
-      );
+    // Maximum allowed discount percentage is 100%
+    if (newValue > 100) {
+      toast.warn("Maximum discount cannot exceed 100% of the item price");
+      return;
     }
+
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'disc',
+        index,
+        newValue: newValue,
+        price: row?.price,
+      })
+    );
   };
 
   const handleDiscAmount = (newValue, row, index) => {
     if (newValue < 0) return;
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity || 1, row?.price);
 
-    // parseFloat(row?.max_discount_amount) || 0;
-    var totalDiscAmt = getDiscountAmount(row?.max_discount, row?.quantity || 1, row?.price);
-    console.log('totalDiscAmt', totalDiscAmt);
-    if (itemMaxDiscAmt < row?.max_discount) totalDiscAmt = itemMaxDiscAmt;
+    const quantity = row?.quantity || 1;
+    const maxAllowed = row.price * quantity;
 
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
-    else {
-      dispatch(
-        handlePayersSelectedServices({
-          check: 'discAmt',
-          index,
-          newValue: newValue,
-          price: row?.price,
-        })
-      );
+    // Ensure discount amount doesn't exceed total price
+    if (newValue > maxAllowed) {
+      toast.warn(`Maximum discount amount cannot exceed ${maxAllowed} (item price x quantity)`);
+      return;
     }
+
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'discAmt',
+        index,
+        newValue: newValue,
+        price: row?.price,
+      })
+    );
   };
 
   const handleDiscountWithType = (newValue, row, index) => {
@@ -556,7 +557,7 @@ const InsuranceServiceActiveTable = () => {
     );
   };
 
-  // console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
+  console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
 
   return (
     <>
@@ -591,15 +592,16 @@ const InsuranceServiceActiveTable = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell style={{ minWidth: '4rem' }}></TableCell>
-                    <TableCell>Code</TableCell>
                     <TableCell>Naphis code</TableCell>
                     <TableCell>Other Code</TableCell>
+                    <TableCell>Code</TableCell>
                     <TableCell>Desc.</TableCell>
                     <TableCell>Other Desc.</TableCell>
                     <TableCell>Classification</TableCell>
                     <TableCell>Price</TableCell>
-                    <TableCell>Max Discount (%)</TableCell>
+                    {/* <TableCell>Max Discount (%)</TableCell> */}
                     <TableCell>{t('discount')}</TableCell>
+                    <TableCell>Net Amt.</TableCell>
                     <TableCell>Service Duration</TableCell>
                     <TableCell>Approval</TableCell>
                     <TableCell>Action</TableCell>
@@ -616,9 +618,21 @@ const InsuranceServiceActiveTable = () => {
                             </IconButton>
                           )}
                         </TableCell>
-                        <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
-                        <TableCell>{row?.nafis_code || '-'}</TableCell>
-                        <TableCell className="tableDiscDropDown">
+                        
+                        <TableCell className="tableDiscDropDown" sx={{minWidth:"15rem"}}>
+                          <Box sx={tableInputStyle}>
+                            <MuiTextField
+                              size="small"
+                              inputValue={row?.nphies_code} 
+                              changehandler={(value) =>
+                                dispatch(
+                                  handlePayersSelectedServices({ newValue: value, check: 'nphies_code', index, row })
+                                )
+                              }
+                              />
+                          </Box>
+                        </TableCell>
+                        <TableCell className="tableDiscDropDown" sx={{minWidth:"15rem"}}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -628,10 +642,11 @@ const InsuranceServiceActiveTable = () => {
                                   handlePayersSelectedServices({ newValue: value, check: 'other_code', index, row })
                                 )
                               }
-                            />
+                              />
                           </Box>
                         </TableCell>
-                        <TableCell className="tableDiscDropDown">
+                              <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
+                        <TableCell className="tableDiscDropDown" sx={{minWidth:"20rem"}}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -649,7 +664,7 @@ const InsuranceServiceActiveTable = () => {
                             />
                           </Box>
                         </TableCell>
-                        <TableCell className="tableDiscDropDown">
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "20rem" }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -672,7 +687,7 @@ const InsuranceServiceActiveTable = () => {
                             value={row?.classification_id?.name || row?.classification_information?.name || '-'}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className='tableDiscDropDown' sx={{ minWidth: "10rem" }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -693,13 +708,13 @@ const InsuranceServiceActiveTable = () => {
                                     disc: row?.discount,
                                     row,
                                   })
-                                );
+                                ); 
                               }}
                             />
                           </Box>
                         </TableCell>
-                        <TableCell>{row?.max_discount + '%'}</TableCell>
-                        <TableCell className="tableDiscDropDown">
+                        {/* <TableCell>{row?.max_discount + '%'}</TableCell> */}
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "14rem" }} >
                           <TableInputWrapper isStyle={row?.type === 'Package' || row.service_type === 'Laboratory'}>
                             <MuiTextField
                               inputValue={Number(
@@ -728,8 +743,11 @@ const InsuranceServiceActiveTable = () => {
                             )}
                           </TableInputWrapper>
                         </TableCell>
+                        <TableCell>
+                          {getFixedAmount(row?.net_amount || 0)}
+                        </TableCell>
 
-                        <TableCell className="tableDiscDropDown">
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "10rem" }}>
                           <FormControl fullWidth>
                             <Select
                               sx={{

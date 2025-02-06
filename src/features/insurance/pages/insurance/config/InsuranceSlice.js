@@ -462,10 +462,14 @@ const InsuranceSlice = createSlice({
       if (payload.check === 'add') {
         arr.push({
           ...payload.selectedItem,
-          discount_type: '%',
+          discount_type: '%', 
           service_id: payload.selectedItem?.id,
         });
         state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'other_code') {
+        arr[payload?.index].other_code = payload?.newValue;
+      } else if (payload?.check === 'nphies_code') {
+        arr[payload?.index].nphies_code = payload?.newValue;
       } else if (payload?.check === 'price') {
         arr[payload.index].price = payload.newValue;
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
@@ -623,6 +627,8 @@ const InsuranceSlice = createSlice({
         state.insuranceActiveServicesList = active;
       } else if (payload.check === 'other_code') {
         active[payload.index].other_code = payload.newValue;
+      } else if (payload.check === 'nphis_code') {
+        active[payload.index].nphies_code = payload.newValue;
       } else if (payload.check === 'price') {
         active[payload.index].price = payload.newValue;
       } else if (payload.check === 'discount') {

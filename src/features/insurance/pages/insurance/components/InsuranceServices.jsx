@@ -54,6 +54,7 @@ const InsuranceServices = () => {
             return {
               id: value?.id,
               other_code: value?.other_code,
+              nphies_code: value?.nphies_code,
               english_description: value?.english_description,
               arabic_description: value?.arabic_description,
               price: value?.price,

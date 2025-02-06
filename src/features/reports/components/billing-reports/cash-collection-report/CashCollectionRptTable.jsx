@@ -12,11 +12,11 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { t } from 'i18next';
 
-const formatInvoiceOrServiceOrder = (items, prefix) => {
+export const formatInvoiceOrServiceOrder = (items, prefix) => {
   return items
     .map((v, i, arr) => {
       const separator = i === 1 || i === arr.length - 1 ? '' : ', ';
-      return `${prefix}-${v?.invoice_number || v?.order_number || '-'}${separator}`;
+      return `${prefix} - ${v?.invoice_number || v?.order_number || '-'}${separator}`;
     })
     .join('');
 };
@@ -99,6 +99,12 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       omit: false,
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
       selector: (row) => row?.doctor || '-',
+    },
+    {
+      name: 'Service Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_type || '-',
     },
     // {
     //   name: 'Receipt Type',

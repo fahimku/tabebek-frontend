@@ -15,7 +15,6 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
@@ -27,7 +26,7 @@ import {
 } from '../../../config/ReportsApi';
 import { handleSelectedReceptionist } from '../../../config/ReportsSlice';
 import DropDown from 'src/components/ui/DropDown';
-import CashCollectionRptTable from './CashCollectionRptTable';
+import CashCollectionRptTable, { formatInvoiceOrServiceOrder } from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -36,7 +35,6 @@ import moment from 'moment';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import MuiSelect from 'src/components/form/MuiSelect';
 import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const CashCollectionReport = () => {
@@ -48,7 +46,7 @@ const CashCollectionReport = () => {
       staff_id: '',
       payment_mode_id: '',
       patient_id: '',
-      service_type:"",
+      service_type: '',
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -66,7 +64,7 @@ const CashCollectionReport = () => {
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [show, setShow] = useState(false);
-  const [page1, setPage1] = useState(0)
+  const [page1, setPage1] = useState(0);
   const [loading, setLoading] = useState(false);
   const [doctors, setDoctors] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -77,22 +75,35 @@ const CashCollectionReport = () => {
     business_unit_id: watch('business_unit_id')?.id || '',
     staff_id: watch('staff_id')?.id || '',
     userIds: [],
-    patient_id: '',
+    patient_id: watch('patient_id') || '',
     status: '',
     payment_mode_id: '',
-    service_type:"",
+    service_type: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
     start_point: page1,
     limit: rowsPerPage,
   };
 
-  const fetchList = (body) => {
+  const fetchList = (page, rPage) => {
     setLoading(true);
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : '';
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : '';
     var arr1 = [];
     selectedReceptionist?.map((item) => {
       arr1.push(item?.id);
     });
+    body.business_unit_id = watch('business_unit_id')?.id || '';
+    body.staff_id = watch('staff_id')?.id || '';
+    body.userIds = arr1 || [];
+    body.patient_id = watch('patient_id') || '';
+    body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
+    body.payment_mode_id = watch('payment_mode_id')?.id || '';
+    body.service_type = watch('service_type')?.id || '';
+    body.start_date = sDate || '';
+    body.end_date = eDate || '';
+    body.start_point = page || '';
+    body.limit = rPage || '';
 
     dispatch(GetDailyCashSummary(body))
       .unwrap()
@@ -123,6 +134,7 @@ const CashCollectionReport = () => {
           var buId = data?.length > 0 ? data[0]?.id : '';
           setValue('business_unit_id', buId && data[0]);
           dispatch(GetReportReceptionistUsers(buId));
+          body.business_unit_id = buId;
           dispatch(GetDailyCashSummary(body))
             .unwrap()
             .then(({ data }) => {
@@ -132,6 +144,10 @@ const CashCollectionReport = () => {
         });
     }
   }, [page1, rowsPerPage]);
+
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+  };
 
   const handleOpenPaymentMethod = () => {
     if (payments?.length === 0) {
@@ -153,28 +169,24 @@ const CashCollectionReport = () => {
     }
   };
 
-  const handlePatientName = (newValue) => {
-    setValue('patient_id', newValue || '');
-  };
-
   const handleUserChange = (newValue) => {
     dispatch(handleSelectedReceptionist(newValue));
   };
 
   const handleFilters = () => {
-    fetchList(body);
+    fetchList(0, 10);
   };
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList(body);
-  },[])
+    fetchList(page - 1, rowsPerPage);
+  }, []);
 
   const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
-    fetchList(body);
+    fetchList(0, newPerPage);
     setRowsPerPage(newPerPage);
   };
 
@@ -186,13 +198,11 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     const getSection = (row) => {
-      let section = '';
-      if (row.section === 'Invoice') {
-        section = row?.receipt_invoice.map((v) => `INV-${v?.invoice_number || '-'}`).join(', ');
+      if (row?.section === 'Invoice') {
+        return formatInvoiceOrServiceOrder(row?.receipt_invoice, 'INV');
       } else {
-        section = row?.service_order.map((v) => `SO-${v?.order_number || '-'}`).join(', ');
+        return formatInvoiceOrServiceOrder(row?.service_order, 'SO');
       }
-      return section;
     };
 
     const body = {
@@ -200,8 +210,9 @@ const CashCollectionReport = () => {
       staff_id: watch('staff_id')?.id || '',
       userIds: arr1,
       patient_id: watch('patient_id') || '',
-      status: watch('status') === 'All' ? '' : watch('status'),
+      status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
       payment_mode_id: watch('payment_mode_id')?.id || '',
+      service_type: watch('service_type')?.id || '',
       start_date: sDate,
       end_date: eDate,
       start_point: 0,
@@ -228,14 +239,14 @@ const CashCollectionReport = () => {
               row?.receipt_number || '-',
               row?.business_unit_name || '-',
               row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || '-',
+              row?.service_type || '',
               beforeVatAmt || 0,
               vatAmt.toFixed(2) || 0,
               row?.amount || '-',
               (row?.mode ? row?.mode : row?.payment_method || '') || '',
               row?.payment_transaction_id || '',
-              row?.receipt_status,
-              row?.service_type || "-",
-              row?.created_by,
+              row?.receipt_status || '',
+              row?.created_by || '',
             ];
             result.push([...staticArr1]);
             return result;
@@ -256,13 +267,13 @@ const CashCollectionReport = () => {
           'Receipt No.',
           'Branch',
           'Practitioner',
+          'Service Type',
           'Before Vat Amt.',
           'Vat Amt.',
           'Receipt Amount',
           'payment method',
           'Payment Ref. No.',
           'Status',
-          "Service Type",
           'Create By',
         ];
 
@@ -286,7 +297,7 @@ const CashCollectionReport = () => {
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
           changehandler={(newValue) => {
             dispatch(handleSelectedReceptionist([]));
             dispatch(GetReportReceptionistUsers(newValue?.id));
@@ -354,7 +365,9 @@ const CashCollectionReport = () => {
               <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label={t('user')} placeholder={t('select_multiple')} />}
+          renderInput={(params) => (
+            <TextField focused {...params} label={t('user')} placeholder={t('select_multiple')} />
+          )}
         />
       </Grid>
 
@@ -375,9 +388,9 @@ const CashCollectionReport = () => {
         <MuiAutoComplete
           label={t('service_type')}
           name="service_type"
-          value={watch("service_type")?.id}
+          value={watch('service_type')?.id}
           list={apptServiceTypeList}
-          getOptionLabel={option => option?.name || ""}
+          getOptionLabel={(option) => option?.name || ''}
           control={control}
           rules={{
             required: false,
