@@ -436,7 +436,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         practitioner_id: aptsearchObj?.staff_id || "",
         specialty_id:  aptsearchObj?.speciality_id || "",
         appointment_id: aptsearchObj?.id || "",
-        patient_id: parseInt(id)|| "",
+        patient_id: parseInt(id)|| "", 
         templates: [templateObj] || [],
     };  
 
