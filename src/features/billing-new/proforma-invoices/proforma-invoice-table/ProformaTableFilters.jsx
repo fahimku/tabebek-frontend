@@ -15,7 +15,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const dispatch = useDispatch();
   const { proformaFilterObj } = useSelector((state) => state.ProformaInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
+  const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [doctors, setDoctors] = useState([]);
 

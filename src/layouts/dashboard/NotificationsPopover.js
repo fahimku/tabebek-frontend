@@ -42,6 +42,7 @@ import { GetQuickSettings } from 'src/features/business-unit/Users/config/UsersA
 import { handleProfileData, handleProfileRoles } from 'src/features/authentication/config/AuthSlice';
 import { GetSingleRole } from 'src/features/business-unit/Roles/config/RolesApi';
 import { RoleHasPermission } from 'src/features/authentication/config/AuthApi';
+import { handleCalSlot } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 // ----------------------------------------------------------------------
 
@@ -121,6 +122,7 @@ export default function NotificationsPopover() {
   const audioPlayer = useRef(null);
   const { notificationList, notificationCount } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleApptData, apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   // console.log({ notificationList, notificationCount });
 
   const [open, setOpen] = useState(false);
@@ -139,13 +141,22 @@ export default function NotificationsPopover() {
         console.log({ payload });
         dispatch(handleNotifications({ check: 'NOTIFY_COUNT', newObj: payload }));
         if (payload?.data?.type === 'Appointment' && location?.pathname === '/appointment') {
-          dispatch(ViewSingleAppt(payload?.data?.main_id))
-            .unwrap()
-            .then(({ data }) => {
-              dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-              // dispatch(handleNotify(false));
-            });
-          dispatch(handleNotify(true));
+          if (apptModal && singleApptData?.id == payload?.data?.main_id) {
+            console.log({ singleApptData });
+            dispatch(ViewSingleAppt(payload?.data?.main_id))
+              .unwrap()
+              .then(({ data }) => {
+                dispatch(
+                  handleCalSlot({
+                    check: 'event',
+                    sObj: data?.data,
+                  })
+                );
+                dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+                // dispatch(handleNotify(false));
+              });
+            dispatch(handleNotify(true));
+          }
         } else if (payload?.data?.type === 'Appointment' && location?.pathname === '/clinical') {
           dispatch(handleNotify(true));
         } else if (payload?.data?.type === 'User Quick Settings') {

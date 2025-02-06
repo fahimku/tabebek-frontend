@@ -71,27 +71,24 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const handleSubmitPending = () => {
     const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
     const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
-    var arr1 = [];
-    var arr2 = [];
-    serviceList?.map((item) => {
-      var isTrue = reviewedSelectedArr?.find((i) => i?.id === item?.id);
-      if (isTrue) {
+
+    let selectedServices = new Set();
+    let unselectedServices = new Set();
+
+    serviceList?.forEach((item) => {
+      const isSelected = reviewedSelectedArr?.some((i) => i?.id === item?.id);
+
+      if (isSelected) {
         if (item?.type === 'Service') {
-          arr1.push(item?.id);
-        }
-        if (item?.type === 'Package') {
-          item?.services?.map((j) => {
-            arr1.push(j?.id);
-          });
+          selectedServices.add(item?.id);
+        } else if (item?.type === 'Package') {
+          item?.services?.forEach((j) => selectedServices.add(j?.id));
         }
       } else {
         if (item?.type === 'Service') {
-          arr2.push(item?.id);
-        }
-        if (item?.type === 'Package') {
-          item?.services?.map((j) => {
-            arr2.push(j?.id);
-          });
+          unselectedServices.add(item?.id);
+        } else if (item?.type === 'Package') {
+          item?.services?.forEach((j) => unselectedServices.add(j?.id));
         }
       }
     });
@@ -111,25 +108,24 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       approval_expiry_date: expDate,
       preauth: preauth || '',
       remarks: remarks,
-      item_ids: arr1?.toString(),
-      unCheckeServices: arr2?.toString(),
+      item_ids: Array.from(selectedServices).toString(),
+      unCheckeServices: Array.from(unselectedServices).toString(),
       activity_log: '',
       comment: '',
     };
 
-    if (arr1?.length === 0) toast.warn('Please select atleast one service.');
-    else {
+    console.log({ body, selectedServices, unselectedServices });
+
+    if (selectedServices.size === 0) {
+      toast.warn('Please select at least one service.');
+    } else {
+      return;
       dispatch(ReviewAprStatus(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            if (serviceList?.length === arr1?.length && status !== 'Reviewed') {
-              dispatch(
-                handleApprovalList({
-                  check: 'reviewed',
-                  id: selectedId,
-                })
-              );
+            if (serviceList?.length === selectedServices.size && status !== 'Reviewed') {
+              dispatch(handleApprovalList({ check: 'reviewed', id: selectedId }));
               dispatch(handleEmptyData());
             }
             close();
