@@ -711,6 +711,7 @@ const CreateBulkAppointments = () => {
             label={t('duration')}
             isRequired={true}
             disableClearable={true}
+            disabled={true}
             list={calSlotObj?.duration?.split(',') || []}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}

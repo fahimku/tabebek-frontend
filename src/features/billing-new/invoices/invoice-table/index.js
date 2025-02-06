@@ -413,7 +413,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
-      {invoicePrintData && (
+      {invoicePrintData?.invoices?.length > 0 && (
         <PrintComponent
           text={'Print Invoice'}
           onPrintOpen={() => setInvoicePrintData(null)}

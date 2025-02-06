@@ -72,7 +72,9 @@ const RecurringApptTable = ({ watch, control }) => {
   const { apptStatusList, appointmentAvaliablity } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
  
- const apptStatusData = apptStatusList?.filter(item => item?.name !== "Rescheduled" && item?.name !== "Cancelled")
+  const apptStatusData = apptStatusList?.filter(item => item?.name !== "Rescheduled" && item?.name !== "Cancelled")
+  
+  
 
   console.log(recurringList);
 
@@ -135,16 +137,16 @@ const RecurringApptTable = ({ watch, control }) => {
     
           // selector: (row) => row?.speciality || '',
       cell: (row, index) => {
-          
+          console.log(row)
         return (
               <Box width={'100%'}>
                 <Autocomplete
                   name="appointment_status"
                   label={t('')}
                   fullWidth
-                  value={ row?.appt_status_information || watch("appointment_status")}
+              value={row?.appt_status_information || watch("appointment_status")}
                   disableClearable={true}
-                  disabled={!singleApptData?.id}
+                  disabled={!singleApptData?.recuring_appointment?.appointments?.some(recurringItem => recurringItem.id === row.id)}
                   options={apptStatusData || []}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   getOptionLabel={(option) => option?.name || ''}

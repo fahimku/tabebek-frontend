@@ -164,7 +164,13 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 const InvPrintFormate = ({ invItem, buInfo }) => {
-  const aptInfo = JSON.parse(invItem?.invoice_information?.appointment_info || null);
+  let aptInfo = {};
+  try {
+    aptInfo = JSON.parse(invItem?.invoice_information?.appointment_info || '{}');
+  } catch (error) {
+    console.error('Invalid JSON in appointment_info:', error);
+  }
+
   return (
     <>
       <View style={[styles.gridContainer, styles.mb40]}>
@@ -181,8 +187,10 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             <Text style={styles.titleEng1}>
               Name / <Text style={styles.titleArabic1}>اسم </Text>
             </Text>
-            <Text style={styles.titleArabic1}>{`${invItem?.first_name || ''} ${invItem?.middle_name || ''} ${
-              invItem?.family_name || ''
+            <Text
+              style={styles.titleArabic1}
+            >{`${invItem?.patient_information?.first_name ?? ''} ${invItem?.patient_information?.middle_name ?? ''} ${
+              invItem?.patient_information?.family_name ?? ''
             }`}</Text>
           </View>
 
@@ -190,21 +198,23 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             <Text style={styles.titleEng1}>
               MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
             </Text>
-            <Text style={styles.titleArabic1}>{`${invItem?.patient_mrn || '-'}`}</Text>
+            <Text style={styles.titleArabic1}>{`${invItem?.patient_information?.patient_mrn || '-'}`}</Text>
           </View>
 
           <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
               Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
             </Text>
-            <Text style={styles.titleArabic1}>{`${invItem?.country_name || '-'}`}</Text>
+            <Text
+              style={styles.titleArabic1}
+            >{`${invItem?.patient_information?.country_information?.name || '-'}`}</Text>
           </View>
 
           <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
               Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
             </Text>
-            <Text style={styles.titleArabic1}>{`${invItem?.iqama_id_no || '-'}`}</Text>
+            <Text style={styles.titleArabic1}>{`${invItem?.patient_information?.iqama_id_no || '-'}`}</Text>
           </View>
 
           <View style={styles.mtb3}>
@@ -335,6 +345,7 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
                 </View>
               </>
             )}
+
             <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
               <Text style={styles.subtitle2}>Net(Amt)</Text>
               <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
@@ -378,51 +389,59 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </View>
             </View>
           ))}
-          {invItem?.packages?.map((item) => (
-            <View style={styles.tableRow} key={item.id}>
-              <View style={[styles.tableCell_6, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>{item?.code}</Text>
+          {invItem?.packages &&
+            invItem?.packages?.length > 0 &&
+            invItem?.packages?.map((item) => (
+              <View style={styles.tableRow} key={item.id}>
+                <View style={[styles.tableCell_6, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.code}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{item?.english_description}</Text>
+                </View>
+                <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{item?.quantity}</Text>
+                </View>
+                <View style={[styles.tableCell_4, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
+                </View>
+                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+                </View>
+                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+                </View>
+                {invItem?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                  <>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+                    </View>
+                  </>
+                )}
+                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+                </View>
               </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.english_description}</Text>
-              </View>
-              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.quantity}</Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-              </View>
-              {invItem?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
-                <>
-                  <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-                  </View>
-                  <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                  </View>
-                </>
-              )}
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-              </View>
-            </View>
-          ))}
+            ))}
         </View>
       </View>
 
       <View style={[styles.tableRow1, styles.noBorder]}>
         <View style={styles.tableCell_4}>
-          <Image source={invItem?.cash_barcode} style={{ marginBottom: 10 }} />
-          <View style={[styles.mtb3, { marginLeft: 9 }]}>
-            <Text style={styles.titleEng1}>Invoice Created by:</Text>
-            <Text style={styles.titleArabic1}>{`${invItem?.invoice_information?.created_by || '-'}`}</Text>
-          </View>
+          {invItem?.invoice_status !== 'Draft' && (
+            <>
+              <Image source={invItem?.cash_barcode} style={{ marginBottom: 10 }} />
+              <View style={[styles.mtb3, { marginLeft: 9 }]}>
+                <Text style={styles.titleEng1}>Invoice Created by:</Text>
+                <Text
+                  style={styles.titleArabic1}
+                >{`${invItem?.invoice_information !== '' ? invItem?.invoice_information?.created_by : '-'}`}</Text>
+              </View>
+            </>
+          )}
         </View>
         <View style={styles.tableCell_5}>
           <View style={[styles.tableRow1, styles.noBorder]}>
@@ -547,7 +566,7 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </View>
           </View>
 
-          {invItem?.credit_company_id ? (
+          {invItem?.credit_company_id !== null ? (
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
@@ -560,6 +579,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </View>
             </View>
           ) : (
+            invItem?.payment_method &&
+            invItem?.payment_method?.length > 0 &&
             invItem?.payment_method?.map((modeItem) => {
               return (
                 <>
@@ -618,6 +639,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
   );
 };
 
+
+
 export default function MultiInvoiceprint({ invoice, printedBy }) {
   // console.log(invoice, 'invoice');
   const buInfo = invoice?.business_unit_info;
@@ -625,7 +648,7 @@ export default function MultiInvoiceprint({ invoice, printedBy }) {
     <Document>
       {invoice?.invoices?.map((i) => {
         return (
-          <Page style={styles.page}>
+          <Page style={styles.page} key={i?.id}>
             <InvPrintFormate invItem={i} buInfo={buInfo} />
             {/* page numbering */}
             {printedBy && (
