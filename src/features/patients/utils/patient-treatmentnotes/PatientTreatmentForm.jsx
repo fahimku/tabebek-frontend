@@ -35,10 +35,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const { patientSingleTreatmentNote, singleNoteId } = useSelector((state) => state.PatientSlice);
   const {attendanceFormsList } = useSelector((state) => state.ApptFormsSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-
-  console.log(logedInBUObj,"logedInBUObj");
-  
+  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;  
 
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -649,7 +646,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           </>
         )}
 
-        {patientSingleTreatmentNote?.content && (
+        {/* {patientSingleTreatmentNote?.content && (
           <Grid
             item
             xs={12}
@@ -661,7 +658,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             <MuiSubmitBtn variant="contained" text="save" onClick={() => handleSubmitForm('save')} />
             <MuiSubmitBtn variant="contained" text="draft" onClick={() => handleSubmitForm('Finalize')} />
           </Grid>
-        )}
+        )} */}
       </Grid>
     </>
   );
