@@ -55,7 +55,7 @@ const ApptLogs = () => {
           {singleApptLogs?.map((item) => {
             var userName = `${item?.created_information?.name || ''}: ` || '';
             var msg = item?.message ? `${item?.message}: ` : '';
-            var logDate = `${moment(item?.action_date).format('DD-MM-YYYY')}, `;
+            var logDate = moment(item?.action_date).format('DD-MM-YYYY') + " " + "," + " " ;
             var logTime = `${moment(item?.action_date).format('h:mm A')}.`;
             var logString = ``;
 
@@ -82,19 +82,19 @@ const ApptLogs = () => {
             }
 
             if (item?.message === 'Activity Log' && item?.properties) {
-              var newString = `Changed from `;
+              var newString = ` Changed from `;
 
               Object.entries(item?.properties?.old).forEach(([key1, value1]) => {
                 Object.entries(item?.properties?.attributes).forEach(([key2, value2]) => {
                   if (key1 === key2) {
                     newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')}: ${
-                      value2 || '" "'
+                      value2 || '" " '
                     }`;
                   }
                 });
               });
 
-              logString = `${userName} ${msg} ${newString}, ${logDate} ${logTime}`;
+              logString = userName + " " +  msg + " " + newString + ", " +  logDate +   logTime ;
             }
             return (
               <TimelineItem key={item?.id}>
