@@ -489,8 +489,8 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             newTemplate={true}
             onAddNewTemplate={onAddNewTemplate}
           />
-          </Box>
-          </Grid>
+        </Box>
+        </Grid>
       );
     },
     [selectedTemplate]
@@ -517,7 +517,7 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
 
         <Grid item xs={12} md={6}>
           {singleNoteId ? (
-            ""
+            null
           ) : (
             <>
               <MuiAutoComplete
@@ -540,11 +540,12 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
 
         <Grid item xs={12} md={6}>
           {singleNoteId ? (
-            <MuiTextField
-              label=""
-              inputValue={patientSingleTreatmentNote?.appointment_informaion?.appointment_date}
-              disabled={true}
-            />
+            // <MuiTextField
+            //   label=""
+            //   inputValue={patientSingleTreatmentNote?.appointment_informaion?.appointment_date}
+            //   disabled={true}
+            // />
+            null
           ) : (
             <>
               <MuiAutoComplete
@@ -599,7 +600,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         ) : (
           <>
           {singleNoteId ? 
+            <Grid item xs={12}>
             <TemplateSignatureForm editTemplate={true} templateID={singleNoteId} onUpdateTemplate={onUpdateTemplate}/>
+            </Grid>
             :
             loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
           }
