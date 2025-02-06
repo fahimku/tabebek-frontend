@@ -140,26 +140,30 @@ const ProformaInvTable = ({ customerID, buID, close }) => {
 
   const handlePatientName = (newValue) => {
     setValue('patient_id', newValue || '');
-    fetchList();
+    // fetchList();
   };
 
   const handleDocName = (newValue) => {
     setValue('staff_id', newValue);
-    fetchList();
+    // fetchList();
   };
 
   const handlePolicy = (e, newValue) => {
     setSelectedPolicy(newValue);
-    fetchList(newValue);
+    // fetchList(newValue);
   };
 
   const handleStartDate = (newValue) => {
     setValue('start_date', newValue);
-    fetchList();
+    // fetchList();
   };
 
   const handleEndDate = (newValue) => {
     setValue('end_date', newValue);
+    // fetchList();
+  };
+
+  const handleFilter = () => {
     fetchList();
   };
 
@@ -341,6 +345,16 @@ const ProformaInvTable = ({ customerID, buID, close }) => {
             label={t('end_date')}
             selected={watch('end_date')}
             onChange={(date) => handleEndDate(date)}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiSubmitBtn
+            variant="contained"
+            type="button"
+            width="5.5rem"
+            height="2.2rem"
+            text="Filter"
+            onClick={() => handleFilter()}
           />
         </Grid>
         <Grid item xs={12}>
