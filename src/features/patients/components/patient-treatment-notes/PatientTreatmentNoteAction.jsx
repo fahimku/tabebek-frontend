@@ -2,7 +2,7 @@ import { Box, IconButton, MenuItem, Stack, Typography } from '@mui/material';
 import React, {useEffect, useState, useRef} from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { InvoiceToolbar } from '../../utils/patient-treatmentnotes/treatmentnote-print';
 import TreatmentNoteInvoicePDF from '../../utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
@@ -13,16 +13,21 @@ import { useReactToPrint } from "react-to-print";
 import { Delete, Edit } from '@mui/icons-material';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from "i18next";
+import SendToPApptTemplateForm from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/SendToPApptTemplateForm';
+import ShareIcon from '@mui/icons-material/Share';
 
 const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) => {
   const dispatch = useDispatch();
   const printRef = useRef();  
-
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const businessUnitId = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0].id : null;    
+  
   const [menu, setMenu] = useState(null);
   const [isReadyToPrint, setIsReadyToPrint] = useState(false);
   const [invoiceData, setInvoiceData] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (isConfirm) {
@@ -159,6 +164,10 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
       </div>
     );
   });
+
+  const handleShareWithPatient = () => {
+    setShow(true);
+  };  
   
   return (
     <>
@@ -171,32 +180,42 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
       >
         {/* <InvoiceToolbar handleOpen={handleOpen}>
           <TreatmentNoteInvoicePDF invoice={singleNote} />
-        </InvoiceToolbar> */}        
+        </InvoiceToolbar> */}    
+            
         <IconButton
           onClick={(event) => {
             setMenu(event.currentTarget);
           }}
+          sx={{
+            visibility: singleNote.practitioner_status === 'Approved' && singleNote.share_status === 'Approved' ? 'hidden' : 'unset',
+          }}
         >
           <MoreVertIcon />
         </IconButton>
-        {menu && singleNote?.clinic_note_status !== 'Finalize' && (
+        {menu && 
+        <>
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {singleNote?.clinic_note_status !== 'Finalize' && <>
-            {/* // <MenuItem onClick={() => handleEdit()}>Edit</MenuItem> */}
+            {/* {singleNote?.clinic_note_status !== 'Finalize' && <> */}
+            {(singleNote.practitioner_status === 'Draft' && singleNote.share_status === 'Draft') &&
+              <MenuItem 
+                onClick={() => handleShareWithPatient()}
+                sx={menuItemStyle} 
+              >
+                <ShareIcon sx={{ mr: 1 }}/> Share
+              </MenuItem>
+            }
             <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
               <Edit sx={{ mr: 1 }} /> Edit
             </MenuItem>
             <MenuItem onClick={() => {setOpenDelete(true)}} sx={menuItemStyle} >
               <Delete sx={{ mr: 1 }} /> Delete
-              </MenuItem>
-              </>
-            }
+              </MenuItem>  
           </DropDown>
-          
-        )}
+          </>
+        }
         <Box 
           sx={{
-            visibility: singleNote.practitioner_status === 'Approved' && singleNote.share_status === 'Approved' ? 'unset' : 'hidden',
+            visibility: singleNote.practitioner_status === 'Approved' || singleNote.share_status === 'Approved' ? 'unset' : 'hidden',
           }}
         >
           <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -223,6 +242,7 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
                   </Typography>
               </MuiModal>
         )}
+        <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={singleNote} businessUnitId={businessUnitId}/>
       </Box>
     </>
   );

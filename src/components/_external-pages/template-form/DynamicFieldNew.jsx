@@ -42,15 +42,12 @@ import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { m } from 'framer-motion';
 
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef(null);
-  console.log(templateData,"templateData");
-  console.log(editTemplate,"editTemplate");
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections : content);
@@ -3048,6 +3045,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   });
 
   console.log(sectionContent,"sectionContent");
+  console.log(templateData,"templateData");
+
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
       {sectionContent && renderSections(sectionContent, language)}

@@ -26,6 +26,7 @@ import TemplateSignatureForm from 'src/components/_external-pages/template-form/
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { ApptFormsSearch, AssignPatientTemplateToAppt } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
+import { GetApptStaff } from '../../../schedules/add-update-appt/config/AddUpdateApptApi';
 
 const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const dispatch = useDispatch();
@@ -45,31 +46,66 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
   const [aptsearchObj, setAptSearchObj] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(); 
   const [templateData, setTemplateData] = useState(); 
+  const [practitionerList, setPractitionerList] = useState([]); 
+  const [practitionerSearch, setPractitionerSearch] = useState('');
+  const [practitionerSearchObj, setPractitionerSearchObj] = useState(null);
+  const [practitionerLoading, setPractitionerLoading] = useState(false);
+
 
   useEffect(() => {
-    // if (dataFetchRef.current) return;
-    // dataFetchRef.current = true;
-    // dispatch(
-    //   SinglePatientApt({
-    //     patient_id: id,
-    //     text: '',
-    //   })
-    // );
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
     if (!singleNoteId) {
-      dispatch(
-        ApptFormsSearch({ 
-          business_unit_id: '',
-          staff_id: '',
-          speciality_id: '',
-          patient_id: id,
-          search: '',
-          template_type: '',
-          start_point: 0,
-          limit: 100000,
-        })
-      );
-    }
-  }, []);
+      setPractitionerLoading(true);
+      dispatch(GetApptStaff()).then((res) => {
+        if(res.payload.data.success) {
+          setPractitionerList(res.payload.data.data)
+          setPractitionerLoading(false);
+          setAptLoading(true);
+          dispatch(
+            SinglePatientApt({
+            patient_id: id,
+            text: '',
+            staff_id: ''
+          })).then((res) => {
+            if(res.payload.data.success) {
+              setAptLoading(false);
+              // setAptSearchObj(res.payload.data.data[0]);
+            } 
+          })
+          // dispatch(
+          //   ApptFormsSearch({ 
+          //     business_unit_id: aptsearchObj?.business_unit || '',
+          //     staff_id: aptsearchObj?.staff_id || '',
+          //     speciality_id: aptsearchObj?.speciality_id || '',
+          //     patient_id: id,
+          //     appointment_id: aptsearchObj?.id || "",
+          //     search: '',
+          //     template_type: '',
+          //     start_point: 0,
+          //     limit: 100000,
+          //   })
+          // );
+        } 
+      })
+  }
+    // dispatch(TemplateNoteSearch(''));
+    // if (!singleNoteId) {
+    //   dispatch(
+    //     ApptFormsSearch({ 
+    //       business_unit_id: '',
+    //       staff_id: '',
+    //       speciality_id: '',
+    //       patient_id: id,
+    //       appointment_id: '',
+    //       search: '',
+    //       template_type: '',
+    //       start_point: 0,
+    //       limit: 100000,
+    //     })
+    //   );
+    // }
+  }, []);  
 
   //  call debounce callback for search
   const handlePatientSearch = useCallback(
@@ -109,6 +145,11 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         } 
       });
     }
+    else {
+      setLoading(false);
+      setTemplateData();
+      setSelectedTemplate();
+    }
   };
 
   //  call debounce callback for search
@@ -134,15 +175,74 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
 
   const handleAptKeyDown = (e) => {
     const { value } = e.target;
+  
     if (value.length !== '' && value !== undefined) {
       setAptLoading(true);
-      reset();
+      // reset();
       handleAptSearch(value);
     }
   };
 
-  const handleAptObj = (newValue) => {
+  const handleAptObj = (newValue) => {   
+    console.log(newValue,"newValue");
     setAptSearchObj(newValue);
+    if (newValue?.id) {
+      // reset();
+      // dispatch(GetPatientSingleTreatmentNote(newValue?.id));
+      setSearchObj(null);
+      setSelectedTemplate();
+      setLoading(true);
+      dispatch(
+        ApptFormsSearch({ 
+          business_unit_id: newValue?.business_unit_id || '',
+          staff_id: newValue?.staff_id || '',
+          speciality_id: newValue?.speciality_id || '',
+          patient_id: id,
+          appointment_id: newValue?.appointment_id || "",
+          search: '',
+          template_type: '',
+          start_point: 0,
+          limit: 100000,
+        })
+    ).then((res) => {
+        if(res.payload.data.success) {
+          setLoading(false);
+        } 
+      })
+    }
+    else {
+      setLoading(false);
+      setTemplateData();
+      setSelectedTemplate();
+      setSearchObj(null);
+    }
+  };
+
+  const handlePractitionerObj = (newValue) => {   
+    setPractitionerSearchObj(newValue);
+    if (newValue?.id) {
+      setAptLoading(true);
+      setAptSearchObj(null);
+      dispatch(
+        SinglePatientApt({
+        patient_id: id,
+        text: '',
+        staff_id: newValue?.id
+      })).then((res) => {
+        if(res.payload.data.success) {
+          setAptLoading(false);
+        } 
+      })
+    }
+    else {
+      setLoading(false);
+      setTemplateData();
+      setAptSearchObj(null);
+      setSelectedTemplate();
+      setSearchObj(null);
+    }
+    
+
     // if (newValue?.id) {
     //   reset();
     //   dispatch(GetPatientSingleTreatmentNote(newValue?.id));
@@ -332,11 +432,11 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
     };
 
     const saveObj = {
-        business_unit_id: logedInBUObj?.id || "",
-        practitioner_id: "",
-        specialty_id:  "",
-        appointment_id: "",
-        patient_id: id || "",
+        business_unit_id: aptsearchObj?.business_unit_id || "",
+        practitioner_id: aptsearchObj?.staff_id || "",
+        specialty_id:  aptsearchObj?.speciality_id || "",
+        appointment_id: aptsearchObj?.id || "",
+        patient_id: parseInt(id)|| "", 
         templates: [templateObj] || [],
     };  
 
@@ -389,13 +489,15 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             newTemplate={true}
             onAddNewTemplate={onAddNewTemplate}
           />
-          </Box>
-          </Grid>
+        </Box>
+        </Grid>
       );
     },
     [selectedTemplate]
   );
 
+  console.log(aptsearchObj,"aptsearchObj");
+  
   return (
     <>
       <Grid container sx={treatmentFormStyle} marginTop={0} spacing={2}>
@@ -412,14 +514,67 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             </HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={12}>
+
+        <Grid item xs={12} md={6}>
+          {singleNoteId ? (
+            null
+          ) : (
+            <>
+              <MuiAutoComplete
+                name="select_practitioner"
+                label={t('Select Practitioner')}
+                placeholder="Search..."
+                loading={practitionerLoading}
+                list={practitionerList}
+                getOptionLabel={(option) => option && option?.name}
+                inputValue={practitionerSearch}
+                onInputChange={(newValue) => setPractitionerSearch(newValue)}
+                // handleKeyDown={(e) => handlePractitionerKeyDown(e)}
+                value={practitionerSearchObj}
+                changehandler={(newValue) => handlePractitionerObj(newValue)}
+                endIcon={practitionerLoading && <CircularProgress color="inherit" size={20} />}
+              />
+            </>
+          )}
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          {singleNoteId ? (
+            // <MuiTextField
+            //   label=""
+            //   inputValue={patientSingleTreatmentNote?.appointment_informaion?.appointment_date}
+            //   disabled={true}
+            // />
+            null
+          ) : (
+            <>
+              <MuiAutoComplete
+                name="select_apt"
+                label={t('Select Appointment')}
+                placeholder="Search..."
+                loading={aptLoading}
+                list={singlePatientAptList}
+                getOptionLabel={(option) => 
+                  option?.appointment_id ? `Apt No.${option?.appointment_id}, ${option?.doctor_name}, ${option?.appointment_date}, ${option?.start_time}` : ''}
+                inputValue={aptsearch}
+                onInputChange={(newValue) => setAptSearch(newValue)}
+                // handleKeyDown={(e) => handleAptKeyDown(e)}
+                value={aptsearchObj}
+                changehandler={(newValue) => handleAptObj(newValue)}
+                endIcon={aptLoading && <CircularProgress color="inherit" size={20} />}
+              />
+            </>
+          )}
+        </Grid>
+
+        <Grid item xs={12} md={6}>
           {singleNoteId ? (
             // <MuiTextField label="" inputValue={patientSingleTreatmentNote?.template_informaion?.name} disabled={true} />
             null
           ) : (
             <MuiAutoComplete
               name="search_template"
-              label="Template"
+              label="Select Template"
               placeholder="Choose"
               loading={loading}
               list={attendanceFormsList}
@@ -430,37 +585,11 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
               value={searchObj} 
               changehandler={(newValue) => handleSearchObj(newValue)}
               endIcon={loading && <CircularProgress color="inherit" size={20} />}
+              disabled={aptsearchObj ? false : true}
             />
           )}
         </Grid>
-        {/* <Grid item xs={12} md={5}>
-          {singleNoteId ? (
-            <MuiTextField
-              label=""
-              inputValue={patientSingleTreatmentNote?.appointment_informaion?.appointment_date}
-              disabled={true}
-            />
-          ) : (
-            <>
-              <MuiAutoComplete
-                name="select_apt"
-                label={t('select appointment')}
-                placeholder="search..."
-                loading={aptLoading}
-                list={singlePatientAptList}
-                getOptionLabel={(option) =>
-                  `Apt No.${option?.appointment_id}, ${option?.appointment_date}, ${option?.start_time}` || ''
-                }
-                inputValue={aptsearch}
-                onInputChange={(newValue) => setAptSearch(newValue)}
-                handleKeyDown={(e) => handleAptKeyDown(e)}
-                value={aptsearchObj}
-                changehandler={(newValue) => handleAptObj(newValue)}
-                endIcon={aptLoading && <CircularProgress color="inherit" size={20} />}
-              />
-            </>
-          )}
-        </Grid> */}
+        
 
         {loading ? (
           [1, 2, 3, 4, 5, 6, 7, 8]?.map((item) => (
@@ -471,7 +600,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         ) : (
           <>
           {singleNoteId ? 
+            <Grid item xs={12}>
             <TemplateSignatureForm editTemplate={true} templateID={singleNoteId} onUpdateTemplate={onUpdateTemplate}/>
+            </Grid>
             :
             loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
           }
