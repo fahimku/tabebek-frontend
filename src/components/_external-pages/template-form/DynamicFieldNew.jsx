@@ -42,7 +42,6 @@ import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { m } from 'framer-motion';
 
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
   const dispatch = useDispatch();

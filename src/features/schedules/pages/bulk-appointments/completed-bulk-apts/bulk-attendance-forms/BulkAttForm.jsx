@@ -85,7 +85,6 @@ const BulkAttForm = () => {
     consentData?.appointment_information?.length > 0 ? consentData?.appointment_information[0] : null;
 
   const patientInfo = apptFirstIndex?.patient_information;
-  console.log({ hash });
 
   useEffect(() => {
     if (fetchRef.current) return;
