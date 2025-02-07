@@ -36,6 +36,7 @@ import ApptMyPackages from './appt-my-packages';
 import ApptForms from './appt-forms';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
+import { handleNotify } from 'src/services/shared/SharedSlice';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -47,6 +48,7 @@ const AddUpdateAppt = () => {
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+  const { isNotify } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     appointment,
@@ -424,6 +426,10 @@ const AddUpdateAppt = () => {
   };
 
   useEffect(() => {
+    if (isNotify) {
+      updateApptApi();
+      if (isNotify) dispatch(handleNotify(false));
+    }
     if (newApptFetch.current) return;
     newApptFetch.current = true;
     dispatch(
@@ -440,7 +446,7 @@ const AddUpdateAppt = () => {
     } else {
       addAppApi();
     }
-  }, []);
+  }, [isNotify]);
 
   useEffect(() => {
     const checkTime = () => {

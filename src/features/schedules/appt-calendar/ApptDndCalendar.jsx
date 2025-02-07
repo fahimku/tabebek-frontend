@@ -324,10 +324,11 @@ const ApptDndCalendar = () => {
           slotGroupPropGetter={slotGroupPropGetter}
           slotPropGetter={slotPropGetter}
           eventPropGetter={(event, start, end, isSelected) => {
+            console.log(event);
             const isClassClr = event?.appointment_id
-              ? event?.appt_status_information?.is_allow_colour
-                ? event?.appt_status_information?.colour
-                : event?.service_type_information?.colour || ''
+              ? event?.service_type_information?.is_allow_colour
+              ? event?.service_type_information?.colour || ''
+              : event?.appt_status_information?.colour
               : event?.class_id
                 ? event?.color || '#ffa4ead9'
                 : event?.color || '#c1c1c1';

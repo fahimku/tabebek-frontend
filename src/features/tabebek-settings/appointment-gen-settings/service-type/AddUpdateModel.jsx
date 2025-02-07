@@ -114,11 +114,23 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={3}>
+        <Grid item xs={12}>
           <FormGroup>
             <MuiCheckBox
               name="status"
               label={t('in_active?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
+        </Grid>
+        <Grid item xs={12}>
+          <FormGroup>
+            <MuiCheckBox
+              name="is_allow_colour"
+              label={t('Allow Color?')}
               control={control}
               rules={{
                 required: false,
