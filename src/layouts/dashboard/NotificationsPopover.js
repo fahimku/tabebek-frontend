@@ -138,11 +138,9 @@ export default function NotificationsPopover() {
     .then((payload) => {
       if (payload?.notification) {
         audioPlayer.current.play();
-        console.log({ payload });
         dispatch(handleNotifications({ check: 'NOTIFY_COUNT', newObj: payload }));
         if (payload?.data?.type === 'Appointment' && location?.pathname === '/appointment') {
           if (apptModal && singleApptData?.id == payload?.data?.main_id) {
-            console.log({ singleApptData });
             dispatch(ViewSingleAppt(payload?.data?.main_id))
               .unwrap()
               .then(({ data }) => {

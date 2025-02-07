@@ -246,7 +246,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>
                   {
                     invoice?.create_date ? moment(invoice?.create_date).format('MMMM YYYY') : '-'
-                    // 'December 2024'
+                    // 'January 2025'
                   }
                 </Text>
               </View>
