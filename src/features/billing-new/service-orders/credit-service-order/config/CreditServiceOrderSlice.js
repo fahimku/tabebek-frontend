@@ -462,8 +462,8 @@ const CreditServiceOrderSlice = createSlice({
           totalCreditVatExmpt,
           totalCreditReceivableVat,
           totalPatientVat,
-        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
-
+        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax,payload?.type);
+        console.log(payload?.type)
         coInsWithVat = totalPatientShare + totalPatientVat;
         netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
         net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
@@ -474,7 +474,7 @@ const CreditServiceOrderSlice = createSlice({
           net_before_vat: totalBeforeVat,
           tax: totalVatAmount,
           // cash_invoice_information
-          citizen_vat_exemption: totalVatExmpt,
+          citizen_vat_exemption:payload?.type === "ID" ?  totalVatExmpt : 0,
           net_amount: netAmount,
           quantity: totalQty,
           co_insurance_with_vat: coInsWithVat,

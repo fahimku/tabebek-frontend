@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
+export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
@@ -20,9 +20,10 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
       var servicePkgObj = { ...item };
 
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        const isExempt = item?.vat_exemption
-          ? item?.vat_exemption > 0
-          : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        // const isExempt = item?.vat_exemption
+        //   ? item?.vat_exemption > 0
+        //   : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        const isExempt = type === "ID";
         var iDiscAmt = parseFloat(item?.discount_amount || 0);
         var iPrice = parseFloat(item?.price || 0);
         var iQty = parseFloat(item?.quantity || 0);
@@ -119,9 +120,10 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
         var pkgPatientShare = 0;
         item?.services?.map((sI) => {
           var iQty = parseFloat(item?.quantity || 0);
-          const isExempt = sI?.vat_exemption
-            ? sI?.vat_exemption > 0
-            : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+          // const isExempt = sI?.vat_exemption
+          //   ? sI?.vat_exemption > 0
+          //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+          const isExempt = type === "ID";
           var sIPrice = parseFloat(sI?.price || 0);
           var sIQty = parseFloat(sI?.actual_quantity || 0);
           var sIDisc = parseFloat(sI?.discount || 0);

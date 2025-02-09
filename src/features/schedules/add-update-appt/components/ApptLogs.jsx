@@ -60,25 +60,25 @@ const ApptLogs = () => {
             var logString = ``;
 
             if (item?.message === 'Appointment Created') {
-              logString = `${userName} ${msg} with Appointment Id: ${item?.appointment_id}, ${logDate} ${logTime}`;
+              logString = `${userName} ${msg} with Appointment Id: ${item?.appointment_id}, ${logDate} ${logTime}  `;
             }
 
             if (item?.message === 'Invoice Created') {
               var invString = item?.draft_number
                 ? `Draft No.: ${item?.draft_number}`
                 : `Receipt No.: ${item?.performa_number || item?.invoice_number}`;
-              logString = `${userName} ${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}`;
+              logString = `${userName} ${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}  `;
             }
 
             if (item?.message === 'Receipt Created') {
               var reciptString = item?.draft_number
                 ? `Draft No.: ${item?.draft_number}`
                 : `Receipt No.: ${item?.receipt_number}`;
-              logString = `${userName} ${msg} with ${reciptString}, ${logDate} ${logTime}`;
+              logString = `${userName} ${msg} with ${reciptString}, ${logDate} ${logTime}  `;
             }
 
             if (item?.message === 'Bulk Created') {
-              logString = `${userName} ${msg} ${logDate} ${logTime}`;
+              logString = `${userName} ${msg} ${logDate} ${logTime} `;
             }
 
             if (item?.message === 'Activity Log' && item?.properties) {
@@ -87,14 +87,14 @@ const ApptLogs = () => {
               Object.entries(item?.properties?.old).forEach(([key1, value1]) => {
                 Object.entries(item?.properties?.attributes).forEach(([key2, value2]) => {
                   if (key1 === key2) {
-                    newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')}: ${
-                      value2 || '" " '
-                    }`;
+                    newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')} :  ${
+                      value2 || '" "  , '
+                    }   ,  `;
                   }
                 });
               });
 
-              logString = userName + " " +  msg + " " + newString + ", " +  logDate +   logTime ;
+              logString = userName + " " +  msg + " " + newString + " " +  logDate +   logTime ;
             }
             return (
               <TimelineItem key={item?.id}>

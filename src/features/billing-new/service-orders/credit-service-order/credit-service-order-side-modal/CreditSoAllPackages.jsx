@@ -97,6 +97,7 @@ const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
               c_id: soPatient?.patient_id?.country_id,
               coInsPatientShare: selectedPatientCredit?.patient_share,
               coInsMax: selectedPatientCredit?.maximum_payable,
+              type: soPatient?.patient_id?.id_type
             })
           );
         }

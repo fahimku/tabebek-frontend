@@ -84,6 +84,7 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
+        type: soPatient?.patient_id?.id_type
       })
     );
   };

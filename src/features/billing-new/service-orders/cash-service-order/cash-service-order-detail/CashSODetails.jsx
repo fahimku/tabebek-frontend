@@ -207,6 +207,7 @@ const CashSODetails = () => {
                     handleCashMultiStaffServices({
                       check: 'CASH_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
                   dispatch(setSOLoading(false));

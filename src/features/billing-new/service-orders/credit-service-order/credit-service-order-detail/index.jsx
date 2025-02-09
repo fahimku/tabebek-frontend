@@ -267,6 +267,7 @@ const CreditServiceOrderMain = () => {
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.credit_customer_information?.maximum_payable,
                       coInsPatientShare: newObj?.credit_customer_information?.patient_share,
+                      type: soPatient?.patient_id?.id_type,
                     })
                   );
 

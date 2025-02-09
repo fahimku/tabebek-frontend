@@ -161,6 +161,7 @@ const CashServiceOrderSlice = createSlice({
 
         state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
       } else if (payload?.check === 'CASH_MULTI_CALC') {
+        
         const arr = [...state.cashMultiStaffList];
         var combinObj = {
           quantity: 0,
@@ -172,14 +173,14 @@ const CashServiceOrderSlice = createSlice({
           net_amount: 0,
         };
         arr?.map((secItem, index) => {
-          const { newArr, footerObj } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.c_id);
+          const { newArr, footerObj } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.c_id, payload?.type);
           combinObj = {
             quantity: combinObj?.quantity + footerObj?.quantity,
             gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,
             discount_amount: combinObj?.discount_amount + footerObj?.discount_amount,
             before_vat: combinObj?.before_vat + footerObj?.before_vat,
             vat: combinObj?.vat + footerObj?.vat,
-            citizen_vat_exemption: combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
+            citizen_vat_exemption: payload?.type !== "ID" ? 0 : combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
             net_amount: combinObj?.net_amount + footerObj?.net_amount,
           };
 
