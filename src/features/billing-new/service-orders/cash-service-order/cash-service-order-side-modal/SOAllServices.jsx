@@ -82,6 +82,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
+        type: soPatient?.patient_id?.id_type
       })
     );
   };

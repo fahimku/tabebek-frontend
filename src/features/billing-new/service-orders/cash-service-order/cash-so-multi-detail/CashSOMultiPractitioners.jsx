@@ -99,12 +99,14 @@ const CashStaff = ({ row, index }) => {
       handleCashMultiStaffServices({
         check: 'EMPTY_INDEXED_ARR',
         index,
+        type: soPatient?.patient_id?.id_type,
       })
     );
     dispatch(
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -164,6 +166,7 @@ const CashSpeciality = ({ row, index }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY_INDEXED_ARR',
+        type: soPatient?.patient_id?.id_type,
         index,
       })
     );
@@ -171,6 +174,7 @@ const CashSpeciality = ({ row, index }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -237,7 +241,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
   const viewOnly = state?.isView;
   const { cashMultiStaffList } = useSelector((state) => state?.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
-  // console.log({ cashMultiStaffList });
+  console.log(soPatient);
 
   const [show, setShow] = useState(false);
   const [mainArrIndex, setMainArrIndex] = useState();
@@ -263,6 +267,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }

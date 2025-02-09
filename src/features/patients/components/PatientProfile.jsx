@@ -709,7 +709,7 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   name="country_id"
                   label={t('country')}
-                  isRequired={true}
+                  isRequired={false}
                   defaultValue={country_list[0]}
                   list={country_list}
                   isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -740,7 +740,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: true,
+                    required: false,
                   }}
                 />
               </Grid>
@@ -871,9 +871,9 @@ const PatientProfile = () => {
                   defaultValue={watch('phone')}
                   label="Phone Number"
                   required={true}
-                  onChangeCallback={(phone, data) => {
-                    setValue('phone', data?.inputValue);
-                    if (id) {
+                  onChange={(data) => {
+                    // setValue('phone', data?.inputValue);
+                    if (id ) {
                       dispatch(
                         handlePatientActivityLogs({
                           check: 'addUpdate',
@@ -886,6 +886,9 @@ const PatientProfile = () => {
                     }
                   }}
                   control={control}
+                  rules={{
+                    required:true
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={3}>

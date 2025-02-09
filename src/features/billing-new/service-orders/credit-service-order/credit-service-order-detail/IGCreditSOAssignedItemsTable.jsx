@@ -49,6 +49,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: soPatient?.patient_share,
           coInsMax: soPatient?.maximum_payable,
+          type:soPatient?.patient_id?.id_type
         })
       );
     }
@@ -83,6 +84,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: soPatient?.patient_share,
           coInsMax: soPatient?.maximum_payable,
+          type: soPatient?.patient_id?.id_type
         })
       );
     }
@@ -287,6 +289,7 @@ const Israil = ({ tableData, viewOnly }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: soPatient?.patient_share,
           coInsMax: soPatient?.maximum_payable,
+          type: soPatient?.patient_id?.id_type
         })
       );
     }
@@ -317,6 +320,7 @@ const Israil = ({ tableData, viewOnly }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: soPatient?.patient_share,
           coInsMax: soPatient?.maximum_payable,
+          type:soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -341,6 +345,7 @@ const Israil = ({ tableData, viewOnly }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: soPatient?.patient_share,
           coInsMax: soPatient?.maximum_payable,
+          type: soPatient?.patient_id?.id_type
         })
       );
     }

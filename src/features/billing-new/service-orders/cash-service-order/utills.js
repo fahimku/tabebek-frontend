@@ -1,6 +1,6 @@
 import { getGrossAmount } from "src/constants/helper";
 
-export const SOCashItemsCalc = (mainArr, c_id) => {
+export const SOCashItemsCalc = (mainArr, c_id,type) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -11,9 +11,7 @@ export const SOCashItemsCalc = (mainArr, c_id) => {
   var grandNetAmt = 0;
   var footerObj = null;
   mainArr?.map((i) => {
-    const isExempt = i?.vat_exemption
-      ? i?.vat_exemption > 0
-      : i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    const isExempt = type === 'ID';
     var servicePkgObj = { ...i };
     var iPrice = parseFloat(i?.price || 0);
     var iQty = parseFloat(i?.quantity || 0);
@@ -61,9 +59,10 @@ export const SOCashItemsCalc = (mainArr, c_id) => {
       var pkgVatAmt = 0;
       var pkgServices = [];
       i?.services?.map((sI) => {
-        const isExempt = sI?.vat_exemption
-          ? sI?.vat_exemption > 0
-          : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        // const isExempt = sI?.vat_exemption
+        //   ? sI?.vat_exemption > 0
+        //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        const isExempt = type === "ID";
         var sIPrice = parseFloat(sI?.price || 0);
         var sIQty = parseFloat(sI?.actual_quantity || 0);
         var sIDisc = parseFloat(sI?.discount || 0);
