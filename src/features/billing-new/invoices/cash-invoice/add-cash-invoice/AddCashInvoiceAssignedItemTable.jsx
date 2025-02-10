@@ -168,7 +168,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`SER - ${row?.code || ''}` || ''} />,
+      cell: (row) => <CustomTableCell value={`${row?.code || ''}` || ''} />,
     },
     {
       name: t('desc'),

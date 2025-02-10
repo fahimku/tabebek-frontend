@@ -146,22 +146,22 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
 
   const tableColumns = [
     {
-      name: 'Code',
+      name: 'Nphies Code',
       sortable: false,
       omit: false,
       cell: (row) => (
         <CustomTableCell
           value={
             row?.type === 'Service' || row?.type === 'Consultation'
-              ? `SER - ${row?.code || ''}`
+              ? `${row?.code || ''}`
               : `PKG - ${row?.code || ''}` || ''
           }
         />
       ),
-      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+      selector: (row) => (row?.type === 'Service' ? `${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
-      name: 'Nphies Code',
+      name: 'Other Code',
       sortable: false,
       omit: false,
       selector: (row) => row?.other_code || '',
