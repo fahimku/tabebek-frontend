@@ -216,31 +216,37 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
-            setSelectedTemplate(data?.content);
-            setTemplateData(data);
-          } else {
-            setSelectedTemplate(JSON.parse(data?.content));
-            setTemplateData(JSON.parse(data));
-          }
-          // setSelectedTemplate(data?.content);
-          setMainObject(data);
-
-          setLoading(false);
-          dispatch(
-            GetPrevTreatmentNote({
-              template_note_id: data?.template_note_id,
-              patient_id: patientId,
-              staff_id: SingleAptClinicObj?.staff_id,
-              sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setPrevNote(data?.data);
-              }
-            });
+          if(data){
+            if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+              setSelectedTemplate(data?.content);
+              setTemplateData(data);
+            } else {
+              setSelectedTemplate(JSON.parse(data?.content));
+              setTemplateData(JSON.parse(data));
+            }
+            // setSelectedTemplate(data?.content);
+            setMainObject(data);
+  
+            setLoading(false);
+            dispatch(
+              GetPrevTreatmentNote({
+                template_note_id: data?.template_note_id,
+                patient_id: patientId,
+                staff_id: SingleAptClinicObj?.staff_id,
+                sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setPrevNote(data?.data);
+                }
+              });
+          }        
+          else {
+            setLoading(false);
+          }  
+          
         });
     }
   };

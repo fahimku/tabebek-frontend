@@ -100,6 +100,11 @@ const InsSOAllServices = ({ mainArrIndex = 0 }) => {
     {
       name: "Nphies Code",
       sortable: false,
+      selector: (row) => row?.nphies_code || '-',
+    },
+    {
+      name: "Other Code",
+      sortable: false,
       selector: (row) => row?.other_code || '-',
     },
     {

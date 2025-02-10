@@ -89,6 +89,7 @@ const CashSODetails = () => {
             })
           );
           var finalList = [];
+          
           newObj?.practitioners?.map((docItem) => {
             const dType = provider_types?.find((i) => i?.value === docItem?.type);
             const findSp = {
@@ -278,6 +279,7 @@ const CashSODetails = () => {
         }
       });
   };
+  
 
   useEffect(() => {
     reset();
