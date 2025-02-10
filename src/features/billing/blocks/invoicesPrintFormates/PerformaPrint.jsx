@@ -284,7 +284,11 @@ export default function PerformaPrint({ invoice, printedName }) {
             {invoice?.services?.map((item) => (
               <View style={printstyles.tableRow} key={item.id}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
+                  <Text style={printstyles.titleArabic1}>
+                    {invoice?.patient_information?.bill_type === "Insurance" ? 
+                    item?.code
+                    : `SER - ${item?.code}`}
+                    </Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
