@@ -21,9 +21,10 @@ import {
   EmptyLogs,
   handleCashMultiStaffServices,
   handleCashSOReset,
+  handleSOSelectedItems,
   setSOLoading,
 } from '../config/CashServiceOrderSlice';
-import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
+import { GetApprovedServiceOrderView, GetRefrralServiceOrder, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
 import CashSOMultiDetails from '../cash-so-multi-detail';
 import { toast } from 'react-toastify';
 import { provider_types } from 'src/services/shared/SharedObjects';
@@ -106,6 +107,84 @@ const CashSODetails = () => {
               staff_id: docItem?.staff_information || '',
               staff_type: dType,
               specialty_id: findSp,
+              sub_specialty_id: docItem?.sub_speciality_information,
+              spList: [],
+              srAndPkgList: billArr,
+            };
+
+            finalList = [...finalList, obj];
+            var fValue = {
+              quantity: newObj?.quantity,
+              gross_amount: newObj?.gross_amt,
+              discount_amount: newObj?.discount_amt,
+              before_vat: newObj?.before_vat_amt,
+              vat: newObj?.vat_amt,
+              citizen_vat_exemption: newObj?.vat_exempt_amt,
+              net_amount: newObj?.cash_so_information?.net_amount,
+            };
+            dispatch(
+              handleCashMultiStaffServices({
+                check: 'REPLACE_ARR',
+                value: finalList,
+                fValue,
+              })
+            );
+          });
+        }
+        dispatch(setSOLoading(false));
+      });
+  };
+
+  const handleReferralApi = (rId) => {
+    
+    dispatch(GetRefrralServiceOrder(rId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          dispatch(handlePrintObjectServiceOrderView(newObj));
+          var cdate = newObj?.referral_date?.split(' ')[0];
+          var ctime = newObj?.referral_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          setValue('create_date', new Date(cdate) || null);
+          setValue('expiry_date', null);
+          setValue('create_time', ctime || currentTime());
+          // setValue('customer_id', newObj?.cusotmers[0]?.customer_information);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('warehouses_id', '');
+          setValue('comment', '');
+
+          dispatch(
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                so_type: newObj?.so_section,
+              },
+            })
+          );
+          var finalList = [];
+          newObj?.practitioners?.map((docItem) => {
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
+            const findSp = {
+              ...docItem?.speciality_information,
+              speciality_name: docItem?.speciality_information?.name,
+            };
+            const billArr = [];
+            newObj?.services?.forEach((i) => {
+                billArr.push(i);
+              
+            });
+            var obj = {
+              staff_id: newObj?.to_staff_information || '',
+              staff_type: dType,
+              specialty_id: newObj?.speciality_information,
               sub_specialty_id: docItem?.sub_speciality_information,
               spList: [],
               srAndPkgList: billArr,
@@ -294,15 +373,17 @@ const CashSODetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (viewOnly && id) {
-      console.log(state?.status);
+      // console.log(state?.status);
       dispatch(handleCashSOReset());
       handleSOView(id);
     } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
-      console.log(2);
+      // console.log(2);
       dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
+    } else if (state?.refrral_so_id) {
+      handleReferralApi(state?.refrral_so_id);
     } else if (id && !state?.status) {
-      console.log(1);
+      // console.log(1);
       dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     } else {
