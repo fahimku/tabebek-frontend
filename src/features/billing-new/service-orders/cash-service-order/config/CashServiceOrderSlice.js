@@ -70,6 +70,104 @@ const CashServiceOrderSlice = createSlice({
         state.cashMultiStaffList = payload;
       }
     },
+    handleSOSelectedItems: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.selectedItemsList];
+        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
+        //&& item?.type === 'Service'
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.selectedItemsList];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          payload?.packageServices?.map((si) => {
+            serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+          });
+        }
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.selectedItemsList];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discPercent') {
+        var arr = [...state?.selectedItemsList];
+        arr[payload?.index].discount = payload?.value > 0 ? payload?.value : 0;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discAmt') {
+        var arr = [...state?.selectedItemsList];
+        var dAmt = payload?.value > 0 ? payload?.value : 0;
+        arr[payload?.index].discount_amount = dAmt;
+
+        const discPercent = Number(dAmt) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discInnerPercent') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].discount = payload?.value > 0 ? payload?.value : 0;
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'discInnerAmt') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+        var dAmt = payload?.value > 0 ? payload?.value : 0;
+        serviceArr[payload.index].discount_amount = dAmt;
+
+        serviceArr[payload.index].discount = getDiscountPercent(
+          dAmt,
+          serviceArr[payload.index]?.quantity,
+          serviceArr[payload.index]?.price
+        );
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'calc') {
+        const { newArr, footerObj } = cashItemsCalculation(
+          state?.selectedItemsList,
+          payload?.c_id,
+          payload?.isDamt || false
+        );
+        state.footerTotalObj = footerObj;
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'aproveCalc') {
+        const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
+        state.footerTotalObj = footerObj;
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.selectedItemsList];
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'empty') {
+        state.footerTotalObj = null;
+        state.selectedItemsList = [];
+      } else if (payload?.check === 'list') {
+        state.selectedItemsList = payload?.newList;
+      } else {
+        console.log('something went wrong.');
+      }
+    },
     handleCashMultiStaffServices: (state, { payload }) => {
       if (payload?.check === 'ADD_SERVICE') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
@@ -333,6 +431,7 @@ export const {
   handlePrintObjectServiceOrderView,
   handleSOCashLogs,
   handleCashSOReset,
+  handleSOSelectedItems,
 } = CashServiceOrderSlice.actions;
 
 export default CashServiceOrderSlice.reducer;
