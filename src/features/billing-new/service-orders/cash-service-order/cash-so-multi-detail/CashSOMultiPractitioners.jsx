@@ -296,7 +296,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
   const handleDeleteStaff = (index) => {
     setOpenDelete(true);
     setActionId(index);
-  };
+  };  
 
   return (
     <>

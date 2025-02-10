@@ -50,12 +50,14 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
     dispatch(ViewSingleTreatmentNote(item.id))
       .unwrap()
       .then(({ data: { data } }) => {
-        dispatch(
-          handleApptAttendanceForm({
-            check: 'ADD',
-            newValue: { ...data, template_id: item.id, share_status: 'Pending' },
-          })
-        );
+        if(data) {
+          dispatch(
+            handleApptAttendanceForm({
+              check: 'ADD',
+              newValue: { ...data, template_id: item.id, share_status: 'Pending' },
+            })
+          );
+        }
         // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
         //   setSectionContent(data?.content);
         // } else {

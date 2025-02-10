@@ -487,20 +487,27 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     row?.service_type === 'Consultation' || !service_order_qty?.add || row?.approval_status === 'Completed';
 
   const tableColums = [
+    // {
+    //   name: 'Code',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => (
+    //     <CustomTableCell
+    //       value={
+    //         row?.service_type === 'Service' || row?.service_type === 'Consultation'
+    //           ? `SER - ${row?.code || ''}`
+    //           : `PKG - ${row?.code || ''}` || ''
+    //       }
+    //     />
+    //   ),
+    //   selector: (row) => (row?.service_type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+    // },
     {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <CustomTableCell
-          value={
-            row?.service_type === 'Service' || row?.service_type === 'Consultation'
-              ? `SER - ${row?.code || ''}`
-              : `PKG - ${row?.code || ''}` || ''
-          }
-        />
-      ),
-      selector: (row) => (row?.service_type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+      cell: (row) => <CustomTableCell value={row?.nphies_code || row?.other_code || ''} />,
+      selector: (row) => row?.nphies_code || row?.other_code || '',
     },
     {
       name: 'Desc.',
@@ -509,6 +516,13 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
+    // {
+    //   name: 'Nphies Code',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.nphies_code || ''} />,
+    //   selector: (row) => row?.nphies_code || '',
+    // },
     {
       name: 'Type',
       sortable: false,
@@ -815,6 +829,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
   };
   const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
+  console.log(tableData,"tableData");
 
   return (
     <>
