@@ -32,12 +32,14 @@ const AppointmentSlice = createSlice({
     billAssignPackagesList: [],
     billAllServicesList: [],
     billAllPackagesList: [],
+    patientServiceOrder: [],
     singlePackageServicesList: [],
     servicesFromPackagesList: [],
     cheifComplaintList: [],
     icdList: [],
     icdCodeList: [],
     aptDeleteReasonList: [],
+    activityLogs: [],
     consulServiceObj: null,
     appointmentData: {
       appointment_id: '',
@@ -755,6 +757,15 @@ const AppointmentSlice = createSlice({
       //   state.appointmentData.end_time = '';
       // }
     },
+    handleReferralsLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
+    },
     handleApptBulkServices: (state, { payload }) => {
       const bulkArr = [...state.selectedBulkServices];
       if (payload?.check === 'addBulkService') {
@@ -1152,6 +1163,9 @@ const AppointmentSlice = createSlice({
         state.patientApptAvailableObj = data?.data;
       }
     },
+    ['appointment/SearchPatientServiceOrder/fulfilled']: (state, { payload: { status, data } }) => {
+      state.patientServiceOrder = data?.data;
+    },
     ['appointment/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         var newArr = [];
@@ -1243,6 +1257,7 @@ export const {
   handleAptList,
   handleAptTimeList,
   handleSubSpecList,
+  handleReferralsLogs,
   handleApptBulkServices,
   handleReferralServicesAndPackagesApt,
   removeReferralServicesAndPackagesApt,

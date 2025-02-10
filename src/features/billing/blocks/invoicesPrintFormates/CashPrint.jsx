@@ -4,6 +4,7 @@ import { printstyles } from 'src/assets/printStyles';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
@@ -11,7 +12,7 @@ export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-
+  
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -480,6 +481,24 @@ export default function CashPrint({ invoice, printedName }) {
             </View>
           </View>
         </View>
+
+        {invoice?.paid_status === 'Paid' && (
+          <View style={printstyles.paidStyle}>
+            <View style={printstyles.StatusWrapper}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                <Text>
+                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {invoice?.business_unit_information?.stamp && (
+          <View style={printstyles.stampStyle}>
+            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+          </View>
+        )}
 
         {/* page numbering */}
         {printedName && (

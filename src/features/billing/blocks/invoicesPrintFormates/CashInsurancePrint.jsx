@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 // utils
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
 
 const styles = StyleSheet.create({
   col3: { width: '33.33%' },
@@ -143,6 +144,17 @@ const styles = StyleSheet.create({
     width: '10px',
     height: '10px',
   },
+  StatusWrapper: {
+    flexDirection: 'row',
+    padding: '1px 0',
+    paddingTop: 20,
+  },
+  paidStyle: {
+    position: 'absolute',
+    fontSize: 8,
+    top: 400,
+    right: 100,
+  },
   pageNumber: {
     position: 'absolute',
     fontSize: 8,
@@ -169,7 +181,7 @@ export default function CashInsurancePrint({ invoice }) {
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
   const policyInfo = JSON.parse(invoice?.invoice_information?.policy_info || null);
-
+  
   return (
     <Document>
       <Page style={styles.page}>
@@ -618,6 +630,24 @@ export default function CashInsurancePrint({ invoice }) {
             })}
           </View>
         </View>
+
+        {invoice?.paid_status === 'Paid' && (
+          <View style={styles.paidStyle}>
+            <View style={styles.StatusWrapper}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                <Text>
+                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {invoice?.business_unit_information?.stamp && (
+          <View style={styles.stampStyle}>
+            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+          </View>
+        )}
 
         {/* page numbering */}
         <Text

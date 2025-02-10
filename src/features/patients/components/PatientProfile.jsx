@@ -871,9 +871,9 @@ const PatientProfile = () => {
                   defaultValue={watch('phone')}
                   label="Phone Number"
                   required={true}
-                  onChange={(data) => {
-                    // setValue('phone', data?.inputValue);
-                    if (id ) {
+                  onChangeCallback={(phone, data) => {
+                    setValue('phone', data?.inputValue);
+                    if (id) {
                       dispatch(
                         handlePatientActivityLogs({
                           check: 'addUpdate',
@@ -886,9 +886,6 @@ const PatientProfile = () => {
                     }
                   }}
                   control={control}
-                  rules={{
-                    required:true
-                  }}
                 />
               </Grid>
               <Grid item xs={12} md={3}>

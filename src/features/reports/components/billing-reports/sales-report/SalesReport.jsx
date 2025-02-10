@@ -28,6 +28,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SalesReportFooter, { invSalesRptFooterCalc } from './SalesReportFooter';
 import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const SalesReport = () => {
     defaultValues: {
       business_unit_id: '',
       type: '',
-      statff_id: '',
+      staff_id: '',
       credit_company_id: '',
       insurance_company_id: '',
       patient_id: '',
@@ -56,11 +57,12 @@ const SalesReport = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [doctors, setDoctors] = useState([]);
+  const [selectedStatus, setSelectedStatus] = useState([]);
 
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
-    statff_id: watch('statff_id') || '',
+    staff_id: watch('staff_id') || '',
     insurance_company_id: watch('insurance_company_id') || '',
     patient_id: watch('patient_id'),
     type: watch('type'),
@@ -79,7 +81,7 @@ const SalesReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || '';
     body.insurance_company_id = watch('insurance_company_id')?.id || '';
     body.credit_company_id = watch('credit_company_id')?.id || '';
-    body.statff_id = watch('statff_id')?.id || '';
+    body.staff_id = watch('staff_id') || '';
     body.patient_id = watch('patient_id') || '';
     body.type = watch('type') || '';
     body.start_date = sDate;
@@ -116,17 +118,17 @@ const SalesReport = () => {
 
           const body = {
             business_unit_id: buId,
-            credit_company_id: '',
-            statff_id: '',
-            insurance_company_id: '',
+            credit_company_id: watch("credit_company_id") || "",
+            staff_id: watch("staff_id") || "",
+            insurance_company_id: watch("insurance_company_id") || "",
             start_point: 0,
-            patient_id: '',
+            patient_id: watch("patient_id") || "",
             limit: 10,
-            type: '',
+            type: watch("type") || "",
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
-            service_type: '',
-            status: '',
+            service_type: watch("service_type") || "",
+            status: watch("status") || "",
           };
           dispatch(GetSalesReport(body))
             .unwrap()
@@ -173,7 +175,7 @@ const SalesReport = () => {
     const body = {
       business_unit_id: watch('business_unit_id')?.id || '',
       credit_company_id: watch('credit_company_id')?.id || '',
-      statff_id: watch('statff_id')?.id || '',
+      staff_id: watch('staff_id') || '',
       insurance_company_id: watch('insurance_company_id')?.id || '',
       patient_id: watch('patient_id') || '',
       type: watch('type') || '',
@@ -345,8 +347,8 @@ const SalesReport = () => {
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="statff_id"
+        {/* <MuiAutoComplete
+          name="staff_id"
           label={t('practitioner')}
           list={doctors}
           getOptionLabel={(option) => option?.name || ''}
@@ -359,6 +361,39 @@ const SalesReport = () => {
               });
           }}
           control={control}
+          rules={{
+            required: false,
+          }}
+        /> */}
+        <MultiSelectDropDown
+          name="staff_id"
+          label={t("practitioner")}
+          placeholder={"select multiple practitoner"}
+          hideAfter={3}
+          options={doctors && doctors.length > 0 ? doctors.map(({ name }) => name) : []}
+          selected={selectedStatus.map(({ name }) => name) || []}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option || ""}
+          control={control}
+          onOpen={() => {
+            dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+              .unwrap()
+              .then(({ data }) => {
+                setDoctors(data?.data || []);
+              });
+          }}
+          setSelected={(value) => {
+            // Find selected doctors by name
+            const selectedDoctors = doctors.filter((doctor) => value.includes(doctor.name));
+
+            // Extract the corresponding IDs
+            const selectedDoctorIds = selectedDoctors.map((doctor) => doctor.id);
+
+            setSelectedStatus(selectedDoctors);
+
+            setValue("staff_id", selectedDoctorIds);
+          }}
+          optionLabel={"name"}
           rules={{
             required: false,
           }}

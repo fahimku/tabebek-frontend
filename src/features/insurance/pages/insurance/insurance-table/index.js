@@ -21,10 +21,13 @@ const InsuranceTable = ({ isShow }) => {
 
   const { insuranceCompaniesList, payersFilters } = useSelector((state) => state.InsuranceSlice);
 
+  console.log(insuranceCompaniesList);
+
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowPage1, setRowPage1] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(0);
   const [customersInsurance, setCustomersInsurance] = useState([]);
@@ -38,7 +41,7 @@ const InsuranceTable = ({ isShow }) => {
   });
 
   const body = {
-    start_point: 0,
+    start_point: rowPage1,
     limit: rowsPerPage,
   };
 
@@ -46,23 +49,21 @@ const InsuranceTable = ({ isShow }) => {
     setLoading(true);
     dispatch(
       GetInsuranceCompanies({
-        ...body,
-        ...{
-          company_type:
-            payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
-          status: payersFilters?.status || '',
-          code: payersFilters?.code || '',
-          customer_type: '',
-          tpa_id: payersFilters?.tpa_id?.insurance_information?.id || '',
-          customer_id: payersFilters?.customer_id?.id || '',
-        },
+        ...body, 
+        company_type:
+          payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
+        status: payersFilters?.status || '',
+        code: payersFilters?.code || '',
+        customer_type: '',
+        tpa_id: payersFilters?.tpa_id?.insurance_information?.id || '',
+        customer_id: payersFilters?.customer_id?.id || '',
       })
     )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setLoading(false);
-          setTotalRows(data?.data?.total_rows);
+          setTotalRows(data?.total_rows);
         }
       });
   };
@@ -73,13 +74,14 @@ const InsuranceTable = ({ isShow }) => {
       .then(({ data }) => {
         if (data?.data) {
           setCustomersInsurance(data?.data);
+          // setTotalRows(data?.total_rows)
         }
       });
 
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
-  }, []);
+  }, [rowPage1, rowsPerPage]);
 
   const filters = (
     <Grid

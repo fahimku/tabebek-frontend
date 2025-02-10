@@ -384,7 +384,7 @@ const AddUpdateServiceOrderPayment = () => {
           dispatch(handlePaymentReset());
           dispatch(handleSOPaymentStatus(true));
 
-          const { data: paymentData } = await dispatch(GetSingleSOPayment(state.id)).unwrap();
+          const { data: paymentData } = await dispatch(GetSingeSOPayment(state.id)).unwrap();
           if (!paymentData?.success) return;
 
           const dObj = paymentData.data;
@@ -440,7 +440,7 @@ const AddUpdateServiceOrderPayment = () => {
             })
           ).unwrap();
 
-          if (!paymentAccList?.length) {
+          if (!paymentAccLsit?.length) {
             // Fixed typo
             dispatch(GetpaymentAccs());
           }
