@@ -285,9 +285,10 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View style={printstyles.tableRow} key={item.id}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>
-                    {invoice?.patient_information?.bill_type === "Insurance" ? 
+                    {item?.code}
+                    {/* {invoice?.patient_information?.bill_type === "Insurance" ? 
                     item?.code
-                    : `SER - ${item?.code}`}
+                    : `SER - ${item?.code}`} */}
                     </Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
