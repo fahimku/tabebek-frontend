@@ -117,6 +117,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
             if (data?.success) {
               setLoading(false);
             }
+            else {
+              setLoading(false); 
+            }
           }),
       1000
     ),
@@ -143,6 +146,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
           setTemplateData(res.payload?.data?.data);
           setLoading(false);
         } 
+        else {
+          setLoading(false); 
+        }
       });
     }
     else {
@@ -208,6 +214,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         if(res.payload.data.success) {
           setLoading(false);
         } 
+        else {
+          setLoading(false); 
+        }
       })
     }
     else {
@@ -232,6 +241,9 @@ const PatientTreatmentForm = ({ watch, control, reset, setIsCreate }) => {
         if(res.payload.data.success) {
           setAptLoading(false);
         } 
+        else {
+          setLoading(false); 
+        }
       })
     }
     else {

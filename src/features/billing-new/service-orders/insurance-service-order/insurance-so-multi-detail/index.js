@@ -67,7 +67,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       });
       var servicePkgObj = {
         id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
-        code: i?.code,
+        code: i?.bill_type !== "Insurance" ? i?.code : i?.nphies_code || i?.other_code, 
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
@@ -294,7 +294,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       bill_services: finalItemsArr,
       status: type,
     };
-    // console.log({ body });
+    console.log(body,"body");
     // return;
     if (insSOObj?.id && state?.isAmendSO) {
       const amendBody = {
