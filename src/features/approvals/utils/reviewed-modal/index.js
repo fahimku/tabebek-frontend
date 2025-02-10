@@ -119,7 +119,6 @@ const ReviewedModal = ({ open, close, selectedId }) => {
     if (selectedServices.size === 0) {
       toast.warn('Please select at least one service.');
     } else {
-      return;
       dispatch(ReviewAprStatus(body))
         .unwrap()
         .then(({ data }) => {

@@ -139,6 +139,22 @@ export const printstyles = StyleSheet.create({
     width: '10px',
     height: '10px',
   },
+  StatusWrapper: {
+    flexDirection: 'row',
+    padding: '1px 0',
+    paddingTop: 20,
+  },
+  paidStyle: {
+    position: 'absolute',
+    fontSize: 8,
+    top: 400,
+    right: 100,
+  },
+  stampStyle: {
+    position: 'absolute',
+    bottom: 100,
+    right: 300,
+  },
   pageNumber: {
     position: 'absolute',
     fontSize: 8,

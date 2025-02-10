@@ -36,6 +36,7 @@ import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/inv
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
@@ -70,10 +71,11 @@ const CashCollectionReport = () => {
   const [payments, setPayments] = useState([]);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [selectedStatus , setSelectedStatus] = useState([])
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
-    staff_id: watch('staff_id')?.id || '',
+    staff_id: watch('staff_id') || '',
     userIds: [],
     patient_id: watch('patient_id') || '',
     status: '',
@@ -94,7 +96,7 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     body.business_unit_id = watch('business_unit_id')?.id || '';
-    body.staff_id = watch('staff_id')?.id || '';
+    body.staff_id = watch('staff_id') || '';
     body.userIds = arr1 || [];
     body.patient_id = watch('patient_id') || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
@@ -112,6 +114,8 @@ const CashCollectionReport = () => {
         setLoading(false);
       });
   };
+
+  // console.log(watch("staff_id"))
 
   useEffect(() => {
     dispatch(GetApptServiceType());
@@ -207,7 +211,7 @@ const CashCollectionReport = () => {
 
     const body = {
       business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      staff_id: watch('staff_id')?.id || '',
+      staff_id: watch('staff_id') || '',
       userIds: arr1,
       patient_id: watch('patient_id') || '',
       status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
@@ -315,7 +319,7 @@ const CashCollectionReport = () => {
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
+        {/* <MuiAutoComplete
           name="staff_id"
           label={t('practitioner')}
           list={doctors}
@@ -327,7 +331,35 @@ const CashCollectionReport = () => {
             required: false,
           }}
           placeholder={t('choose')}
+        /> */}
+        <MultiSelectDropDown
+          name="staff_id"
+          label={t("practitioner")}
+          placeholder={"select multiple practitoner"}
+          hideAfter={3}
+          options={doctors && doctors.length > 0 ? doctors.map(({ name }) => name) : []}
+          selected={selectedStatus.map(({ name }) => name) || []}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option || ""}
+          control={control}
+          onOpen={() => handleOpenDoctors()}
+          setSelected={(value) => {
+            // Find selected doctors by name
+            const selectedDoctors = doctors.filter((doctor) => value.includes(doctor.name));
+
+            // Extract the corresponding IDs
+            const selectedDoctorIds = selectedDoctors.map((doctor) => doctor.id);
+
+            setSelectedStatus(selectedDoctors);
+
+            setValue("staff_id", selectedDoctorIds);
+          }}
+          optionLabel={"name"}
+          rules={{
+            required: false,
+          }}
         />
+
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>

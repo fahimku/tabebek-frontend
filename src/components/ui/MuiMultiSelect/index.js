@@ -36,6 +36,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
     <FormControl
       focused
       className={classes.formControl}
+  
       sx={{
         '.MuiOutlinedInput-notchedOutline': {
           borderColor: (t) => `${t.palette.grey[300]} !important`,
@@ -55,7 +56,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
         value={selected || ''}
         onChange={handleChange}
         onOpen={onOpen}
-        placeholder="Choose a character…"
+        placeholder={placeholder}
         // renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
         renderValue={(selected) => {
           const displayCount = hideAfter || 10; // Number of items to display initially

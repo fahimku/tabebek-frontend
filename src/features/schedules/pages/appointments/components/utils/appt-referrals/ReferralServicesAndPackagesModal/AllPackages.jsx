@@ -10,14 +10,14 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleConsentApiCall } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
-
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
 
 const AllPackages = ({ isAdded, watch }) => {
@@ -141,16 +141,16 @@ const AllPackages = ({ isAdded, watch }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {
@@ -215,7 +215,7 @@ const AllPackages = ({ isAdded, watch }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={DataTablePagination}
+        paginationComponent={CustomTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

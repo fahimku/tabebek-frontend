@@ -53,10 +53,10 @@ const InsuranceServices = () => {
           services: [...insuranceArchivedServicesList, ...insuranceActiveServicesList].map((value) => {
             return {
               id: value?.id,
-              other_code: value?.other_code,
-              nphies_code: value?.nphies_code,
-              english_description: value?.english_description,
-              arabic_description: value?.arabic_description,
+              other_code: value?.other_code || "",
+              nphies_code: value?.nphies_code || "",
+              english_description: value?.english_description || "",
+              arabic_description: value?.arabic_description || "",
               price: value?.price,
               discount_type: value?.discount_type,
               discount: value?.discount,

@@ -166,7 +166,7 @@ const AptReferrals = () => {
           ? moment(appointmentReferralFilters.start_date).format('DD-MM-YYYY')
           : '',
 
-        bill_type: 'Cash',
+        bill_type: '',
         status: appointmentReferralFilters.status || '',
         limit: limitRecords || limit,
         start_point,

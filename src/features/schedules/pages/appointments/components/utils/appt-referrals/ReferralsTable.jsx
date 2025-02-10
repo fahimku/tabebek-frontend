@@ -5,7 +5,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Typography, Checkbox, Button } from '@mui/material';
+import { Box, IconButton, Typography, Checkbox, Button, Tooltip } from '@mui/material';
 import i18next from 'i18next';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -100,6 +100,39 @@ const ReferralsTable = ({
   //       });
   //   }
   // }, [isConfirmBU]);
+  const PatientCell = ({ row }) => {
+    const iValue = (
+      <Box
+        className="styledLink"
+        onClick={() => {
+          navigate(`/patient/update/${row?.patient_id}`);
+        }}
+      >
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+          } ${row?.patient_information?.family_name || ''}`}
+      </Box>
+    );
+
+
+    return (
+      <Box>
+        <Tooltip title="Go to file">
+          <CustomTableCell value={iValue} />
+        </Tooltip>
+        <Typography
+          component="span"
+          sx={{
+            color: (t) => t.palette.primary.main,
+            fontWeight: 'bold',
+            fontSize: '13px',
+          }}
+        >
+          {row?.patient_information?.phone || ''}
+        </Typography>
+        
+      </Box>
+    );
+  };
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
@@ -108,43 +141,27 @@ const ReferralsTable = ({
 
   const tableColums = [
     {
+      name: "#",
+      sortable: false,
+      selector: (row, index) => <Box className="styledLink" onClick={() => {
+        navigate(`update/${row.id}`);
+      }}> RF-{row?.id }</Box>
+  },
+    {
       name: 'Date',
       sortable: false,
-      selector: (row) => <Box className="styledLink" onClick={() => {
-        navigate(`update/${row.id}`);
-      }}>
-        {(row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-')}
-      </Box>,
+      selector: (row) => 
+        row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-'
+      ,
     },
     {
       name: 'Patient',
       sortable: false,
       minWidth: '200px',
-      selector: (row) => (
-        <Box className="styledLink" onClick={() => {
-          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
-        }} >
-          {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-            '-'}
-        </Box>
-      ),
-
-      cell: (row) => (
-        <Box className="styledLink" onClick={() => {
-          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
-        }}>
-          <CustomTableCell
-            value={
-              <Box className="styledLink" onClick={() => {
-          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
-        }}>
-                {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-                  '-'}
-              </Box>
-            }
-          />
-        </Box>
-      ),
+      cell: (row) => <PatientCell row={row} />,
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+        } ${row?.patient_information?.family_name || ''}`,
     },
     {
       name: 'Speciality ',
