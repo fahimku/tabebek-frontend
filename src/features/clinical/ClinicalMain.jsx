@@ -51,6 +51,7 @@ import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi
 import BlinkingDot from 'src/components/ui/BlinkDot';
 import { StarRate } from '@mui/icons-material';
 import { MiniDashboardCard } from 'src/components/ui/MiniDashboardCard';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -194,7 +195,7 @@ const ClinicalMain = () => {
     });
     // body.start_date = getDateFormate(newValue);
     // body.end_date = getDateFormate(watch('end_date'));
-    dispatch(GetAptClinic(body));
+    // dispatch(GetAptClinic(body));
   };
 
   const handleEndDate = (newValue) => {
@@ -203,7 +204,7 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'end_date',
     });
-    dispatch(GetAptClinic(body));
+    // dispatch(GetAptClinic(body));
   };
 
   const handlePage1 = (newValue) => {
@@ -281,7 +282,7 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'staff_id',
     });
-    dispatch(GetAptClinic(body));
+    // dispatch(GetAptClinic(body));
   };
 
   const handlePatientConfirm = (newValue, item, index) => {
@@ -305,7 +306,20 @@ const ClinicalMain = () => {
       check: 'appointment_status',
     });
     body.appointment_status = item?.title === 'Total Patients' ? '' : item?.id;
-    dispatch(GetAptClinic(body));
+    // dispatch(GetAptClinic(body));
+  };
+
+  const handleClinicalFilter = () => {
+    const fBody = {
+      staff_id: userData?.id || '',
+      start_date: getDateFormate(filterObj.start_date) || '',
+      end_date: getDateFormate(filterObj.end_date) || '',
+      patient_id: filterObj.search?.id || '',
+      appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
+      start_point: page1,
+      limit: rowsPerPage1,
+    };
+    dispatch(GetAptClinic(fBody));
   };
 
   const handlePinedRow = (item, index) => {
@@ -437,9 +451,10 @@ const ClinicalMain = () => {
               alignItems: 'center',
             }}
           >
-            <IconButton onClick={() => handleReferesh()}>
+            <MuiSubmitBtn text={t('filters')} onClick={() => handleClinicalFilter()} />
+            {/* <IconButton onClick={() => handleReferesh()}>
               <RefreshIcon />
-            </IconButton>
+            </IconButton> */}
           </Grid>
           <Grid item xs={12} md={12}>
             {aptClinicList?.total_rows !== 0 ? (

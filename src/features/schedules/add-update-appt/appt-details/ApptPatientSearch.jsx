@@ -24,8 +24,6 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     (state) => state.AddUpdateApptSlice
   );
 
-  console.log(watch('patient_id'));
-
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
@@ -152,8 +150,6 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     i?.patient_mrn
       ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
       : '';
-
-  console.log(singleApptData?.id, waitingReqData?.id, tempPatient, isapptEdit, 'SADFffffff');
 
   return (
     <>
