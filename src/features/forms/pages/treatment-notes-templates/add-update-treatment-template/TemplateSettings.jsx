@@ -28,6 +28,8 @@ const TemplateSettings = ({ data }) => {
       attach_body_charts: treatmentNoteObj?.attach_body_charts || false,
       print_added_notes: treatmentNoteObj?.print_added_notes || false,
       print_doctor_first_and_last_name: treatmentNoteObj?.print_doctor_first_and_last_name || false,
+      default_appointment_form: treatmentNoteObj?.default_appointment_form || false,
+
     },
   });
   const handleSaveData = (data) => {
@@ -120,6 +122,16 @@ const TemplateSettings = ({ data }) => {
         <MuiCheckBox
           name="attach_diagnosis"
           label={t('attach_diagnosis')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="default_appointment_form"
+          label={t('Default Appointment form')}
           control={control}
           rules={{
             required: false,

@@ -182,6 +182,27 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
     ? ['document_title', 'expiry_date', 'action']
     : ['title', 'Created By', 'Date', 'Time', 'action'];
 
+    const handleDownload = async (url, title) => {
+      try {
+        const extension = url.split(".").pop().split("?")[0]; // Extract file extension
+        const filename = `${title}.${extension}`;
+    
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+    
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+      } catch (error) {
+        console.error("Download failed", error);
+      }
+    };
+
   return (
     <Grid
       container
@@ -310,8 +331,9 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                       <IconButton onClick={() => handleUpdateDoc(item)}>
                         <BorderColorIcon />
                       </IconButton>
-                      <IconButton onClick={() => {
-                        dispatch(DownloadDocument(item));
+                      <IconButton title="Download" onClick={() => {
+                        // dispatch(DownloadDocument(item));
+                        handleDownload(item?.document, item?.title)
                         console.log(item);
                       }}>
                         <SystemUpdateAltIcon />

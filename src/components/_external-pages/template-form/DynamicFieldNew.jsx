@@ -2662,13 +2662,26 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                       width: 250,
                                       height: 200,
                                       className: 'signature-canvas',
+                                      onTouchStart: (e) => e.stopPropagation(), // Prevent duplicate touch events on mobile
                                     }}
                                     // ref={signatureRef}
-                                    ref={(ref) => {
-                                      if (ref && question?.questionAns) {
-                                          ref.fromDataURL(question.questionAns); // Load default signature
+                                  //   ref={(ref) => {
+                                  //     if (ref && question?.questionAns) {
+                                  //         ref.fromDataURL(question.questionAns); // Load default signature
+                                  //     }
+                                  //     signatureRef.current = ref;
+                                  // }}
+                                  ref={(ref) => {
+                                    if (ref) {
+                                      if (!signatureRef.current) {
+                                        signatureRef.current = ref;
+                                        if (question?.questionAns) {
+                                          setTimeout(() => {
+                                            signatureRef.current.fromDataURL(question.questionAns); // Load only ONCE
+                                          }, 0); // Ensures execution happens after initial render
+                                        }
                                       }
-                                      signatureRef.current = ref;
+                                    }
                                   }}
                                     // onEnd={() => formatIntoPng(index)}
                                     onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
