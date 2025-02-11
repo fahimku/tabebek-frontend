@@ -53,7 +53,7 @@ const PatientReferralsRptRptTable = ({
       name: "Code",
       sortable: false,
       omit: false,
-      selector:row => `RF-${row?.code}` || ""
+      selector:row => `REF-${row?.code}` || ""
     },
     {
       name: 'Date',
@@ -66,6 +66,7 @@ const PatientReferralsRptRptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
+      width:"10rem"
     },
     {
       name: 'Patient Name',
@@ -93,6 +94,7 @@ const PatientReferralsRptRptTable = ({
           <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
         </Tooltip>
       ),
+      width:"12rem"
     },
     {
       name: 'Iqama / ID',
@@ -104,6 +106,8 @@ const PatientReferralsRptRptTable = ({
           <span>{row?.iqama_id_no}</span>
         </Tooltip>
       ),
+      width: "9rem"
+
     },
     // {
     //   name: 'Gender',
@@ -117,6 +121,7 @@ const PatientReferralsRptRptTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.from_staff_name || '-'} />,
       selector: (row) => row?.from_staff_name || '-',
+      width:"9rem"
     },
     {
       name: 'Referred To',
@@ -124,6 +129,7 @@ const PatientReferralsRptRptTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.to_staff_name || '-'} />,
       selector: (row) => row?.to_staff_name || '-',
+      width:"10rem"
     },
     {
       name: 'SO No.',
@@ -156,12 +162,14 @@ const PatientReferralsRptRptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_amount) || 0,
+      width:"9rem"
     },
     {
       name: 'Referral Earning',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.commission) || 0,
+      width:"10rem"
     },
     {
       name: 'Status',
