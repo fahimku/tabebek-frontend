@@ -184,6 +184,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
 
     var body = {
       appointment_id: '',
+      ...(state?.refrral_so_id && { referral_id: state?.refrral_so_id ?? '' }),
       patient_id: soPatient?.patient_id?.id || '',
       patient_type: 'Cash',
       practitioners: staffArr,
@@ -223,6 +224,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         insurance_credit_receivable: 0,
         vat_on_insurance_credit_receivable: 0,
         net_insurance_credit_receivable: 0,
+
         coInsurance: 0,
         policy_id: '',
         coInsuranceMax: 0,
@@ -352,7 +354,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       {console.log({ serviceOrderStatus })}
       {!viewOnly && (
         <Grid item xs={12} align="right">
-          {!serviceOrderStatus && approve_service_order?.add ? (
+          {(!serviceOrderStatus && approve_service_order?.add && !state?.refrral_so_id)  ? (
             <LoadingButton
               loading={soLoading}
               type="button"
@@ -364,7 +366,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
               Save as Approve
             </LoadingButton>
           ) : (
-            (serviceOrderStatus || draft_service_order?.add) && (
+            (serviceOrderStatus || state?.refrral_so_id || draft_service_order?.add) && (
               <LoadingButton
                 loading={soLoading}
                 type="button"

@@ -187,6 +187,11 @@ const ApptCalendarSlice = createSlice({
         state.calendarStaffList = data?.data;
       }
     },
+    ['apptCalendar/CalendarStaffBluk/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.calendarStaffList = data?.data;
+      }
+    },
     ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         var newSpList = [...state.calendarSpList, ...data?.data];

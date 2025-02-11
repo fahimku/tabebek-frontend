@@ -98,12 +98,12 @@ const ReportsMain = () => {
           to: 'invoice-service-sale-summary',
           isShow: invoice_service_sale_report?.view,
         },
-        {
-          id: 7,
-          name: t('invoice_sale_summary'),
-          to: 'invoice-sale-summary',
-          isShow: invoice_sale_report?.view,
-        },
+        // {
+        //   id: 7,
+        //   name: t('invoice_sale_summary'),
+        //   to: 'invoice-sale-summary',
+        //   isShow: invoice_sale_report?.view,
+        // },
         {
           id: 8,
           name: t('discount_summary'),
@@ -377,6 +377,20 @@ const ReportsMain = () => {
         },
       ],
     },
+    {
+      id: 9,
+      name: t("Practitioners"),
+      isShow: true,
+      reportImg: <AssessmentIcon />,
+      reports: [
+        {
+          id: 1,
+          name: "Patient Referrals",
+          to: "patient-referrals",
+          isShow:true
+        }
+      ]
+    }
   ];
 
   return (

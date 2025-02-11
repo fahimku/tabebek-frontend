@@ -58,7 +58,7 @@ const SalesReport = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [doctors, setDoctors] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState([]);
-
+  const [selectedServiceType, setSelectedServiceType] = useState([]);
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
@@ -71,7 +71,7 @@ const SalesReport = () => {
     status: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
-    service_type: watch('service_type')?.id || '',
+    service_type: watch('service_type') || '',
   };
 
   const fetchList = () => {
@@ -86,7 +86,7 @@ const SalesReport = () => {
     body.type = watch('type') || '';
     body.start_date = sDate;
     body.end_date = eDate;
-    body.service_type = watch('service_type')?.id || '';
+    body.service_type = watch('service_type') || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
@@ -99,13 +99,8 @@ const SalesReport = () => {
   useEffect(() => {
     dispatch(GetApptServiceType());
 
-    if (!watch('status')) {
-      setValue('status', 'All');
-    }
 
-    if (!watch('service_type')) {
-      setValue('service_type', 'Choose');
-    }
+    
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -182,7 +177,7 @@ const SalesReport = () => {
       start_date: sDate,
       end_date: eDate,
       status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
-      service_type: watch('service_type')?.id || '',
+      service_type: watch('service_type') || '',
       start_point: 0, // Adjust this according to your API
       limit: totalRows,
     };
@@ -465,13 +460,26 @@ const SalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          label={t('service_type')}
+        
+        <MultiSelectDropDown
           name="service_type"
-          value={watch('service_type')?.id}
-          list={apptServiceTypeList}
-          getOptionLabel={(option) => option?.name || ''}
+          label={t('Service Type')}
+          placeholder="Choose multiple"
+          hideAfter={3}
+          options={
+            apptServiceTypeList && apptServiceTypeList?.length > 0 ? apptServiceTypeList?.map(({ name }) => name) : []
+          }
+          selected={selectedServiceType.map(({ name }) => name || '') || []}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option || ''}
           control={control}
+
+          setSelected={(value) => {
+            const updateStatus = apptServiceTypeList.filter((appt) => value?.includes(appt.name));
+            setSelectedServiceType(updateStatus);
+            setValue('service_type', updateStatus?.map((item) => item.id));
+          }}
+          optionLabel={'name'}
           rules={{
             required: false,
           }}

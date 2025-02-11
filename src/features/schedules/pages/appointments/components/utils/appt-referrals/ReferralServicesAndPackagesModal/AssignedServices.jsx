@@ -27,9 +27,9 @@ const AssignedServices = ({ setModelData, watch }) => {
   const [list, setList] = useState([]);
 
   const body = {
-    specialty_id: [watch('speciality_id')?.id],
-    sub_specialty_id: [watch('sub_speciality_id')?.id],
-    practitioner_id: [watch('staff_id')?.id],
+    specialty_id: [watch('speciality_id')?.id] || "",
+    sub_specialty_id: [watch('sub_speciality_id')?.id] || "",
+    practitioner_id: [watch('staff_id')?.id] || "",
     is_group: false,
     // unique_id: aptUniqueId,
   };

@@ -10,6 +10,7 @@ import ApptConsentForms from './appt-consent-forms';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useSelector } from 'react-redux';
 import ApptTemplateForms from './appt-template-forms';
+import FormRefreshBtn from './FormRefreshBtn';
 
 const ApptForms = () => {
   const { selectedAttendanceForm, selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
@@ -51,6 +52,7 @@ const ApptForms = () => {
           </Box> */}
         </Grid>
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
+          <FormRefreshBtn />
           <MuiSubmitBtn
             text={t('add_item')}
             variant="contained"

@@ -41,6 +41,8 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
       subSpArr.push(i?.sub_specialty_id?.id);
     });
 
+
+
     const body = {
       specialty_id: spArr,
       sub_specialty_id: subSpArr,
@@ -48,6 +50,8 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
       unique_id: '',
       is_group: soPatient?.so_type === 'Group',
     };
+
+    console.log(body)
     dispatch(ApptAssignedServices(body))
       .unwrap()
       .then(({ data }) => {

@@ -71,7 +71,8 @@ const CashCollectionReport = () => {
   const [payments, setPayments] = useState([]);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [selectedStatus , setSelectedStatus] = useState([])
+  const [selectedStatus, setSelectedStatus] = useState([])
+  const [selectedServiceType, setSelectedServiceType] = useState([]);
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
@@ -80,7 +81,7 @@ const CashCollectionReport = () => {
     patient_id: watch('patient_id') || '',
     status: '',
     payment_mode_id: '',
-    service_type: '',
+    service_type: watch("service_type")||"",
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
     start_point: page1,
@@ -101,7 +102,7 @@ const CashCollectionReport = () => {
     body.patient_id = watch('patient_id') || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     body.payment_mode_id = watch('payment_mode_id')?.id || '';
-    body.service_type = watch('service_type')?.id || '';
+    body.service_type = watch('service_type') || '';
     body.start_date = sDate || '';
     body.end_date = eDate || '';
     body.start_point = page || '';
@@ -216,7 +217,7 @@ const CashCollectionReport = () => {
       patient_id: watch('patient_id') || '',
       status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
       payment_mode_id: watch('payment_mode_id')?.id || '',
-      service_type: watch('service_type')?.id || '',
+      service_type: watch('service_type')|| '',
       start_date: sDate,
       end_date: eDate,
       start_point: 0,
@@ -417,13 +418,36 @@ const CashCollectionReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
+        {/* <MuiAutoComplete
           label={t('service_type')}
           name="service_type"
           value={watch('service_type')?.id}
           list={apptServiceTypeList}
           getOptionLabel={(option) => option?.name || ''}
           control={control}
+          rules={{
+            required: false,
+          }}
+        /> */}
+        <MultiSelectDropDown 
+          name="service_type"
+          label={t('Service Type')}
+          placeholder="Choose multiple"
+          hideAfter={3}
+          options={
+            apptServiceTypeList && apptServiceTypeList?.length > 0 ? apptServiceTypeList?.map(({ name }) => name) : []
+          }
+          selected={selectedServiceType.map(({ name }) => name || '') || []}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option || ''}
+          control={control}
+          
+          setSelected={(value) => {
+            const updateStatus = apptServiceTypeList.filter((appt) => value?.includes(appt.name));
+            setSelectedServiceType(updateStatus);
+            setValue('service_type', updateStatus?.map((item) => item.id));
+          }}
+          optionLabel={'name'}
           rules={{
             required: false,
           }}

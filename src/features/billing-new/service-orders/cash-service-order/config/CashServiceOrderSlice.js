@@ -296,6 +296,7 @@ const CashServiceOrderSlice = createSlice({
       } else if (payload?.check === 'REPLACE_ARR') {
         state.cashMultiStaffList = payload?.value;
         state.footerTotalObj = payload?.fValue;
+        console.log(state.cashMultiStaffList);
       } else if (payload?.check === 'EMPTY') {
         state.footerTotalObj = {
           quantity: 0,
