@@ -81,8 +81,8 @@ const RefrralTableAction = ({ selectedItem, setOpen, setRow, fetchList }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="11rem" control={menu} setcontrol={setMenu}>
-          {/* {selectedItem?.status !== 'Draft' && selectedItem?.status !== 'Pending' && ( */}
-          {1 && (
+          {selectedItem?.status !== 'Approved' &&  (
+        
             <>
               <MenuItem
                 onClick={() => {

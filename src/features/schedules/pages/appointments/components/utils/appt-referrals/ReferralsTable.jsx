@@ -145,7 +145,7 @@ const ReferralsTable = ({
       sortable: false,
       selector: (row, index) => <Box className="styledLink" onClick={() => {
         navigate(`update/${row.id}`);
-      }}> RF-{row?.code }</Box>
+      }}> REF-{row?.code }</Box>
   },
     {
       name: 'Date',
