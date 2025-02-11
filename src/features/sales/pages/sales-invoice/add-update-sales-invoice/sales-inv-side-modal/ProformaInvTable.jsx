@@ -104,15 +104,15 @@ const ProformaInvTable = ({ customerID, buID, close }) => {
 
   var isDisable = selectedItems?.length < 1;
 
-  const fetchList = (newValue) => {
+  const fetchList = () => {
     var arr = [];
-    newValue?.map((i) => {
+    selectedPolicy?.map((i) => {
       arr.push(i?.id);
     });
     const body = {
       type: 'Insurance', //
       customer_id: customerID,
-      policy_id: arr,
+      policy_id: arr || [],
       class_id: '',
       patient_id: watch('patient_id') || '',
       staff_id: watch('staff_id')?.id || '',

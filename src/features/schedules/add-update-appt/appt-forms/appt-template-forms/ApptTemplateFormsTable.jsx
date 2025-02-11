@@ -21,8 +21,8 @@ import TemplateSignatureFormPrint from 'src/components/_external-pages/template-
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import TemplateInvoiceToolbar from './PrintTemplate/TemplateInvoiceToolbar';
 import TemplateInvoicePDF from './PrintTemplate/TemplateInvoicePDF';
-import { useReactToPrint } from "react-to-print";
-import { Button, Grid, TextField, Checkbox, FormControlLabel } from "@mui/material";
+import { useReactToPrint } from 'react-to-print';
+import { Button, Grid, TextField, Checkbox, FormControlLabel } from '@mui/material';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 import TemplatePDFPrint from './PrintTemplate/TemplatePDFPrint';
 
@@ -36,6 +36,8 @@ const ApptFormAction = ({ row }) => {
   const [open, setOpen] = useState(false);
   const [invoiceData, setInvoiceData] = useState(null);
   const [isReadyToPrint, setIsReadyToPrint] = useState(false); // Track when print is ready
+
+  const apptFormStatus = row?.template_type === 'For Attendance' ? row?.share_status : row?.practitioner_status;
 
   useEffect(() => {
     if (isConfirm) {
@@ -96,11 +98,11 @@ const ApptFormAction = ({ row }) => {
     }
   }, [isReadyToPrint]);
 
-  const printRef = useRef();  
+  const printRef = useRef();
 
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
-    documentTitle: invoiceData?.template_information?.name || "Template Form",
+    documentTitle: invoiceData?.template_information?.name || 'Template Form',
     pageStyle: `
       @page {
         margin-top: 0; /* Removes the default header margin */
@@ -113,7 +115,7 @@ const ApptFormAction = ({ row }) => {
         -webkit-print-color-adjust: exact; /* Preserve colors in print */
       }
     `,
-    onAfterPrint: () => {      
+    onAfterPrint: () => {
       // Reset isReadyToPrint to false after the print dialog is closed
       setIsReadyToPrint(false);
     },
@@ -122,10 +124,10 @@ const ApptFormAction = ({ row }) => {
   const PrintForm = React.forwardRef((props, ref) => {
     const templateData = props?.invoice;
     const printedName = props?.printedName;
-  
+
     useEffect(() => {
-      const style = document.createElement("style");
-      style.type = "text/css";
+      const style = document.createElement('style');
+      style.type = 'text/css';
       style.textContent = `
         @media print {
           body {
@@ -170,12 +172,12 @@ const ApptFormAction = ({ row }) => {
         }
       `;
       document.head.appendChild(style);
-  
+
       return () => {
         document.head.removeChild(style);
       };
     }, []);
-    
+
     return (
       <div ref={ref} className="print-container">
         <TemplatePDFPrint templateData={templateData} printedName={printedName} />
@@ -187,12 +189,12 @@ const ApptFormAction = ({ row }) => {
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
         <MoreVertIcon />
       </IconButton>
-      <div style={{ display: "none" }}>
-      <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+      <div style={{ display: 'none' }}>
+        <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
       </div>
-              {menu && (
+      {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.hash_id && row.share_status === 'Draft' && (
+          {row?.hash_id && apptFormStatus === 'Draft' && (
             <>
               <MenuItem onClick={() => handleShareWithPatient()}>
                 <ListItemIcon>
@@ -202,29 +204,29 @@ const ApptFormAction = ({ row }) => {
               </MenuItem>
             </>
           )}
-          {row.share_status === 'Approved' && (
+          {apptFormStatus === 'Approved' && (
             <>
-              <MenuItem 
-              // onClick={() => handlePDF()}
-              onClick={() => handleOpen(row)}
-              // onClick={() => handlePrint()}
+              <MenuItem
+                // onClick={() => handlePDF()}
+                onClick={() => handleOpen(row)}
+                // onClick={() => handlePrint()}
               >
-              {/* <TemplateInvoiceToolbar 
+                {/* <TemplateInvoiceToolbar 
                 handleOpen={() => handleOpen(row)}
                 handlePrint={() => handlePrint()}
               >
                 <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name}/> */}
                 {/* <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} /> */}
-              {/* </TemplateInvoiceToolbar> */}
+                {/* </TemplateInvoiceToolbar> */}
                 <ListItemIcon>
                   {/* <RemoveRedEyeIcon /> */}
-                 <LocalPrintshopTwoToneIcon />
+                  <LocalPrintshopTwoToneIcon />
                 </ListItemIcon>
                 <ListItemText primary={t('Print')} />
               </MenuItem>
             </>
           )}
-          {(row?.share_status === 'Pending' || row?.share_status === 'Draft') && (
+          {(apptFormStatus === 'Pending' || apptFormStatus === 'Draft') && (
             <MenuItem onClick={() => handleDelete()}>
               <ListItemIcon>
                 <DeleteIcon />
@@ -249,7 +251,7 @@ const ApptFormAction = ({ row }) => {
 
 const ApptTemplateFormsTable = ({ listDate }) => {
   const dispatch = useDispatch();
-  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);  
+  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);
 
   const tableColums = [
     {
@@ -276,7 +278,10 @@ const ApptTemplateFormsTable = ({ listDate }) => {
     {
       name: t('Status'),
       sortable: false,
-      selector: (row) => row?.share_status,
+      selector: (row) => {
+        const apptFormStatus = row?.template_type === 'For Attendance' ? row?.share_status : row?.practitioner_status;
+        return apptFormStatus;
+      },
     },
     {
       name: t('action'),

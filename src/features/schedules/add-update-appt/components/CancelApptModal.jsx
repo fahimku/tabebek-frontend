@@ -11,6 +11,8 @@ import { CancelAppt } from '../config/AddUpdateApptApi';
 import { handleApptData, setApptModal } from '../config/AddUpdateApptSlice';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { CalendarApptsDayView } from '../../appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
 
 const CancelApptModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -55,7 +57,16 @@ const CancelApptModal = ({ open, close }) => {
                 newAptObj: singleApptData,
               })
             );
-            dispatch(handleAptBlockList({ type: 'delete', event: singleApptData }));
+            var docIds = apptFilterObj?.staff_id?.map((i) => i?.id);
+            const pBody = {
+              date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
+              patient_id: apptFilterObj?.patient_id || '',
+              appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
+              practitioner_id: docIds || [],
+              sub_speciality_id: '',
+            };
+            dispatch(CalendarApptsDayView(pBody));
+            // dispatch(handleAptBlockList({ type: 'delete', event: singleApptData }));
 
             setValue('delete_reason', { title: '' });
             setValue('delete_comments', '');

@@ -55,7 +55,7 @@ const ClinicalPatientSearch = ({ control, setValue }) => {
       })
     );
     body.patient_id = newValue?.id || '';
-    dispatch(GetAptClinic(body));
+    // dispatch(GetAptClinic(body));
   };
 
   const pName = (i) =>
