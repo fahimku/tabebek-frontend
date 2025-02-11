@@ -252,6 +252,7 @@ const ReportsSlice = createSlice({
     practionerSaleReportList: [],
     patientClinicReportList: [],
     approvalSaleReportList: [],
+    patientReferralsRptList: [],
     filtersAppointmentCancelationReport: {
       patient_ids: '',
       speciality_ids: [],
@@ -265,6 +266,21 @@ const ReportsSlice = createSlice({
       appointment_status: '',
       invoice_status: '',
       service_type: '',
+    },
+    filtersPatientReferrals: {
+      from_business_unit_id: '',
+      to_business_unit_id: '',
+      from_staff_id: '', //referer by
+      to_staff_id: '', // refered to
+      patient_id: '',
+      service_order_number: '',
+      invoice_number: '',
+      referral_code: '',
+      start_date: '',
+      end_date: '',
+      status: '',
+      start_point: 0,
+      limit: 10,
     },
     filtersAppointmentDailyReport: {
       patient_ids: '',
@@ -463,6 +479,9 @@ const ReportsSlice = createSlice({
     },
     handleFiltersAppointmentAnalytics: (state, { payload }) => {
       state.filtersAppointmentAnalytics[payload.check] = payload.value;
+    },
+    handleFiltersPatientsReferrals: (state, { payload }) => {
+      state.filtersPatientReferrals[payload.check] = payload.value;
     },
     handleFiltersAllAppointmentReport: (state, { payload }) => {
       state.filtersAllAppointmentReport[payload.check] = payload.value;
@@ -713,6 +732,11 @@ const ReportsSlice = createSlice({
         state.searchUsedServicesList = data?.data;
       }
     },
+    ['reports/GetPatientReferralsRpt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientReferralsRptList = data;
+      }
+    },
     ['reports/GetPatientDataBySearch/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientDataBySearchList = data?.data;
@@ -802,6 +826,7 @@ export const {
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
   handleFiltersPatientClinicNotes,
+  handleFiltersPatientsReferrals,
   handleSpSubSpStaff,
   clearFiltersBupareport,
   handleFiltersCashCollectionReport,

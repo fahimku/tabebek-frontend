@@ -511,6 +511,15 @@ export const GetReportMultiInsurancePolicy = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+// patient referral
+export const GetPatientReferralsRpt = createAsyncThunk(
+  'reports/GetPatientReferralsRpt',
+  async (body) =>
+    await AsyncInstance.post(`appt-referral-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const patientRegistrationFileReport = createAsyncThunk(
   'reports/patientRegistrationFileReport',
   async (body) =>

@@ -14,6 +14,19 @@ export const CalendarStaff = createAsyncThunk('apptCalendar/CalendarStaff', asyn
   return result;
 });
 
+
+export const CalendarStaffBluk = createAsyncThunk('apptCalendar/CalendarStaffBluk', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-branch-wise`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const CalendarSpStaff = createAsyncThunk('apptCalendar/CalendarSpStaff', async (body) => {
   let result = await apiInstance
     .post(`calendar-practitioner-speciality`, body)

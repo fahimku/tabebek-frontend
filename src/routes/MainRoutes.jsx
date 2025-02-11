@@ -406,6 +406,7 @@ import PurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-
 import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill/components/AddUpdatePurchaseBill';
 import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
 import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
+import PatientReferralsRpt from 'src/features/reports/components/practitioner-reports/patient-referrals/PatientReferralsRpt';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -919,7 +920,7 @@ const MainRoutes = () => {
             <Route path="incentive-summary" element={<IncentiveReport />} />
             <Route path="practitioner-sale-summary" element={<PractitionerSaleReport />} />
             <Route path="patient-clinic-summary" element={<PatientClinicNoteReport />} />
-
+            <Route path="patient-referrals" element={<PatientReferralsRpt />} />
             <Route path="patient-demographics" element={<PatientDemographics />} />
             <Route path="patient-files" element={<PatientFiles />} />
             <Route path="patient-files/update/:id" element={<AddUpdatePatient />} />

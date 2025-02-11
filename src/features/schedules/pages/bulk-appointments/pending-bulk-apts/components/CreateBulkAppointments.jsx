@@ -30,7 +30,7 @@ import { getDateFormate, getToday, toHoursAndMinutes, toSeconds } from 'src/cons
 import BulkDoubleCheck from '../../components/BulkDoubleCheck';
 import BulkAvailabilityTable from '../../components/BulkAvailabilityTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
-import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { CalendarSpStaff, CalendarStaff, CalendarStaffBluk } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -139,18 +139,22 @@ const CreateBulkAppointments = () => {
   };
 
   const handleBulkBU = (newValue) => {
-    dispatch(CalendarStaff())
+    const body = {
+      "business_unit_id": newValue?.id
+    }
+    dispatch(CalendarStaffBluk(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
           const index = data?.data?.findIndex((i) => i?.id === singlePendingBulk?.staff_information?.id);
-          setValue('staff_id', data?.data[index]);
+          setValue('staff_id', data?.data[index] || data?.data[0]);
           setStartTimeReset(true);
           dispatch(
             CalendarSpStaff({
               date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
-              practitioner_id: data?.data[index]?.id,
+              practitioner_id: data?.data[index]?.id || data?.data[0]?.id,
               allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
+              business_unit_id:newValue?.id || ""
             })
           )
             .unwrap()
@@ -184,7 +188,7 @@ const CreateBulkAppointments = () => {
                 setValue('visit_type', 'Standard'); // static
                 setValue('session_per_day', singlePendingBulk?.no_of_session);
                 setStartTimeReset(false);
-                setValue('start_time', moment(data?.roster_info?.roster?.start_time, 'HH:mm:ss').format('hh:mm A'));
+                // setValue('start_time', moment(data?.roster_info?.roster?.start_time, 'HH:mm:ss').format('hh:mm A'));
               }
             });
         }

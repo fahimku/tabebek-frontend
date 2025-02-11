@@ -14,10 +14,10 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
   const [value, setValue] = useState(0);
 
   const firstItem = doctorList[0]?.staff_id;
-  console.log({ firstItem });
+  console.log({ doctorList });
 
-  var isSimpleSer = firstItem?.allow_service;
-  var isSimplePkg = firstItem?.allow_package;
+  var isSimpleSer = firstItem?.allow_service || true;
+  var isSimplePkg = firstItem?.allow_package || true;
   var isAssignSer = firstItem?.allow_assign_service || false;
   var isAssignPkg = firstItem?.allow_assign_package || false;
 

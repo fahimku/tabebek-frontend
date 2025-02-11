@@ -409,7 +409,7 @@ export const BupaInvoicePrint = ({ invoice }) => {
             {/* Period/Mon. of Supply */}
             <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleEng1}>
-                {'December 2024'}
+                {'January 2025'}
                 {/* {invoice?.create_date && moment(invoice?.create_date).format('MM-YYYY')} */}
               </Text>
             </View>

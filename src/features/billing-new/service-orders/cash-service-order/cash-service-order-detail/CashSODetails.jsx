@@ -48,6 +48,7 @@ const CashSODetails = () => {
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
+      referral_id:"",
       cost_center_id: '',
     },
   });
@@ -141,8 +142,49 @@ const CashSODetails = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const newObj = data?.data;
+          var newObj = data?.data;
+
+          // Initialize global totals
+          let totalQuantity = 0;
+          let totalGrossAmount = 0;
+          let totalBeforeVat = 0;
+          let totalVat = 0;
+          let totalVatExemption = 0;
+
+          // Calculate totals from services
+          if (newObj?.services?.length > 0) {
+            newObj.services.forEach((service) => {
+              const grossAmount = service.price * service.quantity;
+              const discountTotal = service.discount_amount * service.quantity;
+              const beforeVat = grossAmount - discountTotal;
+              const vat = beforeVat * (service.tax_information.precentage / 100);
+              const isVatExempt = newObj?.patient_information?.id_type === 'ID'; // Check ID type
+
+              // Accumulate totals
+              totalQuantity += service.quantity;
+              totalGrossAmount += grossAmount;
+              totalBeforeVat += beforeVat;
+              totalVat += vat;
+              totalVatExemption += isVatExempt ? vat : 0; // Add VAT exemption if applicable
+            });
+          }
+
+          newObj = {
+            ...newObj, // Preserve existing properties
+            quantity: totalQuantity,
+            gross_amount: totalGrossAmount,
+            before_vat: totalBeforeVat,
+            vat: totalVat,
+            vat_exemption: totalVatExemption,
+            tax: 15,
+            net_amount: totalBeforeVat + totalVat
+          };
+
+
+          // Dispatch the updated object
           dispatch(handlePrintObjectServiceOrderView(newObj));
+       
+        
           var cdate = newObj?.referral_date?.split(' ')[0];
           var ctime = newObj?.referral_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
@@ -154,6 +196,7 @@ const CashSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('comment', '');
+          newObj?.referral_id && setValue("referral_id", newObj?.referral_id || "")
 
           dispatch(
             handleSOPatient({
@@ -163,42 +206,64 @@ const CashSODetails = () => {
                   {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
-                    bill_type: newObj?.bill_type,
+                    bill_type: "Cash",
                   } || '',
                 so_type: newObj?.so_section,
               },
             })
           );
           var finalList = [];
-          newObj?.practitioners?.map((docItem) => {
-            const dType = provider_types?.find((i) => i?.value === docItem?.type);
             const findSp = {
-              ...docItem?.speciality_information,
-              speciality_name: docItem?.speciality_information?.name,
-            };
+              ...newObj?.speciality_information,
+              speciality_name: newObj?.speciality_information?.name,
+            }
             const billArr = [];
-            newObj?.services?.forEach((i) => {
-                billArr.push(i);
-              
-            });
-            var obj = {
-              staff_id: newObj?.to_staff_information || '',
-              staff_type: dType,
-              specialty_id: newObj?.speciality_information,
-              sub_specialty_id: docItem?.sub_speciality_information,
-              spList: [],
-              srAndPkgList: billArr,
+          newObj?.services?.forEach((service) => {
+            const gross_amount = service.price * service.quantity;
+            const discountTotal = service.discount_amount * service.quantity;
+            const before_vat = gross_amount - discountTotal;
+            const vat = before_vat * (service.tax_information.precentage / 100);
+            const isVatExempt = newObj?.patient_information?.id_type === 'ID'; // Check ID type
+
+            const modifiedService = {
+              ...service,
+              gross_amount: gross_amount,
+              before_vat: before_vat,
+              vat: vat,
+              vat_exemption: isVatExempt ? vat : 0, // Full VAT exemption if ID type matches
+              tax: 15, // Static value as per requirement
+              bill_type: "Cash", // Static value as per requirement
+              net_amount: isVatExempt ? before_vat : before_vat + vat
             };
 
+            billArr.push(modifiedService);
+          });
+          
+          
+            console.log(billArr);
+            var obj = {
+              staff_id: newObj?.to_staff_information || '',
+              staff_type: {
+                id: 1,
+                title: "Primary provider",
+                value: "primary"
+              },
+              specialty_id: findSp,
+              sub_specialty_id: newObj?.sub_speciality_information,
+              spList: [],
+              srAndPkgList: billArr,
+          };
+          
+         
             finalList = [...finalList, obj];
             var fValue = {
-              quantity: newObj?.quantity,
-              gross_amount: newObj?.gross_amt,
-              discount_amount: newObj?.discount_amt,
-              before_vat: newObj?.before_vat_amt,
-              vat: newObj?.vat_amt,
-              citizen_vat_exemption: newObj?.vat_exempt_amt,
-              net_amount: newObj?.cash_so_information?.net_amount,
+              quantity: newObj?.quantity || 0,
+              gross_amount: newObj?.gross_amount || 0,
+              discount_amount: newObj?.discount_amount || 0,
+              before_vat: newObj?.before_vat || 0,
+              vat: newObj?.vat || 0,
+              citizen_vat_exemption: newObj?.vat_exemption || 0,
+              net_amount: newObj?.net_amount || 0,
             };
             dispatch(
               handleCashMultiStaffServices({
@@ -207,8 +272,9 @@ const CashSODetails = () => {
                 fValue,
               })
             );
-          });
-        }
+          handleIsMultipleData(newObj);
+          };
+        console.log(newObj);
         dispatch(setSOLoading(false));
       });
   };
@@ -358,6 +424,8 @@ const CashSODetails = () => {
         }
       });
   };
+
+  console.log(state);
   
 
   useEffect(() => {
@@ -382,6 +450,13 @@ const CashSODetails = () => {
       handleSODraft(id || singleServiceOrderObj?.id);
     } else if (state?.refrral_so_id) {
       handleReferralApi(state?.refrral_so_id);
+      dispatch(GetCashCustomers())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('customer_id', data?.data);
+          }
+        });
     } else if (id && !state?.status) {
       // console.log(1);
       dispatch(handleCashSOReset());
