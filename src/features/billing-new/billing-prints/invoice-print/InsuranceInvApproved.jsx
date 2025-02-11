@@ -5,16 +5,16 @@ import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 import moment from 'moment';
 // utils
-
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
 // ----------------------------------------------------------------------
 
 export default function InsuranceInvApproved({ invoice, printedName }) {
-  console.log({ invoice });
+  console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const patientInfo = invoice?.patient_information;
   const cashInvInfo = invoice?.cash_invoice_information || null;
   var invDate = invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : '-';
-
+ 
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -358,6 +358,23 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
           </View>
         </View>
 
+          {invoice?.paid_status === 'Paid' && (
+        <View style={printstyles.paidStyle}>
+            <View style={printstyles.StatusWrapper}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                <Text>
+                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                </Text>
+              </View>
+            </View>
+        </View>
+          )}
+
+        {invoice?.business_unit_information?.stamp && (
+          <View style={printstyles.stampStyle}>
+            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+          </View>
+        )}
         {/* page numbering */}
         {printedName && (
           <Text style={printstyles.createdBy} fixed>

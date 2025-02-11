@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { currencyFormate, getDateFormate } from 'src/constants/helper';
 // utils
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
 
 const styles = StyleSheet.create({
   col3: { width: '33.33%' },
@@ -141,11 +142,27 @@ const styles = StyleSheet.create({
   padding_r: {
     paddingRight: 20,
   },
+  StatusWrapper: {
+    flexDirection: 'row',
+    padding: '1px 0',
+    paddingTop: 20,
+  },
   checkboxStyle: {
     marginRight: '5px',
     marginTop: '2.5px',
     width: '10px',
     height: '10px',
+  },
+  StatusWrapper: {
+    flexDirection: 'row',
+    padding: '1px 0',
+    paddingTop: 20,
+  },
+  paidStyle: {
+    position: 'absolute',
+    fontSize: 8,
+    top: 400,
+    right: 100,
   },
   pageNumber: {
     position: 'absolute',
@@ -175,7 +192,20 @@ export default function CreditPrint({ invoice, type }) {
   console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const creditInfo = JSON.parse(invoice?.invoice_information?.credit_info || null);
+const buId = invoice?.business_unit_id;
 
+  const branchStampSource =
+    buId === 77
+      ? dammamStamp
+      : buId === 85
+        ? khobarStamp
+        : buId === 87
+          ? jubailStamp
+          : buId === 88
+            ? qatefStamp
+            : buId === 83
+              ? ahsaaStamp
+              : null;
   const netAmt =
     invoice?.credit_invoice_information?.co_insurance +
     invoice?.credit_invoice_information?.vat_on_co_insurance -
@@ -469,6 +499,24 @@ export default function CreditPrint({ invoice, type }) {
             </View>
           </View>
         </View>
+
+        {invoice?.paid_status === 'Paid' && (
+          <View style={styles.paidStyle}>
+            <View style={styles.StatusWrapper}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                <Text>
+                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {invoice?.business_unit_information?.stamp && (
+          <View style={styles.stampStyle}>
+            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+          </View>
+        )}
 
 
         {/* page numbering */}

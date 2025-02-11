@@ -12,6 +12,20 @@ export default function CashDraft({ invoice, printedName }) {
   // console.log({ invoice });
   const buInfo = invoice?.business_unit_information || null;
   const patientInfo = invoice?.patient_information || null;
+  const buId = invoice?.business_unit_id;
+
+  const branchStampSource =
+    buId === 77
+      ? dammamStamp
+      : buId === 85
+        ? khobarStamp
+        : buId === 87
+          ? jubailStamp
+          : buId === 88
+            ? qatefStamp
+            : buId === 83
+              ? ahsaaStamp
+              : null;
 
   return (
     <Document>
@@ -334,6 +348,24 @@ export default function CashDraft({ invoice, printedName }) {
           </View>
         </View>
 
+        {invoice?.paid_status === 'Paid' && (
+          <View style={printstyles.paidStyle}>
+            <View style={printstyles.StatusWrapper}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                <Text>
+                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {invoice?.business_unit_information?.stamp && (
+          <View style={printstyles.stampStyle}>
+            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+          </View>
+        )}
+        
         {/* page numbering */}
         {printedName && (
           <Text style={printstyles.createdBy} fixed>

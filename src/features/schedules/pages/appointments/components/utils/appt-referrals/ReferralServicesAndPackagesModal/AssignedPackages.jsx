@@ -12,10 +12,10 @@ import {
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleConsentApiCall } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
-import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
 
 const AssignedPackages = ({ isAdded, watch }) => {
@@ -32,9 +32,9 @@ const AssignedPackages = ({ isAdded, watch }) => {
   const [list, setList] = useState([]);
 
   const body = {
-    specialty_id: [watch('speciality_id')?.id],
-    sub_specialty_id: [watch('sub_speciality_id')?.id],
-    practitioner_id: [watch('staff_id')?.id],
+    specialty_id: watch('speciality_id')?.id,
+    sub_specialty_id: watch('sub_speciality_id')?.id,
+    practitioner_id: watch('staff_id')?.id,
     gender: watch('patient_id')?.gender || '',
     is_group: false,
     // unique_id: aptUniqueId,
@@ -154,7 +154,7 @@ const AssignedPackages = ({ isAdded, watch }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={DataTablePagination}
+        paginationComponent={CustomTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

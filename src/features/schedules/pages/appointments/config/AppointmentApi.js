@@ -618,3 +618,15 @@ export const GetBillingAppt = createAsyncThunk('appointment/GetBillingAppt', asy
 
   return result;
 });
+
+export const SearchPatientServiceOrder = createAsyncThunk('appointment/SearchPatientServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`seach-patient-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

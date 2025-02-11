@@ -42,7 +42,7 @@ const RefrralTableAction = ({ selectedItem, setOpen, setRow, fetchList }) => {
   }, [isConfirm]);
 
   const handleRefrralServiceOrder = () => {
-    navigate(`/add-service-order`, {
+    navigate(`/billing/add-service-order`, {
       state: {
         refrral_so_id: selectedItem?.id,
       },

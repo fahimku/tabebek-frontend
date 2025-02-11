@@ -141,6 +141,22 @@ const styles = StyleSheet.create({
     width: '10px',
     height: '10px',
   },
+  StatusWrapper: {
+    flexDirection: 'row',
+    padding: '1px 0',
+    paddingTop: 20,
+  },
+  paidStyle: {
+    position: 'absolute',
+    fontSize: 8,
+    top: 400,
+    right: 100,
+  },
+  stampStyle: {
+    position: 'absolute',
+    bottom: 100,
+    right: 300,
+  },
   pageNumber: {
     position: 'absolute',
     fontSize: 8,
@@ -169,6 +185,8 @@ export default function InsurancePrint({ invoice, type }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
+
+  
 
   const netAmt =
     invoice?.performa_invoice_information?.co_insurance +
@@ -442,6 +460,23 @@ export default function InsurancePrint({ invoice, type }) {
           </View>
         </View>
 
+        {invoice?.paid_status === 'Paid' && (
+                <View style={styles.paidStyle}>
+                    <View style={styles.StatusWrapper}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+                        <Text>
+                          <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                        </Text>
+                      </View>
+                    </View>
+                </View>
+                  )}
+        
+                {invoice?.business_unit_information?.stamp && (
+                  <View style={styles.stampStyle}>
+                  <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+                  </View>
+                )}
         {/* page numbering */}
         {/* <Text style={styles.createdBy} fixed>
           {`Created by: ${invoice?.created_by}`}

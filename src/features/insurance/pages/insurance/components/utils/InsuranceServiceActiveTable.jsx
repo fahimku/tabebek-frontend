@@ -691,11 +691,11 @@ const InsuranceServiceActiveTable = () => {
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
-                              type="number"
+                              type="text"
                               inputValue={row?.price}
                               disabled={row.service_type === 'Laboratory'}
                               changehandler={(value) => {
-                                let newValue = parseInt(value);
+                                let newValue = value;
                                 if (!value) {
                                   newValue = 0;
                                 }
