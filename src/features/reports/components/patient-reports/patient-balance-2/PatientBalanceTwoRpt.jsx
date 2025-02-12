@@ -281,11 +281,17 @@ const PatientBalanceTwoRpt = () => {
     setRowsPerPage(newPerPage);
   };
 
+  // const pName = (option) =>
+  //   option?.patient_mrn
+  //     ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+  //         option?.family_name || ''
+  //       } - ${option?.phone || ''} `
+  //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
           option?.family_name || ''
-        } - ${option?.phone || ''} `
+        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   return (
