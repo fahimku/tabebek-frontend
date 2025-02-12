@@ -9,6 +9,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   //   PaymentTypePayCancel,
   CancelReceipt,
+  PaymentTypePayCancel,
 } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -17,7 +18,7 @@ import { toast } from 'react-toastify';
 const SimplePaymentCancelModal = ({ watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singlePaymentObj, paymentPendingInvoiceList } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singlePaymentObj, paymentPendingInvoiceList, draftRefundSinglePayment } = useSelector((state) => state?.BillsPaymentSlice);
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
@@ -43,23 +44,23 @@ const SimplePaymentCancelModal = ({ watch }) => {
           });
       }
     }
-    // if (watch('payment_type') === 'Pay') {
-    //   const body = {
-    //     id: singlePaymentObj?.id,
-    //     obj: {
-    //       comment: data?.cancel_comments,
-    //     },
-    //   };
-    //   dispatch(PaymentTypePayCancel(body))
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         navigate(`/billings/3`);
-    //         setValue('cancel_comments', '');
-    //         setShow(false);
-    //       }
-    //     });
-    // }
+    if (watch('payment_type') === 'Pay') {
+      const body = {
+        id: draftRefundSinglePayment?.id,
+        obj: {
+          comment: data?.cancel_comments,
+        },
+      };
+      dispatch(PaymentTypePayCancel(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            navigate(`/billing/receipts`);
+            setValue('cancel_comments', '');
+            setShow(false);
+          }
+        });
+    }
   };
 
   return (

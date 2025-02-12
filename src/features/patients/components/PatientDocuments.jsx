@@ -18,6 +18,7 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import PatientConsents from '../utils/patient-documents/patient-consents/PatientConsents';
 import PatientDocumentMain from './patient-document/PatientDocumentMain';
+import PatientAttendanceForm from './PatientAttendanceForm';
 
 
 
@@ -93,6 +94,14 @@ const PatientDocuments = () => {
       label: t('Treatment Notes'),
       // icon: <NotesIcon />,
       content: <PatientTreatmentNotes />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t("Attendance Form"),
+      content: <PatientAttendanceForm />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

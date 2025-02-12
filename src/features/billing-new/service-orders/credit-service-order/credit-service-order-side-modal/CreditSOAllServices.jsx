@@ -18,6 +18,8 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
 const CreditSOAllServices = ({ doctorList }) => {
   const dispatch = useDispatch();
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  // console.log(logedinBusinessunitList?.id)
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -43,7 +45,7 @@ const CreditSOAllServices = ({ doctorList }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

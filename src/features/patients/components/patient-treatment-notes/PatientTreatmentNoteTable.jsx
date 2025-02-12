@@ -10,6 +10,7 @@ import PatientTreatmentNoteAction from './PatientTreatmentNoteAction';
 import { Chip, Stack, Tooltip } from '@mui/material';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { t } from 'i18next';
+import moment from 'moment';
 
 const PatientTreatmentNoteTable = ({
   tableData,
@@ -31,6 +32,7 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_information?.name || ''}</span>
         </Tooltip>
       ),
+      width:"12rem",
     },
     {
       name: t('Template Type'),
@@ -40,13 +42,15 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_type || row?.template_information?.template_type || ''}</span>
         </Tooltip>
       ),
+      width:"11rem",
     },
-    // {
-    //   name: 'Document code',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.template_informaion?.template_code || '-',
-    // },
+    {
+      name: 'Create Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => moment(row?.create_date).format("DD-MM-YYYY") || "-",
+      width:"9rem"
+    },
     // {
     //   name: 'Document Version',
     //   sortable: false,
@@ -59,18 +63,20 @@ const PatientTreatmentNoteTable = ({
     //   omit: false,
     //   selector: (row) => getDateFormate(new Date(row?.version_date)) || '-',
     // },
-    // {
-    //   name: 'Appt. No.',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => `${row?.appointment_number || "-"}`,
-    // },
-    // {
-    //   name: 'Appt. Date',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : "-",
-    // },
+    {
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${row?.appointment_information?.id || "-"}`,
+      width:"9rem"
+    },
+    {
+      name: 'Appt. Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_information?.appointment_date ? getDateFormate(new Date(row?.appointment_information?.appointment_date)) : "-",
+      width:"10rem"
+    },
     // {
     //   name: 'Branch',
     //   sortable: false,
@@ -96,6 +102,7 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.practitioner_information?.name || ''}</span>
         </Tooltip>
       ),
+      width:"11rem"
     },
     {
       name: t('Practitioner Status'),
@@ -123,6 +130,7 @@ const PatientTreatmentNoteTable = ({
           <Chip label={row?.practitioner_status} />
         </Stack>
       ),
+      width:"16rem"
     },
     {
       name: t('Share Status'),
@@ -150,6 +158,7 @@ const PatientTreatmentNoteTable = ({
           <Chip label={row?.share_status} />
         </Stack>
       ),
+      width:"11rem"
       },
     // {
     //   name: 'Start Time',

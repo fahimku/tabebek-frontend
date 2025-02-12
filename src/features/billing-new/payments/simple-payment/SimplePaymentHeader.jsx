@@ -74,9 +74,9 @@ const SimplePaymentHeader = ({ watch }) => {
     ? billing_print_advance_payment?.view
     : billing_print_payment?.view;
 
-  const isCancelRct = singlePaymentObj?.receipt_status === 'Approved' && !state?.isAmend;
+  const isCancelRct = (singlePaymentObj?.receipt_status === 'Approved' || draftRefundSinglePayment?.receipt_status === 'Approved') && !state?.isAmend;
   const isAmendRct = singlePaymentObj?.receipt_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
-
+  // console.log(draftRefundSinglePayment)
   return (
     <>
       <Box

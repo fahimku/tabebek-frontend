@@ -215,7 +215,7 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
         }
         <Box 
           sx={{
-            visibility: singleNote.practitioner_status === 'Approved' || singleNote.share_status === 'Approved' ? 'unset' : 'hidden',
+            visibility: 'unset',
           }}
         >
           <Stack direction="row" justifyContent="center" spacing={1.5}>

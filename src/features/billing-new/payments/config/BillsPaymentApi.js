@@ -152,6 +152,17 @@ export const GetPaymentChildChartAccounts = createAsyncThunk('billspayment/GetPa
 
   return result;
 });
+export const PaymentTypePayCancel = createAsyncThunk('billspayment/PaymentTypePayCancel', async (body) => {
+  let result = await AsyncInstance.post(`cancel-pay-receipt/${body?.id}`,body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetServiceOrderPaymentHistory = createAsyncThunk(
   'billspayment/GetServiceOrderPaymentHistory',
