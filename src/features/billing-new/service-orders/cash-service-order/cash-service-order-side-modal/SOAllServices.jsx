@@ -28,9 +28,10 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
     },
   });
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0]?.id : '';
   // console.log();
 
@@ -39,7 +40,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -52,7 +53,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -195,7 +196,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+         
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

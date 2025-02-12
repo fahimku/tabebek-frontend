@@ -124,9 +124,9 @@ const CashCollectionReport = () => {
     if (!watch('status')) {
       setValue('status', 'All');
     }
-    if (!watch('service_type')) {
-      setValue('service_type', 'Choose');
-    }
+    // if (!watch('service_type')) {
+    //   setValue('service_type', 'Choose');
+    // }
 
     if (fetchRef.current) return;
     fetchRef.current = true;

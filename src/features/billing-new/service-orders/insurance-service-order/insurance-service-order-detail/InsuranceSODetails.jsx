@@ -128,6 +128,7 @@ const InsuranceSODetails = () => {
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.insurance_customer_information?.coinsurance_maximum,
                       coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
+                      type: newObj?.patient_information?.id_type
                     })
                   );
                   setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');

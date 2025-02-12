@@ -80,6 +80,7 @@ const InsSOAllServices = ({ mainArrIndex = 0 }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
