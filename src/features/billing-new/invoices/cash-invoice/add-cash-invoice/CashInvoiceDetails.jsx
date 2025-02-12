@@ -250,7 +250,7 @@ const CashInvoiceDetails = () => {
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
 
           if (newObj?.bill_type === 'Cash') {
-            setValue('customer_id', newObj?.cusotmers[0]);
+            setValue('customer_id', newObj?.cusotmers && newObj?.cusotmers[0]);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',

@@ -833,6 +833,7 @@ const MainRoutes = () => {
             {/* invoice new routes */}
             <Route path="invoices/add-invoice" element={<AddUpdateInvoice />} />
             <Route path="invoices/update-invoice/:id" element={<AddUpdateInvoice />} />
+            <Route path="invoices/update-invoice" element={<AddUpdateInvoice />} />
             <Route path="invoices/view-invoice/:id" element={<AddUpdateInvoice />} />
 
             {/* <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} /> */}

@@ -10,7 +10,6 @@ const AddUpdateInvoice = () => {
   const { invoicePatientObj } = useSelector((state) => state?.InvoiceSlice);
 
   const pType = state?.billType || invoicePatientObj?.bill_type;
-  // console.log(state?.billType);
 
   return (
     <>

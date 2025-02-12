@@ -80,6 +80,9 @@ const CashSOHeaderAction = ({ setValue }) => {
     });
   };
 
+  console.log(singleServiceOrderObj,"singleServiceOrderObj");
+  
+
   const ReturnSO = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
