@@ -172,12 +172,6 @@ const PendingApproval = () => {
     fetchList();
   }, []);
 
-  // const pName = (option) =>
-  //   option?.patient_mrn
-  //     ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
-  //         option?.family_name || ''
-  //       } - ${option?.phone || ''} `
-  //     : '';
   const pName = (option) =>
     option?.patient_mrn
       ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
