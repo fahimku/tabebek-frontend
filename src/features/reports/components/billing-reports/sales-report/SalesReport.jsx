@@ -50,6 +50,7 @@ const SalesReport = () => {
   const { reportBUList, salesReportList, reportBUCreditList, reportBUInsuranceList } = useSelector(
     (state) => state.ReportsSlice
   );
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
@@ -349,7 +350,7 @@ const SalesReport = () => {
           getOptionLabel={(option) => option?.name || ''}
           // changehandler={(newValue) => handleDoctorChange(newValue)}
           onOpen={() => {
-            dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+            
               .unwrap()
               .then(({ data }) => {
                 setDoctors(data?.data || []);
@@ -371,7 +372,7 @@ const SalesReport = () => {
           getOptionLabel={(option) => option || ""}
           control={control}
           onOpen={() => {
-            dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+            dispatch(GetDoctorsBUApi(logedinBusinessunitList[0]?.id))
               .unwrap()
               .then(({ data }) => {
                 setDoctors(data?.data || []);

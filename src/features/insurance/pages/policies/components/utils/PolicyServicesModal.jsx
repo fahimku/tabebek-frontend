@@ -38,7 +38,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
   const [clearSelectedRows, setClearSelectedRows] = useState(false);
 
-  const { default_login_business_unit_id } = useSelector((state) => state.AuthSlice.userData);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const validationSchema = Yup.object().shape({
     search: Yup.string().optional(),
@@ -219,7 +219,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
   );
 
   useEffect(() => {
-    dispatch(GetClassificationList(default_login_business_unit_id)).then((data) => {
+    dispatch(GetClassificationList(logedinBusinessunitList[0]?.id)).then((data) => {
       if (data.payload.data.success) {
         setServiceClassificationList(data.payload.data.data);
       }

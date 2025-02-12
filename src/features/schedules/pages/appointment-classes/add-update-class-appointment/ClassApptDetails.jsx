@@ -33,13 +33,14 @@ const ClassApptDetails = ({ row }) => {
   const { classApptSpecialityList, classApptSubSpecialityList, classApptDocList } = useSelector(
     (state) => state.ApptClassSlice
   );
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(row);
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id))
+    dispatch(GetClassApptSpSubSp(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -63,7 +64,7 @@ const ClassApptDetails = ({ row }) => {
   }, []);
 
   const handleSpOpen = () => {
-    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id));
+    dispatch(GetClassApptSpSubSp(logedinBusinessunitList[0]?.id));
   };
 
   const handleClassApptSp = (newValue) => {

@@ -38,6 +38,8 @@ const AllServices = () => {
   const dispatch = useDispatch();
   const { clsServicesApiCallingObj, globalServiceList, singlePatientObj, assignPatientJson, isOpenServiceModel } =
     useSelector(({ ApptClassSlice }) => ApptClassSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  
 
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -51,7 +53,7 @@ const AllServices = () => {
   });
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -63,7 +65,7 @@ const AllServices = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

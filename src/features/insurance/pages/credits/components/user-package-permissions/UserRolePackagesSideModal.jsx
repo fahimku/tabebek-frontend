@@ -47,7 +47,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     selectedRolePackages,
   } = useSelector((state) => state.UsersSlice);
   const { creditArchivedPackagesList, creditActivePackagesList } = useSelector((state) => state.CreditSlice);
-
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     var arr2 = userSubClassificationList?.map((item) => item?.id);
 
     const body = {
-      buId: userData.default_login_business_unit_id,
+      buId: logedinBusinessunitList[0]?.id,
       obj: {
         search: '',
         classification_id: [],

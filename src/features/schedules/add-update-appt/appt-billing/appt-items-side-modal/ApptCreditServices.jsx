@@ -28,6 +28,7 @@ const ApptCreditServices = ({ isAdded, c_id }) => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -40,7 +41,7 @@ const ApptCreditServices = ({ isAdded, c_id }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -171,7 +172,7 @@ const ApptCreditServices = ({ isAdded, c_id }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

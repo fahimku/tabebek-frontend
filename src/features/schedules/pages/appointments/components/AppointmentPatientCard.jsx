@@ -54,6 +54,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
     bulk_count,
   } = patientAppointment;
   const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
   const { patient_id, first_name, middle_name, gender, family_name } = patient_information;
@@ -124,7 +125,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           );
           const billBody = {
             appointment_id: data?.id,
-            business_unit_id: userData?.default_login_business_unit_id,
+            business_unit_id: logedinBusinessunitList[0]?.id,
             bill_type: data?.patient_type,
             practitioner_id: data?.staff_id?.id,
             patient_id: data?.patient_id?.id,

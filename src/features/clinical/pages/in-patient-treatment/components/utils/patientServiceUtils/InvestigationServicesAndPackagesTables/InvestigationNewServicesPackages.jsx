@@ -110,6 +110,7 @@ const InvestigationNewServicesPackages = ({ billType, loading, disabledStatus })
   const dispatch = useDispatch();
   const { selectedServicesAndPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
@@ -189,7 +190,7 @@ const InvestigationNewServicesPackages = ({ billType, loading, disabledStatus })
     if (row?.status === 'Approved') {
       dispatch(
         ChangeStatusAppointmentDeliveryNote({
-          business_unit_id: userData?.default_login_business_unit_id,
+          business_unit_id: logedinBusinessunitList[0]?.id,
           reference_id: row?.id,
           appointment_id: aptId,
           patient_id: SingleAptClinicObj?.id,

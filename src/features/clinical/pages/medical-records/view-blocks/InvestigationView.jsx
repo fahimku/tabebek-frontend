@@ -16,6 +16,7 @@ const InvestigationView = ({ apptId }) => {
     (state) => state.ClinicalSlice
   );
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [loading, setLoading] = useState(true);
   const [displayData, setDisplayData] = useState([]);
@@ -38,7 +39,7 @@ const InvestigationView = ({ apptId }) => {
     dispatch(
       GetRecordSingleServiceOrderAppointment({
         appointment_id: aptId,
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         bill_type: SingleAptClinicObj?.patient_type,
         practitioner_id: SingleAptClinicObj?.staff_id,
         patient_id: SingleAptClinicObj?.id,

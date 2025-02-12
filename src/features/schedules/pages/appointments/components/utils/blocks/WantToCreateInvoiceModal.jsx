@@ -23,7 +23,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
     // navigate(`/invoice/${newApt?.bill_type?.toLowerCase()}-invoice`, {
     //   state: {
     //     appointment_id: newApt?.id,
-    //     business_unit_id: userData?.default_login_business_unit_id,
+  
     //     bill_type: newApt?.bill_type,
     //     practitioner_id: newApt?.staff_id,
     //     patient_id: newApt?.patient_id,

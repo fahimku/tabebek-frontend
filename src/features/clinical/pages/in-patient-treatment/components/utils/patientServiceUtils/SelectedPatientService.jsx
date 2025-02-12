@@ -12,6 +12,7 @@ const SelectedPatientService = ({ setIsDraft, disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(true);
   const [value, setValue] = React.useState('1');
@@ -39,7 +40,7 @@ const SelectedPatientService = ({ setIsDraft, disabledStatus }) => {
     dispatch(
       GetSingleServiceOrderAppointment({
         appointment_id: aptId,
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         bill_type: SingleAptClinicObj?.patient_type,
         practitioner_id: SingleAptClinicObj?.staff_id,
         patient_id: SingleAptClinicObj?.id,

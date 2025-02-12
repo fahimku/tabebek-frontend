@@ -35,6 +35,7 @@ const PackagesSideModal = ({ isShowButton }) => {
   } = useSelector((state) => state.UsersSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const { insuranceActivePackagesList, insuranceArchivedPackagesList } = useSelector((state) => state.InsuranceSlice);
 
@@ -84,7 +85,7 @@ const PackagesSideModal = ({ isShowButton }) => {
     var arr2 = userSubClassificationList?.map((item) => item?.id);
 
     const body = {
-      buId: userData.default_login_business_unit_id,
+      buId: logedinBusinessunitList[0]?.id,
       obj: {
         search: '',
         classification_id: [],
@@ -146,7 +147,7 @@ const PackagesSideModal = ({ isShowButton }) => {
 
   useEffect(() => {
 
-    dispatch(GetClassificationList(userData.default_login_business_unit_id)).unwrap().then(({ data }) => {
+    dispatch(GetClassificationList(logedinBusinessunitList[0]?.id)).unwrap().then(({ data }) => {
       if (data.success) {
         setServiceClassificationList(data?.data);
       }

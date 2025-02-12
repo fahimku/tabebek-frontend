@@ -69,7 +69,7 @@ const ClinicalRecords = () => {
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const {
     clinical_vital_signs_module,
@@ -273,7 +273,7 @@ const ClinicalRecords = () => {
                         GetRecordSingleServiceOrderAppointment({
                           appointment_id: row.id || '',
                           patient_id: patientId,
-                          business_unit_id: userData?.default_login_business_unit_id,
+                          business_unit_id: logedinBusinessunitList[0]?.id,
                           gender: singlePatientView.gender,
                           bill_type: singlePatientView.bill_type,
                           type: row?.class_relation_id ? 'Class' : 'Appointment',
@@ -638,7 +638,7 @@ const ClinicalRecords = () => {
                                   dispatch(
                                     GetRecordSingleServiceOrderAppointment({
                                       appointment_id: aptId,
-                                      business_unit_id: userData?.default_login_business_unit_id,
+                                      business_unit_id: logedinBusinessunitList[0]?.id,
                                       bill_type: item?.patient_type,
                                       practitioner_id: item?.staff_id,
                                       patient_id: item?.id,

@@ -48,6 +48,7 @@ const AddUpdateApptClass = () => {
     assignPatientJson,
     globalServiceList,
   } = useSelector((state) => state.ApptClassSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const {
     handleSubmit,
     control,
@@ -113,7 +114,7 @@ const AddUpdateApptClass = () => {
             dispatch(
               GetClassSpeciality({
                 user_id: userData?.id,
-                business_unit_id: userData?.default_login_business_unit_id,
+                business_unit_id: logedinBusinessunitList[0]?.id,
               })
             )
               .unwrap()
@@ -156,7 +157,7 @@ const AddUpdateApptClass = () => {
       );
     } else {
       const body = {
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         start_date: watch('start_date'),
         end_date: watch('end_date'),
       };
@@ -456,7 +457,7 @@ const AddUpdateApptClass = () => {
               onOpen={() => {
                 const body = {
                   user_id: userData?.id,
-                  business_unit_id: userData?.default_login_business_unit_id,
+                  business_unit_id: logedinBusinessunitList[0]?.id,
                 };
                 dispatch(GetClassSpeciality(body));
               }}

@@ -49,6 +49,7 @@ const AddUpdateAppt = () => {
     (state) => state.ApptCalendarSlice
   );
   const { isNotify } = useSelector((state) => state.SharedSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     appointment,
@@ -178,7 +179,7 @@ const AddUpdateAppt = () => {
           );
           const billBody = {
             appointment_id: newObj?.id,
-            business_unit_id: userData?.default_login_business_unit_id,
+            business_unit_id: logedinBusinessunitList[0]?.id,
             bill_type: newObj?.patient_type,
             practitioner_id: newObj?.staff_id?.id,
             patient_id: newObj?.patient_information?.id,
