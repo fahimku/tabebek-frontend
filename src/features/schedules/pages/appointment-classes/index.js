@@ -41,6 +41,7 @@ const AppointmentClassesMain = () => {
     classPractitionerList,
     classFilters,
   } = useSelector((state) => state.ApptClassSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [loading, setLoading] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -97,7 +98,7 @@ const AppointmentClassesMain = () => {
   const handleSpOpen = () => {
     const body = {
       user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id
     };
     dispatch(GetClassSpeciality(body));
   };

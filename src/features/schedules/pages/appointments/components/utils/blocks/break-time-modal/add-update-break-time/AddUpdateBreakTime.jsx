@@ -25,6 +25,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedBreakTime, docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+
   const {
     handleSubmit,
     control,
@@ -57,7 +59,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       setValue('break_date', docBreakTimeObj?.break_date);
       const body = {
         user_id: userData?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
       };
       dispatch(GetClassSpeciality(body))
         .unwrap()
@@ -180,7 +182,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const handleSpOpen = () => {
     const body = {
       user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id
     };
     dispatch(GetClassSpeciality(body))
       .unwrap()

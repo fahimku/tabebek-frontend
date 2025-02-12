@@ -42,6 +42,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
   // console.log(bulkAppoinmentList);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUInsuranceList, reportBUCreditList } = useSelector((state) => state.ReportsSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -80,7 +81,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       invoice_number: filtersCompleteBulkApt?.invoice_number || '',
       performa_number: filtersCompleteBulkApt?.performa_number || '',
       approval_number: filtersCompleteBulkApt?.approval_number || '',
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id,
       bulk_number: filtersCompleteBulkApt?.bulk_number || '',
     };
 
@@ -101,8 +102,8 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetReportBUCredit(userData?.default_login_business_unit_id));
-    dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id));
+    dispatch(GetReportBUCredit(logedinBusinessunitList[0]?.id));
+    dispatch(GetReportBUInsurance(logedinBusinessunitList[0]?.id));
     fetchList();
   }, []);
 

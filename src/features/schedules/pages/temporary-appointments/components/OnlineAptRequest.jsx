@@ -48,6 +48,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
   const { aptSpecialitiesList, createAptStaffList } = useSelector((state) => state.AppointmentSlice);
   const { webAptRequestsList } = useSelector((state) => state.TemporaryAptSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [show, setShow] = useState(null);
   const [show4, setShow4] = useState(false);
@@ -236,7 +237,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
         );
         const billBody = {
           appointment_id: selectedValue?.id,
-          business_unit_id: userData?.default_login_business_unit_id,
+          business_unit_id: logedinBusinessunitList[0]?.id,
           bill_type: selectedValue?.patient_type,
           practitioner_id: selectedValue?.staff_id?.id,
           patient_id: selectedValue?.patient_id?.id,

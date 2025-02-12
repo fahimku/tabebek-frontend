@@ -35,7 +35,7 @@ const PackageRefundReport = () => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, pkgRefundSummaryList, filterPackageRefundReport } = useSelector((state) => state.ReportsSlice);
-
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const [show, setShow] = useState(false);
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -69,7 +69,7 @@ const PackageRefundReport = () => {
 
   useEffect(() => {
     if (doctors?.length === 0) {
-      dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+      dispatch(GetDoctorsBUApi(logedinBusinessunitList[0]?.id))
         .unwrap()
         .then(({ data }) => {
           setDoctors(data?.data || []);

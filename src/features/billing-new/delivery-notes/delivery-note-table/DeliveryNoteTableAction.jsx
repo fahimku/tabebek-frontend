@@ -15,6 +15,7 @@ const DeliveryNoteTableAction = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
   const { singleServiceOrderObj, footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -47,7 +48,7 @@ const DeliveryNoteTableAction = () => {
     navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
       state: {
         appointment_id: singleServiceOrderObj?.appt_class_information?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         bill_type: singleServiceOrderObj?.bill_type,
         practitioner_id: singleServiceOrderObj?.staff_id,
         patient_id: singleServiceOrderObj?.patient_id,

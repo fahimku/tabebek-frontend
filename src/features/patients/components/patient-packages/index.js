@@ -27,6 +27,7 @@ const PatientPackages = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const fetchRef = useRef(false);
+  
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -81,7 +82,7 @@ const PatientPackages = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+    dispatch(GetDoctorsBUApi(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         setDoctors(data?.data || []);

@@ -139,6 +139,7 @@ const PatientCard = ({ patientData }) => {
   const dispatch = useDispatch();
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { patient_id, first_name, gender, family_name } = patientData?.patient_information;
   const patientName = `${first_name === null ? '' : first_name} ${family_name === null ? '' : family_name}`;
   const aptDateTime = `Apt No.${patientData?.appointment_id}, ${patientData?.appointment_date}, ${patientData?.start_time}`;
@@ -197,7 +198,7 @@ const PatientCard = ({ patientData }) => {
         );
         const billBody = {
           appointment_id: patientData?.id,
-          business_unit_id: userData?.default_login_business_unit_id,
+          business_unit_id: logedinBusinessunitList[0]?.id,
           bill_type: patientData?.bill_type,
           practitioner_id: patientData?.staff_id,
           patient_id: patientData?.patient_id,

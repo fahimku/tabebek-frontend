@@ -25,6 +25,7 @@ const InsuranceCompanyDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const [tpaInsurances, setTpaInsurances] = useState([]);
   const [customersInsurance, setCustomersInsurance] = useState([]);
 
@@ -40,7 +41,7 @@ const InsuranceCompanyDetails = () => {
       status: 'Approved',
       created_by_id: userData?.id,
       approved_by_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id, //
+      business_unit_id: logedinBusinessunitList[0]?.id,
       comment: '',
       activity_log: '', //for the time blank
     },

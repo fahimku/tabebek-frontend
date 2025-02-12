@@ -38,6 +38,7 @@ const AppointmentsMain = () => {
   const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_information } = roleHasPermissionList;
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -242,7 +243,7 @@ const AppointmentsMain = () => {
 
         const billBody = {
           appointment_id: data?.id,
-          business_unit_id: userData?.default_login_business_unit_id,
+          business_unit_id: logedinBusinessunitList[0]?.id,
           bill_type: data?.patient_type,
           practitioner_id: data?.staff_id?.id,
           patient_id: data?.patient_id?.id,

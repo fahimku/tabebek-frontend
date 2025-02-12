@@ -40,6 +40,7 @@ const CompanyDetails = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const [tpaInsurances, setTpaInsurances] = useState([]);
   const [customersInsurance, setCustomersInsurance] = useState([]);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -51,7 +52,7 @@ const CompanyDetails = () => {
       status: 'Approved',
       created_by_id: userData?.id,
       approved_by_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id,
       comment: '',
       activity_log: '', //for theime blank
     },

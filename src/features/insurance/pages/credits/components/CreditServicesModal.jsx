@@ -31,9 +31,8 @@ const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) 
 
   const dispatch = useDispatch();
 
-  const { default_login_business_unit_id } = useSelector(
-    (state) => state.AuthSlice.userData //sharedServiceTableList
-  );
+  
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { creditActiveServicesList, creditArchivedServicesList } = useSelector(
     (state) => state.CreditSlice //sharedServiceTableList
   );
@@ -60,7 +59,7 @@ const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) 
   }, []);
 
   useEffect(() => {
-    dispatch(GetClassificationList(default_login_business_unit_id)).then((data) => {
+    dispatch(GetClassificationList(logedinBusinessunitList[0]?.id)).then((data) => {
       if (data.payload.data.success) {
         setServiceClassificationList(data.payload.data.data);
       }
@@ -69,7 +68,7 @@ const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) 
   useEffect(() => {
     dispatch(
       SharedServiceTableBU({
-        id: default_login_business_unit_id,
+        id: logedinBusinessunitList[0]?.id,
         classification_id: [],
         sub_classification_id: [],
         search: '',

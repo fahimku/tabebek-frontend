@@ -49,6 +49,7 @@ const PackageAssignment = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { reportBUList, packageAssignmentList } = useSelector((state) => state.ReportsSlice);
+  
 
   const [show, setShow] = useState(false);
   const [doctors, setDoctors] = useState([]);
@@ -86,7 +87,7 @@ const PackageAssignment = () => {
   };
 
   useEffect(() => {
-    dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+    dispatch(GetDoctorsBUApi(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         setDoctors(data?.data || []);

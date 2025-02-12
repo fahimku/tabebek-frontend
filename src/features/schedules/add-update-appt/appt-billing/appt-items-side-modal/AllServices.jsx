@@ -29,6 +29,7 @@ const AllServices = ({ isAdded, c_id }) => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptModalDetails, billAllServicesList } = useSelector((state) => state.AddUpdateApptSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   // console.log();
 
   const [list, setList] = useState([]);
@@ -36,7 +37,7 @@ const AllServices = ({ isAdded, c_id }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -50,7 +51,7 @@ const AllServices = ({ isAdded, c_id }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -180,7 +181,7 @@ const AllServices = ({ isAdded, c_id }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

@@ -33,6 +33,7 @@ const AddUpdatePolicyDetail = () => {
   const [insuranceList, setInsuranceList] = useState([]);
 
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -103,7 +104,7 @@ const AddUpdatePolicyDetail = () => {
         ...data,
         insurance_id: insurance_id?.id,
         deductible_by_id: '', // sending static blank for now
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         created_by_id: userData?.id,
         approved_by_id: userData?.id,
         message: id ? 'Updated Successfully' : 'Create Successfully',
@@ -124,8 +125,8 @@ const AddUpdatePolicyDetail = () => {
   };
 
   useEffect(() => {
-    if (userData?.default_login_business_unit_id) {
-      dispatch(FindInsurance(userData?.default_login_business_unit_id))
+    if (logedinBusinessunitList[0]?.id) {
+      dispatch(FindInsurance(logedinBusinessunitList[0]?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

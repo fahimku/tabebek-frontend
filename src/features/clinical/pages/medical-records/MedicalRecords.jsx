@@ -50,6 +50,7 @@ const MedicalRecords = ({ close }) => {
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -98,7 +99,7 @@ const MedicalRecords = ({ close }) => {
           dispatch(
             GetRecordSingleServiceOrderAppointment({
               appointment_id: item?.id,
-              business_unit_id: userData?.default_login_business_unit_id,
+              business_unit_id: logedinBusinessunitList[0]?.id,
               bill_type: item?.patient_type || 'Cash',
               practitioner_id: item?.staff_id,
               patient_id: item?.patient_id,

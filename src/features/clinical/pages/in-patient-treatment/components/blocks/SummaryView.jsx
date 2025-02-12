@@ -48,6 +48,7 @@ const SummaryView = ({ apptId }) => {
   const patientId = pathname?.split('/')[4];
   const dispatch = useDispatch();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const {
     vital_sign,
@@ -186,7 +187,7 @@ const SummaryView = ({ apptId }) => {
             dispatch(
               GetSingleServiceOrderAppointmentViewPrint({
                 appointment_id: apptId,
-                business_unit_id: userData?.default_login_business_unit_id,
+                business_unit_id: logedinBusinessunitList[0]?.id,
                 bill_type: SingleAptClinicObj?.patient_type,
                 practitioner_id: SingleAptClinicObj?.staff_id,
                 patient_id: SingleAptClinicObj?.id,

@@ -45,7 +45,7 @@ const CreditSOAllServices = ({ doctorList }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(logedinBusinessunitList?.id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -176,7 +176,7 @@ const CreditSOAllServices = ({ doctorList }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

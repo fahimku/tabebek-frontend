@@ -31,6 +31,7 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
     },
   });
   const { bulkAppoinmentList, filtersBulkApt, patientList } = useSelector((state) => state.BulkAppointmentSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [loading, setLoading] = useState(false);
   const [pLoad, setPLoad] = useState(false);
@@ -64,7 +65,7 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
       invoice_number: filtersBulkApt?.invoice_number || '',
       performa_number: filtersBulkApt?.performa_number || '',
       approval_number: filtersBulkApt?.approval_number || '',
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id,
     };
     dispatch(GetPendingBulkApts(fetchObj))
       .unwrap()
@@ -83,8 +84,8 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetReportBUCredit(userData?.default_login_business_unit_id));
-    dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id));
+    dispatch(GetReportBUCredit(logedinBusinessunitList[0]?.id));
+    dispatch(GetReportBUInsurance(logedinBusinessunitList[0]?.id));
 
     fetchList();
   }, []);
