@@ -134,11 +134,11 @@ const BulkAttForm = () => {
       omit: false,
       cell: (row) => (
         <CustomTableCell
-          value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
+          value={row?.services?.map((i) => `${i?.code || "-"} - ${i?.english_description || "-"}`)?.toString() || '-'}
         />
       ),
       selector: (row) =>
-        row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-',
+        row?.services?.map((i) => `${i?.code ||"-"} - ${i?.english_description ||"-"}`)?.toString() || '-',
     },
     {
       name: 'Appt. Date',

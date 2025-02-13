@@ -440,16 +440,21 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <CustomTableCell
-          value={
-            row?.service_type === 'Service' || row?.service_type === 'Consultation'
-              ? `SER - ${row?.code || ''}`
-              : `PKG - ${row?.code || ''}` || ''
-          }
-        />
-      ),
-      selector: (row) => (row?.service_type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+      cell: (row) => {
+        console.log(row?.services);
+        return (
+          <CustomTableCell
+            value={
+              row?.type === 'Service' || row?.type === 'Consultation'
+                ? `SER - ${row?.code || ''}`
+                :  `PKG - ${row?.code || ''}`
+            }
+          />
+        )
+      },
+      selector: (row) => row?.type === 'Service' || row?.type === 'Consultation'
+        ? `SER - ${row?.code || ''}`
+        : `PKG - ${row?.code || ''}`,
     },
     {
       name: 'Desc.',

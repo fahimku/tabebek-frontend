@@ -10,7 +10,6 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import MuiModal from 'src/components/ui/MuiModal'
 import { ageCalculator, getDateFormate } from 'src/constants/helper'
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
-import { LinearIndeterminate } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable'
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice'
 import { HtmlTooltip } from 'src/services/shared/sharedStyle'
 import { fDate, fTimeString } from 'src/utils/formatTime'
@@ -19,6 +18,7 @@ import { handleClinicalPatientConfirmed, handleClinicalReset } from '../config/C
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi'
 import { useNavigate } from 'react-router-dom'
 import ClinicalShowItemTable from './ClinicalShowItemTable'
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate'
 
 const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageChange, handlePerRowsChange, rowPerPage, totalRows }) => {
     const dispatch = useDispatch();

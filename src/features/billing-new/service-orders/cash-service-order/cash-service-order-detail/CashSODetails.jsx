@@ -100,7 +100,7 @@ const CashSODetails = () => {
             };
             const billArr = [];
             newObj?.bill_services?.forEach((i) => {
-              if (i?.staff_id == docItem?.staff_id) {
+              if (i?.staff_id == docItem?.staff_id || i?.staff_id?.length > 0) {
                 billArr.push(i);
               }
             });
