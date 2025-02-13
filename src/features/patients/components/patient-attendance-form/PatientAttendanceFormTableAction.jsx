@@ -169,6 +169,8 @@ const PatientAttendanceFormTableAction = ({ singleNote, setIsCreate, handleRefre
         setShow(true);
     };
 
+    const deleteIconView = singleNote?.practitioner_status === "Approved" || singleNote?.share_status === "Approved"
+
     return (
         <>
             <Box
@@ -207,9 +209,9 @@ const PatientAttendanceFormTableAction = ({ singleNote, setIsCreate, handleRefre
                             <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
                                 <Edit sx={{ mr: 1 }} /> Edit
                             </MenuItem>
-                            <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
+                        {!deleteIconView  && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
                                 <Delete sx={{ mr: 1 }} /> Delete
-                            </MenuItem>
+                            </MenuItem>}
                         </DropDown>
                     </>
                 }

@@ -168,6 +168,8 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
   const handleShareWithPatient = () => {
     setShow(true);
   };  
+  const deleteIconView = singleNote?.practitioner_status === "Approved" || singleNote?.share_status === "Approved"
+
   
   return (
     <>
@@ -207,10 +209,11 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
             <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
               <Edit sx={{ mr: 1 }} /> Edit
             </MenuItem>
-            <MenuItem onClick={() => {setOpenDelete(true)}} sx={menuItemStyle} >
+            {!deleteIconView && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
               <Delete sx={{ mr: 1 }} /> Delete
-              </MenuItem>  
+            </MenuItem>}
           </DropDown>
+          
           </>
         }
         <Box 

@@ -23,9 +23,10 @@ import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import PolicyLogsComponent from './PolicyLogsComponent';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { getToday } from 'src/constants/helper';
 
 let today = new Date().toLocaleDateString();
-
+console.log(today)
 const AddUpdatePolicyDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -40,8 +41,8 @@ const AddUpdatePolicyDetail = () => {
       code: '',
       policy_holder_name: '',
       policy_number: '',
-      start_date: today,
-      expiry_date: today,
+      start_date: getToday(),
+      expiry_date: getToday(),
       // certificate_number: '',
       free_folowup_days: '',
       free_folowup_days_dental: '',
