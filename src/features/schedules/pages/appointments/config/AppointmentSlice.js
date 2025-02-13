@@ -185,6 +185,7 @@ const AppointmentSlice = createSlice({
       patientAptList: [],
       apptReferralSingleObject: null,
     },
+    futureClassAppt: []
   },
   reducers: {
     handleReferralServicesAndPackagesApt: (state, { payload }) => {
@@ -1230,6 +1231,16 @@ const AppointmentSlice = createSlice({
         } else {
           state.singlebillAppointmentList = data?.data;
         }
+      }
+    },
+    ['appointment/FutureClassAppointment/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.futureClassAppt = data?.data;
+      }
+    },
+    ['appointment/AssignPatientClassRecurring/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },

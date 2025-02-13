@@ -630,3 +630,29 @@ export const SearchPatientServiceOrder = createAsyncThunk('appointment/SearchPat
 
   return result;
 });
+
+export const FutureClassAppointment = createAsyncThunk('appointment/FutureClassAppointment', async (body) => {
+  let result = await apiInstance
+    .post(`future-class-recurring-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignPatientClassRecurring = createAsyncThunk('appointment/AssignPatientClassRecurring', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-class-recurring`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
