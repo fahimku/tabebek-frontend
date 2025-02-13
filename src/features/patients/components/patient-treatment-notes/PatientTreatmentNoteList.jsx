@@ -18,6 +18,7 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
 import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const dispatch = useDispatch();
@@ -42,6 +43,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const [buSelected, setBuSelected] = useState([]);
   const [spSelected, setSpSelected] = useState([]);
   const [docSelected, setDocSelected] = useState([]);
+  const [ selectedStatus, setSelectedStatus]= useState([])
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -61,7 +63,9 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
       template_type:"",
       start_date:"",
       end_date:"",
-      start_point:0,
+    start_point: 0,
+    template_type: selectedStatus,
+    not_in_template_type:["For Attendance", "For Consent"],
       limit:rowsPerPage
   };
 
@@ -197,7 +201,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
 
   const filters = (
     <Grid container spacing={2} marginTop>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
         <Autocomplete
           multiple
           sx={dropDownStyle}
@@ -227,7 +231,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
         <Autocomplete
           multiple
           sx={dropDownStyle}
@@ -254,7 +258,31 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           )}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
+        <MultiSelectDropDown
+          label={t("Template Type")}
+          placeholder={"select multiple practitoner"}
+          hideAfter={3}
+          options={templeteType && templeteType.length > 0 ? templeteType: []}
+          selected={selectedStatus || []}
+          isOptionEqualToValue={(option, value) => option === value}
+          getOptionLabel={(option) => option || ""}
+          control={control}
+          setSelected={(value) => {
+            // Find selected doctors by name
+            const selectedDoctors = templeteType.filter((template) => value.includes(template));
+
+
+            setSelectedStatus(selectedDoctors);
+
+          }}
+          optionLabel={"name"}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3}>
         <Autocomplete
           multiple
           sx={dropDownStyle}
@@ -279,7 +307,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           )}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -291,7 +319,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
@@ -303,7 +331,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3}>
         <MuiSubmitBtn text="filter" marginLeft="0" onClick={() => fetchList()} />
       </Grid>
     </Grid>
@@ -366,3 +394,14 @@ const addIconStyle = {
     color: (t) => t.palette.common.white,
   },
 };
+
+
+const templeteType = [
+  "For Intake Forms",
+  "For Progress Notes",
+  "For Treatment Plans",
+  "For Other Documents",
+  "For Summary",
+  "For Policy",
+  "For Assessment Form"
+]

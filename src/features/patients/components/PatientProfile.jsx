@@ -289,7 +289,7 @@ const PatientProfile = () => {
 
   const handleIqamaId = (newValue) => {
     const strValue = newValue.toString();
-    if (strValue.length > 10) {
+    if (strValue.length > 10 && strValue?.length !== 10) {
       return;
     }
     if (watch('id_type') === 'ID') {

@@ -29,6 +29,7 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   // console.log();
 
@@ -37,7 +38,7 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -50,7 +51,7 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -86,6 +87,7 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type
       })
     );
   };
@@ -210,7 +212,7 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

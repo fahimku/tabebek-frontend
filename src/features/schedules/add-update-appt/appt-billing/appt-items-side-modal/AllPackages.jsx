@@ -28,6 +28,7 @@ const AllPackages = ({ isAdded, c_id }) => {
   const { apptModalDetails, billAllPackagesList, classificationList } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(billAllPackagesList);
 
@@ -36,7 +37,7 @@ const AllPackages = ({ isAdded, c_id }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -52,7 +53,7 @@ const AllPackages = ({ isAdded, c_id }) => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (classificationList?.length !== 0) {
-      dispatch(GetClassifications(userData?.default_login_business_unit_id))
+      dispatch(GetClassifications(logedinBusinessunitList[0]?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -191,7 +192,7 @@ const AllPackages = ({ isAdded, c_id }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

@@ -94,7 +94,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
               <Typography variant="h6" fontWeight="500">
                 {templateData?.template_information?.name}
               </Typography>
-              <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
+              {/* <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" /> */}
             </Box>
             <Divider sx={{ marginY: 2 }} />
             <Grid container spacing={2}>

@@ -28,6 +28,7 @@ const AllServices = ({ watch }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [displayData, setDisplayData] = useState([]);
@@ -35,7 +36,7 @@ const AllServices = ({ watch }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -47,7 +48,7 @@ const AllServices = ({ watch }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -183,7 +184,7 @@ const AllServices = ({ watch }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

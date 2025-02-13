@@ -32,6 +32,7 @@ const AllServices = ({ setIsDraft }) => {
   });
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [displayData, setDisplayData] = useState([]);
@@ -39,7 +40,7 @@ const AllServices = ({ setIsDraft }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -51,7 +52,7 @@ const AllServices = ({ setIsDraft }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -198,7 +199,7 @@ const AllServices = ({ setIsDraft }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

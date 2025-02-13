@@ -202,7 +202,7 @@ const AddUpdateApptClass = () => {
             dispatch(
               GetClassSpeciality({
                 user_id: userData?.id,
-                business_unit_id: userData?.default_login_business_unit_id,
+                business_unit_id: logedinBusinessunitList[0]?.id,
               })
             )
               .unwrap()
@@ -284,7 +284,7 @@ const AddUpdateApptClass = () => {
   const handleSpOpen = () => {
     const body = {
       user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: logedinBusinessunitList[0]?.id,
     };
     dispatch(GetClassSpeciality(body));
   };

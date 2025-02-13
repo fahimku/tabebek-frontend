@@ -29,6 +29,7 @@ const CreditSoMultiDocAllServices = ({ docId }) => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
   const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
 
@@ -43,7 +44,7 @@ const CreditSoMultiDocAllServices = ({ docId }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -180,7 +181,7 @@ const CreditSoMultiDocAllServices = ({ docId }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          // 
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

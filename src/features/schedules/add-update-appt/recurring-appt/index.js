@@ -29,6 +29,7 @@ const RecurringAppt = ({ control, watch }) => {
   const { userData, } = useSelector((state) => state.AuthSlice);
   const { apptModalDetails, appointmentAvaliablity, aptRecurringweek, recurringList, minTillDate, singleApptData } =
     useSelector((state) => state.AddUpdateApptSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
     const [show, setShow] = useState(false);
@@ -52,7 +53,7 @@ const RecurringAppt = ({ control, watch }) => {
       var startDate = moment(watch('date')).add(1, 'day');
       var dayArr = getDaysArray(startDate, watch('till_date'), arr);
       const body = {
-        business_unit_id: userData?.default_login_business_unit_id,
+        business_unit_id: logedinBusinessunitList[0]?.id,
         session_per_day: 1,
         session_interval: 'Day',
         daysValues: arr,

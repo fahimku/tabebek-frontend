@@ -32,12 +32,13 @@ import InvestigationInServiceSideModal from './InvestigationInServiceSideModal';
 import AssignedInvestigationToServiceTable from './AssignedInvestigationToServiceTable';
 import { GetInvestigationSearchList } from 'src/features/laboratory/config/LaboratorySettingApi';
 import ServicesActivityLogs from './ServicesActivityLogs';
+import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const { handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors } = useForm({
+  const { handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors, formState:{errors} } = useForm({
     defaultValues: {
       english_description: '',
       arabic_description: '',
@@ -833,10 +834,18 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <CustomDatePicker
+            <CustomDatePickerFrmHok
+              name="end_date"
               label={t('end_date')}
               selected={watch('end_date')}
+              control={control}
+              isRequired={watch("start_date") || false}
+              errors={errors}
+              rules={{
+                required:watch("start_date") || false
+              }}
               // maxDate={searchApptFilterObj?.end_date}
+              
               onChange={(date) => {
                 setValue('end_date', date);
               }}

@@ -58,6 +58,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -91,6 +92,8 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
     }
@@ -127,6 +130,8 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
   };
@@ -331,6 +336,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
     }
@@ -354,6 +361,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
   };
@@ -376,6 +385,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
   };
@@ -404,6 +415,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
     }
@@ -435,6 +448,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
     }
@@ -469,6 +484,8 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
   };

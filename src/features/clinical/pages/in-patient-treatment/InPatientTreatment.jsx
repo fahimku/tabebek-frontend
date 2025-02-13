@@ -1006,7 +1006,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                           dispatch(
                             GetRecordSingleServiceOrderAppointment({
                               appointment_id: aptId,
-                              business_unit_id: userData?.default_login_business_unit_id,
+                              business_unit_id: buInfo?.id,
                               bill_type: SingleAptClinicObj?.patient_type || 'Cash',
                               practitioner_id: SingleAptClinicObj?.staff_id,
                               patient_id: SingleAptClinicObj?.id,

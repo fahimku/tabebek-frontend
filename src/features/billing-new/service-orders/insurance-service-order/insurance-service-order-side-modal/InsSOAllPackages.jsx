@@ -31,6 +31,7 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   // console.log(billAllPackagesList);
 
   const [list, setList] = useState([]);
@@ -41,13 +42,13 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
     insurance_id: selectedPatientInsurance?.insurance_id,
     policy_id: selectedPatientInsurance?.policy_id,
     class_id: selectedPatientInsurance?.class_id,
-    business_unit_id: userData?.default_login_business_unit_id,
+    business_unit_id: logedinBusinessunitList[0]?.id,
   };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(logedinBusinessunitList[0]?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -86,6 +87,7 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -203,7 +205,7 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   dispatch(GetClassification(userData?.default_login_business_unit_id))
+          //   dispatch(GetClassification(logedinBusinessunitList[0]?.id))
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

@@ -32,6 +32,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
   const [isDraft, setIsDraft] = useState(false);
   const [openNewItemModal, setOpenNewItemModal] = useState(false);
   const { userData } = useSelector((state) => state.AuthSlice); 
+  console.log(logedinBusinessunitList)
 
   const navigate = useNavigate();
   const { id } = useParams();
