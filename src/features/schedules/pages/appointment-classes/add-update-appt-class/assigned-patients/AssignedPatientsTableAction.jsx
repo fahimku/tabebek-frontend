@@ -52,11 +52,12 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
     }
   }, [isConfirm]);
 
-  const isDisabled = row?.patientData?.status === 'prev';
+  // const isDisabled = row?.patientData?.status === 'prev';
 
   return (
     <>
-      <IconButton disabled={viewOnly || isDisabled} onClick={() => setOpenDelete(true)}>
+      {/* <IconButton disabled={viewOnly || isDisabled} onClick={() => setOpenDelete(true)}> */}
+      <IconButton disabled={viewOnly} onClick={() => setOpenDelete(true)}>
         <DeleteIcon />
       </IconButton>
       {openDelete && (

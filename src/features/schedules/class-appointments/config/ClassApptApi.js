@@ -3,7 +3,6 @@ import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
 export const GetSingleClassAppt = createAsyncThunk('classAppt/GetSingleClassAppt', async (id) => {
-  console.log(id);
   let result = await apiInstance
     .get(`class-recurring-appointment/${id}`)
     .then((response) => {
