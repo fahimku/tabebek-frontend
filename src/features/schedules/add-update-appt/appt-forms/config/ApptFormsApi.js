@@ -172,3 +172,16 @@ export const UpdatePatientTemplate = createAsyncThunk('apptforms/UpdatePatientTe
   .then((response) => response)
   .catch((error) => error.response);
 });
+
+export const ChildsparkGetAppointmentTemplate = createAsyncThunk('apptforms/ChildsparkGetAppointmentTemplate', async (body) => {
+  let result = await apiInstance
+    .post(`childspark-get-appointment-template`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
