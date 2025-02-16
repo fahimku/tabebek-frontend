@@ -1,4 +1,4 @@
-import { Box, Paper, Typography, Divider, Grid } from '@mui/material';
+import { Box, Paper, Typography, Divider, Grid, Button } from '@mui/material';
 import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRef } from 'react';
@@ -34,7 +34,6 @@ const FormAppointmentTemplate = () => {
   });
   
   const [templateData, setTemplateData] = useState(null);
-  const [isSubmitted, setIsSubmitted] = useState('');
   const [loading, setLoading] = useState(true);
   
   const body = {
@@ -48,9 +47,7 @@ const FormAppointmentTemplate = () => {
   useEffect(() => {
         dispatch(ChildsparkGetAppointmentTemplate(body))
           .unwrap()
-          .then(({ data }) => {
-            console.log(data,"data");
-            
+          .then(({ data }) => {            
             if (data?.success) {
               setTemplateData(data?.data);
               setLoading(false);
@@ -102,9 +99,14 @@ const FormAppointmentTemplate = () => {
       selector: (row) => row?.template_type || '-',
     },
     {
-      name: 'Status',
+      name: 'Share Status',
       sortable: false,
       selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Practitioner Status',
+      sortable: false,
+      selector: (row) => row?.clinic_note_status === "Finalize" ? "Approved" : row?.status,
     },
   ];
 
@@ -119,8 +121,91 @@ const FormAppointmentTemplate = () => {
   };
 
   const handleUpdateRecord = () => {
-    console.log(templateData,"templateData");
+  const updatedTemplateData = transformToUpdatedTemplate(templateData);
+  console.log(templateData, "templateData");
+  console.log(updatedTemplateData, "updatedTemplateData");
   };
+
+  function transformToUpdatedTemplate(templateData) {
+    return templateData.map(item => ({
+        "id": item.id || "",
+        "business_unit_id": item.business_unit_id || "",
+        "business_unit_information" : item.business_unit_information || "",
+        "create_date": item.created_at || "",
+        "created_by": item.created_by || "",
+        "created_by_information" : item.created_by_information || "",
+        "patient_id": item.patient_id || "",
+        "patient_information" : item.patient_information || "",
+        "specialty_id": item.specialty_id || "",
+        "specialty_information" : item.specialty_information || "",
+        "appointment_id": item.appointment_id || "",
+        "appointment_information" : item.appointment_information || "",
+        "template_id": item.template_note_id || "",
+        "template_information" : item.template_information || "",
+        "practitioner_id": item.staff_id || "",
+        "practitioner_information" : item.practitioner_information || "",
+        "practitioner_submit_date" : item.practitioner_submit_date || null,
+        "template_type": item.template_type || "",
+        "version_code": item.version_code || "",
+        "version_date": item.version_date || "",
+        "practitioner_status": item.clinic_note_status === "Finalize" ? "Approved" : item.status,
+        "share_status": item.status || "",
+        "share_submit_date": item.share_submit_date || null,
+        "language": "english",
+        "content": item?.content?.sections?.map(section => ({
+            "id": section.id || "",
+            "sectionTitle": section.sectionTitle || "",
+            "sectionTitleArabic": section.sectionTitleArabic || "",
+            "sectionDescription": section.sectionDescription || null,
+            "isShowSectionDesc": section.isShowSectionDesc || false,
+            "type": section.type || "question",
+            "questionsContent": section.questionsContent?.map(question => ({
+                "id": question.id || "",
+                "questionTitle": question.questionTitle || "",
+                "questionTitleArabic": question.questionTitleArabic || "",
+                "questionDescription": question.questionDescription || null,
+                "isShowQuestionDesc": question.isShowQuestionDesc || false,
+                "inputLimit": question.inputLimit || 0,
+                "isRequired": question.isRequired || false,
+                "questionAns": question.questionAns || null,
+                "isShowDetail": question.isShowDetail || false,
+                "details": question.details || null,
+                "termsAndConditions": question.termsAndConditions || "",
+                "termsAndConditionsArabic": question.termsAndConditionsArabic || "",
+                "isAttachBodyChart": question.isAttachBodyChart || false,
+                "bodyCharts": question.bodyCharts || [],
+                "matrixColumnsArr": question.matrixColumnsArr || [],
+                "matrixRowsArr": question.matrixRowsArr?.map(row => ({
+                    "id": row.id || "",
+                    "columns": row.columns || [],
+                    "name": row.name || null
+                })) || [],
+                "signatureType": question.signatureType || "Type",
+                "signature": question.signature || null,
+                "alignmentRdoOrChbx": question.alignmentRdoOrChbx || "horizontal",
+                "alignmentRdoOrChbxClmns": question.alignmentRdoOrChbxClmns || 3,
+                "radioBtnContent": question.radioBtnContent?.map(radio => ({
+                    "id": radio.id || "",
+                    "isAdd": radio.isAdd || false,
+                    "value": radio.value || null
+                })) || [],
+                "checkBoxContent": question.checkBoxContent?.map(checkbox => ({
+                    "id": checkbox.id || "",
+                    "isAdd": checkbox.isAdd || false,
+                    "value": checkbox.value || null,
+                    "valueAns": checkbox.valueAns || false
+                })) || [],
+                "dropDownContent": question.dropDownContent?.map(dropdown => ({
+                    "id": dropdown.id || "",
+                    "isAdd": dropdown.isAdd || false,
+                    "value": dropdown.value || null,
+                    "subDropDownContent": dropdown.subDropDownContent || []
+                })) || [],
+                "qType": question.qType === "Single-Line Input" ? "Short Text" : question.qType,
+            })) || []
+        })) || []
+    }));
+}
 
   return (
     <>
@@ -147,66 +232,72 @@ const FormAppointmentTemplate = () => {
           </Typography>
           
         </Box>
-      <Grid container spacing={2} marginTop marginBottom>
-          <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
-            <CustomDatePicker
-              label={t('Start Date')}
-              selected={watch('start_date')}
-              // onChange={(date) => {
-              //   handleStartDate(date);
-              // }}
-              onChange={(newValue) => handleStartDate(newValue)}
-            />
-          </Grid>
+        <Grid container spacing={2} marginTop marginBottom>
+            <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
+              <CustomDatePicker
+                label={t('Start Date')}
+                selected={watch('start_date')}
+                // onChange={(date) => {
+                //   handleStartDate(date);
+                // }}
+                onChange={(newValue) => handleStartDate(newValue)}
+              />
+            </Grid>
 
-          <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
-            <CustomDatePicker
-              label={t('End Date')}
-              selected={watch('end_date')}
-              // onChange={(date) => {
-              //   handleEndDate(date);
-              // }}
-              onChange={(newValue) => handleEndDate(newValue)}
-            />
-          </Grid>
+            <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
+              <CustomDatePicker
+                label={t('End Date')}
+                selected={watch('end_date')}
+                // onChange={(date) => {
+                //   handleEndDate(date);
+                // }}
+                onChange={(newValue) => handleEndDate(newValue)}
+              />
+            </Grid>
 
-          <Grid
-            item
-            xs={12}
-            md={3}
-            lg={3}
-            xl={2}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <MuiSubmitBtn text={t('Filter')} onClick={() => handleFilter()} />
-            
-          </Grid>
+            <Grid
+              item
+              xs={12}
+              md={3}
+              lg={3}
+              xl={2}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <MuiSubmitBtn text={t('Filter')} onClick={() => handleFilter()} />
 
-          <Grid
-            item
-            xs={12}
-            md={4}
-            lg={3}
-            xl={2}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <MuiSubmitBtn text={t('Update Records')} onClick={() => handleUpdateRecord()} />
-            
-          </Grid>
-      </Grid>
-
-      <DataTable
+              <Button
+              variant={"outlined"}
+              type={t('submit')}
+              size="medium"
+              sx={{
+                minWidth: '150px',
+                height: '2.5rem',
+                color: "#4fb6bb",
+                backgroundColor: (t) => (t.palette.primary.lighter ),
+                marginLeft: '.5rem',
+                textTransform: 'capitalize',
+                fontSize: "14px",
+                '&:hover': {
+                  color: (t) => (t.palette.common.white),
+                  backgroundColor: (t) => (t.palette.primary.light),
+                },
+              }}
+              onClick={() => handleUpdateRecord()}
+              >
+                Update Records
+              </Button>
+            </Grid>
+        </Grid>
+    
+        <DataTable
           // title={' '}
           columns={tableColumns}
           data={templateData || []}
-          pagination
-          paginationServer
+          // pagination
+          // paginationServer
           // paginationTotalRows={vendorsList?.total_rows || 0}
           // paginationComponent={DataTablePagination}
           progressPending={loading}
@@ -223,6 +314,10 @@ const FormAppointmentTemplate = () => {
           customStyles={customStyles}
         />
       </Box>
+      <Box sx={{
+          marginTop : "20px",
+          height: "20px"
+        }}></Box>
     </>
   );
 };

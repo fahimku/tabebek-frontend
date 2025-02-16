@@ -483,7 +483,7 @@ const MainRoutes = () => {
         <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
         <Route path="template-certificate" element={<TemplateSignatureForm />} />
-        {/* <Route path="form-appointment-template" element={<FormAppointmentTemplate />} /> */}
+        <Route path="form-appointment-template" element={<FormAppointmentTemplate />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
