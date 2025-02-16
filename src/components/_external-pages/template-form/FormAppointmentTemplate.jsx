@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import DynamicFields from './DynamicFields';
 import DynamicFieldNew from './DynamicFieldNew';
-import { ChildsparkGetAppointmentTemplate, sharePatientTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { ChildsparkGetAppointmentTemplate, sharePatientTemplate, SubmitChildsparkGetAppointmentTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
@@ -123,38 +123,67 @@ const FormAppointmentTemplate = () => {
   const handleUpdateRecord = () => {
   const updatedTemplateData = transformToUpdatedTemplate(templateData);
   console.log(templateData, "templateData");
-  console.log(updatedTemplateData, "updatedTemplateData");
+  
+
+  const body1 = {
+    attendances: updatedTemplateData
+  }
+  console.log(body1, "body");
+
+  dispatch(SubmitChildsparkGetAppointmentTemplate(body1))
+    .unwrap()
+    .then(({ data }) => {
+      console.log(data,"data");
+      
+      if (data?.success) {
+        setLoading(true);
+        dispatch(ChildsparkGetAppointmentTemplate(body))
+          .unwrap()
+          .then(({ data }) => {            
+            if (data?.success) {
+              setTemplateData(data?.data);
+              setLoading(false);
+            } else {
+              setLoading(false);
+            }
+          });
+      }
+      else {
+
+      }
+    });
   };
 
   function transformToUpdatedTemplate(templateData) {
     return templateData.map(item => ({
-        "id": item.id || "",
+        // "id": item.id || "",
         "business_unit_id": item.business_unit_id || "",
-        "business_unit_information" : item.business_unit_information || "",
-        "create_date": item.created_at || "",
+        // "business_unit_information" : item.business_unit_information || "",
+        "created_at": item.created_at || "",
         "created_by": item.created_by || "",
-        "created_by_information" : item.created_by_information || "",
+        // "created_by_information" : item.created_by_information || "",
         "patient_id": item.patient_id || "",
-        "patient_information" : item.patient_information || "",
+        // "patient_information" : item.patient_information || "",
         "specialty_id": item.specialty_id || "",
-        "specialty_information" : item.specialty_information || "",
+        // "specialty_information" : item.specialty_information || "",
         "appointment_id": item.appointment_id || "",
-        "appointment_information" : item.appointment_information || "",
+        // "appointment_information" : item.appointment_information || "",
         "template_id": item.template_note_id || "",
-        "template_information" : item.template_information || "",
-        "practitioner_id": item.staff_id || "",
-        "practitioner_information" : item.practitioner_information || "",
-        "practitioner_submit_date" : item.practitioner_submit_date || null,
+        // "template_information" : item.template_information || "",
+        "staff_id": item.staff_id || "",
+        // "practitioner_information" : item.practitioner_information || "",
+        // "practitioner_submit_date" : item.practitioner_submit_date || null,
         "template_type": item.template_type || "",
         "version_code": item.version_code || "",
         "version_date": item.version_date || "",
-        "practitioner_status": item.clinic_note_status === "Finalize" ? "Approved" : item.status,
-        "share_status": item.status || "",
-        "share_submit_date": item.share_submit_date || null,
+        // "practitioner_status": item.clinic_note_status === "Finalize" ? "Approved" : item.status,
+        "status": item.status || "",
+        "updated_at": item.updated_at || "",
+        // "share_submit_date": item.share_submit_date || null,
         "language": "english",
         "content": item?.content?.sections?.map(section => ({
             "id": section.id || "",
-            "sectionTitle": section.sectionTitle || "",
+            "sectionTitle": section?.sectionTitle || section?.name || "",
             "sectionTitleArabic": section.sectionTitleArabic || "",
             "sectionDescription": section.sectionDescription || null,
             "isShowSectionDesc": section.isShowSectionDesc || false,

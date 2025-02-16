@@ -107,6 +107,11 @@ const ApptFormsSlice = createSlice({
         state.childsParkTemplateForm = data?.data;
       }
     },
+    ['shared/SubmitChildsparkGetAppointmentTemplate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
