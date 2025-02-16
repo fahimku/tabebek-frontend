@@ -25,8 +25,8 @@ const FormAppointmentTemplate = () => {
 
   const { control, watch, setValue, reset, getValues } = useForm({
     defaultValues: {
-      start_date: '01-01-2024',
-      end_date: '03-01-2024',
+      start_date: '01-01-2023',
+      end_date: '03-01-2025',
       business_unit_id:77,
       start_point: 0,
       limit: 20,
@@ -37,8 +37,8 @@ const FormAppointmentTemplate = () => {
   const [loading, setLoading] = useState(true);
   
   const body = {
-    start_date: moment(getValues("start_date")).format('MM-DD-YYYY'),
-    end_date: moment(getValues("end_date")).format('MM-DD-YYYY'),
+    start_date: moment(getValues("start_date")).format('DD-MM-YYYY'),
+    end_date: moment(getValues("end_date")).format('DD-MM-YYYY'),
     business_unit_id: 77,
     start_point: 0,
     limit: 20,
@@ -125,12 +125,12 @@ const FormAppointmentTemplate = () => {
   console.log(templateData, "templateData");
   
 
-  const body1 = {
+  const updatedBody = {
     attendances: updatedTemplateData
   }
-  console.log(body1, "body");
+  console.log(updatedBody, "updatedBody");
 
-  dispatch(SubmitChildsparkGetAppointmentTemplate(body1))
+  dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
     .unwrap()
     .then(({ data }) => {
       console.log(data,"data");
@@ -182,21 +182,21 @@ const FormAppointmentTemplate = () => {
         // "share_submit_date": item.share_submit_date || null,
         "language": "english",
         "content": item?.content?.sections?.map(section => ({
-            "id": section.id || "",
+            "id": section.id || Math.floor(Math.random() * 1000000000000) + 1,
             "sectionTitle": section?.sectionTitle || section?.name || "",
             "sectionTitleArabic": section.sectionTitleArabic || "",
             "sectionDescription": section.sectionDescription || null,
             "isShowSectionDesc": section.isShowSectionDesc || false,
             "type": section.type || "question",
-            "questionsContent": section.questionsContent?.map(question => ({
-                "id": question.id || "",
-                "questionTitle": question.questionTitle || "",
+            "questionsContent": section.questionsContent || section.questions?.map(question => ({
+                "id": question.id ||  Math.floor(Math.random() * 1000000000000) + 1,
+                "questionTitle": question.questionTitle || question.name ||"",
                 "questionTitleArabic": question.questionTitleArabic || "",
                 "questionDescription": question.questionDescription || null,
                 "isShowQuestionDesc": question.isShowQuestionDesc || false,
                 "inputLimit": question.inputLimit || 0,
                 "isRequired": question.isRequired || false,
-                "questionAns": question.questionAns || null,
+                "questionAns": question.questionAns || question.answer || null,
                 "isShowDetail": question.isShowDetail || false,
                 "details": question.details || null,
                 "termsAndConditions": question.termsAndConditions || "",
@@ -230,7 +230,7 @@ const FormAppointmentTemplate = () => {
                     "value": dropdown.value || null,
                     "subDropDownContent": dropdown.subDropDownContent || []
                 })) || [],
-                "qType": question.qType === "Single-Line Input" ? "Short Text" : question.qType,
+                "qType": question.qType === "Single-Line Input" ? "Short Text" : question?.type === "paragraph" ? "Short Text" : question.qType,
             })) || []
         })) || []
     }));
