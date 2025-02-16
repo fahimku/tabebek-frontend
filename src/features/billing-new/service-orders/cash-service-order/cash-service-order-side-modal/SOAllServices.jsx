@@ -77,6 +77,8 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
         check: 'ADD_SERVICE',
         newValue,
         index: mainArrIndex,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
     dispatch(

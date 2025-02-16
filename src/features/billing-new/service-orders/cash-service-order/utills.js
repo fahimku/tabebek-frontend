@@ -1,6 +1,6 @@
 import { getGrossAmount } from "src/constants/helper";
 
-export const SOCashItemsCalc = (mainArr, c_id,type) => {
+export const SOCashItemsCalc = (mainArr, c_id, type) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -71,9 +71,9 @@ export const SOCashItemsCalc = (mainArr, c_id,type) => {
 
         var newQty = iQty * sIQty;
         var newGrossAmount = getGrossAmount(newQty, sIPrice);
-        const nDiscAmt = newGrossAmount * (Number(sIDisc) / 100);
+        const nDiscAmt =  newGrossAmount * (Number(sIDisc) / 100);
         // var newDiscAmt = iQty * sI?.discount_amount;
-        var newDiscAmt = sI?.discount_type === 'AMT' ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(2));
+        var newDiscAmt = sI?.discount_type === 'AMT' ?  sIDiscAmt : parseFloat(nDiscAmt?.toFixed(2));
         var newBeforeVat = newGrossAmount - newDiscAmt;
         var newVatAmount = (newBeforeVat / 100) * iTax;
         var newVatExmpt = isExempt ? newVatAmount : 0;
@@ -88,7 +88,7 @@ export const SOCashItemsCalc = (mainArr, c_id,type) => {
           before_vat: newBeforeVat,
           tax: iTax,
           vat: newVatAmount,
-          vat_exemption: newVatExmpt,
+          vat_exemption:isExempt  ? newVatExmpt : 0,
           net_amount: newNetAmt,
           quantity: newQty,
         };

@@ -85,6 +85,8 @@ const CreditServiceOrderMain = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type: newObj?.patient_information?.id_type
+
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -408,6 +410,8 @@ const CreditServiceOrderMain = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type: newObj?.patient_information?.id_type
+
                   } || '',
                 so_type: newObj?.so_section,
               },

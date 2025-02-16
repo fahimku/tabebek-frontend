@@ -209,7 +209,8 @@ const PatientAttendanceFormTableAction = ({ singleNote, setIsCreate, handleRefre
                             <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
                                 <Edit sx={{ mr: 1 }} /> Edit
                             </MenuItem>
-                        {!deleteIconView  && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
+                        {/* {!deleteIconView  && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} > */}
+                        {<MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
                                 <Delete sx={{ mr: 1 }} /> Delete
                             </MenuItem>}
                         </DropDown>

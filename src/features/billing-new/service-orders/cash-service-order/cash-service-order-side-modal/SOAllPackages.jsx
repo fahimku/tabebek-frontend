@@ -79,6 +79,8 @@ const AllPackages = ({ doctorList, mainArrIndex = 0 }) => {
         newValue,
         index: mainArrIndex,
         packageServices,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
     dispatch(

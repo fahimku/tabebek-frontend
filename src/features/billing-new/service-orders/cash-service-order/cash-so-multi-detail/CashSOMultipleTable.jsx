@@ -20,7 +20,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 
-const InnerPackageServices = ({ selectedItem, mainIndex }) => {
+const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -30,6 +30,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const { service_order_discount } = roleHasPermissionList;
 
   const handleInnerDiscount = (newValue, row, index) => {
+  
     if (newValue < 0) return;
     console.log({ row });
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -47,6 +48,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           index: mainIndex,
           pkgIndex: fIndex,
           itemIndex: index,
+          type: soPatient?.patient_id?.id_type,
         })
       );
 
@@ -54,7 +56,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type
+          type
         })
       );
     }
@@ -81,6 +83,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           index: mainIndex,
           pkgIndex: fIndex,
           itemIndex: index,
+          type
         })
       );
 
@@ -88,7 +91,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type
+          type:type
         })
       );
     }
@@ -116,6 +119,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         index: mainIndex,
         pkgIndex: fIndex,
         itemIndex: index,
+        type
       })
     );
 
@@ -123,7 +127,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type: soPatient?.patient_id?.id_type
+        type
       })
     );
   };
@@ -289,6 +293,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         value: newValue,
         index: mainIndex,
         itemIndex: index,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
 
@@ -308,6 +314,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         check: 'MAIN_QTY',
         value: newValue,
         index: mainIndex,
+        type: soPatient?.patient_id?.id_type,
+
         itemIndex: index,
       })
     );
@@ -336,6 +344,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           value: newValue,
           index: mainIndex,
           itemIndex: index,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
 
@@ -365,6 +375,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           check: 'MAIN_DISC_AMOUNT',
           value: newValue,
           index: mainIndex,
+          type: soPatient?.patient_id?.id_type,
+
           itemIndex: index,
         })
       );
@@ -387,6 +399,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           check: 'DELETE',
           index: mainIndex,
           itemIndex: actionId?.index,
+          type: soPatient?.patient_id?.id_type,
+
         })
       );
       setIsConfirm(false);
@@ -423,6 +437,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         value: newValue,
         index: mainIndex,
         itemIndex: index,
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
 
@@ -713,7 +729,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   };
 
   const ExpandedComponent = useCallback(
-    ({ data }) => <InnerPackageServices selectedItem={data} mainIndex={mainIndex} />,
+    ({ data }) => <InnerPackageServices selectedItem={data} mainIndex={mainIndex} type={soPatient?.patient_id?.id_type} />,
     [mainIndex]
   );
 

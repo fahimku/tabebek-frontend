@@ -54,6 +54,7 @@ const CashSODetails = () => {
   });
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
 
@@ -85,6 +86,7 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type:newObj?.patient_information?.id_type
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -125,6 +127,7 @@ const CashSODetails = () => {
             };
             dispatch(
               handleCashMultiStaffServices({
+                type: soPatient?.patient_id?.id_type,
                 check: 'REPLACE_ARR',
                 value: finalList,
                 fValue,
@@ -207,6 +210,8 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: "Cash",
+                    type: newObj?.patient_information?.id_type
+
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -267,6 +272,8 @@ const CashSODetails = () => {
             };
             dispatch(
               handleCashMultiStaffServices({
+                type: soPatient?.patient_id?.id_type,
+
                 check: 'REPLACE_ARR',
                 value: finalList,
                 fValue,
@@ -344,6 +351,8 @@ const CashSODetails = () => {
                   finalList = [...finalList, obj];
                   dispatch(
                     handleCashMultiStaffServices({
+                      type: soPatient?.patient_id?.id_type,
+
                       check: 'REPLACE_ARR',
                       value: finalList,
                       fValue: null,
@@ -353,7 +362,7 @@ const CashSODetails = () => {
                     handleCashMultiStaffServices({
                       check: 'CASH_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
-                      type: newObj?.patient_information?.id_type,
+                      type: soPatient?.patient_id?.id_type
                     })
                   );
                   dispatch(setSOLoading(false));
@@ -389,6 +398,7 @@ const CashSODetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
@@ -411,6 +421,8 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type: newObj?.patient_information?.id_type
+
                   } || '',
                 so_type: newObj?.so_section,
               },
