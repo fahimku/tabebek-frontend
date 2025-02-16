@@ -407,6 +407,7 @@ import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/
 import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
 import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
 import PatientReferralsRpt from 'src/features/reports/components/practitioner-reports/patient-referrals/PatientReferralsRpt';
+import FormAppointmentTemplate from 'src/components/_external-pages/template-form/FormAppointmentTemplate';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -482,6 +483,7 @@ const MainRoutes = () => {
         <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
         <Route path="template-certificate" element={<TemplateSignatureForm />} />
+        <Route path="form-appointment-template" element={<FormAppointmentTemplate />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />

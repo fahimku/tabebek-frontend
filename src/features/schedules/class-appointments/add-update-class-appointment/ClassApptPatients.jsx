@@ -327,8 +327,11 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
     setPaientModal(false);
     setSearchList([]);
     setPatientData([]);
-    watch()
-    reset();
+    reset({
+      app_patient_id: ""
+    });
+    // watch();
+    // reset();
   };
 
   //  call debounce callback for search
@@ -483,14 +486,15 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
 
     dispatch(AssignPatientClassRecurring(body))
       .unwrap()
-      .then((res) => {        
+      .then((res) => {  
+            
         if (res?.data?.success) {
+          handleClosePatient();  
           dispatch(
             handlePatientJson({
               check: 'addPatient',
             })
           );
-          handleClosePatient();
           dispatch(GetSingleClassAppt(classApptObj?.id))
         }
         else {
