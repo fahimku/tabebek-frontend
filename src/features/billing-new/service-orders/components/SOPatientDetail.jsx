@@ -114,7 +114,9 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    } else if (!newValue?.phone) {
+
+    } else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no  ) {
+
       setEmptyPatientId(newValue?.id);
       setShow2(true);
     } else {

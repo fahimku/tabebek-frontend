@@ -33,20 +33,37 @@ const PatientCreditInfo = ({ pId }) => {
   });
 
   useEffect(() => {
-    if (selectedPatientCredit?.id) {
-      setValue('selectedCredit', {
-        id: selectedPatientCredit?.credit_id,
-        code: selectedPatientCredit?.credit_code,
-        name: selectedPatientCredit?.credit_name,
-        customer_id: selectedPatientCredit?.customer_id,
-      });
-      setValue('patient_share', selectedPatientCredit?.patient_share || 0);
-      setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
-      setValue('expiry_date', moment(selectedPatientCredit?.expiry_date).format('YYYY-MM-DD') || null);
-    } else {
-      dispatch(PatientCredit(pId));
-    }
-  }, [selectedPatientCredit]);
+    if (pId) {
+      dispatch(PatientCredit(pId)).unwrap().then(({ data }) => {
+        if (data?.success) {
+          setValue('selectedCredit', {
+            id: data?.data?.credit_id,
+            code: data?.data?.credit_code,
+            name: data?.data?.credit_name,
+            customer_id: data?.data?.customer_id,
+          });
+          setValue('patient_share', data?.data?.patient_share || 0);
+          setValue('maximum_payable', data?.data?.maximum_payable || 0);
+          setValue('expiry_date', moment(data?.data?.expiry_limit).format('YYYY-MM-DD') || null);
+        }
+      })
+    } 
+  }, [pId]);
+  // useEffect(() => {
+  //   if (selectedPatientCredit?.id) {
+  //     setValue('selectedCredit', {
+  //       id: selectedPatientCredit?.credit_id,
+  //       code: selectedPatientCredit?.credit_code,
+  //       name: selectedPatientCredit?.credit_name,
+  //       customer_id: selectedPatientCredit?.customer_id,
+  //     });
+  //     setValue('patient_share', selectedPatientCredit?.patient_share || 0);
+  //     setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
+  //     setValue('expiry_date', moment(selectedPatientCredit?.expiry_date).format('YYYY-MM-DD') || null);
+  //   } else {
+  //     dispatch(PatientCredit(pId));
+  //   }
+  // }, [selectedPatientCredit]);
 
   const handleOpenCredit = () => {
     if (creditorCompanies?.length === 0) {

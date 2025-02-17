@@ -194,10 +194,10 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
         ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
-              inputValue={Math.round(row?.quantity)}
+              inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(newValue, row, index)}
+                changehandler={(newValue) => handleQty(parseInt(Math.floor((newValue))), row, index)}
             />
           </TableInputWrapper>
         ),

@@ -586,10 +586,10 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
-              inputValue={Math.round(row?.quantity)}
+              inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(newValue, index)}
+                changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
             />
           </TableInputWrapper>
         );

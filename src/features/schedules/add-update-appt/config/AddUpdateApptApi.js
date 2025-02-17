@@ -65,6 +65,18 @@ export const ViewSingleAppt = createAsyncThunk('apptAddUpdate/ViewSingleAppt', a
   return result;
 });
 
+export const WhatsAppPatientTemplate = createAsyncThunk('apptAddUpdate/WhatsAppPatientTemplate', async (body) => {
+  let result = await AsyncInstance.post(`whatsapp-patient-template`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetApptStaff = createAsyncThunk('apptAddUpdate/GetApptStaff', async () => {
   let result = await AsyncInstance.get(`calendar-practitioner`)
     .then((response) => {

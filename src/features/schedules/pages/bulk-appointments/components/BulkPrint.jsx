@@ -446,7 +446,7 @@ export default function BulkPrint({ bulkData }) {
                     <Text style={styles.subtitle2}>{index + 1}.</Text>
                   </View>
                   <View style={[styles.tableCell_6, styles.tableBorder]}>
-                    <Text>{bulkData?.primary_staff_information?.name || ''}</Text>
+                    <Text>{bulkData?.staff_information?.name || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_4, styles.tableBorder]}>
                     <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>

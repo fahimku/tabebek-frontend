@@ -279,7 +279,8 @@ const ApptTemplateFormsTable = ({ listDate }) => {
       name: t('Status'),
       sortable: false,
       selector: (row) => {
-        const apptFormStatus = row?.template_type === 'For Attendance' ? row?.share_status : row?.practitioner_status;
+        const apptFormStatus = row?.template_type === 'For Attendance' || row?.template_type === "For Consent" ? row?.share_status : row?.practitioner_status;
+        // or consent add in this condition
         return apptFormStatus;
       },
     },

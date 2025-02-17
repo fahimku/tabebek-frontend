@@ -18,6 +18,7 @@ import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/conf
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { handleNotify } from 'src/services/shared/SharedSlice';
+import TotalAppointment from './TotalAppointment';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -97,7 +98,7 @@ const ApptListView = () => {
 
   const clearFilters = () => {
     reset();
-    dispatch(
+    dispatch( 
       handleSearchApptFilters({
         check: 'reset',
       })
@@ -344,6 +345,7 @@ const ApptListView = () => {
           onClick={() => handleFilter()}
         />
       </Grid>
+      
     </Grid>
   );
 
@@ -352,6 +354,9 @@ const ApptListView = () => {
       <Grid container>
         <Grid item xs={12}>
           {isShowApptFilter ? filters : ''}
+        </Grid>
+        <Grid item xs={12} textAlign={'right'} mr={1}>
+          <TotalAppointment totalAppointments={totalRows} />
         </Grid>
         <Grid
           item
