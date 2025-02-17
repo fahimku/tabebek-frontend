@@ -100,6 +100,9 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
     },
   });
 
+  console.log(invoiceData,"invoiceData");
+  
+
   const PrintForm = React.forwardRef((props, ref) => {
     const templateData = props?.invoice;
     const printedName = props?.printedName;
