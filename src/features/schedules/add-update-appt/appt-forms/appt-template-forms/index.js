@@ -22,7 +22,7 @@ const ApptTemplateForms = () => {
   const body = {
     business_unit_id: buID,
     patient_id: '',
-    practitioner_id: '',
+    practitioner_id:'',
     specialty_id: '',
     appointment_id: singleApptData?.id || '',
     template_id: '',

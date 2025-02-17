@@ -21,13 +21,14 @@ import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPac
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import PackageActivityLogs from './PackageActivityLogs';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 
 const PackageDetails = ({ handleChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef();
   const { id } = useParams();
-  const { handleSubmit, control, reset, setValue, watch, setError, clearErrors } = useForm({
+  const { handleSubmit, control, reset, setValue, watch, setError, clearErrors, formState:{errors} } = useForm({
     defaultValues: {
       package_code: '',
       nphies_code: '',
@@ -523,9 +524,16 @@ const PackageDetails = ({ handleChange }) => {
             /> */}
           </Grid>
           <Grid item xs={12} md={3}>
-            <CustomDatePicker
+            <CustomDatePickerFrmHok
+              name="end_date"
               label={t('end_date')}
               selected={watch('end_date')}
+              isRequired={watch("start_date") || false}
+              control={control}
+              errors={errors} 
+              rules={{
+                required:watch("start_date") || false
+              }}
               onChange={(date) => setValue('end_date', date)}
             />
             {/* <MuiDatePicker

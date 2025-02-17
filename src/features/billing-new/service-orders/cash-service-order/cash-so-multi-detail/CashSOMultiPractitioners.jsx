@@ -298,6 +298,8 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
     setActionId(index);
   };  
 
+  console.log(cashMultiStaffList[0]?.srAndPkgList)
+
   return (
     <>
       <Grid container spacing={2}>

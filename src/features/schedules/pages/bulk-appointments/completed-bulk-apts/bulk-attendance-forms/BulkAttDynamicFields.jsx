@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   Box,
@@ -88,6 +88,12 @@ function BulkAttDynamicFields({ attID, content, apptsArr, singleForm }) {
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
+  useEffect(() => {
+    if (signatureRef.current ) {
+      // Clear the canvas before loading to prevent duplication
+      signatureRef.current.clear();
+    }
+  }, [content?.sections]); 
 
   const onSubmit = async () => {
     setIsSubmitting((prevSubmitting) => {
@@ -102,6 +108,7 @@ function BulkAttDynamicFields({ attID, content, apptsArr, singleForm }) {
     }
   
     let errorFound = false; // Track if an error is found
+    
   
     // Recursive function to validate questions and sub-sections
     const validateQuestions = (questions) => {      
@@ -2593,40 +2600,32 @@ function BulkAttDynamicFields({ attID, content, apptsArr, singleForm }) {
                             name={`content.questionsContent.${0}.questionAns`}
                             control={control}
                             required={question?.isRequired}
-                            render={({ field, fieldState }) => {
-                              return (
-                                <FormControl
-                                  sx={{
-                                    width: '100%',
-                                    borderRadius: '5px',
-                                    border: (t) =>
-                                      // fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-                                      !question?.questionAns ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
+                            render={({ field, fieldState }) => (
+                              <FormControl
+                                sx={{
+                                  width: '100%',
+                                  borderRadius: '5px',
+                                  border: (t) =>
+                                    !question?.questionAns
+                                      ? '1px solid red'
+                                      : `1px solid ${t.palette.primary.main}`,
+                                }}
+                              >
+                                <ReactSignatureCanvas
+                                  canvasProps={{
+                                    width: 250,
+                                    height: 200,
+                                    className: 'signature-canvas',
                                   }}
-                                >
-                                  <ReactSignatureCanvas
-                                    canvasProps={{
-                                      width: 250,
-                                      height: 200,
-                                      className: 'signature-canvas',
-                                    }}
-                                    // ref={signatureRef}
-                                    ref={(ref) => {
-                                      if (ref && question?.questionAns) {
-                                          ref.fromDataURL(question.questionAns); // Load default signature
-                                      }
-                                      signatureRef.current = ref;
+                                  ref={(ref) => {
+                                    signatureRef.current = ref;
                                   }}
-                                    // onEnd={() => formatIntoPng(index)}
-                                    onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
-                                  />
-                                </FormControl>
-                              );
-                            }}
+                                  onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
+                                />
+                              </FormControl>
+                            )}
                             defaultValue=""
-                            rules={{
-                              required: question?.isRequired,
-                            }}
+                            rules={{ required: question?.isRequired }}
                           />
                         </Paper>
                       )}

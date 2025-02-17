@@ -135,7 +135,7 @@ const ClinicalMain = () => {
 
   const [page1, setPage1] = useState(0);
   const [staff, setStaff] = useState('');
-  const [rowsPerPage1, setRowsPerPage1] = useState(25);
+  const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -311,7 +311,7 @@ const ClinicalMain = () => {
 
   const handleClinicalFilter = () => {
     const fBody = {
-      staff_id: userData?.id || '',
+      staff_id: filterObj.staff_id?.id || '',
       start_date: getDateFormate(filterObj.start_date) || '',
       end_date: getDateFormate(filterObj.end_date) || '',
       patient_id: filterObj.search?.id || '',
