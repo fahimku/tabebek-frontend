@@ -185,3 +185,10 @@ export const ChildsparkGetAppointmentTemplate = createAsyncThunk('apptforms/Chil
 
   return result;
 });
+
+export const SubmitChildsparkGetAppointmentTemplate= createAsyncThunk('shared/SubmitChildsparkGetAppointmentTemplate', async (body) => {
+  return await apiInstance
+    .post(`submit-childspark-get-appointment-template`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

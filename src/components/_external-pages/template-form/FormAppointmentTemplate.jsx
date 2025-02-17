@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import DynamicFields from './DynamicFields';
 import DynamicFieldNew from './DynamicFieldNew';
-import { ChildsparkGetAppointmentTemplate, sharePatientTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { ChildsparkGetAppointmentTemplate, sharePatientTemplate, SubmitChildsparkGetAppointmentTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
@@ -19,61 +19,105 @@ import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DataTable from 'react-data-table-component';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { TablePagination } from '@material-ui/core';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import MuiModal from 'src/components/ui/MuiModal';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
 
 const FormAppointmentTemplate = () => {
   const dispatch = useDispatch();
+  const cleanUp = useRef(true);
 
   const { control, watch, setValue, reset, getValues } = useForm({
     defaultValues: {
       start_date: '01-01-2024',
-      end_date: '03-01-2024',
+      end_date: '01-03-2024',
       business_unit_id:77,
       start_point: 0,
-      limit: 20,
+      limit: 10,
     },
   });
   
   const [templateData, setTemplateData] = useState(null);
+  const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(true);
-  
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openUpdate, setOpenUpdate] = useState(false);
+
   const body = {
-    start_date: moment(getValues("start_date")).format('MM-DD-YYYY'),
-    end_date: moment(getValues("end_date")).format('MM-DD-YYYY'),
+    start_date: moment(watch("start_date")).format('DD-MM-YYYY'),
+    end_date: moment(watch("end_date")).format('DD-MM-YYYY'),
     business_unit_id: 77,
-    start_point: 0,
-    limit: 20,
+    start_point: page,
+    limit: rowsPerPage,
+  };
+
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(ChildsparkGetAppointmentTemplate(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setTemplateData(data?.data);
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+        else {
+          setLoading(false);
+        }
+      });
   };
 
   useEffect(() => {
-        dispatch(ChildsparkGetAppointmentTemplate(body))
-          .unwrap()
-          .then(({ data }) => {            
-            if (data?.success) {
-              setTemplateData(data?.data);
-              setLoading(false);
-            } else {
-              setLoading(false);
-            }
-          });
-    
+    if (isConfirm) {
+      setOpenUpdate(false);
+      const updatedTemplateData = transformToUpdatedTemplate(templateData);
+      const updatedBody = {
+        attendances: updatedTemplateData
+      }      
+      dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setIsConfirm(false);
+            // fetchList();
+          }
+          else {
+            setIsConfirm(false);
+          }
+        });
+    }
+  }, [isConfirm]);
+
+  useEffect(() => {
+    if (cleanUp.current) {
+      cleanUp.current = false;
+      fetchList();
+    }
   }, []);
 
   const handleFilter = () => {
-    setLoading(true);
-    dispatch(ChildsparkGetAppointmentTemplate(body))
-    .unwrap()
-    .then(({ data }) => {
-      console.log(data,"data");
-      
-      if (data?.success) {
-        setTemplateData(data?.data);
-        setLoading(false);
-      } else {
-        setLoading(false);
-      }
-    });
+    fetchList();
   };
 
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    body.start_date = moment(watch("start_date")).format('DD-MM-YYYY');
+    body.end_date = moment(watch("end_date")).format('DD-MM-YYYY');
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    body.start_date = moment(watch("start_date")).format('DD-MM-YYYY');
+    body.end_date = moment(watch("end_date")).format('DD-MM-YYYY');
+    setRowsPerPage(newPerPage);
+    fetchList();
+  }, []);
 
   const tableColumns = [
     {
@@ -87,6 +131,11 @@ const FormAppointmentTemplate = () => {
       name: 'ID',
       sortable: false,
       selector: (row) => row?.id || '-',
+    },
+    {
+      name: 'Patient.ID',
+      sortable: false,
+      selector: (row) => row?.patient_id || '-',
     },
     {
       name: 'Date',
@@ -112,62 +161,61 @@ const FormAppointmentTemplate = () => {
 
   const handleStartDate = (newValue) => {
     setValue('start_date', newValue);
-    body.start_date = getDateFormate(newValue);
+    body.start_date = moment(newValue).format('DD-MM-YYYY');
   };
 
   const handleEndDate = (newValue) => {    
     setValue('end_date', newValue);
-    body.end_date = getDateFormate(newValue);
-  };
-
-  const handleUpdateRecord = () => {
-  const updatedTemplateData = transformToUpdatedTemplate(templateData);
-  console.log(templateData, "templateData");
-  console.log(updatedTemplateData, "updatedTemplateData");
+    body.end_date = moment(newValue).format('DD-MM-YYYY');
   };
 
   function transformToUpdatedTemplate(templateData) {
-    return templateData.map(item => ({
-        "id": item.id || "",
+    return templateData
+        .filter(item => item.template_note_id) // Ignore items without template_note_id
+        .map(item => ({
+        // "id": item.id || "",
         "business_unit_id": item.business_unit_id || "",
-        "business_unit_information" : item.business_unit_information || "",
-        "create_date": item.created_at || "",
+        // "business_unit_information" : item.business_unit_information || "",
+        "created_at": item.created_at || "",
         "created_by": item.created_by || "",
-        "created_by_information" : item.created_by_information || "",
+        // "created_by_information" : item.created_by_information || "",
         "patient_id": item.patient_id || "",
-        "patient_information" : item.patient_information || "",
+        // "patient_information" : item.patient_information || "",
         "specialty_id": item.specialty_id || "",
-        "specialty_information" : item.specialty_information || "",
+        // "specialty_information" : item.specialty_information || "",
         "appointment_id": item.appointment_id || "",
-        "appointment_information" : item.appointment_information || "",
+        // "appointment_information" : item.appointment_information || "",
         "template_id": item.template_note_id || "",
-        "template_information" : item.template_information || "",
-        "practitioner_id": item.staff_id || "",
-        "practitioner_information" : item.practitioner_information || "",
-        "practitioner_submit_date" : item.practitioner_submit_date || null,
+        // "template_information" : item.template_information || "",
+        "staff_id": item.staff_id || "",
+        // "practitioner_information" : item.practitioner_information || "",
+        // "practitioner_submit_date" : item.practitioner_submit_date || null,
         "template_type": item.template_type || "",
         "version_code": item.version_code || "",
         "version_date": item.version_date || "",
-        "practitioner_status": item.clinic_note_status === "Finalize" ? "Approved" : item.status,
-        "share_status": item.status || "",
-        "share_submit_date": item.share_submit_date || null,
+        // "practitioner_status": item.clinic_note_status === "Finalize" ? "Approved" : item.status,
+        "status": item.status || "",
+        "updated_at": item.updated_at || "",
+        // "share_submit_date": item.share_submit_date || null,
         "language": "english",
         "content": item?.content?.sections?.map(section => ({
-            "id": section.id || "",
-            "sectionTitle": section.sectionTitle || "",
+            "id": section.id || Math.floor(Math.random() * 1000000000000) + 1,
+            "sectionTitle": section?.sectionTitle || section?.name || "",
             "sectionTitleArabic": section.sectionTitleArabic || "",
             "sectionDescription": section.sectionDescription || null,
             "isShowSectionDesc": section.isShowSectionDesc || false,
             "type": section.type || "question",
-            "questionsContent": section.questionsContent?.map(question => ({
-                "id": question.id || "",
-                "questionTitle": question.questionTitle || "",
+              "questionsContent": (section.questionsContent || section.questions) 
+                && (section.questionsContent || section.questions).map(question => ({
+                "id": question.id ||  Math.floor(Math.random() * 1000000000000) + 1,
+                "questionTitle": question.questionTitle || question.name ||"",
                 "questionTitleArabic": question.questionTitleArabic || "",
                 "questionDescription": question.questionDescription || null,
                 "isShowQuestionDesc": question.isShowQuestionDesc || false,
                 "inputLimit": question.inputLimit || 0,
                 "isRequired": question.isRequired || false,
-                "questionAns": question.questionAns || null,
+                "longText" :  question.qType === "Long Text" ? question.questionAns || question.answer || "" : "",
+                "questionAns": question.questionAns || question.answer || null,
                 "isShowDetail": question.isShowDetail || false,
                 "details": question.details || null,
                 "termsAndConditions": question.termsAndConditions || "",
@@ -201,11 +249,11 @@ const FormAppointmentTemplate = () => {
                     "value": dropdown.value || null,
                     "subDropDownContent": dropdown.subDropDownContent || []
                 })) || [],
-                "qType": question.qType === "Single-Line Input" ? "Short Text" : question.qType,
+                "qType": question.qType === "Single-Line Input" ? "Short Text" : question?.type === "paragraph" ? "Short Text" : question.qType,
             })) || []
         })) || []
     }));
-}
+  }
 
   return (
     <>
@@ -237,9 +285,6 @@ const FormAppointmentTemplate = () => {
               <CustomDatePicker
                 label={t('Start Date')}
                 selected={watch('start_date')}
-                // onChange={(date) => {
-                //   handleStartDate(date);
-                // }}
                 onChange={(newValue) => handleStartDate(newValue)}
               />
             </Grid>
@@ -248,9 +293,6 @@ const FormAppointmentTemplate = () => {
               <CustomDatePicker
                 label={t('End Date')}
                 selected={watch('end_date')}
-                // onChange={(date) => {
-                //   handleEndDate(date);
-                // }}
                 onChange={(newValue) => handleEndDate(newValue)}
               />
             </Grid>
@@ -285,7 +327,8 @@ const FormAppointmentTemplate = () => {
                   backgroundColor: (t) => (t.palette.primary.light),
                 },
               }}
-              onClick={() => handleUpdateRecord()}
+              // onClick={() => handleUpdateRecord()}
+              onClick={() => setOpenUpdate(true)}
               >
                 Update Records
               </Button>
@@ -296,14 +339,14 @@ const FormAppointmentTemplate = () => {
           // title={' '}
           columns={tableColumns}
           data={templateData || []}
-          // pagination
-          // paginationServer
-          // paginationTotalRows={vendorsList?.total_rows || 0}
-          // paginationComponent={DataTablePagination}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows || 0}
+          paginationComponent={CustomTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
-          // onChangeRowsPerPage={handlePerRowsChange}
-          // onChangePage={handlePageChange}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
           direction="auto"
           responsive
           subHeaderAlign="right"
@@ -318,6 +361,11 @@ const FormAppointmentTemplate = () => {
           marginTop : "20px",
           height: "20px"
         }}></Box>
+        {openUpdate && (
+        <MuiModal size="xs" text2="Update" open={openUpdate} close={() => setOpenUpdate(false)} isdelete={setIsConfirm}>
+          <Typography align="center">Are you sure you want to Update?</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
