@@ -47,10 +47,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
-  const reactQuillRef = useRef(null);
+  const reactQuillRef = useRef(null);  
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections : content);
+  const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
   const language = templateData?.template_information?.language || templateData?.language;
 
   const { control, handleSubmit, setValue } = useForm({
@@ -1381,7 +1381,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                           style={{ width: "100%" }}
                                           id={`longText${question.id}_${questionIndex}_`}
                                           placeholder="Enter English text..."
-                                          value={question?.longText || ""}
+                                          value={question?.longText || question?.questionAns || ""}
                                           onChange={(val) => {
                                             changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
                                           }}
@@ -3036,6 +3036,310 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                 </Grid>
                 <Box sx={sectionStyle}></Box>
                 </>
+            )}
+            {question.qType === 'Single-Line Input' && (<>
+                <Grid container marginTop marginBottom spacing={1}>
+                    <Grid item xs={12}>
+                        <Box
+                            sx={{
+                                mb: 1,
+                                display: 'flex',
+                                justifyContent: 'space-between', // English left, Arabic right
+                                alignItems: 'center',
+                            }}
+                        >
+                          {(language === 'english' || language === 'both') && (
+                          <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                            {/* Question Titles */}
+                              <>
+                                    {/* English Title */}
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'left',
+                                            direction: 'ltr',
+                                        }}
+                                    >
+                                        {question?.questionTitle}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescription && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'left',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescription}
+                                          </Typography>
+                                        )}
+                                    </Typography>
+                                    
+                                    <TextField
+                                        // label={question?.questionTitle}
+                                        error={question?.isRequired && !Boolean(question?.questionAns)}
+                                        defaultValue={question?.questionAns || ''}
+                                        size="small"
+                                        onChange={(e) => {
+                                            handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex, "english");
+                                        }}
+                                        fullWidth
+                                        sx={{
+                                            direction: 'ltr', 
+                                        }}
+                                    />
+                              </>
+                          </Grid>
+                          )}
+                          {(language === 'arabic' || language === 'both') && (
+                          <Grid item xs={language === 'both' ? 6 : 12} 
+                                sx={{
+                                      textAlign: 'right',
+                                      direction: 'rtl',
+                                  }}
+                              >
+                                <>
+                                    {/* Arabic Title */}                                 
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'right',
+                                            direction: 'rtl',
+                                        }}
+                                    >
+                                        {question?.questionTitleArabic}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                        {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                          <Typography
+                                            variant="body1"
+                                            fontStyle="italic"
+                                            mb={1}
+                                            sx={{
+                                              textAlign: 'right',
+                                              fontSize: '10px',
+                                            }}
+                                          >
+                                            {question?.questionDescriptionArabic}
+                                          </Typography>
+                                        )}
+                                    </Typography>
+                                    
+                                      <TextField
+                                        // label={question?.questionTitleArabic}
+                                        error={question?.isRequired && !Boolean(question?.questionAnsArabic)}
+                                        value={question?.questionAnsArabic || ''}
+                                        size="small"
+                                        onChange={(e) => {
+                                            handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                        }}
+                                        fullWidth
+                                        sx={{
+                                            direction: 'rtl', // Arabic is right-aligned
+                                        }}
+                                    />
+                                </>
+                          </Grid>
+                          )}
+                        </Box>
+                    </Grid> 
+                </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
+            )}
+            {question.qType === 'Yes/No (Boolean)' && (<>
+              <Grid container marginTop marginBottom spacing={1}>
+                <Grid item xs={12}>
+                  <Box
+                    sx={{
+                        mb: 1,
+                        display: 'flex',
+                        justifyContent: 'space-between', // English left, Arabic right
+                        alignItems: 'center',
+                    }}
+                    >
+                    {(language === 'english' || language === 'both') && (
+                    <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                      <>
+                            {/* English Title */}
+                            <Typography
+                                variant="p"
+                                sx={{
+                                    fontWeight: '500',
+                                    fontSize: '12px',
+                                    textAlign: 'left',
+                                    direction: 'ltr',
+                                }}
+                            >
+                                {question?.questionTitle}
+                                {question?.isRequired && (
+                                    <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                        *
+                                    </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'left',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescription}
+                                    </Typography>
+                                  )}
+                            </Typography>
+                            {/* Inputs for English and Arabic */}
+                            <Box display="flex" width="100%">
+                              <ToggleButtonGroup
+                                value={question.questionAns}
+                                exclusive
+                                onChange={(e) => {
+                                  const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                                  handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                }}
+                                fullWidth
+                              >
+                                <ToggleButton size="small" value={'yes'} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                                  <Box display="flex" alignItems="center">
+                                    <Radio
+                                      checked={question.questionAns === 'yes'}
+                                      value={'yes'}
+                                      color="primary"
+                                      size="small"
+                                      // disabled={disabled}
+                                      // disableRipple={disableRipple}
+                                    />
+                                    <Typography variant="button">{'Yes'}</Typography>
+                                  </Box>
+                                </ToggleButton>
+
+                                <ToggleButton size="small" value={'no'} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                                  <Box display="flex" alignItems="center">
+                                    <Radio
+                                      checked={question.questionAns === 'no'}
+                                      value={'no'}
+                                      // disabled={disabled}
+                                      color="primary"
+                                      size="small"
+                                      // disableRipple={disableRipple}
+                                    />
+                                    <Typography variant="button">{'No'}</Typography>
+                                  </Box>
+                                </ToggleButton>
+                              </ToggleButtonGroup>
+                            </Box>
+                      </>
+                    </Grid>
+                    )}
+                    {(language === 'arabic' || language === 'both') && (
+                    <Grid item xs={language === 'both' ? 6 : 12} 
+                        sx={{
+                              textAlign: 'right',
+                              direction: 'rtl',
+                          }}
+                      >
+                        <>
+                            {/* Arabic Title */}                                 
+                            <Typography
+                                variant="p"
+                                sx={{
+                                    fontWeight: '500',
+                                    fontSize: '12px',
+                                    textAlign: 'right',
+                                    direction: 'rtl',
+                                }}
+                            >
+                                {question?.questionTitleArabic}
+                                {question?.isRequired && (
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                        *
+                                    </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'right',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescriptionArabic}
+                                    </Typography>
+                                  )}
+                            </Typography>
+                            <Box display="flex" width="100%">
+                              <ToggleButtonGroup
+                                value={question.questionAnsArabic}
+                                exclusive
+                                onChange={(e) => {
+                                  const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
+                                  handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                }}
+                                fullWidth
+                              >
+                                <ToggleButton size="small" value={'نعم'} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                                  <Box display="flex" alignItems="center">
+                                    <Radio
+                                      checked={question.questionAnsArabic === 'نعم'}
+                                      value={'نعم'}
+                                      color="primary"
+                                      size="small"
+                                      // disabled={disabled}
+                                      // disableRipple={disableRipple}
+                                    />
+                                    <Typography variant="button">{'نعم'}</Typography>
+                                  </Box>
+                                </ToggleButton>
+
+                                <ToggleButton size="small" value={'لا'} 
+                                style={{ 
+                                  flex: 1, 
+                                  justifyContent: 'flex-start', 
+                                  borderLeft: "1px solid rgba(145, 158, 171, 0.24)",
+                                  borderRadius: "8px"
+
+                                }}>
+                                  <Box display="flex" alignItems="center">
+                                    <Radio
+                                      checked={question.questionAnsArabic === 'لا'}
+                                      value={'لا'}
+                                      // disabled={disabled}
+                                      color="primary"
+                                      size="small"
+                                      // disableRipple={disableRipple}
+                                    />
+                                    <Typography variant="button">{'لا'}</Typography>
+                                  </Box>
+                                </ToggleButton>
+                              </ToggleButtonGroup>
+                            </Box>
+                            
+                        </>
+                    </Grid>
+                    )}
+                  </Box>
+                </Grid>
+              </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
             </>
         )}

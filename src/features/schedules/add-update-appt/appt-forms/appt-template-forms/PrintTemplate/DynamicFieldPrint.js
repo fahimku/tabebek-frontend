@@ -366,7 +366,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             )}
                           </Typography>
                           {/* Inputs for English and Arabic */}
-                          <TextField
+                          {/* <TextField
                             // label={question?.questionTitle}
                             error={question?.isRequired && !Boolean(question?.questionAns)}
                             value={question?.questionAns || ''}
@@ -381,7 +381,33 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             sx={{
                               direction: 'ltr', // English is left-aligned
                             }}
-                          />
+                          /> */}
+                          <Box
+                        sx={{
+                          flex: language === 'both' ? 1 : 1, // Equal width for both boxes
+                          background: '#f9f9f9',
+                          border: '1px solid #ddd',
+                          borderRadius: '4px',
+                          padding: '8px',
+                          height: 'auto', // Height adjusts to content
+                          minHeight: '100%', // Ensure it stretches to match the taller box
+                        }}
+                      >
+                          <Box
+                          dangerouslySetInnerHTML={{
+                            __html: question?.questionAns
+                              .replace(/\n\n\n\n/g, '<br><br><br><br>')
+                              .replace(/\n\n\n/g, '<br><br><br>')
+                              .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                              .replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                              .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+                          }}
+                          sx={{
+                            direction: 'ltr',
+                            overflow: 'auto',
+                          }}
+                        />
+                        </Box>
                         </>
                       </Grid>
                     )}
@@ -567,13 +593,31 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         }}
                       >
                         {/* Input for English */}
+                        {question.longText ? 
+                          <Box
+                            dangerouslySetInnerHTML={{ __html: question.longText || question?.questionAns || "" }}
+                            sx={{
+                              direction: 'ltr',
+                              overflow: 'auto',
+                            }}
+                          />
+                        : 
                         <Box
-                          dangerouslySetInnerHTML={{ __html: question.longText || '' }}
+                          dangerouslySetInnerHTML={{
+                            __html: (question?.questionAns || "-") // Ensure it's a string
+                              .replace(/\n\n\n\n/g, '<br><br><br><br>')
+                              .replace(/\n\n\n/g, '<br><br><br>')
+                              .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                              .replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                              .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+                          }}
                           sx={{
                             direction: 'ltr',
                             overflow: 'auto',
                           }}
                         />
+                      }
+                        
                       </Box>
                     )}
 
@@ -2240,6 +2284,202 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         </TableBody>
                       </Table>
                     </TableContainer>
+                  </Box>
+                </Grid>
+              </Grid>
+            )}
+            {question.qType === 'Single-Line Input' && (
+              <Grid container marginTop marginBottom spacing={1}>
+                <Grid item xs={12}>
+                  {/* Question Titles (Outside the Box) */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between', // English left, Arabic right
+                      alignItems: 'flex-start', // Align titles to the top
+                      gap: '10px', // Add gap between titles
+                      mb: 1, // Margin below titles
+                    }}
+                  >
+                    {(language === 'english' || language === 'both') && (
+                      <Box sx={{ flex: language === 'both' ? 1 : 1 }}>
+                        {/* English Title */}
+                        <Typography
+                          variant="p"
+                          sx={{
+                            fontWeight: '500',
+                            fontSize: '12px',
+                            textAlign: 'left',
+                            direction: 'ltr',
+                          }}
+                        >
+                          {question?.questionTitle}
+                          {question?.isRequired && (
+                            <Typography
+                              component="span"
+                              color={question?.questionAns !== '<p><br></p>' ? 'primary' : 'error'}
+                            >
+                              *
+                            </Typography>
+                          )}
+                          {question?.isShowQuestionDesc && question?.questionDescription && (
+                            <Typography
+                              variant="body1"
+                              fontStyle="italic"
+                              mb={1}
+                              sx={{
+                                textAlign: 'left',
+                                fontSize: '10px',
+                              }}
+                            >
+                              {question?.questionDescription}
+                            </Typography>
+                          )}
+                        </Typography>
+                      </Box>
+                    )} 
+                  </Box>
+
+                  {/* Boxes for Long Text (Same Height) */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'stretch', // Ensure both boxes stretch to the same height
+                      gap: '10px', // Add gap between the boxes
+                    }}
+                  >
+                    {(language === 'english' || language === 'both') && (
+                      <Box
+                        sx={{
+                          flex: language === 'both' ? 1 : 1, // Equal width for both boxes
+                          background: '#f9f9f9',
+                          border: '1px solid #ddd',
+                          borderRadius: '4px',
+                          padding: '8px',
+                          height: 'auto', // Height adjusts to content
+                          minHeight: '100%', // Ensure it stretches to match the taller box
+                        }}
+                      >
+                        {/* Input for English */}
+                        <Box
+                          dangerouslySetInnerHTML={{ __html: question.questionAns || "-" }}
+                          sx={{
+                            direction: 'ltr',
+                            overflow: 'auto',
+                          }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+                </Grid>
+              </Grid>
+            )}
+            {question.qType === 'Yes/No (Boolean)' && (
+              <Grid container marginTop marginBottom spacing={1}>
+                <Grid item xs={12}>
+                  <Box
+                    sx={{
+                      mb: 1,
+                      display: 'flex',
+                      justifyContent: 'space-between', // English left, Arabic right
+                      alignItems: 'center',
+                    }}
+                  >
+                    {(language === 'english' || language === 'both') && (
+                      <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px' }}>
+                        <>
+                          {/* English Title */}
+                          <Typography
+                            variant="p"
+                            sx={{
+                              fontWeight: '500',
+                              fontSize: '12px',
+                              textAlign: 'left',
+                              direction: 'ltr',
+                            }}
+                          >
+                            {question?.questionTitle}
+                            {question?.isRequired && (
+                              <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                *
+                              </Typography>
+                            )}
+                            {question?.isShowQuestionDesc && question?.questionDescription && (
+                              <Typography
+                                variant="body1"
+                                fontStyle="italic"
+                                mb={1}
+                                sx={{
+                                  textAlign: 'left',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {question?.questionDescription}
+                              </Typography>
+                            )}
+                          </Typography>
+
+                          <Box
+                            display="flex"
+                            width="100%"
+                            border="1px solid #ccc"
+                            borderRadius="4px"
+                            overflow="hidden"
+                            sx={{
+                              backgroundColor: '#fff',
+                            }}
+                          >
+                            {/* Yes Button */}
+                            <Box
+                              flex={1}
+                              display="flex"
+                              alignItems="center"
+                              justifyContent="flex-start"
+                              sx={{
+                                backgroundColor: question.questionAns === 'yes' ? '#f0f2f5' : 'white',
+                                color: question.questionAns === 'yes' ? '#1976d2' : 'inherit',
+                                borderRight: '1px solid #ccc',
+                                padding: '7px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Radio
+                                checked={question.questionAns === 'yes'}
+                                value="yes"
+                                color="primary"
+                                size="small"
+                                sx={{ pointerEvents: 'none', padding: 0, marginRight: '5px' }}
+                              />
+                              <Typography fontWeight="bold">Yes</Typography>
+                            </Box>
+
+                            {/* No Button */}
+                            <Box
+                              flex={1}
+                              display="flex"
+                              alignItems="center"
+                              justifyContent="flex-start"
+                              sx={{
+                                backgroundColor: question.questionAns === 'no' ? '#f0f2f5' : 'white',
+                                color: question.questionAns === 'no' ? '#1976d2' : 'inherit',
+                                padding: '7px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Radio
+                                checked={question.questionAns === 'no'}
+                                value="no"
+                                color="primary"
+                                size="small"
+                                sx={{ pointerEvents: 'none', padding: 0, marginRight: '5px' }}
+                              />
+                              <Typography>No</Typography>
+                            </Box>
+                          </Box>
+                        </>
+                      </Grid>
+                    )}
                   </Box>
                 </Grid>
               </Grid>

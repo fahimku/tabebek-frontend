@@ -76,13 +76,16 @@ const FormAppointmentTemplate = () => {
       const updatedTemplateData = transformToUpdatedTemplate(templateData);
       const updatedBody = {
         attendances: updatedTemplateData
-      }
+      }      
       dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             setIsConfirm(false);
-            fetchList();
+            // fetchList();
+          }
+          else {
+            setIsConfirm(false);
           }
         });
     }
@@ -130,6 +133,11 @@ const FormAppointmentTemplate = () => {
       selector: (row) => row?.id || '-',
     },
     {
+      name: 'Patient.ID',
+      sortable: false,
+      selector: (row) => row?.patient_id || '-',
+    },
+    {
       name: 'Date',
       sortable: false,
       selector: (row) => moment(row?.created_at).format('DD-MM-YYYY') || '-' || ''
@@ -161,41 +169,10 @@ const FormAppointmentTemplate = () => {
     body.end_date = moment(newValue).format('DD-MM-YYYY');
   };
 
-  const handleUpdateRecord = () => {
-  const updatedTemplateData = transformToUpdatedTemplate(templateData);
-  console.log(templateData, "templateData");
-  
-  const updatedBody = {
-    attendances: updatedTemplateData
-  }
-  console.log(updatedBody, "updatedBody");
-
-  dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
-    .unwrap()
-    .then(({ data }) => {
-      console.log(data,"data");
-      
-      if (data?.success) {
-        setLoading(true);
-        dispatch(ChildsparkGetAppointmentTemplate(body))
-          .unwrap()
-          .then(({ data }) => {            
-            if (data?.success) {
-              setTemplateData(data?.data);
-              setLoading(false);
-            } else {
-              setLoading(false);
-            }
-          });
-      }
-      else {
-
-      }
-    });
-  };
-
   function transformToUpdatedTemplate(templateData) {
-    return templateData.map(item => ({
+    return templateData
+        .filter(item => item.template_note_id) // Ignore items without template_note_id
+        .map(item => ({
         // "id": item.id || "",
         "business_unit_id": item.business_unit_id || "",
         // "business_unit_information" : item.business_unit_information || "",
@@ -228,7 +205,8 @@ const FormAppointmentTemplate = () => {
             "sectionDescription": section.sectionDescription || null,
             "isShowSectionDesc": section.isShowSectionDesc || false,
             "type": section.type || "question",
-            "questionsContent": section.questionsContent || section.questions?.map(question => ({
+              "questionsContent": (section.questionsContent || section.questions) 
+                && (section.questionsContent || section.questions).map(question => ({
                 "id": question.id ||  Math.floor(Math.random() * 1000000000000) + 1,
                 "questionTitle": question.questionTitle || question.name ||"",
                 "questionTitleArabic": question.questionTitleArabic || "",
@@ -236,6 +214,7 @@ const FormAppointmentTemplate = () => {
                 "isShowQuestionDesc": question.isShowQuestionDesc || false,
                 "inputLimit": question.inputLimit || 0,
                 "isRequired": question.isRequired || false,
+                "longText" :  question.qType === "Long Text" ? question.questionAns || question.answer || "" : "",
                 "questionAns": question.questionAns || question.answer || null,
                 "isShowDetail": question.isShowDetail || false,
                 "details": question.details || null,
