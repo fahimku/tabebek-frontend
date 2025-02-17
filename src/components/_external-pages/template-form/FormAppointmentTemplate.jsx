@@ -19,61 +19,102 @@ import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DataTable from 'react-data-table-component';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { TablePagination } from '@material-ui/core';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import MuiModal from 'src/components/ui/MuiModal';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
 
 const FormAppointmentTemplate = () => {
   const dispatch = useDispatch();
+  const cleanUp = useRef(true);
 
   const { control, watch, setValue, reset, getValues } = useForm({
     defaultValues: {
-      start_date: '01-01-2023',
-      end_date: '03-01-2025',
+      start_date: '01-01-2024',
+      end_date: '01-03-2024',
       business_unit_id:77,
       start_point: 0,
-      limit: 20,
+      limit: 10,
     },
   });
   
   const [templateData, setTemplateData] = useState(null);
+  const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(true);
-  
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openUpdate, setOpenUpdate] = useState(false);
+
   const body = {
-    start_date: moment(getValues("start_date")).format('DD-MM-YYYY'),
-    end_date: moment(getValues("end_date")).format('DD-MM-YYYY'),
+    start_date: moment(watch("start_date")).format('DD-MM-YYYY'),
+    end_date: moment(watch("end_date")).format('DD-MM-YYYY'),
     business_unit_id: 77,
-    start_point: 0,
-    limit: 20,
+    start_point: page,
+    limit: rowsPerPage,
+  };
+
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(ChildsparkGetAppointmentTemplate(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setTemplateData(data?.data);
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+        else {
+          setLoading(false);
+        }
+      });
   };
 
   useEffect(() => {
-        dispatch(ChildsparkGetAppointmentTemplate(body))
-          .unwrap()
-          .then(({ data }) => {            
-            if (data?.success) {
-              setTemplateData(data?.data);
-              setLoading(false);
-            } else {
-              setLoading(false);
-            }
-          });
-    
+    if (isConfirm) {
+      setOpenUpdate(false);
+      const updatedTemplateData = transformToUpdatedTemplate(templateData);
+      const updatedBody = {
+        attendances: updatedTemplateData
+      }
+      dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setIsConfirm(false);
+            fetchList();
+          }
+        });
+    }
+  }, [isConfirm]);
+
+  useEffect(() => {
+    if (cleanUp.current) {
+      cleanUp.current = false;
+      fetchList();
+    }
   }, []);
 
   const handleFilter = () => {
-    setLoading(true);
-    dispatch(ChildsparkGetAppointmentTemplate(body))
-    .unwrap()
-    .then(({ data }) => {
-      console.log(data,"data");
-      
-      if (data?.success) {
-        setTemplateData(data?.data);
-        setLoading(false);
-      } else {
-        setLoading(false);
-      }
-    });
+    fetchList();
   };
 
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    body.start_date = moment(watch("start_date")).format('DD-MM-YYYY');
+    body.end_date = moment(watch("end_date")).format('DD-MM-YYYY');
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    body.start_date = moment(watch("start_date")).format('DD-MM-YYYY');
+    body.end_date = moment(watch("end_date")).format('DD-MM-YYYY');
+    setRowsPerPage(newPerPage);
+    fetchList();
+  }, []);
 
   const tableColumns = [
     {
@@ -112,19 +153,18 @@ const FormAppointmentTemplate = () => {
 
   const handleStartDate = (newValue) => {
     setValue('start_date', newValue);
-    body.start_date = getDateFormate(newValue);
+    body.start_date = moment(newValue).format('DD-MM-YYYY');
   };
 
   const handleEndDate = (newValue) => {    
     setValue('end_date', newValue);
-    body.end_date = getDateFormate(newValue);
+    body.end_date = moment(newValue).format('DD-MM-YYYY');
   };
 
   const handleUpdateRecord = () => {
   const updatedTemplateData = transformToUpdatedTemplate(templateData);
   console.log(templateData, "templateData");
   
-
   const updatedBody = {
     attendances: updatedTemplateData
   }
@@ -234,7 +274,7 @@ const FormAppointmentTemplate = () => {
             })) || []
         })) || []
     }));
-}
+  }
 
   return (
     <>
@@ -266,9 +306,6 @@ const FormAppointmentTemplate = () => {
               <CustomDatePicker
                 label={t('Start Date')}
                 selected={watch('start_date')}
-                // onChange={(date) => {
-                //   handleStartDate(date);
-                // }}
                 onChange={(newValue) => handleStartDate(newValue)}
               />
             </Grid>
@@ -277,9 +314,6 @@ const FormAppointmentTemplate = () => {
               <CustomDatePicker
                 label={t('End Date')}
                 selected={watch('end_date')}
-                // onChange={(date) => {
-                //   handleEndDate(date);
-                // }}
                 onChange={(newValue) => handleEndDate(newValue)}
               />
             </Grid>
@@ -314,7 +348,8 @@ const FormAppointmentTemplate = () => {
                   backgroundColor: (t) => (t.palette.primary.light),
                 },
               }}
-              onClick={() => handleUpdateRecord()}
+              // onClick={() => handleUpdateRecord()}
+              onClick={() => setOpenUpdate(true)}
               >
                 Update Records
               </Button>
@@ -325,14 +360,14 @@ const FormAppointmentTemplate = () => {
           // title={' '}
           columns={tableColumns}
           data={templateData || []}
-          // pagination
-          // paginationServer
-          // paginationTotalRows={vendorsList?.total_rows || 0}
-          // paginationComponent={DataTablePagination}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows || 0}
+          paginationComponent={CustomTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
-          // onChangeRowsPerPage={handlePerRowsChange}
-          // onChangePage={handlePageChange}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
           direction="auto"
           responsive
           subHeaderAlign="right"
@@ -347,6 +382,11 @@ const FormAppointmentTemplate = () => {
           marginTop : "20px",
           height: "20px"
         }}></Box>
+        {openUpdate && (
+        <MuiModal size="xs" text2="Update" open={openUpdate} close={() => setOpenUpdate(false)} isdelete={setIsConfirm}>
+          <Typography align="center">Are you sure you want to Update?</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
