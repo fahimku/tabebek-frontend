@@ -46,6 +46,7 @@ const InsuranceServices = () => {
               other_code: value?.other_code,
               english_description: value?.english_description,
               arabic_description: value?.arabic_description,
+              nphies_code: value?.nphies_code || "",
               price: value?.price,
               discount_type: value?.discount_type,
               discount: value?.discount,

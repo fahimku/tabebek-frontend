@@ -22,7 +22,6 @@ const PatientFileCheckModal = ({ open, close, emptyPatientId }) => {
               }}
             >
               <ListItem>- Patient id/iqama</ListItem>
-              <ListItem>- country name</ListItem>
               <ListItem>- Phone number</ListItem>
             </List>
           </Grid>

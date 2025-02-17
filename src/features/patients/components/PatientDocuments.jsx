@@ -19,6 +19,7 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import PatientConsents from '../utils/patient-documents/patient-consents/PatientConsents';
 import PatientDocumentMain from './patient-document/PatientDocumentMain';
 import PatientAttendanceForm from './PatientAttendanceForm';
+import PatientConsentsForm from '../utils/patient-documents/patient-consents/PatientConsents';
 
 
 
@@ -84,7 +85,7 @@ const PatientDocuments = () => {
       isDisabled: false,
       label: t('Consents'),
       // icon: <HandshakeIcon />,
-      content: <PatientConsents />,
+      content: <PatientConsentsForm />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

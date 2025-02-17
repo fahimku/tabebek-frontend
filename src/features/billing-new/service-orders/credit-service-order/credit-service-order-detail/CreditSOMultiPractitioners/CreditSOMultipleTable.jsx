@@ -426,11 +426,11 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
             }}
           >
             <MuiTextField
-              inputValue={Math.round(row?.quantity)}
+              inputValue={parseInt(Math.floor(row?.quantity))}
               //   inputValue={Number(getFixedAmount(row?.quantity)).toString()}
               type="number"
               disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(row, newValue, index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor(row)), newValue, index)}
             />
           </Box>
         );

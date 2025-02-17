@@ -102,8 +102,11 @@ const CashSODetails = () => {
             };
             const billArr = [];
             newObj?.bill_services?.forEach((i) => {
-              if (i?.staff_id == docItem?.staff_id || i?.staff_id?.length > 0) {
+              if (i?.type === "Package" && i?.staff_id?.length > 0 ) {
                 billArr.push(i);
+              } else if (i?.type === "Service" && i?.staff_id == docItem?.staff_id) {
+                billArr.push(i);
+                
               }
             });
             var obj = {

@@ -92,7 +92,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-            // disabled={viewOnly}
+            disabled={SOInvData?.zatca_status !== "Not Reported"}
             label={t('edit_date_and_time')}
             control={control}
             rules={{

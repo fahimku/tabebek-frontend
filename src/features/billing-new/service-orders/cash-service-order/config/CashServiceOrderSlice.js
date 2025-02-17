@@ -217,7 +217,7 @@ const CashServiceOrderSlice = createSlice({
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'MAIN_QTY') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+        var qtyValue = payload?.value > 0 ? Number(parseInt(payload?.value)) : 1;
         arr[payload?.itemIndex].quantity = qtyValue;
 
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;

@@ -56,8 +56,10 @@ const DashboardMain = () => {
   const [loading, setLoading] = useState(false);
   const [loaddd, setloaddd] = useState(false);
   const [mBody, setMBody] = useState({
-    start_date: '16-07-2024',
-    end_date: '20-07-2024',
+    start_date: '05-11-2024',
+    end_date: '05-11-2024',
+    start_point: 0,
+    limit:500
   });
 
   useEffect(() => {
@@ -79,15 +81,15 @@ const DashboardMain = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          
+          console.log(data?.data?.length)
           var atts = [];
           if (data?.data?.length > 0) {
             data?.data?.map((i) => {
               const sRelation =
                 i?.sign_relation === 'Creditor'
-                  ? 'Relative ?'
+                  ? 'Relative'
                   : i?.sign_relation === 'TPA'
-                    ? 'Legal Guardian ?'
+                    ? 'Legal Guardian'
                     : i?.sign_relation;
               
               const content = {
@@ -661,12 +663,12 @@ const DashboardMain = () => {
           // currentStartDate.setDate(currentStartDate.getDate() + 1);
 
           // const newEndDate = new Date(currentStartDate);
-          // newEndDate.setDate(currentStartDate.getDate() + 10);
+          // newEndDate.setDate(currentStartDate.getDate() + 5);
 
-          // setMBody({
-          //   start_date: currentStartDate.toISOString().slice(0, 10).split('-').reverse().join('-'),
-          //   end_date: newEndDate.toISOString().slice(0, 10).split('-').reverse().join('-'),
-          // });
+          setMBody({
+            ...mBody,
+            start_point:mBody.start_point + 1
+          });
         }
       });
   };

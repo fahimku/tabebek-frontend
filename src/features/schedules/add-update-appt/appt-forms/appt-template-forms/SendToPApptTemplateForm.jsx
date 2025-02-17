@@ -16,14 +16,14 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DoneIcon from '@mui/icons-material/Done';
 import { toast } from 'react-toastify';
 import { Email } from '@mui/icons-material';
-import { SendEmailToPatient } from '../../config/AddUpdateApptApi';
+import { SendEmailToPatient, ViewSingleAppt, WhatsAppPatientTemplate } from '../../config/AddUpdateApptApi';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 
 const SendToPApptTemplateForm = ({ open, close, row , businessUnitId}) => {
   const dispatch = useDispatch();
   const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);  
-  
+ 
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
@@ -40,6 +40,9 @@ const SendToPApptTemplateForm = ({ open, close, row , businessUnitId}) => {
       clearInterval(copyInterval);
     };
   }, []);
+
+
+
 
   const handleQRCode = () => {
     setIsQr(!isQr);
@@ -105,9 +108,25 @@ const SendToPApptTemplateForm = ({ open, close, row , businessUnitId}) => {
             <IconButton
               onClick={() => {
                 console.log(row?.patient_information?.phone);
-                window.open(
-                  `https://api.whatsapp.com/send?phone=${row?.patient_information?.phone}&text=${encodeURIComponent(send_link)}`
-                );
+                if (window.location.origin === 'https://earthy.tabebek.com') { 
+                  const phone = row?.patient_information?.phone;
+                  const formattedPhone = phone.replace(/\s+/g, '');
+                  const body = {
+                    phone_num: formattedPhone,
+                    form_url: send_link
+                  }
+                  dispatch(WhatsAppPatientTemplate(body))
+                  setTimeout(() => {
+                    window.open(
+                      `https://api.whatsapp.com/send?phone=${row?.patient_information?.phone}&text=${encodeURIComponent(send_link)}`
+                    );
+                  },3000)
+                } else {
+                  window.open(
+                    `https://api.whatsapp.com/send?phone=${row?.patient_information?.phone}&text=${encodeURIComponent(send_link)}`
+                  );
+                }
+                  
               }}
             >
               <WhatsAppIcon />

@@ -783,6 +783,11 @@ const AddUpdateApptSlice = createSlice({
         state.singleApptLogs = data?.data;
       }
     },
+    ['apptAddUpdate/WhatsAppPatientTemplate/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message)
+      }
+    },
     ['apptAddUpdate/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         var newArr = [];

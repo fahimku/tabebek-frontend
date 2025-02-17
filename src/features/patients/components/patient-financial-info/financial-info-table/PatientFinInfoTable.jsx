@@ -9,6 +9,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import moment from 'moment';
 import PatientFinInfoNestedTable from './PatientFinInfoNestedTable';
+import { getFixedAmount } from 'src/constants/helper';
 
 const PatientFinInfoTable = ({ tableData, loading }) => {
   const [open, setOpen] = useState(false);
@@ -108,7 +109,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
               color: row?.balance < 0 ? '#008000' : 'red',
             }}
           >
-            {row?.balance < 0 ? `(${Math.abs(row?.balance)})` : row?.balance}
+            {row?.balance < 0 ? `(${Math.abs(getFixedAmount(row?.balance))})` : getFixedAmount(row?.balance)}
           </Typography>
         );
       },

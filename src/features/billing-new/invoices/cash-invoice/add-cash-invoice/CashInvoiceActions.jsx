@@ -94,7 +94,8 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData &&
     SOInvData?.invoice_status &&
     SOInvData?.invoice_status !== 'Draft' &&
-    SOInvData?.invoice_status !== 'Cancelled';
+    SOInvData?.invoice_status !== 'Cancelled' &&
+    SOInvData?.zatca_status === 'Not Reported' ;
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
   const isShowZatca =
     SOInvData?.zatca_status === 'Not Reported' &&
