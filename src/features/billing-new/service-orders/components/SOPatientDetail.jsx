@@ -114,7 +114,7 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    } else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
+    } else if (!newValue?.phone) {
       setEmptyPatientId(newValue?.id);
       setShow2(true);
     } else {
@@ -140,12 +140,15 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
     // insurance
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
       })
     );
     // credit
@@ -189,6 +192,8 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
     dispatch(
@@ -199,6 +204,7 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -216,12 +222,15 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
+
       })
     );
     // insurance
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
+        type: soPatient?.patient_id?.id_type,
       })
     );
     // credit

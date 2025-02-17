@@ -119,6 +119,7 @@ const InsuranceSODetails = () => {
                       check: 'REPLACE_ARR',
                       value: doctorList,
                       fValue: null,
+                      type: soPatient?.patient_id?.id_type,
                     })
                   );
 
@@ -128,7 +129,7 @@ const InsuranceSODetails = () => {
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.insurance_customer_information?.coinsurance_maximum,
                       coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
-                      type: newObj?.patient_information?.id_type
+                      type: soPatient?.patient_id?.id_type,
                     })
                   );
                   setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
@@ -272,6 +273,7 @@ const InsuranceSODetails = () => {
                 check: 'REPLACE_ARR',
                 value: doctorList,
                 fValue,
+                type: soPatient?.patient_id?.id_type,
               })
             );
           }

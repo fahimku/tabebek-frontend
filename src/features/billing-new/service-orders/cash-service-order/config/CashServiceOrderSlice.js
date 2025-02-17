@@ -169,6 +169,7 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     handleCashMultiStaffServices: (state, { payload }) => {
+      console.log(payload?.type)
       if (payload?.check === 'ADD_SERVICE') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
         const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Service');
