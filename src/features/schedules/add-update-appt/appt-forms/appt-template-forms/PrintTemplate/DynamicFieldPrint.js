@@ -395,7 +395,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       >
                           <Box
                           dangerouslySetInnerHTML={{
-                            __html: question?.questionAns
+                            __html: (question?.questionAns || "-") // Ensure it's a string
                               .replace(/\n\n\n\n/g, '<br><br><br><br>')
                               .replace(/\n\n\n/g, '<br><br><br>')
                               .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
@@ -595,10 +595,13 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         {/* Input for English */}
                         {question.longText ? 
                           <Box
-                            dangerouslySetInnerHTML={{ __html: question.longText || question?.questionAns || "" }}
-                            sx={{
-                              direction: 'ltr',
-                              overflow: 'auto',
+                            dangerouslySetInnerHTML={{
+                              __html: (question.longText || question?.questionAns || "-") // Ensure it's a string
+                                .replace(/\n\n\n\n/g, '<br><br><br><br>')
+                                .replace(/\n\n\n/g, '<br><br><br>')
+                                .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                                .replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                                .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
                             }}
                           />
                         : 
@@ -696,7 +699,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           {/* Inputs for English and Arabic */}
                           <CustomDPWrapper color={'#FF4842'}>
                             <DatePicker
-                              selected={question?.questionAns || ''}
+                              selected={question?.questionAns || null}
                               disabled
                               id
                               showIcon={false}
@@ -2437,15 +2440,15 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               alignItems="center"
                               justifyContent="flex-start"
                               sx={{
-                                backgroundColor: question.questionAns === 'yes' ? '#f0f2f5' : 'white',
-                                color: question.questionAns === 'yes' ? '#1976d2' : 'inherit',
+                                backgroundColor: question.questionAns === true ? '#f0f2f5' : 'white',
+                                color: question.questionAns === true ? '#1976d2' : 'inherit',
                                 borderRight: '1px solid #ccc',
                                 padding: '7px',
                                 cursor: 'pointer',
                               }}
                             >
                               <Radio
-                                checked={question.questionAns === 'yes'}
+                                checked={question.questionAns === true}
                                 value="yes"
                                 color="primary"
                                 size="small"
@@ -2461,14 +2464,14 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               alignItems="center"
                               justifyContent="flex-start"
                               sx={{
-                                backgroundColor: question.questionAns === 'no' ? '#f0f2f5' : 'white',
-                                color: question.questionAns === 'no' ? '#1976d2' : 'inherit',
+                                backgroundColor: question.questionAns === false ? '#f0f2f5' : 'white',
+                                color: question.questionAns === false ? '#1976d2' : 'inherit',
                                 padding: '7px',
                                 cursor: 'pointer',
                               }}
                             >
                               <Radio
-                                checked={question.questionAns === 'no'}
+                                checked={question.questionAns === false}
                                 value="no"
                                 color="primary"
                                 size="small"
