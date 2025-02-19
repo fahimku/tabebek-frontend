@@ -227,3 +227,15 @@ export const GetAprlInsurances = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+export const DeleteApproval = createAsyncThunk('approval/DeleteApproval', async (body) => {
+  let result = await apiInstance
+    .post(`delete-approval`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+    return result;
+});

@@ -72,6 +72,11 @@ const ReviewedModal = ({ open, close, selectedId }) => {
     const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
     const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
 
+    if (!status || !approval_no || !approval_expiry_date ) {
+      toast.warning("Please, fill all fields");
+      return;
+    }
+
     let selectedServices = new Set();
     let unselectedServices = new Set();
 

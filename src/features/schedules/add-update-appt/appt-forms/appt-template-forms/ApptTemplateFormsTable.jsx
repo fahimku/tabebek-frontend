@@ -204,7 +204,7 @@ const ApptFormAction = ({ row }) => {
               </MenuItem>
             </>
           )}
-          {apptFormStatus === 'Approved' && (
+          {apptFormStatus !== 'Pending' && (
             <>
               <MenuItem
                 // onClick={() => handlePDF()}

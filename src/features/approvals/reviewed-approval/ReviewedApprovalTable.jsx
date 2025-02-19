@@ -14,7 +14,7 @@ import { handleEmptyData } from '../config/ApprovalSlice';
 import { ViewReviewApr } from '../config/ApprovalApi';
 import { useNavigate } from 'react-router-dom';
 
-const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   console.log(tableData)
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -116,7 +116,7 @@ const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
     },
     {
       name: 'Action',
-      cell: (row) => <ReviewedApprovalTableAction selectedItem={row} />,
+      cell: (row) => <ReviewedApprovalTableAction selectedItem={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

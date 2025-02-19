@@ -203,6 +203,42 @@ export const PatientCreditCompany = createAsyncThunk('patient/PatientCreditCompa
   return result;
 });
 
+export const GetAllMedicalHistory = createAsyncThunk('patient/GetAllMedicalHistory', async (id) => {
+  let result = await AsyncInstance.get(`get-assign-medical-history/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddAllMedicalHistory = createAsyncThunk('patient/AddAllMedicalHistory', async (body) => {
+  let result = await AsyncInstance.post(`assign-medical-history`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetGlobalSpes = createAsyncThunk('patient/GetGlobalSpes', async () => {
+  let result = await AsyncInstance.get(`global-speciality`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', async (id) => {
   let result = await apiInstance
     .get(`patient-file-information/${id}`)

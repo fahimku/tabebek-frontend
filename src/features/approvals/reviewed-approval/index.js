@@ -312,6 +312,7 @@ const ReviewedApproval = () => {
         <Box mb={2}>{filters}</Box>
         <ReviewedApprovalTable
           tableData={reviewAprList?.data}
+          fetchList={fetchList}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

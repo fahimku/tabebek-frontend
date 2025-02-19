@@ -28,6 +28,7 @@ import PatientCreditInfo from './PatientCreditInfo';
 import useFileAccess from 'src/hooks/useFileAccess';
 import FileAccessPasswordModal from './FileAccessPasswordModal';
 import PatientFinInfo from './patient-financial-info/PatientFinInfo';
+import PatientMedicalHistory from './patient-medical-history/PatientMedicalHistory';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
@@ -171,6 +172,11 @@ const AddUpdatePatient = () => {
     {
       label: 'Medical Records',
       TabPanel: <ClinicalRecords />,
+      isShow: patient_medical_records?.view,
+    },
+    {
+      label: "Medical History",
+      TabPanel: <PatientMedicalHistory /> ,
       isShow: patient_medical_records?.view,
     },
     {

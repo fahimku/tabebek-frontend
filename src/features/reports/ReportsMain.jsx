@@ -122,6 +122,18 @@ const ReportsMain = () => {
           to: 'monthly-sales-summary',
           isShow: discount_report?.view,
         },
+        {
+          id: 10,
+          name: t("Receipt/Payment Summary"),
+          to: "receipt-payment-summary",
+          isShow:true
+        },
+        {
+          id: 11, 
+          name: t("Invoice Summary"),
+          to: "invoice-summary",
+          isShow:true
+        }
       ],
     },
     {
