@@ -48,13 +48,13 @@ const CashSODetails = () => {
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
-      referral_id:"",
+      referral_id: "",
       cost_center_id: '',
     },
   });
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  
+
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
 
@@ -86,14 +86,14 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
-                    type:newObj?.patient_information?.id_type
+                    type: newObj?.patient_information?.id_type
                   } || '',
                 so_type: newObj?.so_section,
               },
             })
           );
           var finalList = [];
-          
+
           newObj?.practitioners?.map((docItem) => {
             const dType = provider_types?.find((i) => i?.value === docItem?.type);
             const findSp = {
@@ -102,11 +102,11 @@ const CashSODetails = () => {
             };
             const billArr = [];
             newObj?.bill_services?.forEach((i) => {
-              if (i?.type === "Package" && i?.staff_id?.length > 0 ) {
+              if (i?.type === "Package" && i?.staff_id?.length > 0) {
                 billArr.push(i);
               } else if (i?.type === "Service" && i?.staff_id == docItem?.staff_id) {
                 billArr.push(i);
-                
+
               }
             });
             var obj = {
@@ -143,7 +143,7 @@ const CashSODetails = () => {
   };
 
   const handleReferralApi = (rId) => {
-    
+
     dispatch(GetRefrralServiceOrder(rId))
       .unwrap()
       .then(({ data }) => {
@@ -189,8 +189,8 @@ const CashSODetails = () => {
 
           // Dispatch the updated object
           dispatch(handlePrintObjectServiceOrderView(newObj));
-       
-        
+
+
           var cdate = newObj?.referral_date?.split(' ')[0];
           var ctime = newObj?.referral_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
@@ -212,7 +212,7 @@ const CashSODetails = () => {
                   {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
-                    bill_type: "Cash",
+                    bill_type: newObj?.bill_type,
                     type: newObj?.patient_information?.id_type
 
                   } || '',
@@ -221,11 +221,11 @@ const CashSODetails = () => {
             })
           );
           var finalList = [];
-            const findSp = {
-              ...newObj?.speciality_information,
-              speciality_name: newObj?.speciality_information?.name,
-            }
-            const billArr = [];
+          const findSp = {
+            ...newObj?.speciality_information,
+            speciality_name: newObj?.speciality_information?.name,
+          }
+          const billArr = [];
           newObj?.services?.forEach((service) => {
             const gross_amount = service.price * service.quantity;
             const discountTotal = service.discount_amount * service.quantity;
@@ -246,44 +246,44 @@ const CashSODetails = () => {
 
             billArr.push(modifiedService);
           });
-          
-          
-            console.log(billArr);
-            var obj = {
-              staff_id: newObj?.to_staff_information || '',
-              staff_type: {
-                id: 1,
-                title: "Primary provider",
-                value: "primary"
-              },
-              specialty_id: findSp,
-              sub_specialty_id: newObj?.sub_speciality_information,
-              spList: [],
-              srAndPkgList: billArr,
-          };
-          
-         
-            finalList = [...finalList, obj];
-            var fValue = {
-              quantity: newObj?.quantity || 0,
-              gross_amount: newObj?.gross_amount || 0,
-              discount_amount: newObj?.discount_amount || 0,
-              before_vat: newObj?.before_vat || 0,
-              vat: newObj?.vat || 0,
-              citizen_vat_exemption: newObj?.vat_exemption || 0,
-              net_amount: newObj?.net_amount || 0,
-            };
-            dispatch(
-              handleCashMultiStaffServices({
-                type: soPatient?.patient_id?.id_type,
 
-                check: 'REPLACE_ARR',
-                value: finalList,
-                fValue,
-              })
-            );
-          handleIsMultipleData(newObj);
+
+          console.log(billArr);
+          var obj = {
+            staff_id: newObj?.to_staff_information || '',
+            staff_type: {
+              id: 1,
+              title: "Primary provider",
+              value: "primary"
+            },
+            specialty_id: findSp,
+            sub_specialty_id: newObj?.sub_speciality_information,
+            spList: [],
+            srAndPkgList: billArr,
           };
+
+
+          finalList = [...finalList, obj];
+          var fValue = {
+            quantity: newObj?.quantity || 0,
+            gross_amount: newObj?.gross_amount || 0,
+            discount_amount: newObj?.discount_amount || 0,
+            before_vat: newObj?.before_vat || 0,
+            vat: newObj?.vat || 0,
+            citizen_vat_exemption: newObj?.vat_exemption || 0,
+            net_amount: newObj?.net_amount || 0,
+          };
+          dispatch(
+            handleCashMultiStaffServices({
+              type: soPatient?.patient_id?.id_type,
+
+              check: 'REPLACE_ARR',
+              value: finalList,
+              fValue,
+            })
+          );
+          handleIsMultipleData(newObj);
+        };
         console.log(newObj);
         dispatch(setSOLoading(false));
       });
@@ -401,7 +401,7 @@ const CashSODetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          
+
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
@@ -424,7 +424,7 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
-                    type: newObj?.patient_information?.id_type
+                    type: soPatient?.patient_information?.id_type
 
                   } || '',
                 so_type: newObj?.so_section,
@@ -441,7 +441,7 @@ const CashSODetails = () => {
   };
 
   console.log(state);
-  
+
 
   useEffect(() => {
     reset();

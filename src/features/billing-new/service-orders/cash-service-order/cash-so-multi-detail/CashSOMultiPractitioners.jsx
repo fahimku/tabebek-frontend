@@ -296,9 +296,9 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
   const handleDeleteStaff = (index) => {
     setOpenDelete(true);
     setActionId(index);
-  };  
+  };
 
-  console.log(cashMultiStaffList[0]?.srAndPkgList)
+  console.log(soPatient?.patient_id)
 
   return (
     <>
@@ -326,7 +326,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
                     </Grid>
                   )}
                   <Grid item xs={12}>
-                    <CashSOMultipleTable tableData={row.srAndPkgList} mainIndex={index} handleSOView={handleSOView} />
+                    <CashSOMultipleTable tableData={row.srAndPkgList || row?.bill_services} mainIndex={index} handleSOView={handleSOView} />
                   </Grid>
                   {!viewOnly && (
                     <Grid item xs={12}>

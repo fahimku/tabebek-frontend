@@ -12,7 +12,7 @@ const CashSOFooter = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleServiceOrderObj, footerTotalObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
-  console.log({ footerTotalObj });
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   return (
     <>
@@ -49,7 +49,7 @@ const CashSOFooter = () => {
           <MuiTextField
             label={t('citizen_vat_exemption')}
             disabled={true}
-            inputValue={Number(footerTotalObj?.citizen_vat_exemption || 0)?.toFixed(2)}
+            inputValue={soPatient?.patient_id?.id_type === "ID" ? Number(footerTotalObj?.vat || 0)?.toFixed(2) : Number(footerTotalObj?.citizen_vat_exemption || 0)?.toFixed(2)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>

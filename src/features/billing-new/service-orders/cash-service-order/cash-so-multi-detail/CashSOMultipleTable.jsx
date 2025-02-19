@@ -20,17 +20,21 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 
-const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
+const InnerPackageServices = ({ selectedItem, mainIndex }) => {
+
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { cashMultiStaffList, soPatient } = useSelector((state) => state.CashServiceOrderSlice);
+  const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { service_order_discount } = roleHasPermissionList;
 
+
+
   const handleInnerDiscount = (newValue, row, index) => {
-  
+
     if (newValue < 0) return;
     console.log({ row });
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -56,7 +60,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -83,7 +87,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
           index: mainIndex,
           pkgIndex: fIndex,
           itemIndex: index,
-          type
+          type: soPatient?.patient_id?.id_type,
         })
       );
 
@@ -91,7 +95,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type:type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -119,7 +123,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
         index: mainIndex,
         pkgIndex: fIndex,
         itemIndex: index,
-        type
+        type: soPatient?.patient_id?.id_type,
       })
     );
 
@@ -127,7 +131,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -218,7 +222,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex , type }) => {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => soPatient?.patient_id?.id_type === "ID" ? fNumber(row?.vat) : fNumber(row?.vat_exemption) || 0,
     },
     {
       name: 'Net Amt.',
@@ -463,7 +467,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
             value={
               row?.type === 'Service' || row?.type === 'Consultation'
                 ? `SER - ${row?.code || ''}`
-                :  `PKG - ${row?.code || ''}`
+                : `PKG - ${row?.code || ''}`
             }
           />
         )
@@ -518,10 +522,10 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
-                inputValue={parseInt(Math.floor(row?.quantity))}
+              inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-                changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
             />
           </TableInputWrapper>
         );
@@ -611,7 +615,10 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => {
+        console.log(row);
+        return fNumber(soPatient?.patient_id?.id_type === "ID" ? row?.vat : 0) || 0
+      },
     },
     {
       name: 'Net Amt.',
@@ -729,7 +736,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   };
 
   const ExpandedComponent = useCallback(
-    ({ data }) => <InnerPackageServices selectedItem={data} mainIndex={mainIndex} type={soPatient?.patient_id?.id_type} />,
+    ({ data }) => <InnerPackageServices selectedItem={data} mainIndex={mainIndex} />,
     [mainIndex]
   );
 

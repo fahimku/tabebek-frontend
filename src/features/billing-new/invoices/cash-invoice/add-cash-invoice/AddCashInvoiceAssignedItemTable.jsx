@@ -24,7 +24,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-
+  console.log(SOInvData)
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
@@ -53,6 +53,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
         billType: watch('customer_id')?.bill_type,
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,
+        type: SOInvData?.patient_information?.id_type,
       })
     );
   };
@@ -197,7 +198,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
               inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-                changehandler={(newValue) => handleQty(parseInt(Math.floor((newValue))), row, index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor((newValue))), row, index)}
             />
           </TableInputWrapper>
         ),
@@ -298,7 +299,10 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => {
+        console.log(row);
+        return fNumber(SOInvData?.patient_information?.id_type === "ID" ? row?.vat : row?.vat_exemption) || 0
+      },
     },
     {
       name: t('net_amt'),

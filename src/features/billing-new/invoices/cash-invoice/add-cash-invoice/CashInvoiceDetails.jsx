@@ -107,9 +107,8 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
+            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           setValue('patient_id', pName);
           setValue('bill_type', pInfo?.bill_type);
           setValue('patient_gender', pInfo?.gender);
@@ -131,6 +130,7 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 billType: 'Cash',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: pInfo?.bill_type,
               })
             );
@@ -141,6 +141,7 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
                 co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
@@ -155,6 +156,7 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax || 0,
                 co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
@@ -230,9 +232,8 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
+            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           // var aprlDate = newObj?.approval_information[0]?.approval_date;
           setValue('patient_id', pName);
           setValue('bill_type', pInfo?.bill_type);
@@ -257,6 +258,7 @@ const CashInvoiceDetails = () => {
                 billType: 'Cash',
                 c_id: pInfo?.country_id,
                 billType: newObj?.bill_type,
+                type: pInfo?.id_type,
               })
             );
           } else if (newObj?.bill_type === 'Credit') {
@@ -267,6 +269,7 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 c_id: pInfo?.country_id,
                 billType: 'Credit',
+                type: pInfo?.id_type,
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
                 co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
               })
@@ -280,6 +283,7 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax || 0,
                 co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
@@ -349,9 +353,8 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
+            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('invoice_date', new Date(cdate) || getToday());
@@ -383,6 +386,7 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 billType: 'Cash',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: newObj?.actual_type,
               })
             );
@@ -393,6 +397,7 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
                 co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
@@ -407,6 +412,7 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
+                type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax,
                 co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
@@ -496,9 +502,8 @@ const CashInvoiceDetails = () => {
           const newObj = data?.data;
           const buInfo = JSON.parse(newObj?.invoice_information?.business_unit_info || null);
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
+            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           const pType = pInfo?.bill_type || '';
@@ -1063,9 +1068,8 @@ const CashInvoiceDetails = () => {
         {state?.section_type === 'Calendar' && SOInvData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>
-              {`${t('pkg')} - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${
-                SOInvData?.services[0]?.package_information?.english_description || ''
-              } ]`}
+              {`${t('pkg')} - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${SOInvData?.services[0]?.package_information?.english_description || ''
+                } ]`}
             </HeadTitle>
           </Grid>
         )}
