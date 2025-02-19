@@ -6,6 +6,8 @@ import GoBack from 'src/components/ui/GoBack';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import { t } from 'i18next';
+import MsegatGatewayIntegerations from './MsegatGateway/MsegatGatewayIntegerations';
+import RespondAIIntegerations from './RespondAI/RespondAIIntegerations';
 
 const TabebekIntegerationsSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -14,6 +16,20 @@ const TabebekIntegerationsSettingsMain = () => {
     {
       label: t('zatca'),
       content: <ZATCAIntegerations />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: t('Msegat Gateway'),
+      content: <MsegatGatewayIntegerations />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: t('Respond AI'),
+      content: <RespondAIIntegerations />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

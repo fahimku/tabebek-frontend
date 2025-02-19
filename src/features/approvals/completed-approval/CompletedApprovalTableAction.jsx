@@ -13,8 +13,9 @@ import PerformaPrint from 'src/features/billing/blocks/invoicesPrintFormates/Per
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
+import ApprovalDeleteModal from '../utils/ApprovalDeleteModal';
 
-const CompletedApprovalTableAction = ({ selectedItem }) => {
+const CompletedApprovalTableAction = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -23,6 +24,7 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
   const [show, setShow] = useState(false);
   const [show1, setShow1] = useState(false);
   const [showDropDown, setShowDropDown] = useState(null);
+  const [showModal, setShowModal] = useState(false);
   const [printableObj, setPrintableObj] = useState(null);
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
 
@@ -69,6 +71,14 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
     setShowDropDown(event.currentTarget);
   };
 
+  const close = () => {
+    setShowModal(false);
+  }
+
+  const handleDelete = () => {
+    setShowModal(true);
+  }
+
   return (
     <>
       {show1 && (
@@ -99,6 +109,9 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
         <MenuItem disabled={selectedItem?.preauth !== null ? false : true} onClick={() => handlePreAuth()}>
           PreAuth
         </MenuItem>
+        <MenuItem onClick={() => handleDelete()}>
+          Delete
+        </MenuItem>
         {/* <MenuItem
         // disabled={selectedItem?.invoice_information?.id ? false : true}
         >
@@ -107,7 +120,9 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
           </InvoiceToolbar>
           Invoice
         </MenuItem> */}
+
       </DropDown>
+      {showModal && <ApprovalDeleteModal row={selectedItem} show={showModal} close={close} fetchList={fetchList} />}
 
       {show && (
         <CompletedAprUpdateModal open={show} close={() => setShow(false)} singleCompletedId={selectedItem?.id} />

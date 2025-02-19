@@ -267,7 +267,7 @@ const handleNavigate = (row) => {
                 <ListItemText>{t('whatsapp')}</ListItemText>
               </MenuItem>
             )}
-            {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
+            {row?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal
                 billType={checkInvoiceType(row)}
                 serviceid={row?.id}

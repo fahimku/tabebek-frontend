@@ -1,4 +1,4 @@
-import { Box, Paper, Typography, Divider, Grid } from '@mui/material';
+import { Box, Paper, Typography, Divider, Grid, Stack } from '@mui/material';
 import React from 'react';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import moment from 'moment';
@@ -74,154 +74,160 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
     return '';
   }
   return (
+    <Box
+      sx={{
+        backgroundColor: '#fff',
+        padding: 2,
+        borderRadius: 2,
+        // maxWidth: { xs: '100%', md: '80%', lg: '45%' },
+        margin: '1rem auto',
+        // border: "1px solid rgba(25, 39, 52, .1)"
+        width: '100%',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          width: '100%',
+        }}
+      >
+        <Typography variant="subtitle1" fontWeight="500" >
+          {templateData?.template_information?.name}
+        </Typography>
+
+        <Stack direction="column" alignItems="end">
+          <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
+          <Typography variant="body2">{templateData?.business_unit_information?.name} </Typography>
+        </Stack>
+      </Box>
+
+      <Divider sx={{ marginY: 2 }} />
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
           <Box
             sx={{
-              backgroundColor: '#fff',
-              padding: 2,
-              borderRadius: 2,
-              // maxWidth: { xs: '100%', md: '80%', lg: '45%' },
-              margin: '1rem auto',
-              // border: "1px solid rgba(25, 39, 52, .1)"
-            }}
-          >
-            <Box
-              sx={{
+              border: '1px solid #f4f6f8',
+              borderRadius: '5px',
+              '.pTitle': {
+                display: 'flex',
+                alignItems: 'center',
+                padding: '2px 5px',
+                backgroundColor: '#f4f6f8',
+                fontSize: '12px',
+                minHeight: '32px',
+                background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
+              },
+              '.pData': {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-              }}
-            >
-              <Typography variant="h6" fontWeight="500">
-                {templateData?.template_information?.name}
+                padding: '2px 5px',
+                '.leftText': {
+                  width: { xs: '25%', md: '40%' },
+                  textAlign: 'left',
+                  fontSize: '12px',
+                },
+                '.centerText': {
+                  width: { xs: '50%', md: '40%' },
+                  textAlign: 'center',
+                  fontSize: '12px',
+                },
+                '.rightText': {
+                  width: { xs: '25%', md: '40%' },
+                  textAlign: 'right',
+                  fontSize: '12px',
+                  direction: 'rtl', // Ensures Arabic text flows correctly
+                },
+              },
+            }}
+          >
+            <Box className="pTitle">
+              <Typography variant="p" fontWeight="500">
+                Patient Information
               </Typography>
-              {/* <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" /> */}
             </Box>
-            <Divider sx={{ marginY: 2 }} />
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <Box
-                  sx={{
-                    border: '1px solid #f4f6f8',
-                    borderRadius: '5px',
-                    '.pTitle': {
-                      display: 'flex',
-                      alignItems: 'center',
-                      padding: '2px 5px',
-                      backgroundColor: '#f4f6f8',
-                      fontSize: '12px',
-                      minHeight: '32px',
-                      background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
-                    },
-                    '.pData': {
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '2px 5px',
-                      '.leftText': {
-                        width: { xs: '25%', md: '40%' },
-                        textAlign: 'left',
-                        fontSize: '12px',
-                      },
-                      '.centerText': {
-                        width: { xs: '50%', md: '40%' },
-                        textAlign: 'center',
-                        fontSize: '12px',
-                      },
-                      '.rightText': {
-                        width: { xs: '25%', md: '40%' },
-                        textAlign: 'right',
-                        fontSize: '12px',
-                        direction: 'rtl', // Ensures Arabic text flows correctly
-                      },
-                    },
-                  }}
-                >
-                  <Box className="pTitle">
-                    <Typography variant="p" fontWeight="500">
-                      Patient Information
-                    </Typography>
-                  </Box>
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Patient’s Full Name:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {pName}
-                    </Typography>
-                  </Box>
-                  {templateData?.template_information?.include_patient_medicare &&
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      MRN:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {patientInfo?.patient_mrn || ''}
-                    </Typography>
-                  </Box>
-                  }
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Identification No:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {patientInfo?.iqama_id_no || ''}
-                    </Typography>
-                  </Box>
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Nationality:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {patientInfo?.country_information?.name || ''}
-                    </Typography>
-                  </Box>
-      
-                  {templateData?.template_information?.include_patient_dob &&
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Date of Birth :
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {patientInfo?.date_of_birth || ''}
-                    </Typography>
-                  </Box>
-                  }
-                  {templateData?.template_information?.print_doctor_first_and_last_name &&
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Doctor Name:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {templateData?.practitioner_information?.name || ''}
-                    </Typography>
-                  </Box>
-                  }
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                    Speciality:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {templateData?.specialty_information?.name || ''}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Grid>
-              <Grid item xs={12}>
-                <StyledDataTable
-                  title=""
-                  columns={tableColums}
-                  data={[templateData?.appointment_information]}
-                  dense
-                  customStyles={customStyles}
-                />
-              </Grid>
-            </Grid>
-            <DynamicFieldPrint
-              templateData={templateData}
-              content={templateData?.content}
-              isShowNotes={isShowNotes}
-            />
+            <Box className="pData">
+              <Typography className="leftText" component="p">
+                Patient’s Full Name:
+              </Typography>
+              <Typography className="rightText" component="p">
+                {pName}
+              </Typography>
+            </Box>
+            {templateData?.template_information?.include_patient_medicare && (
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  MRN:
+                </Typography>
+                <Typography className="rightText" component="p">
+                  {patientInfo?.patient_mrn || ''}
+                </Typography>
+              </Box>
+            )}
+            <Box className="pData">
+              <Typography className="leftText" component="p">
+                Identification No:
+              </Typography>
+              <Typography className="rightText" component="p">
+                {patientInfo?.iqama_id_no || ''}
+              </Typography>
+            </Box>
+            <Box className="pData">
+              <Typography className="leftText" component="p">
+                Nationality:
+              </Typography>
+              <Typography className="rightText" component="p">
+                {patientInfo?.country_information?.name || ''}
+              </Typography>
+            </Box>
+
+            {templateData?.template_information?.include_patient_dob && (
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  Date of Birth :
+                </Typography>
+                <Typography className="rightText" component="p">
+                  {patientInfo?.date_of_birth || ''}
+                </Typography>
+              </Box>
+            )}
+            {templateData?.template_information?.print_doctor_first_and_last_name && (
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  Doctor Name:
+                </Typography>
+                <Typography className="rightText" component="p">
+                  {templateData?.practitioner_information?.name || ''}
+                </Typography>
+              </Box>
+            )}
+            <Box className="pData">
+              <Typography className="leftText" component="p">
+                Speciality:
+              </Typography>
+              <Typography className="rightText" component="p">
+                {templateData?.specialty_information?.name || ''}
+              </Typography>
+            </Box>
           </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <StyledDataTable
+            title=""
+            columns={tableColums}
+            data={[templateData?.appointment_information]}
+            dense
+            customStyles={customStyles}
+          />
+        </Grid>
+      </Grid>
+      <DynamicFieldPrint templateData={templateData} content={templateData?.content} isShowNotes={isShowNotes} />
+      <Box sx={{ margin: '80px auto', width: '100%', textAlign: 'center', width:"150px", height:"150px" }}>
+        <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
+      </Box>
+    </Box>
   );
 };
 

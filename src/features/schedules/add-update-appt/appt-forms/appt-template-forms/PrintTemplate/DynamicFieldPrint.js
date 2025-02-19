@@ -395,12 +395,14 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       >
                           <Box
                           dangerouslySetInnerHTML={{
-                            __html: (question?.questionAns || "-") // Ensure it's a string
-                              .replace(/\n\n\n\n/g, '<br><br><br><br>')
-                              .replace(/\n\n\n/g, '<br><br><br>')
-                              .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                              .replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                              .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+
+                            __html: question?.questionAns
+                              ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
+                              ?.replace(/\n\n\n/g, '<br><br><br>')
+                              ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                              ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                              ?.replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+
                           }}
                           sx={{
                             direction: 'ltr',
@@ -608,11 +610,11 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         <Box
                           dangerouslySetInnerHTML={{
                             __html: (question?.questionAns || "-") // Ensure it's a string
-                              .replace(/\n\n\n\n/g, '<br><br><br><br>')
-                              .replace(/\n\n\n/g, '<br><br><br>')
-                              .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                              .replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                              .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+                              ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
+                              ?.replace(/\n\n\n/g, '<br><br><br>')
+                              ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                              ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                              ?.replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
                           }}
                           sx={{
                             direction: 'ltr',

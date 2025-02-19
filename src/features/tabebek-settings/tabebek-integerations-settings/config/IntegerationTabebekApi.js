@@ -37,3 +37,24 @@ export const ZatcaOnboardingView = createAsyncThunk('integeration-tabebek/ZatcaO
 
   return result;
 });
+
+export const IntegrationList = createAsyncThunk('integeration-tabebek/IntegrationList', async (body) => {
+  let result = await apiInstance
+    .post(`integration-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SaveIntegration = createAsyncThunk('IntegerationTabebekSlice/SaveIntegration', async (body) => {
+    return await apiInstance
+      .post(`save-integration`, body)
+      .then((response) => response)
+      .catch((error) => error.response);
+  }
+);

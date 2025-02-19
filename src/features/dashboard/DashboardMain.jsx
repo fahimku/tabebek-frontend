@@ -75,609 +75,609 @@ const DashboardMain = () => {
       });
   }, []);
 
-  const handleClickd = () => {
-    console.log('Updated mBody:', mBody);
+  // const handleClickd = () => {
+  //   console.log('Updated mBody:', mBody);
 
-    setloaddd(true);
-    dispatch(ManageApptAtt(mBody))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
+  //   setloaddd(true);
+  //   dispatch(ManageApptAtt(mBody))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
 
-          var atts = [];
-          if (data?.data?.length > 0) {
-            data?.data?.map((i) => {
-              const sRelation =
-                i?.sign_relation === 'Creditor'
+  //         var atts = [];
+  //         if (data?.data?.length > 0) {
+  //           data?.data?.map((i) => {
+  //             const sRelation =
+  //               i?.sign_relation === 'Creditor'
 
-                  ? 'Relative'
-                  : i?.sign_relation === 'TPA'
-                    ? 'Legal Guardian'
+  //                 ? 'Relative'
+  //                 : i?.sign_relation === 'TPA'
+  //                   ? 'Legal Guardian'
 
-                    : i?.sign_relation;
+  //                   : i?.sign_relation;
               
-              const content = {
-                sections: [
-                  {
-                    "id": "9ff06042-41d6-49a8-bc44-ebfa4e439a28",
-                    "sectionTitle": "Attendance Certificate",
-                    "sectionDescription": null,
-                    "isShowSectionDesc": false,
-                    "type": "question",
-                    "questionsContent": [
-                      {
-                        "id": "57193982-0385-4f32-ad07-4ccb11475fce",
-                        "questionTitle": "Treatment Agreement",
-                        "questionDescription": null,
-                        "isShowQuestionDesc": false,
-                        "qType": "Terms and Conditions",
-                        "inputLimit": 0,
-                        "isRequired": true,
-                        "questionAns": true,
-                        "isShowDetail": false,
-                        "details": null,
-                        "termsAndConditions": "<p>We would like to inform you that the above patient has visited the center and has taken the treatment session with the given appointment details. Kindly acknowledge the delivery of service by signing below. Your quick response will be appreciated.<\/p>",
-                        "isAttachBodyChart": false,
-                        "bodyCharts": [],
-                        "matrixColumnsArr": [
-                          "Column 1",
-                          "Column 2",
-                          "Column 3"
-                        ],
-                        "matrixRowsArr": [
-                          {
-                            "id": 1,
-                            "columns": [
-                              false,
-                              false,
-                              false
-                            ],
-                            "name": null
-                          }
-                        ],
-                        "signatureType": "Type",
-                        "signature": null,
-                        "alignmentRdoOrChbx": "horizontal",
-                        "alignmentRdoOrChbxClmns": 3,
-                        "radioBtnContent": [
-                          {
-                            "id": "8f36b5f9-2b9c-451f-8b7d-7cc25fef46a7",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "0a5e131e-9db1-4d3d-a7ca-5946c66862c0",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "89f8059a-998b-48bb-91d8-6c31a4e5c14d",
-                            "isAdd": false,
-                            "value": null
-                          },
-                          {
-                            "id": "7485839c-33d2-4e59-b199-abaa8f91cbb9",
-                            "isAdd": false,
-                            "value": "None"
-                          },
-                          {
-                            "id": "5d4e0e66-e27d-4ee8-a9de-f32203200e5a",
-                            "isAdd": false,
-                            "value": "Other"
-                          }
-                        ],
-                        "checkBoxContent": [
-                          {
-                            "id": "c52e35ec-4162-4b21-9ca8-2e473b2d283e",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "3f03229a-c676-4352-bb58-b4bb51eeaf27",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "6933239a-f855-4835-9249-f8ae99d77b3f",
-                            "isAdd": false,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "daf10794-af0e-4dde-bc35-0790c1be92a6",
-                            "isAdd": false,
-                            "value": "None",
-                            "valueAns": false
-                          },
-                          {
-                            "id": "ab518aab-ebd5-45b9-b0f7-8bfa91ea1226",
-                            "isAdd": false,
-                            "value": "Other",
-                            "valueAns": false
-                          }
-                        ],
-                        "dropDownContent": [
-                          {
-                            "id": "52bb631a-43a6-4468-8716-2385c6c970cb",
-                            "isAdd": true,
-                            "value": null,
-                            "subDropDownContent": []
-                          }
-                        ],
-                        "questionTitleArabic": "\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u0639\u0644\u0627\u062c",
-                        "termsAndConditionsArabic": "<p class=\"ql-align-right\">\u0646\u0648\u062f \u0625\u0639\u0644\u0627\u0645\u0643\u0645 \u0623\u0646 \u0627\u0644\u0645\u0631\u064a\u0636\u0629 \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u0629 \u0623\u0639\u0644\u0627\u0647 \u0642\u062f \u0642\u0627\u0645\u062a \u0628\u0632\u064a\u0627\u0631\u0629 \u0627\u0644\u0645\u0631\u0643\u0632 \u0648\u0623\u062e\u0630\u062a \u0627\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u0639\u0644\u0627\u062c\u064a\u0629 \u0645\u0639 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0645\u0648\u0639\u062f \u0627\u0644\u0645\u062d\u062f\u062f. \u064a\u0631\u062c\u0649 \u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u0628\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0646 \u062e\u0644\u0627\u0644 \u0627\u0644\u062a\u0648\u0642\u064a\u0639 \u0623\u062f\u0646\u0627\u0647. \u0633\u064a\u0643\u0648\u0646 \u0645\u0648\u0636\u0639 \u062a\u0642\u062f\u064a\u0631 \u0627\u0633\u062a\u062c\u0627\u0628\u062a\u0643 \u0627\u0644\u0633\u0631\u064a\u0639\u0629.<\/p>"
-                      },
-                      {
-                        "id": "23084b25-48a7-4fe6-a92d-34f9ec60402b",
-                        "questionTitle": "Relationship",
-                        "questionDescription": null,
-                        "isShowQuestionDesc": false,
-                        "qType": "Radio Button",
-                        "inputLimit": 0,
-                        "isRequired": true,
-                        "questionAns": `${sRelation} ?`,
-                        "isShowDetail": false,
-                        "details": null,
-                        "termsAndConditions": null,
-                        "isAttachBodyChart": false,
-                        "bodyCharts": [],
-                        "matrixColumnsArr": [
-                          "Column 1",
-                          "Column 2",
-                          "Column 3"
-                        ],
-                        "matrixRowsArr": [
-                          {
-                            "id": 1,
-                            "columns": [
-                              false,
-                              false,
-                              false
-                            ],
-                            "name": null
-                          }
-                        ],
-                        "signatureType": "Type",
-                        "signature": null,
-                        "alignmentRdoOrChbx": "horizontal",
-                        "alignmentRdoOrChbxClmns": 3,
-                        "radioBtnContent": [
-                          {
-                            "id": "d9c49874-7916-4254-8cfb-ba895193403f",
-                            "isAdd": true,
-                            "value": "Patient ?",
-                            "valueArabic": "\u0627\u0644\u0645\u0631\u064a\u0636\u061f"
-                          },
-                          {
-                            "id": "e1e78c45-9007-4434-8a73-121fa823258e",
-                            "isAdd": true,
-                            "value": "Legal Guardian ?",
-                            "valueArabic": "\u0648\u0644\u064a \u0627\u0644\u0627\u0645\u0631 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064a\u061f"
-                          },
-                          {
-                            "id": "e0b48ae2-94a7-407f-af5e-67002e1c3f82",
-                            "isAdd": true,
-                            "value": "Relative ?",
-                            "valueArabic": "\u0627\u0644\u0642\u0631\u064a\u0628\u061f"
-                          },
-                          {
-                            "id": "6fec2953-d5a4-4fb7-add8-58b9b7d109bd",
-                            "isAdd": false,
-                            "value": null
-                          },
-                          {
-                            "id": "1c307d62-5e8d-42e7-aa66-9f825378159e",
-                            "isAdd": false,
-                            "value": "None"
-                          },
-                          {
-                            "id": "e3f676f2-06a2-4d09-be80-889f7ec6cca3",
-                            "isAdd": false,
-                            "value": "Other"
-                          }
-                        ],
-                        "checkBoxContent": [
-                          {
-                            "id": "83cb5aec-46c4-4260-8084-1f1aef98bd99",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "04f24389-957c-4c9c-a2ee-296a1542573b",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "a3b81762-3859-49c2-83bf-1e6211b8a7f1",
-                            "isAdd": false,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "4c75bfe7-86e1-4e90-b069-7329e144160a",
-                            "isAdd": false,
-                            "value": "None",
-                            "valueAns": false
-                          },
-                          {
-                            "id": "b241952c-9bb2-4868-b899-e6c9465701f2",
-                            "isAdd": false,
-                            "value": "Other",
-                            "valueAns": false
-                          }
-                        ],
-                        "dropDownContent": [
-                          {
-                            "id": "c90a7fd1-20ef-476f-906c-557339327edb",
-                            "isAdd": true,
-                            "value": null,
-                            "subDropDownContent": []
-                          }
-                        ],
-                        "questionTitleArabic": "\u0635\u0644\u0629 \u0627\u0644\u0642\u0631\u0627\u0628\u0629"
-                      },
-                      {
-                        "id": "a3349ee2-fc8c-4a85-b97e-d9d178ac0890",
-                        "questionTitle": "Full Name:",
-                        "questionDescription": null,
-                        "isShowQuestionDesc": false,
-                        "qType": "Short Text",
-                        "inputLimit": 0,
-                        "isRequired": true,
-                        "questionAns": i?.sign_name,
-                        "isShowDetail": false,
-                        "details": null,
-                        "termsAndConditions": null,
-                        "isAttachBodyChart": false,
-                        "bodyCharts": [],
-                        "matrixColumnsArr": [
-                          "Column 1",
-                          "Column 2",
-                          "Column 3"
-                        ],
-                        "matrixRowsArr": [
-                          {
-                            "id": 1,
-                            "columns": [
-                              false,
-                              false,
-                              false
-                            ],
-                            "name": null
-                          }
-                        ],
-                        "signatureType": "Type",
-                        "signature": null,
-                        "alignmentRdoOrChbx": "horizontal",
-                        "alignmentRdoOrChbxClmns": 3,
-                        "radioBtnContent": [
-                          {
-                            "id": "f53faac8-c8d1-48f1-8709-f032916ae96a",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "cd16cff3-4859-4605-8b1a-0adebf72494f",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "2c6de6f5-86e7-400c-b1fa-7098c1961fca",
-                            "isAdd": false,
-                            "value": null
-                          },
-                          {
-                            "id": "1c0f45c2-f339-4e0d-a93f-3fa30d348df7",
-                            "isAdd": false,
-                            "value": "None"
-                          },
-                          {
-                            "id": "fce954f3-38f1-4dee-a4c7-7a2b847b3c4b",
-                            "isAdd": false,
-                            "value": "Other"
-                          }
-                        ],
-                        "checkBoxContent": [
-                          {
-                            "id": "a652720f-666b-4bf0-9c72-03b70c2c5fa1",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "fda796b7-4fca-4eab-a544-59a56a256d0b",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "444bcc9b-f9b6-4cd9-a5b3-ec2485c21fdd",
-                            "isAdd": false,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "d055e3db-3593-4b9b-8caf-3f77f048823b",
-                            "isAdd": false,
-                            "value": "None",
-                            "valueAns": false
-                          },
-                          {
-                            "id": "19f0f0ec-2abf-423d-8901-68e1528aeba8",
-                            "isAdd": false,
-                            "value": "Other",
-                            "valueAns": false
-                          }
-                        ],
-                        "dropDownContent": [
-                          {
-                            "id": "b4d88307-bb43-4d45-86e2-11742e923902",
-                            "isAdd": true,
-                            "value": null,
-                            "subDropDownContent": []
-                          }
-                        ],
-                        "questionTitleArabic": "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644:"
-                      },
-                      {
-                        "id": "62e7bc54-824c-43a2-83f3-1e7e542c90e1",
-                        "questionTitle": "ID No.:",
-                        "questionDescription": null,
-                        "isShowQuestionDesc": false,
-                        "qType": "Short Text",
-                        "inputLimit": 0,
-                        "isRequired": true,
-                        "questionAns": i?.sign_id,
-                        "isShowDetail": false,
-                        "details": null,
-                        "termsAndConditions": null,
-                        "isAttachBodyChart": false,
-                        "bodyCharts": [],
-                        "matrixColumnsArr": [
-                          "Column 1",
-                          "Column 2",
-                          "Column 3"
-                        ],
-                        "matrixRowsArr": [
-                          {
-                            "id": 1,
-                            "columns": [
-                              false,
-                              false,
-                              false
-                            ],
-                            "name": null
-                          }
-                        ],
-                        "signatureType": "Type",
-                        "signature": null,
-                        "alignmentRdoOrChbx": "horizontal",
-                        "alignmentRdoOrChbxClmns": 3,
-                        "radioBtnContent": [
-                          {
-                            "id": "60391a25-0dd4-4936-8122-e7f4a79ed6cd",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "aeca37f1-ce71-401c-ab91-002ca70b770b",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "c50d2f82-adbd-42bf-b5cd-1538d6eb39fc",
-                            "isAdd": false,
-                            "value": null
-                          },
-                          {
-                            "id": "0a735cac-d915-4645-b5e6-50303d4c8ae2",
-                            "isAdd": false,
-                            "value": "None"
-                          },
-                          {
-                            "id": "3330a923-6e7c-4c14-b161-7c3d9c106e50",
-                            "isAdd": false,
-                            "value": "Other"
-                          }
-                        ],
-                        "checkBoxContent": [
-                          {
-                            "id": "048e293f-9d44-4505-9705-294661be6d87",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "f7110264-f4b8-4467-be4f-8e5a93657f1d",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "90b8ff3b-ce0c-4a8b-a8c8-29a2997ff520",
-                            "isAdd": false,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "2e2adc85-b47a-42f2-b3f9-51ca83ea3412",
-                            "isAdd": false,
-                            "value": "None",
-                            "valueAns": false
-                          },
-                          {
-                            "id": "49df9ec6-54bd-4848-899f-90e94c529266",
-                            "isAdd": false,
-                            "value": "Other",
-                            "valueAns": false
-                          }
-                        ],
-                        "dropDownContent": [
-                          {
-                            "id": "7cf38c5c-2f73-42b5-a7d5-eaf3b1b56c8a",
-                            "isAdd": true,
-                            "value": null,
-                            "subDropDownContent": []
-                          }
-                        ],
-                        "questionTitleArabic": "\u0631\u0642\u0645 \u0627\u0644\u0647\u0648\u064a\u0629"
-                      },
-                      {
-                        "id": "b8573396-d812-4ff7-8bea-b0dfc363f397",
-                        "questionTitle": "Signature of Consenting Person",
-                        "questionDescription": null,
-                        "isShowQuestionDesc": false,
-                        "qType": "Signature",
-                        "inputLimit": 0,
-                        "isRequired": true,
-                        "questionAns": i?.signature,
-                        "isShowDetail": false,
-                        "details": null,
-                        "termsAndConditions": null,
-                        "isAttachBodyChart": false,
-                        "bodyCharts": [],
-                        "matrixColumnsArr": [
-                          "Column 1",
-                          "Column 2",
-                          "Column 3"
-                        ],
-                        "matrixRowsArr": [
-                          {
-                            "id": 1,
-                            "columns": [
-                              false,
-                              false,
-                              false
-                            ],
-                            "name": null
-                          }
-                        ],
-                        "signatureType": "Draw",
-                        "signature": null,
-                        "alignmentRdoOrChbx": "horizontal",
-                        "alignmentRdoOrChbxClmns": 3,
-                        "radioBtnContent": [
-                          {
-                            "id": "d688ee5d-aa2a-4f2d-ad99-f243fe9bf676",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "b8c3c96b-676f-4a3f-9e07-b93982edca73",
-                            "isAdd": true,
-                            "value": null
-                          },
-                          {
-                            "id": "d0332de9-a50b-4025-8f35-9e587fdeb1cb",
-                            "isAdd": false,
-                            "value": null
-                          },
-                          {
-                            "id": "e6dfae4b-f1b2-4e8e-a6a8-afdac91de1a7",
-                            "isAdd": false,
-                            "value": "None"
-                          },
-                          {
-                            "id": "a73271fd-ba3d-489d-946b-7a4e0c2e3222",
-                            "isAdd": false,
-                            "value": "Other"
-                          }
-                        ],
-                        "checkBoxContent": [
-                          {
-                            "id": "8856cdd5-7bbc-46d8-b5ae-d58bf7a2441a",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "507e083a-031a-4021-9453-1d544a671279",
-                            "isAdd": true,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "3918b908-70c6-4a7b-b3b7-e6046edc8d1e",
-                            "isAdd": false,
-                            "value": null,
-                            "valueAns": false
-                          },
-                          {
-                            "id": "8c6c1db9-0cfc-41ae-94ea-9ba6b0d3cd40",
-                            "isAdd": false,
-                            "value": "None",
-                            "valueAns": false
-                          },
-                          {
-                            "id": "93724bd0-bf9a-41e2-8d31-852bbf4eee63",
-                            "isAdd": false,
-                            "value": "Other",
-                            "valueAns": false
-                          }
-                        ],
-                        "dropDownContent": [
-                          {
-                            "id": "4ea47d1a-c263-4c3f-b19c-48371e57c713",
-                            "isAdd": true,
-                            "value": null,
-                            "subDropDownContent": []
-                          }
-                        ],
-                        "questionTitleArabic": "\u062a\u0648\u0642\u064a\u0639 \u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u0645\u0648\u0627\u0641\u0642"
-                      }
-                    ],
-                    "sectionTitleArabic": "\u0634\u0647\u0627\u062f\u0629 \u0627\u0644\u062d\u0636\u0648\u0631"
-                  }
-                ],
-              };
+  //             const content = {
+  //               sections: [
+  //                 {
+  //                   "id": "9ff06042-41d6-49a8-bc44-ebfa4e439a28",
+  //                   "sectionTitle": "Attendance Certificate",
+  //                   "sectionDescription": null,
+  //                   "isShowSectionDesc": false,
+  //                   "type": "question",
+  //                   "questionsContent": [
+  //                     {
+  //                       "id": "57193982-0385-4f32-ad07-4ccb11475fce",
+  //                       "questionTitle": "Treatment Agreement",
+  //                       "questionDescription": null,
+  //                       "isShowQuestionDesc": false,
+  //                       "qType": "Terms and Conditions",
+  //                       "inputLimit": 0,
+  //                       "isRequired": true,
+  //                       "questionAns": true,
+  //                       "isShowDetail": false,
+  //                       "details": null,
+  //                       "termsAndConditions": "<p>We would like to inform you that the above patient has visited the center and has taken the treatment session with the given appointment details. Kindly acknowledge the delivery of service by signing below. Your quick response will be appreciated.<\/p>",
+  //                       "isAttachBodyChart": false,
+  //                       "bodyCharts": [],
+  //                       "matrixColumnsArr": [
+  //                         "Column 1",
+  //                         "Column 2",
+  //                         "Column 3"
+  //                       ],
+  //                       "matrixRowsArr": [
+  //                         {
+  //                           "id": 1,
+  //                           "columns": [
+  //                             false,
+  //                             false,
+  //                             false
+  //                           ],
+  //                           "name": null
+  //                         }
+  //                       ],
+  //                       "signatureType": "Type",
+  //                       "signature": null,
+  //                       "alignmentRdoOrChbx": "horizontal",
+  //                       "alignmentRdoOrChbxClmns": 3,
+  //                       "radioBtnContent": [
+  //                         {
+  //                           "id": "8f36b5f9-2b9c-451f-8b7d-7cc25fef46a7",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "0a5e131e-9db1-4d3d-a7ca-5946c66862c0",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "89f8059a-998b-48bb-91d8-6c31a4e5c14d",
+  //                           "isAdd": false,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "7485839c-33d2-4e59-b199-abaa8f91cbb9",
+  //                           "isAdd": false,
+  //                           "value": "None"
+  //                         },
+  //                         {
+  //                           "id": "5d4e0e66-e27d-4ee8-a9de-f32203200e5a",
+  //                           "isAdd": false,
+  //                           "value": "Other"
+  //                         }
+  //                       ],
+  //                       "checkBoxContent": [
+  //                         {
+  //                           "id": "c52e35ec-4162-4b21-9ca8-2e473b2d283e",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "3f03229a-c676-4352-bb58-b4bb51eeaf27",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "6933239a-f855-4835-9249-f8ae99d77b3f",
+  //                           "isAdd": false,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "daf10794-af0e-4dde-bc35-0790c1be92a6",
+  //                           "isAdd": false,
+  //                           "value": "None",
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "ab518aab-ebd5-45b9-b0f7-8bfa91ea1226",
+  //                           "isAdd": false,
+  //                           "value": "Other",
+  //                           "valueAns": false
+  //                         }
+  //                       ],
+  //                       "dropDownContent": [
+  //                         {
+  //                           "id": "52bb631a-43a6-4468-8716-2385c6c970cb",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "subDropDownContent": []
+  //                         }
+  //                       ],
+  //                       "questionTitleArabic": "\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u0639\u0644\u0627\u062c",
+  //                       "termsAndConditionsArabic": "<p class=\"ql-align-right\">\u0646\u0648\u062f \u0625\u0639\u0644\u0627\u0645\u0643\u0645 \u0623\u0646 \u0627\u0644\u0645\u0631\u064a\u0636\u0629 \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u0629 \u0623\u0639\u0644\u0627\u0647 \u0642\u062f \u0642\u0627\u0645\u062a \u0628\u0632\u064a\u0627\u0631\u0629 \u0627\u0644\u0645\u0631\u0643\u0632 \u0648\u0623\u062e\u0630\u062a \u0627\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u0639\u0644\u0627\u062c\u064a\u0629 \u0645\u0639 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0645\u0648\u0639\u062f \u0627\u0644\u0645\u062d\u062f\u062f. \u064a\u0631\u062c\u0649 \u0627\u0644\u0625\u0642\u0631\u0627\u0631 \u0628\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0646 \u062e\u0644\u0627\u0644 \u0627\u0644\u062a\u0648\u0642\u064a\u0639 \u0623\u062f\u0646\u0627\u0647. \u0633\u064a\u0643\u0648\u0646 \u0645\u0648\u0636\u0639 \u062a\u0642\u062f\u064a\u0631 \u0627\u0633\u062a\u062c\u0627\u0628\u062a\u0643 \u0627\u0644\u0633\u0631\u064a\u0639\u0629.<\/p>"
+  //                     },
+  //                     {
+  //                       "id": "23084b25-48a7-4fe6-a92d-34f9ec60402b",
+  //                       "questionTitle": "Relationship",
+  //                       "questionDescription": null,
+  //                       "isShowQuestionDesc": false,
+  //                       "qType": "Radio Button",
+  //                       "inputLimit": 0,
+  //                       "isRequired": true,
+  //                       "questionAns": `${sRelation} ?`,
+  //                       "isShowDetail": false,
+  //                       "details": null,
+  //                       "termsAndConditions": null,
+  //                       "isAttachBodyChart": false,
+  //                       "bodyCharts": [],
+  //                       "matrixColumnsArr": [
+  //                         "Column 1",
+  //                         "Column 2",
+  //                         "Column 3"
+  //                       ],
+  //                       "matrixRowsArr": [
+  //                         {
+  //                           "id": 1,
+  //                           "columns": [
+  //                             false,
+  //                             false,
+  //                             false
+  //                           ],
+  //                           "name": null
+  //                         }
+  //                       ],
+  //                       "signatureType": "Type",
+  //                       "signature": null,
+  //                       "alignmentRdoOrChbx": "horizontal",
+  //                       "alignmentRdoOrChbxClmns": 3,
+  //                       "radioBtnContent": [
+  //                         {
+  //                           "id": "d9c49874-7916-4254-8cfb-ba895193403f",
+  //                           "isAdd": true,
+  //                           "value": "Patient ?",
+  //                           "valueArabic": "\u0627\u0644\u0645\u0631\u064a\u0636\u061f"
+  //                         },
+  //                         {
+  //                           "id": "e1e78c45-9007-4434-8a73-121fa823258e",
+  //                           "isAdd": true,
+  //                           "value": "Legal Guardian ?",
+  //                           "valueArabic": "\u0648\u0644\u064a \u0627\u0644\u0627\u0645\u0631 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064a\u061f"
+  //                         },
+  //                         {
+  //                           "id": "e0b48ae2-94a7-407f-af5e-67002e1c3f82",
+  //                           "isAdd": true,
+  //                           "value": "Relative ?",
+  //                           "valueArabic": "\u0627\u0644\u0642\u0631\u064a\u0628\u061f"
+  //                         },
+  //                         {
+  //                           "id": "6fec2953-d5a4-4fb7-add8-58b9b7d109bd",
+  //                           "isAdd": false,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "1c307d62-5e8d-42e7-aa66-9f825378159e",
+  //                           "isAdd": false,
+  //                           "value": "None"
+  //                         },
+  //                         {
+  //                           "id": "e3f676f2-06a2-4d09-be80-889f7ec6cca3",
+  //                           "isAdd": false,
+  //                           "value": "Other"
+  //                         }
+  //                       ],
+  //                       "checkBoxContent": [
+  //                         {
+  //                           "id": "83cb5aec-46c4-4260-8084-1f1aef98bd99",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "04f24389-957c-4c9c-a2ee-296a1542573b",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "a3b81762-3859-49c2-83bf-1e6211b8a7f1",
+  //                           "isAdd": false,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "4c75bfe7-86e1-4e90-b069-7329e144160a",
+  //                           "isAdd": false,
+  //                           "value": "None",
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "b241952c-9bb2-4868-b899-e6c9465701f2",
+  //                           "isAdd": false,
+  //                           "value": "Other",
+  //                           "valueAns": false
+  //                         }
+  //                       ],
+  //                       "dropDownContent": [
+  //                         {
+  //                           "id": "c90a7fd1-20ef-476f-906c-557339327edb",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "subDropDownContent": []
+  //                         }
+  //                       ],
+  //                       "questionTitleArabic": "\u0635\u0644\u0629 \u0627\u0644\u0642\u0631\u0627\u0628\u0629"
+  //                     },
+  //                     {
+  //                       "id": "a3349ee2-fc8c-4a85-b97e-d9d178ac0890",
+  //                       "questionTitle": "Full Name:",
+  //                       "questionDescription": null,
+  //                       "isShowQuestionDesc": false,
+  //                       "qType": "Short Text",
+  //                       "inputLimit": 0,
+  //                       "isRequired": true,
+  //                       "questionAns": i?.sign_name,
+  //                       "isShowDetail": false,
+  //                       "details": null,
+  //                       "termsAndConditions": null,
+  //                       "isAttachBodyChart": false,
+  //                       "bodyCharts": [],
+  //                       "matrixColumnsArr": [
+  //                         "Column 1",
+  //                         "Column 2",
+  //                         "Column 3"
+  //                       ],
+  //                       "matrixRowsArr": [
+  //                         {
+  //                           "id": 1,
+  //                           "columns": [
+  //                             false,
+  //                             false,
+  //                             false
+  //                           ],
+  //                           "name": null
+  //                         }
+  //                       ],
+  //                       "signatureType": "Type",
+  //                       "signature": null,
+  //                       "alignmentRdoOrChbx": "horizontal",
+  //                       "alignmentRdoOrChbxClmns": 3,
+  //                       "radioBtnContent": [
+  //                         {
+  //                           "id": "f53faac8-c8d1-48f1-8709-f032916ae96a",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "cd16cff3-4859-4605-8b1a-0adebf72494f",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "2c6de6f5-86e7-400c-b1fa-7098c1961fca",
+  //                           "isAdd": false,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "1c0f45c2-f339-4e0d-a93f-3fa30d348df7",
+  //                           "isAdd": false,
+  //                           "value": "None"
+  //                         },
+  //                         {
+  //                           "id": "fce954f3-38f1-4dee-a4c7-7a2b847b3c4b",
+  //                           "isAdd": false,
+  //                           "value": "Other"
+  //                         }
+  //                       ],
+  //                       "checkBoxContent": [
+  //                         {
+  //                           "id": "a652720f-666b-4bf0-9c72-03b70c2c5fa1",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "fda796b7-4fca-4eab-a544-59a56a256d0b",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "444bcc9b-f9b6-4cd9-a5b3-ec2485c21fdd",
+  //                           "isAdd": false,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "d055e3db-3593-4b9b-8caf-3f77f048823b",
+  //                           "isAdd": false,
+  //                           "value": "None",
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "19f0f0ec-2abf-423d-8901-68e1528aeba8",
+  //                           "isAdd": false,
+  //                           "value": "Other",
+  //                           "valueAns": false
+  //                         }
+  //                       ],
+  //                       "dropDownContent": [
+  //                         {
+  //                           "id": "b4d88307-bb43-4d45-86e2-11742e923902",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "subDropDownContent": []
+  //                         }
+  //                       ],
+  //                       "questionTitleArabic": "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644:"
+  //                     },
+  //                     {
+  //                       "id": "62e7bc54-824c-43a2-83f3-1e7e542c90e1",
+  //                       "questionTitle": "ID No.:",
+  //                       "questionDescription": null,
+  //                       "isShowQuestionDesc": false,
+  //                       "qType": "Short Text",
+  //                       "inputLimit": 0,
+  //                       "isRequired": true,
+  //                       "questionAns": i?.sign_id,
+  //                       "isShowDetail": false,
+  //                       "details": null,
+  //                       "termsAndConditions": null,
+  //                       "isAttachBodyChart": false,
+  //                       "bodyCharts": [],
+  //                       "matrixColumnsArr": [
+  //                         "Column 1",
+  //                         "Column 2",
+  //                         "Column 3"
+  //                       ],
+  //                       "matrixRowsArr": [
+  //                         {
+  //                           "id": 1,
+  //                           "columns": [
+  //                             false,
+  //                             false,
+  //                             false
+  //                           ],
+  //                           "name": null
+  //                         }
+  //                       ],
+  //                       "signatureType": "Type",
+  //                       "signature": null,
+  //                       "alignmentRdoOrChbx": "horizontal",
+  //                       "alignmentRdoOrChbxClmns": 3,
+  //                       "radioBtnContent": [
+  //                         {
+  //                           "id": "60391a25-0dd4-4936-8122-e7f4a79ed6cd",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "aeca37f1-ce71-401c-ab91-002ca70b770b",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "c50d2f82-adbd-42bf-b5cd-1538d6eb39fc",
+  //                           "isAdd": false,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "0a735cac-d915-4645-b5e6-50303d4c8ae2",
+  //                           "isAdd": false,
+  //                           "value": "None"
+  //                         },
+  //                         {
+  //                           "id": "3330a923-6e7c-4c14-b161-7c3d9c106e50",
+  //                           "isAdd": false,
+  //                           "value": "Other"
+  //                         }
+  //                       ],
+  //                       "checkBoxContent": [
+  //                         {
+  //                           "id": "048e293f-9d44-4505-9705-294661be6d87",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "f7110264-f4b8-4467-be4f-8e5a93657f1d",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "90b8ff3b-ce0c-4a8b-a8c8-29a2997ff520",
+  //                           "isAdd": false,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "2e2adc85-b47a-42f2-b3f9-51ca83ea3412",
+  //                           "isAdd": false,
+  //                           "value": "None",
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "49df9ec6-54bd-4848-899f-90e94c529266",
+  //                           "isAdd": false,
+  //                           "value": "Other",
+  //                           "valueAns": false
+  //                         }
+  //                       ],
+  //                       "dropDownContent": [
+  //                         {
+  //                           "id": "7cf38c5c-2f73-42b5-a7d5-eaf3b1b56c8a",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "subDropDownContent": []
+  //                         }
+  //                       ],
+  //                       "questionTitleArabic": "\u0631\u0642\u0645 \u0627\u0644\u0647\u0648\u064a\u0629"
+  //                     },
+  //                     {
+  //                       "id": "b8573396-d812-4ff7-8bea-b0dfc363f397",
+  //                       "questionTitle": "Signature of Consenting Person",
+  //                       "questionDescription": null,
+  //                       "isShowQuestionDesc": false,
+  //                       "qType": "Signature",
+  //                       "inputLimit": 0,
+  //                       "isRequired": true,
+  //                       "questionAns": i?.signature,
+  //                       "isShowDetail": false,
+  //                       "details": null,
+  //                       "termsAndConditions": null,
+  //                       "isAttachBodyChart": false,
+  //                       "bodyCharts": [],
+  //                       "matrixColumnsArr": [
+  //                         "Column 1",
+  //                         "Column 2",
+  //                         "Column 3"
+  //                       ],
+  //                       "matrixRowsArr": [
+  //                         {
+  //                           "id": 1,
+  //                           "columns": [
+  //                             false,
+  //                             false,
+  //                             false
+  //                           ],
+  //                           "name": null
+  //                         }
+  //                       ],
+  //                       "signatureType": "Draw",
+  //                       "signature": null,
+  //                       "alignmentRdoOrChbx": "horizontal",
+  //                       "alignmentRdoOrChbxClmns": 3,
+  //                       "radioBtnContent": [
+  //                         {
+  //                           "id": "d688ee5d-aa2a-4f2d-ad99-f243fe9bf676",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "b8c3c96b-676f-4a3f-9e07-b93982edca73",
+  //                           "isAdd": true,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "d0332de9-a50b-4025-8f35-9e587fdeb1cb",
+  //                           "isAdd": false,
+  //                           "value": null
+  //                         },
+  //                         {
+  //                           "id": "e6dfae4b-f1b2-4e8e-a6a8-afdac91de1a7",
+  //                           "isAdd": false,
+  //                           "value": "None"
+  //                         },
+  //                         {
+  //                           "id": "a73271fd-ba3d-489d-946b-7a4e0c2e3222",
+  //                           "isAdd": false,
+  //                           "value": "Other"
+  //                         }
+  //                       ],
+  //                       "checkBoxContent": [
+  //                         {
+  //                           "id": "8856cdd5-7bbc-46d8-b5ae-d58bf7a2441a",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "507e083a-031a-4021-9453-1d544a671279",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "3918b908-70c6-4a7b-b3b7-e6046edc8d1e",
+  //                           "isAdd": false,
+  //                           "value": null,
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "8c6c1db9-0cfc-41ae-94ea-9ba6b0d3cd40",
+  //                           "isAdd": false,
+  //                           "value": "None",
+  //                           "valueAns": false
+  //                         },
+  //                         {
+  //                           "id": "93724bd0-bf9a-41e2-8d31-852bbf4eee63",
+  //                           "isAdd": false,
+  //                           "value": "Other",
+  //                           "valueAns": false
+  //                         }
+  //                       ],
+  //                       "dropDownContent": [
+  //                         {
+  //                           "id": "4ea47d1a-c263-4c3f-b19c-48371e57c713",
+  //                           "isAdd": true,
+  //                           "value": null,
+  //                           "subDropDownContent": []
+  //                         }
+  //                       ],
+  //                       "questionTitleArabic": "\u062a\u0648\u0642\u064a\u0639 \u0627\u0644\u0634\u062e\u0635 \u0627\u0644\u0645\u0648\u0627\u0641\u0642"
+  //                     }
+  //                   ],
+  //                   "sectionTitleArabic": "\u0634\u0647\u0627\u062f\u0629 \u0627\u0644\u062d\u0636\u0648\u0631"
+  //                 }
+  //               ],
+  //             };
 
               
 
-              atts.push({
-                appointment_id: i?.appointment_id,
-                business_unit_id: i?.business_unit_id,
-                patient_id: i?.patient_id,
-                staff_id: i?.staff_id,
-                specialty_id: '',
-                template_type: 'For Attendance',
-                version_code: 'V3',
-                version_date: '2025-01-15T10:11:49.000000Z',
-                template_id: 75,
-                create_date: i?.create_date,
-                created_at: i?.created_at,
-                content,
-              });
-            });
-            const sBody = {
-              attendances: atts,
-            };
-            // return;
-            dispatch(SubmitApptAtt(sBody)).then(() => {
-              setloaddd(false);
-            });
-          } else {
-            toast.warn('No Templates');
-            setloaddd(false);
-          }
-          // const currentStartDate = new Date(mBody.end_date.split('-').reverse().join('-'));
-          // currentStartDate.setDate(currentStartDate.getDate() + 1);
+  //             atts.push({
+  //               appointment_id: i?.appointment_id,
+  //               business_unit_id: i?.business_unit_id,
+  //               patient_id: i?.patient_id,
+  //               staff_id: i?.staff_id,
+  //               specialty_id: '',
+  //               template_type: 'For Attendance',
+  //               version_code: 'V3',
+  //               version_date: '2025-01-15T10:11:49.000000Z',
+  //               template_id: 75,
+  //               create_date: i?.create_date,
+  //               created_at: i?.created_at,
+  //               content,
+  //             });
+  //           });
+  //           const sBody = {
+  //             attendances: atts,
+  //           };
+  //           // return;
+  //           dispatch(SubmitApptAtt(sBody)).then(() => {
+  //             setloaddd(false);
+  //           });
+  //         } else {
+  //           toast.warn('No Templates');
+  //           setloaddd(false);
+  //         }
+  //         // const currentStartDate = new Date(mBody.end_date.split('-').reverse().join('-'));
+  //         // currentStartDate.setDate(currentStartDate.getDate() + 1);
 
-          // const newEndDate = new Date(currentStartDate);
+  //         // const newEndDate = new Date(currentStartDate);
 
-          // newEndDate.setDate(currentStartDate.getDate() + 5);
+  //         // newEndDate.setDate(currentStartDate.getDate() + 5);
 
-          setMBody({
-            ...mBody,
-            start_point:mBody.start_point + 1
-          });
+  //         setMBody({
+  //           ...mBody,
+  //           start_point:mBody.start_point + 1
+  //         });
 
-        }
-      });
-  };
+  //       }
+  //     });
+  // };
 
   // const handlePreviousClickd = () => {
   //   setloaddd(true);
@@ -1254,7 +1254,7 @@ const DashboardMain = () => {
   return (
     <>
       {/* TO MANAGE PREVIOUS ATTENDANCES  */}
-      <button onClick={() => handleClickd()}>{loaddd ? 'Loading..' : 'click'}</button>
+      {/* <button onClick={() => handleClickd()}>{loaddd ? 'Loading..' : 'click'}</button> */}
       {/* TO MANAGE PREVIOUS ATTENDANCES FROM 21-12-2024  */}
       {/* <button onClick={() => handlePreviousClickd()}>{loaddd ? 'Loading..' : 'click'}</button> */}
       {/* <Demo /> */}
