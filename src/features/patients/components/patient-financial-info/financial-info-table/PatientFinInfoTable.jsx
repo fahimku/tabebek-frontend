@@ -26,6 +26,24 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       //     : `(${row?.service_order_receipts?.map((i) => `Service Order No. ${i?.order_number || ''}`).toString()})`;
       str = `Receipt No. ${row?.code}`;
     }
+    else if (row?.transaction_type === 'Transfer Amount') {
+      str = `Balance Transfer to. ${row?.patient_mrn ? row?.patient_mrn + " - ": ""}
+      ${row?.first_name ? row?.first_name : ""} 
+      ${row?.middle_name ? row?.middle_name : ""} 
+      ${row?.family_name ? row?.family_name : ""}`;
+    }
+    else if (row?.transaction_type === 'Receive Amount') {
+      str = `Balance Transfer from. ${row?.patient_mrn ? row?.patient_mrn + " - ": ""}
+      ${row?.first_name ? row?.first_name : ""} 
+      ${row?.middle_name ? row?.middle_name : ""} 
+      ${row?.family_name ? row?.family_name : ""}`;
+    }
+    else if (row?.transaction_type === 'Debit Opening Balance') {
+      str = `${row?.opening_balance_description ? row?.opening_balance_description : ""}`;
+    }
+    else if (row?.transaction_type === 'Credit Opening Balance') {
+      str = `${row?.opening_balance_description ? row?.opening_balance_description : ""}`;
+    }
     var fullStr = (
       <>
         {/* <span>{row?.transaction_type}</span>
@@ -35,7 +53,15 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
     );
     return <CustomTableCell value={fullStr} />;
   };
+  const truncateToSixDecimals = (num) => {
+    if (Math.abs(num) < 0.000001) return 0;
+    return Math.floor(num * 1000000) / 1000000; // Truncates without rounding
+  };
 
+  const getFixedAmountBalance = (num) => {
+    if (num === 0) return 0;
+    return truncateToSixDecimals(num).toFixed(2); // Ensures display format
+  };
   const tableColumns = [
     {
       name: '#',
@@ -101,15 +127,19 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       sortable: false,
       omit: false,
       selector: (row, index) => {
-        var balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
+        // var balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;        
+        const balanceValue = row?.balance === '' ? 0 : truncateToSixDecimals(row?.balance);
+        
         return (
           <Typography
             variant="caption"
             sx={{
-              color: row?.balance < 0 ? '#008000' : 'red',
+              // color: row?.balance < 0 ? '#008000' : 'red',
+              color: balanceValue < 0 ? '#008000' : 'red',
             }}
           >
-            {row?.balance < 0 ? `(${Math.abs(getFixedAmount(row?.balance))})` : getFixedAmount(row?.balance)}
+            {balanceValue < 0 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})` : getFixedAmountBalance(balanceValue)}
+            {/* {row?.balance < 0 ? `(${Math.abs(getFixedAmount(row?.balance))})` : getFixedAmount(row?.balance)} */}
           </Typography>
         );
       },

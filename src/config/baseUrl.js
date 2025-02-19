@@ -15,7 +15,7 @@ const bellapanel = 'https://bellapanel.tabebek.com';
 const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
 
-const workingdirectory = eradah;
+const workingdirectory = myopanel;
 
 const getSideImage = () => {
   var development = '';
