@@ -17,6 +17,11 @@ const IntegerationTabebekSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['IntegerationTabebekSlice/SaveIntegration/fulfilled']: (_, { payload: { data } }) => {      
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
