@@ -211,6 +211,7 @@ const ReportsSlice = createSlice({
     dailyCashSummaryTotalObj: [],
     packageSummaryList: [],
     packageAssignmentList: [],
+    receiptPaymentList: [],
     pkgRefundSummaryList: [],
     creditCompanySummaryList: [],
     scheduledBookedSummaryList: [],
@@ -247,6 +248,7 @@ const ReportsSlice = createSlice({
     dailySaleInsuranceSummaryList: [],
     incentiveReportList: [],
     discountReportList: [],
+    invoiceSummaryList: [],
     salesReportList: [],
     monthlySalesSummaryList: [],
     practionerSaleReportList: [],
@@ -351,6 +353,16 @@ const ReportsSlice = createSlice({
       end_date: '',
       performa_number: '',
     },
+    filtersReceiptPayment: {
+      start_date: '',
+      end_date: '',
+      business_unit_id: '',
+      staff_id: [],
+      patient_id: '',
+      receipt_type: '',
+      status: '',
+      created_by_id: [],
+    },
     filtersAlEtihad: {
       start_date: '',
       end_date: '',
@@ -425,6 +437,13 @@ const ReportsSlice = createSlice({
         state.filtersBupa[payload?.name] = payload?.value;
       } else if (payload?.check === 'replaceObj') {
         state.filtersBupa = payload?.value;
+      }
+    },
+    handleFiltersReceiptPaymentReport: (state, { payload }) => {
+      if (payload?.check === 'CHANGE_VALUE') {
+        state.filtersReceiptPayment[payload?.name] = payload?.value;
+      } else if (payload?.check === 'REPLACE_OBJ') {
+        state.filtersReceiptPayment = payload?.value;
       }
     },
     handleFiltersPatientFiles: (state, { payload }) => {
@@ -722,6 +741,11 @@ const ReportsSlice = createSlice({
         state.insuranceReportList = data;
       }
     },
+    ['reports/GetReceiptPaymentSummary/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.receiptPaymentList = data;
+      }
+    },
     ['reports/GetInvoiceServiceSaleSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.invoiceServiceSaleSummaryList = data;
@@ -807,6 +831,11 @@ const ReportsSlice = createSlice({
         state.patientBalances2List = data;
       }
     },
+    ['reports/GetInvoiceSummary/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.invoiceSummaryList = data;
+      }
+    },
   },
 });
 
@@ -828,6 +857,7 @@ export const {
   handleFiltersPatientClinicNotes,
   handleFiltersPatientsReferrals,
   handleSpSubSpStaff,
+  handleFiltersReceiptPaymentReport,
   clearFiltersBupareport,
   handleFiltersCashCollectionReport,
   ClearFiltersTawuniyaReport,

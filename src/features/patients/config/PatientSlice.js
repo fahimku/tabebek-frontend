@@ -22,6 +22,7 @@ const PatientSlice = createSlice({
     patientFinantialInfoList: [],
     patientPackagesList: [],
     patientTemplateNotesList: [],
+    allMedicalHistoryList: [],
     patientSingleTreatmentNote: {},
     patientSingleTreatmentAttendanceNote: {},
     patientSingleTreatmentConsentNote: {},
@@ -153,6 +154,11 @@ const PatientSlice = createSlice({
     ['patient/GetPatients/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientsList = data;
+      }
+    },
+    ['patient/GetAllMedicalHistory/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.allMedicalHistoryList = data?.data;
       }
     },
     ['patient/AddPatient/fulfilled']: (_, { payload: { data, status } }) => {
@@ -431,6 +437,16 @@ const PatientSlice = createSlice({
     ['patient/CheckFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.fileAccess = data?.data;
+      }
+    },
+    ['patient/AddAllMedicalHistory/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/GetGlobalSpes/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.globalSpesList = data?.data;
       }
     },
   },

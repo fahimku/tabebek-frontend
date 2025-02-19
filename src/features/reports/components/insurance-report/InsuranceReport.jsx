@@ -178,7 +178,7 @@ const InsuranceReport = () => {
     //     setTotalRows(data?.total_rows);
     //     setLoading(false);
     //   });
-  }, []);
+  }, [rowsPerPage]);
 
   const handleBUOpen = () => {
     if (userData?.id && reportBUList?.length === 0) {
@@ -262,7 +262,7 @@ const InsuranceReport = () => {
               fEpisode || '',
               row?.performa_number || '',
               fInvDate || '',
-              row?.license_no || '',
+              row?.practitioners?.map(item => item?.license_no) || '',
               row?.invoice_information?.practitioner_info || '',
               spInfo?.specialityName || '',
               row?.chief_complaints[0]?.chief_complaint || '',
@@ -330,7 +330,8 @@ const InsuranceReport = () => {
               row?.unit_price || 0,
               row?.gross_amt || 0,
               // `${row?.discount}%` || '',
-              discAmt || '',
+              // discAmt || '',
+              row?.discount || 0,
               netAfterDisc || 0,
               row?.deductible_co_insurance_amount || 0,
               row?.deductible_credit_insurance_amount || 0,
@@ -384,6 +385,8 @@ const InsuranceReport = () => {
         // Write the workbook to a file and trigger download
         XLSX.writeFile(wb, 'Insurance-Summary.xlsx');
       });
+    body.start_date = 0;
+    body.limit = 10;
   };
   
 
@@ -417,7 +420,7 @@ const InsuranceReport = () => {
         <MuiAutoComplete
           name="insurance_id"
           label={t('Insurance Company')}
-          disableClearable={true}
+          disableClearable={false}
           list={reportBUInsuranceList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -452,7 +455,7 @@ const InsuranceReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn marginLeft="0px" text={t('filter')} />
+        <MuiSubmitBtn marginLeft="0px" text={t('filter')} disabled={!watch("business_unit_id") || !watch("insurance_id")} />
       </Grid>
     </Grid>
   );

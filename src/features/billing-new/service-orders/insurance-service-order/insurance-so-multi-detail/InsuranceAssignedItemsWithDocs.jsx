@@ -24,6 +24,7 @@ const InsStaff = ({ row, index }) => {
   const viewOnly = state?.isView;
   const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
   const { insDocsWithItems } = useSelector((state) => state?.ServiceOrderInsuranceSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   const [staffSearch, setStaffSearch] = useState('');
 
@@ -102,6 +103,9 @@ const InsStaff = ({ row, index }) => {
     );
   };
 
+  const isDisabled = !soPatient?.patient_id?.assign || soPatient?.patient_id?.expired
+  console.log({isDisabled , soPatient})
+
   return (
     <Box>
       <MuiAutoComplete
@@ -110,7 +114,7 @@ const InsStaff = ({ row, index }) => {
         isRequired={true}
         disableClearable={true}
         list={soStaffList || []}
-        disabled={viewOnly}
+        disabled={viewOnly || isDisabled}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
         inputValue={staffSearch || ''}
@@ -284,7 +288,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
     setOpenDelete(true);
     setActionId(index);
   };
-
+  
   return (
     <>
       <Grid container spacing={2}>
@@ -325,7 +329,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
                         type="button"
                         width="7rem"
                         height="2.3rem"
-                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
+                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id }
                         startIcon={<AddIcon />}
                         onClick={() => handleAddserviceBtn(row, index)}
                       />

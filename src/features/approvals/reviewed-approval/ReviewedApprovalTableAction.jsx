@@ -10,12 +10,15 @@ import { useDispatch } from 'react-redux';
 import ReviewedModal from '../utils/reviewed-modal';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import UCAFPDF from '../utils/UCAFPDF';
+import ApprovalDeleteModal from '../utils/ApprovalDeleteModal';
 
-const ReviewedApprovalTableAction = ({ selectedItem }) => {
+const ReviewedApprovalTableAction = ({ selectedItem , fetchList }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { reviewed_approval } = roleHasPermissionList;
+
+  const [showModal, setShowModal] = useState(false);
 
   const [show, setShow] = useState(false);
   const [show1, setShow1] = useState(false);
@@ -54,6 +57,14 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
     setShowDropDown(event.currentTarget);
   };
 
+  const handleDelete = () => {
+    setShowModal(true);
+  }
+
+  const close = () => {
+    setShowModal(false)
+  }
+
   return (
     <>
       {show1 && (
@@ -75,6 +86,7 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
         {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem> */}
         <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
         <MenuItem onClick={() => handlePreAuth()}>PreAuth</MenuItem>
+        <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
       </DropDown>
       {show && (
         <ReviewedModal
@@ -86,6 +98,7 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
           selectedId={selectedItem?.id}
         />
       )}
+      {showModal && <ApprovalDeleteModal row={selectedItem} show={showModal} close={close} fetchList={fetchList}  />}
       {/* {show1 && <UcafModal open={show1} close={() => setShow1(false)} />} */}
     </>
   );

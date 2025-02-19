@@ -408,6 +408,9 @@ import AppointmentReferrals from 'src/features/tabebek-settings/appointment-refe
 import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
 import PatientReferralsRpt from 'src/features/reports/components/practitioner-reports/patient-referrals/PatientReferralsRpt';
 import FormAppointmentTemplate from 'src/components/_external-pages/template-form/FormAppointmentTemplate';
+import ReceiptPaymentList from 'src/features/reports/components/billing-reports/receipt-payment-summary/ReceiptPaymentList';
+import InvoiceSummaryReport from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
+import InvoiceSummaryReportList from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -902,6 +905,8 @@ const MainRoutes = () => {
             <Route path="appointment-daily-summary" element={<AppointmenDailyReport />} />
             <Route path="all-appointment-summary" element={<AllAppointmenReport />} />
             <Route path="appointments-analytics" element={<AppointmentAnalytics />} />
+            <Route path="receipt-payment-summary" element={<ReceiptPaymentList />} />
+            <Route path="invoice-summary" element={<InvoiceSummaryReportList />} />
             <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
             <Route path="insurance-summary" element={<InsuranceReport />} />
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
@@ -956,13 +961,13 @@ const MainRoutes = () => {
           <Route path="buying/material-request-view/:id" element={<AddUpdateMaterialRequest isViewOnly={true} />} />
 
           <Route path="buying/request-for-quotation" element={<RequestQuotation />} />
-          <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation isViewOnly={false}/>} />
-          <Route path="buying/request-for-quotation/:id" element={<AddUpdateRequestQuotation isViewOnly={false}/>} />
-          <Route path="buying/request-for-quotation-view/:id" element={<AddUpdateRequestQuotation isViewOnly={true}/>} />
+          <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation isViewOnly={false} />} />
+          <Route path="buying/request-for-quotation/:id" element={<AddUpdateRequestQuotation isViewOnly={false} />} />
+          <Route path="buying/request-for-quotation-view/:id" element={<AddUpdateRequestQuotation isViewOnly={true} />} />
 
           <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
           <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
-          <Route path="buying/vendor-quotations/:id" element={<AddUpdateVendorQuotation isViewOnly={false}/>} />
+          <Route path="buying/vendor-quotations/:id" element={<AddUpdateVendorQuotation isViewOnly={false} />} />
           <Route path="buying/vendor-quotations/add" element={<AddUpdateVendorQuotation isViewOnly={false} />} />
           <Route path="buying/vendor-quotations-view/:id" element={<AddUpdateVendorQuotation isViewOnly={true} />} />
 

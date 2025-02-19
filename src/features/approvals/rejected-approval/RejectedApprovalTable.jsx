@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 import RejectedModal from '../utils/rejected-modal';
 import { Box } from '@mui/material';
 
-const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange , fetchList}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const pName = (row) => {
@@ -110,7 +110,7 @@ const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
     },
     {
       name: 'Action',
-      cell: (row) => <RejectedApprovalTableAction selectedItem={row} />,
+      cell: (row) => <RejectedApprovalTableAction fetchList={fetchList} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
