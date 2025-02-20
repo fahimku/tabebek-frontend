@@ -313,6 +313,7 @@ const RejectedApproval = () => {
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
+          fetchList={fetchList}
         />
       </Box>
     </>

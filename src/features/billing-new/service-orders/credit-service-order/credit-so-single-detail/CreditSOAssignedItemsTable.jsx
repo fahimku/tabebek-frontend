@@ -130,7 +130,7 @@ const InnerPackageServices = ({ selectedItem }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsPatientShare: selectedPatientCredit?.patient_share,
         coInsMax: selectedPatientCredit?.maximum_payable,
-          type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type
       })
     );
   };
@@ -506,10 +506,10 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
         ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
-                inputValue={parseInt(Math.floor(row?.quantity))}
+              inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-                changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), row, index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), row, index)}
             />
           </TableInputWrapper>
         ),
@@ -591,7 +591,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.vat_amount?.toFixed(2) || 0,
+      selector: (row) => row?.vat?.toFixed(2) || row?.vat_amount.toFixed(2) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',

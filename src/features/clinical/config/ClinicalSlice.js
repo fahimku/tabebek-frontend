@@ -145,10 +145,14 @@ const ClinicalSlice = createSlice({
     viewType: 'day',
     clinicalPList: [],
     isOpenMedicalRecord: false,
+    isOpenMedicalHistory: false,
   },
   reducers: {
     handleOpenMedicalRecord: (state, { payload }) => {
       state.isOpenMedicalRecord = payload;
+    },
+    handleOpenMedicalHistory: (state, { payload }) => {
+      state.isOpenMedicalHistory = payload;
     },
     handleCalendarViewType: (state, { payload }) => {
       state.viewType = payload;
@@ -1277,6 +1281,7 @@ export const {
   handleTreatmentSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
+  handleOpenMedicalHistory,
   removeReferralServicesAndPackages,
   autoFillTreatmentSelectedServicesAndPackages,
   updateDeliverdQuantities,

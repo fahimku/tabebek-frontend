@@ -80,7 +80,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
         staff_id: i?.staff_id?.toString() || '',
-        bill_type: i?.bill_type,
+        bill_type: i?.bill_type || 'Credit',
       };
 
       if (i?.type === 'Service') {
@@ -152,7 +152,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: sI?.ins_credit_vat_exempt,
             staff_id: sI?.staff_id?.toString() || '',
-            bill_type: sI?.bill_type,
+            bill_type: sI?.bill_type || 'Credit',
           };
 
           pkgServices.push(innerServiceObj);
@@ -270,7 +270,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
         coInsurance: selectedPatientCredit?.patient_share,
         coInsuranceMax: selectedPatientCredit?.maximum_payable,
-        credit_id: selectedPatientCredit?.credit_id,
+        credit_id: selectedPatientCredit?.credit_id || '',
         policy_id: '',
         class_id: '',
         insurance_id: '',

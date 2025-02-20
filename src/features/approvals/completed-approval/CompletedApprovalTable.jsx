@@ -16,7 +16,7 @@ import {
   handleCashInvoiceStatus,
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
-const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const CompletedApprovalTable = ({ tableData, fetchList, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -171,7 +171,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     },
     {
       name: 'Action',
-      cell: (row) => <CompletedApprovalTableAction selectedItem={row} />,
+      cell: (row) => <CompletedApprovalTableAction fetchList={fetchList} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },

@@ -23,6 +23,7 @@ import {
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
+  handleOpenMedicalHistory
 } from '../../config/ClinicalSlice';
 import {
   CreateAptNotes,
@@ -60,6 +61,7 @@ import SlideshowIcon from '@mui/icons-material/Slideshow';
 import UnSavedChangedDialog from './components/UnSavedChangedDialog';
 import TreatmentConsentForms from './components/consent-forms';
 import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import PatientMedicalHistory from 'src/features/patients/components/patient-medical-history/PatientMedicalHistory';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -92,6 +94,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
     isOpenMedicalRecord,
+    isOpenMedicalHistory
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
@@ -957,6 +960,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             </HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
+                text={t('Medical History')}
+                // disabled={disabledStatus}
+                width="9rem"
+                height="2rem"
+                onClick={() => dispatch(handleOpenMedicalHistory(true))}
+              />
+              <MuiSubmitBtn
                 text={t('medical_records')}
                 // disabled={disabledStatus}
                 width="9rem"
@@ -1172,6 +1182,19 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               dispatch(handleOpenMedicalRecord(false));
             }}
           />
+        </MuiSideModal>
+      )}
+
+      {isOpenMedicalHistory && (
+        <MuiSideModal
+          width={75}
+          title={t("Medical History")}
+          open={isOpenMedicalHistory}
+          close={() => {
+            dispatch(handleOpenMedicalHistory(false))
+          }}
+        >
+          <PatientMedicalHistory />
         </MuiSideModal>
       )}
       <UnSavedChangedDialog openDialog={openDialog} handleSaveAsDraft={handleSavedAsDraft} handleClose={handleClose} />

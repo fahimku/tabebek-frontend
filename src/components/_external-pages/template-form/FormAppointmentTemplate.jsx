@@ -32,12 +32,12 @@ const FormAppointmentTemplate = () => {
     defaultValues: {
       start_date: '01-01-2024',
       end_date: '01-03-2024',
-      business_unit_id:77,
+      business_unit_id: 85,
       start_point: 0,
       limit: 10,
     },
   });
-  
+
   const [templateData, setTemplateData] = useState(null);
   const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -49,7 +49,7 @@ const FormAppointmentTemplate = () => {
   const body = {
     start_date: moment(watch("start_date")).format('DD-MM-YYYY'),
     end_date: moment(watch("end_date")).format('DD-MM-YYYY'),
-    business_unit_id: 77,
+    business_unit_id: 85,
     start_point: page,
     limit: rowsPerPage,
   };
@@ -76,7 +76,7 @@ const FormAppointmentTemplate = () => {
       const updatedTemplateData = transformToUpdatedTemplate(templateData);
       const updatedBody = {
         attendances: updatedTemplateData
-      }      
+      }
       dispatch(SubmitChildsparkGetAppointmentTemplate(updatedBody))
         .unwrap()
         .then(({ data }) => {
@@ -164,15 +164,15 @@ const FormAppointmentTemplate = () => {
     body.start_date = moment(newValue).format('DD-MM-YYYY');
   };
 
-  const handleEndDate = (newValue) => {    
+  const handleEndDate = (newValue) => {
     setValue('end_date', newValue);
     body.end_date = moment(newValue).format('DD-MM-YYYY');
   };
 
   function transformToUpdatedTemplate(templateData) {
     return templateData
-        .filter(item => item.template_note_id) // Ignore items without template_note_id
-        .map(item => ({
+      .filter(item => item.template_note_id) // Ignore items without template_note_id
+      .map(item => ({
         // "id": item.id || "",
         "business_unit_id": item.business_unit_id || "",
         // "business_unit_information" : item.business_unit_information || "",
@@ -199,60 +199,60 @@ const FormAppointmentTemplate = () => {
         // "share_submit_date": item.share_submit_date || null,
         "language": "english",
         "content": item?.content?.sections?.map(section => ({
-            "id": section.id || Math.floor(Math.random() * 1000000000000) + 1,
-            "sectionTitle": section?.sectionTitle || section?.name || "",
-            "sectionTitleArabic": section.sectionTitleArabic || "",
-            "sectionDescription": section.sectionDescription || null,
-            "isShowSectionDesc": section.isShowSectionDesc || false,
-            "type": section.type || "question",
-              "questionsContent": (section.questionsContent || section.questions) 
-                && (section.questionsContent || section.questions).map(question => ({
-                "id": question.id ||  Math.floor(Math.random() * 1000000000000) + 1,
-                "questionTitle": question.questionTitle || question.name ||"",
-                "questionTitleArabic": question.questionTitleArabic || "",
-                "questionDescription": question.questionDescription || null,
-                "isShowQuestionDesc": question.isShowQuestionDesc || false,
-                "inputLimit": question.inputLimit || 0,
-                "isRequired": question.isRequired || false,
-                "longText" :  question.qType === "Long Text" ? question.questionAns || question.answer || "" : "",
-                "questionAns": question.questionAns || question.answer || null,
-                "isShowDetail": question.isShowDetail || false,
-                "details": question.details || null,
-                "termsAndConditions": question.termsAndConditions || "",
-                "termsAndConditionsArabic": question.termsAndConditionsArabic || "",
-                "isAttachBodyChart": question.isAttachBodyChart || false,
-                "bodyCharts": question.bodyCharts || [],
-                "matrixColumnsArr": question.matrixColumnsArr || [],
-                "matrixRowsArr": question.matrixRowsArr?.map(row => ({
-                    "id": row.id || "",
-                    "columns": row.columns || [],
-                    "name": row.name || null
-                })) || [],
-                "signatureType": question.signatureType || "Type",
-                "signature": question.signature || null,
-                "alignmentRdoOrChbx": question.alignmentRdoOrChbx || "horizontal",
-                "alignmentRdoOrChbxClmns": question.alignmentRdoOrChbxClmns || 3,
-                "radioBtnContent": question.radioBtnContent?.map(radio => ({
-                    "id": radio.id || "",
-                    "isAdd": radio.isAdd || false,
-                    "value": radio.value || null
-                })) || [],
-                "checkBoxContent": question.checkBoxContent?.map(checkbox => ({
-                    "id": checkbox.id || "",
-                    "isAdd": checkbox.isAdd || false,
-                    "value": checkbox.value || null,
-                    "valueAns": checkbox.valueAns || false
-                })) || [],
-                "dropDownContent": question.dropDownContent?.map(dropdown => ({
-                    "id": dropdown.id || "",
-                    "isAdd": dropdown.isAdd || false,
-                    "value": dropdown.value || null,
-                    "subDropDownContent": dropdown.subDropDownContent || []
-                })) || [],
-                "qType": question.qType === "Single-Line Input" ? "Short Text" : question?.type === "paragraph" ? "Short Text" : question.qType,
+          "id": section.id || Math.floor(Math.random() * 1000000000000) + 1,
+          "sectionTitle": section?.sectionTitle || section?.name || "",
+          "sectionTitleArabic": section.sectionTitleArabic || "",
+          "sectionDescription": section.sectionDescription || null,
+          "isShowSectionDesc": section.isShowSectionDesc || false,
+          "type": section.type || "question",
+          "questionsContent": (section.questionsContent || section.questions)
+            && (section.questionsContent || section.questions).map(question => ({
+              "id": question.id || Math.floor(Math.random() * 1000000000000) + 1,
+              "questionTitle": question.questionTitle || question.name || "",
+              "questionTitleArabic": question.questionTitleArabic || "",
+              "questionDescription": question.questionDescription || null,
+              "isShowQuestionDesc": question.isShowQuestionDesc || false,
+              "inputLimit": question.inputLimit || 0,
+              "isRequired": question.isRequired || false,
+              "longText": question.qType === "Long Text" ? question.questionAns || question.answer || "" : "",
+              "questionAns": question.questionAns || question.answer || null,
+              "isShowDetail": question.isShowDetail || false,
+              "details": question.details || null,
+              "termsAndConditions": question.termsAndConditions || "",
+              "termsAndConditionsArabic": question.termsAndConditionsArabic || "",
+              "isAttachBodyChart": question.isAttachBodyChart || false,
+              "bodyCharts": question.bodyCharts || [],
+              "matrixColumnsArr": question.matrixColumnsArr || [],
+              "matrixRowsArr": question.matrixRowsArr?.map(row => ({
+                "id": row.id || "",
+                "columns": row.columns || [],
+                "name": row.name || null
+              })) || [],
+              "signatureType": question.signatureType || "Type",
+              "signature": question.signature || null,
+              "alignmentRdoOrChbx": question.alignmentRdoOrChbx || "horizontal",
+              "alignmentRdoOrChbxClmns": question.alignmentRdoOrChbxClmns || 3,
+              "radioBtnContent": question.radioBtnContent?.map(radio => ({
+                "id": radio.id || "",
+                "isAdd": radio.isAdd || false,
+                "value": radio.value || null
+              })) || [],
+              "checkBoxContent": question.checkBoxContent?.map(checkbox => ({
+                "id": checkbox.id || "",
+                "isAdd": checkbox.isAdd || false,
+                "value": checkbox.value || null,
+                "valueAns": checkbox.valueAns || false
+              })) || [],
+              "dropDownContent": question.dropDownContent?.map(dropdown => ({
+                "id": dropdown.id || "",
+                "isAdd": dropdown.isAdd || false,
+                "value": dropdown.value || null,
+                "subDropDownContent": dropdown.subDropDownContent || []
+              })) || [],
+              "qType": question.qType === "Single-Line Input" ? "Short Text" : question?.type === "paragraph" ? "Short Text" : question.qType,
             })) || []
         })) || []
-    }));
+      }));
   }
 
   return (
@@ -278,39 +278,39 @@ const FormAppointmentTemplate = () => {
           <Typography variant="h6" fontWeight="500" color={"#4fb6bb"}>
             Template Form
           </Typography>
-          
+
         </Box>
         <Grid container spacing={2} marginTop marginBottom>
-            <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
-              <CustomDatePicker
-                label={t('Start Date')}
-                selected={watch('start_date')}
-                onChange={(newValue) => handleStartDate(newValue)}
-              />
-            </Grid>
+          <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
+            <CustomDatePicker
+              label={t('Start Date')}
+              selected={watch('start_date')}
+              onChange={(newValue) => handleStartDate(newValue)}
+            />
+          </Grid>
 
-            <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
-              <CustomDatePicker
-                label={t('End Date')}
-                selected={watch('end_date')}
-                onChange={(newValue) => handleEndDate(newValue)}
-              />
-            </Grid>
+          <Grid item xs={12} sx={4} md={4} lg={4} xl={4}>
+            <CustomDatePicker
+              label={t('End Date')}
+              selected={watch('end_date')}
+              onChange={(newValue) => handleEndDate(newValue)}
+            />
+          </Grid>
 
-            <Grid
-              item
-              xs={12}
-              md={3}
-              lg={3}
-              xl={2}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <MuiSubmitBtn text={t('Filter')} onClick={() => handleFilter()} />
+          <Grid
+            item
+            xs={12}
+            md={3}
+            lg={3}
+            xl={2}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <MuiSubmitBtn text={t('Filter')} onClick={() => handleFilter()} />
 
-              <Button
+            <Button
               variant={"outlined"}
               type={t('submit')}
               size="medium"
@@ -318,7 +318,7 @@ const FormAppointmentTemplate = () => {
                 minWidth: '150px',
                 height: '2.5rem',
                 color: "#4fb6bb",
-                backgroundColor: (t) => (t.palette.primary.lighter ),
+                backgroundColor: (t) => (t.palette.primary.lighter),
                 marginLeft: '.5rem',
                 textTransform: 'capitalize',
                 fontSize: "14px",
@@ -329,12 +329,12 @@ const FormAppointmentTemplate = () => {
               }}
               // onClick={() => handleUpdateRecord()}
               onClick={() => setOpenUpdate(true)}
-              >
-                Update Records
-              </Button>
-            </Grid>
+            >
+              Update Records
+            </Button>
+          </Grid>
         </Grid>
-    
+
         <DataTable
           // title={' '}
           columns={tableColumns}
@@ -358,10 +358,10 @@ const FormAppointmentTemplate = () => {
         />
       </Box>
       <Box sx={{
-          marginTop : "20px",
-          height: "20px"
-        }}></Box>
-        {openUpdate && (
+        marginTop: "20px",
+        height: "20px"
+      }}></Box>
+      {openUpdate && (
         <MuiModal size="xs" text2="Update" open={openUpdate} close={() => setOpenUpdate(false)} isdelete={setIsConfirm}>
           <Typography align="center">Are you sure you want to Update?</Typography>
         </MuiModal>

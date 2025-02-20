@@ -82,20 +82,50 @@ const SOPatientDetail = ({ setValue }) => {
           const isExpire = moment(data?.data?.expiry_date).isBefore(currentDate);
           if (!data?.data?.id) {
             toast.warn('Insurance not assigned yet.');
+            dispatch(
+              handleSOPatient({
+                check: 'CHANGE_VALUE',
+                name: 'patient_id',
+                value:
+                  {
+                    ...newValue,
+                    expired: false,
+                    assign: false,
+                    bill_type: 'Insurance',
+                  } || null,
+              })
+            );
           } else if (isExpire) {
             toast.warn('Insurance Expired.');
+            dispatch(
+              handleSOPatient({
+                check: 'CHANGE_VALUE',
+                name: 'patient_id',
+                value:
+                  {
+                    ...newValue,
+                    expired: true,
+                    assign:true,
+                    bill_type: 'Insurance',
+                  } || null,
+              })
+            );
+          } else {
+            dispatch(
+              handleSOPatient({
+                check: 'CHANGE_VALUE',
+                name: 'patient_id',
+                value:
+                  {
+                    ...newValue,
+                    expired: false,
+                    assign: true,
+                    bill_type: 'Insurance',
+                  } || null,
+              })
+            );
           }
-          dispatch(
-            handleSOPatient({
-              check: 'CHANGE_VALUE',
-              name: 'patient_id',
-              value:
-                {
-                  ...newValue,
-                  bill_type: !data?.data?.id || isExpire ? 'Cash' : 'Insurance',
-                } || null,
-            })
-          );
+          
         }
       });
   };
@@ -194,7 +224,6 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
-        type: soPatient?.patient_id?.id_type,
 
       })
     );
@@ -206,7 +235,6 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
-        type: soPatient?.patient_id?.id_type,
       })
     );
   };

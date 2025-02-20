@@ -354,7 +354,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       {console.log({ serviceOrderStatus })}
       {!viewOnly && (
         <Grid item xs={12} align="right">
-          {(!serviceOrderStatus && approve_service_order?.add && !state?.refrral_so_id)  ? (
+          {!serviceOrderStatus && approve_service_order?.add && !state?.refrral_so_id ? (
             <LoadingButton
               loading={soLoading}
               type="button"
@@ -458,6 +458,7 @@ export const cashMultipleFooterCalc = (singleObj) => {
 
   if (bValue > creditNoteQty) balance_sess = bValue - creditNoteQty;
   else balance_sess = creditNoteQty - bValue;
+
   return {
     availed_sess,
     availed_amt,

@@ -17,7 +17,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
   const viewOnly = state?.isView;
   const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
 
-  // console.log(watch('customer_id'), SOInvData);
+  console.log(SOInvData);
 
   const handleInvCustomer = (newValue) => {
     dispatch(handleCashInvoiceStatus(true));
@@ -35,6 +35,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         billType: newValue?.bill_type,
         co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
         co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
+        type: SOInvData?.patient_information?.id_type,
       })
     );
   };
@@ -92,7 +93,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-            disabled={SOInvData?.zatca_status !== "Not Reported"}
+            disabled={SOInvData?.zatca_status !== "Not Reported" && SOInvData?.zatca_status}
             label={t('edit_date_and_time')}
             control={control}
             rules={{
