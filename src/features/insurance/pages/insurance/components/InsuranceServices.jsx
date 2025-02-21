@@ -140,7 +140,7 @@ const InsuranceServices = () => {
 
         <Grid item xs={12}>
           {insuranceType === 'Active' ? (
-            <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
+            <InsuranceServiceActiveTable type={insuranceType} formik={formik} /> 
           ) : (
             <InsuranceServiceArchivedTable type={insuranceType} formik={formik} />
           )}
