@@ -58,6 +58,14 @@ const PatientBalanceTwoRptTable = ({
     return pBalance || 0;
   };
 
+  const getFixedAmountThreeDigit = (value) => {
+    let num = value?.toString();
+    if (num?.indexOf('.') !== -1) {
+      num = num?.slice(0, num.indexOf('.') + 4);
+    }
+    return num ? Number(num) : 0;
+  };
+
   const tableColums = [
     {
       name: t('patient_mrn'),
@@ -141,13 +149,13 @@ const PatientBalanceTwoRptTable = ({
       name: t('debit'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.patient_balance?.due_balance) || 0,
+      selector: (row) => getFixedAmountThreeDigit(row?.patient_balance?.due_balance) || 0,
     },
     {
       name: t('Credit'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.patient_balance?.advance_balance) || 0,
+      selector: (row) => getFixedAmountThreeDigit(row?.patient_balance?.advance_balance) || 0,
     },
     {
       name: t('patient_balance'),

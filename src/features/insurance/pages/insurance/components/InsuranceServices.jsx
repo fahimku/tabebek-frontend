@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Autocomplete, Box, Grid, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, TextField, IconButton, Typography  } from '@mui/material';
 import Tab from '@mui/material/Tab';
 import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
+import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import InsuranceServicesModal from './InsuranceServicesModal';
 import {
@@ -20,6 +20,7 @@ import InsuranceServiceActiveTable from './utils/InsuranceServiceActiveTable';
 import InsuranceServiceArchivedTable from './utils/InsuranceServiceArchivedTable';
 import ImportModal from '../../../../../components/ui/ImportModal';
 import AddIcon from '@mui/icons-material/Add';
+import { Info } from '@mui/icons-material'
 
 const InsuranceServices = () => {
   const dispatch = useDispatch();
@@ -110,6 +111,31 @@ const InsuranceServices = () => {
             onChange={(_, { value }) => setInsuranceType(value)}
             renderInput={(params) => <TextField size="small" focused {...params} label="" variant="outlined" />}
           />
+        </Grid>
+        <Grid item xs={9} md={9} sx={{display:"flex", alignItems: "center", justifyContent: "right"}}>
+        <Box sx={{ display: 'flex', alignItems: 'center',justifyContent:"flex-end", gap: 0.5 }}>
+          <IconButton size="small" color="primary">
+              <HtmlTooltip
+                  title={
+                      <Typography variant="caption" color="textSecondary">
+                          Total Services: {insuranceActiveServicesList && insuranceActiveServicesList.length || 0}
+                      </Typography>
+                  }
+              >
+                  <Info fontSize="small" />
+              </HtmlTooltip>
+          </IconButton>
+          <Box
+              sx={{
+                  borderRadius: 1,
+                  p: (t) => t.spacing(0.5,2),
+                  border: (t) => `1px solid ${t.palette.grey[300]}`,
+                  fontSize: '12px',
+              }}
+          >
+              {insuranceActiveServicesList && insuranceActiveServicesList.length || 0}
+          </Box>
+      </Box>
         </Grid>
 
         <Grid item xs={12}>
