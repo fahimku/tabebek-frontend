@@ -572,6 +572,18 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                   </Box>
 
                   {/* Boxes for Long Text (Same Height) */}
+                  <style>
+                    {`
+                      .longtext-box ol, .longtext-box ul {
+                        padding-left: 20px; /* Ensures bullets/numbers are inside */
+                        margin: 0; /* Remove default margins */
+                      }
+
+                      .longtext-box li {
+                        word-wrap: break-word; /* Prevents text overflow */
+                      }
+                    `}
+                  </style>
                   <Box
                     sx={{
                       display: 'flex',
@@ -590,11 +602,15 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           padding: '8px',
                           height: 'auto', // Height adjusts to content
                           minHeight: '100%', // Ensure it stretches to match the taller box
+                          overflow: "hidden", // Ensures content does not overflow
+                          wordWrap: "break-word", // Prevents text from breaking layout
+                          whiteSpace: "normal", // Ensures text wraps correctly
                         }}
                       >
                         {/* Input for English */}
                         {question.longText ? (
                           <Box
+                          className="longtext-box"
                             dangerouslySetInnerHTML={{
                               __html: (question.longText || question?.questionAns || '-') // Ensure it's a string
                                 .replace(/\n\n\n\n/g, '<br><br><br><br>')
@@ -606,6 +622,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           />
                         ) : (
                           <Box
+                          className="longtext-box"
                             dangerouslySetInnerHTML={{
                               __html: (question?.questionAns || '-') // Ensure it's a string
                                 ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
@@ -637,6 +654,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       >
                         {/* Input for Arabic */}
                         <Box
+                          className="longtext-box"
                           dangerouslySetInnerHTML={{ __html: question.longTextArabic || '' }}
                           sx={{
                             direction: 'rtl',
@@ -1941,7 +1959,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         }}
                       >
                         {/* Question Titles */}
-                        <Typography
+                        {/* <Typography
                           variant="p"
                           sx={{
                             fontWeight: '500',
@@ -1969,7 +1987,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               {question?.questionDescriptionArabic}
                             </Typography>
                           )}
-                        </Typography>
+                        </Typography> */}
 
                         <FormControlLabel
                           control={
@@ -2043,7 +2061,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         }}
                       >
                         {/* Question Titles */}
-                        <Typography
+                        {/* <Typography
                           variant="p"
                           sx={{
                             fontWeight: '500',
@@ -2071,7 +2089,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               {question?.questionDescriptionArabic}
                             </Typography>
                           )}
-                        </Typography>
+                        </Typography> */}
 
                         <FormControlLabel
                           control={

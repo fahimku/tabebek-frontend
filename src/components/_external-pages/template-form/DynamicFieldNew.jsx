@@ -1319,10 +1319,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                     <Grid item xs={12}>
                         <Box
                             sx={{
-                                mb: 1,
-                                display: 'flex',
-                                justifyContent: 'space-between', // English left, Arabic right
-                                alignItems: 'center',
+                              display: 'flex',
+                              justifyContent: 'space-between', // English left, Arabic right
+                              alignItems: 'flex-start', // Align titles to the top
+                              gap: '10px', // Add gap between titles
+                              mb: 1, // Margin below titles
                             }}
                         >
                           {(language === 'english' || language === 'both') && (
@@ -1388,6 +1389,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                           sx={{
                                             direction: "ltr",
                                           }}
+                                          readOnly={templateData?.template_type === "For Consent" ? true : false}
                                         />
                                     
                               </>
@@ -1447,11 +1449,25 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         textAlign: "right" 
                                       }}
                                     /> */}
+                                    <style>
+                                      {`
+                                        .arabic-quill .ql-editor {
+                                          direction: rtl !important;
+                                          text-align: right !important;
+                                        }
+                                        
+                                        .arabic-quill .ql-editor::before {
+                                          direction: rtl !important;
+                                          text-align: right !important;
+                                        }
+                                      `}
+                                    </style>
                                     <ReactQuill
+                                      className='arabic-quill'
                                       ref={reactQuillRef} // Correctly passing ref
-                                      style={{ width: "100%" }}
+                                      style={{ width: "100%", textAlign: "right" }}
                                       id={`longText${question.id}_${questionIndex}_`}
-                                      placeholder="أدخل النص الإنجليزي..."
+                                      placeholder="أدخل النص العربي..."
                                       value={question?.longTextArabic || ""}
                                       onChange={(val) => {
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
@@ -1460,7 +1476,9 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         direction: 'rtl',
                                         textAlign: "right" 
                                       }}
+                                      readOnly={templateData?.template_type === "For Consent" ? true : false}
                                     />
+                      
                                 </>
                           </Grid>
                           )}
@@ -2718,7 +2736,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                             {/* Question Titles */}
                               <>
                                     {/* English Title */}
-                                    <Typography
+                                    {/* <Typography
                                         variant="p"
                                         sx={{
                                             fontWeight: '500',
@@ -2734,7 +2752,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             </Typography>
                                         )}
                                         
-                                    </Typography>
+                                    </Typography> */}
                                     {/* Inputs for English and Arabic */}
                                     <Box>
                                       <FormControlLabel
@@ -2805,7 +2823,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               >        
                                 <>
                                     {/* Arabic Title */}                                 
-                                    <Typography
+                                    {/* <Typography
                                         variant="p"
                                         sx={{
                                             fontWeight: '500',
@@ -2822,7 +2840,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             </Typography>
                                         )}
                                         
-                                    </Typography>
+                                    </Typography> */}
                                     
                                     <Box>
                                     <FormControlLabel
