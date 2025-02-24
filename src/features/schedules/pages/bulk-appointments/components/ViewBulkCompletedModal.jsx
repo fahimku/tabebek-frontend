@@ -20,10 +20,14 @@ import MuiSelect from 'src/components/form/MuiSelect';
 import { MultiApptStatus } from '../../appointments/config/AppointmentApi';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { GetBUGenSettingsObjs } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
+  const allowFuture = logedinBusinessunitList[0]?.setting?.allow_future_appt_attendance || false;
 
   const [status, setStatus] = useState('');
 
@@ -40,6 +44,8 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
     setList(singleCompletedBulk?.bulkApppoinent);
   }, [singleCompletedBulk?.bulkApppoinent]);
 
+
+
   const tNoteObj = {
     business_unit_id: singleCompletedBulk?.business_unit_id || '',
     staff_id: singleCompletedBulk?.staff_id || '',
@@ -49,7 +55,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   useEffect(() => {
     dispatch(GetApptStatusBulk('Bulk Appointment'))
       ?.unwrap()
-      .then(({ data: sData }) => {});
+      .then(({ data: sData }) => { });
     const handleCopy = () => {
       setIsCopy(false);
     };
@@ -83,11 +89,12 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
-          <span>{`${row?.staff_information?.name || ''} `}</span>
-        </Tooltip>
-      ),
+      selector: (row) => {
+        console.log(row)
+        return (<Tooltip placement="left" title={`${primaryDoctor ? row?.primary_staff_information?.name : row?.staff_information?.name || ''} `}>
+          <span>{`${primaryDoctor ? row?.primary_staff_information?.name : row?.staff_information?.name || ''} `}</span>
+        </Tooltip>)
+      },
       fixed: true,
     },
     {
@@ -200,15 +207,25 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   };
 
   const disabledRows = (row) => {
-    var sign = null;
-    row?.attendance_template?.content?.sections?.map((i) => {
-      i?.questionsContent?.map((j) => {
-        if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
-          sign = j?.questionAns;
+    let hasSignature = false;
+
+    // Check for signature
+    row?.attendance_template?.content?.sections?.forEach((section) => {
+      section?.questionsContent?.forEach((question) => {
+        if (question?.qType === 'Signature' &&
+          question?.signatureType === 'Draw' &&
+          question?.questionAns) {
+          hasSignature = true;
         }
       });
     });
-    return sign || moment(row?.date).isAfter(moment(), 'day');
+
+    // Date comparison logic
+    const isFutureDate = moment(row?.date).isAfter(moment(), 'day');
+    const dateDisabled = !allowFuture && isFutureDate;
+
+    // Row is disabled if either condition is true
+    return hasSignature || dateDisabled;
   };
 
   const handleSignUnSign = (newValue) => {

@@ -204,11 +204,11 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-            // selectableRows
-            // selectableRowSelected={isSelectedRows}
-            // onSelectedRowsChange={handleRowSelected}
-            // selectableRowsComponent={Checkbox}
-            // selectableRowsComponentProps={selectProps}
+          // selectableRows
+          // selectableRowSelected={isSelectedRows}
+          // onSelectedRowsChange={handleRowSelected}
+          // selectableRowsComponent={Checkbox}
+          // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

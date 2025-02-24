@@ -16,9 +16,19 @@ const SOInvConn = () => {
 
   //   console.log({ soInvConnections });
 
-  const InvText = ({ item , index }) => {
-    var invStr =
-      `PRO - ${item?.performa_number || index + 1}, INV - ${item?.invoice_number}` || `DRFT - ${item?.draft_number}` || '';
+  const InvText = ({ item }) => {
+    var invStr = "";
+    if (item?.invoice_status === "Approved") {
+      if (item?.invoice_number && item?.performa_number) {
+        invStr = `POR - ${item?.performa_number} - INV - ${item?.invoice_number}`;
+      } else if (item?.invoice_number && !item?.performa_number) {
+        invStr = `INV - ${item?.invoice_number}`;
+      } else if (item?.performa_number && !item?.invoice_number) {
+        invStr = `POR - ${item?.performa_number}`;
+      }
+    } else {
+      invStr = `DRAFT - ${item?.draft_number}`;
+    }
     const handleInvMove = () => {
       navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
@@ -53,11 +63,11 @@ const SOInvConn = () => {
         <Grid item xs={12}>
           <List dense="dense">
             {soInvConnections?.length > 0 &&
-              soInvConnections?.map((item,index) => {
+              soInvConnections?.map((item, index) => {
                 return (
                   <ListItem>
                     <UlDot />
-                    <ListItemText primary={<InvText item={item} index={index} />} />
+                    <ListItemText primary={<InvText item={item} />} />
                   </ListItem>
                 );
               })}

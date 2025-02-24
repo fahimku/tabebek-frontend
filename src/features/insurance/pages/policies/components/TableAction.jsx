@@ -14,6 +14,9 @@ const TableAction = ({ selectedItem, fetchList }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
 
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const loginBusinessUnit = logedinBusinessunitList[0]?.id;
+
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [openDelete, setOpenDelete] = React.useState(false);
   const [isConfirm, setIsConfirm] = React.useState(false);
@@ -29,7 +32,7 @@ const TableAction = ({ selectedItem, fetchList }) => {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            fetchList();
+            fetchList(loginBusinessUnit);
             setIsConfirm(false);
             setOpenDelete(false);
           }

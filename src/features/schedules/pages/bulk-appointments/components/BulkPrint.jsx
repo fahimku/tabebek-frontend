@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function BulkPrint({ bulkData }) {
+export default function BulkPrint({ bulkData, primaryDoctor }) {
   var dAmt = 0;
   if (bulkData?.service_information?.bill_type === 'Cash') {
     dAmt = bulkData?.service_information?.net_amount;
@@ -196,9 +196,8 @@ export default function BulkPrint({ bulkData }) {
               </Text>
               <Text
                 style={styles.subTitle}
-              >{`${bulkData?.patient_information?.first_name || ''} ${bulkData?.patient_information?.middle_name || ''} ${
-                bulkData?.patient_information?.family_name || ''
-              } `}</Text>
+              >{`${bulkData?.patient_information?.first_name || ''} ${bulkData?.patient_information?.middle_name || ''} ${bulkData?.patient_information?.family_name || ''
+                } `}</Text>
             </View>
 
             <View style={styles.mtb3}>
@@ -252,7 +251,7 @@ export default function BulkPrint({ bulkData }) {
                 Primary Specialist / Doctor Name /{' '}
                 <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور الأساسي</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.primary_staff_information?.name || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${primaryDoctor ? bulkData?.primary_staff_information?.name : bulkData?.staff_information?.name || '-'}`}</Text>
             </View>
 
             {/* <View style={styles.mtb3}>

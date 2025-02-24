@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton, MenuItem, Typography,Table, TableBody, TableCell,TableHead, TableContainer, TableRow, Paper } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography, Table, TableBody, TableCell, TableHead, TableContainer, TableRow, Paper } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyledDataTable, TableInputWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -28,7 +28,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
-import { KeyboardArrowUp,KeyboardArrowDown } from '@mui/icons-material';
+import { KeyboardArrowUp, KeyboardArrowDown } from '@mui/icons-material';
 
 const BranchSelect = ({ row, index, branchList, handleData, data }) => {
   const [search, setSearch] = useState('');
@@ -140,9 +140,9 @@ const AssignedBusinessUnits = () => {
   var findBusinessUnit = null;
 
   let isDataFetched = false;
-  useEffect(() => {  
+  useEffect(() => {
     // Ensure singleService and id are available before proceeding
-    if (!singleService?.id || !singleService?.sub_classification_id || isDataFetched) return; 
+    if (!singleService?.id || !singleService?.sub_classification_id || isDataFetched) return;
 
     const fetchData = async () => {
       try {
@@ -160,13 +160,13 @@ const AssignedBusinessUnits = () => {
         if (taxResponse?.data?.success) {
           setTaxList(taxResponse?.data?.data);
           const findTax = taxResponse?.data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
-          
+
           // Fetch assign services to branch
           const assignedServicesResponse = await dispatch(GetAssignServicesToBranch(id || singleService?.id)).unwrap();
-          if (assignedServicesResponse?.data?.success) {            
-            
+          if (assignedServicesResponse?.data?.success) {
+
             if (singleService?.service_type === "Laboratory") {
-              
+
               if (assignedServicesResponse?.data?.data?.length) {
                 findBusinessUnit = assignedServicesResponse?.data?.data?.map(investigation => ({
                   business_unit_information: investigation?.business_unit_information,
@@ -228,13 +228,13 @@ const AssignedBusinessUnits = () => {
               setData(assignedServicesResponse?.data?.data?.length > 0
                 ? assignedServicesResponse?.data?.data
                 : [{
-                    price: singleService?.price,
-                    discount: singleService?.discount,
-                    discount_amount: singleService?.discount_amount,
-                    net_amount: singleService?.net_amount,
-                    discount_type: singleService?.discount_type,
-                    tax_information: findTax,
-                  }]
+                  price: singleService?.price,
+                  discount: singleService?.discount,
+                  discount_amount: singleService?.discount_amount,
+                  net_amount: singleService?.net_amount,
+                  discount_type: singleService?.discount_type,
+                  tax_information: findTax,
+                }]
               );
             }
           }
@@ -262,7 +262,7 @@ const AssignedBusinessUnits = () => {
             setSelectedItem();
             setIsConfirm(false);
             setOpenDelete(false);
-  
+
             // Fetch updated assigned services
             dispatch(GetAssignServicesToBranch(id || singleService?.id))
               .unwrap()
@@ -274,52 +274,54 @@ const AssignedBusinessUnits = () => {
                   } else {
                     // No existing data, need to fetch lab investigation services
                     dispatch(BusinessUnitTax()).unwrap()
-                    .then(({ data }) => {console.log(data,"tax");
-                    
-                    if (data?.success) {
-                      setTaxList(data?.data);
-                      const findTax = data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
-                   
-                    console.log(findTax,"findTax");
-                    
-                    dispatch(labInvestigationServicesListBranch(id || singleService?.id))
-                    .unwrap()
-                    .then((labResponse) => {
-                      if (labResponse?.data?.success) {
-                        // Flatten the lab investigation data
-                        const flattenedData1 = labResponse?.data?.data?.reduce((acc, labTest) => {
-                          const investigations = labTest.test_investigation.map((investigation) => ({
-                            ...investigation,
-                            lab_test_title: labTest.title,
-                            lab_test_id: labTest.lab_test_id,
-                          }));
-                          return [...acc, ...investigations];
-                        }, []);
+                      .then(({ data }) => {
+                        console.log(data, "tax");
 
-                        // Set the new data with lab_investigation included
-                        setData([
-                          {
-                            business_unit_information: null,
-                            price: singleService?.price,
-                            discount: singleService?.discount,
-                            discount_amount: singleService?.discount_amount,
-                            net_amount: singleService?.net_amount,
-                            tax_information: findTax,
-                            lab_investigation: flattenedData1 || [],  // Add lab_investigation here
-                          },
-                        ]);
-                      }
-                    });
-                  }});
-                  
-                }
+                        if (data?.success) {
+                          setTaxList(data?.data);
+                          const findTax = data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
+
+                          console.log(findTax, "findTax");
+
+                          dispatch(labInvestigationServicesListBranch(id || singleService?.id))
+                            .unwrap()
+                            .then((labResponse) => {
+                              if (labResponse?.data?.success) {
+                                // Flatten the lab investigation data
+                                const flattenedData1 = labResponse?.data?.data?.reduce((acc, labTest) => {
+                                  const investigations = labTest.test_investigation.map((investigation) => ({
+                                    ...investigation,
+                                    lab_test_title: labTest.title,
+                                    lab_test_id: labTest.lab_test_id,
+                                  }));
+                                  return [...acc, ...investigations];
+                                }, []);
+
+                                // Set the new data with lab_investigation included
+                                setData([
+                                  {
+                                    business_unit_information: null,
+                                    price: singleService?.price,
+                                    discount: singleService?.discount,
+                                    discount_amount: singleService?.discount_amount,
+                                    net_amount: singleService?.net_amount,
+                                    tax_information: findTax,
+                                    lab_investigation: flattenedData1 || [],  // Add lab_investigation here
+                                  },
+                                ]);
+                              }
+                            });
+                        }
+                      });
+
+                  }
                 }
               });
           }
         });
     }
-  }, [isConfirm, dispatch]);  
-  
+  }, [isConfirm, dispatch]);
+
   // useEffect(() => {
   //   // if (id || singleService?.id) {
   //   //   dispatch(ViewSingleService(id || isServiceClone)).then((data) => {});
@@ -367,7 +369,7 @@ const AssignedBusinessUnits = () => {
   //       .unwrap()
   //       .then(({ data }) => {
   //         console.log(data,"response");
-          
+
   //         if (data?.success) {   
   //           if (singleService?.service_type === "Laboratory") {
   //             if (data?.data?.length) {
@@ -398,7 +400,7 @@ const AssignedBusinessUnits = () => {
   //                   let totalDiscount = 0;
   //                   let totalNetAmount = 0;
   //                   let totalDiscountAmount = 0;
-        
+
   //                   data?.data.forEach((labTest) => {
   //                     labTest.test_investigation.forEach((investigation) => {
   //                       totalPrice += investigation.price;
@@ -407,7 +409,7 @@ const AssignedBusinessUnits = () => {
   //                       totalDiscountAmount += investigation.discount_amount;
   //                     });
   //                   });
-        
+
   //                   setData((prevData) => [
   //                     ...prevData,
   //                       {
@@ -421,7 +423,7 @@ const AssignedBusinessUnits = () => {
   //                         tax_information: findTax,
   //                     },
   //                   ]);
-                    
+
   //                 }
   //               });
   //           }
@@ -443,13 +445,13 @@ const AssignedBusinessUnits = () => {
   //             ]);
   //           }
   //           }
-              
-            
+
+
   //         }
   //       });
   //   }
   // }, []);
-  
+
   // useEffect(() => {
   //   if (isConfirm) {
   //     dispatch(
@@ -495,7 +497,7 @@ const AssignedBusinessUnits = () => {
     if (isInvConfirm) {
       const removeItem = flattenedData.filter((item, i) => item.id !== selectedInvItem.id);
       setFlattenedData(removeItem);
-      
+
       const lab_investigation = transformData(removeItem);
       var arr = [];
       data?.forEach((i) => {
@@ -515,44 +517,44 @@ const AssignedBusinessUnits = () => {
         branch: arr,
       };
       dispatch(
-        labInvestigationDeleteServices({id : selectedInvItem?.investigation_id})
+        labInvestigationDeleteServices({ id: selectedInvItem?.investigation_id })
       )
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             dispatch(AssignServicesToBranch(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setSelectedInvItem();
-            setIsInvConfirm(false);
-            setOpenInvDelete(false);
-            // dispatch(GetAssignServicesToBranch(id || singleService?.id))
-            // .unwrap()
-            // .then(({ data }) => {
-            //   if (data?.success) {
-            //     if (data?.data?.length > 0) {
-            //       setData(data?.data);
-            //     } else {
-            //       setData([
-            //         ...data?.data,
-            //         {
-            //           business_unit_information: null,
-            //           price: singleService?.price,
-            //           discount: singleService?.discount,
-            //           discount_amount: singleService?.discount_amount,
-            //           net_amount: singleService?.net_amount,
-            //           tax_information: findTax,
-            //         },
-            //       ]);
-            //     }
-            //   }
-            // });
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setSelectedInvItem();
+                  setIsInvConfirm(false);
+                  setOpenInvDelete(false);
+                  // dispatch(GetAssignServicesToBranch(id || singleService?.id))
+                  // .unwrap()
+                  // .then(({ data }) => {
+                  //   if (data?.success) {
+                  //     if (data?.data?.length > 0) {
+                  //       setData(data?.data);
+                  //     } else {
+                  //       setData([
+                  //         ...data?.data,
+                  //         {
+                  //           business_unit_information: null,
+                  //           price: singleService?.price,
+                  //           discount: singleService?.discount,
+                  //           discount_amount: singleService?.discount_amount,
+                  //           net_amount: singleService?.net_amount,
+                  //           tax_information: findTax,
+                  //         },
+                  //       ]);
+                  //     }
+                  //   }
+                  // });
+                }
+              });
           }
         });
-          }
-        });
-      
+
 
       // dispatch(
       //   labInvestigationDeleteServices({id : selectedInvItem?.investigation_id})
@@ -605,10 +607,8 @@ const AssignedBusinessUnits = () => {
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
-      // console.log('%');
       handledisc(row, index, newValue);
     } else if (row?.discount_type === 'AMT') {
-      // console.log('AMT');
       handlediscAmt(row, index, newValue);
     } else {
       console.log(t('something_went_wrong'));
@@ -686,16 +686,16 @@ const AssignedBusinessUnits = () => {
   const tableColums = [
     ...(singleService?.service_type === "Laboratory"
       ? [
-          {
-            name: t('expand'),
-            cell: (row, index) => (
-              <IconButton onClick={() => handleRowExpand(index)}>
-                {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-              </IconButton>
-            ),
-            button: true,
-          },
-        ]
+        {
+          name: t('expand'),
+          cell: (row, index) => (
+            <IconButton onClick={() => handleRowExpand(index)}>
+              {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+            </IconButton>
+          ),
+          button: true,
+        },
+      ]
       : []),
     {
       name: t('Branch'),
@@ -783,9 +783,9 @@ const AssignedBusinessUnits = () => {
     {
       name: t('action'),
       cell: (row, index) => (
-        <IconButton 
-        disabled={row?.business_unit_information ? false : true}
-        onClick={() => handleDeleteRow(row)}>
+        <IconButton
+          disabled={row?.business_unit_information ? false : true}
+          onClick={() => handleDeleteRow(row)}>
           <DeleteIcon />
         </IconButton>
       ),
@@ -813,6 +813,7 @@ const AssignedBusinessUnits = () => {
           price: singleService?.price,
           discount: singleService?.discount,
           discount_amount: singleService?.discount_amount,
+          discount_type: singleService?.discount_type || "%",
           net_amount: singleService?.net_amount,
           tax_information: findTax,
         },
@@ -836,22 +837,22 @@ const AssignedBusinessUnits = () => {
     }
   };
 
-  const transformData = (data) => {    
-    const groupedData = data.reduce((acc, currentItem) => {      
+  const transformData = (data) => {
+    const groupedData = data.reduce((acc, currentItem) => {
       const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
-      
+
       const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
-      
+
       const investigationData = {
         service_investigate_id: id,
-        investigation_id : investigation_id,
+        investigation_id: investigation_id,
         price: Number(price),
-        discount_type : discount_type || "%",
-        discount : Number(discount) || 0,
-        discount_amount : Number(discount_amount) || 0,
+        discount_type: discount_type || "%",
+        discount: Number(discount) || 0,
+        discount_amount: Number(discount_amount) || 0,
         net_amount: net_amount ? getFixedAmount(net_amount) : 0,
       };
-  
+
       if (existingLabTest) {
         existingLabTest.test_investigation.push(investigationData);
       } else {
@@ -860,18 +861,18 @@ const AssignedBusinessUnits = () => {
           test_investigation: [investigationData]
         });
       }
-  
+
       return acc;
     }, []);
-  
+
     return groupedData;
   };
 
-  const handleSave = () => {    
+  const handleSave = () => {
     // const lab_investigation = transformData(flattenedData);
     var lastObj = data[data?.length - 1];
-    console.log(lastObj,"lastObj");
-    
+    console.log(lastObj, "lastObj");
+
     if (
       lastObj?.business_unit_information?.id &&
       // !lastObj?.price &&
@@ -896,7 +897,7 @@ const AssignedBusinessUnits = () => {
       const body = {
         service_id: id || singleService?.id,
         branch: arr,
-      };      
+      };
       dispatch(AssignServicesToBranch(body))
         .unwrap()
         .then(({ data }) => {
@@ -905,75 +906,75 @@ const AssignedBusinessUnits = () => {
             setIsConfirm(false);
             setOpenDelete(false);
             dispatch(GetAssignServicesToBranch(id || singleService?.id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                // if (data?.data?.length > 0) {
-                //   setData(data?.data);
-                // } else {
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  // if (data?.data?.length > 0) {
+                  //   setData(data?.data);
+                  // } else {
                   if (data?.data?.length) {
                     findBusinessUnit = data?.data?.map(investigation => ({
                       business_unit_information: investigation?.business_unit_information,
                       business_unit_id: investigation?.business_unit_id,
                       service_id: investigation?.service_id
                     }));
-                  dispatch(labInvestigationServicesListBranch(id || singleService?.id)).unwrap()
-                  .then(({ data }) => {
-                  if (data?.success) {
-    
-                    const flattenedData1 = data?.data?.reduce((acc, labTest) => {
-                      const investigations = labTest.test_investigation.map(investigation => ({
-                        ...investigation,
-                        lab_test_title: labTest.title,
-                        lab_test_id: labTest.lab_test_id,
-                      }));
-                      return [...acc, ...investigations];
-                    }, []);
+                    dispatch(labInvestigationServicesListBranch(id || singleService?.id)).unwrap()
+                      .then(({ data }) => {
+                        if (data?.success) {
 
-                    console.log(findBusinessUnit,"findBusinessUnit");
-                    setData((prevData) => 
-                      prevData.map(item => {
-                        // Check if the business_unit_id matches and update that item
-                        if (item.business_unit_information.id === (findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined)) {
-                          return {
-                            ...item,
-                            business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : item.business_unit_id,
-                            business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : item.business_unit_information,
-                            service_id: findBusinessUnit ? findBusinessUnit[0]?.service_id : item.service_id,
-                            lab_investigation: flattenedData1 || item.lab_investigation,  // Update the lab_investigation field
-                          };
+                          const flattenedData1 = data?.data?.reduce((acc, labTest) => {
+                            const investigations = labTest.test_investigation.map(investigation => ({
+                              ...investigation,
+                              lab_test_title: labTest.title,
+                              lab_test_id: labTest.lab_test_id,
+                            }));
+                            return [...acc, ...investigations];
+                          }, []);
+
+                          console.log(findBusinessUnit, "findBusinessUnit");
+                          setData((prevData) =>
+                            prevData.map(item => {
+                              // Check if the business_unit_id matches and update that item
+                              if (item.business_unit_information.id === (findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined)) {
+                                return {
+                                  ...item,
+                                  business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : item.business_unit_id,
+                                  business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : item.business_unit_information,
+                                  service_id: findBusinessUnit ? findBusinessUnit[0]?.service_id : item.service_id,
+                                  lab_investigation: flattenedData1 || item.lab_investigation,  // Update the lab_investigation field
+                                };
+                              }
+                              // If it doesn't match, return the original item
+                              return item;
+                            })
+                          );
+
+                          // setData(() => [
+                          //   ....data,
+                          //   {
+                          //     business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
+                          //     business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
+                          //     service_id: findBusinessUnit ? findBusinessUnit[0]?.service_id : undefined,
+                          //     lab_investigation: flattenedData1 || []
+                          //   },
+                          // ]);
                         }
-                        // If it doesn't match, return the original item
-                        return item;
                       })
-                    );
-    
-                    // setData(() => [
-                    //   ....data,
-                    //   {
-                    //     business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
-                    //     business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
-                    //     service_id: findBusinessUnit ? findBusinessUnit[0]?.service_id : undefined,
-                    //     lab_investigation: flattenedData1 || []
-                    //   },
-                    // ]);
-                  }
-                  })
                   }
                   else {
                     setData(data?.data);
-                  }            
-                // }
-              }
-            });
+                  }
+                  // }
+                }
+              });
           }
         });
     } else {
       toast.warn('Please fill data first.');
     }
-  };  
+  };
 
-  console.log(data,"data");
+  console.log(data, "data");
   const handleInvestigationChange = (row, investigation, field, value) => {
     const updatedData = data.map(item => {
       if (item === row) {
@@ -983,7 +984,7 @@ const AssignedBusinessUnits = () => {
             const newPrice = field === 'price' ? value : inv.price;
             const newDiscount = field === 'discount' ? value : inv.discount;
             const newDiscountType = field === 'discType' ? value : inv.discount_type;
-            
+
             // Calculate discount_amount based on discount type
             let newDiscountAmount;
             if (newDiscountType === '%') {
@@ -991,9 +992,9 @@ const AssignedBusinessUnits = () => {
             } else if (newDiscountType === 'AMT') {
               newDiscountAmount = newDiscount;
             }
-  
+
             const newNetAmount = newPrice - newDiscountAmount;
-  
+
             return {
               ...inv,
               [field]: value,
@@ -1004,13 +1005,13 @@ const AssignedBusinessUnits = () => {
           }
           return inv;
         });
-  
+
         // Calculate new totals for the row
         const totalPrice = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.price), 0);
         const totalDiscount = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.discount), 0);
         const totalDiscountAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.discount_amount, 0);
         const totalNetAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.net_amount, 0);
-  
+
         // Return updated row with new totals
         return {
           ...item,
@@ -1023,7 +1024,7 @@ const AssignedBusinessUnits = () => {
       }
       return item;
     });
-  
+
     setData(updatedData); // Update the data state with the new totals
   };
 
@@ -1033,21 +1034,21 @@ const AssignedBusinessUnits = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Box sx={inputStyle}>
-               <DataTable
-                  title=""
-                  columns={tableColums}
-                  data={data}
-                  direction="auto"
-                  responsive
-                  subHeaderAlign="right"
-                  subHeaderWrap
-                  fixedHeader
-                  highlightOnHover
-                  pointerOnHover
-                  customStyles={customStyles}
-                />
-                {data?.map((row, index) => (
-                  expandedRow === index && (
+              <DataTable
+                title=""
+                columns={tableColums}
+                data={data}
+                direction="auto"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+              />
+              {data?.map((row, index) => (
+                expandedRow === index && (
                   <div key={index} style={{ padding: '10px' }}>
                     {/* Table for Lab Investigations */}
                     <Table>
@@ -1085,20 +1086,20 @@ const AssignedBusinessUnits = () => {
                                   disabled={false}
                                   changehandler={(newValue) => handleInvestigationChange(row, investigation, "discount", newValue)}
                                 />
-                                  <Box className="discDropDown">
-                                    <MuiSelect
-                                      label=""
-                                      name="discountType"
-                                      value={investigation?.discount_type || '%'}
-                                      changeHandler={(newValue) => handleInvestigationChange(row, investigation, 'discType', newValue)}
-                                    >
-                                      {['%', 'AMT'].map((option) => (
-                                        <MenuItem key={option} value={option}>
-                                          {option}
-                                        </MenuItem>
-                                      ))}
-                                    </MuiSelect>
-                                  </Box>
+                                <Box className="discDropDown">
+                                  <MuiSelect
+                                    label=""
+                                    name="discountType"
+                                    value={investigation?.discount_type || '%'}
+                                    changeHandler={(newValue) => handleInvestigationChange(row, investigation, 'discType', newValue)}
+                                  >
+                                    {['%', 'AMT'].map((option) => (
+                                      <MenuItem key={option} value={option}>
+                                        {option}
+                                      </MenuItem>
+                                    ))}
+                                  </MuiSelect>
+                                </Box>
                               </TableInputWrapper>
                             </TableCell>
                             <TableCell style={{ width: '12rem' }}>{getFixedAmount(investigation?.net_amount || 0) || 0}</TableCell>
@@ -1107,8 +1108,8 @@ const AssignedBusinessUnits = () => {
                       </TableBody>
                     </Table>
                   </div>
-                  )
-                ))}
+                )
+              ))}
             </Box>
           </Grid>
           <Grid item xs={12}>
@@ -1125,10 +1126,10 @@ const AssignedBusinessUnits = () => {
               />
             )}
           </Grid>
-        
+
         </Grid>
         <Grid item xs={12} textAlign="right">
-            {/* <MuiSubmitBtn
+          {/* <MuiSubmitBtn
               variant="contained"
               textSize="1rem"
               marginLeft="0px"
@@ -1138,14 +1139,14 @@ const AssignedBusinessUnits = () => {
               text={t('Refresh')}
               onClick={() => handleAddMore()}
             /> */}
-            <MuiSubmitBtn
-              variant="contained"
-              textSize="1rem"
-              marginLeft="0px"
-              type="button"
-              text={t('save')}
-              onClick={() => handleSave()}
-            />
+          <MuiSubmitBtn
+            variant="contained"
+            textSize="1rem"
+            marginLeft="0px"
+            type="button"
+            text={t('save')}
+            onClick={() => handleSave()}
+          />
         </Grid>
       </Box>
       {openDelete && (

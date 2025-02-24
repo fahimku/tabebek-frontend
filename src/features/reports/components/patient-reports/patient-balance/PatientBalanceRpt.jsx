@@ -50,7 +50,7 @@ const PatientBalanceRpt = () => {
     patient_id: (filtersPatientBalance.patient_id && filtersPatientBalance.patient_id?.id) || '',
     start_date: filtersPatientBalance.start_date || '',
     end_date: filtersPatientBalance.end_date || '',
-    bill_type: 'Cash',
+    bill_type: '',
   };
 
   const fetchList = () => {
@@ -58,7 +58,7 @@ const PatientBalanceRpt = () => {
     body.patient_id = (filtersPatientBalance.patient_id && filtersPatientBalance.patient_id?.id) || '';
     body.start_date = getDateFormate(filtersPatientBalance.start_date) || '';
     body.end_date = getDateFormate(filtersPatientBalance.end_date) || '';
-    body.bill_type = 'Cash';
+    body.bill_type = '';
 
     dispatch(GetPatientBalanceReport(body))
       .unwrap()
@@ -100,48 +100,53 @@ const PatientBalanceRpt = () => {
   const downloadExcel = async () => {
     // Flatten the array
     // let count = 0;
-    const flattenedArray =
-      patientBalancesList?.data &&
-      patientBalancesList?.data?.length > 0 &&
-      patientBalancesList?.data?.reduce((result, row) => {
-        // Add speciality to the result array
-        // count = count + 1;
-        result.push([
-          // count,
-          row?.patient_mrn || '',
-          ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
-          row?.iqama_id_no || '',
-          row?.phone || '',
-          row?.id_type || '',
-          row?.gender || '',
-          row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
-          row.bill_type || '',
-          row?.name || '',
-          getFixedAmount(row?.balance_amount) || 0,
-        ]);
+    dispatch(GetPatientBalanceReport(body)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        const flattenedArray =
+          patientBalancesList?.data &&
+          patientBalancesList?.data?.length > 0 &&
+          patientBalancesList?.data?.reduce((result, row) => {
+            // Add speciality to the result array
+            // count = count + 1;
+            result.push([
+              // count,
+              row?.patient_mrn || '',
+              ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+              row?.iqama_id_no || '',
+              row?.phone || '',
+              row?.id_type || '',
+              row?.gender || '',
+              row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
+              row.bill_type || '',
+              row?.name || '',
+              getFixedAmount(row?.balance_amount) || 0,
+            ]);
 
-        return result;
-      }, []);
+            return result;
+          }, []);
 
-    await handleDownloadXLSX(
-      [
-        [
-          // 'Serial No',
-          'Patient MRN',
-          'Patient Name',
-          'Iqama / ID',
-          'Phone',
-          'Id Type',
-          'Gender',
-          'Date Of Birth',
-          'Bill Type',
-          'Nationality',
-          'Balance',
-        ],
-        ...(flattenedArray || []),
-      ],
-      'Patient-balance'
-    );
+        handleDownloadXLSX(
+          [
+            [
+              // 'Serial No',
+              'Patient MRN',
+              'Patient Name',
+              'Iqama / ID',
+              'Phone',
+              'Id Type',
+              'Gender',
+              'Date Of Birth',
+              'Bill Type',
+              'Nationality',
+              'Balance',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'Patient-balance'
+        );
+      }
+    })
+
   };
 
   // const pName = (option) =>
@@ -153,9 +158,8 @@ const PatientBalanceRpt = () => {
 
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   const filters = (

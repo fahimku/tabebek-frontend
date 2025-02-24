@@ -6,8 +6,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DynamicFieldPrint from './DynamicFieldPrint';
 
-const TemplatePDFPrint = ({templateData, printedName}) => {
-
+const TemplatePDFPrint = ({ templateData, created_by }) => {
   const tableColums = [
     {
       name: '#',
@@ -69,7 +68,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
   const isShowNotes = templateData?.template_informaion?.print_added_notes;
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
-  
+
   if (!templateData) {
     return '';
   }
@@ -93,12 +92,14 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
           width: '100%',
         }}
       >
-        <Typography variant="subtitle1" fontWeight="500" >
+        <Typography variant="subtitle1" fontWeight="500">
           {templateData?.template_information?.name}
         </Typography>
 
         <Stack direction="column" alignItems="end">
-          <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
+          {templateData?.business_unit_information?.image && (
+            <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
+          )}
           <Typography variant="body2">{templateData?.business_unit_information?.name} </Typography>
         </Stack>
       </Box>
@@ -203,14 +204,69 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                 </Typography>
               </Box>
             )}
-            <Box className="pData">
-              <Typography className="leftText" component="p">
-                Speciality:
-              </Typography>
-              <Typography className="rightText" component="p">
-                {templateData?.specialty_information?.name || ''}
+          </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <Box
+            sx={{
+              border: '1px solid #f4f6f8',
+              borderRadius: '5px',
+              '.pTitle': {
+                display: 'flex',
+                alignItems: 'center',
+                padding: '2px 5px',
+                backgroundColor: '#f4f6f8',
+                fontSize: '12px',
+                minHeight: '32px',
+                background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
+              },
+              '.pData': {
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '2px 5px',
+                '.leftText': {
+                  width: { xs: '25%', md: '40%' },
+                  textAlign: 'left',
+                  fontSize: '12px',
+                },
+                '.centerText': {
+                  width: { xs: '50%', md: '40%' },
+                  textAlign: 'center',
+                  fontSize: '12px',
+                },
+                '.rightText': {
+                  width: { xs: '25%', md: '40%' },
+                  textAlign: 'right',
+                  fontSize: '12px',
+                  direction: 'rtl', // Ensures Arabic text flows correctly
+                },
+              },
+            }}
+          >
+            <Box className="pTitle">
+              <Typography variant="p" fontWeight="500">
+                Practitioner Information
               </Typography>
             </Box>
+            <Box className="pData">
+              <Typography className="leftText" component="p">
+                Full Name:
+              </Typography>
+              <Typography className="rightText" component="p">
+                {templateData?.practitioner_information?.name || '-'}
+              </Typography>
+            </Box>
+            {templateData?.template_information?.include_patient_medicare && (
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  Specilaity
+                </Typography>
+                <Typography className="rightText" component="p">
+                  {templateData?.specialty_information?.name || '-'}
+                </Typography>
+              </Box>
+            )}
           </Box>
         </Grid>
         <Grid item xs={12}>
@@ -224,9 +280,21 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
         </Grid>
       </Grid>
       <DynamicFieldPrint templateData={templateData} content={templateData?.content} isShowNotes={isShowNotes} />
-      <Box sx={{ margin: '80px auto', width: '100%', textAlign: 'center', width:"150px", height:"150px" }}>
-        <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
-      </Box>
+      {created_by && (
+        <Box mt={1} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 400, fontSize: 12 }}>
+            Created By :{' '}
+          </Typography>{' '}
+          <Typography variant="subtitle2" sx={{ fontWeight: 500 }}>
+            {created_by}
+          </Typography>
+        </Box>
+      )}
+      {templateData?.business_unit_information?.stamp && (
+        <Box sx={{ margin: '0 auto', width: '100%', textAlign: 'center', width: '100px', height: '100px' }}>
+          <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
+        </Box>
+      )}
     </Box>
   );
 };
