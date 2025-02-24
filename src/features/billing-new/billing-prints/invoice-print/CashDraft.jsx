@@ -5,7 +5,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 import moment from 'moment';
 // utils
-
+import { paidStatus, symbolSAR } from 'src/constants/images';
 // ----------------------------------------------------------------------
 
 export default function CashDraft({ invoice, printedName }) {
@@ -14,18 +14,6 @@ export default function CashDraft({ invoice, printedName }) {
   const patientInfo = invoice?.patient_information || null;
   const buId = invoice?.business_unit_id;
 
-  const branchStampSource =
-    buId === 77
-      ? dammamStamp
-      : buId === 85
-        ? khobarStamp
-        : buId === 87
-          ? jubailStamp
-          : buId === 88
-            ? qatefStamp
-            : buId === 83
-              ? ahsaaStamp
-              : null;
 
   return (
     <Document>
@@ -45,9 +33,8 @@ export default function CashDraft({ invoice, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                patientInfo?.family_name || ''
-              }`}</Text>
+              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -108,7 +95,7 @@ export default function CashDraft({ invoice, printedName }) {
                 Total due. / <Text style={printstyles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
               <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                SAR. {invoice?.cash_invoice_information?.pending_amount || 0}
+                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{invoice?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -254,7 +241,9 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.gross_amount) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.gross_amount.toFixed(2) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -266,7 +255,9 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.discount_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.discount_amount.toFixed(2) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -278,7 +269,9 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.before_vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.before_vat.toFixed(2) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -290,7 +283,10 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.vat.toFixed(2) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -302,7 +298,9 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.net_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.net_amount.toFixed(2) || 0}</Text>
+                </Text>
               </View>
             </View>
             {invoice?.payment_method?.length > 0 &&
@@ -317,7 +315,9 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <Text style={printstyles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                        <Text style={printstyles.titleArabic1}>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.payment_method.toFixed(2) || 0}</Text>
+                        </Text>
                       </View>
                     </View>
                     <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -328,6 +328,9 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                        <Text style={printstyles.titleArabic1}>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.amount.toFixed(2) || 0}</Text>
+                        </Text>
                         <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
                       </View>
                     </View>
@@ -339,7 +342,9 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <Text style={printstyles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                        <Text style={printstyles.titleArabic1}>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.payment_transaction_id.toFixed(2) || 0}</Text>
+                        </Text>
                       </View>
                     </View>
                   </>
@@ -365,7 +370,7 @@ export default function CashDraft({ invoice, printedName }) {
             <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
           </View>
         )}
-        
+
         {/* page numbering */}
         {printedName && (
           <Text style={printstyles.createdBy} fixed>

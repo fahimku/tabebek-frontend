@@ -11,7 +11,7 @@ import CashInsurancePrint from '../invoicesPrintFormates/CashInsurancePrint';
 import CashCreditPrint from '../invoicesPrintFormates/CashCreditPrint';
 import CashPrint from '../invoicesPrintFormates/CashPrint';
 import { GenerateInvoicePdf } from '../../config/BillingApi';
-import { useState } from 'react'; 
+import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 
@@ -178,9 +178,8 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
             <CollapseStyle>
               <Typography className="title">{t('name')}:</Typography>
               <Typography className="content">
-                {`${selectedItem?.patient_information?.patient_mrn || ''} - ${
-                  selectedItem?.patient_information?.first_name || ''
-                } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
+                {`${selectedItem?.patient_information?.patient_mrn || ''} - ${selectedItem?.patient_information?.first_name || ''
+                  } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
               </Typography>
             </CollapseStyle>
             <CollapseStyle>
@@ -189,7 +188,7 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('nationality')}:</Typography>
-              <Typography className="content">{selectedItem?.patient_information?.name || '-'}</Typography>
+              <Typography className="content">{selectedItem?.patient_information?.country_information?.name || '-'}</Typography>
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('bill_type')}:</Typography>
@@ -214,11 +213,11 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
               <>
                 <CollapseStyle>
                   <Typography className="title">{t('created_by')}:</Typography>
-                    <Typography className="content">{`${selectedItem?.invoice_information?.created_by} ${selectedItem?.create_date}` || '-'}</Typography>
+                  <Typography className="content">{`${selectedItem?.invoice_information?.created_by} ${selectedItem?.create_date}` || '-'}</Typography>
                 </CollapseStyle>
                 <CollapseStyle>
                   <Typography className="title">{t('approved_by')}:</Typography>
-                    <Typography className="content">{`${selectedItem?.invoice_information?.approved_by} ${selectedItem?.approved_date}` || '-'}</Typography>
+                  <Typography className="content">{`${selectedItem?.invoice_information?.approved_by} ${selectedItem?.approved_date}` || '-'}</Typography>
                 </CollapseStyle>
               </>
             )}

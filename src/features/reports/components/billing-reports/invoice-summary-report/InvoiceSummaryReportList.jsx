@@ -237,9 +237,6 @@ const InvoiceSummaryReportList = () => {
                 );
             });
 
-        body.start_date = 0;
-        body.limit = rowsPerPage;
-
     }
 
     const filters = (

@@ -9,20 +9,32 @@ const DiscountRptTableFooter = ({ calcInfo }) => {
     <>
       <Box sx={calcWrapper}>
         <Box className="calclbl">
-          <Box>{t('gross_amount_total')}</Box>
-          <Box className="calcvalue">{getFixedAmount(calcInfo?.grossAmountTotal) || 0}</Box>
+          <Box>{t('Unit Price')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalUnitPrice) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>{t('discount_amount_total')}</Box>
-          <Box className="calcvalue">{getFixedAmount(calcInfo?.discountAmountTotal) || 0}</Box>
+          <Box>{t('Gross Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalDiscuentAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>{t('vat_amount_total')}</Box>
-          <Box className="calcvalue">{getFixedAmount(calcInfo?.vatAmountTotal) || 0}</Box>
+          <Box>{t('Discount Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalDiscuentAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>{t('net_amount_total')}</Box>
-          <Box className="calcvalue">{getFixedAmount(calcInfo?.netTotal) || 0}</Box>
+          <Box>{t('Before Vat Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalBeforeVat) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>{t(' Vat Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalPatientVatAmt + calcInfo?.totalInsCreditVatAmt) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>{t('Vat Exemption Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalPatientVatExemptAmt + calcInfo?.totalInsCreditVatExemptAmt) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>{t('Net Amount')}</Box>
+          <Box className="calcvalue">{getFixedAmount(calcInfo?.totalNetAMount) || 0}</Box>
         </Box>
       </Box>
     </>
