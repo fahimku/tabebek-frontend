@@ -32,7 +32,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             <Text style={printstyles.headArabic}>معلومات مالية</Text>
           </View>
 
-          <Image source={printObj?.businessUnitInfo?.image} style={{ height: 40 }} alt="business unit image" />
+          <Image source={printObj?.businessUnitInfo?.image} style={{ height: 70 }} alt="business unit image" />
         </View>
        
         <View style={[printstyles.gridContainer, { marginTop: -45 }]}>
@@ -147,6 +147,17 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
                 </>
               );
             })}
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 20 }}>
+            {printObj?.businessUnitInfo?.signature && (
+              <Image
+                source={printObj?.businessUnitInfo?.signature || '-'}
+                style={{ height: 70, marginRight: 2 }}
+              />
+            )}
+            {printObj?.businessUnitInfo?.stamp && (
+              <Image source={printObj?.businessUnitInfo?.stamp || '-'} style={{ height: 70, marginLeft: 2 }} />
+            )}
           </View>
         </View>
         {/* page numbering */}
