@@ -248,7 +248,7 @@ const CashSODetails = () => {
           });
 
 
-          console.log(billArr);
+          // console.log(billArr);
           var obj = {
             staff_id: newObj?.to_staff_information || '',
             staff_type: {
@@ -284,7 +284,7 @@ const CashSODetails = () => {
           );
           handleIsMultipleData(newObj);
         };
-        console.log(newObj);
+        // console.log(newObj);
         dispatch(setSOLoading(false));
       });
   };
@@ -395,6 +395,7 @@ const CashSODetails = () => {
       });
   };
 
+
   const handleSODraft = (dId) => {
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
@@ -440,7 +441,6 @@ const CashSODetails = () => {
       });
   };
 
-  console.log(state);
 
 
   useEffect(() => {

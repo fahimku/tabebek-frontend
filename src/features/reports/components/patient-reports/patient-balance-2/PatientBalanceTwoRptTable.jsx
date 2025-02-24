@@ -28,34 +28,82 @@ const PatientBalanceTwoRptTable = ({
 
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [isGreen, setIsGreen] = useState(undefined);
 
+  // var pBalance = <>0</>;
+  // let openingBalance = 0;
+  const calculateBalance = (advance, due, isOpeningGreen) => {
+    if (advance > due) {
+      const value = advance - due;
+      return { value, color: 'green', formatted: `(${value})` };
+    } else {
+      const value = due - advance;
+      return { value, color: 'red', formatted: `${value}` };
+    }
+  };
   const PBalance = ({ row }) => {
-    var pBalance = <>0</>;
-    if (row?.patient_balance?.advance_balance > row?.patient_balance?.due_balance) {
-      var value = row?.patient_balance?.advance_balance - row?.patient_balance?.due_balance;
-      pBalance = (
-        <Box
-          sx={{
-            color: '#008000',
-          }}
-        >
-          {`(${getFixedAmount(value) || 0})` || 0}
-        </Box>
-      );
-    }
-    if (row?.patient_balance?.due_balance > row?.patient_balance?.advance_balance) {
-      var value = row?.patient_balance?.due_balance - row?.patient_balance?.advance_balance;
-      pBalance = (
-        <Box
-          sx={{
+    // Calculate opening balance
+    const opening = calculateBalance(
+      row?.patient_opening_balance?.advance_balance,
+      row?.patient_opening_balance?.due_balance,
+      true
+    );
+
+    // Calculate current balance
+    const current = calculateBalance(
+      row?.patient_balance?.advance_balance,
+      row?.patient_balance?.due_balance,
+      false
+    );
+
+    let finalBalance;
+
+    if (opening.color === 'green') {
+      if (current.color === 'green') {
+        finalBalance = {
+          value: opening.value + current.value,
+          color: 'green',
+        };
+      } else {
+        if (current.value > opening.value) {
+          finalBalance = {
+            value: current.value - opening.value,
             color: 'red',
-          }}
-        >
-          {`${getFixedAmount(value)}` || 0}
-        </Box>
-      );
+          };
+        } else {
+          finalBalance = {
+            value: opening.value - current.value,
+            color: 'green',
+          };
+        }
+      }
+    } else {
+      if (current.color === 'red') {
+        finalBalance = {
+          value: opening.value + current.value,
+          color: 'red',
+        };
+      } else {
+        if (current.value > opening.value) {
+          finalBalance = {
+            value: current.value - opening.value,
+            color: 'green',
+          };
+        } else {
+          finalBalance = {
+            value: opening.value - current.value,
+            color: 'red',
+          };
+        }
+      }
     }
-    return pBalance || 0;
+    return (
+      <Box sx={{ color: finalBalance.color }}>
+        {finalBalance.color === 'green'
+          ? `(${finalBalance.value})`
+          : finalBalance.value}
+      </Box>
+    );
   };
 
   const getFixedAmountThreeDigit = (value) => {
@@ -144,6 +192,25 @@ const PatientBalanceTwoRptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
+    },
+    {
+      name: t("Opening Balance [Till Date]"),
+      sortable: false,
+      omit: false,
+      selector: row => {
+        const balance = calculateBalance(
+          row?.patient_opening_balance?.advance_balance,
+          row?.patient_opening_balance?.due_balance,
+          true
+        );
+
+        return (
+          <Box sx={{ color: balance.color }}>
+            {balance.formatted}
+          </Box>
+        );
+      },
+      width: "16rem"
     },
     {
       name: t('debit'),

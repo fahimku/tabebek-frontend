@@ -25,8 +25,10 @@ import {
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
+import { useSelector } from 'react-redux';
 
 const BulkAttendanceRange = ({ row }) => {
+
   const usedValue = row?.attendance_template_count || 0;
   const totalValue = row?.quantity || 1; // Avoid division by zero
   const ProgressValue = Math.min(Math.max(parseInt((usedValue / totalValue) * 100), 0), 100); // Clamp between 0-100
@@ -76,6 +78,9 @@ const isExpiredSO = (row) => {
 };
 
 const BulkPrintComp = ({ row }) => {
+  const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
   const dispatch = useDispatch();
   const [printAbleBulk, setPrintAbleBulk] = useState({});
   const handleOpenPreview = useCallback((selectedId) => {
@@ -87,7 +92,7 @@ const BulkPrintComp = ({ row }) => {
   }, []);
   return (
     <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-      <BulkPrint bulkData={printAbleBulk} />
+      <BulkPrint bulkData={printAbleBulk} primaryDoctor={primaryDoctor} />
     </InvoiceToolbar>
   );
 };
@@ -286,9 +291,8 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
                 navigate(`/patient/update/${row?.patient_id}`);
               }}
             >
-              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-                row?.patient_information?.middle_name || ''
-              } ${row?.patient_information?.family_name || ''} `}
+              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+                } ${row?.patient_information?.family_name || ''} `}
             </Box>
           </HtmlTooltip>
         );

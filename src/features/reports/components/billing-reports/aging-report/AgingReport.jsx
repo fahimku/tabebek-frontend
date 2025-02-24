@@ -134,7 +134,7 @@ const AgingReport = () => {
 
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate>
-       <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('branch')}
@@ -147,7 +147,7 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-       <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={6} md={2}>
@@ -157,7 +157,7 @@ const AgingReport = () => {
           onChange={(newValue) => setValue('date', newValue)}
         />
       </Grid>
-       <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="intervalDay"
           label={t('interval_days')}
@@ -169,7 +169,7 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-       <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="throughPastDue"
           label={t('through_days_past_due')}

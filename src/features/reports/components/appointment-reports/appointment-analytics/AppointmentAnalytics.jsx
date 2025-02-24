@@ -85,7 +85,7 @@ const AppointmentAnalytics = () => {
     };
 
     // Iterate over dates from start to end
-    for (var intervalStartDate = new Date(start); intervalStartDate <= end; ) {
+    for (var intervalStartDate = new Date(start); intervalStartDate <= end;) {
       // Calculate end date for the interval
       var intervalEndDate = new Date(intervalStartDate);
       if (interval === 'weekly') {
@@ -263,28 +263,30 @@ const AppointmentAnalytics = () => {
     );
     dispatch(AppointmentAnalyticsReportData(body))
       .unwrap()
-      .then(async ({ data }) => {
-        const flattenedArray =
+      .then(({ data }) => {
+        if (data?.success) {
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              const arr = [row?.name];
+              row?.analytics_report?.map((item) => {
+                arr.push(item?.count);
+              });
+              result.push(arr || []);
+              return result;
+            }, []);
+
+          const header = ['Practitioner'];
+
           data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            const arr = [row?.name];
-            row?.analytics_report?.map((item) => {
-              arr.push(item?.count);
+            data?.data?.length > 0 &&
+            data?.data[0].analytics_report?.map((v, i) => {
+              header.push(v.title + ' ' + (i + 1));
             });
-            result.push(arr || []);
-            return result;
-          }, []);
 
-        const header = ['Practitioner'];
-
-        data?.data &&
-          data?.data?.length > 0 &&
-          data?.data[0].analytics_report?.map((v, i) => {
-            header.push(v.title + ' ' + (i + 1));
-          });
-
-        await handleDownloadXLSX([header, ...(flattenedArray || [])], 'AppointmentSummaryList');
+          handleDownloadXLSX([header, ...(flattenedArray || [])], 'AppointmentSummaryList');
+        }
       });
   };
 

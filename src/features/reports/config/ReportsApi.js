@@ -42,13 +42,17 @@ export const GetDailyCashSummary = createAsyncThunk('reports/GetDailyCashSummary
 });
 
 // Package Summary
-export const GetPackageSummary = createAsyncThunk(
-  'reports/GetPackageSummary',
-  async (body) =>
-    await AsyncInstance.post(`so-package-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetPackageSummary = createAsyncThunk('reports/GetPackageSummary', async (body) => {
+  let result = await apiInstance
+    .post(`so-package-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 // package-assignment
 export const GetPackageAssignment = createAsyncThunk(
@@ -105,30 +109,43 @@ export const GetAppointmentSummary = createAsyncThunk(
 );
 
 // daily-appointment report
-export const AppointmentCancellationData = createAsyncThunk(
-  'reports/AppointmentCancellationData',
-  async (body) =>
-    await AsyncInstance.post(`daily-appointment-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const AppointmentCancellationData = createAsyncThunk('reports/AppointmentCancellationData', async (body) => {
+  let result = await apiInstance
+    .post(`daily-appointment-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 // myo-appointment report
-export const AllAppointmentsData = createAsyncThunk(
-  'reports/AllAppointmentsData',
-  async (body) =>
-    await AsyncInstance.post(`all-appointment-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const AllAppointmentsData = createAsyncThunk('reports/AllAppointmentsData', async (body) => {
+  let result = await apiInstance
+    .post(`all-appointment-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-export const AppointmentAnalyticsReportData = createAsyncThunk(
-  'reports/AppointmentAnalyticsReport',
-  async (body) =>
-    await AsyncInstance.post(`appointment-analytics-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+  return result;
+});
+
+export const AppointmentAnalyticsReportData = createAsyncThunk('reports/AppointmentAnalyticsReport', async (body) => {
+  let result = await apiInstance
+    .post(`appointment-analytics-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 // patients analysis sumamry report
 export const GetPatientAnalysisSummary = createAsyncThunk(
@@ -278,13 +295,18 @@ export const GetDailySaleCashSummary = createAsyncThunk(
 );
 
 // aging sumamry
-export const GetAgingSummary = createAsyncThunk(
-  'reports/GetAgingSummary',
-  async (body) =>
-    await AsyncInstance.post(`ageign-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetAgingSummary = createAsyncThunk('reports/GetAgingSummary', async (body) => {
+  let result = await apiInstance
+    .post(`ageign-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 // Insurance Report
 export const GetInsuranceReport = createAsyncThunk('reports/GetInsuranceReport', async (body) => {
@@ -300,13 +322,18 @@ export const GetInsuranceReport = createAsyncThunk('reports/GetInsuranceReport',
 });
 
 // invoice service sale sumamry
-export const GetInvoiceServiceSaleSummary = createAsyncThunk(
-  'reports/GetInvoiceServiceSaleSummary',
-  async (body) =>
-    await AsyncInstance.post(`invoice-service-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetInvoiceServiceSaleSummary = createAsyncThunk('reports/GetInvoiceServiceSaleSummary', async (body) => {
+  let result = await apiInstance
+    .post(`invoice-service-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const SearchUsedServices = createAsyncThunk(
   'reports/SearchUsedServices',
@@ -356,13 +383,18 @@ export const GetIncentiveReport = createAsyncThunk(
 );
 
 // report invoice discount
-export const GetDiscountReport = createAsyncThunk(
-  'reports/GetDiscountReport',
-  async (body) =>
-    await AsyncInstance.post(`invoice-discount-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetDiscountReport = createAsyncThunk('reports/GetDiscountReport', async (body) => {
+  let result = await apiInstance
+    .post(`invoice-discount-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 // report common sales
 export const GetSalesReport = createAsyncThunk(
@@ -373,22 +405,31 @@ export const GetSalesReport = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const GetExcelSalesReport = createAsyncThunk(
-  'reports/GetExcelSalesReport',
-  async (body) =>
-    await AsyncInstance.post(`common-sale-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetExcelSalesReport = createAsyncThunk('reports/GetExcelSalesReport', async (body) => {
+  let result = await apiInstance
+    .post(`common-sale-sumamry-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 // report monthly sales
-export const GetMonthlySalesReport = createAsyncThunk(
-  'reports/GetMonthlySalesReport',
-  async (body) =>
-    await AsyncInstance.post(`monthly-sale-sumamry-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetMonthlySalesReport = createAsyncThunk('reports/GetMonthlySalesReport', async (body) => {
+  let result = await apiInstance
+    .post(`monthly-sale-sumamry-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 // report practioner sale
 export const GetPractionerSaleReport = createAsyncThunk(
@@ -509,13 +550,17 @@ export const GetReportMultiInsurancePolicy = createAsyncThunk(
 );
 
 // patient referral
-export const GetPatientReferralsRpt = createAsyncThunk(
-  'reports/GetPatientReferralsRpt',
-  async (body) =>
-    await AsyncInstance.post(`appt-referral-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetPatientReferralsRpt = createAsyncThunk('reports/GetPatientReferralsRpt', async (body) => {
+  let result = await apiInstance
+    .post(`appt-referral-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 export const patientRegistrationFileReport = createAsyncThunk(
   'reports/patientRegistrationFileReport',
@@ -525,21 +570,29 @@ export const patientRegistrationFileReport = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const GetPatientBalanceReport = createAsyncThunk(
-  'reports/GetPatientBalanceReport',
-  async (body) =>
-    await AsyncInstance.post(`patient-balance-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetPatientBalanceReport = createAsyncThunk('reports/GetPatientBalanceReport', async (body) => {
+  let result = await apiInstance
+    .post(`patient-balance-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
-export const GetPatientDCBalance2Report = createAsyncThunk(
-  'reports/GetPatientDCBalance2Report',
-  async (body) =>
-    await AsyncInstance.post(`patient-creidt-debit-balance-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const GetPatientDCBalance2Report = createAsyncThunk('reports/GetPatientDCBalance2Report', async (body) => {
+  let result = await apiInstance
+    .post(`patient-creidt-debit-balance-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 export const GetPatientPendingInvReport = createAsyncThunk(
   'reports/GetPatientPendingInvReport',
@@ -551,18 +604,30 @@ export const GetPatientPendingInvReport = createAsyncThunk(
 
 export const getPatientRegistrationFileExport = createAsyncThunk(
   'reports/getPatientRegistrationFileExport',
-  async (body) =>
-    await AsyncInstance.post(`patient-registration-file-export`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
+  async (body) => {
+    let result = await AsyncInstance.post(`patient-registration-file-export`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
 );
-export const getPatientsStatusReport = createAsyncThunk(
-  'reports/getPatientsStatusReport',
-  async (body) =>
-    await AsyncInstance.post(`patients-status-report`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const getPatientsStatusReport = createAsyncThunk('reports/getPatientsStatusReport', async (body) => {
+  let result = await apiInstance
+    .post(`patients-status-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const getCreatedApprovedList = createAsyncThunk(
   'reports/getCreatedApprovedList',
   async (body) =>
@@ -571,13 +636,16 @@ export const getCreatedApprovedList = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const getPatientRegisterUser = createAsyncThunk(
-  'reports/getPatientRegisterUser',
-  async (id) =>
-    await AsyncInstance.get(`patient-register-user`)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const getPatientRegisterUser = createAsyncThunk('reports/getPatientRegisterUser', async (id) => {
+  let result = await AsyncInstance.get(`patient-register-user`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 // receptionist users
 export const GetReportReceptionistUsers = createAsyncThunk(
   'reports/GetReportReceptionistUsers',

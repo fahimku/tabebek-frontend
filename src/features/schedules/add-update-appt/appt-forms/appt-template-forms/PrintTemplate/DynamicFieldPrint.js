@@ -383,33 +383,31 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             }}
                           /> */}
                           <Box
-                        sx={{
-                          flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: '#f9f9f9',
-                          border: '1px solid #ddd',
-                          borderRadius: '4px',
-                          padding: '8px',
-                          height: 'auto', // Height adjusts to content
-                          minHeight: '100%', // Ensure it stretches to match the taller box
-                        }}
-                      >
-                          <Box
-                          dangerouslySetInnerHTML={{
-
-                            __html: question?.questionAns
-                              ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
-                              ?.replace(/\n\n\n/g, '<br><br><br>')
-                              ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                              ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                              ?.replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
-
-                          }}
-                          sx={{
-                            direction: 'ltr',
-                            overflow: 'auto',
-                          }}
-                        />
-                        </Box>
+                            sx={{
+                              flex: language === 'both' ? 1 : 1, // Equal width for both boxes
+                              background: '#f9f9f9',
+                              border: '1px solid #ddd',
+                              borderRadius: '4px',
+                              padding: '8px',
+                              height: 'auto', // Height adjusts to content
+                              minHeight: '100%', // Ensure it stretches to match the taller box
+                            }}
+                          >
+                            <Box
+                              dangerouslySetInnerHTML={{
+                                __html: question?.questionAns
+                                  ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
+                                  ?.replace(/\n\n\n/g, '<br><br><br>')
+                                  ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                                  ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                                  ?.replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
+                              }}
+                              sx={{
+                                direction: 'ltr',
+                                overflow: 'auto',
+                              }}
+                            />
+                          </Box>
                         </>
                       </Grid>
                     )}
@@ -595,34 +593,33 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         }}
                       >
                         {/* Input for English */}
-                        {question.longText ? 
+                        {question.longText ? (
                           <Box
                             dangerouslySetInnerHTML={{
-                              __html: (question.longText || question?.questionAns || "-") // Ensure it's a string
+                              __html: (question.longText || question?.questionAns || '-') // Ensure it's a string
                                 .replace(/\n\n\n\n/g, '<br><br><br><br>')
                                 .replace(/\n\n\n/g, '<br><br><br>')
                                 .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
                                 .replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                                .replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
+                                .replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
                             }}
                           />
-                        : 
-                        <Box
-                          dangerouslySetInnerHTML={{
-                            __html: (question?.questionAns || "-") // Ensure it's a string
-                              ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
-                              ?.replace(/\n\n\n/g, '<br><br><br>')
-                              ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                              ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                              ?.replace(/- /g, '• ') // Convert hyphen bullets to proper bullet points
-                          }}
-                          sx={{
-                            direction: 'ltr',
-                            overflow: 'auto',
-                          }}
-                        />
-                      }
-                        
+                        ) : (
+                          <Box
+                            dangerouslySetInnerHTML={{
+                              __html: (question?.questionAns || '-') // Ensure it's a string
+                                ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
+                                ?.replace(/\n\n\n/g, '<br><br><br>')
+                                ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                                ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                                ?.replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
+                            }}
+                            sx={{
+                              direction: 'ltr',
+                              overflow: 'auto',
+                            }}
+                          />
+                        )}
                       </Box>
                     )}
 
@@ -2342,7 +2339,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           )}
                         </Typography>
                       </Box>
-                    )} 
+                    )}
                   </Box>
 
                   {/* Boxes for Long Text (Same Height) */}
@@ -2368,7 +2365,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       >
                         {/* Input for English */}
                         <Box
-                          dangerouslySetInnerHTML={{ __html: question.questionAns || "-" }}
+                          dangerouslySetInnerHTML={{ __html: question.questionAns || '-' }}
                           sx={{
                             direction: 'ltr',
                             overflow: 'auto',

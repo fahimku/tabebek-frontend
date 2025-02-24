@@ -32,7 +32,7 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_information?.name || ''}</span>
         </Tooltip>
       ),
-      width:"12rem",
+      width: "12rem",
     },
     {
       name: t('Template Type'),
@@ -42,14 +42,14 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_type || row?.template_information?.template_type || ''}</span>
         </Tooltip>
       ),
-      width:"11rem",
+      width: "11rem",
     },
     {
       name: 'Create Date',
       sortable: false,
       omit: false,
       selector: (row) => moment(row?.create_date).format("DD-MM-YYYY") || "-",
-      width:"9rem"
+      width: "9rem"
     },
     // {
     //   name: 'Document Version',
@@ -68,14 +68,14 @@ const PatientTreatmentNoteTable = ({
       sortable: false,
       omit: false,
       selector: (row) => `${row?.appointment_information?.id || "-"}`,
-      width:"9rem"
+      width: "9rem"
     },
     {
       name: 'Appt. Date',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_information?.appointment_date ? getDateFormate(new Date(row?.appointment_information?.appointment_date)) : "-",
-      width:"10rem"
+      width: "10rem"
     },
     // {
     //   name: 'Branch',
@@ -102,7 +102,14 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.practitioner_information?.name || ''}</span>
         </Tooltip>
       ),
-      width:"11rem"
+      width: "11rem"
+    },
+    {
+      name: "Created By",
+      sortable: false,
+      omit: false,
+      selector: row => row?.created_by_information?.name || "",
+      width: "10rem"
     },
     {
       name: t('Practitioner Status'),
@@ -130,36 +137,37 @@ const PatientTreatmentNoteTable = ({
           <Chip label={row?.practitioner_status} />
         </Stack>
       ),
-      width:"16rem"
+      width: "16rem"
     },
-    {
-      name: t('Share Status'),
-      sortable: false,
-      omit: false,
-      selector: (row) => (
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{
-            '.MuiChip-root': {
-              color: (t) => (row?.share_status === 'Approved' ? t.palette.primary.main : '#000'),
-              backgroundColor: (t) => (row?.share_status === 'Approved' ? '#c8f6ff57' : '#d3d3d347'),
-              fontWeight: 600,
-              borderRadius: '5px',
-              height: '25px',
-              '.MuiChip-label': {
-                paddingLeft: '7px',
-                paddingRight: '7px',
-              },
-            },
-          }}
-        >
-          {/* <Chip label={row?.clinic_note_status === 'Finalize' ? 'Finalized' : 'Draft'} /> */}
-          <Chip label={row?.share_status} />
-        </Stack>
-      ),
-      width:"11rem"
-      },
+
+    // {
+    //   name: t('Share Status'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => (
+    //     <Stack
+    //       direction="row"
+    //       spacing={1}
+    //       sx={{
+    //         '.MuiChip-root': {
+    //           color: (t) => (row?.share_status === 'Approved' ? t.palette.primary.main : '#000'),
+    //           backgroundColor: (t) => (row?.share_status === 'Approved' ? '#c8f6ff57' : '#d3d3d347'),
+    //           fontWeight: 600,
+    //           borderRadius: '5px',
+    //           height: '25px',
+    //           '.MuiChip-label': {
+    //             paddingLeft: '7px',
+    //             paddingRight: '7px',
+    //           },
+    //         },
+    //       }}
+    //     >
+    //       {/* <Chip label={row?.clinic_note_status === 'Finalize' ? 'Finalized' : 'Draft'} /> */}
+    //       <Chip label={row?.share_status} />
+    //     </Stack>
+    //   ),
+    //   width: "11rem"
+    // },
     // {
     //   name: 'Start Time',
     //   sortable: false,
@@ -203,7 +211,7 @@ const PatientTreatmentNoteTable = ({
       name: 'Action',
       cell: (row) => <PatientTreatmentNoteAction size="small" singleNote={row} setIsCreate={setIsCreate} handleRefresh={handleRefresh} />,
       allowOverflow: true,
-      button:true
+      button: true
     },
   ];
 

@@ -188,55 +188,58 @@ const PackageRpt = () => {
   const downloadExcel = async () => {
     // Flatten the array
 
-    var flattenedArray = [];
-    if (packageSummaryList?.data?.length > 0) {
-      flattenedArray = packageSummaryList?.data?.reduce((result, row) => {
-        var sum = row?.receipt_amount + row?.credit_applied + row?.invoice_receipt;
-        result.push([
-          moment(row?.create_date).format('DD-MM-YYYY'),
-          `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
-          row?.patient_information?.patient_mrn,
-          row?.patient_information?.iqama_id_no,
-          row?.patient_information?.country_information?.name,
-          row?.docStr,
-          row?.specialityStr,
-          row?.order_number ? `SO - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}`,
-          `PKG - ${row?.code || ''}`,
-          row?.english_description,
-          row?.pkgQty,
-          row?.price,
-          row?.discount_amount,
-          row?.net_amount,
-          sum > row?.net_amount ? row?.net_amount : sum,
-          row?.status,
-        ]);
+    dispatch(GetPackageSummary(body)).unwrap().then(({ data }) => {
+      var flattenedArray = [];
+      if (data?.data && data?.data?.length > 0) {
+        flattenedArray = data?.data?.reduce((result, row) => {
+          var sum = row?.receipt_amount + row?.credit_applied + row?.invoice_receipt;
+          result.push([
+            moment(row?.create_date).format('DD-MM-YYYY'),
+            `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
+            row?.patient_information?.patient_mrn,
+            row?.patient_information?.iqama_id_no,
+            row?.patient_information?.country_information?.name,
+            row?.docStr,
+            row?.specialityStr,
+            row?.order_number ? `SO - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}`,
+            `PKG - ${row?.code || ''}`,
+            row?.english_description,
+            row?.pkgQty,
+            row?.price,
+            row?.discount_amount,
+            row?.net_amount,
+            sum > row?.net_amount ? row?.net_amount : sum,
+            row?.status,
+          ]);
 
-        return result;
-      }, []);
-    }
+          return result;
+        }, []);
+      }
 
-    flattenedArray?.push([]);
+      flattenedArray?.push([]);
 
-    var mainTitles = [
-      'From Date',
-      'Patient Name',
-      'MRN',
-      'ID / Iqama',
-      'Nationality',
-      'Practitioner',
-      'Department',
-      'SO No.',
-      'Package Code',
-      'Description',
-      'Qty',
-      'Package Price',
-      'Discount Amount',
-      'Net Amount',
-      'Paid Amount',
-      'Status',
-    ];
+      var mainTitles = [
+        'From Date',
+        'Patient Name',
+        'MRN',
+        'ID / Iqama',
+        'Nationality',
+        'Practitioner',
+        'Department',
+        'SO No.',
+        'Package Code',
+        'Description',
+        'Qty',
+        'Package Price',
+        'Discount Amount',
+        'Net Amount',
+        'Paid Amount',
+        'Status',
+      ];
 
-    await handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'PackageSummaryReport');
+      handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'PackageSummaryReport');
+    })
+
   };
 
   return (

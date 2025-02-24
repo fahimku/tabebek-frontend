@@ -12,13 +12,20 @@ import { GetSOConnections } from '../config/ServiceOrderApi';
 import { handleSOConnections } from '../config/ServiceOrderSlice';
 import SOApprovalsCon from './SOApprovalsCon';
 import { useSelector } from 'react-redux';
+import SOBlukConn from './SOBlukConn';
 
 const ServiceOrderConnections = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { soPaymentsConnections, soInvConnections, soAdvanceConnections, soApptConnections, soApprovalsConnections } =
-    useSelector((state) => state.ServiceOrderSlice);
+  const {
+    soPaymentsConnections,
+    soInvConnections,
+    soAdvanceConnections,
+    soApptConnections,
+    soApprovalsConnections,
+    soBlukConnections,
+  } = useSelector((state) => state.ServiceOrderSlice);
 
   const MQ900 = useMediaQuery('(max-width:900px)');
 
@@ -76,6 +83,13 @@ const ServiceOrderConnections = () => {
       // isHideLeftBar: soApprovalsConnections?.length > 0,
       content: <SOApprovalsCon />,
       // isShow: soPatient?.patient_id?.bill_type === 'Insurance',
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    soBlukConnections?.length > 0 && {
+      label: 'Bluk Appt.',
+      content: <SOBlukConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

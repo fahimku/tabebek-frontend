@@ -136,48 +136,54 @@ const PatientReferralsRpt = () => {
 
   const downloadExcel = async () => {
     // Flatten the array
-    const flattenedArray =
-      patientReferralsRptList?.data &&
-      patientReferralsRptList?.data?.length > 0 &&
-      patientReferralsRptList?.data?.reduce((result, row) => {
-        // Add speciality to the result array
-        result.push([
-          row?.code || "",
-          row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
-          row?.patient_mrn || '',
-          ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
-          row?.iqama_id_no || '',
-          row?.from_staff_name || '',
-          row?.to_staff_name || '',
-          row?.order_number || '',
-          row.invoice_number || '',
-          getFixedAmount(row?.net_amount) || '',
-          getFixedAmount(row?.commission) || 0,
-          row?.status || '',
-        ]);
+    dispatch(GetPatientReferralsRpt(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              // Add speciality to the result array
+              result.push([
+                row?.code || "",
+                row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
+                row?.patient_mrn || '',
+                ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+                row?.iqama_id_no || '',
+                row?.from_staff_name || '',
+                row?.to_staff_name || '',
+                row?.order_number || '',
+                row.invoice_number || '',
+                getFixedAmount(row?.net_amount) || '',
+                getFixedAmount(row?.commission) || 0,
+                row?.status || '',
+              ]);
 
-        return result;
-      }, []);
-    await handleDownloadXLSX(
-      [
-        [
-          "Code",
-          'Date',
-          'Patient MRN',
-          'Patient Name',
-          'Iqama / ID',
-          'Referred By',
-          'Referred To',
-          'SO No.',
-          'INV No.',
-          'Net Amount',
-          'Referral Earning',
-          'Status',
-        ],
-        ...(flattenedArray || []),
-      ],
-      'Patient Referrals'
-    );
+              return result;
+            }, []);
+          handleDownloadXLSX(
+            [
+              [
+                "Code",
+                'Date',
+                'Patient MRN',
+                'Patient Name',
+                'Iqama / ID',
+                'Referred By',
+                'Referred To',
+                'SO No.',
+                'INV No.',
+                'Net Amount',
+                'Referral Earning',
+                'Status',
+              ],
+              ...(flattenedArray || []),
+            ],
+            'Patient Referrals'
+          );
+        }
+      })
   };
 
   const filters = (
@@ -317,27 +323,27 @@ const PatientReferralsRpt = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <CustomDatePicker
-            selected={filtersPatientReferrals?.start_date}
-            onChange={(newValue) => handleFilter({ check: 'start_date', value: newValue })}
-            className="custom-date-picker"
-            label="Start Date"
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        
+        <CustomDatePicker
+          selected={filtersPatientReferrals?.start_date}
+          onChange={(newValue) => handleFilter({ check: 'start_date', value: newValue })}
+          className="custom-date-picker"
+          label="Start Date"
+          dateFormat="dd/MM/yyyy"
+          placeholderText="DD/MM/YYYY"
+          isClearable
+        />
+
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <CustomDatePicker
-            selected={filtersPatientReferrals?.end_date}
-            onChange={(newValue) => handleFilter({ check: 'end_date', value: newValue })}
-            className="custom-date-picker"
-            label={"End Date"}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
+        <CustomDatePicker
+          selected={filtersPatientReferrals?.end_date}
+          onChange={(newValue) => handleFilter({ check: 'end_date', value: newValue })}
+          className="custom-date-picker"
+          label={"End Date"}
+          dateFormat="dd/MM/yyyy"
+          placeholderText="DD/MM/YYYY"
+          isClearable
+        />
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
@@ -365,9 +371,8 @@ const PatientReferralsRpt = () => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   return (

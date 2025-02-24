@@ -51,6 +51,7 @@ const ServiceOrderSlice = createSlice({
     soAdvanceConnections: [],
     soApptConnections: [],
     soInvConnections: [],
+    soBlukConnections: [],
     soPaymentsConnections: [],
     soApprovalsConnections: [],
   },
@@ -131,6 +132,7 @@ const ServiceOrderSlice = createSlice({
         state.soAdvanceConnections = [];
         state.soApptConnections = [];
         state.soInvConnections = [];
+        statesoBlukConnections = [];
         state.soPaymentsConnections = [];
       }
     },
@@ -300,6 +302,7 @@ const ServiceOrderSlice = createSlice({
         state.soInvConnections = data?.inv_conn;
         state.soPaymentsConnections = data?.rec_conn;
         state.soApprovalsConnections = data?.approval_conn;
+        state.soBlukConnections = data?.bulk_appt;
       }
     },
     ['serviceorder/GetCashCustomers/fulfilled']: (state, { payload: { data, status } }) => {

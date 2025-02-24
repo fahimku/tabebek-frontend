@@ -6,7 +6,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
 import SOUnLinkPaymentsActions from './SOUnLinkPaymentsActions';
@@ -17,6 +17,8 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   const { patientAdvncPaymentList, singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
   const { state } = useLocation();
   const viewOnly = state?.isView;
+
+  const navigate = useNavigate();
 
   const calcFunc = (arr) => {
     var diffAmt = 0;
@@ -56,12 +58,24 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     calcFunc(arr);
   };
 
+  const handleNavigate = (row) => {
+    if (row?.type === "Invoice") {
+      navigate(`/billing/invoices/view-invoice/${row?.id}`)
+    } else {
+      navigate(`/billing/view-service-order/${row?.id}`)
+    }
+
+
+  };
+
   const tableColums = [
     {
       name: '#',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) => <Box className="styledLink" onClick={() => handleNavigate(row)} >
+        {row?.name || '-'}
+      </Box>,
     },
     // {
     //   name: 'Name',

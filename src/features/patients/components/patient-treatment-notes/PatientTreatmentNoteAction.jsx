@@ -1,5 +1,5 @@
 import { Box, IconButton, MenuItem, Stack, Typography } from '@mui/material';
-import React, {useEffect, useState, useRef} from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useDispatch, useSelector } from 'react-redux';
@@ -15,13 +15,15 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { t } from "i18next";
 import SendToPApptTemplateForm from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/SendToPApptTemplateForm';
 import ShareIcon from '@mui/icons-material/Share';
+import moment from 'moment';
 
 const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) => {
   const dispatch = useDispatch();
-  const printRef = useRef();  
+  const printRef = useRef();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const businessUnitId = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0].id : null;    
-  
+  const businessUnitId = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0].id : null;
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const [menu, setMenu] = useState(null);
   const [isReadyToPrint, setIsReadyToPrint] = useState(false);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -37,7 +39,7 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
         .then(({ data }) => {
           if (data?.success) {
             // if (singleNoteId) {
-              handleRefresh();
+            handleRefresh();
             // }
             // dispatch(
             //   handleApptAttendanceForm({
@@ -94,19 +96,21 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
         -webkit-print-color-adjust: exact; /* Preserve colors in print */
       }
     `,
-    onAfterPrint: () => {      
+    onAfterPrint: () => {
       // Reset isReadyToPrint to false after the print dialog is closed
       setIsReadyToPrint(false);
     },
   });
 
-  console.log(invoiceData,"invoiceData");
-  
+  console.log(invoiceData, "invoiceData");
+
 
   const PrintForm = React.forwardRef((props, ref) => {
+
     const templateData = props?.invoice;
-    const printedName = props?.printedName;
-  
+    const printedName = userData?.name || "";
+    const created_by = props?.created_by;
+
     useEffect(() => {
       const style = document.createElement("style");
       style.type = "text/css";
@@ -123,7 +127,7 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
           .print-container {
             padding: 20px;
             margin: 0 auto;
-            width: 90%;
+            width: 100%;
             position: relative;
           }
   
@@ -151,29 +155,53 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
             margin-top: 0mm; /* Remove top margin on the first page */
             padding-top: 0mm;
           }
+            /* Ensure footer is at the bottom of every printed page */
+        .print-footer {
+          position: fixed;
+          bottom: -20;
+          left: 20;
+          margin-left:40px;
+          width: 100%;
+          text-align: left;
+          font-size: 8px;
+          padding: 5px;
+          background-color: #fff;
+        }
+
+        /* Force footer to be printed on every page */
+        @page {
+          @bottom-left {
+            margin-left:40px;
+            margin-top:40px;
+            font-size:12px;
+            color:#354058;
+            content: "Printed By ${printedName} ${moment().format('lll')}" ;
+          }
+        }
             
         }
       `;
       document.head.appendChild(style);
-  
+
       return () => {
         document.head.removeChild(style);
       };
     }, []);
-    
+
     return (
       <div ref={ref} className="print-container">
-        <TemplatePDFPrint templateData={templateData} printedName={printedName} />
+        <TemplatePDFPrint templateData={templateData} created_by={created_by} />
+
       </div>
     );
   });
 
   const handleShareWithPatient = () => {
     setShow(true);
-  };  
+  };
   const deleteIconView = singleNote?.practitioner_status === "Approved" || singleNote?.share_status === "Approved"
 
-  
+
   return (
     <>
       <Box
@@ -185,8 +213,8 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
       >
         {/* <InvoiceToolbar handleOpen={handleOpen}>
           <TreatmentNoteInvoicePDF invoice={singleNote} />
-        </InvoiceToolbar> */}    
-            
+        </InvoiceToolbar> */}
+
         <IconButton
           onClick={(event) => {
             setMenu(event.currentTarget);
@@ -197,29 +225,29 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
         >
           <MoreVertIcon />
         </IconButton>
-        {menu && 
-        <>
-          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {/* {singleNote?.clinic_note_status !== 'Finalize' && <> */}
-            {(singleNote.practitioner_status === 'Draft' && singleNote.share_status === 'Draft') &&
-              <MenuItem 
-                onClick={() => handleShareWithPatient()}
-                sx={menuItemStyle} 
-              >
-                <ShareIcon sx={{ mr: 1 }}/> Share
+        {menu &&
+          <>
+            <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+              {/* {singleNote?.clinic_note_status !== 'Finalize' && <> */}
+              {(singleNote.practitioner_status === 'Draft' && singleNote.share_status === 'Draft') &&
+                <MenuItem
+                  onClick={() => handleShareWithPatient()}
+                  sx={menuItemStyle}
+                >
+                  <ShareIcon sx={{ mr: 1 }} /> Share
+                </MenuItem>
+              }
+              <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
+                <Edit sx={{ mr: 1 }} /> Edit
               </MenuItem>
-            }
-            <MenuItem sx={menuItemStyle} onClick={() => handleEdit()}>
-              <Edit sx={{ mr: 1 }} /> Edit
-            </MenuItem>
-            {!deleteIconView && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
-              <Delete sx={{ mr: 1 }} /> Delete
-            </MenuItem>}
-          </DropDown>
-          
+              {!deleteIconView && <MenuItem onClick={() => { setOpenDelete(true) }} sx={menuItemStyle} >
+                <Delete sx={{ mr: 1 }} /> Delete
+              </MenuItem>}
+            </DropDown>
+
           </>
         }
-        <Box 
+        <Box
           sx={{
             visibility: 'unset',
           }}
@@ -239,16 +267,16 @@ const PatientTreatmentNoteAction = ({ singleNote, setIsCreate, handleRefresh }) 
         </Box>
 
         <div style={{ display: "none" }}>
-        <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+          <PrintForm ref={printRef} invoice={invoiceData} created_by={invoiceData?.created_by_information?.name} />
         </div>
         {openDelete && (
-              <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-                  <Typography align="center" fontSize={18}>
-                      {t('delete_confirmation_msg')}
-                  </Typography>
-              </MuiModal>
+          <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center" fontSize={18}>
+              {t('delete_confirmation_msg')}
+            </Typography>
+          </MuiModal>
         )}
-        <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={singleNote} businessUnitId={businessUnitId}/>
+        <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={singleNote} businessUnitId={businessUnitId} />
       </Box>
     </>
   );
@@ -258,7 +286,7 @@ export default PatientTreatmentNoteAction;
 
 const menuItemStyle = {
   ":hover": {
-      color: t => t.palette.primary.main,
-      fontWeight:"semibold",
+    color: t => t.palette.primary.main,
+    fontWeight: "semibold",
   }
 }

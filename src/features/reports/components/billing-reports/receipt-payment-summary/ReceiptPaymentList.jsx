@@ -60,8 +60,8 @@ const ReceiptPaymentList = () => {
         start_point: 0,
         limit: rowsPerPage,
         business_unit_id: [watch('business_unit_id')?.id] || null,
-        start_date: watch('start_date') || '',
-        end_date: watch('end_date') || '',
+        start_date: getDateFormate(watch('start_date')) || '',
+        end_date: getDateFormate(watch('end_date')) || '',
         patient_id: watch('patient_id')?.id || '',
         staff_id: watch('staff_id') || [],
         receipt_type: watch('receipt_type') || '',
@@ -160,18 +160,7 @@ const ReceiptPaymentList = () => {
     };
 
     const downloadExcel = () => {
-        const body = {
-            start_point: 0,
-            limit: totalRows,
-            business_unit_id: [watch('business_unit_id')?.id] || null,
-            start_date: '',
-            end_date: '',
-            patient_id: '',
-            staff_id: [],
-            receipt_type: '',
-            status: '',
-            created_by_id: [],
-        };
+        body.limit = 100000;
         dispatch(GetReceiptPaymentSummary(body))
             .unwrap()
             .then(({ data }) => {
@@ -180,11 +169,11 @@ const ReceiptPaymentList = () => {
                     data?.data?.length > 0 &&
                     data?.data?.reduce((result, row) => {
                         result.push([
-                            moment(row?.create_date).format("MM-DD-YYYY"),
+                            moment(row?.create_date).format("DD-MM-YYYY"),
                             row?.receipt_type === "Receive" ? `REC - ${row?.receipt_number}` : `Pay - ${row?.receipt_number}`,
                             row?.patient_information?.patient_mrn || "",
                             `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
-                            row?.patient_information?.patient_id || "",
+                            row?.patient_information?.iqama_id_no || "",
                             row?.patient_information?.country_name || "",
                             row?.business_unit_name || "",
                             row?.practitioner_information[0]?.name || "-",
@@ -218,7 +207,7 @@ const ReceiptPaymentList = () => {
                         ],
                         ...(flattenedArray || []),
                     ],
-                    'Receipt Payment Reports'
+                    'Payment Reports'
                 );
             });
 
@@ -364,7 +353,7 @@ const ReceiptPaymentList = () => {
                 <TitleWrapper>
                     <HeadTitle>
                         <GoBack to="/reports" />
-                        Receipt Payment Summary
+                        Payment Summary
                     </HeadTitle>
                     <Wrapper>
                         <FilterGroupIcons
