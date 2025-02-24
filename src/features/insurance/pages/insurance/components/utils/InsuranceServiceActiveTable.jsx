@@ -591,7 +591,7 @@ const InsuranceServiceActiveTable = () => {
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableCell style={{ minWidth: '4rem' }}></TableCell>
+                    <TableCell style={{ minWidth: '4rem' }}><Box sx={{marginLeft:"4px"}}>#</Box></TableCell>
                     <TableCell>Naphis code</TableCell>
                     <TableCell>Other Code</TableCell>
                     <TableCell>Code</TableCell>
@@ -612,11 +612,14 @@ const InsuranceServiceActiveTable = () => {
                     <React.Fragment key={index}>
                       <TableRow>
                         <TableCell>
+                        <Box sx={{display: "flex", alignItems:"center"}}>
+                          {index + 1}
                           {row?.service_type !== 'Laboratory' ? null : (
                             <IconButton onClick={() => handleRowExpand(index)}>
                               {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                             </IconButton>
                           )}
+                          </Box>
                         </TableCell>
                         
                         <TableCell className="tableDiscDropDown" sx={{minWidth:"15rem"}}>

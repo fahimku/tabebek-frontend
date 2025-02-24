@@ -67,7 +67,7 @@ const PatientFinInfo = () => {
     <>
       <Box sx={pWrapper}>
         <Grid container spacing={2} marginBottom>
-          <PatientFinInfoHeader fetchList={fetchList} />
+          <PatientFinInfoHeader fetchList={fetchList} watch={watch} />
           <PatientFinInfoFilters
             body={body}
             fetchList={fetchList}

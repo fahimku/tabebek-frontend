@@ -52,23 +52,35 @@ const InsuranceCompanyDetails = () => {
 
   const [companyOption, setCompanyOption] = useState(watch('Insurance'));
   const [customer, setCustomer] = useState('');
-
+  console.log(watch(),"watch");
+  
   useEffect(() => {
     if (id) {
       dispatch(ViewInsuranceCompany(id || viewSingleInsuranceCompany?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          if (data?.tpa_information) {
-            dispatch(TpaInsurances(data?.insurance_information?.id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.data) {
-                  setTpaInsurances(data?.data);
-                }
-              });
+          if(data?.company_type === "TPA") {
+            dispatch(TpaInsurances(data?.tpa_information?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.data) {
+                setTpaInsurances(data?.data);
+              }
+            });
+          } else {
+            if (data?.tpa_information) {
+              dispatch(TpaInsurances(data?.insurance_information?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.data) {
+                    setTpaInsurances(data?.data);
+                  }
+                });
+            }
           }
+          
 
-          setValue('customer_id', data?.insurance_information);
+          setValue('customer_id', data?.company_type === "TPA" ? data?.tpa_information : data?.insurance_information );
           setValue('company_type', data?.company_type);
           setValue('provider_id', data?.provider_id);
           setValue('payer_id', data?.payer_id);
@@ -76,7 +88,7 @@ const InsuranceCompanyDetails = () => {
           setValue('pharmacy_discount', data?.pharmacy_discount);
           setValue('free_folowup_days', data?.free_folowup_days);
 
-          setValue('tpa_id', { insurance_information: data?.tpa_information });
+          setValue('tpa_id', { insurance_information: data?.company_type === "TPA" ? data?.insurance_information : data?.tpa_information });
           setValue('payment_term_id', data?.payment_term_id);
 
           setValue('provider_id', data?.provider_id);
@@ -135,6 +147,7 @@ const InsuranceCompanyDetails = () => {
         }
       });
   }, []);
+  
 
   return (
     <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleSubmitCompanyDetails)}>

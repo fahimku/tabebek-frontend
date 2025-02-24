@@ -23,8 +23,9 @@ import PatientFinanceInfoPrint from '../ParientFinanceInfoPrint';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { fNumber } from 'src/utils/formatNumber';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import moment from 'moment';
 
-const PatientFinInfoHeader = ({ fetchList }) => {
+const PatientFinInfoHeader = ({ fetchList, watch }) => {
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
@@ -41,25 +42,41 @@ const PatientFinInfoHeader = ({ fetchList }) => {
     setMenu(null);
   };
 
+  const truncateToSixDecimals = (num) => {
+    if (Math.abs(num) < 0.000001) return 0;
+    return Math.floor(num * 1000000) / 1000000; // Truncates without rounding
+  };
+
+  const getFixedAmountBalance = (num) => {
+    if (num === 0) return 0;
+    return truncateToSixDecimals(num).toFixed(2); // Ensures display format
+  };
+
+  console.log(patientFinantialInfoList,"patientFinantialInfoList");
+  console.log(singlePatientView,"singlePatientView");
+  console.log(printableObj,"printableObj");
+  
+
   const downloadExcel = async () => {
     const flattenedArray =
       patientFinantialInfoList?.data &&
       patientFinantialInfoList?.data?.length > 0 &&
-      patientFinantialInfoList?.data?.reduce((result, row) => {
-        debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
-        balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
-        creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
+      patientFinantialInfoList?.data?.reduce((result, row, index) => {
+        var debitTotal = row?.type === 'Debit' ? row?.amount : 0;
+        var creditTotal = row?.type === 'Credit' ? row?.amount : 0;
+        const balanceValue = row?.balance === '' ? 0 : truncateToSixDecimals(row?.balance);
         result.push([
-          row?.business_unit || '',
-          row?.date || '',
-          row?.transaction || '',
-          fNumber(row?.debit) || '',
-          fNumber(row?.credit) || '',
-          row?.balance || 0,
+          index + 1,
+          row?.business_unit_information?.name || '',
+          row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '',
+          row?.transaction_type || '',
+          fNumber(debitTotal) || '',
+          fNumber(creditTotal) || '',
+          balanceValue < 0 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})` : getFixedAmountBalance(balanceValue)
         ]);
 
         return result;
-      }, []);
+      }, []);      
 
     await handleDownloadXLSX(
       [
@@ -76,7 +93,7 @@ const PatientFinInfoHeader = ({ fetchList }) => {
         ['Nationality', `${singlePatientView?.country_id?.label || ''}`],
         [],
         [],
-        ['Business Unit', 'Date', 'Transaction', 'Debit', 'Credit', 'Balance'],
+        ['#', 'Business Unit', 'Date', 'Transaction', 'Debit', 'Credit', 'Balance'],
         ...(flattenedArray || []),
       ],
       'Financial-Information'
@@ -108,15 +125,16 @@ const PatientFinInfoHeader = ({ fetchList }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="9rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleTransferBalance()}>Transfer Balance</MenuItem>
-          {/* <MenuItem onClick={() => downloadExcel()}>Export</MenuItem> */}
-          {/* <MenuItem
+          <MenuItem onClick={() => downloadExcel()}>Export as Excel</MenuItem>
+          <MenuItem
             onClick={() => {
               setOpenPrint(true);
-              setPrintableObj({ ...singlePatientView, tableData: patientFinantialInfoList?.data || [] });
+              setPrintableObj({ ...singlePatientView, tableData: patientFinantialInfoList?.data || [], 
+                businessUnitInfo: patientFinantialInfoList?.business_unit_info || "" });
             }}
           >
-            Print
-          </MenuItem> */}
+            Export as PDF
+          </MenuItem>
         </DropDown>
       )}
       <OpeningBalanceModal open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} />

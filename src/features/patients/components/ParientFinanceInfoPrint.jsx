@@ -10,6 +10,19 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
   let debitTotal = 0;
   let creditTotal = 0;
   let balanceTotal = 0;
+  const truncateToSixDecimals = (num) => {
+    if (Math.abs(num) < 0.000001) return 0;
+    return Math.floor(num * 1000000) / 1000000; // Truncates without rounding
+  };
+
+  const getFixedAmountBalance = (num) => {
+    if (num === 0) return 0;
+    return truncateToSixDecimals(num).toFixed(2); // Ensures display format
+  };  
+
+  console.log(printObj,"printObj");
+  
+
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -19,8 +32,9 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             <Text style={printstyles.headArabic}>معلومات مالية</Text>
           </View>
 
-          <Image source={printObj?.image} style={{ height: 70 }} alt="business unit image" />
+          <Image source={printObj?.businessUnitInfo?.image} style={{ height: 40 }} alt="business unit image" />
         </View>
+       
         <View style={[printstyles.gridContainer, { marginTop: -45 }]}>
           <View style={printstyles.col3}>
             <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
@@ -99,32 +113,35 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
           </View>
           <View style={printstyles.tableBody}>
             {printObj?.tableData?.map((item, index) => {
-              debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
-              balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
-              creditTotal = creditTotal + item?.credit === '' ? 0 : item?.credit;
+              // debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
+              // balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
+              // creditTotal = creditTotal + item?.credit === '' ? 0 : item?.credit;
+              var debitTotal = item?.type === 'Debit' ? item?.amount : 0;
+              var creditTotal = item?.type === 'Credit' ? item?.amount : 0;
+              const balanceValue = item?.balance === '' ? 0 : truncateToSixDecimals(item?.balance);
               return (
                 <>
                   <View style={printstyles.tableRow} key={item?.id}>
                     <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                       <Text style={printstyles.titleArabic1}>{index + 1}</Text>
                     </View>
-                    <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.business_unit || '-'}</Text>
+                    <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                      <Text style={printstyles.titleArabic1}>{item?.business_unit_information?.name || '-'}</Text>
                     </View>
                     <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.date}</Text>
+                      <Text style={printstyles.titleArabic1}>{item?.create_date ? moment(item?.create_date).format('DD-MM-YYYY'): "-"}</Text>
                     </View>
-                    <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.transaction || '-'}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fNumber(item?.debit)}</Text>
+                    <View style={[printstyles.tableCell_5, printstyles.alignCenter,printstyles.tableBorder]}>
+                      <Text style={printstyles.titleArabic1}>{item?.transaction_type || '-'}</Text>
                     </View>
                     <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fNumber(item?.credit)}</Text>
+                      <Text style={printstyles.titleArabic1}>{fNumber(debitTotal)}</Text>
                     </View>
                     <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.balance || 0}</Text>
+                      <Text style={printstyles.titleArabic1}>{fNumber(creditTotal)}</Text>
+                    </View>
+                    <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                      <Text style={printstyles.titleArabic1}>{balanceValue < 0 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})` : getFixedAmountBalance(balanceValue)}</Text>
                     </View>
                   </View>
                 </>

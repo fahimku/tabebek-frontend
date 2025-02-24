@@ -205,7 +205,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
     //   );
     // }
   };
-
+    
   const tableColums = [
     {
       name: '#',
@@ -218,11 +218,14 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       name: 'Patient',
       sortable: false,
       minWidth: '8rem',
-      cell: (row, index) => (
-        // <SearchPatientInput row={row} index={index} viewOnly={row?.patientData?.status === 'prev'} />
-        row?.patient_information?.first_name + " " + row?.patient_information?.family_name || '-'
+      cell: (row, index) => (  
+        `${row?.patient_information?.patient_mrn === 0 ? "0" : row?.patient_information?.patient_mrn} - 
+        ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
+          row?.patient_information?.family_name || ''}`
       ),
-      selector: (row) => row?.patient_information?.first_name + " " + row?.patient_information?.family_name || '-',
+      // selector: (row) => row?.patient_information?.patient_mrn + " - " + 
+      // row?.patient_information?.first_name ? row?.patient_information?.first_name + " "  : "" +
+      // row?.patient_information?.family_name ? row?.patient_information?.family_name || '-' : ""
     },
     {
       name: 'ID',
@@ -438,8 +441,8 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
   ]
 
   const pName = (option) =>
-    option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
+    option ?
+      `${option?.patient_mrn === 0 ? "0" : option?.patient_mrn} | ${option?.first_name || ''}${option?.middle_name || ' '}${
           option?.family_name || ''
         } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
@@ -462,8 +465,6 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
     [selectedRows]
   );
   
-  // console.log(selectedRows,"selectedRows");
-
   const handleAssignPatientClass = () => {
     const transformedData = selectedRows.map((row, index) => ({
       id: row.id, 
@@ -502,7 +503,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
         }
       });
     
-  };
+  };  
 
   return (
     <>
