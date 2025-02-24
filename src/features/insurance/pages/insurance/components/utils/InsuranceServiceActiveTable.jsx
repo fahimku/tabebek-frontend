@@ -773,8 +773,16 @@ const InsuranceServiceActiveTable = () => {
                                   })
                                 );
                               }}
+                              MenuProps={{
+                                PaperProps: {
+                                  style: {
+                                    maxHeight: 250, // Adjust height limit
+                                    overflowY: 'auto',
+                                  },
+                                },
+                              }}
                             >
-                              {[
+                              {/* {[
                                 { label: '15', value: '00:15:00' },
                                 { label: '30', value: '00:30:00' },
                                 { label: '45', value: '00:45:00' },
@@ -782,11 +790,29 @@ const InsuranceServiceActiveTable = () => {
                                 { label: '75', value: '01:15:00' },
                                 { label: '90', value: '01:30:00' },
                                 { label: '120', value: '02:00:00' },
+                                { label: '150', value: '02:30:00' },
+                                { label: '180', value: '03:00:00' },
+                                { label: '210', value: '03:30:00' },
+                                { label: '240', value: '04:00:00' },
                               ].map(({ label, value }) => (
                                 <MenuItem key={label} value={value}>
                                   {label}
                                 </MenuItem>
-                              ))}
+                              ))} */}
+                              {[...Array(Math.floor(1000 / 15))].map((_, i) => {
+                                const minutes = (i + 1) * 15;
+                                const hours = Math.floor(minutes / 60)
+                                  .toString()
+                                  .padStart(2, '0');
+                                const mins = (minutes % 60).toString().padStart(2, '0');
+                                const value = `${hours}:${mins}:00`;
+
+                                return (
+                                  <MenuItem key={minutes} value={value}>
+                                    {minutes}
+                                  </MenuItem>
+                                );
+                              })}
                             </Select>
                           </FormControl>
                         </TableCell>
