@@ -144,7 +144,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
             }
           });
         });
-        return sign ? (
+        return (sign && row?.bulk_status_information?.show_signature) ? (
           <img
             src={sign}
             alt="attendance_certificate"

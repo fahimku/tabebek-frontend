@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
+import { symbolSAR } from 'src/constants/images';
 // utils
 
 const styles = StyleSheet.create({
@@ -266,7 +266,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </Text>
 
             <Text style={[styles.headEng, { marginTop: 2 }]}>
-              SAR. {invItem?.cash_invoice_information?.pending_amount}
+              <Image source={symbolSAR} style={{ height: 15, width: 15 }} />{' '}
+              <Text>{invItem?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
             </Text>
           </View>
         </View>
@@ -452,7 +453,10 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </Text>
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-              <Text style={styles.titleArabic1}>{currencyFormate(invItem?.gross_amount) || '-'}</Text>
+              <Text style={styles.titleArabic1}>
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.gross_amount.toFixed(2) || 0}</Text>
+              </Text>
             </View>
           </View>
           <View style={[styles.tableRow1, styles.noBorder]}>
@@ -463,7 +467,10 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </Text>
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-              <Text style={styles.titleArabic1}>{currencyFormate(invItem?.discount_amount || 0)}</Text>
+              <Text style={styles.titleArabic1}>
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem.discount_amount.toFixed(2) || 0}</Text>
+              </Text>
             </View>
           </View>
           <View style={[styles.tableRow1, styles.noBorder]}>
@@ -474,7 +481,10 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </Text>
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-              <Text style={styles.titleArabic1}>{currencyFormate(invItem?.net_before_vat || 0)}</Text>
+              <Text style={styles.titleArabic1}>
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem.net_before_vat.toFixed(2) || 0}</Text>
+              </Text>
             </View>
           </View>
 
@@ -488,7 +498,10 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>
-                  {currencyFormate(invItem?.cash_invoice_information?.vat_on_co_insurance || 0)}
+                  <Text style={styles.titleArabic1}>
+                    <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                    <Text>{invItem?.cash_invoice_information?.vat_on_co_insurance.toFixed(2) || 0}</Text>
+                  </Text>
                 </Text>
               </View>
             </View>
@@ -504,7 +517,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>
-                  {currencyFormate(invItem?.cash_invoice_information?.citizen_vat_exemption || 0)}
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                  <Text>{invItem?.cash_invoice_information?.citizen_vat_exemption.toFixed(2) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -519,7 +533,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
               <Text style={styles.titleArabic1}>
-                {currencyFormate(invItem?.cash_invoice_information?.net_amount || 0)}
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.cash_invoice_information?.net_amount.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -533,7 +548,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
               <Text style={styles.titleArabic1}>
-                {currencyFormate(invItem?.cash_invoice_information?.credit_applied) || 0}
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.cash_invoice_information?.credit_applied.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -547,7 +563,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
               <Text style={styles.titleArabic1}>
-                {currencyFormate(invItem?.cash_invoice_information?.receipt_amount || 0)}
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.cash_invoice_information?.receipt_amount.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -561,7 +578,8 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
               <Text style={styles.titleArabic1}>
-                {currencyFormate(invItem?.cash_invoice_information?.pending_amount || 0)}
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -628,8 +646,9 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               <Text style={styles.h4}>Total</Text>
             </View>
             <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-              <Text style={[styles.h4, styles.titleArabic1]}>
-                {currencyFormate(invItem?.cash_invoice_information?.net_amount || '-')}
+              <Text style={styles.titleArabic1}>
+                <Image source={symbolSAR} style={{ height: 5, width: 5 }} />{' '}
+                <Text>{invItem?.cash_invoice_information?.net_amount.toFixed(2) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -638,8 +657,6 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
     </>
   );
 };
-
-
 
 export default function MultiInvoiceprint({ invoice, printedBy }) {
   // console.log(invoice, 'invoice');

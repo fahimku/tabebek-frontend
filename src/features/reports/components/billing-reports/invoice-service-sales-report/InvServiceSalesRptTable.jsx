@@ -1,4 +1,4 @@
-import { Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import React from 'react';
 import { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
@@ -10,10 +10,11 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { useNavigate } from 'react-router-dom';
 
 const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
-
+  const navigate = useNavigate();
   const calcTotalVatExmpt = useCallback((row) => {
     var totalVatExmpt = 0;
     var totalNetWithVat = 0;
@@ -32,6 +33,46 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
     },
     {
+      name: t('patient_name'),
+      sortable: false,
+      omit: false,
+      // cell: (row) => <CustomTableCell value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-'} />,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-'}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+
+      selector: (row) => (
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'
+      ),
+    },
+    {
+      name: t('patient_id'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_information?.iqama_id_no || '-',
+    },
+    {
+      name: t('nationality'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_information?.country_information?.name || '-',
+    },
+
+    {
       name: t('Branch'),
       sortable: false,
       omit: false,
@@ -47,9 +88,11 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       sortable: false,
       omit: false,
       selector: (row) =>
-        row?.branch_invoice_information?.invoice_number
-          ? row?.branch_invoice_information?.invoice_number
-          : row?.branch_invoice_information?.performa_number || '-',
+      (
+        <Box className="styledLink" onClick={() => navigate(`/billing/invoices/view-invoice/${row?.invoice_information?.id}`)}>
+          {row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || '-'}
+        </Box>
+      )
     },
     {
       name: t('service_code'),
@@ -108,13 +151,13 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       name: t('vat_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.vat_amount) || 0,
+      selector: (row) => getFixedAmount(row?.patient_vat_amount + row?.ins_credit_vat_amount) || 0,
     },
     {
       name: t('vat_exemption'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt),
+      selector: (row) => getFixedAmount(row?.patient_vat_exemption + row?.ins_credit_vat_exempt) || 0,
     },
     {
       name: t('net_with_vat'),

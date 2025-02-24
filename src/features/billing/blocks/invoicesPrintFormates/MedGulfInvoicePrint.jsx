@@ -440,6 +440,14 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
               </View>
             </View>
           </View>
+          <Text style={styles.createdBy} fixed>
+            Created in :  {moment(invoice?.create_date).format('lll')}
+          </Text>
+          <Text
+            style={styles.pageNumber}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
+            fixed
+          />
         </Page>
       </Document>
     </>

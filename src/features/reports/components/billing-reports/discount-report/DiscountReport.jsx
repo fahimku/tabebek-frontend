@@ -28,7 +28,7 @@ import {
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { getToday, getDateFormate } from 'src/constants/helper';
+import { getToday, getDateFormate, getFixedAmount } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import MuiPagination from 'src/components/form/MuiPagination';
@@ -37,6 +37,8 @@ import DiscountRptTable from './DiscountRptTable';
 import DiscountRptTableFooter from './DiscountRptTableFooter';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import moment from 'moment';
 
 const DiscountReport = () => {
   const dispatch = useDispatch();
@@ -45,6 +47,7 @@ const DiscountReport = () => {
       business_unit_id: null,
       speciality_id: '',
       sub_speciality_id: '',
+      bill_type: "",
       patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
@@ -65,33 +68,40 @@ const DiscountReport = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
+  const [selectedBranches, setSelectedBranches] = useState([]);
 
   const body = {
-    business_unit_id: watch('business_unit_id') || reportBUList[0]?.id,
+    business_unit_id: selectedBranches || [],
     speciality_id: watch('speciality_id')?.id || reportSpecialityList[0]?.id || null,
     sub_speciality_id: watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || null,
+    bill_type: watch("bill_type") || "",
     starff_ids: [],
     start_point: 0,
     patient_id: '',
     limit: rowsPerPage,
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    start_date: getDateFormate(watch('start_date')) || "",
+    end_date: getDateFormate(watch('end_date')) || "",
   };
 
   const fetchList = () => {
     setLoading(true);
     var arr = [];
+    var arr2 = []
     selectedStaff?.map((item) => {
       arr.push(item?.id);
     });
+    selectedBranches?.map((item) => {
+      arr2.push(item?.id);
+    });
 
-    body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.business_unit_id = arr2 || [];
     body.speciality_id = watch('speciality_id')?.id || reportSpecialityList[0]?.id || null;
     body.sub_speciality_id = watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || null;
+    body.bill_type = watch("bill_type") || '';
     body.starff_ids = arr;
     body.patient_id = watch('patient_id') || '';
-    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+    body.start_date = getDateFormate(watch('start_date')) || "";
+    body.end_date = getDateFormate(watch('end_date')) || "";
 
     dispatch(GetDiscountReport(body))
       .unwrap()
@@ -114,6 +124,7 @@ const DiscountReport = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           var buId = data[0]?.id;
+          setSelectedBranches([data[0]])
           dispatch(GetBuSpSubSpAndStaff(buId))
             .unwrap()
             .then(({ data: { data } }) => {
@@ -124,15 +135,16 @@ const DiscountReport = () => {
                 })
               );
               const body = {
-                business_unit_id: buId,
+                business_unit_id: [buId],
                 speciality_id: data[0]?.id || null,
                 sub_speciality_id: data[0]?.sub_specialities[0]?.id || null,
                 starff_ids: [],
                 start_point: 0,
                 limit: 10,
+                bill_type: data[0]?.bill_type || "",
                 patient_id: watch('patient_id') || '',
-                start_date: getDateFormate(getToday()),
-                end_date: getDateFormate(getToday()),
+                start_date: watch("start_date") || "",
+                end_date: watch("end_date") || "",
               };
               dispatch(GetDiscountReport(body));
             });
@@ -171,18 +183,71 @@ const DiscountReport = () => {
     });
 
     const body = {
-      business_unit_id: watch('business_unit_id') || reportBUList[0]?.id,
+      business_unit_id: [...selectedBranches?.map(item => item?.id)] || [reportBUList[0]?.id],
       speciality_id: watch('speciality_id') || reportSpecialityList[0]?.id,
       sub_speciality_id: watch('sub_speciality_id') || reportSubSpecialityList[0]?.id,
       starff_ids: arr,
       start_point: 0,
       limit: 10,
+      bill_type: watch("bill_type") === "All" ? "" : watch("bill_type") || "",
       patient_id: watch('patient_id') || '',
-      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+      start_date: getDateFormate(watch('start_date')) || "",
+      end_date: getDateFormate(watch('end_date')) || "",
     };
-
-    dispatch(ExportDiscountSummary(body));
+    dispatch(GetDiscountReport(body)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        const flattenedArray = data?.data && data?.data?.length > 0 && data?.data?.reduce((result, row) => {
+          const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
+          result.push([
+            moment(row?.invoice_date).format("DD-MM-YYYY") || "",
+            `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}`,
+            row?.patient_information?.iqama_id_no,
+            row?.patient_information?.country_information?.name,
+            row?.practitioners?.map(item => item?.staff_information?.name).join(","),
+            buInfo(row)?.name,
+            row?.invoice_number ? row?.invoice_number : row?.performa_number || '-',
+            row?.service_code || '-',
+            row?.service_description_english || "-",
+            row?.quantity || 0,
+            getFixedAmount(row?.unit_price) || 0,
+            getFixedAmount(row?.gross_amt) || 0,
+            getFixedAmount(row?.discount) || 0,
+            getFixedAmount(row?.discount_amount) || 0,
+            getFixedAmount(row?.vat) || 0,
+            getFixedAmount(row?.patient_vat_amount + row?.ins_credit_vat_amount) || 0,
+            getFixedAmount(row?.net_amount) || 0,
+            row?.invoice_information?.created_by || '-'
+          ]);
+          return result;
+        }, []);
+        handleDownloadXLSX(
+          [
+            [
+              "Date",
+              "Patient Name",
+              "Patient ID",
+              "Nationality",
+              "Doctor Name",
+              "Branch",
+              "Invoice NO.",
+              "Service Code",
+              "Service Desc.",
+              "Quantity",
+              "Unit Price",
+              "Gross Price",
+              "Discount (%)",
+              "Discount Amount",
+              "VAT (%)",
+              "Vat Amount",
+              "Net Amount",
+              "Created By"
+            ],
+            ...(flattenedArray || [])
+          ],
+          "Discount Report"
+        )
+      }
+    })
   };
 
   const filters = (
@@ -195,14 +260,17 @@ const DiscountReport = () => {
       onSubmit={handleSubmit((data) => hanldeFilters(data))}
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="business_unit_id"
-          label={t('branch')}
-          disableClearable={true}
-          list={reportBUList}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
-          changehandler={(newValue) => {
-            dispatch(GetBuSpSubSpAndStaff(newValue?.id))
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={3}
+          size="small"
+          options={reportBUList}
+          disableCloseOnSelect={true}
+          value={selectedBranches}
+          onChange={(_, newValue) => {
+            setSelectedBranches(newValue)
+            dispatch(GetBuSpSubSpAndStaff(selectedBranches[0]?.id))
               .unwrap()
               .then(({ data: { data } }) => {
                 dispatch(
@@ -212,11 +280,18 @@ const DiscountReport = () => {
                   })
                 );
               });
+
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('search')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -248,19 +323,11 @@ const DiscountReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
-          name="sub_speciality_id"
-          label={t('sub_speciality')}
-          disableClearable={true}
-          list={reportSubSpecialityList || []}
-          getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name || ''}
-          changehandler={(newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sub',
-                newData: newValue,
-              })
-            );
-          }}
+          name="type"
+          label={t('Bill Type')}
+          list={billType}
+          getOptionLabel={(option) => option || ''}
+          // changehandler={(newValue) => handlePaymentMode(newValue)}
           control={control}
           rules={{
             required: false,
@@ -305,14 +372,24 @@ const DiscountReport = () => {
         <CustomDatePicker
           label={t('start_date')}
           selected={watch('start_date')}
+          name="start_date"
           onChange={(newValue) => setValue('start_date', newValue)}
+          control={control}
+          rules={{
+            required: false
+          }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('end_date')}
+          name="end_date"
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
+          control={control}
+          rules={{
+            required: false
+          }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -349,7 +426,7 @@ const DiscountReport = () => {
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
         />
-        <DiscountRptTableFooter calcInfo={discountReportList?.nvoice_calculation_Info} />
+        <DiscountRptTableFooter calcInfo={discountReportList?.invoice_calculation_Info} />
       </Box>
     </>
   );
@@ -386,3 +463,5 @@ const insuranceStyle = {
     },
   },
 };
+
+const billType = ["All", 'Cash', 'Credit', 'Insurance'];

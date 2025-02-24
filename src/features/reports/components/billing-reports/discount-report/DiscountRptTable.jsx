@@ -1,4 +1,4 @@
-import { Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -23,18 +23,27 @@ const DiscountRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       name: t('patient'),
       sortable: false,
       omit: false,
-      cell: (row) =>
-        (
-          <CustomTableCell
-            value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            }`}
-          />
-        ) || '',
-      selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.family_name || ''
-        }`,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-'}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+
+      selector: (row) => (
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'
+      ),
     },
     {
       name: t('patient_id'),
@@ -46,17 +55,17 @@ const DiscountRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       name: t('nationality'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.patient_information?.country_name} /> || '',
-      selector: (row) => row?.patient_information?.country_name || '-',
+      cell: (row) => <CustomTableCell value={row?.patient_information?.country_information?.name} /> || '',
+      selector: (row) => row?.patient_information?.country_information?.name || '-',
     },
     {
       name: t('practitioner'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.invoice_information?.practitioner_info} /> || '',
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map(item => item?.staff_information?.name).join(",")} /> || '',
       selector: (row) => (
-        <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
-          <span>{row?.invoice_information?.practitioner_info || '-'}</span>
+        <Tooltip placement="left" title={row?.practitioners?.map(item => item?.staff_information?.name).join(",")}>
+          <span>{row?.practitioners?.map(item => item?.staff_information?.name).join(",") || '-'}</span>
         </Tooltip>
       ),
     },
@@ -128,7 +137,7 @@ const DiscountRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       name: t('vat_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.vat_amount) || 0,
+      selector: (row) => getFixedAmount(row?.patient_vat_amount + row?.ins_credit_vat_amount) || 0,
     },
     {
       name: t('net_amt'),
