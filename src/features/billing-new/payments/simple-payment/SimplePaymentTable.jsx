@@ -6,7 +6,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -20,6 +20,8 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
     shallowEqual
   );
   const viewOnly = state?.isView;
+
+  const navigate = useNavigate();
 
   // console.log({ checkedIdsArr, tableData });
 
@@ -72,6 +74,11 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
     }
   }, [isConfirm]);
 
+
+  const handleNavigate = (row) => {
+    navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id}`);
+  }
+
   const tableColums = useMemo(
     () => [
       {
@@ -79,7 +86,9 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
         sortable: false,
         omit: false,
         width: '7rem',
-        selector: (row) => `${row?.invoice_number}` || '-',
+        selector: (row) => <Box className="styledLink" onClick={() => handleNavigate(row)} >
+          {`${row?.invoice_number}` || '-'}
+        </Box>,
       },
       {
         name: 'Grand Total',
@@ -235,11 +244,11 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-            // selectableRows
-            // selectableRowSelected={isSelectedRows}
-            // onSelectedRowsChange={handleRowSelected}
-            // selectableRowsComponent={Checkbox}
-            // selectableRowsComponentProps={selectProps}
+          // selectableRows
+          // selectableRowSelected={isSelectedRows}
+          // onSelectedRowsChange={handleRowSelected}
+          // selectableRowsComponent={Checkbox}
+          // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

@@ -29,7 +29,7 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             name: "Date",
             sortable: false,
             omit: false,
-            selector: row => moment(row?.create_date).format("MM-DD-YYYY"),
+            selector: row => moment(row?.create_date).format("DD-MM-YYYY"),
             width: "9rem"
         },
         {
@@ -37,6 +37,22 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             sortable: false,
             omit: false,
             selector: row => row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || "",
+            cell: (row) => {
+                const iValue = (
+                    <Box
+                        className="styledLink"
+                        onClick={() => {
+                            navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id}`);
+                        }}
+                    >
+                        {row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || ""}
+                    </Box>
+                );
+                return (
+                    <CustomTableCell value={iValue} />
+
+                );
+            },
             width: "8rem"
         },
         {
@@ -44,6 +60,22 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             sortable: false,
             omit: false,
             selector: row => `SO - ${row?.order_number}` || "",
+            cell: (row) => {
+                const iValue = (
+                    <Box
+                        className="styledLink"
+                        onClick={() => {
+                            navigate(`/billing/view-service-order/${row?.service_order_id}`);
+                        }}
+                    >
+                        {`SO - ${row?.order_number}` || ""}
+                    </Box>
+                );
+                return (
+                    <CustomTableCell value={iValue} />
+
+                );
+            },
             width: "8rem"
         },
         {
@@ -82,7 +114,7 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             name: "Patient ID",
             sortable: false,
             omit: false,
-            selector: row => row?.patient_information?.patient_id || "",
+            selector: row => row?.patient_information?.iqama_id_no || "",
             width: "10rem"
         },
         {
@@ -106,13 +138,13 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             selector: row => row?.practitioner_information[0]?.name || "",
             width: "12rem"
         },
-        {
-            name: "Speciality",
-            sortable: false,
-            omit: false,
-            selector: row => row?.practitioner_information[0]?.specialities || "",
-            width: "12rem"
-        },
+        // {
+        //     name: "Speciality",
+        //     sortable: false,
+        //     omit: false,
+        //     selector: row => row?.practitioner_information[0]?.specialities || "",
+        //     width: "12rem"
+        // },
         {
             name: "Bill Type",
             sortable: false,

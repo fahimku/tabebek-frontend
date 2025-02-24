@@ -184,87 +184,89 @@ const PatientDemographics = () => {
       start_point: 0,
       limit: rowsPerPage,
     };
-
+    setLoading(true);
     dispatch(getPatientRegistrationFileExport(body))
       .unwrap()
-      .then(async ({ data }) => {
-        // Flatten the array
-        let count = 0;
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            // Add speciality to the result array
-            count = count + 1;
-            result.push([
-              count,
-              row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '',
-              row?.salutation || '',
-              row?.patient_mrn || '',
-              ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
-              row?.iqama_id_no || '',
-              row?.phone || '',
-              row?.email || '',
-              row?.id_type || '',
+      .then(({ data }) => {
+        if (data?.success) {
+          let count = 0;
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              // Add speciality to the result array
+              count = count + 1;
+              result.push([
+                count,
+                row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '',
+                row?.salutation || '',
+                row?.patient_mrn || '',
+                ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+                row?.iqama_id_no || '',
+                row?.phone || '',
+                row?.email || '',
+                row?.id_type || '',
 
-              row?.gender || '',
-              row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
+                row?.gender || '',
+                row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
 
-              row?.hijri_date_of_birth || '',
-              row.bill_type || '',
-              row.reference_mrn || '',
-              row?.country_information?.name || '',
-              row?.created_by_information?.name || '',
-              row?.patient_categorie || '',
-              row?.religion || '',
-              row?.profession || '',
-              row?.language || '',
-              row?.new_born || '',
-              row?.address || '',
-              row?.marital_status || '',
-              row?.location || '',
-              row?.referred_by || '',
-              row?.blood_group || '',
-            ]);
+                row?.hijri_date_of_birth || '',
+                row.bill_type || '',
+                row.reference_mrn || '',
+                row?.country_information?.name || '',
+                row?.created_by_information?.name || '',
+                row?.patient_categorie || '',
+                row?.religion || '',
+                row?.profession || '',
+                row?.language || '',
+                row?.new_born || '',
+                row?.address || '',
+                row?.marital_status || '',
+                row?.location || '',
+                row?.referred_by || '',
+                row?.blood_group || '',
+              ]);
 
-            return result;
-          }, []);
+              return result;
+            }, []);
 
-        await handleDownloadXLSX(
-          [
+          handleDownloadXLSX(
             [
-              'Serial No',
-              'Registration Date',
-              'Salutation',
-              'Patient MRN',
-              'Patient Name',
-              'Iqama / ID',
-              'Phone',
-              'Email',
-              'Id Type',
+              [
+                'Serial No',
+                'Registration Date',
+                'Salutation',
+                'Patient MRN',
+                'Patient Name',
+                'Iqama / ID',
+                'Phone',
+                'Email',
+                'Id Type',
 
-              'Gender',
-              'Date Of Birth',
-              'Hijri Date Of Birth',
-              'Bill Type',
-              'Reference MRN',
-              'Nationality',
-              'Created By',
-              'Patient Category',
-              'Religion',
-              'Profession',
-              'Language',
-              'New Born',
-              'Address',
-              'Marital Status',
-              'Location',
-              'Referred By',
-              'Blood Group',
+                'Gender',
+                'Date Of Birth',
+                'Hijri Date Of Birth',
+                'Bill Type',
+                'Reference MRN',
+                'Nationality',
+                'Created By',
+                'Patient Category',
+                'Religion',
+                'Profession',
+                'Language',
+                'New Born',
+                'Address',
+                'Marital Status',
+                'Location',
+                'Referred By',
+                'Blood Group',
+              ],
+              ...(flattenedArray || []),
             ],
-            ...(flattenedArray || []),
-          ],
-          'Patient-By-Users'
-        );
+            'Patient-By-Users'
+          );
+          setLoading(false)
+        }
       });
   };
   // const pName = (option) =>
@@ -275,9 +277,8 @@ const PatientDemographics = () => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   const handleFilter = (args) => {

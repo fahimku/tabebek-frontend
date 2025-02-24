@@ -65,8 +65,9 @@ const PolicyMain = () => {
   const navigate = useNavigate();
 
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { policiesList, policyFilters } = useSelector((state) => state.PolicySlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const loginBusinessUnit = logedinBusinessunitList[0]?.id;
   // console.log(policiesList);
 
   const [show, setShow] = useState(false);
@@ -114,8 +115,8 @@ const PolicyMain = () => {
   };
 
   const filters = (
-    <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList())}>
-      <Grid item xs={12} sm={6} md={3}>
+    <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList(loginBusinessUnit))}>
+      {/* <Grid item xs={12} sm={6} md={3}>
         <Autocomplete
           id="business_unit_id"
           name="business_unit_id"
@@ -150,10 +151,10 @@ const PolicyMain = () => {
             />
           )}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} sm={6} md={3}>
         <Autocomplete
-          disabled={!policyFilters?.business_unit_id?.id}
+          disabled={!loginBusinessUnit}
           id="insruance_id"
           name="insruance_id"
           size={'small'}
@@ -245,8 +246,8 @@ const PolicyMain = () => {
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <HtmlTooltip title={<Typography> {`${`${row?.policy_number}` || '-'}`} </Typography>}>
-          <span>{`${`${row?.policy_number}` || '-'} `}</span>
+        <HtmlTooltip title={<Typography> {`${`${row?.code}` || '-'}`} </Typography>}>
+          <span>{`${`${row?.code}` || '-'} `}</span>
         </HtmlTooltip>
       </Typography>
     );
@@ -255,10 +256,17 @@ const PolicyMain = () => {
 
   const tableColums = [
     {
-      name: 'Policy Code',
+      name: "Code",
       sortable: false,
       omit: false,
       cell: (row) => <TableNameField row={row} />,
+      selector: (row) => `${row?.code}` || '-',
+    },
+    {
+      name: 'Policy Code',
+      sortable: false,
+      omit: false,
+      // cell: (row) => <TableNameField row={row} />,
       selector: (row) => `${row?.policy_number}` || '-',
     },
     {
@@ -313,7 +321,7 @@ const PolicyMain = () => {
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
+    fetchList(loginBusinessUnit);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
@@ -321,7 +329,7 @@ const PolicyMain = () => {
     body.start_point = 0;
     body.limit = newPerPage;
     setRowsPerPage1(newPerPage);
-    fetchList();
+    fetchList(loginBusinessUnit);
   }, []);
 
   const fetchList = (BuID) => {
@@ -332,8 +340,8 @@ const PolicyMain = () => {
       search: policyFilters?.search || '',
       code: policyFilters?.code || '',
       type: policyFilters?.type || '',
-      insruance_id: policyFilters?.business_unit_id?.id ? policyFilters?.insruance_id?.id || '' : '',
-      business_unit_id: BuID || policyFilters?.business_unit_id?.id || '',
+      insruance_id: policyFilters?.insruance_id?.id || '',
+      business_unit_id: BuID || '',
       sort_column: policyFilters?.sort_column || '',
       sort_type: policyFilters?.sort_type || '',
 
@@ -356,12 +364,11 @@ const PolicyMain = () => {
     );
   };
   useEffect(() => {
-    if (logedinBusinessunitList.length > 0 && !policyFilters?.business_unit_id?.id) {
+    if (logedinBusinessunitList.length > 0) {
       const firstBusinessUnit = logedinBusinessunitList[0] || '';
 
       // Call the filter and dispatch the API only if a valid business unit is found
       if (firstBusinessUnit) {
-        handleFilter({ check: 'business_unit_id', value: firstBusinessUnit });
 
         dispatch(FindInsurance(firstBusinessUnit.id))
           .unwrap()
@@ -375,16 +382,16 @@ const PolicyMain = () => {
     }
   }, [logedinBusinessunitList]);
   useEffect(() => {
-    if (policyFilters?.business_unit_id?.id) {
-      dispatch(FindInsurance(policyFilters?.business_unit_id?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setInsuranceList(data.data);
-            fetchList(policyFilters?.business_unit_id?.id);
-          }
-        });
-    }
+    const firstBusinessUnit = logedinBusinessunitList[0] || '';
+    dispatch(FindInsurance(firstBusinessUnit?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setInsuranceList(data.data);
+          fetchList(firstBusinessUnit?.id);
+        }
+      });
+
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));

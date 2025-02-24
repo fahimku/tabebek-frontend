@@ -61,8 +61,8 @@ const InvoiceSummaryReportList = () => {
         patient_id: watch("patient_id")?.id || "",
         type: watch("type") || '',
         status: watch("status") || "",
-        start_date: watch("start_date") || "",
-        end_date: watch("end_date") || ""
+        start_date: getDateFormate(watch("start_date")) || "",
+        end_date: getDateFormate(watch("end_date")) || ""
     };
     const fetchList = () => {
         setLoading(true);
@@ -71,7 +71,7 @@ const InvoiceSummaryReportList = () => {
         body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : "";
         body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : "";
         body.staff_id = watch('staff_id') || [];
-        body.type = watch('type') === "All" ? '' : watch("type");
+        body.type = watch('type') === "All" ? '' : watch("type") || "";
         body.status = watch('status') === "All" ? "" : watch("status");
         body.credit_company_id = watch("credit_company_id")?.id || "";
         body.insurance_company_id = watch("insurance_company_id")?.id || "";
@@ -82,6 +82,8 @@ const InvoiceSummaryReportList = () => {
                 setLoading(false);
             });
     };
+
+
 
     useEffect(() => {
         if (userData?.id) {
@@ -159,19 +161,7 @@ const InvoiceSummaryReportList = () => {
             });
     }
     const downloadExcel = () => {
-        const body = {
-            start_point: 0,
-            limit: totalRows,
-            business_unit_id: reportBUList[0]?.id,
-            credit_company_id: "",
-            staff_id: "",
-            insurance_company_id: "",
-            patient_id: "",
-            type: '',
-            status: "",
-            start_date: watch("start_date") || "",
-            end_date: watch("end_date") || ""
-        };
+        body.limit = 100000;
         dispatch(GetInvoiceSummary(body))
             .unwrap()
             .then(({ data }) => {
@@ -198,11 +188,11 @@ const InvoiceSummaryReportList = () => {
                             `SO - ${row?.order_number}` || "",
                             row?.patient_information?.patient_mrn || "",
                             `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
-                            row?.patient_information?.patient_id || "",
+                            row?.patient_information?.iqama_id_no || "",
                             row?.patient_information?.country_name || "",
                             BusinessInfo(row)?.name || "",
                             row?.practitioner_information[0]?.name || "-",
-                            row?.practitioner_information[0]?.specialities || "",
+                            // row?.practitioner_information[0]?.specialities || "",
                             row?.invoice_type || "",
                             row?.invoice_type === "Cash" ? "Cash" : row?.invoice_type === "Insurance" ? InsuranceInfo(row)?.name : CreditInfo(row)?.name,
                             row?.calculation?.gross || 0,
@@ -229,7 +219,7 @@ const InvoiceSummaryReportList = () => {
                             "Nationality",
                             "Branch",
                             "Practioner",
-                            "Speciality",
+                            // "Speciality",
                             "Bill Type",
                             "Cash/Insurance/Creditor",
                             "Gross Amt.",
@@ -305,38 +295,8 @@ const InvoiceSummaryReportList = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={3} xl={2}>
                 <MuiAutoComplete
-                    name="credit_company_id"
-                    label={t('credit_company_name')}
-                    disableClearable={true}
-                    list={creditCompany}
-                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    getOptionLabel={(option) => option?.name || ''}
-                    onOpen={handleCreditCompany}
-                    control={control}
-                    rules={{
-                        required: false,
-                    }}
-                />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3} xl={2}>
-                <MuiAutoComplete
-                    name="insurance_company_id"
-                    label={t('insurance_company')}
-                    disableClearable={true}
-                    list={reportBUInsuranceList}
-                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    getOptionLabel={(option) => option?.name || ''}
-                    onOpen={() => dispatch(GetReportBUInsurance(watch('business_unit_id')?.id || reportBUList[0]?.id))}
-                    control={control}
-                    rules={{
-                        required: false,
-                    }}
-                />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3} xl={2}>
-                <MuiAutoComplete
                     name="type"
-                    label={t('Type')}
+                    label={t('Bill Type')}
                     list={billType}
                     getOptionLabel={(option) => option || ''}
                     // changehandler={(newValue) => handlePaymentMode(newValue)}
@@ -346,6 +306,43 @@ const InvoiceSummaryReportList = () => {
                     }}
                 />
             </Grid>
+
+
+            {(watch("type") === "Insurance" || watch("type") === "All" || watch("type") === "" || !watch("type")) && (
+                <Grid item xs={12} sm={6} md={3} xl={2}>
+                    <MuiAutoComplete
+                        name="insurance_company_id"
+                        label={t('insurance_company')}
+                        disableClearable={true}
+                        list={reportBUInsuranceList}
+                        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                        getOptionLabel={(option) => option?.name || ''}
+                        onOpen={() => dispatch(GetReportBUInsurance(watch('business_unit_id')?.id || reportBUList[0]?.id))}
+                        control={control}
+                        rules={{
+                            required: false,
+                        }}
+                    />
+                </Grid>
+            )}
+            {((watch("type") === "Credit" || watch("type") === "All") || watch("type") === "" || !watch("type")) && (
+                <Grid item xs={12} sm={6} md={3} xl={2}>
+                    <MuiAutoComplete
+                        name="credit_company_id"
+                        label={t('credit_company_name')}
+                        disableClearable={true}
+                        list={creditCompany}
+                        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                        getOptionLabel={(option) => option?.name || ''}
+                        onOpen={handleCreditCompany}
+                        control={control}
+                        rules={{
+                            required: false,
+                        }}
+                    />
+                </Grid>
+            )}
+
             <Grid item xs={12} sm={6} md={3} xl={2}>
                 <MuiAutoComplete
                     name="status"
@@ -417,5 +414,5 @@ const InvoiceSummaryReportList = () => {
 export default InvoiceSummaryReportList
 
 
-const billType = ['All', 'Cash', 'Credit', 'Insurance'];
+const billType = ["All", 'Cash', 'Credit', 'Insurance'];
 const receiptPaymentStatusList = ['All', 'Approved', 'Cancelled'];

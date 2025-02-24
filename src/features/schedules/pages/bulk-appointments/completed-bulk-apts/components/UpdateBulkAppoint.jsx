@@ -83,6 +83,8 @@ const UpdateBulkAppoint = () => {
     (state) => state.ApptCalendarSlice
   );
 
+
+
   const maxExpiryDate = new Date(
     Math.max(
       ...availabilityList.map((element) => {
@@ -485,8 +487,8 @@ const UpdateBulkAppoint = () => {
                     });
 
                   setValue('speciality_id', {
-                    id: singleBulkData?.speciality_information?.id,
-                    speciality_name: singleBulkData?.speciality_information?.name,
+                    id: singleBulkData?.speciality_information?.id || singleBulkData?.bu_speciality_information?.id,
+                    speciality_name: singleBulkData?.speciality_information?.name || singleBulkData?.bu_speciality_information?.name,
                   });
                   setValue('sub_specialty_id', {
                     id: singleBulkData?.sub_speciality_information?.id,
@@ -497,8 +499,7 @@ const UpdateBulkAppoint = () => {
 
                   setValue(
                     'name',
-                    `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${
-                      singleBulkData?.patient_information?.family_name || ''
+                    `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${singleBulkData?.patient_information?.family_name || ''
                     }`
                   );
                   // setValue('duration', singleBulkData?.service_information?.service_duration);
@@ -539,7 +540,7 @@ const UpdateBulkAppoint = () => {
   };
 
   const handleEditBulk = () => {
-    dispatch(ViewBulkAppointment(updateSelectedItem?.id))
+    dispatch(ViewBulkAppointment(state?.bluk || updateSelectedItem?.id))
       .unwrap()
       .then(({ data }) => {
         let singleBulkAptData = data?.data;
@@ -555,9 +556,10 @@ const UpdateBulkAppoint = () => {
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
-                const index = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.staff_information?.id);
+                const index = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.staff_information?.id || singleBulkAptData?.primary_staff_information?.id);
                 const doctorsArr = data?.data;
                 setValue('staff_id', data?.data[index]);
+
                 dispatch(
                   CalendarSpStaff({
                     date: singleBulkAptData?.appointment_date
@@ -570,6 +572,7 @@ const UpdateBulkAppoint = () => {
                   .unwrap()
                   .then(({ data, success }) => {
                     if (data?.success) {
+
                       dispatch(GetApptStatusBulk('Bulk Appointment'))
                         ?.unwrap()
                         .then(({ data: sData }) => {
@@ -588,13 +591,12 @@ const UpdateBulkAppoint = () => {
                         });
 
                       const SpIndex = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.speciality_id);
-
-                      setValue('speciality_id', data?.data[SpIndex] || '');
+                      console.log({ SpIndex, data: data?.data })
+                      setValue('speciality_id', data?.data[SpIndex]);
                       setValue('date', singleBulkAptData.appointment_date);
                       setValue(
                         'name',
-                        `${singleBulkAptData?.patient_information?.first_name || ''} ${singleBulkAptData?.patient_information?.middle_name || ''} ${
-                          singleBulkAptData?.patient_information?.family_name || ''
+                        `${singleBulkAptData?.patient_information?.first_name || ''} ${singleBulkAptData?.patient_information?.middle_name || ''} ${singleBulkAptData?.patient_information?.family_name || ''
                         }`
                       );
                       setValue('start_time', moment(singleBulkAptData?.start_time, 'HH:mm:ss').format('hh:mm A'));
@@ -709,7 +711,8 @@ const UpdateBulkAppoint = () => {
               )
                 .unwrap()
                 .then(({ data, success }) => {
-                  if (success) setValue('speciality_id', data.data[1] || '');
+                  console.log({ data: data?.data })
+                  if (success) setValue('speciality_id', data.data[1] || data.data[0] || "");
                 });
             }}
             list={calendarStaffList || []}

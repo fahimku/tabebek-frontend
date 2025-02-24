@@ -235,75 +235,77 @@ const AppointmenDailyReport = () => {
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
-      .then(async ({ data }) => {
+      .then(({ data }) => {
         // Flatten the array
+        if (data?.success) {
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              // Add speciality to the result array
+              result.push([
+                `APPT - ${row?.appointment_id}` || '-',
+                `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
+                row?.doctor_name,
+                row?.speciality_information?.speciality_name,
+                row?.appt_type_information?.name || '-',
+                row?.service_type_information?.name || '-',
+                moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
+                fTimeString(row?.start_time),
+                row?.services?.map((i) => i?.english_description).toString() || '-',
+                row?.delivery_information?.delivery_number,
+                row?.delivery_information?.create_date
+                  ? moment(row?.delivery_information?.create_date).format('DD-MM-YYYY')
+                  : '-',
+                row?.invoice_information?.invoice_number,
+                (row?.invoice_information?.receipt_amount || 0) + (row?.invoice_information?.credit_applied || 0),
+                row?.invoice_information?.create_date
+                  ? moment(row?.invoice_information?.create_date).format('DD-MM-YYYY')
+                  : '-',
+                row?.invoice_information?.name || '',
+                row?.receipt_information?.receipt_number,
+                (row?.receipt_information?.paid_amount || 0) + (row?.receipt_information?.advance_amount || 0),
+                row?.receipt_information?.create_date
+                  ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
+                  : '-',
+                row?.created_by || '-',
+                row?.appt_status_information?.name || '-',
+              ]);
 
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            // Add speciality to the result array
-            result.push([
-              `APPT - ${row?.appointment_id}` || '-',
-              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
-              row?.doctor_name,
-              row?.speciality_information?.speciality_name,
-              row?.appt_type_information?.name || '-',
-              row?.service_type_information?.name || '-',
-              moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
-              fTimeString(row?.start_time),
-              row?.services?.map((i) => i?.english_description).toString() || '-',
-              row?.delivery_information?.delivery_number,
-              row?.delivery_information?.create_date
-                ? moment(row?.delivery_information?.create_date).format('DD-MM-YYYY')
-                : '-',
-              row?.invoice_information?.invoice_number,
-              (row?.invoice_information?.receipt_amount || 0) + (row?.invoice_information?.credit_applied || 0),
-              row?.invoice_information?.create_date
-                ? moment(row?.invoice_information?.create_date).format('DD-MM-YYYY')
-                : '-',
-              row?.invoice_information?.name || '',
-              row?.receipt_information?.receipt_number,
-              (row?.receipt_information?.paid_amount || 0) + (row?.receipt_information?.advance_amount || 0),
-              row?.receipt_information?.create_date
-                ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
-                : '-',
-              row?.created_by || '-',
-              row?.appt_status_information?.name || '-',
-            ]);
+              return result;
+            }, []);
 
-            return result;
-          }, []);
-
-        await handleDownloadXLSX(
-          [
+          handleDownloadXLSX(
             [
-              'ID',
-              'Patient Name',
-              'Practitioner',
-              'Department',
-              'Type',
-              'Service Type',
-              'Date',
-              'Time',
-              'Services',
-              'Delivery Number',
-              'Delivery Date',
-              'Invoice Number',
-              'Invoice Amount',
-              'Invoice Date',
-              'Invoice Created By',
-              'Payment Number',
-              'Payment Amount',
-              'Payment Date',
-              'Created By',
-              'Status',
-            ],
+              [
+                'ID',
+                'Patient Name',
+                'Practitioner',
+                'Department',
+                'Type',
+                'Service Type',
+                'Date',
+                'Time',
+                'Services',
+                'Delivery Number',
+                'Delivery Date',
+                'Invoice Number',
+                'Invoice Amount',
+                'Invoice Date',
+                'Invoice Created By',
+                'Payment Number',
+                'Payment Amount',
+                'Payment Date',
+                'Created By',
+                'Status',
+              ],
 
-            ...(flattenedArray || []),
-          ],
-          'AppointmentDailyReport'
-        );
+              ...(flattenedArray || []),
+            ],
+            'AppointmentDailyReport'
+          );
+        }
+
       });
   };
 

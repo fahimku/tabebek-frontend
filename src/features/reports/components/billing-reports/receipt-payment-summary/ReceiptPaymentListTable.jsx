@@ -7,29 +7,44 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate'
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
 
-const ReceiptPaymentListTable = ({tableData, totalRows , handlePageChange , handlePerRowsChange, loading}) => {
+const ReceiptPaymentListTable = ({ tableData, totalRows, handlePageChange, handlePerRowsChange, loading }) => {
     const navigate = useNavigate();
     const tableColumns = [
         {
             name: "Date",
             sortable: false,
             omit: false,
-            selector: row => moment(row?.create_date).format("MM-DD-YYYY"),
-            width:"9rem"
+            selector: row => moment(row?.create_date).format("DD-MM-YYYY"),
+            width: "9rem"
         },
         {
             name: "Receipt No.",
             sortable: false,
             omit: false,
+            cell: (row) => {
+                const iValue = (
+                    <Box
+                        className="styledLink"
+                        onClick={() => {
+                            navigate(`/billing/receipts/service-order-payment/${row?.id}`);
+                        }}
+                    >
+                        {row?.receipt_type === "Receive" ? `REC - ${row?.receipt_number}` : `Pay - ${row?.receipt_number}`}
+                    </Box>
+                );
+                return (
+                    <CustomTableCell value={iValue} />
+                );
+            },
             selector: row => row?.receipt_type === "Receive" ? `REC - ${row?.receipt_number}` : `Pay - ${row?.receipt_number}`,
-            width:"10rem"
+            width: "10rem"
         },
         {
             name: "Patient MRN",
             sortable: false,
             omit: false,
             selector: row => row?.patient_information?.patient_mrn || "",
-            width:"11rem"
+            width: "11rem"
         },
         {
             name: "Patient Name",
@@ -54,49 +69,49 @@ const ReceiptPaymentListTable = ({tableData, totalRows , handlePageChange , hand
             },
             selector: (row) =>
                 `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
-            width:"15rem"
+            width: "15rem"
         },
         {
             name: "Patient ID",
             sortable: false,
             omit: false,
-            selector: row => row?.patient_information?.patient_id || "",
-            width:"10rem"
+            selector: row => row?.patient_information?.iqama_id_no || "",
+            width: "10rem"
         },
         {
             name: "Nationality",
             sortable: false,
             omit: false,
             selector: row => row?.patient_information?.country_name || "",
-            width:"13rem"
+            width: "13rem"
         },
         {
             name: "Branch",
             sortable: false,
             omit: false,
             selector: row => row?.business_unit_name || "",
-            width:"12rem"
+            width: "12rem"
         },
         {
             name: "Practioner",
             sortable: false,
             omit: false,
             selector: row => row?.practitioner_information[0]?.name || "",
-            width:"12rem"
+            width: "12rem"
         },
         {
             name: "Bill Type",
             sortable: false,
             omit: false,
             selector: row => row?.bill_type || "",
-            width:"10rem"
+            width: "10rem"
         },
         {
             name: "Customer",
             sortable: false,
             omit: false,
             selector: row => row?.customer || "",
-            width:"10rem"
+            width: "10rem"
         },
         {
             name: "Amount",
@@ -110,7 +125,7 @@ const ReceiptPaymentListTable = ({tableData, totalRows , handlePageChange , hand
             sortable: false,
             omit: false,
             selector: row => row?.receipt_type || "",
-            width:"10rem"
+            width: "10rem"
         },
         {
             name: "Status",
@@ -123,35 +138,35 @@ const ReceiptPaymentListTable = ({tableData, totalRows , handlePageChange , hand
             name: "Created By",
             sortable: false,
             omit: false,
-            selector:row => row?.created_by || ""
+            selector: row => row?.created_by || ""
         }
     ]
-  return (
-      <>
-          <DataTable
-              title=""
-              columns={tableColumns}
-              data={tableData}
-              pagination
-              paginationComponent={DataTablePagination}
-              progressPending={loading}
-              progressComponent={<LinearIndeterminate />}
-              paginationServer
-              paginationTotalRows={totalRows}
-              onChangeRowsPerPage={handlePerRowsChange}
-              onChangePage={handlePageChange}
-              direction="auto"
-              fixedHeaderScrollHeight="75vh"
-              responsive
-              subHeaderAlign="right"
-              subHeaderWrap
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-      </>
-  )
+    return (
+        <>
+            <DataTable
+                title=""
+                columns={tableColumns}
+                data={tableData}
+                pagination
+                paginationComponent={DataTablePagination}
+                progressPending={loading}
+                progressComponent={<LinearIndeterminate />}
+                paginationServer
+                paginationTotalRows={totalRows}
+                onChangeRowsPerPage={handlePerRowsChange}
+                onChangePage={handlePageChange}
+                direction="auto"
+                fixedHeaderScrollHeight="75vh"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+            />
+        </>
+    )
 }
 
 export default ReceiptPaymentListTable

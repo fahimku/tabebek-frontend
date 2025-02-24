@@ -124,15 +124,15 @@ const ReportsMain = () => {
         },
         {
           id: 10,
-          name: t("Receipt/Payment Summary"),
+          name: t("Payment Summary"),
           to: "receipt-payment-summary",
-          isShow:true
+          isShow: true
         },
         {
-          id: 11, 
+          id: 11,
           name: t("Invoice Summary"),
           to: "invoice-summary",
-          isShow:true
+          isShow: true
         }
       ],
     },
@@ -399,7 +399,7 @@ const ReportsMain = () => {
           id: 1,
           name: "Patient Referrals",
           to: "patient-referrals",
-          isShow:true
+          isShow: true
         }
       ]
     }

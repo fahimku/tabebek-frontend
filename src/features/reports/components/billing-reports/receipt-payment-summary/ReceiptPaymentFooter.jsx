@@ -10,11 +10,11 @@ const ReceiptPaymentFooter = () => {
     <>
       <Box sx={calcWrapper}>
         <Box className="calclbl" >
-          <Box>Total Receipts</Box>
+          <Box>Payment Total </Box>
           <Box className="calcvalue">{getFixedAmount(receiptPaymentList?.pay_receipt_calculation) || 0}</Box>
         </Box>
         <Box className="calclbl" >
-          <Box>Total Payments</Box>
+          <Box>Receipt Total</Box>
           <Box className="calcvalue">{getFixedAmount(receiptPaymentList?.receive_calculation_Info) || 0}</Box>
         </Box>
       </Box>
