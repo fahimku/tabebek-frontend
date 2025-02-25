@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import CreditSOAssignedItemsTable from './CreditSOAssignedItemsTable';
 import { useSelector } from 'react-redux';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleSOReset } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrderSlice';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
@@ -305,6 +305,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             dispatch(handleCreditSOReset());
             handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
@@ -338,6 +339,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
+
             if (type === 'Draft') {
               setValue('comment', '');
               handleSODraft(id);
@@ -365,6 +368,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
+
             setValue('comment', '');
             dispatch(handleCreditSOReset());
             navigate(`/billing/update-service-order/${data?.data}`, {

@@ -92,7 +92,8 @@ export const GetRefrralServiceOrder = createAsyncThunk('cashso/GetRefrralService
 });
 
 export const AmendCashServiceOrder = createAsyncThunk('cashso/AmendCashServiceOrder', async (body) => {
-  let result = await AsyncInstance.post(`amend-service-order/${body?.id}`, body?.obj)
+  let result = await apiInstance
+    .post(`amend-service-order/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

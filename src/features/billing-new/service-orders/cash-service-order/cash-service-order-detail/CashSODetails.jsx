@@ -375,22 +375,10 @@ const CashSODetails = () => {
               });
           });
           if (state?.isAmendSO) dispatch(EmptyLogs());
-          if (state?.isAmendSO) {
-            dispatch(handleServiceOrderStatus(true));
-          } else {
-            if (approve_service_order?.add && !state?.isAmendSO) {
-              dispatch(handleServiceOrderStatus(false));
-            } else {
-              dispatch(handleServiceOrderStatus(true));
-            }
-          }
+
         } else {
           dispatch(setSOLoading(false));
-          if (approve_service_order?.add) {
-            dispatch(handleServiceOrderStatus(false));
-          } else {
-            dispatch(handleServiceOrderStatus(true));
-          }
+
         }
       });
   };

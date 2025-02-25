@@ -80,8 +80,8 @@ const CashSOHeaderAction = ({ setValue }) => {
     });
   };
 
-  console.log(singleServiceOrderObj,"singleServiceOrderObj");
-  
+  console.log(singleServiceOrderObj, "singleServiceOrderObj");
+
 
   const ReturnSO = () => {
     dispatch(handleCIAdvance());

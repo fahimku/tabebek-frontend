@@ -56,7 +56,7 @@ const InsuranceSODetails = () => {
     },
   });
 
-  const handleIsMultipleData = () => {};
+  const handleIsMultipleData = () => { };
 
   const handleIsSingleData = (newObj) => {
     dispatch(GetSOStaff())
@@ -135,11 +135,7 @@ const InsuranceSODetails = () => {
                   setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
                   dispatch(setInsSOLoading(false));
 
-                  if (approve_service_order?.add && !state?.isAmendSO) {
-                    dispatch(handleServiceOrderStatus(false));
-                  } else {
-                    dispatch(handleServiceOrderStatus(true));
-                  }
+
                 } else {
                   dispatch(setInsSOLoading(false));
                   toast.error('Something went wrong.');

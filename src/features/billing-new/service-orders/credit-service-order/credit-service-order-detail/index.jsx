@@ -274,11 +274,7 @@ const CreditServiceOrderMain = () => {
                   );
 
                   dispatch(setSOCreditLoading(false));
-                  if (approve_service_order?.add && !state?.isAmendSO) {
-                    dispatch(handleServiceOrderStatus(false));
-                  } else {
-                    dispatch(handleServiceOrderStatus(true));
-                  }
+
                 } else {
                   dispatch(setSOCreditLoading(false));
                   toast.error('Something went wrong.');
@@ -368,18 +364,10 @@ const CreditServiceOrderMain = () => {
               });
           });
           dispatch(setSOCreditLoading(false));
-          if (approve_service_order?.add) {
-            dispatch(handleServiceOrderStatus(false));
-          } else {
-            dispatch(handleServiceOrderStatus(true));
-          }
+
         } else {
           dispatch(setSOCreditLoading(false));
-          if (approve_service_order?.add) {
-            dispatch(handleServiceOrderStatus(false));
-          } else {
-            dispatch(handleServiceOrderStatus(true));
-          }
+
         }
       });
   };
