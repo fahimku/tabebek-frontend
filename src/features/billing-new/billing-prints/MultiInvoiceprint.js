@@ -659,7 +659,7 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
 };
 
 export default function MultiInvoiceprint({ invoice, printedBy }) {
-  // console.log(invoice, 'invoice');
+  console.log(invoice, 'invoice');
   const buInfo = invoice?.business_unit_info;
   return (
     <Document>

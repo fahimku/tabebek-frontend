@@ -218,7 +218,7 @@ const ApptDndCalendar = () => {
     [viewType, blockList, CalendarApptList]
   );
 
-  const resizeEvent = useCallback(({ event, start, end }) => {}, []);
+  const resizeEvent = useCallback(({ event, start, end }) => { }, []);
 
   const { views, ...otherProps } = useMemo(
     () => ({
@@ -326,8 +326,8 @@ const ApptDndCalendar = () => {
           eventPropGetter={(event, start, end, isSelected) => {
             const isClassClr = event?.appointment_id
               ? event?.service_type_information?.is_allow_colour
-              ? event?.service_type_information?.colour || ''
-              : event?.appt_status_information?.colour
+                ? event?.service_type_information?.colour || ''
+                : event?.appt_status_information?.colour
               : event?.class_id
                 ? event?.color || '#ffa4ead9'
                 : event?.color || '#c1c1c1';

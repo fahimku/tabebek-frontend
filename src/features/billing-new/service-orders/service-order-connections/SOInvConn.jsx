@@ -18,13 +18,13 @@ const SOInvConn = () => {
 
   const InvText = ({ item }) => {
     var invStr = "";
-    if (item?.invoice_status === "Approved") {
+    if (item?.invoice_status === "Approved" || item?.invoice_status === "Cancelled") {
       if (item?.invoice_number && item?.performa_number) {
-        invStr = `POR - ${item?.performa_number} - INV - ${item?.invoice_number}`;
+        invStr = `POR - ${item?.performa_number} - INV - ${item?.invoice_number} -> Status ${item?.invoice_status}`;
       } else if (item?.invoice_number && !item?.performa_number) {
-        invStr = `INV - ${item?.invoice_number}`;
+        invStr = `INV - ${item?.invoice_number} -> Status ${item?.invoice_status}`;
       } else if (item?.performa_number && !item?.invoice_number) {
-        invStr = `POR - ${item?.performa_number}`;
+        invStr = `POR - ${item?.performa_number} -> Status ${item?.invoice_status}`;
       }
     } else {
       invStr = `DRAFT - ${item?.draft_number}`;

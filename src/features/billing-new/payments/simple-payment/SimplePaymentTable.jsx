@@ -86,7 +86,7 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
         sortable: false,
         omit: false,
         width: '7rem',
-        selector: (row) => <Box className="styledLink" onClick={() => handleNavigate(row)} >
+        selector: (row) => <Box>
           {`${row?.invoice_number}` || '-'}
         </Box>,
       },

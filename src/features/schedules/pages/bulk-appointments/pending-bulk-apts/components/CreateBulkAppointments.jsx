@@ -61,6 +61,7 @@ const CreateBulkAppointments = () => {
       start_time: '',
       expiry_date: null,
       appointment_type: '',
+      primary_doctor: ""
     },
   });
   const {
@@ -83,7 +84,7 @@ const CreateBulkAppointments = () => {
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
   const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
-    const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
+  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
   const filteredStatusArray = apptStatusListBulk.filter(item => idsStatusArray?.includes(item?.id))
 
   const idServiceArray = logedinBusinessunitList[0]?.allow_service_type?.split(",")?.map(Number);
@@ -154,7 +155,7 @@ const CreateBulkAppointments = () => {
               date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
               practitioner_id: data?.data[index]?.id || data?.data[0]?.id,
               allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
-              business_unit_id:newValue?.id || ""
+              business_unit_id: newValue?.id || ""
             })
           )
             .unwrap()
@@ -172,8 +173,7 @@ const CreateBulkAppointments = () => {
 
                 setValue(
                   'name',
-                  `${singlePendingBulk?.patient_information?.first_name || ''} ${singlePendingBulk?.patient_information?.middle_name || ''} ${
-                    singlePendingBulk?.patient_information?.family_name || ''
+                  `${singlePendingBulk?.patient_information?.first_name || ''} ${singlePendingBulk?.patient_information?.middle_name || ''} ${singlePendingBulk?.patient_information?.family_name || ''
                   }`
                 );
 
@@ -464,8 +464,9 @@ const CreateBulkAppointments = () => {
         setAptData(data?.data);
         let singleBulkData = data?.data;
         handleDurationList(singleBulkData?.service_information?.service_duration);
+        setValue("primary_doctor", singleBulkData?.practitioners[0]?.staff_information?.name)
         setIsOpen(true);
-
+        setValue("")
         dispatch(GetBulkBusinessUnit(userData?.id))
           .unwrap()
           .then(({ data: { data } }) => {
@@ -503,8 +504,7 @@ const CreateBulkAppointments = () => {
 
                         setValue(
                           'name',
-                          `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${
-                            singleBulkData?.patient_information?.family_name || ''
+                          `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${singleBulkData?.patient_information?.family_name || ''
                           }`
                         );
                         // console.log(
@@ -625,7 +625,7 @@ const CreateBulkAppointments = () => {
             }}
           />
         </Grid>
-            
+
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="appointment_status"
@@ -640,7 +640,7 @@ const CreateBulkAppointments = () => {
               if (filteredStatusArray?.length === 0) {
                 return true;
               }
-              return !filteredStatusArray.some(status => status.id === option.id) ;
+              return !filteredStatusArray.some(status => status.id === option.id);
             }}
             control={control}
             rules={{
@@ -847,10 +847,14 @@ const CreateBulkAppointments = () => {
         <Grid item xs={12} sx={6} md={3}>
           <Box>
             <MuiTextField
+              name="primary_doctor"
               label={t('Primary Doctor')}
               disabled={true}
-              inputValue={singlePendingBulk?.practitioner_information?.name}
               required={false}
+              control={control}
+              rules={{
+                required: false
+              }}
             />
           </Box>
         </Grid>
