@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { getToday } from 'src/constants/helper';
+import { getFixedAmount, getToday } from 'src/constants/helper';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import GoBack from 'src/components/ui/GoBack';
@@ -19,6 +19,7 @@ import { toast } from 'react-toastify';
 import AgingRptFooter from './AgingRptFooter';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const AgingReport = () => {
   const dispatch = useDispatch();
@@ -129,8 +130,84 @@ const AgingReport = () => {
   const downloadExcel = () => {
     const arr = agingCalc();
     body.date_filter = arr;
-    dispatch(ExportAgingSummary(body));
+
+    dispatch(GetAgingSummary(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          let total_1_30 = 0;
+          let total_31_60 = 0;
+          let total_61_90 = 0;
+          let total_over_90 = 0;
+          let grandTotal = 0;
+
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              // Extract values
+              const age_1_30 = getFixedAmount(row?.ageign_data?.[0]) || 0;
+              const age_31_60 = getFixedAmount(row?.ageign_data?.[1]) || 0;
+              const age_61_90 = getFixedAmount(row?.ageign_data?.[2]) || 0;
+              const age_over_90 = getFixedAmount(row?.ageign_data?.[3]) || 0;
+              const total = getFixedAmount(row?.total) || 0;
+
+              // Accumulate totals
+              total_1_30 += age_1_30;
+              total_31_60 += age_31_60;
+              total_61_90 += age_61_90;
+              total_over_90 += age_over_90;
+              grandTotal += total;
+
+              // Push row into result
+              result.push([
+                `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-',
+                `${row?.patient_information?.iqama_id_no || ''}`,
+                `${row?.patient_information?.country_information?.name || ''}`,
+                age_1_30,
+                age_31_60,
+                age_61_90,
+                age_over_90,
+                total
+              ]);
+
+              return result;
+            }, []);
+
+          flattenedArray.push([]);
+
+          flattenedArray.push([
+            "",
+            "",
+            "Total",
+            total_1_30,
+            total_31_60,
+            total_61_90,
+            total_over_90,
+            grandTotal
+          ]);
+
+          // Call function to download Excel
+          handleDownloadXLSX(
+            [
+              [
+                "Patient Name",
+                "Patient ID",
+                "Nationality",
+                "1-30",
+                "31-60",
+                "61-90",
+                ">90",
+                "Total"
+              ],
+              ...(flattenedArray || [])
+            ],
+            "Aging Summary Report"
+          );
+        }
+      });
   };
+
 
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate>

@@ -11,7 +11,7 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -20,7 +20,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
+import { debounceFunc, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import {
   ExportInvoiceServiceSaleSummary,
   GetInvoiceServiceSaleSummary,
@@ -34,6 +34,9 @@ import InvServiceSalesRptTable from './InvServiceSalesRptTable';
 import InvServiceSalesRptTableFooter from './InvServiceSalesRptTableFooter';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import moment from 'moment';
 
 const InvServiceSalesReport = () => {
   const dispatch = useDispatch();
@@ -55,6 +58,7 @@ const InvServiceSalesReport = () => {
 
   const [show, setShow] = useState(false);
 
+
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [selectedPatients, setSelectedPatients] = useState([]);
   const [searchPatient, setSearchPatient] = useState('');
@@ -69,6 +73,7 @@ const InvServiceSalesReport = () => {
     start_point: 0,
     limit: rowsPerPage,
     patient_id: '',
+    bill_type: "",
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -88,7 +93,7 @@ const InvServiceSalesReport = () => {
     body.patient_id = watch('patient_id') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
-
+    body.bill_type = watch('bill_type') === "All" ? '' : watch("bill_type") || "";
     dispatch(GetInvoiceServiceSaleSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -96,6 +101,15 @@ const InvServiceSalesReport = () => {
         setLoading(false);
       });
   };
+  const calcTotalVatExmpt = useCallback((row) => {
+    var totalVatExmpt = 0;
+    var totalNetWithVat = 0;
+    var cashExmpt = row?.cash_invoice_information?.citizen_vat_exemption || 0;
+    var creditExmpt = row?.credit_invoice_information?.vat_exemption_credit_receivable || 0;
+    totalVatExmpt = cashExmpt + creditExmpt;
+    totalNetWithVat = row?.net_amount - totalVatExmpt;
+    return { totalVatExmpt, totalNetWithVat };
+  }, []);
 
   useEffect(() => {
     if (userData?.id) {
@@ -112,6 +126,7 @@ const InvServiceSalesReport = () => {
             start_point: 0,
             limit: 10,
             patient_id: watch('patient_id') || '',
+            bill_type: "",
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
           };
@@ -124,6 +139,8 @@ const InvServiceSalesReport = () => {
         });
     }
   }, []);
+
+  console.log({ selectedBranches })
 
   const handleFilters = () => {
     fetchList();
@@ -151,7 +168,7 @@ const InvServiceSalesReport = () => {
       return dispatch(
         SearchUsedServices({
           search: searchRef.current,
-          business_unit_id: arr2,
+          business_unit_id: [...selectedBranches?.map(item => item?.id)],
         })
       )
         .unwrap()
@@ -161,7 +178,7 @@ const InvServiceSalesReport = () => {
           }
         });
     }, 1000),
-    []
+    [selectedBranches]
   );
 
   const handlePatientName = (newValue) => {
@@ -169,6 +186,7 @@ const InvServiceSalesReport = () => {
   };
 
   const downloadExcel = () => {
+
     var arr1 = [];
     var arr2 = [];
     selectedPatients?.map((item) => {
@@ -183,9 +201,72 @@ const InvServiceSalesReport = () => {
       patient_id: watch('patient_id') || '',
       start_date: getDateFormate(watch('start_date')),
       end_date: getDateFormate(watch('end_date')),
+      bill_type: watch("bill_type") || "",
+      start_point: 0,
+      limit: totalRows
     };
-    dispatch(ExportInvoiceServiceSaleSummary(body));
+    dispatch(GetInvoiceServiceSaleSummary(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const flattenedArray = data?.data && data?.data?.length > 0 && data?.data?.reduce((result, row) => {
+
+            result.push([
+              moment(row?.invoice_date).format("DD-MM-YYYY") || "",
+              `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}`,
+              row?.patient_information?.iqama_id_no,
+              row?.patient_information?.country_information?.name,
+              selectedBranches?.map(item => item?.name).join(","),
+              row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || '-',
+              row?.service_code || '-',
+              row?.service_description_english || '',
+              getFixedAmount(row?.quantity) || 0,
+              getFixedAmount(row?.unit_price) || 0,
+              getFixedAmount(row?.gross_amt) || 0,
+              getFixedAmount(row?.discount) || 0,
+              getFixedAmount(row?.discount_amount) || 0,
+              getFixedAmount(row?.before_vat_amt) || 0,
+              getFixedAmount(row?.vat) || 0,
+
+              getFixedAmount(row?.patient_vat_amount + row?.ins_credit_vat_amount) || 0,
+              getFixedAmount(row?.patient_vat_exemption + row?.ins_credit_vat_exempt) || 0,
+              getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat),
+              row?.invoice_information?.created_by || '-'
+            ]);
+            return result;
+          }, [])
+          handleDownloadXLSX(
+            [
+              [
+                "Date",
+                "Patient Name",
+                "Patient ID",
+                "Nationality",
+                "Branch",
+                "Invoice NO.",
+                "Service Code",
+                "Service Description",
+                "Qty",
+                "Unit Price",
+                "Gross",
+                "Discount %",
+                "Discount Amount",
+                "Before Vat Amount",
+                "Vat %",
+                "Vat Amount",
+                "Vat Exemption",
+                "Net With Vat",
+                "Prepared by"
+              ],
+              ...(flattenedArray || [])
+            ],
+            "InvoiceServiceSaleSummary"
+          )
+        }
+      })
   };
+
+  console.log({ selectedBranches })
 
   const filters = (
     <Grid
@@ -200,7 +281,7 @@ const InvServiceSalesReport = () => {
         <Autocomplete
           multiple
           sx={insuranceStyle}
-          limitTags={1}
+          limitTags={3}
           size="small"
           options={reportBUList}
           disableCloseOnSelect={true}
@@ -272,6 +353,19 @@ const InvServiceSalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          name="bill_type"
+          label={t('Bill Type')}
+          list={billType}
+          getOptionLabel={(option) => option || ''}
+          // changehandler={(newValue) => handlePaymentMode(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
           selected={watch('start_date')}
@@ -318,7 +412,7 @@ const InvServiceSalesReport = () => {
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
         />
-        <InvServiceSalesRptTableFooter calcInfo={invoiceServiceSaleSummaryList} />
+        <InvServiceSalesRptTableFooter calcInfo={invoiceServiceSaleSummaryList?.invoice_calculation_Info} />
       </Box>
     </>
   );
@@ -336,3 +430,6 @@ const insuranceStyle = {
     },
   },
 };
+
+
+const billType = ["All", 'Cash', 'Credit', 'Insurance'];

@@ -27,8 +27,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: true,
       is_blink: false,
       is_allow_edit_form: false,
-      is_consumed :false,
+      is_consumed: false,
       view_list: [],
+      show_signature: true
     },
   });
 
@@ -47,6 +48,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
       setValue('view_list', updateData.view_list ? updateData.view_list?.split(',') : []);
+      setValue("show_signature", updateData?.show_signature || false)
     }
   }, [updateData]);
 
@@ -66,6 +68,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_edit_form: data?.is_allow_edit_form || false,
       is_consumed: data?.is_consumed || false,
       view_list: data?.view_list?.toString() || '',
+      show_signature: data?.show_signature || false
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -164,8 +167,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={4}>
-          <FormGroup>
+        <Grid container spacing={0} marginTop ml={1}>
+
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="status"
               label={t('in_active')}
@@ -174,6 +178,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="no_edit"
               label={t('no_edit')}
@@ -182,6 +189,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_cancelled"
               label={t('is_cancelled')}
@@ -192,6 +201,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_reschedule"
               label={t('is_reschedule')}
@@ -202,6 +213,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_allow_colour"
               label={t('Allow color')}
@@ -211,6 +224,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_blink"
               label={t('Allow Blink')}
@@ -220,6 +235,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_allow_edit_form"
               label={t('Allow Edit Form')}
@@ -229,6 +246,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
             <MuiCheckBox
               name="is_consumed "
               label={t(' Bulk Appt. Consumed')}
@@ -238,8 +257,19 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} >
+            <MuiCheckBox
+              name="show_signature"
+              label={t('Show Signature')}
+              // changehandler={(newValue) => handleReschedule(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
 
-          </FormGroup>
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn

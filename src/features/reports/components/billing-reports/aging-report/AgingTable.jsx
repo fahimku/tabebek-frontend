@@ -24,42 +24,40 @@ const AgingTable = ({ tableData, titles, loading }) => {
       name: t('patient_name'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'} />,
-      // cell: (row) => {
-      //   const iValue = (
-      //     <Box
-      //       className="styledLink"
-      //       onClick={() => {
-      //         navigate(`/patient/update/${row?.patient_id}`);
-      //       }}
-      //     >
-      //       {`${row?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'}
-      //     </Box>
-      //   );
-      //   return (
-      //     <Tooltip title="Go to file">
-      //       <CustomTableCell value={iValue} />
-      //     </Tooltip>
-      //   );
-      // },
+      // cell: (row) => <CustomTableCell value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-'} />,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}` || '-'}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
 
       selector: (row) => (
-        <Tooltip placement="left" title={`${row?.patient_mrn || ''} - ${row?.patient_name || ''}` || ''}>
-          <span>{`${row?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'}</span>
-        </Tooltip>
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'
       ),
     });
     newArr.push({
       name: t('patient_id'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.patient_id || '-',
+      selector: (row) => row?.patient_information?.iqama_id_no || '-',
     });
     newArr.push({
       name: t('nationality'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.country || '-',
+      selector: (row) => row?.patient_information?.country_information?.name || '-',
     });
     titles?.slice(2, titles?.length - 1)?.map((item, index) => {
       newArr.push({

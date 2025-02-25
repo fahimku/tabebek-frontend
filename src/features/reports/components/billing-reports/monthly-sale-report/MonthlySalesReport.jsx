@@ -32,10 +32,11 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 
 const MonthlySalesReport = () => {
   const dispatch = useDispatch();
-  const { handleSubmit, control, watch, setValue } = useForm({
+  const { handleSubmit, control, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
       business_unit_id: '',
       patient_id: '',
@@ -256,7 +257,7 @@ const MonthlySalesReport = () => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('insurance_company')} placeholder={t('select_multiple')} />
             )}
-            // onOpen={() => dispatch(GetReportBUInsurance(watch('business_unit_id')?.id || reportBUList[0]?.id))}
+          // onOpen={() => dispatch(GetReportBUInsurance(watch('business_unit_id')?.id || reportBUList[0]?.id))}
           />
         </Grid>
       )}
@@ -283,22 +284,36 @@ const MonthlySalesReport = () => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('credit_company_name')} placeholder={t('select_multiple')} />
             )}
-            // onOpen={() => dispatch(GetReportBUCredit(watch('business_unit_id')?.id || reportBUList[0]?.id))}
+          // onOpen={() => dispatch(GetReportBUCredit(watch('business_unit_id')?.id || reportBUList[0]?.id))}
           />
         </Grid>
       )}
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <CustomDatePicker
+        <CustomDatePickerFrmHok
           label={t('start_date')}
+          name="start_date"
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
+          isRequired={true}
+          errors={errors}
+          control={control}
+          rules={{
+            required: true
+          }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <CustomDatePicker
+        <CustomDatePickerFrmHok
           label={t('end_date')}
+          name="end_date"
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
+          errors={errors}
+          isRequired={true}
+          control={control}
+          rules={{
+            required: true
+          }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>

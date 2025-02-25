@@ -17,9 +17,8 @@ const ReceiptTableAccordion = ({ selectedItem }) => {
           <CollapseStyle>
             <Typography className="title">Name:</Typography>
             <Typography className="content">
-              {`${selectedItem?.patient_information?.patient_mrn} - ${
-                selectedItem?.patient_information?.first_name || ''
-              } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
+              {`${selectedItem?.patient_information?.patient_mrn} - ${selectedItem?.patient_information?.first_name || ''
+                } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
             </Typography>
           </CollapseStyle>
           <CollapseStyle>
@@ -28,7 +27,7 @@ const ReceiptTableAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Nationality:</Typography>
-            <Typography className="content">{selectedItem?.patient_information?.name || '-'}</Typography>
+            <Typography className="content">{selectedItem?.patient_information?.country_information?.name || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Bill Type:</Typography>
@@ -44,7 +43,7 @@ const ReceiptTableAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Approved By:</Typography>
-            <Typography className="content">{`${selectedItem?.approved_information?.name} ${selectedItem.approve_date}`|| '-'}</Typography>
+            <Typography className="content">{`${selectedItem?.approved_information?.name} ${selectedItem.approve_date}` || '-'}</Typography>
           </CollapseStyle>
         </Grid>
         {/* <Grid item xs={12} md={6} xl={3}>

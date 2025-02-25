@@ -19,9 +19,8 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           <CollapseStyle>
             <Typography className="title">{t('name')}</Typography>
             <Typography className="content">
-              {`${selectedItem?.patient_information?.patient_mrn} - ${
-                selectedItem?.patient_information?.first_name || ''
-              } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
+              {`${selectedItem?.patient_information?.patient_mrn} - ${selectedItem?.patient_information?.first_name || ''
+                } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
             </Typography>
           </CollapseStyle>
           <CollapseStyle>
@@ -30,7 +29,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">{t('nationality')}:</Typography>
-            <Typography className="content">{selectedItem?.patient_information?.name || '-'}</Typography>
+            <Typography className="content">{selectedItem?.patient_information?.country_information?.name || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">{t('bill_type')}:</Typography>
@@ -49,7 +48,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           {selectedItem?.created_by_information?.id && (
             <CollapseStyle>
               <Typography className="title">{t('created_by')}:</Typography>
-              <Typography className="content">{`${selectedItem?.created_by_information?.name} ${selectedItem?.create_date} `|| '-'}</Typography>
+              <Typography className="content">{`${selectedItem?.created_by_information?.name} ${selectedItem?.create_date} ` || '-'}</Typography>
             </CollapseStyle>
           )}
           {selectedItem?.approved_by_information?.id && (
