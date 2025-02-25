@@ -5,7 +5,7 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { handleSOReset } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrderSlice';
 import CashSOMultiPractitioners from './CashSOMultiPractitioners';
 import CashSOFooter from '../cash-service-order-detail/CashSOFooter';
 import { CreateCashServiceOrder, UpdateCashServiceOrder, AmendCashServiceOrder } from '../config/CashServiceOrderApi';
@@ -263,6 +263,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {
@@ -294,6 +295,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             if (type === 'Draft') {
               handleSODraft(id);
             } else {
@@ -317,6 +319,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {

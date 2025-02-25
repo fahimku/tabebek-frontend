@@ -153,16 +153,16 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {
@@ -198,7 +198,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-         
+
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

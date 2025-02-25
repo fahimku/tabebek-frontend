@@ -105,7 +105,7 @@ const SOPatientDetail = ({ setValue }) => {
                   {
                     ...newValue,
                     expired: true,
-                    assign:true,
+                    assign: true,
                     bill_type: 'Insurance',
                   } || null,
               })
@@ -125,7 +125,7 @@ const SOPatientDetail = ({ setValue }) => {
               })
             );
           }
-          
+
         }
       });
   };
@@ -145,7 +145,7 @@ const SOPatientDetail = ({ setValue }) => {
         })
       );
 
-    } else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no  ) {
+    } else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no) {
 
       setEmptyPatientId(newValue?.id);
       setShow2(true);

@@ -1074,7 +1074,7 @@ const CashInvoiceDetails = () => {
           </Grid>
         )}
         <Grid item xs={12}>
-          <AddCashInvoiceAssignedItemTable tableData={selectedInvServices} setValue={setValue} watch={watch} />
+          <AddCashInvoiceAssignedItemTable setValue={setValue} watch={watch} />
         </Grid>
         {watch('customer_id')?.bill_type === 'Cash' && (
           <AddCashInvoiceFooter
