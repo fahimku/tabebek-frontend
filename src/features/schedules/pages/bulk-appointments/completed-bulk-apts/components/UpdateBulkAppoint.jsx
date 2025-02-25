@@ -63,6 +63,7 @@ const UpdateBulkAppoint = () => {
       duration: '',
       start_time: '',
       expiry_date: null,
+      primary_doctor: ""
     },
   });
   const {
@@ -544,7 +545,8 @@ const UpdateBulkAppoint = () => {
       .unwrap()
       .then(({ data }) => {
         let singleBulkAptData = data?.data;
-
+        setValue("primary_doctor", singleBulkAptData?.staff_information?.name)
+        setValue("primary")
         if (data?.success) {
           dispatch(GetBulkBusinessUnit(userData?.id))
             .unwrap()
@@ -556,7 +558,8 @@ const UpdateBulkAppoint = () => {
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
-                const index = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.staff_information?.id || singleBulkAptData?.primary_staff_information?.id);
+                const index = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.staff_id);
+
                 const doctorsArr = data?.data;
                 setValue('staff_id', data?.data[index]);
 
@@ -965,10 +968,13 @@ const UpdateBulkAppoint = () => {
         </Grid> */}
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
+            name="primary_doctor"
             label={t('Primary Doctor')}
             disabled={true}
-            inputValue={singleCompletedBulk?.practitioner_information?.name}
-            required={false}
+            control={control}
+            rules={{
+              required: false
+            }}
           />
         </Grid>
         <Grid

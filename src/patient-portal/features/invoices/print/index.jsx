@@ -185,9 +185,8 @@ export default function PtInvoicePrint({ invoice, printedName }) {
               </Text>
               <Text
                 style={styles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                invoice?.patient_information?.family_name || ''
-              }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={styles.mtb3}>

@@ -301,7 +301,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       omit: false,
       selector: (row) => {
         console.log(row);
-        return fNumber(SOInvData?.patient_information?.id_type === "ID" ? row?.vat : row?.vat_exemption) || 0
+        return fNumber(row?.vat_exemption + row?.ins_credit_vat_exempt) || 0
       },
     },
     {

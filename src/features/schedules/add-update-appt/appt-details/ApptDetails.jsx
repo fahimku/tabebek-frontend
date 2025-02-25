@@ -88,7 +88,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id,
-    appointment_status:watch("appointment_status")?.id
+    appointment_status: watch("appointment_status")?.id
   };
 
   const isPatientavailed = () => {
@@ -297,7 +297,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         duration: watch('duration'),
         end_time: fTime24(watch('end_time')),
         practitioner_id: i?.practitioner_id,
-        appointment_status:i?.appointment_status || watch("appointment_status")?.id,
+        appointment_status: i?.appointment_status || watch("appointment_status")?.id,
       });
     });
     const newRecurrObj = {
@@ -310,7 +310,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     return newRecurrObj;
   };
 
-  
+
   const convertTimeToISO = (timeString) => {
     const todayDate = moment(watch('date')).format('YYYY-MM-DD');
     const fullDateTime = `${todayDate} ${timeString}`;
@@ -416,13 +416,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           if (data?.success) {
 
             dispatch(ViewSingleAppt(singleApptData?.id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setData(data?.data);
-                
-              }
-            });
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setData(data?.data);
+
+                }
+              });
 
             if (watch('staff_id')?.allow_multiple_appointments === 0) {
               dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
@@ -452,13 +452,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             // handleClose();
           }
         });
-      } else {
-        if (tempPatient) {
-          var tempObj = {
-            iqama_id_no: watch('iqama_id_no') || '',
-            name: watch('name') || '',
-            phone: watch('phone') || '',
-            country_id: watch('country_id')?.value || '',
+    } else {
+      if (tempPatient) {
+        var tempObj = {
+          iqama_id_no: watch('iqama_id_no') || '',
+          name: watch('name') || '',
+          phone: watch('phone') || '',
+          country_id: watch('country_id')?.value || '',
           visit_type: data?.visit_type || '',
           appointment_status: data?.appointment_status?.id || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
@@ -476,9 +476,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           telehealth_status:
             data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         };
-        
+
         dispatch(CreateTempAppt(tempObj))
-        .unwrap()
+          .unwrap()
           .then(({ data }) => {
             if (data?.success) {
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
@@ -537,19 +537,22 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                           },
                           {
                             type: 'body',
-                            text: 'Welcome to Earthy Center 🌿\n\nYour appointment has been booked with doctor {{1}} on {{2}} at {{3}} in {{4}} branch. \n\nHave A Good Day!',
+                            text: 'Welcome to Earthy Center 🌿\n\nYour appointment for {{1}}  with Dr. {{2}} on {{3}} in {{4}} branch. \n\nHave A Good Day!',
                             parameters: [
                               {
                                 type: 'text',
                                 text: apptData?.staff_id?.name,
+                                text: apptData?.speciality_information?.speciality_name,
                               },
                               {
                                 type: 'text',
                                 text: moment(apptData?.appointment_date).format('DD-MM-YYYY'),
+                                text: apptData?.staff_id?.name,
                               },
                               {
                                 type: 'text',
                                 text: fTimeString(apptData?.start_time),
+                                text: `${moment(apptData?.appointment_date).format('DD-MM-YYYY')} at ${fTimeString(apptData?.start_time)}`,
                               },
                               {
                                 type: 'text',
@@ -971,7 +974,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             />
           </Grid>
         </Grid>
-        {watch('repeat_appt') && <RecurringAppt control={control} watch={watch}  />}
+        {watch('repeat_appt') && <RecurringAppt control={control} watch={watch} />}
         <Box className="footerBtnStyle">
           {singleApptData?.id && !viewOnly && (
             <Button

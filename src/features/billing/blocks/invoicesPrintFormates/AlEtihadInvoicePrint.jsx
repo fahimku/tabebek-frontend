@@ -473,7 +473,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
             </View>
           </View>
           <Text style={styles.createdBy} fixed>
-            Created in :  {moment(invoice?.create_date).format('lll')}
+            Created on :  {moment(invoice?.create_date).format('lll')}
           </Text>
           <Text
             style={styles.pageNumber}
