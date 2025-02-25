@@ -24,7 +24,6 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-  console.log(SOInvData)
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
