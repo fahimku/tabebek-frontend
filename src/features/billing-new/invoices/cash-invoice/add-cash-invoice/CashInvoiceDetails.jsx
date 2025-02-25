@@ -739,6 +739,8 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
+  console.log({ tes: state?.section_type });
+
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
     var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
@@ -947,73 +949,73 @@ const CashInvoiceDetails = () => {
         },
       };
 
-      console.log(body,"body");
+      // console.log({ body, invFooterObj });
 
       // return;
 
       dispatch(setInvLoading(true));
-      // if (id) {
-      //   if (type === 'Draft') {
-      //     body.obj.appointment_id = SOInvData?.appointment_information?.id || '';
-      //     body.obj.is_so = SOInvData?.is_so || '';
-      //     body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
-      //     body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
-      //     body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
-      //     // console.log({ body, invFooterObj });
-      //     // return;
-      //     dispatch(UpdateDraftCashInvoice(body))
-      //       .unwrap()
-      //       .then(({ data }) => {
-      //         if (data?.success) {
-      //           GetSingleDrftInv(id);
-      //         } else {
-      //           dispatch(setInvLoading(false));
-      //         }
-      //       });
-      //   } else if (SOInvData?.cash_invoice_information?.id) {
-      //     const { invType, pairTo } = handlePairTo(netAmt);
-      //     var soStatus = 'Unpaid';
-      //     if (pendingAmt <= 0) soStatus = 'Paid';
-      //     else if (pendingAmt >= netAmt) soStatus = 'Unpaid';
-      //     else if (pendingAmt > 0 && pendingAmt < netAmt) soStatus = 'Partially Paid';
-      //     body.obj.appointment_id = SOInvData?.appointment_information?.id || '';
-      //     body.obj.is_so = SOInvData?.is_so || '';
-      //     body.obj.invoice_information.paid_status = soStatus;
-      //     body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
-      //     body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
-      //     body.obj.invoice_type = invType;
-      //     body.obj.pair_to = pairTo;
-      //     body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
+      if (id) {
+        if (type === 'Draft') {
+          body.obj.appointment_id = SOInvData?.appointment_information?.id || '';
+          body.obj.is_so = SOInvData?.is_so || '';
+          body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
+          body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
+          body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
+          // console.log({ body, invFooterObj });
+          // return;
+          dispatch(UpdateDraftCashInvoice(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                GetSingleDrftInv(id);
+              } else {
+                dispatch(setInvLoading(false));
+              }
+            });
+        } else if (SOInvData?.cash_invoice_information?.id) {
+          const { invType, pairTo } = handlePairTo(netAmt);
+          var soStatus = 'Unpaid';
+          if (pendingAmt <= 0) soStatus = 'Paid';
+          else if (pendingAmt >= netAmt) soStatus = 'Unpaid';
+          else if (pendingAmt > 0 && pendingAmt < netAmt) soStatus = 'Partially Paid';
+          body.obj.appointment_id = SOInvData?.appointment_information?.id || '';
+          body.obj.is_so = SOInvData?.is_so || '';
+          body.obj.invoice_information.paid_status = soStatus;
+          body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
+          body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
+          body.obj.invoice_type = invType;
+          body.obj.pair_to = pairTo;
+          body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
 
-      //     // approve
-      //     dispatch(ApproveDraftCashInvoice(body))
-      //       .unwrap()
-      //       .then(({ data }) => {
-      //         if (data?.success) {
-      //           handleReset();
-      //           navigate('/billing/invoices');
-      //         }
-      //         dispatch(setInvLoading(false));
-      //       });
-      //   }
-      // } else {
-      //   body.obj.appointment_id = SOInvData?.appointment_id || '';
-      //   // body.obj.visit_id = '';
-      //   body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
-      //   if (state.isAmend) body.obj.invoice_parent_id = SOInvData?.id || '';
-      //   // console.log({ body });
-      //   // return;
-      //   dispatch(CreateCashInvoice(body?.obj))
-      //     .unwrap()
-      //     .then(({ data }) => {
-      //       if (data?.success) {
-      //         GetSingleDrftInv(data?.data?.id);
-      //         navigate(`/billing/invoices/update-invoice/${data?.data?.id}`);
-      //       } else {
-      //         dispatch(setInvLoading(false));
-      //       }
-      //     });
-      // }
+          // approve
+          dispatch(ApproveDraftCashInvoice(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                handleReset();
+                navigate('/billing/invoices');
+              }
+              dispatch(setInvLoading(false));
+            });
+        }
+      } else {
+        body.obj.appointment_id = SOInvData?.appointment_id || '';
+        // body.obj.visit_id = '';
+        body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
+        if (state.isAmend) body.obj.invoice_parent_id = SOInvData?.id || '';
+        // console.log({ body });
+        // return;
+        dispatch(CreateCashInvoice(body?.obj))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              GetSingleDrftInv(data?.data?.id);
+              navigate(`/billing/invoices/update-invoice/${data?.data?.id}`);
+            } else {
+              dispatch(setInvLoading(false));
+            }
+          });
+      }
     }
   };
 
