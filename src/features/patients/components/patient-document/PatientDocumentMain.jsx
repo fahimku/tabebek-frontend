@@ -1,4 +1,4 @@
-import { Grid, IconButton, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import { Grid, IconButton, TableCell, TableRow, TextField, Typography, Dialog, DialogContent, DialogTitle, Box } from '@mui/material';
 import { t } from 'i18next';
 import moment from 'moment';
 import React, { useState, useEffect } from 'react';
@@ -8,6 +8,8 @@ import { useParams } from 'react-router-dom';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import CloseIcon from "@mui/icons-material/Close";
 import { toast } from 'react-toastify';
 import MuiPagination from 'src/components/form/MuiPagination';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -54,6 +56,29 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [newUploadFile, setNewUploadFile] = useState(null);
+
+  const [open, setOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+
+  const handleClose = () => {
+    setOpen(false);
+      setSelectedFile(null);
+  };
+
+  const handleViewFile = (file) => {
+    if (file) {
+      setSelectedFile(file);
+      setOpen(true);
+    }
+  };
+
+  const isImage = (url) => {
+    return /\.(jpg|jpeg|png|gif|bmp|webp)$/i.test(url);
+  };
+
+  const isPDF = (url) => {
+    return /\.pdf$/i.test(url);
+  };
 
   useEffect(() => {
     if (id || idFromCom) {
@@ -319,7 +344,7 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                     ) : (
                       ''
                     )}
-                    <TableCell textAlign="center">
+                    <TableCell style={{ width: '10rem', padding: '0' }} textAlign="center">
                       <IconButton
                         onClick={() => {
                           setActionId(item?.id);
@@ -328,15 +353,20 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
                       >
                         <DeleteIcon />
                       </IconButton>
-                      <IconButton onClick={() => handleUpdateDoc(item)}>
+                      <IconButton title="Edit" onClick={() => handleUpdateDoc(item)}>
                         <BorderColorIcon />
                       </IconButton>
                       <IconButton title="Download" onClick={() => {
                         // dispatch(DownloadDocument(item));
                         handleDownload(item?.document, item?.title)
-                        console.log(item);
                       }}>
                         <SystemUpdateAltIcon />
+                      </IconButton>
+                      <IconButton title="View Image" onClick={() => {
+                        // dispatch(DownloadDocument(item));
+                        handleViewFile(item?.document, item?.title)
+                      }}>
+                        <VisibilityIcon />
                       </IconButton>
                     </TableCell>
                   </TableRow>
@@ -359,6 +389,52 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
+      {/* Dialog to show image */}
+      {/* Dialog for Image or PDF */}
+      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+        <DialogTitle>
+           Preview
+          <IconButton
+            onClick={handleClose}
+            sx={{ position: "absolute", right: 8, top: 8 }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <hr />
+
+        <DialogContent>
+          {selectedFile && isImage(selectedFile) && (
+            <Box
+              sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+            >
+            <img
+              src={selectedFile}
+              alt="Preview"
+              style={{ maxWidth: "100%", maxHeight: "80vh", objectFit: "contain", }}
+            />
+            </Box>
+          )}
+
+          {selectedFile && isPDF(selectedFile) && (
+            <iframe
+              src={selectedFile}
+              title="PDF Preview"
+              width="100%"
+              height="600px"
+              style={{ border: "none" }}
+            />
+          )}
+
+          {!isImage(selectedFile) && !isPDF(selectedFile) && (
+            <p>Unsupported file type</p>
+          )}
+        </DialogContent>
+      </Dialog>
     </Grid>
   );
 };

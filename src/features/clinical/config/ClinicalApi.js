@@ -158,13 +158,19 @@ export const GetClinicalPresentComplaintPrintView = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
-export const getPrintClinicalNote = createAsyncThunk(
-  'clinical/GetPrintClinicalNote',
-  async (id) =>
-    await AsyncInstance.get(`print-clincal-note/${id}`)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+
+export const getPrintClinicalNote = createAsyncThunk('clinical/GetPrintClinicalNote', async (id) => {
+  let result = await apiInstance
+    .get(`print-clincal-note/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetClinicalFinalDiagosis = createAsyncThunk(
   'clinical/GetClinicalFinalDiagosis',
