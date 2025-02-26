@@ -73,11 +73,11 @@ const DataTablePagination = (props) => {
 
 export default DataTablePagination;
 
-export const CustomTableCell = ({ value }) => {
+export const CustomTableCell = ({ value, nocolor }) => {
   return (
     <Box
       data-tag="allowRowEvents"
-      sx={{ color: 'grey', overflow: 'hidden', whiteSpace: 'wrap', textOverflow: 'ellipsis' }}
+      sx={{ color: nocolor ? '' : 'grey', overflow: 'hidden', whiteSpace: 'wrap', textOverflow: 'ellipsis' }}
     >
       {value}
     </Box>

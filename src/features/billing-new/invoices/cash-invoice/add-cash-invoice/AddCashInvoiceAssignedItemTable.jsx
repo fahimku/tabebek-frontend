@@ -27,6 +27,8 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
   const { selectedInvServices } =
     useSelector((state) => state.CashInvoiceSlice);
 
+
+
   console.log(selectedInvServices)
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   console.log(SOInvData)
@@ -174,7 +176,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.code || ''}` || ''} />,
+      cell: (row) => <CustomTableCell nocolor value={`${row?.code || ''}` || ''} />,
     },
     {
       name: t('desc'),
@@ -305,7 +307,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       selector: (row) =>
-        fNumber(row?.ins_credit_vat_amount + row?.vat_exemption) || 0
+        fNumber(SOInvData?.vat_exemption_status ? (row?.ins_credit_vat_amount + row?.vat_exemption) : 0) || 0
       ,
     },
     {

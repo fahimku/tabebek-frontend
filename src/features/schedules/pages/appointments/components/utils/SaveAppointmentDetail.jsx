@@ -130,6 +130,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     appointment_id: singleAppointment?.id || '',
     appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
     patient_id: appointmentData?.patient_id?.id,
+    staff_id: watch("staff_id")?.id || ""
   };
   const isPatientavailed = () => {
     if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id) {
@@ -1116,15 +1117,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           <MuiTextField
             label={t('resource')}
             name="resource"
-            // inputValue={appointmentData?.resource}
-            // changehandler={(newValue) =>
-            //   dispatch(
-            //     handleAppointmentData({
-            //       check: 'resource',
-            //       value: newValue,
-            //     })
-            //   )
-            // }
+          // inputValue={appointmentData?.resource}
+          // changehandler={(newValue) =>
+          //   dispatch(
+          //     handleAppointmentData({
+          //       check: 'resource',
+          //       value: newValue,
+          //     })
+          //   )
+          // }
           />
         </Grid>
         <Grid item xs={12} md={4}>

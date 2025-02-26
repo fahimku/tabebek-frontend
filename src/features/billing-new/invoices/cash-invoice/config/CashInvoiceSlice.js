@@ -49,7 +49,6 @@ const CashInvoiceSlice = createSlice({
       }
     },
     handleInvPkgServices: (state, { payload }) => {
-      console.log(payload?.type);
       if (payload?.check === 'addService') {
         var arr = [...state?.selectedInvServices];
         const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
@@ -110,7 +109,7 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
         if (payload?.billType === 'Cash') {
-          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id, payload?.type);
+          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
           state.selectedInvServices = newArr;
           state.invFooterObj = footerObj;
         } else if (payload?.billType === 'Credit') {

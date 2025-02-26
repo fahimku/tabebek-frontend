@@ -324,4 +324,4 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
 export default InvTableFilters;
 
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
-const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'];
+const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled'];

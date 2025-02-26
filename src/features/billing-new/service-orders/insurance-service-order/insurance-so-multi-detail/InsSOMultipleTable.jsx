@@ -393,11 +393,18 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
 
   const handleDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
+    var itemDiscount = 0;
+    if (row?.discount_type === "%") {
+      itemDiscount = row?.max_discount;
+    } else {
+      itemDiscount = getDiscountAmount(row?.max_discount, row?.quantity, row?.price);
+    }
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    if (newValue > itemDiscount) toast.warn(`Maximum discount limit on this Item is ${itemDiscount}%.`);
+    else if (newValue > userMaxDisc) toast.warn(`Maximum allowed Discount is ${userMaxDisc} % for user .`);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -423,14 +430,20 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   };
 
   const handleDiscAmount = (newValue, row, index) => {
+    var itemDiscount = 0;
     if (newValue < 0) return;
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    if (row?.discount_type === "%") {
+      itemDiscount = (row?.max_discount * (row?.price * row?.quantity)) / 100;
+    } else {
+      itemDiscount = getDiscountAmount(row?.max_discount, row?.price, row?.quantity)
+    }
     // parseFloat(row?.max_discount_amount) || 0;
-    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+    var maxDiscountUser = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
 
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    if (itemDiscount < maxDiscountUser) maxDiscountUser = itemDiscount;
+
+    if (newValue > itemDiscount) toast.warn(`Maximum discount Amount limit on this Item is ${itemDiscount}.`)
+    else if (newValue > maxDiscountUser) toast.warn(`Maximum allowed Discount is ${maxDiscountUser} for user .`);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -500,8 +513,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     return status;
   };
 
-  const IsDisableQty = (row) =>
-    row?.service_type === 'Consultation' || !service_order_qty?.add || row?.approval_status === 'Completed';
+  const IsDisableQty = (row) => !service_order_qty?.add || row?.approval_status === 'Completed';
 
   const tableColums = [
     // {
@@ -589,7 +601,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
               inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-                changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
             />
           </TableInputWrapper>
         );
@@ -846,7 +858,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
   };
   const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
-  console.log(tableData,"tableData");
+  console.log(tableData, "tableData");
 
   return (
     <>

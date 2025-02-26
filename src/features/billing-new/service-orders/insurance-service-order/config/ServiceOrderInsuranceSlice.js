@@ -248,7 +248,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           net_before_vat: parseFloat(totalBeforeVat),
           tax: parseFloat(totalVatAmount),
           // ..................
-          citizen_vat_exemption:payload?.type === "ID" ?  parseFloat(totalVatExmpt) : 0,
+          citizen_vat_exemption: payload?.type === 'ID' ? parseFloat(totalVatExmpt) : 0,
           net_amount: parseFloat(netAmt),
           quantity: totalQty,
           receipt_amount: parseFloat(netAmt),
@@ -428,7 +428,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        // console.log(c_id, coInsPatientShare, coInsMax);
+        console.log(c_id, coInsPatientShare, coInsMax, payload?.type);
 
         var combinObj = {
           gross_amount: 0,
@@ -463,7 +463,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
           } = serviceOrderInsCalc(secItem?.srAndPkgList, c_id, coInsPatientShare, coInsMax, payload?.type);
-          console.log(payload?.type)
+          console.log(payload?.type);
           var coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
 
@@ -473,7 +473,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             net_before_vat: combinObj?.net_before_vat + totalBeforeVat,
             tax: combinObj?.tax + totalVatAmount,
             // ..................
-            citizen_vat_exemption: payload?.type === "ID" ?  (combinObj?.citizen_vat_exemption + totalVatExmpt) :0,
+            citizen_vat_exemption: payload?.type === 'ID' ? combinObj?.citizen_vat_exemption + totalVatExmpt : 0,
             net_amount: combinObj?.net_amount + coInsWithVat,
             quantity: combinObj?.quantity + totalQty,
             receipt_amount: 0,

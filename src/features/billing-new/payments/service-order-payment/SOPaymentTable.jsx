@@ -60,9 +60,19 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
 
   const handleNavigate = (row) => {
     if (row?.type === "Invoice") {
-      navigate(`/billing/invoices/view-invoice/${row?.id}`)
+      navigate(`/billing/invoices/view-invoice/${row?.id}`, {
+        state: {
+          isView: true,
+          status: '',
+        },
+      })
     } else {
-      navigate(`/billing/view-service-order/${row?.id}`)
+      navigate(`/billing/view-service-order/${row?.id}`, {
+        state: {
+          isView: true,
+          status: '',
+        },
+      })
     }
 
 

@@ -1,5 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
+import {
+  Chip,
+  Autocomplete,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -13,18 +23,19 @@ import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
 import { LoadingButton } from '@mui/lab';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
-import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import TotalAppointment from './TotalAppointment';
+import MuiTextField from 'src/components/form/MuiTextField';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const apptListRef = useRef(null);
-  const { aptPatientsList, searchAppointmentList, searchApptFilterObj, isApptListReset } = useSelector(
+  const { aptPatientsList, searchAppointmentList, searchApptFilterObj, calendarSpList } = useSelector(
     (state) => state.AppointmentSlice
   );
   const { isNotify } = useSelector((state) => state.SharedSlice);
@@ -34,26 +45,32 @@ const ApptListView = () => {
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
       end_date: searchApptFilterObj?.end_date || '',
-      appointment_status: searchApptFilterObj?.appointment_status || '',
+      appointment_status: searchApptFilterObj?.appt_status?.id || '',
       patient_id: searchApptFilterObj?.patient_id,
       staff_id: searchApptFilterObj?.staff_id,
+      appointment_id: searchApptFilterObj?.appointment_id || '',
+      speciality_id: searchApptFilterObj?.sp_id,
     },
   });
+
+  console.log({ apptStatusList });
 
   const [isPatient, setIsPatient] = useState(false);
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
+  const [specilaity, setSpeciality] = useState([]);
   // const [apptStatusList, setApptStatusList] = useState([]);
 
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
-    appointment_status: searchApptFilterObj?.appointment_status,
+    appointment_status: searchApptFilterObj?.appt_status?.id || '',
     patient_id: searchApptFilterObj?.patient_id?.id || '',
-    staff_id: searchApptFilterObj?.staff_id?.id ? [searchApptFilterObj?.staff_id?.id] : [],
-    specialty_id: searchApptFilterObj?.specialty_id || '',
-    sub_specialty_id: searchApptFilterObj?.sub_specialty_id || '',
+    staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || [],
+    specialty_id: searchApptFilterObj?.sp_id?.id || '',
+    sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+    appointment_number: watch('appointment_id') || '',
     start_point: 0,
     limit: 20,
   };
@@ -62,9 +79,9 @@ const ApptListView = () => {
     setLoading(true);
 
     var docValue = '';
-    if (!watch('staff_id')) {
+    if (searchApptFilterObj?.staff_id?.length === 0) {
       docValue = calendarStaffList?.map((i) => i?.id);
-    } else docValue = watch('staff_id')?.id ? [watch('staff_id')?.id] : [];
+    } else docValue = searchApptFilterObj?.staff_id?.map((item) => item?.id) || [];
     body.staff_id = docValue;
 
     dispatch(SearchAppointment(body))
@@ -98,7 +115,7 @@ const ApptListView = () => {
 
   const clearFilters = () => {
     reset();
-    dispatch( 
+    dispatch(
       handleSearchApptFilters({
         check: 'reset',
       })
@@ -110,9 +127,10 @@ const ApptListView = () => {
       end_date: moment(new Date()).format('DD-MM-YYYY'),
       appointment_status: '',
       patient_id: '',
+      appointment_number: '',
       staff_id: [],
       specialty_id: '',
-      sub_specialty_id: '',
+      sub_speciality_id: '',
       start_point: 0,
       limit: 20,
     };
@@ -141,21 +159,6 @@ const ApptListView = () => {
     }
   }, [apptListReset]);
 
-  const handleDocList = () => {
-    if (calendarStaffList?.length === 0) {
-      dispatch(CalendarStaff());
-    }
-  };
-
-  const handleDoctor = (newValue) => {
-    dispatch(
-      handleSearchApptFilters({
-        check: 'staff_id',
-        value: newValue,
-      })
-    );
-  };
-
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
     debounceFunc((value) => {
@@ -179,7 +182,7 @@ const ApptListView = () => {
     dispatch(
       handleSearchApptFilters({
         check: 'patient_id',
-        value: newValue,
+        newValue,
       })
     );
   };
@@ -188,9 +191,27 @@ const ApptListView = () => {
     dispatch(
       handleSearchApptFilters({
         check: 'appt_status',
-        value: newValue,
+        newValue,
       })
     );
+  };
+
+  const handleDocApi = (newValue) => {
+    var lastItem = newValue[newValue?.length - 1];
+    if (!lastItem?.id) return;
+    dispatch(
+      CalendarSpStaff({
+        date: searchApptFilterObj?.appt_date ? moment(searchApptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
+        practitioner_id: lastItem?.id,
+        allow_multiple_appointments: lastItem?.allow_multiple_appointments,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setSpeciality(data?.data);
+        }
+      });
   };
 
   const handleStartDate = (newValue) => {
@@ -198,7 +219,7 @@ const ApptListView = () => {
     dispatch(
       handleSearchApptFilters({
         check: 'start_date',
-        value: newValue,
+        newValue,
       })
     );
   };
@@ -207,7 +228,7 @@ const ApptListView = () => {
     dispatch(
       handleSearchApptFilters({
         check: 'end_date',
-        value: newValue,
+        newValue,
       })
     );
   };
@@ -220,6 +241,8 @@ const ApptListView = () => {
       apptListRef?.current?.scrollTo(0, 0);
     }
   };
+
+  console.log({ calendarSpList });
 
   const handleScroll = (event) => {
     const target = event.target;
@@ -252,6 +275,79 @@ const ApptListView = () => {
       }
     }
   };
+  const handleSp = (newValue) => {
+    var subSpValue = null;
+    if (newValue?.id !== -1) {
+      const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
+      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+    } else {
+      subSpValue = '';
+    }
+    dispatch(
+      handleSearchApptFilters({
+        check: 'sp',
+        newValue,
+        subSpValue,
+      })
+    );
+  };
+  const handleDoctorChange = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'staff',
+        newValue,
+      })
+    );
+    if (newValue?.length > 0) {
+      handleDocApi(newValue);
+    } else {
+      // handleSp(null);
+    }
+  };
+  const Tags = (tagValue, getTagProps) =>
+    tagValue?.slice(0, 1)?.map((option, index) => {
+      return (
+        <>
+          <Chip {...getTagProps({ index })} label={option?.name} />
+          {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+        </>
+      );
+    });
+
+  const CustomOptions = (props, option, { selected }) => {
+    return (
+      <li {...props}>
+        <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+      </li>
+    );
+  };
+  const InputField = (params) => <TextField focused {...params} label="Practitioners" placeholder="Choose" />;
+  // const handleSp = (newValue) => {
+  //   var subSpValue = null;
+  //   if (newValue?.id !== -1) {
+  //     const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
+  //     // subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+  //   } else {
+  //     subSpValue = '';
+  //   }
+  //   dispatch(
+  //     handleSearchApptFilters({
+  //       check: 'sp',
+  //       newValue,
+  //       // subSpValue,
+  //     })
+  //   );
+
+  const handleAppointmentId = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'appointment_id',
+        newValue,
+      })
+    );
+  };
+
+  // console.log(searchApptFilterObj?.appt_status);
 
   const filters = (
     <Grid
@@ -263,16 +359,57 @@ const ApptListView = () => {
       // noValidate
       // onSubmit={handleSubmit((data) => handleFilter(data))}
     >
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiAutoComplete
-          name="staff_id"
-          label={t('practitioner')}
-          list={calendarStaffList}
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={calendatDocStyle}
+          limitTags={1}
+          size="small"
+          options={calendarStaffList || []}
+          disableCloseOnSelect
+          value={searchApptFilterObj?.staff_id}
+          onChange={(_, data) => handleDoctorChange(data)}
+          renderTags={Tags}
+          getOptionLabel={(option) => option?.name}
+          renderOption={CustomOptions}
+          renderInput={InputField}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          id="sp_id"
+          size="small"
+          disableClearable
+          disablePortal
+          disabled={searchApptFilterObj?.staff_id?.length === 0}
+          options={calendarSpList}
+          getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleDoctor(newValue)}
-          onOpen={() => handleDocList()}
+          value={searchApptFilterObj?.sp_id}
+          onChange={(_, value) => {
+            handleSp(value);
+          }}
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('speciality')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="appointment_id"
           control={control}
+          isRequired={false}
+          label="Appointment ID"
+          inputValue={searchApptFilterObj?.appointment_id}
+          placeholder="123456"
+          changehandler={(newValue) => handleAppointmentId(newValue)}
           rules={{
             required: false,
           }}
@@ -284,6 +421,7 @@ const ApptListView = () => {
           label={t('patient_name')}
           placeholder={t('search_patient_by_placeholder')}
           list={aptPatientsList}
+          inputValue={searchApptFilterObj?.patient_id}
           getOptionLabel={(option) => option?.name || ''}
           onInputChange={(newValue) => handlePatientSearch(newValue)}
           changehandler={(newValue) => handlePatient(newValue)}
@@ -296,23 +434,30 @@ const ApptListView = () => {
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiSelect
-          name="appointment_status"
-          label={t('appointment_status')}
-          changeHandler={(newValue) => handleApptStatus(newValue)}
-          // onOpen={() => handleApptStatusOpen()}
-          control={control}
-          rules={{
-            required: false,
+        <Autocomplete
+          id="appointment_status"
+          size="small"
+          disableClearable
+          disablePortal
+          disabled={searchApptFilterObj?.staff_id?.length === 0}
+          options={[{ id: 999, name: 'All' }, ...apptStatusList]}
+          getOptionLabel={(option) => option?.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={searchApptFilterObj?.appt_status || { id: 999, name: 'All' }}
+          onChange={(_, value) => {
+            handleApptStatus(value);
           }}
-        >
-          {/* <MenuItem value="">{t('all')}</MenuItem> */}
-          {[{ id: '', name: 'All' }, ...apptStatusList]?.map((item) => (
-            <MenuItem key={item?.id} value={item?.id}>
-              {item?.name}
-            </MenuItem>
-          ))}
-        </MuiSelect>
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('appointment_status')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
@@ -345,7 +490,6 @@ const ApptListView = () => {
           onClick={() => handleFilter()}
         />
       </Grid>
-      
     </Grid>
   );
 
@@ -388,3 +532,15 @@ const ApptListView = () => {
 };
 
 export default ApptListView;
+const calendatDocStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
