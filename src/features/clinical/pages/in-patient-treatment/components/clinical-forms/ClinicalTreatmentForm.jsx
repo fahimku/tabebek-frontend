@@ -206,7 +206,7 @@ const ClinicalTreatmentForm = ({
     }, 1000),
     [SingleAptClinicObj]
   );
-
+  
   const handleTempObj = (newValue) => {    
     setTempObj(newValue);
     setLoading(true);
@@ -233,7 +233,8 @@ const ClinicalTreatmentForm = ({
                 template_note_id: data?.template_note_id,
                 patient_id: patientId,
                 staff_id: SingleAptClinicObj?.staff_id,
-                sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+                // sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+                specialty_id: SingleAptClinicObj?.speciality_id,
               })
             )
               .unwrap()
@@ -279,9 +280,24 @@ const ClinicalTreatmentForm = ({
     formReset();
   };
 
+  const refreshPatientList = () => {
+    dispatch(ViewPatientTemplate({
+      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+      patient_id: SingleAptClinicObj?.id || '',
+      practitioner_id: SingleAptClinicObj?.staff_id || '',
+      specialty_id: SingleAptClinicObj?.speciality_id || '',
+      appointment_id: aptId || '',
+      template_id:"",
+      template_type:"",
+      start_date:"",
+      end_date:"",
+      start_point:0,
+      limit:100000
+    }));
+  };
+
   const handleCopyPrevious = (indx) => {
     setLoading(true);
-    console.log('indx', indx, prevNote);
     if (typeof indx !== 'undefined' && indx !== -1) {
       const newArr = selectedTemplate;
       newArr[indx] = prevNote?.content?.sections[indx];
@@ -301,9 +317,8 @@ const ClinicalTreatmentForm = ({
           );
         });
 
-      console.log('prevNote?.content?.sections', prevNote?.content?.sections);
       console.log('prevNote', prevNote);
-      setSelectedTemplate(prevNote?.content?.sections);
+      setSelectedTemplate(prevNote?.content?.sections || prevNote?.content);
     }
     setTimeout(() => {
       setLoading(false);
@@ -667,6 +682,9 @@ const ClinicalTreatmentForm = ({
     setShowEdit(false);
     templateID = "";
   };
+
+  console.log(selectedTemplate,"selectedTemplate");
+  
   return (
     <>
       <Grid container spacing={2}>
@@ -690,7 +708,7 @@ const ClinicalTreatmentForm = ({
                       <ArrowForwardIcon onClick={() => handleBackToList()} />
                     )}
                     {/* {t(singleNoteId ? 'update note' : 'add note')} */}
-                    {t(templateID ? 'update template' : 'add template')}
+                    {t(templateID ? 'update template' : 'add template')} 
                     {!templateID &&
                     <IconButton onClick={() => handleRefresh()}>
                       <RefreshIcon />
@@ -733,7 +751,7 @@ const ClinicalTreatmentForm = ({
                       endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
                     />
                   </Grid>
-                  {/* {prevNote?.id && (
+                  {prevNote?.id && (
                     <Grid item xs={12}>
                       <Button
                         disabled={disabledStatus}
@@ -745,7 +763,7 @@ const ClinicalTreatmentForm = ({
                         Copy Previous Note
                       </Button>
                     </Grid>
-                  )} */}
+                  )}
                 </>
               )}
               <Grid
@@ -812,6 +830,11 @@ const ClinicalTreatmentForm = ({
               <TitleWrapper>
                 <HeadTitle>{t('Forms')}</HeadTitle>
                 <Wrapper>
+                  
+                    <IconButton onClick={() => refreshPatientList()}>
+                      <RefreshIcon />
+                    </IconButton>
+                    
                   <MuiSubmitBtn
                     text="new"
                     type="button"

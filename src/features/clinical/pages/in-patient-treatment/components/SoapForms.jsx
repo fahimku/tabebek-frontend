@@ -69,6 +69,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
     //   handleChange(`${soapNoteObj?.plan_soap} ${text}`, sectionType);
     // }
   };
+  
   const copyPrevious = () => {
     setLoading(true);
     dispatch(
@@ -76,6 +77,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         patient_id: patientId,
         staff_id: SingleAptClinicObj?.staff_id,
         sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+        appointment_id: aptId,
       })
     )
       .unwrap()
