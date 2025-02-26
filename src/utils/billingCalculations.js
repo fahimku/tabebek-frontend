@@ -11,10 +11,6 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
   var grandNetAmt = 0;
   var footerObj = null;
   mainArr?.map((i) => {
-    //   const isExempt = i?.vat_exemption
-    //     ? i?.vat_exemption > 0
-    //     : i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-    const isExempt = type === 'ID';
     var servicePkgObj = { ...i };
     var iPrice = parseFloat(i?.price || 0);
     var iQty = parseFloat(i?.quantity || 0);
@@ -29,7 +25,7 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
       var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
       var sNetBeforeVat = sGrossAmt - sDiscAmt;
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
-      var sVatExmpt = isExempt ? sVatAmt : 0;
+      var sVatExmpt = sVatAmt;
       var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
       // console.log(
       //   {
@@ -76,10 +72,6 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
       var pkgVatAmt = 0;
       var pkgServices = [];
       i?.services?.map((sI) => {
-        //   const isExempt = sI?.vat_exemption
-        //     ? sI?.vat_exemption > 0
-        //     : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-        const isExempt = type === 'ID';
         var sIPrice = parseFloat(sI?.price || 0);
         var sIQty = parseFloat(sI?.actual_quantity || 0);
         var sIDisc = parseFloat(sI?.discount || 0);
@@ -93,7 +85,7 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
         var newDiscAmt = sI?.discount_type === 'AMT' ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(2));
         var newBeforeVat = newGrossAmount - newDiscAmt;
         var newVatAmount = (newBeforeVat / 100) * iTax;
-        var newVatExmpt = isExempt ? newVatAmount : 0;
+        var newVatExmpt = newVatAmount;
         var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
 
         var innerServiceObj = {
@@ -184,9 +176,6 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
     arr?.forEach((item, index) => {
       var servicePkgObj = { ...item };
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        const isExempt = item?.vat_exemption
-          ? item?.vat_exemption > 0
-          : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         var iDisc = parseFloat(item?.discount || 0);
         const iDiscAmt = item?.discount_amount;
         const grossValue = item?.price;
@@ -232,14 +221,14 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
         allPatientShare = patientShare + patientExtraValue;
 
         const patientVat = (allPatientShare / 100) * taxValue;
-        vatExmpt = isExempt ? patientVat : 0;
+        vatExmpt = patientVat;
 
         totalPatientShare += allPatientShare;
         totalPatientVat += patientVat;
         // end patient share
 
         const creditReceivableVat = (creditReceivable / 100) * taxValue;
-        creditVatExmpt = isExempt ? creditReceivableVat : 0;
+        creditVatExmpt = creditReceivableVat;
 
         totalCreditReceivable += creditReceivable;
         totalCreditReceivableVat += creditReceivableVat;
@@ -354,7 +343,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
 
         if (item?.bill_type === 'Cash') {
           vatAmount = (singlePriceBeforeVat / 100) * iTax;
-          vatExmpt = isExempt ? vatAmount : 0;
+          vatExmpt = vatAmount;
           netAmount = singlePriceBeforeVat + vatAmount - vatExmpt;
           allPatientShare = singlePriceBeforeVat;
           totalPatientShare += singlePriceBeforeVat;
@@ -376,7 +365,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
           allPatientShare = spatientShare;
 
           spatientVat = (spatientShare / 100) * iTax;
-          vatExmpt = isExempt ? spatientVat : 0;
+          vatExmpt = spatientVat;
           totalPatientShare += spatientShare;
           totalPatientVat += spatientVat;
           // end patient share
@@ -461,7 +450,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
 
           if (item?.bill_type === 'Cash') {
             vatAmount = (singlePriceBeforeVat / 100) * sITax;
-            vatExmpt = isExempt ? vatAmount : 0;
+            vatExmpt = vatAmount;
             allPatientShare = singlePriceBeforeVat;
             netAmount = singlePriceBeforeVat + vatAmount - vatExmpt;
             totalPatientVat += vatAmount;
@@ -483,7 +472,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
             allPatientShare = spatientShare;
 
             spatientVat = (spatientShare / 100) * sITax;
-            vatExmpt = isExempt ? spatientVat : 0;
+            vatExmpt = spatientVat;
 
             totalPatientShare += spatientShare;
             totalPatientVat += spatientVat;

@@ -9,6 +9,30 @@ import {
   toHoursAndMinutes,
   toSeconds,
 } from '../../../../../constants/helper';
+import { removeDuplicates } from 'src/utils/removeDuplicateValue';
+
+const spAllObj = {
+  id: '',
+  name: 'All',
+};
+
+const subSpAllObj = {
+  id: -1,
+  name: 'All',
+  sub_specialities: [],
+};
+
+const fObj = {
+  staff_id: [],
+  sp_id: spAllObj,
+  sub_sp_id: subSpAllObj,
+  appt_date: new Date(),
+  patient_id: null,
+  appt_status: '',
+  appointment_id: '',
+  start_date: '',
+  end_date: '',
+};
 
 const AppointmentSlice = createSlice({
   name: 'appointment',
@@ -153,15 +177,8 @@ const AppointmentSlice = createSlice({
     selectedBulkServices: [],
     isCalendarView: 'Calendar',
     selectedStaffPrice: 0,
-    searchApptFilterObj: {
-      appointment_status: '',
-      patient_id: '',
-      staff_id: '',
-      specialty_id: '',
-      sub_specialty_id: '',
-      start_date: new Date(),
-      end_date: new Date(),
-    },
+    calendarSpList: [],
+    searchApptFilterObj: fObj,
     isPatientApptAvailable: false,
     patientApptAvailableObj: null,
     singlebillAppointmentList: [],
@@ -185,7 +202,7 @@ const AppointmentSlice = createSlice({
       patientAptList: [],
       apptReferralSingleObject: null,
     },
-    futureClassAppt: []
+    futureClassAppt: [],
   },
   reducers: {
     handleReferralServicesAndPackagesApt: (state, { payload }) => {
@@ -270,27 +287,41 @@ const AppointmentSlice = createSlice({
       }
     },
     handleSearchApptFilters: (state, { payload }) => {
-      // state.searchAppointmentList = [];
-      if (payload?.check === 'staff_id') {
-        state.searchApptFilterObj.staff_id = payload.value;
-      } else if (payload?.check === 'patient_id') {
-        state.searchApptFilterObj.patient_id = payload.value;
-      } else if (payload?.check === 'appt_status') {
-        state.searchApptFilterObj.appointment_status = payload.value;
+      if (payload.check === 'staff') {
+        if (payload?.newValue) {
+          state.searchApptFilterObj.staff_id = payload?.newValue;
+          state.searchApptFilterObj.sp_id = spAllObj;
+          state.searchApptFilterObj.sub_sp_id = subSpAllObj?.id;
+          state.isFilterChanged = true;
+        } else {
+          state.searchApptFilterObj.staff_id = payload?.newValue;
+          state.calendarSpList = [];
+        }
+      } else if (payload?.check === 'appointment_id') {
+        state.searchApptFilterObj.appointment_id = payload?.newValue;
+      } else if (payload.check === 'sp') {
+        state.searchApptFilterObj.sp_id = payload?.newValue;
+        state.searchApptFilterObj.sub_sp_id = payload?.subSpValue;
+        state.isFilterChanged = true;
+      } else if (payload.check === 'subSp') {
+        state.searchApptFilterObj.sub_sp_id = payload?.newValue;
+      } else if (payload.check === 'patient_id') {
+        state.searchApptFilterObj.patient_id = payload?.newValue;
+        state.isFilterChanged = true;
+      } else if (payload.check === 'appt_status') {
+        state.searchApptFilterObj.appt_status = payload?.newValue;
+        state.isFilterChanged = true;
+      } else if (payload.check === 'apptDate') {
+        state.searchApptFilterObj.appt_date = new Date(payload?.newValue);
+        state.isFilterChanged = true;
+      } else if (payload.check === 'filterCheck') {
+        state.isFilterChanged = payload.newValue;
       } else if (payload?.check === 'start_date') {
-        state.searchApptFilterObj.start_date = payload.value;
+        state.searchApptFilterObj.start_date = payload?.newValue;
       } else if (payload?.check === 'end_date') {
-        state.searchApptFilterObj.end_date = payload.value;
+        state.searchApptFilterObj.end_date = payload?.newValue;
       } else if (payload?.check === 'reset') {
-        state.searchApptFilterObj = {
-          appointment_status: '',
-          patient_id: '',
-          staff_id: '',
-          specialty_id: '',
-          sub_specialty_id: '',
-          start_date: new Date(),
-          end_date: new Date(),
-        };
+        state.searchApptFilterObj = fObj;
       }
     },
     handleApptList: (state, { payload }) => {
@@ -902,6 +933,12 @@ const AppointmentSlice = createSlice({
         // state.staffTimeSlotList = data?.data;
       }
     },
+    ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        var newSpList = [...state.calendarSpList, ...data?.data];
+        state.calendarSpList = removeDuplicates(newSpList);
+      }
+    },
     ['appointment/SearchPatient/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.searchPatientList = data?.data;
@@ -1167,6 +1204,7 @@ const AppointmentSlice = createSlice({
     ['appointment/SearchPatientServiceOrder/fulfilled']: (state, { payload: { status, data } }) => {
       state.patientServiceOrder = data?.data;
     },
+
     ['appointment/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         var newArr = [];

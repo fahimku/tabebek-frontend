@@ -67,7 +67,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleRec
             <MuiTextField
               label={t('citizen_vat_exemption')}
               disabled={true}
-              inputValue={fNumber(invFooterObj?.citizen_vat_exemption)}
+              inputValue={fNumber(SOInvData?.vat_exemption_status ? invFooterObj?.citizen_vat_exemption : 0)}
             />
           </Grid>
           <Grid item xs={12} md={12} lg={6}>

@@ -87,7 +87,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     end_time: fTime24(watch('end_time')),
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
-    patient_id: watch('patient_id')?.id,
+    patient_id: watch('patient_id')?.id || "",
     appointment_status: watch("appointment_status")?.id
   };
 
@@ -508,76 +508,73 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
               // handleClose();
-              if (window.location.origin === 'https://earthy.tabebek.com') {
-                const apptData = data?.data;
-                const body = {
-                  phone: data?.data?.patient_information?.phone,
-                  respioObj: {
-                    channelId: 175566,
-                    message: {
-                      type: 'whatsapp_template',
-                      template: {
-                        id: 43305471,
-                        name: 'confirmation_en',
-                        components: [
-                          {
-                            type: 'header',
-                            format: 'location',
-                            parameters: [
-                              {
-                                type: 'location',
-                                location: {
-                                  name: buObj?.name,
-                                  address: 'Riyadh, Saudi arabia',
-                                  latitude: '24.75786646133495',
-                                  longitude: '46.7188503110314',
-                                },
-                              },
-                            ],
-                          },
-                          {
-                            type: 'body',
-                            text: 'Welcome to Earthy Center 🌿\n\nYour appointment for {{1}}  with Dr. {{2}} on {{3}} in {{4}} branch. \n\nHave A Good Day!',
-                            parameters: [
-                              {
-                                type: 'text',
-                                text: apptData?.staff_id?.name,
-                                text: apptData?.speciality_information?.speciality_name,
-                              },
-                              {
-                                type: 'text',
-                                text: moment(apptData?.appointment_date).format('DD-MM-YYYY'),
-                                text: apptData?.staff_id?.name,
-                              },
-                              {
-                                type: 'text',
-                                text: fTimeString(apptData?.start_time),
-                                text: `${moment(apptData?.appointment_date).format('DD-MM-YYYY')} at ${fTimeString(apptData?.start_time)}`,
-                              },
-                              {
-                                type: 'text',
-                                text: buObj?.name,
-                              },
-                            ],
-                          },
-                        ],
-                        bundle: {},
-                        channelId: 175566,
-                        botId: 184285,
-                        languageCode: 'en',
-                        namespace: null,
-                        category: 'UTILITY',
-                        status: 'approved',
-                        statusDetail: null,
-                        templateId: '513623157714958',
-                        label: null,
-                        qualityScore: 'UNKNOWN',
-                      },
-                    },
-                  },
-                };
-                dispatch(SendRespndioApptMsg(body));
-              }
+              // if (window.location.origin === 'https://earthy.tabebek.com') {
+              //   const apptData = data?.data;
+              //   const body = {
+              //     phone: data?.data?.patient_information?.phone,
+              //     respioObj: {
+              //       channelId: 175566,
+              //       message: {
+              //         type: 'whatsapp_template',
+              //         template: {
+              //           id: 43305471,
+              //           name: 'confirmation_en',
+              //           components: [
+              //             {
+              //               type: 'header',
+              //               format: 'location',
+              //               parameters: [
+              //                 {
+              //                   type: 'location',
+              //                   location: {
+              //                     name: buObj?.name,
+              //                     address: 'Riyadh, Saudi arabia',
+              //                     latitude: '24.75786646133495',
+              //                     longitude: '46.7188503110314',
+              //                   },
+              //                 },
+              //               ],
+              //             },
+              //             {
+              //               type: 'body',
+              //               text: 'Welcome to Earthy Center 🌿\n\nYour appointment for {{1}}  with Dr. {{2}} on {{3}} in {{4}} branch. \n\nHave A Good Day!',
+              //               parameters: [
+              //                 {
+              //                   type: 'text',
+              //                   text: apptData?.speciality_information?.speciality_name,
+              //                 },
+              //                 {
+              //                   type: 'text',
+              //                   text: apptData?.staff_id?.name,
+              //                 },
+              //                 {
+              //                   type: 'text',
+              //                   text: `${moment(apptData?.appointment_date).format('DD-MM-YYYY')} at ${fTimeString(apptData?.start_time)}`,
+              //                 },
+              //                 {
+              //                   type: 'text',
+              //                   text: buObj?.name,
+              //                 },
+              //               ],
+              //             },
+              //           ],
+              //           bundle: {},
+              //           channelId: 175566,
+              //           botId: 184285,
+              //           languageCode: 'en',
+              //           namespace: null,
+              //           category: 'UTILITY',
+              //           status: 'approved',
+              //           statusDetail: null,
+              //           templateId: '513623157714958',
+              //           label: null,
+              //           qualityScore: 'UNKNOWN',
+              //         },
+              //       },
+              //     },
+              //   };
+              //   dispatch(SendRespndioApptMsg(body));
+              // }
             }
           });
       }

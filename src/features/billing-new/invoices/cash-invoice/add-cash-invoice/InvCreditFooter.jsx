@@ -44,7 +44,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             <MuiTextField
               label="Citizen VAT Exemption"
               disabled={true}
-              inputValue={Number(invFooterObj?.citizen_vat_exemption || 0)?.toFixed(2)}
+              inputValue={Number(SOInvData?.vat_exemption_status ? invFooterObj?.citizen_vat_exemption : 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -72,7 +72,7 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             <MuiTextField
               label="Citizen VAT Exemption on Credit Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0)?.toFixed(2)}
+              inputValue={Number(SOInvData?.vat_exemption_status ? invFooterObj?.citizen_vat_exemption_insurance_credit_receivable : 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>

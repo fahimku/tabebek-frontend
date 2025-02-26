@@ -6,7 +6,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -15,6 +15,9 @@ import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrder
 const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+
+  const { id } = useParams();
+
   const { paymentFooterCalc, advanceGrandTotal, checkedIdsArr } = useSelector(
     (state) => state?.BillsPaymentSlice,
     shallowEqual
@@ -75,8 +78,15 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
   }, [isConfirm]);
 
 
-  const handleNavigate = (row) => {
-    navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id}`);
+  const handleNavigate = (row, index) => {
+    if (id) {
+      navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id || row?.serivce_order_ids[index]}`, {
+        state: {
+          isView: true,
+          status: '',
+        },
+      });
+    }
   }
 
   const tableColums = useMemo(
@@ -86,8 +96,8 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
         sortable: false,
         omit: false,
         width: '7rem',
-        selector: (row) => <Box>
-          {`${row?.invoice_number}` || '-'}
+        selector: (row, index) => <Box className={id ? "styledLink" : ""} onClick={() => handleNavigate(row)}>
+          {!id ? `INV - ${row?.invoice_number}` : row?.invoice_number || '-'}
         </Box>,
       },
       {

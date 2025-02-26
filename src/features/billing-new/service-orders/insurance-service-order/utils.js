@@ -20,10 +20,10 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type
       var servicePkgObj = { ...item };
 
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        // const isExempt = item?.vat_exemption
-        //   ? item?.vat_exemption > 0
-        //   : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-        const isExempt = type === "ID";
+        const isExempt = type === 'ID';
+
+        console.log({ isExempt });
+        // const isExempt = type === "ID";
         var iDiscAmt = parseFloat(item?.discount_amount || 0);
         var iPrice = parseFloat(item?.price || 0);
         var iQty = parseFloat(item?.quantity || 0);
@@ -53,16 +53,19 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type
         } else {
           // patient share one by one and total
           var spatientShare = (singlePriceBeforeVat * coInsPatientShare) / 100;
+
           if (coInsMax > spatientShare) {
             coInsMax -= spatientShare;
           } else {
             patientExtraValue = spatientShare - coInsMax;
             spatientShare = coInsMax;
+
             coInsMax = 0;
           }
 
           allPatientShare = spatientShare;
 
+          console.log({ spatientShare });
           var spatientVat = (spatientShare / 100) * iTax;
           vatExmpt = isExempt ? spatientVat : 0;
           totalPatientShare += spatientShare;
@@ -123,7 +126,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type
           // const isExempt = sI?.vat_exemption
           //   ? sI?.vat_exemption > 0
           //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-          const isExempt = type === "ID";
+          const isExempt = type === 'ID';
           var sIPrice = parseFloat(sI?.price || 0);
           var sIQty = parseFloat(sI?.actual_quantity || 0);
           var sIDisc = parseFloat(sI?.discount || 0);
