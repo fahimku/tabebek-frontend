@@ -291,7 +291,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
         </Box>
       )}
       {templateData?.business_unit_information?.stamp && (
-        <Box sx={{ margin: '0 auto', width: '100%', textAlign: 'center', width: '100px', height: '100px' }}>
+        <Box sx={{ margin: '0 auto', width: '100%', textAlign: 'center', width: '100px', height: '100px', position: "relative", top: "15px" }}>
           <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
         </Box>
       )}

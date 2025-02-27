@@ -1271,8 +1271,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             direction: 'rtl',
                                         }}
                                     >
-                                        {question?.questionTitleArabic}
-                                        {question?.isRequired && (
+                                        {question?.questionTitleArabic || <span>&nbsp;</span>}
+                                        {question?.questionTitleArabic && question?.isRequired && (
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
@@ -1342,7 +1342,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     >
                                         {question?.questionTitle}
                                         {question?.isRequired && (
-                                            <Typography component="span" color={question?.longText !== "<p><br></p>" ? 'primary' : 'error'}>
+                                            <Typography component="span" color={question?.longText && question?.longText !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -1413,9 +1413,9 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             direction: 'rtl',
                                         }}
                                     >
-                                        {question?.questionTitleArabic}
-                                        {question?.isRequired && (
-                                            <Typography component="span" color={question?.longTextArabic !== "<p><br></p>" ? 'primary' : 'error'}>
+                                        {question?.questionTitleArabic || <span>&nbsp;</span>}
+                                        {question?.questionTitleArabic && question?.isRequired && (
+                                            <Typography component="span" color={question?.longTextArabic && question?.longTextArabic !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -1566,7 +1566,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
@@ -1711,7 +1711,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
@@ -1878,7 +1878,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
@@ -2081,7 +2081,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
@@ -2305,7 +2305,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                         *
@@ -2497,7 +2497,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             direction: 'rtl',
                                         }}
                                     >
-                                        {question?.questionTitleArabic}
+                                        {question?.questionTitleArabic || "-"}
                                         {question?.isRequired && (
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
@@ -3135,7 +3135,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                             direction: 'rtl',
                                         }}
                                     >
-                                        {question?.questionTitleArabic}
+                                        {question?.questionTitleArabic || "-"}
                                         {question?.isRequired && (
                                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
@@ -3283,7 +3283,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     direction: 'rtl',
                                 }}
                             >
-                                {question?.questionTitleArabic}
+                                {question?.questionTitleArabic || "-"}
                                 {question?.isRequired && (
                                     <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
