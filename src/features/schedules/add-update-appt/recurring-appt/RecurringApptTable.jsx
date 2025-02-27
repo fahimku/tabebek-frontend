@@ -131,13 +131,10 @@ const RecurringApptTable = ({ watch, control }) => {
       selector: (row) => watch("end_time") || '-',
     },
     {
-
       name: 'Appt. Status',
       omit: apptStatusList && apptStatusList?.length ? false : true,
-
       // selector: (row) => row?.speciality || '',
       cell: (row, index) => {
-        console.log(row)
         return (
           <Box width={'100%'}>
             <Autocomplete

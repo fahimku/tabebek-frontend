@@ -520,6 +520,8 @@ const ClinicalMain = () => {
                         </TableCell>
                         <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
+                        <TableCell>{item?.appointment_id || ''}</TableCell>
+                        <TableCell>{item?.staff_information?.name || ''}</TableCell>
                         <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
                         <TableCell>{item?.duration || ''}</TableCell>
                         <TableCell
@@ -647,8 +649,10 @@ const tableHead = [
   'Age',
   'Patient Type',
   'Service Type',
+  'Appt. ID',
   // 'visit Id',
   // 'Visit Time',
+  'Practitioner',
   'Appointment Time',
   'Duration',
   'Status',

@@ -849,13 +849,13 @@ const ClinicalTreatmentForm = ({
                 </Wrapper>
               </TitleWrapper>
             </Grid>
-            {!isPlan && selectedTemplateForm && selectedTemplateForm.length === 0 && (
+            {/* {!isPlan && selectedTemplateForm && selectedTemplateForm.length === 0 && (
               <Grid item xs={12}>
                 <Typography textAlign="center" width="100%">
                   No Record Found
                 </Typography>
               </Grid>
-            )}
+            )} */}
             {/* {!isPlan &&
               selectedTemplateForm?.map((item, index) => {
                 return (

@@ -431,7 +431,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -504,7 +504,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           {question?.isRequired && (
                             <Typography
                               component="span"
-                              color={question?.longText !== '<p><br></p>' ? 'primary' : 'error'}
+                              color={question?.longText && question?.longText !== '<p><br></p>' ? 'primary' : 'error'}
                             >
                               *
                             </Typography>
@@ -544,11 +544,11 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             direction: 'rtl',
                           }}
                         >
-                          {question?.questionTitleArabic}
+                          {question?.questionTitleArabic || <span>&nbsp;</span>}
                           {question?.isRequired && (
                             <Typography
                               component="span"
-                              color={question?.longTextArabic !== '<p><br></p>' ? 'primary' : 'error'}
+                              color={question?.longTextArabic && question?.longTextArabic !== '<p><br></p>' ? 'primary' : 'error'}
                             >
                               *
                             </Typography>
@@ -754,7 +754,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -924,7 +924,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -1103,7 +1103,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -1317,7 +1317,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -1763,7 +1763,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               direction: 'rtl',
                             }}
                           >
-                            {question?.questionTitleArabic}
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
                             {question?.isRequired && (
                               <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                 *
@@ -2232,7 +2232,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 direction: 'rtl',
                               }}
                             >
-                              {question?.questionTitleArabic}
+                              {question?.questionTitleArabic || <span>&nbsp;</span>}
                               {question?.isRequired && (
                                 <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                   *
