@@ -31,6 +31,7 @@ import {
   GetTreatmentNotes,
   SingleAptClinicVitalSigns,
   getPrintClinicalNote,
+  getPrintMedicalRecord,
 } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InpatientSideList from './InpatientSideList';
@@ -1007,10 +1008,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 <MenuItem
                   onClick={() => {
                     setShow(null);
-                    dispatch(getPrintClinicalNote(aptId))
+                    // dispatch(getPrintClinicalNote(aptId))
+                    dispatch(getPrintMedicalRecord(aptId))
                       .unwrap()
                       .then(({ data }) => {
                         if (data.success) {
+                          console.log(data,"data");
+                          
                           // console.log('data', data);
                           setPrintData(data?.data);
                           dispatch(

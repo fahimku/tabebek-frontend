@@ -187,9 +187,13 @@ export default function InvoiceAssessmentForm({
 }) {
   const updatedData = data?.map((item) => {
     const obj = { ...item };
-    obj.content = JSON.parse(item.content);
+    // obj.content = JSON.parse(item.content);
+    obj.content = item?.content || item?.content?.sections;
     return obj;
   });
+
+  console.log(updatedData,"updatedData");
+  
 
   const RenderQuestion = ({ questItem, qestIndex }) => {
     const showAns = questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;

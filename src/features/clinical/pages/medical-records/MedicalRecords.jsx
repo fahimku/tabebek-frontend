@@ -143,66 +143,80 @@ const MedicalRecords = ({ close }) => {
       selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Specialist / Doctor Name',
+      name: 'Appt. ID',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <Box sx={docStrStyle}>
-          <p>{row?.doctor_name}</p>
-          {row?.clincal_icon && (
-            <HtmlTooltip
-              title={
-                <Typography variant="caption" color="inherit">
-                  There are clinical notes on this visit.
-                </Typography>
-              }
-            >
-              <DescriptionIcon />
-            </HtmlTooltip>
-          )}
-        </Box>
-      ),
-      selector: (row) => (
-        <CustomTableCell
-          value={row?.speciality_information?.speciality_name || '-' + ' / ' + row?.staff_information?.name || '-'}
-        />
-      ),
+      selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
     },
     {
-      name: 'Chief Complaint',
+      name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
-      cell: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
     },
-    {
-      name: 'Temperature',
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.temperature || '-'} />,
-      selector: (row) => <CustomTableCell value={row?.temperature || '-'} />,
-    },
-    {
-      name: 'BP sys/Dia',
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
-      selector: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
-    },
-    {
-      name: 'Diagnosis',
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
-      selector: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
-    },
-    {
-      name: 'Medicine',
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.medicine || '-'} />,
-      selector: (row) => <CustomTableCell value={row?.medicine || '-'} />,
-    },
+    // {
+    //   name: 'Specialist / Doctor Name',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => (
+    //     <Box sx={docStrStyle}>
+    //       <p>{row?.doctor_name}</p>
+    //       {row?.clincal_icon && (
+    //         <HtmlTooltip
+    //           title={
+    //             <Typography variant="caption" color="inherit">
+    //               There are clinical notes on this visit.
+    //             </Typography>
+    //           }
+    //         >
+    //           <DescriptionIcon />
+    //         </HtmlTooltip>
+    //       )}
+    //     </Box>
+    //   ),
+    //   selector: (row) => (
+    //     <CustomTableCell
+    //       value={row?.speciality_information?.speciality_name || '-' + ' / ' + row?.staff_information?.name || '-'}
+    //     />
+    //   ),
+    // },
+    // {
+    //   name: 'Chief Complaint',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
+    //   cell: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
+    // },
+    // {
+    //   name: 'Temperature',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.temperature || '-'} />,
+    //   selector: (row) => <CustomTableCell value={row?.temperature || '-'} />,
+    // },
+    // {
+    //   name: 'BP sys/Dia',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
+    //   selector: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
+    // },
+    // {
+    //   name: 'Diagnosis',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
+    //   selector: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
+    // },
+    // {
+    //   name: 'Medicine',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.medicine || '-'} />,
+    //   selector: (row) => <CustomTableCell value={row?.medicine || '-'} />,
+    // },
     {
       name: (
         <>
