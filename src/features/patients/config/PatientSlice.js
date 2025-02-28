@@ -406,7 +406,7 @@ const PatientSlice = createSlice({
     },
     ['patient/GetPatientDocument/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.patientDocuments = data?.data;
+        state.patientDocuments = data;
       }
     },
     ['patient/AddCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {

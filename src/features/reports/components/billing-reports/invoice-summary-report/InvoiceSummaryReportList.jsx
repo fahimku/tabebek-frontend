@@ -184,7 +184,7 @@ const InvoiceSummaryReportList = () => {
                         };
                         result.push([
                             moment(row?.create_date).format("DD-MM-YYYY"),
-                            row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || "",
+                            row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || "",
                             `SO - ${row?.order_number}` || "",
                             row?.patient_information?.patient_mrn || "",
                             `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,

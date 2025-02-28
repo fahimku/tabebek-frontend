@@ -375,14 +375,14 @@ const PatientAppointmentList = () => {
           <IconButton
             className="addIconStyle"
             onClick={() => handlePatientNewAppt()}
-            // onClick={() => {
-            //   navigate('/appointment', {
-            //     state: {
-            //       isApptFromPatient: true,
-            //       iqama_id_no: singlePatientView?.iqama_id_no,
-            //     },
-            //   });
-            // }}
+          // onClick={() => {
+          //   navigate('/appointment', {
+          //     state: {
+          //       isApptFromPatient: true,
+          //       iqama_id_no: singlePatientView?.iqama_id_no,
+          //     },
+          //   });
+          // }}
           >
             <AddIcon />
           </IconButton>

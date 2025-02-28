@@ -11,14 +11,16 @@ import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrderApi';
+import { InvPaymentUnlink } from '../../invoices/cash-invoice/config/CashInvoiceApi';
 
 const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
 
   const { id } = useParams();
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  const { paymentFooterCalc, advanceGrandTotal, checkedIdsArr } = useSelector(
+  const { paymentFooterCalc, advanceGrandTotal, checkedIdsArr, singlePaymentObj } = useSelector(
     (state) => state?.BillsPaymentSlice,
     shallowEqual
   );
@@ -73,17 +75,31 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
             }
             setIsConfirm(false);
           });
+      } else if (actionId?.section === "Invoice") {
+        const body = {
+          branch_receipt_id: singlePaymentObj?.id || "",
+          business_unit_id: logedinBusinessunitList[0]?.id,
+          invoice_id: actionId?.brach_invoice_id,
+          patient_id: actionId?.patient_information?.id
+        }
+        dispatch(InvPaymentUnlink(body)).unwrap().then(({ data }) => {
+          if (data?.success) {
+            setOpenDelete(false);
+            navigate("/billing/receipts")
+          }
+          setIsConfirm(false);
+        })
+
       }
     }
   }, [isConfirm]);
-
 
   const handleNavigate = (row, index) => {
     if (id) {
       navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id || row?.serivce_order_ids[index]}`, {
         state: {
           isView: true,
-          status: '',
+          status: "Approved",
         },
       });
     }

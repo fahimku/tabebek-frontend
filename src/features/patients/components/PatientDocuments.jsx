@@ -75,7 +75,6 @@ const PatientDocuments = () => {
       isDisabled: false,
       label: t('Gen. Docs.'),
       // icon: <FilePresentIcon />,
-      // content: <GeneralDocuments type="patient_document" name={true} compType="Patient" />,
       content: <PatientDocumentMain type="patient_document" name={true} compType="Patient" />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -83,7 +82,7 @@ const PatientDocuments = () => {
     },
     {
       isDisabled: false,
-      label: t('Consents'),
+      label: t('Consent Forms'),
       // icon: <HandshakeIcon />,
       content: <PatientConsentsForm />,
       handleTabChange: (e, index) => {
@@ -92,7 +91,7 @@ const PatientDocuments = () => {
     },
     {
       isDisabled: false,
-      label: t('Treatment Notes'),
+      label: t('Assessment Forms'),
       // icon: <NotesIcon />,
       content: <PatientTreatmentNotes />,
       handleTabChange: (e, index) => {
@@ -101,7 +100,7 @@ const PatientDocuments = () => {
     },
     {
       isDisabled: false,
-      label: t("Attendance Form"),
+      label: t("Attendance Forms"),
       content: <PatientAttendanceForm />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
