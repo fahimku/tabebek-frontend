@@ -176,6 +176,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                   alignItems: 'center',
               }}
           >
+            
               <IconButton onClick={(event) => {
                   handleMenu(event);
 
@@ -184,6 +185,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
               </IconButton>
 
               {menu && (
+                (row.practitioner_status !== 'Approved' && row.share_status !== 'Approved') &&
                   <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
                     {(row.practitioner_status === 'Draft' && row.share_status === 'Draft') &&
                       <MenuItem 
