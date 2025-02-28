@@ -22,7 +22,8 @@ export const PreviousSoapHistory = createAsyncThunk(
 export const GetCaseSummary = createAsyncThunk(
   'clinical/GetCaseSummary',
   async (body) =>
-    await AsyncInstance.post(`appointment-case-summary-clinic-note`, body)
+    // await AsyncInstance.post(`appointment-case-summary-clinic-note`, body)
+  await AsyncInstance.post(`medical-record-summary`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -860,6 +861,20 @@ export const handlePinAppr = createAsyncThunk('clinical/handlePinAppr', async (b
       return response;
     })
     .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+
+export const getPrintMedicalRecord = createAsyncThunk('clinical/GetPrintMedicalRecord', async (id) => {
+  let result = await apiInstance
+    .get(`print-medical-record/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
       return error.response;
     });
 

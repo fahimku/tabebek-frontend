@@ -1729,7 +1729,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             )}
                           </Typography>
                           {/* Inputs for English and Arabic */}
-                          <Box>
+                          {/* <Box>
                             <StyledRating
                               value={question?.questionAns || 0}
                               initialValue={question?.questionAns || 0}
@@ -1739,7 +1739,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               // }}
                               name="customized-color"
                             />
-                          </Box>
+                          </Box> */}
+                          <StarRatingPrint value={question?.questionAns || 0} />
                         </>
                       </Grid>
                     )}
@@ -1784,7 +1785,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                             )}
                           </Typography>
 
-                          <Box>
+                          {/* <Box>
                             <StyledRating
                               value={question?.questionAnsArabic || 0}
                               initialValue={question?.questionAnsArabic || 0}
@@ -1794,7 +1795,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               // }}
                               name="customized-color"
                             />
-                          </Box>
+                          </Box> */}
+                          <StarRatingPrint value={question?.questionAnsArabic || 0} />
                         </>
                       </Grid>
                     )}
@@ -2510,19 +2512,42 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
     );
   };
 
-  const StyledRating = styled(Rating)({
-    '& .MuiRating-iconFilled': {
-      color: '#ff6d75',
-    },
-    '& .MuiRating-iconHover': {
-      color: '#ff6d75',
-      pointerEvents: 'none',
-    },
-    '& .MuiRating-iconEmpty': {
-      color: '#ff6d75',
-      pointerEvents: 'none',
-    },
-  });
+  const StarRatingPrint = ({ value, maxStars = 5 }) => {
+    return (
+      <Box sx={{ display: "flex", gap: "2px", alignItems: "center" }}>
+        {[...Array(maxStars)].map((_, index) => (
+          <svg
+            key={index}
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill={index < value ? "#ff6d75" : "#ddd"} // Filled stars vs empty
+            stroke="#ff6d75"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
+          >
+            <polygon points="12 2 15 9 22 9 17 14 18 21 12 17 6 21 7 14 2 9 9 9"></polygon>
+          </svg>
+        ))}
+      </Box>
+    );
+  };
+
+  // const StyledRating = styled(Rating)({
+  //   '& .MuiRating-iconFilled': {
+  //     color: '#ff6d75',
+  //   },
+  //   '& .MuiRating-iconHover': {
+  //     color: '#ff6d75',
+  //     pointerEvents: 'none',
+  //   },
+  //   '& .MuiRating-iconEmpty': {
+  //     color: '#ff6d75',
+  //     pointerEvents: 'none',
+  //   },
+  // });
 
   console.log(sectionContent, 'section');
 
