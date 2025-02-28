@@ -306,8 +306,10 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
-      selector: (row) =>
-        fNumber(SOInvData?.vat_exemption_status ? (row?.ins_credit_vat_amount + row?.vat_exemption) : 0) || 0
+      selector: (row) => {
+        console.log(row)
+        return fNumber(SOInvData?.vat_exemption_status ? (SOInvData?.bill_type === "Credit" ? row?.ins_credit_vat_amount + row?.vat_exemption : row?.vat_exemption || 0) : 0) || 0
+      }
       ,
     },
     {
