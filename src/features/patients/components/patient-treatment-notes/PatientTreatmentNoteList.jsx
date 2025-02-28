@@ -19,6 +19,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { handlePatientTreatmentForm } from '../../config/PatientSlice';
 import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
 
   const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
-  console.log(selectedTemplateForm,"selectedTemplateForm");  
+  console.log(selectedTemplateForm, "selectedTemplateForm");
 
   const [multiSpList, setMultiSpList] = useState([]);
   const [multiDocList, setMultiDocList] = useState([]);
@@ -43,11 +44,15 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const [buSelected, setBuSelected] = useState([]);
   const [spSelected, setSpSelected] = useState([]);
   const [docSelected, setDocSelected] = useState([]);
-  const [ selectedStatus, setSelectedStatus]= useState([])
+  const [selectedStatus, setSelectedStatus] = useState([])
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+
+  let buIds = buSelected.map((a) => a.id);
+  let spIds = spSelected.map((a) => a.speciality_id);
+  let docIds = docSelected.map((a) => a.id);
 
   const body = {
     // start_point: 0,
@@ -57,16 +62,19 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
     // staff_id: [],
     // start_date: null,
     // end_date: null,
-      patient_id: id,
-      appointment_id: '',
-      template_id:"",
-      template_type:"",
-      start_date:"",
-      end_date:"",
+    patient_id: id,
+    appointment_id: '',
+    template_id: "",
+    template_type: "",
+    start_date: "",
+    end_date: "",
     start_point: 0,
+    practitioner_id: docIds || [],
+    business_unit_id: buIds || "",
+    specialty_id: spIds || [],
     template_type: selectedStatus,
-    not_in_template_type:["For Attendance", "For Consent"],
-      limit:rowsPerPage
+    not_in_template_type: ["For Attendance", "For Consent"],
+    limit: rowsPerPage
   };
 
   // const fetchList = () => {
@@ -98,19 +106,17 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
 
   const fetchList = () => {
     setLoading(true);
-    let buIds = buSelected.map((a) => a.id);
-    let spIds = spSelected.map((a) => a.speciality_id); 
-    let docIds = docSelected.map((a) => a.id);
 
-    body.business_unit_id = buIds;
-    body.specialty_id = spIds;
-    body.practitioner_id = docIds;
+
+    body.business_unit_id = buIds || "";
+    body.specialty_id = spIds || [];
+    body.practitioner_id = docIds || [];
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
 
     dispatch(ViewPatientTemplate(body))
       .unwrap()
-      .then(({ data }) => {        
+      .then(({ data }) => {
         if (data?.success) {
           setLoading(false);
           setTotalRows(data?.total_rows);
@@ -263,7 +269,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           label={t("Template Type")}
           placeholder={"select multiple practitoner"}
           hideAfter={3}
-          options={templeteType && templeteType.length > 0 ? templeteType: []}
+          options={templeteType && templeteType.length > 0 ? templeteType : []}
           selected={selectedStatus || []}
           isOptionEqualToValue={(option, value) => option === value}
           getOptionLabel={(option) => option || ""}
@@ -308,7 +314,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('start_date')}
           maxDate={watch('end_date')}
@@ -317,10 +323,17 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           rules={{
             required: false,
           }}
+        /> */}
+        <CustomDatePicker
+          name="start_date"
+          label={t("start_date")}
+          selected={watch("start_date") || ""}
+          onChange={newValue => setValue("start_date", newValue)}
+
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="end_date"
           label={t('End Date')}
           minDate={watch('start_date')}
@@ -329,6 +342,13 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
           rules={{
             required: false,
           }}
+        /> */}
+        <CustomDatePicker
+          name="end_date"
+          label={t("end_date")}
+          selected={watch("end_date") || ""}
+          onChange={newValue => setValue("end_date", newValue)}
+
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
@@ -341,7 +361,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          {t('Attached Notes')}
+          {t('Assessment Forms')}
           <IconButton
             sx={addIconStyle}
             onClick={() => {
@@ -365,6 +385,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         tableData={selectedTemplateForm}
         filters={filters}
         loading={loading}
+        body={body}
         totalRows={totalRows}
         setIsCreate={setIsCreate}
         handlePageChange={handlePageChange}

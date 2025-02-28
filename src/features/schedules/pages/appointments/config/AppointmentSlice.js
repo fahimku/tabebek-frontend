@@ -30,8 +30,8 @@ const fObj = {
   patient_id: null,
   appt_status: '',
   appointment_id: '',
-  start_date: '',
-  end_date: '',
+  start_date: getToday(),
+  end_date: getToday(),
 };
 
 const AppointmentSlice = createSlice({

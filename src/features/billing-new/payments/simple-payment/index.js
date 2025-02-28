@@ -343,6 +343,7 @@ const AddUpdateSimplePayment = () => {
               ...i,
               paid_amount: i?.total_paid_amount,
               invoice_number: `INV - ${i?.invoice_number}`,
+              section: 'Invoice',
             });
           });
 
@@ -499,6 +500,7 @@ const AddUpdateSimplePayment = () => {
               invArr.push({
                 ...i,
                 invoice_number: `INV - ${i?.invoice_information?.invoice_number}`,
+                section: 'Invoice',
                 net_amount: i?.cash_invoice_information?.net_amount,
                 pending_amount: i?.cash_invoice_information?.pending_amount,
                 patient_information: dObj?.patient_informations,

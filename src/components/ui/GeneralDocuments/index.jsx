@@ -55,9 +55,9 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
-  const [loading,setLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  
+
   const body = {
     id: id || idFromCom,
     type,
@@ -73,7 +73,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
     })
   }
   useEffect(() => {
-    
+
     if (id || idFromCom) {
       fetchList(body)
     }
@@ -151,8 +151,8 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       id: id || idFromCom,
       document: customerDoc,
     };
-    
-    
+
+
 
     // Remove the unreachable return statement
     if (docMode) {
@@ -182,19 +182,19 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
     reset();
   };
 
-  
-  
+
+
   const handleEdit = (row) => {
     handleUpdateDoc(row)
   }
-    
-  
+
+
   const tableColumnsCompType = [
     {
       name: "Document Title",
       sortable: false,
       omit: false,
-      selector: row => <Box className="styledLink" onClick={()=> handleUpdateDoc(row)}>{ `${row?.title}` || "-" }</Box>
+      selector: row => <Box className="styledLink" onClick={() => handleUpdateDoc(row)}>{`${row?.title}` || "-"}</Box>
     },
     {
       name: "Issue Date",
@@ -212,10 +212,10 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       name: "Action",
       button: true,
       allowOverflow: true,
-      selector: row => <TableAction row={row} handleEdit={handleEdit} setActionId={setActionId} setOpenDelete={setOpenDelete}  />
+      selector: row => <TableAction row={row} handleEdit={handleEdit} setActionId={setActionId} setOpenDelete={setOpenDelete} />
     }
   ]
-  
+
   const tableCoumns = [
     {
       name: "Document Title",
@@ -268,7 +268,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
               label={t('issue_date')}
               maxDate={watch('expiry_date')}
               selected={watch("issue_date")}
-              onChange={newValue => setValue("issue_date",newValue)}
+              onChange={newValue => setValue("issue_date", newValue)}
               control={control}
               rules={{
                 required: false,
@@ -326,7 +326,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
         <MuiSubmitBtn width="5rem" height="2rem" variant="contained" type="submit" text={t('upload')} />
       </Grid>
       <Grid item xs={12}>
-        <DataTable 
+        <DataTable
           data={documentsList?.data}
           columns={isCompType ? tableColumnsCompType : tableCoumns}
           pagination
@@ -348,7 +348,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
           customStyles={customStyles}
         />
       </Grid>
-      
+
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
