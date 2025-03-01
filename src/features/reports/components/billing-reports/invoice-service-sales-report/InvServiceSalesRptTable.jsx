@@ -90,7 +90,7 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       selector: (row) =>
       (
         <Box className="styledLink" onClick={() => navigate(`/billing/invoices/view-invoice/${row?.invoice_information?.id}`)}>
-          {row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || '-'}
+          {row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || '-'}
         </Box>
       )
     },

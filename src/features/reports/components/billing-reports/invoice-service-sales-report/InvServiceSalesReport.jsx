@@ -217,7 +217,7 @@ const InvServiceSalesReport = () => {
               row?.patient_information?.iqama_id_no,
               row?.patient_information?.country_information?.name,
               selectedBranches?.map(item => item?.name).join(","),
-              row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || '-',
+              row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || '-',
               row?.service_code || '-',
               row?.service_description_english || '',
               getFixedAmount(row?.quantity) || 0,

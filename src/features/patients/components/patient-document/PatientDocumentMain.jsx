@@ -1,38 +1,25 @@
-import { Grid, IconButton, TableCell, TableRow, TextField, Typography, Dialog, DialogContent, DialogTitle, Box } from '@mui/material';
+import { Grid, IconButton, Typography, Dialog, DialogContent, DialogTitle, Box } from '@mui/material';
 import { t } from 'i18next';
 import moment from 'moment';
-import React, { useState, useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import BorderColorIcon from '@mui/icons-material/BorderColor';
-import DeleteIcon from '@mui/icons-material/Delete';
-import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import CloseIcon from "@mui/icons-material/Close";
-import { toast } from 'react-toastify';
-import MuiPagination from 'src/components/form/MuiPagination';
+import CloseIcon from '@mui/icons-material/Close';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
-import NoData from 'src/components/ui/NoData';
-import {
-  AddDocument,
-  DeleteDocument,
-  DownloadDocument,
-  GetDocuments,
-  UpdateDocument,
-} from 'src/services/shared/SharedApi';
+
 import MuiModal from 'src/components/ui/MuiModal';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { getToday } from 'src/constants/helper';
-import MuiTable from 'src/components/ui/MuiTable';
-import {
-  DeletePatientDocument,
-  EditPatientDocument,
-  GetPatientDocument,
-  UploadPatientDocument,
-} from '../../config/PatientApi';
+import { DeletePatientDocument, GetPatientDocument } from '../../config/PatientApi';
+import { Add } from '@mui/icons-material';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+import PatientDocumentMainAction from './PatientDocumentMainAction';
+import FormPatientDocument from './FormPatientDocument';
 
 const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
   const dispatch = useDispatch();
@@ -40,9 +27,8 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
   const { patientDocuments } = useSelector((state) => state.PatientSlice);
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
-      issue_date: getToday(),
-      expiry_date: getToday(),
-      title: '',
+      search: '',
+      type: '',
     },
   });
 
@@ -50,21 +36,30 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [loading, setLoading] = useState(false);
   const [docMode, setDocMode] = useState(null);
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [customerDoc, setCustomerDoc] = useState(null);
-  const [newUploadFile, setNewUploadFile] = useState(null);
+  const [isCreate, setisCreate] = useState(false);
+  const [doc, setDoc] = useState(null);
 
   const [open, setOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
 
   const handleClose = () => {
     setOpen(false);
-      setSelectedFile(null);
+    setSelectedFile(null);
   };
 
+  const body = {
+    appointment_id: '',
+    patient_id: id || '',
+    start_point: page1,
+    limit: 10,
+    type: '',
+    search: '',
+  };
   const handleViewFile = (file) => {
     if (file) {
       setSelectedFile(file);
@@ -82,322 +77,180 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
 
   useEffect(() => {
     if (id || idFromCom) {
-      const body = {
-        appointment_id: '',
-        patient_id: id || '',
-        start_point: 0,
-        limit: 10,
-      };
-      dispatch(GetPatientDocument(body));
+      setLoading(true);
+      dispatch(GetPatientDocument(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setLoading(false);
+          }
+        });
     }
   }, []);
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeletePatientDocument(actionId))
-        .unwrap()
-        .then((data) => {
-          if (data.status === 200) {
-            setIsConfirm(false);
-            setOpenDelete(false);
-            const body = {
-              appointment_id: '',
-              patient_id: id || '',
-              start_point: 0,
-              limit: 10,
-            };
-            dispatch(GetPatientDocument(body));
-            reset();
-          }
-        });
-    }
-  }, [isConfirm]);
-
-  const getFileName = (url) => {
-    const fileName = url?.split('patientDocument/')[1];
-    const fileInput = document.querySelector('input[type="file"]');
-    const myFile = new File(['Hello World!'], fileName, {
-      type: 'text/plan',
-      lastModified: new Date(),
-    });
-    const dataTransfer = new DataTransfer();
-    dataTransfer?.items?.add(myFile);
-    if (fileInput) {
-      fileInput.files = dataTransfer?.files;
-    }
-  };
-
   const handleUpdateDoc = (doc) => {
-    getFileName(doc.document);
-    setValue('title', doc.title);
-    if (isCompType) {
-      setValue('issue_date', doc.issue_date || '');
-      setValue('expiry_date', doc.expiry_date || '');
-    }
+    setDoc(doc);
     setDocMode(doc?.id);
-  };
-  const documentFile = docMode ? newUploadFile || '' : customerDoc;
-
-
-  const handleCustomerDocs = (data) => {
-    const obj = {
-      id: docMode || '',
-      title: data?.title,
-      document: documentFile,
-      patient_id: id,
-      clinic_note_id: null,
-      appointment_id: '',
-      status: 'Approved',
-      activity_logs: '',
-    };
-    
-
-    if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
-      toast.warning("Please, add valid extension file");
-      return;
-    }
-    
-
-    if (docMode) {
-      dispatch(EditPatientDocument(obj))
-        .unwrap()
-        .then((data) => {
-          if (data.data.success) {
-            const body = {
-              appointment_id: '',
-              patient_id: id || '',
-              start_point: 0,
-              limit: 10,
-            };
-            handleReset();
-          }
-        });
-    } else {
-      if (customerDoc !== null) {
-        dispatch(UploadPatientDocument(obj))
-          .unwrap()
-          .then((data) => {
-            if (data.data.success) {
-              handleReset();
-            }
-          });
-      } else {
-        toast.warn('please add document');
-      }
-    }
+    setisCreate(true);
   };
 
-  const handleReset = () => {
-    const body = {
-      appointment_id: '',
-      patient_id: id || '',
-      start_point: 0,
-      limit: 10,
-    };
-    dispatch(GetPatientDocument(body));
-    document.querySelector('input[type="file"]').value = '';
-    setIsConfirm(false);
-    setOpenDelete(false);
-    setDocMode(null);
-    setCustomerDoc(null);
-    reset();
+  const handleFilter = (data) => {
+    body.search = data?.search || '';
+    body.type = data?.type || '';
+    setLoading(true);
+    dispatch(GetPatientDocument(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      });
   };
 
-  const docTitles = isCompType
-    ? ['document_title', 'expiry_date', 'action']
-    : ['title', 'Created By', 'Date', 'Time', 'action'];
+  const tableColumnsCompType = [
+    {
+      name: 'Document Title',
+      sortable: false,
+      omit: false,
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => handleUpdateDoc(row)}>
+          {`${row?.title}` || '-'}
+        </Box>
+      ),
+    },
+    {
+      name: 'Created By',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${row?.created_information?.name}` || '-',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${moment(row?.create_date).format('DD-MM-YYYY')}` || '-',
+    },
+    {
+      name: 'Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${moment(row?.create_date).format('h:mm A')}` || '-',
+    },
+    {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.type || '',
+    },
+    {
+      name: 'Action',
+      button: true,
+      allowOverflow: true,
+      selector: (row) => (
+        <PatientDocumentMainAction
+          handleEdit={handleUpdateDoc}
+          row={row}
+          isConfirm={isConfirm}
+          setLoading={setLoading}
+          setIsConfirm={setIsConfirm}
+          isCreate={isCreate}
+          body={body}
+          reset={reset}
+        />
+      ),
+    },
+  ];
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage1(newPerPage);
+    fetchList(body);
+  }, []);
 
-    const handleDownload = async (url, title) => {
-      try {
-        const extension = url.split(".").pop().split("?")[0]; // Extract file extension
-        const filename = `${title}.${extension}`;
-    
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const blobUrl = window.URL.createObjectURL(blob);
-    
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.setAttribute("download", filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(blobUrl);
-      } catch (error) {
-        console.error("Download failed", error);
-      }
-    };
+  const handlePageChange = useCallback((page) => {
+    body.pagination.start_point = page - 1;
+    fetchList(body);
+  }, []);
 
-  return (
-    <Grid
-      container
-      spacing={2}
-      component="form"
-      noValidate
-      onSubmit={handleSubmit(handleCustomerDocs)}
-      onReset={() => handleReset()}
-    >
-      <Grid item xs={12}>
-        {!name && (
-          <TitleWrapper>
-            <HeadTitle>{t('attachments')}</HeadTitle>
-          </TitleWrapper>
-        )}
+  return !isCreate ? (
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          {t('general Documents')}
+          <IconButton sx={addIconStyle} onClick={() => setisCreate(true)}>
+            <Add />
+          </IconButton>
+        </HeadTitle>
+      </TitleWrapper>
+      <Grid
+        container
+        spacing={2}
+        component="form"
+        noValidate
+        marginTop
+        // onSubmit={handleSubmit(handleCustomerDocs)}
+        // onReset={() => handleReset()}
+        onSubmit={handleSubmit((data) => handleFilter(data))}
+      >
+        <Grid item xs={12} sm={6} md={3}>
+          <MuiTextField
+            name="search"
+            label="Search"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <MuiAutoComplete
+            name="type"
+            label={'Type'}
+            list={typeList}
+            disableClearable={false}
+            control={control}
+            getOptionLabel={(option) => option || ''}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <MuiSubmitBtn type="submit" marginLeft={0} text="Filter" />
+        </Grid>
       </Grid>
 
-      <Grid item xs={12} md={6}>
-        <MuiTextField
-          name="title"
-          label={t('Title')}
-          isRequired={true}
-          control={control}
-          rules={{
-            required: true,
-          }}
+      <Grid item xs={12} marginTop={2}>
+        <DataTable
+          data={patientDocuments?.data}
+          columns={tableColumnsCompType}
+          pagination
+          paginationComponent={DataTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={patientDocuments?.total_rows}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
         />
       </Grid>
 
-      {isCompType ? (
-        <>
-          <Grid item xs={12} md={6}>
-            <MuiDatePicker
-              name="issue_date"
-              label={t('issue_date')}
-              maxDate={watch('expiry_date')}
-              inputFormat="dd-MM-yyyy"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <MuiDatePicker
-              name="expiry_date"
-              label={t('expiry_date')}
-              minDate={watch('issue_date')}
-              inputFormat="dd-MM-yyyy"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-        </>
-      ) : (
-        ''
-      )}
-
-      <Grid item xs={12} md={6}>
-        <Controller
-          name="document"
-          control={control}
-          render={({ field }) => {
-            return (
-              <TextField
-                fullWidth
-                {...field}
-                size="small"
-                required={false}
-                focused
-                label={t('upload_file')}
-                type="file"
-                value={field.value}
-                onChange={(e) => {
-                  if (docMode) {
-                    field.onChange(e.target.value);
-                    setNewUploadFile(e.target.files[0]);
-                  } else {
-                    field.onChange(e.target.value);
-                    setCustomerDoc(e.target.files[0]);
-                  }
-                }}
-              />
-            );
-          }}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} textAlign="right">
-        <MuiSubmitBtn width="5rem" height="2rem" type="reset" text={t('reset')} />
-        <MuiSubmitBtn width="5rem" height="2rem" variant="contained" type="submit" text={t('upload')} />
-      </Grid>
-      <Grid item xs={12}>
-        {patientDocuments?.length !== 0 ? (
-          <>
-            <MuiTable headlist={docTitles}>
-              {patientDocuments?.map((item) => (
-                <>
-                  <TableRow hover key={item?.id}>
-                    <TableCell>{item.title}</TableCell>
-                    <TableCell>{item?.created_information?.name || ''}</TableCell>
-                    <TableCell>{moment(item?.create_date).format('MM-DD-YYYY')}</TableCell>
-                    <TableCell>{moment(item?.create_date).format('hh:MM A')}</TableCell>
-                    {isCompType ? (
-                      <>
-                        <TableCell>{moment(item?.issue_date).format('MM-DD-YYYY')}</TableCell>
-                        <TableCell>{moment(item?.expiry_date).format('MM-DD-YYYY')}</TableCell>
-                      </>
-                    ) : (
-                      ''
-                    )}
-                    <TableCell style={{ width: '10rem', padding: '0' }} textAlign="center">
-                      <IconButton
-                        onClick={() => {
-                          setActionId(item?.id);
-                          setOpenDelete(true);
-                        }}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                      <IconButton title="Edit" onClick={() => handleUpdateDoc(item)}>
-                        <BorderColorIcon />
-                      </IconButton>
-                      <IconButton title="Download" onClick={() => {
-                        // dispatch(DownloadDocument(item));
-                        handleDownload(item?.document, item?.title)
-                      }}>
-                        <SystemUpdateAltIcon />
-                      </IconButton>
-                      <IconButton title="View Image" onClick={() => {
-                        // dispatch(DownloadDocument(item));
-                        handleViewFile(item?.document, item?.title)
-                      }}>
-                        <VisibilityIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                </>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('documents_per_page')}
-              count={patientDocuments?.length}
-            />
-          </>
-        ) : (
-          <NoData value={t('documents')} />
-        )}
-      </Grid>
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
       {/* Dialog to show image */}
       {/* Dialog for Image or PDF */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>
-           Preview
-          <IconButton
-            onClick={handleClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
+          Preview
+          <IconButton onClick={handleClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -407,36 +260,47 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
           {selectedFile && isImage(selectedFile) && (
             <Box
               sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
-            <img
-              src={selectedFile}
-              alt="Preview"
-              style={{ maxWidth: "100%", maxHeight: "80vh", objectFit: "contain", }}
-            />
+              <img
+                src={selectedFile}
+                alt="Preview"
+                style={{ maxWidth: '100%', maxHeight: '80vh', objectFit: 'contain' }}
+              />
             </Box>
           )}
 
           {selectedFile && isPDF(selectedFile) && (
-            <iframe
-              src={selectedFile}
-              title="PDF Preview"
-              width="100%"
-              height="600px"
-              style={{ border: "none" }}
-            />
+            <iframe src={selectedFile} title="PDF Preview" width="100%" height="600px" style={{ border: 'none' }} />
           )}
 
-          {!isImage(selectedFile) && !isPDF(selectedFile) && (
-            <p>Unsupported file type</p>
-          )}
+          {!isImage(selectedFile) && !isPDF(selectedFile) && <p>Unsupported file type</p>}
         </DialogContent>
       </Dialog>
-    </Grid>
+    </>
+  ) : (
+    <FormPatientDocument
+      compType={compType}
+      doc={doc}
+      setIsCreate={setisCreate}
+      setIsConfirm={setIsConfirm}
+      docMode={docMode}
+      setDocMode={setDocMode}
+      setOpenDelete={setOpenDelete}
+    />
   );
 };
 
 export default PatientDocumentMain;
+
+const typeList = ['Gen. Document', 'Medical Report'];
+const addIconStyle = {
+  marginLeft: '5px',
+  ':hover': {
+    backgroundColor: (t) => t.palette.primary.main,
+    color: (t) => t.palette.common.white,
+  },
+};

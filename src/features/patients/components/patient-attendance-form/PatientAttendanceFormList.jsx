@@ -1,5 +1,5 @@
-import { Autocomplete, Chip, FormControlLabel, Grid, IconButton, TextField } from '@mui/material';
-import React, { useRef , useState , useEffect , useCallback} from 'react'
+import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, IconButton, TextField } from '@mui/material';
+import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
@@ -13,6 +13,8 @@ import { handlePatientTreatmentAttendanceForm } from '../../config/PatientSlice'
 import { Add } from '@mui/icons-material';
 import { t } from 'i18next';
 import PatientAttendanceTemplateTable from './PatientAttendanceTemplateTable';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { getDateFormate } from 'src/constants/helper';
 
 const PatientAttendanceFormList = ({ setIsCreate }) => {
     const dispatch = useDispatch();
@@ -28,7 +30,7 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
     const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
 
     const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
-    
+
 
     const [multiSpList, setMultiSpList] = useState([]);
     const [multiDocList, setMultiDocList] = useState([]);
@@ -55,10 +57,10 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
         template_type: "",
         start_date: "",
         end_date: "",
-        specialty_id:"",
+        specialty_id: "",
         start_point: 0,
         practitioner_id: "",
-        business_unit_id:"",
+        business_unit_id: "",
         template_type: ["For Attendance"],
         not_in_template_type: [],
         limit: rowsPerPage
@@ -252,7 +254,7 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
-                <MuiDatePicker
+                {/* <MuiDatePicker
                     name="start_date"
                     label={t('start_date')}
                     maxDate={watch('end_date')}
@@ -261,10 +263,17 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
                     rules={{
                         required: false,
                     }}
+                /> */}
+                <CustomDatePicker
+                    name="start_date"
+                    label={t("start_date")}
+                    selected={watch("start_date") || ""}
+                    onChange={newValue => setValue("start_date", newValue)}
+
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
-                <MuiDatePicker
+                {/* <MuiDatePicker
                     name="end_date"
                     label={t('End Date')}
                     minDate={watch('start_date')}
@@ -273,6 +282,13 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
                     rules={{
                         required: false,
                     }}
+                /> */}
+                <CustomDatePicker
+                    name="end_date"
+                    label={t("end_date")}
+                    selected={watch("end_date") || ""}
+                    onChange={newValue => setValue("end_date", newValue)}
+
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
@@ -285,7 +301,7 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
         <>
             <TitleWrapper>
                 <HeadTitle>
-                    {t('Attandance Notes')}
+                    {t('Attandance Forms')}
                     <IconButton
                         sx={addIconStyle}
                         onClick={() => {

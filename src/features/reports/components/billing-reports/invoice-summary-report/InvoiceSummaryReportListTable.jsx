@@ -36,7 +36,7 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
             name: "INV No.",
             sortable: false,
             omit: false,
-            selector: row => row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || "",
+            selector: row => row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || "",
             cell: (row) => {
                 const iValue = (
                     <Box
@@ -45,7 +45,7 @@ const InvoiceSummaryReportListTable = ({ tableData, totalRows, handlePerRowsChan
                             navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id}`);
                         }}
                     >
-                        {row?.invoice_number ? `INV - ${row?.invoice_number}` : `POR - ${row?.performa_number}` || ""}
+                        {row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || ""}
                     </Box>
                 );
                 return (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 
@@ -7,10 +7,15 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientTreatmentNoteAction';
-import { Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Chip, Stack, Tooltip } from '@mui/material';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { t } from 'i18next';
 import moment from 'moment';
+import { useDispatch } from 'react-redux';
+import { useReactToPrint } from 'react-to-print';
+import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 
 const PatientTreatmentNoteTable = ({
   tableData,
@@ -20,8 +25,137 @@ const PatientTreatmentNoteTable = ({
   setIsCreate,
   handlePageChange,
   handlePerRowsChange,
-  handleRefresh
+  handleRefresh,
+  body
 }) => {
+  const dispatch = useDispatch();
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
+  const [isReadyToPrint, setIsReadyToPrint] = useState(false);
+  const [patientConsentData, setPatientConsentData] = useState(null);
+  const printRef = useRef();
+  useEffect(() => {
+    if (isReadyToPrint) {
+      handlePrint();
+    }
+  }, [isReadyToPrint]);
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+    documentTitle: patientConsentData?.template_information?.name || "Template Form",
+    pageStyle: `
+            @page {
+              margin-top: 0; /* Removes the default header margin */
+              margin-bottom: 20mm; /* Keeps space for the footer */
+              margin-left: 20mm; /* Optional: Adjust as needed */
+              margin-right: 20mm; /* Optional: Adjust as needed */
+            }
+            body {
+              margin: 0; /* Ensure body has no margin */
+              -webkit-print-color-adjust: exact; /* Preserve colors in print */
+            }
+          `,
+    onAfterPrint: () => {
+      // Reset isReadyToPrint to false after the print dialog is closed
+      setIsReadyToPrint(false);
+    },
+  });
+
+  const contextActions = React.useMemo(() => {
+    const handlePrintAppt = () => {
+      dispatch(
+        ViewPatientTemplate(body)
+      )
+        .unwrap()
+        .then(({ data }) => {
+          setToggleClearRows(!toggledClearRows);
+          if (data.success) {
+            setPatientConsentData(selectedRows);
+            setIsReadyToPrint(true);
+          }
+        });
+    };
+    return (
+      <>
+        <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'flex-end' }}>
+          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
+            {t('print_all')}
+          </MuiSubmitBtn>
+        </Box>
+      </>
+    );
+  }, [tableData, selectedRows, patientConsentData, setPatientConsentData]);
+  const handleRowSelected = useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows, patientConsentData]
+  );
+  const PrintForm = forwardRef((props, ref) => {
+    const templateData = props?.invoice;
+    const printedName = props?.printedName;
+
+    useEffect(() => {
+      const style = document.createElement("style");
+      style.type = "text/css";
+      style.textContent = `
+        @media print {
+          body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-size: 12px;
+            line-height: 1.6;
+          }
+  
+          .print-container {
+            padding: 20px;
+            margin: 0 auto;
+            width: 90%;
+            position: relative;
+          }
+  
+          button,
+          .MuiIconButton-root,
+          .MuiModal-root {
+            
+          }
+  
+          .page-break {
+            page-break-before: always;
+            margin-top: 20px;
+            margin-bottom: 20px;
+          }
+  
+          @page {
+            margin-top: 0mm; /* Removes the default header */
+            margin-bottom: 20mm; /* Leaves space for footer */
+            margin-left: 0mm;
+            margin-right: 0mm;
+            padding-top: 20mm;
+          }
+  
+          @page:first {
+            margin-top: 0mm; /* Remove top margin on the first page */
+            padding-top: 0mm;
+          }
+            
+        }
+      `;
+      document.head.appendChild(style);
+
+      return () => {
+        document.head.removeChild(style);
+      };
+    }, []);
+    console.log(templateData)
+    return (
+      <div ref={ref} className="print-container">
+        {templateData?.map((item, index) => (
+          <TemplatePDFPrint templateData={item} printedName={patientConsentData[index]?.created_by_information?.name || "Ahmed"} />
+        ))}
+      </div>
+    );
+  });
   const tableColums = [
     {
       name: 'Form Name',
@@ -217,10 +351,14 @@ const PatientTreatmentNoteTable = ({
 
   //   const ExpandedComponent = ({ data }) => <ViewUserInfo selectedItem={data} />;
 
+
   return (
     <>
+      <Box mb={2} >
+        {filters}
+      </Box>
       <DataTable
-        title={filters}
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={tableColums}
         data={tableData}
         pagination
@@ -241,9 +379,18 @@ const PatientTreatmentNoteTable = ({
         highlightOnHover
         // expandableRows
         // expandableRowsComponent={ExpandedComponent}
+        contextActions={contextActions}
+        selectableRows
+        // selectableRowSelected={isSelectedRows}
+        // selectableRowDisabled={isSelectedRows}
+        onSelectedRowsChange={handleRowSelected}
+        clearSelectedRows={toggledClearRows}
         pointerOnHover
         customStyles={customStyles}
       />
+      <div style={{ display: "none" }}>
+        <PrintForm ref={printRef} invoice={patientConsentData} printedName={patientConsentData?.template_information?.name} />
+      </div>
     </>
   );
 };

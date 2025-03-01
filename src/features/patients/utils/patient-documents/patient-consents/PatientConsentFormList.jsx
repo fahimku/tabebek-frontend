@@ -1,4 +1,4 @@
-import { Autocomplete, Chip, FormControlLabel, Grid, IconButton, TextField } from '@mui/material';
+import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, IconButton, TextField } from '@mui/material';
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
@@ -13,6 +13,8 @@ import { Add } from '@mui/icons-material';
 import { t } from 'i18next';
 import { handlePatientTreatmentConsentForm } from 'src/features/patients/config/PatientSlice';
 import PatientConsentTemplateTable from './PatientConsentTemplateTable';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { getDateFormate } from 'src/constants/helper';
 
 const PatientConsentFormList = ({ setIsCreate }) => {
     const dispatch = useDispatch();
@@ -252,7 +254,7 @@ const PatientConsentFormList = ({ setIsCreate }) => {
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
-                <MuiDatePicker
+                {/* <MuiDatePicker
                     name="start_date"
                     label={t('start_date')}
                     maxDate={watch('end_date')}
@@ -261,10 +263,17 @@ const PatientConsentFormList = ({ setIsCreate }) => {
                     rules={{
                         required: false,
                     }}
+                /> */}
+                <CustomDatePicker
+                    name="start_date"
+                    label={t("start_date")}
+                    selected={watch("start_date") || ""}
+                    onChange={newValue => setValue("start_date", newValue)}
+
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
-                <MuiDatePicker
+                {/* <MuiDatePicker
                     name="end_date"
                     label={t('End Date')}
                     minDate={watch('start_date')}
@@ -273,6 +282,13 @@ const PatientConsentFormList = ({ setIsCreate }) => {
                     rules={{
                         required: false,
                     }}
+                /> */}
+                <CustomDatePicker
+                    name="end_date"
+                    label={t("end_date")}
+                    selected={watch("end_date") || ""}
+                    onChange={newValue => setValue("end_date", newValue)}
+
                 />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
@@ -285,7 +301,7 @@ const PatientConsentFormList = ({ setIsCreate }) => {
         <>
             <TitleWrapper>
                 <HeadTitle>
-                    {t('Consent Notes')}
+                    {t('Consent Forms')}
                     <IconButton
                         sx={addIconStyle}
                         onClick={() => {
