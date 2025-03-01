@@ -20,7 +20,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import MuiPagination from 'src/components/form/MuiPagination';
 import NoData from 'src/components/ui/NoData';
 import MuiTable from 'src/components/ui/MuiTable';
-import { GetCaseSummary, GetRecordSingleServiceOrderAppointment, getPrintClinicalNote } from '../../config/ClinicalApi';
+import { GetCaseSummary, GetRecordSingleServiceOrderAppointment, getPrintClinicalNote, getPrintMedicalRecord } from '../../config/ClinicalApi';
 import SummaryView from '../in-patient-treatment/components/blocks/SummaryView';
 import MedicalRecordSkeleton from '../in-patient-treatment/skeletons/MedicalRecordSkeleton';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
@@ -90,7 +90,8 @@ const MedicalRecords = ({ close }) => {
   const handlePreviousVisitPrint = (item) => {
     setOpen(item?.id);
     setShow(null);
-    dispatch(getPrintClinicalNote(item?.id))
+    // dispatch(getPrintClinicalNote(item?.id))
+    dispatch(getPrintMedicalRecord(item?.id))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -131,6 +132,13 @@ const MedicalRecords = ({ close }) => {
     setOpen(row?.id);
     setAnchorEl(event.currentTarget);
   };
+
+  console.log(printData,"printData");
+  console.log(open,"open");
+  console.log(caseSummaryList,"caseSummaryList");
+  
+  
+  
 
   const tableColums = [
     {
