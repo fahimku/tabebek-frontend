@@ -107,8 +107,9 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
-            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${
+            pInfo?.first_name || ''
+          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           setValue('patient_id', pName);
           setValue('bill_type', pInfo?.bill_type);
           setValue('patient_gender', pInfo?.gender);
@@ -180,7 +181,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id); //ACC. TO BILL_TYPE
+                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id, pInfo?.id_type); //ACC. TO BILL_TYPE
                 var netAmt = parseFloat(footerObj?.net_amount) || 0;
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);
@@ -232,8 +233,9 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
-            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${
+            pInfo?.first_name || ''
+          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           // var aprlDate = newObj?.approval_information[0]?.approval_date;
           setValue('patient_id', pName);
           setValue('bill_type', newObj?.bill_type);
@@ -307,7 +309,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id);
+                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id, pInfo?.id_type);
                 var netAmt = parseFloat(footerObj?.net_amount) || 0;
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);
@@ -353,8 +355,9 @@ const CashInvoiceDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
-            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${
+            pInfo?.first_name || ''
+          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('invoice_date', new Date(cdate) || getToday());
@@ -502,8 +505,9 @@ const CashInvoiceDetails = () => {
           const newObj = data?.data;
           const buInfo = JSON.parse(newObj?.invoice_information?.business_unit_info || null);
           const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${pInfo?.first_name || ''
-            } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var pName = `${pInfo?.patient_mrn || ''} ${
+            pInfo?.first_name || ''
+          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           const pType = pInfo?.bill_type || '';
@@ -1068,8 +1072,9 @@ const CashInvoiceDetails = () => {
         {state?.section_type === 'Calendar' && SOInvData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>
-              {`${t('pkg')} - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${SOInvData?.services[0]?.package_information?.english_description || ''
-                } ]`}
+              {`${t('pkg')} - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${
+                SOInvData?.services[0]?.package_information?.english_description || ''
+              } ]`}
             </HeadTitle>
           </Grid>
         )}
