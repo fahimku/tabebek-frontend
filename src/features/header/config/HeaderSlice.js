@@ -48,7 +48,7 @@ const HeaderSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['header/GetLogedinBusinessUnits/fulfilled']: (state, { payload: { data, status } }) => {
+    ['header/GetLogedinBusinessUnits/fulfilled']: (state, { payload: { data = null, status } }) => {
       if (status === 200) {
         localStorage.setItem('bu_settings', JSON.stringify(data?.data));
         state.logedinBusinessunitList = data?.data;
