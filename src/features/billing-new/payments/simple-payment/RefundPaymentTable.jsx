@@ -41,6 +41,7 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
   );
 
   const secNo = useCallback((row) => {
+    console.log({ row });
     var section_number = '';
     if (row?.receipt_information) {
       section_number = `REC - ${row?.receipt_information?.receipt_number}`;
@@ -204,11 +205,11 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-          // selectableRows
-          // selectableRowSelected={isSelectedRows}
-          // onSelectedRowsChange={handleRowSelected}
-          // selectableRowsComponent={Checkbox}
-          // selectableRowsComponentProps={selectProps}
+            // selectableRows
+            // selectableRowSelected={isSelectedRows}
+            // onSelectedRowsChange={handleRowSelected}
+            // selectableRowsComponent={Checkbox}
+            // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

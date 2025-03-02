@@ -87,8 +87,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     end_time: fTime24(watch('end_time')),
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
-    patient_id: watch('patient_id')?.id || "",
-    appointment_status: watch("appointment_status")?.id
+    patient_id: watch('patient_id')?.id || '',
+    appointment_status: watch('appointment_status')?.id,
   };
 
   const isPatientavailed = () => {
@@ -239,9 +239,16 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const handleStartTime = (newValue) => {
     setValue('start_time', newValue);
+
     var durationMinutes = watch('duration');
     var startTime = moment(newValue, 'h:mm A');
     var endTime = startTime.clone().add(durationMinutes, 'minutes');
+
+    // Check if endTime is exactly 12:00 AM
+    if (endTime.format('hh:mm A') === '12:00 AM') {
+      endTime = endTime.clone().set({ hour: 23, minute: 59 }); // Set to 11:59 PM
+    }
+
     var endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
   };
@@ -249,6 +256,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const handleDuration = (newValue) => {
     var startTime = moment(watch('start_time'), 'h:mm A');
     var endTime = startTime.clone().add(newValue, 'minutes');
+    // Check if endTime is exactly 12:00 AM
+    if (endTime.format('hh:mm A') === '12:00 AM') {
+      endTime = endTime.clone().set({ hour: 23, minute: 59 }); // Set to 11:59 PM
+    }
     var endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
   };
@@ -297,7 +308,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         duration: watch('duration'),
         end_time: fTime24(watch('end_time')),
         practitioner_id: i?.practitioner_id,
-        appointment_status: i?.appointment_status || watch("appointment_status")?.id,
+        appointment_status: i?.appointment_status || watch('appointment_status')?.id,
       });
     });
     const newRecurrObj = {
@@ -309,7 +320,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     };
     return newRecurrObj;
   };
-
 
   const convertTimeToISO = (timeString) => {
     const todayDate = moment(watch('date')).format('YYYY-MM-DD');
@@ -339,6 +349,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     // return;
     if (isBlocked?.status) {
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
+      return;
+    }
+    var endTime = moment(data?.end_time, 'h:mm A');
+
+    // Check if endTime is on the next day (after 11:59 PM)
+    if (endTime.format('A') === 'AM' && endTime.hour() === 0 && endTime.minute() > 0) {
+      toast.warn('End time cannot be on the next day!');
       return;
     }
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
@@ -414,13 +431,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-
             dispatch(ViewSingleAppt(singleApptData?.id))
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
                   setData(data?.data);
-
                 }
               });
 
@@ -500,7 +515,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              dispatch(ViewSingleAppt(data?.data?.id))
+              dispatch(ViewSingleAppt(data?.data?.id));
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }

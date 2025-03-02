@@ -10,8 +10,10 @@ const ServicesDetailsTable = ({ selectedItem }) => {
   const handleNetAmt = (row) => {
     var discAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
     var grossAmt = getGrossAmount(row?.quantity, row?.price);
-    var netAmt = grossAmt - discAmt + (row?.vat - row?.vat_exemption);
-    return fNumber(netAmt);
+    var singleVat = parseInt(row?.vat || 0) / parseInt(row?.actual_quantity || 0);
+    var singleVatExmpt = row?.vat_exemption > 0 ? singleVat : 0;
+    var netAmt = grossAmt - discAmt + (singleVat - singleVatExmpt);
+    return { netAmt, singleVat };
   };
   const tableColums = [
     {
@@ -72,13 +74,15 @@ const ServicesDetailsTable = ({ selectedItem }) => {
     {
       name: t('vat_amt'),
       sortable: false,
-      selector: (row) => fNumber(row?.vat - row?.vat_exemption) || '0',
+      cell: (row) => fNumber(handleNetAmt(row)?.singleVat) || '0',
+      selector: (row) => fNumber(handleNetAmt(row)?.singleVat) || '0',
+      // selector: (row) => fNumber(row?.vat - row?.vat_exemption) || '0', // previous we are doing like this.
     },
     {
       name: t('net_amt'),
       sortable: false,
-      cell: (row) => handleNetAmt(row) || '0',
-      selector: (row) => handleNetAmt(row) || '0',
+      cell: (row) => fNumber(handleNetAmt(row)?.netAmt) || '0',
+      selector: (row) => fNumber(handleNetAmt(row)?.netAmt) || '0',
     },
   ];
   return (
