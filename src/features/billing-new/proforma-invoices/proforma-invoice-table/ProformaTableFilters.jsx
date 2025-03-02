@@ -136,9 +136,9 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
   };
 
   const handleKeyPress = (event) => {
-    // if (event?.key === 'Enter') {
-    //   fetchList(0, 10);
-    // }
+    if (event?.key === 'Enter') {
+      fetchList(0, 10);
+    }
   };
 
   return (

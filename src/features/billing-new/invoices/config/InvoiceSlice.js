@@ -21,6 +21,7 @@ const InvoiceSlice = createSlice({
       limit: 10,
       invoice_number: '',
       search: '',
+      zatca_status: '',
       bill_type: '',
       start_date: null,
       end_date: null,

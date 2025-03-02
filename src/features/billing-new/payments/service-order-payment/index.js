@@ -178,7 +178,7 @@ const AddUpdateServiceOrderPayment = () => {
             const entry = {
               id: item.id,
               type: 'Service Order',
-              name: item.order_number,
+              name: `SO - ${item.order_number}`,
               grand_total: item.net_amount,
               pending_amount: item.pending_amount,
               allocated: 0,

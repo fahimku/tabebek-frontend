@@ -176,7 +176,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="receipt_amount"
-          label={t('Paid Amount (SAR)')}
+          label={t('Receipt Amount (SAR)')}
           type="number"
           disabled={viewOnly}
           changehandler={(newValue) => handlePaidAmt(newValue)}

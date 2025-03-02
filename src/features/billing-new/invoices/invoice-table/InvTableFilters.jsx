@@ -1,6 +1,6 @@
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -101,6 +101,15 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
       })
     );
   };
+  const handleZatcaStatus = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'zatca_status',
+        value: newValue,
+      })
+    );
+  };
 
   const handleBillType = (newValue) => {
     var typeValue = '';
@@ -166,12 +175,12 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   };
 
   const handleKeyPress = (event) => {
-    // if (event?.key === 'Enter') {
-    //   fetchList(0, 10);
-    // }
+    if (event?.key === 'Enter') {
+      fetchList(0, 10);
+    }
   };
 
-  console.log({ invFilterObj });
+
 
   return (
     <>
@@ -216,23 +225,23 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
-            name="invoice_number"
-            label={t('invoice_number')}
-            placeholder="123456"
-            required={false}
-            inputValue={invFilterObj?.invoice_number}
-            changehandler={(newValue) => handleInvChange(newValue)}
-            handleKeyDown={handleKeyPress}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiTextField
             name="draft_number"
             label={t('draft_number')}
             placeholder="123456"
             required={false}
             inputValue={invFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftChange(newValue)}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="invoice_number"
+            label={t('invoice_number')}
+            placeholder="123456"
+            required={false}
+            inputValue={invFilterObj?.invoice_number}
+            changehandler={(newValue) => handleInvChange(newValue)}
             handleKeyDown={handleKeyPress}
           />
         </Grid>
@@ -246,6 +255,22 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             changehandler={(newValue) => handleApptIDChange(newValue)}
             handleKeyDown={handleKeyPress}
           />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="zatca_status"
+            label={t('Zatca Status')}
+            value={invFilterObj?.zatca_status}
+            changeHandler={(newValue) => handleZatcaStatus(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">{t('all')}</MenuItem>
+            {["Not Reported", "Reported"].map((item) => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
+          </MuiSelect>
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
