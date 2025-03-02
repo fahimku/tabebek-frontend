@@ -23,6 +23,9 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const { state } = useLocation();
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_date_time_payment } = roleHasPermissionList;
+  console.log({ billing_date_time_payment: billing_date_time_payment?.add })
   const buObj = logedinBusinessunitList[0];
 
   const viewOnly = state?.isView;
@@ -121,6 +124,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiCheckBox
             name="show_time_date"
             label="Edit date and time?"
+            disabled={!billing_date_time_payment?.add}
             control={control}
             rules={{
               required: false,

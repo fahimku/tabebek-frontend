@@ -1,5 +1,5 @@
-import { Edit, Save } from '@mui/icons-material';
-import { IconButton, TextField } from '@mui/material';
+import { Delete, Edit, MoreVert, Save, Settings } from '@mui/icons-material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, TextField } from '@mui/material';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
@@ -8,9 +8,10 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { handleNote } from '../config/AddUpdateApptSlice';
+import DropDown from 'src/components/ui/DropDown';
 
 const EditNotesTable = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch()
 
   const { notes } = useSelector((state) => state.AddUpdateApptSlice);
 
@@ -34,7 +35,7 @@ const EditNotesTable = () => {
 
   const tableColumns = [
     {
-      name: 'Note',
+      name: 'Notes',
       sortable: false,
       omit: false,
       selector: (row) => row?.note || '',
@@ -52,11 +53,6 @@ const EditNotesTable = () => {
                 required: false,
               }}
             />
-            {disabled && (
-              <IconButton>
-                <Save />
-              </IconButton>
-            )}
           </TableInputWrapper>
         );
       },
@@ -69,18 +65,47 @@ const EditNotesTable = () => {
         },
       ],
     },
-    // {
-    //   name: 'Action',
-    //   button: true,
-    //   allowOverflow: true,
-    //   cell: (row) => (
-    //     <IconButton disabled={disabled} onClick={() => setDisabled(!disabled)}>
-    //       <Edit />
-    //     </IconButton>
-    //   ),
-    // },
+    {
+      name: "Created By",
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.created_by || '',
+    },
+    {
+      name: <IconButton>
+        <Settings />
+      </IconButton>,
+      button: true,
+      allowOverflow: true,
+      cell: (row) => <TableAction row={row} setDisabled={setDisabled} />
+    },
   ];
   return <StyledDataTable title="" data={notes} columns={tableColumns} customStyles={customStyles} />;
 };
 
 export default EditNotesTable;
+
+const TableAction = ({ setDisabled }) => {
+  const [menu, setMenu] = useState(null);
+  return (
+    <>
+      <IconButton onClick={(event) => setMenu(event.currentTarget)} >
+        <MoreVert />
+      </IconButton>
+      <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+        <MenuItem onClick={() => setDisabled(true)}>
+          <ListItemIcon>
+            <Edit fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem>
+          <ListItemIcon>
+            <Delete fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </DropDown>
+    </>
+  )
+}

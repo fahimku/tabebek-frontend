@@ -113,7 +113,7 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
         omit: false,
         width: '7rem',
         selector: (row, index) => <Box className={id ? "styledLink" : ""} onClick={() => handleNavigate(row)}>
-          {!id ? `INV - ${row?.invoice_number}` : row?.invoice_number || '-'}
+          {row?.invoice_number}
         </Box>,
       },
       {
@@ -249,7 +249,7 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="receipt_amount"
-          label={t('Paid Amount (SAR)')}
+          label={watch("payment_type") === "Receive" ? t('Receipt Amount (SAR)') : t("Paid Amount (SAR)")}
           type="number"
           disabled={viewOnly}
           changehandler={(newValue) => handlePaidAmt(newValue)}

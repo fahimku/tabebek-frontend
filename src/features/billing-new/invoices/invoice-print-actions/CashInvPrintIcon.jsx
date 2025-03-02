@@ -83,7 +83,7 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
                 setOpenPrint(false);
                 setPrintAbleInvoice(null);
               }}
-              child={<CashDraft invoice={printAbleInvoice} printedName={userData?.name} />}
+              child={<CashDraft invoice={printAbleInvoice} printedName={userData?.name} />} // DONE : Change SAR TO SYMBOL
             />
           )}
         </>

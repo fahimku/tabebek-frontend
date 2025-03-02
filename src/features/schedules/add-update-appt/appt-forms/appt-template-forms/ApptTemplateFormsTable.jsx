@@ -209,7 +209,7 @@ const ApptFormAction = ({ row }) => {
               <MenuItem
                 // onClick={() => handlePDF()}
                 onClick={() => handleOpen(row)}
-                // onClick={() => handlePrint()}
+              // onClick={() => handlePrint()}
               >
                 {/* <TemplateInvoiceToolbar 
                 handleOpen={() => handleOpen(row)}
@@ -276,7 +276,12 @@ const ApptTemplateFormsTable = ({ listDate }) => {
       selector: (row) => row?.template_type || row?.template_information?.template_type || '',
     },
     {
-      name: t('Status'),
+      name: t("Share Status"),
+      sortable: false,
+      selector: (row) => row?.share_status || '',
+    },
+    {
+      name: t("Practitioner Status"),
       sortable: false,
       selector: (row) => {
         const apptFormStatus = row?.template_type === 'For Attendance' || row?.template_type === "For Consent" ? row?.share_status : row?.practitioner_status;

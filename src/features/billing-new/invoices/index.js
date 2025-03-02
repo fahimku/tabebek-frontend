@@ -15,7 +15,7 @@ const Invoices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { state } = useLocation();
-    const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { invoiceList, invFilterObj } = useSelector((state) => state.InvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_performa_invoice } = roleHasPermissionList;
@@ -117,6 +117,7 @@ const Invoices = () => {
       draft_number: '',
       created_by_id: '',
       approved_by_id: '',
+      zatca_status: '',
       invoice_status: '',
       appointment_number: '',
       business_unit_id: '',
