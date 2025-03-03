@@ -39,22 +39,35 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
   const {
+    clinical_bill_item,
     clinical_vital_signs_module,
     clinical_allergies_module,
     clinical_medical_history_module,
     clinical_cchpi_module,
+    clinical_final_diagnosis_module,
+    clinical_assessment_forms,
+    clinical_treatment_forms_module,
+    clinical_soap_notes,
+    clinical_notes,
+    clinical_medicines,
+    clinical_documents,
+    clinical_comments,
+    clinical_consent_forms,
+
     clinical_investigation_module,
     clinical_prescription_medicine_module,
-    clinical_final_diagnosis_module,
-    clinical_treatment_forms_module,
   } = roleHasPermissionList;
+
+  console.log(roleHasPermissionList,"roleHasPermissionList");
+  
 
   const patientTreatmentList = [
     {
       title: 'Bill Items',
       to: 'invest-proced',
       icon: <Icon icon="carbon:cloud-services" />,
-      role: clinical_investigation_module?.view,
+      // role: clinical_investigation_module?.view,
+      role: clinical_bill_item?.view,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceInvestigation
@@ -137,7 +150,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Assessment Forms',
       to: 'treatment-forms',
-      role: clinical_treatment_forms_module?.view,
+      role: clinical_assessment_forms?.view,
       icon: <Icon icon="fa6-brands:wpforms" />,
       // print: <></>,
     },
@@ -151,7 +164,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'SOAP Notes',
       to: 'soap-notes',
-      role: clinical_treatment_forms_module?.view,
+      role: clinical_soap_notes?.view,
       icon: <Icon icon="material-symbols-light:add-notes-outline" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
@@ -162,7 +175,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Notes',
       to: 'notes',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_notes?.view, // change the permission
       icon: <Icon icon="uil:notes" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
@@ -182,28 +195,28 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Medicines',
       to: 'medicines',
       icon: <Icon icon="healthicons:medicines" />,
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_medicines?.view, // change the permission
       // print: <></>,
     },
     {
       title: 'Documents',
       to: 'documents',
       icon: <Icon icon="mdi:file-document-edit-outline" />,
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_documents?.view, // change the permission
       // print: <></>,
     },
     {
       title: 'Comments',
       to: 'comments',
       icon: <Icon icon="mdi:comment-outline" />,
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_comments?.view, // change the permission
       // print:  ,
     },
     {
       title: 'Consent Forms',
       to: 'consent-forms',
       icon: <Icon icon="mdi:comment-outline" />,
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_consent_forms?.view, // change the permission
       // print: <></>,
     },
   ];
