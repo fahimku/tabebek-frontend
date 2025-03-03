@@ -20,6 +20,7 @@ import { cashMultipleFooterCalc } from '../cash-service-order/cash-so-multi-deta
 import { provider_types } from 'src/services/shared/SharedObjects';
 import Loading from 'src/components/Loading';
 import { SOCashItemsCalc } from '../cash-service-order/utills';
+import { whatsAppLogo } from 'src/constants/images';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -34,6 +35,11 @@ const SOTableAction = ({ row }) => {
   const [fObj, setFObj] = React.useState(null);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice)
+
+  const businessUnit = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
+
+
 
   const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
 
@@ -263,9 +269,9 @@ const SOTableAction = ({ row }) => {
             <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
-            <MenuItem onClick={() => handleWhatsappLink()}>
+            <MenuItem onClick={() => handleWhatsappLink()} disabled={!businessUnit?.respond_ai || !businessUnit?.respond_ai?.status}>
               <ListItemIcon>
-                <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+                {businessUnit?.respond_ai && businessUnit?.respond_ai?.status ? <img src={whatsAppLogo} width={25} height={25} /> : <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />}
               </ListItemIcon>
               <ListItemText>{t('whatsApp')}</ListItemText>
             </MenuItem>

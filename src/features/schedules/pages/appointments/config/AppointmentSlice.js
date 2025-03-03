@@ -1028,6 +1028,11 @@ const AppointmentSlice = createSlice({
         state.billAllPackagesList = data;
       }
     },
+    ['appointment/DeletePatientNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['appointment/ApptAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.billAssignServicesList = data;

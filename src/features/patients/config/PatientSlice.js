@@ -148,6 +148,9 @@ const PatientSlice = createSlice({
         state.singleNoteId = payload?.id;
       }
     },
+    handleCredentialPatient: (state, { payload }) => {
+      state.isCredential = payload;
+    },
   },
 
   extraReducers: {
