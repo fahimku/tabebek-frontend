@@ -133,13 +133,6 @@ const MedicalRecords = ({ close }) => {
     setAnchorEl(event.currentTarget);
   };
 
-  console.log(printData,"printData");
-  console.log(open,"open");
-  console.log(caseSummaryList,"caseSummaryList");
-  
-  
-  
-
   const tableColums = [
     {
       name: 'Date',
