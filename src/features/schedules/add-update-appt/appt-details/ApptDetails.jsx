@@ -485,7 +485,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           staff_id: data?.staff_id?.id || '',
           specialty_id: data?.speciality_id?.id || '',
           sub_specialty_id: subSpValue,
-          comment: data?.comment || '',
+          comment: '',
           appointment_unique_id: '',
           patient_confirmed: data?.patient_confirmed || false,
           telehealth_status:

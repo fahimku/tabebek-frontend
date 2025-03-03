@@ -35,7 +35,7 @@ const UsersTable = ({ tableData, setSearch }) => {
   const navigate = useNavigate();
   //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
 
-  const [omittedColumns, setOmittedColumns] = useState(['Other Name', 'Nationality', 'Reg. No.']);
+  const [omittedColumns, setOmittedColumns] = useState(['Other Name', 'Nationality', 'Registration No.']);
   const [open, setOpen] = useState(false);
 
   const tableColums = [
@@ -67,7 +67,7 @@ const UsersTable = ({ tableData, setSearch }) => {
         return <CustomTableCell value={iValue} />;
       },
       selector: (row) => row?.name || '-',
-      width:"20rem"
+      width: "20rem"
     },
     {
       name: t('other_name'),
@@ -75,7 +75,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.other_name} />,
       selector: (row) => row?.other_name || '-',
-      width:"16rem"
+      width: "16rem"
     },
     {
       name: t('email'),
@@ -83,7 +83,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.email} />,
       selector: (row) => row?.email || '-',
-      width:"18rem"
+      width: "18rem"
     },
     {
       name: t('phone_number'),
@@ -91,7 +91,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.phone} />,
       selector: (row) => row?.phone || '-',
-      width:"20rem"
+      width: "20rem"
     },
     // {
     //   name: 'Contact',
@@ -104,14 +104,14 @@ const UsersTable = ({ tableData, setSearch }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.national_id || '-',
-      width:"13rem"
+      width: "13rem"
     },
     {
       name: t('registration_no'),
       sortable: false,
       omit: false,
       selector: (row) => row?.registration_no || '-',
-      width:"20rem"
+      width: "20rem"
     },
     {
       name: t('role'),
@@ -119,7 +119,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.role} />,
       selector: (row) => row?.role || '-',
-      width:"12rem"
+      width: "12rem"
     },
     // {
     //   name: 'Post User',
@@ -133,21 +133,21 @@ const UsersTable = ({ tableData, setSearch }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.last_login} />,
       selector: (row) => row?.last_login || '-',
-      width:"14rem"
+      width: "14rem"
     },
     {
       name: t('2fa'),
       sortable: false,
       omit: false,
       selector: (row) => row?.factor_authentication || '-',
-      width:"13rem"
+      width: "13rem"
     },
     {
       name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => <UserStatus status={row?.status} />,
-      width:"15rem"
+      width: "15rem"
     },
     {
       name: (

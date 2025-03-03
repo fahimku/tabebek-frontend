@@ -914,6 +914,7 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
 export const handleViewPaymentArrs = (arr1) => {
   const mainArr = [];
   arr1?.forEach((item) => {
+    console.log(item);
     if (item?.reference_section === 'Service Order' || item?.reference_section === 'Service Order Amount') {
       mainArr.push({
         id: item?.id,
@@ -922,6 +923,7 @@ export const handleViewPaymentArrs = (arr1) => {
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
+        receipt_information: item?.connection?.receipt_information,
       });
     } else if (item?.reference_section === 'Credit Note') {
       mainArr.push({
@@ -929,6 +931,7 @@ export const handleViewPaymentArrs = (arr1) => {
         section_number: `INV - ${item?.connection?.invoice_information?.invoice_number || ''}`,
         section: `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`,
         unallocated_amount: item?.connection?.unallocated_amount,
+        invoice_information: item?.connection?.invoice_information,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
       });
@@ -940,6 +943,7 @@ export const handleViewPaymentArrs = (arr1) => {
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
+        receipt_information: item?.connection?.receipt_information,
       });
     } else if (item?.reference_section === 'Transfer Balance') {
       const rValue = item?.connection?.transfer_balance_information[0];
@@ -951,6 +955,7 @@ export const handleViewPaymentArrs = (arr1) => {
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
+        transfer_balance_information: item?.connection?.transfer_balance_information,
       });
     } else if (item?.reference_section === 'Opening Balance') {
       mainArr.push({
@@ -960,6 +965,7 @@ export const handleViewPaymentArrs = (arr1) => {
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
+        opening_balance_information: item?.connection?.opening_balance_information,
       });
     } else if (item?.reference_section === 'Receipt') {
       mainArr.push({
@@ -969,6 +975,7 @@ export const handleViewPaymentArrs = (arr1) => {
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
         entry_id: item?.reference_id || '',
+        receipt_information: item?.connection?.receipt_information,
       });
     }
   });
