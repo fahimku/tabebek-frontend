@@ -201,6 +201,7 @@ const CashInvoiceDetails = () => {
                     newArr.push(item);
                   }
                 });
+                console.log({ newArr });
 
                 dispatch(
                   handleCIAdvance({
@@ -743,7 +744,7 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
-  console.log({ tes: state?.section_type });
+  // console.log({ tes: state?.section_type });
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;

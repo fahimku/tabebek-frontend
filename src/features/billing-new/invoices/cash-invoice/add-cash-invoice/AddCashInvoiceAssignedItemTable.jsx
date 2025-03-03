@@ -29,9 +29,9 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
 
 
 
-  console.log(selectedInvServices)
+  // console.log(selectedInvServices)
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-  console.log(SOInvData)
+  // console.log(SOInvData)
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
@@ -298,7 +298,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log({ row });
+        // console.log({ row });
         return fNumber(row?.vat) || 0;
       },
     },
@@ -307,7 +307,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log(row)
+        // console.log(row)
         return fNumber(SOInvData?.vat_exemption_status ? (SOInvData?.bill_type === "Credit" ? row?.ins_credit_vat_amount + row?.vat_exemption : row?.vat_exemption || 0) : 0) || 0
       }
       ,

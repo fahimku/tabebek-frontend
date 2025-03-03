@@ -101,7 +101,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
           <MuiSelect
             name="order_type"
             label={t('Order Type')}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             //  value={status} changeHandler={(newValue) => setStatus(newValue)}
             changeHandler={() => {
               dispatch(handleServiceOrderStatus(true));

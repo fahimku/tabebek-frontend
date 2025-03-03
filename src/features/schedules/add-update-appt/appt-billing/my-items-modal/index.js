@@ -23,10 +23,10 @@ const BulkServicesModal = ({ open, close, isAdded }) => {
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <MyApptServices isAdded={isAdded} />
+        <MyApptServices isAdded={isAdded} close={close} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <MyApptPackages isAdded={isAdded} />
+        <MyApptPackages isAdded={isAdded} close={close} />
       </TabPanel>
     </MuiSideModal>
   );
