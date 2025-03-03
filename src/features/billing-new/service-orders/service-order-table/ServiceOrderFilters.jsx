@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -147,10 +147,12 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   };
 
   const handleKeyPress = (event) => {
-    // if (event?.key === 'Enter') {
-    //   fetchList(0, 10);
-    // }
+    if (event?.key === 'Enter') {
+      fetchList(0, 10);
+    }
   };
+
+
 
   return (
     <>
@@ -299,4 +301,5 @@ const statusList = [
   'Completed',
   'On Hold',
   'Closed',
+  'Returned',
 ];

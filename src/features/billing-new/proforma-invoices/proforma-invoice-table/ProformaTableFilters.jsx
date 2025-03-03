@@ -81,6 +81,15 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
     );
   };
 
+  const handleZatcaStatus = (newValue) => {
+    dispatch(
+      handleProformaFilters({
+        check: 'changeValue',
+        name: 'zatca_status',
+        value: newValue,
+      })
+    );
+  };
   const handleBillType = (newValue) => {
     dispatch(
       handleProformaFilters({
@@ -136,9 +145,9 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
   };
 
   const handleKeyPress = (event) => {
-    // if (event?.key === 'Enter') {
-    //   fetchList(0, 10);
-    // }
+    if (event?.key === 'Enter') {
+      fetchList(0, 10);
+    }
   };
 
   return (
@@ -216,6 +225,20 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             ))}
           </MuiSelect>
         </Grid> */}
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="zatca_status"
+            label={t('Zatca Status')}
+            value={proformaFilterObj?.zatca_status}
+            changeHandler={(newValue) => handleZatcaStatus(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">All</MenuItem>
+            {["Not Reported", "Reported"].map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="bill_type"

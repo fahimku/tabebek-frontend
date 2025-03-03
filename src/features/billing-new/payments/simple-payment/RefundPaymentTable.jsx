@@ -6,7 +6,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
@@ -15,6 +15,7 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
   const { state } = useLocation();
   const { paymentFooterCalc, checkedIdsArr } = useSelector((state) => state?.BillsPaymentSlice, shallowEqual);
   const viewOnly = state?.isView;
+  const navigate = useNavigate();
 
   const handleAllocatedAmt = useCallback(
     (newValue, row, index) => {
@@ -40,6 +41,18 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
     [dispatch, watch]
   );
 
+  console.log({ tableData })
+
+  const handleNavigate = (row) => {
+    navigate(`/billing/receipts/service-order-payment/${row?.receipt_information?.id}`, {
+      state: {
+        isView: true,
+        status: ""
+      }
+    });
+
+  }
+
   const secNo = useCallback((row) => {
     console.log({ row });
     var section_number = '';
@@ -58,7 +71,9 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
       const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
       section_number = pName;
     }
-    return <CustomTableCell value={section_number || row?.section_number || ''} />;
+    return <Box className="styledLink" onClick={() => handleNavigate(row)} >
+      <CustomTableCell nocolor value={section_number || row?.section_number || ''} />
+    </Box>;
   }, []);
 
   const tableColums = useMemo(

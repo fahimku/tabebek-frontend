@@ -12,6 +12,7 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { ArrowBack } from '@mui/icons-material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { toast } from 'react-toastify';
 
 const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete, setIsConfirm, setIsCreate }) => {
     const dispatch = useDispatch();
@@ -56,6 +57,10 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
     }, [])
 
     const handleCustomerDocs = (data) => {
+        if (!customerDoc) {
+            toast.warn('Please add a document');
+            return;
+        }
         const obj = {
             id: docMode || '',
             title: data?.title,
@@ -67,6 +72,8 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
             activity_logs: '',
             type: watch("type") || "",
         };
+
+
 
         if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
             toast.warning('Please, add valid extension file');
@@ -131,7 +138,7 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
                 spacing={2}
                 component="form"
                 noValidate
-                onSubmit={handleSubmit(handleCustomerDocs)}
+                onSubmit={handleSubmit((data) => handleCustomerDocs(data))}
                 onReset={() => handleReset()}
             >
                 <Grid item xs={12}>
@@ -140,7 +147,7 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
                             <IconButton sx={{ width: '18px', mr: 1 }} onClick={() => setIsCreate(false)}>
                                 <ArrowBack sx={{ color: '#4fb6bb' }} />
                             </IconButton>
-                            Add new general document
+                            Add new Gen. Doc.
                             {/* <IconButton onClick={() => handleRefresh()}>
                 <RefreshIcon />
               </IconButton> */}
@@ -199,6 +206,7 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
                         name="document"
                         control={control}
                         render={({ field }) => {
+                            console.log(field)
                             return (
                                 <TextField
                                     fullWidth
@@ -209,12 +217,18 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
                                     label={t('upload_file')}
                                     type="file"
                                     value={field.value}
+                                    error={Boolean(field.value)}
                                     onChange={(e) => {
+                                        const file = e.target.value;
+                                        if (!file) {
+                                            toast.warn('Please add a document');
+                                            return;
+                                        }
                                         if (docMode) {
-                                            field.onChange(e.target.value);
+                                            field.onChange(file);
                                             setNewUploadFile(e.target.files[0]);
                                         } else {
-                                            field.onChange(e.target.value);
+                                            field.onChange(file);
                                             setCustomerDoc(e.target.files[0]);
                                         }
                                     }}
@@ -234,8 +248,9 @@ const FormPatientDocument = ({ compType, docMode, doc, setDocMode, setOpenDelete
                         disableClearable={false}
                         control={control}
                         getOptionLabel={option => option || ""}
+                        isRequired={true}
                         rules={{
-                            required: false
+                            required: true
                         }}
                     />
                 </Grid>

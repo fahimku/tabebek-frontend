@@ -241,7 +241,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       comment: watch('comment') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
       create_date: moment(watch('create_date')).format('DD-MM-YYYY') || '',
-      expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY') || '',
+      expiry_date: watch('expiry_date') ? moment(watch('expiry_date')).format('DD-MM-YYYY') : '',
       create_time: watch('create_time'),
       allow_bulk: logedInBUObj?.setting?.allow_bulk,
       gross_amt: insSOFooterObj?.gross_amount,

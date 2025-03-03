@@ -97,7 +97,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },
@@ -125,6 +125,12 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || '-',
+    },
+    {
+      name: t('Remaining qty'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity - row?.consume_quantity || 0,
     },
     {
       name: t('patient'),
@@ -171,6 +177,13 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
+      name: t('Exp. Date'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.expiry_date ? moment(row?.expiry_date).format('DD-MM-YYYY') : '-'),
+      width: '10rem',
+    },
+    {
       name: t('order_type'),
       sortable: false,
       omit: false,
@@ -184,8 +197,8 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       name: 'Approval No.',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.approval?.map((i) => i?.approval_number || '')?.toString() || ''} />,
-      selector: (row) => row?.approval?.map((i) => i?.approval_number || '')?.toString() || '',
+      cell: (row) => <CustomTableCell value={row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-'} />,
+      selector: (row) => row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-',
       fixed: true,
     },
     {

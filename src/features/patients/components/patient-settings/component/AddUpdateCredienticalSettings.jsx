@@ -59,13 +59,13 @@ const AddUpdateCredienticalSettings = ({ setShow }) => {
     const [doctors, setDoctors] = useState([]);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
-    
-        const handlePasswordFocus = (event) => {
-            setAnchorEl(event.currentTarget);
-        };
-        const handlePasswordBlur = () => {
-            setAnchorEl(null);
-        };
+
+    const handlePasswordFocus = (event) => {
+        setAnchorEl(event.currentTarget);
+    };
+    const handlePasswordBlur = () => {
+        setAnchorEl(null);
+    };
     const handleDocOpen = () => {
         if (doctors?.length === 0 && buID) {
             dispatch(GetDoctorsBUApi(buID))
@@ -191,13 +191,13 @@ const AddUpdateCredienticalSettings = ({ setShow }) => {
                             fontWeight: 400,
                             fontSize: 16,
                             "&. MuiInputLabel-root": {
-                                color:t=>t.palette.primary.main
+                                color: t => t.palette.primary.main
                             }
                         }}
                         InputProps={{
                             endAdornment: (
                                 <InputAdornment position="end">
-                                    <IconButton onClick={()=>setShowConfirmPassword(!showConfirmPassword)} edge="end">
+                                    <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end">
                                         {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                                     </IconButton>
                                 </InputAdornment>

@@ -21,6 +21,7 @@ const InvoiceSlice = createSlice({
       limit: 10,
       invoice_number: '',
       search: '',
+      zatca_status: '',
       bill_type: '',
       start_date: null,
       end_date: null,
@@ -758,6 +759,11 @@ const InvoiceSlice = createSlice({
       if (status === 200) {
         state.printInvoiceObj = data?.data;
         state.invoiceViewObj = data?.data;
+      }
+    },
+    ['invoice/VerifyInvoice/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
     ['invoice/PendingInvoiceBills/fulfilled']: (state, { payload: { data, status } }) => {

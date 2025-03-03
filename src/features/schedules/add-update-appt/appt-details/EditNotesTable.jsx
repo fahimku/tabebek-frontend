@@ -1,6 +1,6 @@
-import { Edit, Save } from '@mui/icons-material';
-import { IconButton, TextField } from '@mui/material';
-import { useState } from 'react';
+import { Delete, Edit, MoreVert, Save, Settings, Undo } from '@mui/icons-material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, TextField, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
@@ -8,13 +8,21 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { handleNote } from '../config/AddUpdateApptSlice';
+import DropDown from 'src/components/ui/DropDown';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+import { DeletePatientNote, EditPatientNote } from '../../pages/appointments/config/AppointmentApi';
+import { ViewSingleAppt } from '../config/AddUpdateApptApi';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
 const EditNotesTable = () => {
   const dispatch = useDispatch();
 
-  const { notes } = useSelector((state) => state.AddUpdateApptSlice);
+  const { notes, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
-  const [disabled, setDisabled] = useState(false);
+  const [edit, setEdit] = useState(false);
+
+  console.log(notes)
 
   const { watch, control } = useForm({
     defaultValues: {
@@ -34,7 +42,7 @@ const EditNotesTable = () => {
 
   const tableColumns = [
     {
-      name: 'Note',
+      name: 'Notes',
       sortable: false,
       omit: false,
       selector: (row) => row?.note || '',
@@ -44,7 +52,7 @@ const EditNotesTable = () => {
             <MuiTextField
               name="note"
               inputValue={row?.note || ''}
-              disabled={!disabled}
+              disabled={!edit}
               type="text"
               changehandler={(newValue) => handleNoteChanges(newValue, index)}
               control={control}
@@ -52,11 +60,6 @@ const EditNotesTable = () => {
                 required: false,
               }}
             />
-            {disabled && (
-              <IconButton>
-                <Save />
-              </IconButton>
-            )}
           </TableInputWrapper>
         );
       },
@@ -69,18 +72,112 @@ const EditNotesTable = () => {
         },
       ],
     },
-    // {
-    //   name: 'Action',
-    //   button: true,
-    //   allowOverflow: true,
-    //   cell: (row) => (
-    //     <IconButton disabled={disabled} onClick={() => setDisabled(!disabled)}>
-    //       <Edit />
-    //     </IconButton>
-    //   ),
-    // },
+    {
+      name: (
+        <IconButton>
+          <Settings />
+        </IconButton>
+      ),
+      button: true,
+      allowOverflow: true,
+      cell: (row) => <TableAction row={row} edit={edit} setEdit={setEdit} singleApptData={singleApptData} />,
+    },
   ];
-  return <StyledDataTable title="" data={notes} columns={tableColumns} customStyles={customStyles} />;
+  return (
+    <StyledDataTable
+      title=""
+      data={notes}
+      columns={tableColumns}
+      customStyles={customStyles}
+      direction="auto"
+      responsive
+      progressComponent={<LinearIndeterminate />}
+      subHeaderAlign="right"
+      subHeaderWrap
+      fixedHeader
+      highlightOnHover
+      pointerOnHover
+    />
+  );
 };
 
 export default EditNotesTable;
+
+const TableAction = ({ setEdit, edit, row, singleApptData }) => {
+
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+
+  const dispatch = useDispatch();
+
+  const handleDeleteNote = () => {
+    setOpenDelete(true);
+  };
+
+  useEffect(() => {
+    const body = {
+      appointment_id: singleApptData?.id,
+      note_id: row?.id,
+    };
+    if (isConfirm) {
+      dispatch(DeletePatientNote(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setIsConfirm(false);
+            setOpenDelete(false);
+            dispatch(ViewSingleAppt(singleApptData?.id));
+          }
+        });
+    }
+  }, [isConfirm]);
+
+  const editNote = () => {
+    const body = {
+      appointment_id: singleApptData?.id,
+      comment: row?.note,
+      note_id: row?.id,
+    };
+    dispatch(EditPatientNote(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setEdit(false);
+          dispatch(ViewSingleAppt(singleApptData?.id));
+        }
+      });
+  };
+
+  return (
+    <>
+      {!edit && (
+        <IconButton onClick={() => setEdit(true)}>
+          <Edit fontSize="small" />
+        </IconButton>
+      )}
+
+      {edit && (
+        <IconButton onClick={editNote}>
+          <Save fontSize="small" />
+        </IconButton>
+      )}
+      {edit && (
+        <IconButton onClick={() => setEdit(false)}>
+          <Undo fontSize="small" />
+        </IconButton>
+      )}
+
+      {!edit && (
+        <IconButton onClick={handleDeleteNote}>
+          <Delete fontSize="small" />
+        </IconButton>
+      )}
+
+      {openDelete && <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal>}
+    </>
+  );
+};

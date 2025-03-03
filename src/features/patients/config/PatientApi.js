@@ -656,7 +656,8 @@ export const AddCredentialPatient = createAsyncThunk('patient/AddCredentialPatie
 });
 
 export const GetCredentialPatient = createAsyncThunk('patient/GetCredentialPatient', async (body) => {
-  let result = await AsyncInstance.post('patient-credential', body)
+  let result = await apiInstance
+    .post('patient-credential', body)
     .then((response) => {
       return response;
     })
@@ -667,7 +668,8 @@ export const GetCredentialPatient = createAsyncThunk('patient/GetCredentialPatie
   return result;
 });
 export const UpdateCredentialPatient = createAsyncThunk('patient/UpdateCredentialPatient', async ({ id, ...body }) => {
-  let result = await AsyncInstance.post(`update-patient-credential/${id}`, body)
+  let result = await apiInstance
+    .post(`update-patient-credential/${id}`, body)
     .then((response) => {
       return response;
     })
@@ -679,7 +681,8 @@ export const UpdateCredentialPatient = createAsyncThunk('patient/UpdateCredentia
 });
 
 export const DeleteCredentialPatient = createAsyncThunk('patient/DeleteCredentialPatient', async ({ id, ...body }) => {
-  let result = await AsyncInstance.get(`delete-patient-credential/${id}`, body)
+  let result = await apiInstance
+    .get(`delete-patient-credential/${id}`, body)
     .then((response) => {
       return response;
     })

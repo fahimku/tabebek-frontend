@@ -4,7 +4,7 @@ import { printstyles } from 'src/assets/printStyles';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
-import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp, symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
@@ -12,7 +12,7 @@ export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-  
+
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -31,9 +31,8 @@ export default function CashPrint({ invoice, printedName }) {
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                invoice?.patient_information?.family_name || ''
-              }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -99,7 +98,9 @@ export default function CashPrint({ invoice, printedName }) {
               <Text style={printstyles.titleEng}>
                 Total due. / <Text style={printstyles.titleArabic1}>المبلغ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
-              <Text style={printstyles.headEng}>SAR. {invoice?.cash_invoice_information?.pending_amount}</Text>
+              <Text style={[printstyles.headEng, { marginTop: 2 }]}>
+                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{invoice?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
+              </Text>
             </View>
           </View>
         </View>

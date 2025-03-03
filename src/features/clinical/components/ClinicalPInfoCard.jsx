@@ -5,8 +5,10 @@ import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import EmailIcon from '@mui/icons-material/Email';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export default function ClinicalPInfoCard() {
+  const navigate = useNavigate();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
 
@@ -30,9 +32,17 @@ export default function ClinicalPInfoCard() {
         alt={SingleAptClinicObj?.name || '-'}
         sx={{ width: 80, height: 80, margin: '0 auto' }}
       />
-      <Typography variant="h6" fontWeight="bold">
-        {SingleAptClinicObj?.name || '-'}
-      </Typography>
+      <Box
+        className="styledLink"
+        onClick={() => {
+          navigate(`/patient/update/${SingleAptClinicObj?.id}`);
+        }}
+      >
+        <Typography variant="h6" fontWeight="bold" >
+          {SingleAptClinicObj?.name || '-'} 
+        </Typography>
+      </Box>
+      
       <Typography variant="body2" color="text.secondary">
         {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
       </Typography>

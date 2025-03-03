@@ -26,6 +26,32 @@ export const printPatientAppointment = createAsyncThunk('appointment/printPatien
   return result;
 });
 
+export const EditPatientNote = createAsyncThunk('appointment/EditPatientNote', async (body) => {
+  let result = await apiInstance
+    .post(`update-appointment-note/${body?.note_id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePatientNote = createAsyncThunk('appointment/DeletePatientNote', async (body) => {
+  let result = await apiInstance
+    .get(`delete-appointment-note/${body?.note_id}/${body?.appointment_id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetPractitioner = createAsyncThunk('appointment/GetPractitioner', async (body) => {
   let result = await apiInstance
     .post(`appointment-practitioner-list`, body)

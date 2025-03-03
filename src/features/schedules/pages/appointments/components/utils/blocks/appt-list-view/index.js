@@ -242,8 +242,6 @@ const ApptListView = () => {
     }
   };
 
-  console.log({ calendarSpList });
-
   const handleScroll = (event) => {
     const target = event.target;
     if (
@@ -347,7 +345,18 @@ const ApptListView = () => {
     );
   };
 
-  // console.log(searchApptFilterObj?.appt_status);
+  // console.log(searchApptFilterObj?.appt_status);\\
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      setStartPoint(0);
+      body.start_point = 0;
+      fetchList();
+      if (apptListRef?.current) {
+        apptListRef?.current?.scrollTo(0, 0);
+      }
+    }
+  };
 
   const filters = (
     <Grid
@@ -373,6 +382,7 @@ const ApptListView = () => {
           getOptionLabel={(option) => option?.name}
           renderOption={CustomOptions}
           renderInput={InputField}
+          handleKeyDown={handleKeyDown}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -386,6 +396,7 @@ const ApptListView = () => {
           getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           value={searchApptFilterObj?.sp_id}
+          handleKeyDown={handleKeyDown}
           onChange={(_, value) => {
             handleSp(value);
           }}
@@ -408,6 +419,7 @@ const ApptListView = () => {
           isRequired={false}
           label="Appointment ID"
           inputValue={searchApptFilterObj?.appointment_id}
+          handleKeyDown={handleKeyDown}
           placeholder="123456"
           changehandler={(newValue) => handleAppointmentId(newValue)}
           rules={{
@@ -424,6 +436,7 @@ const ApptListView = () => {
           inputValue={searchApptFilterObj?.patient_id}
           getOptionLabel={(option) => option?.name || ''}
           onInputChange={(newValue) => handlePatientSearch(newValue)}
+          handleKeyDown={handleKeyDown}
           changehandler={(newValue) => handlePatient(newValue)}
           //   handleKeyDown={(e) => handleSearchKeyDown(e)}
           endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
@@ -439,8 +452,8 @@ const ApptListView = () => {
           size="small"
           disableClearable
           disablePortal
-          disabled={searchApptFilterObj?.staff_id?.length === 0}
           options={[{ id: 999, name: 'All' }, ...apptStatusList]}
+          handleKeyDown={handleKeyDown}
           getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           value={searchApptFilterObj?.appt_status || { id: 999, name: 'All' }}
@@ -463,6 +476,7 @@ const ApptListView = () => {
         <CustomDatePicker
           label={t('start_date')}
           selected={searchApptFilterObj?.start_date}
+          handleKeyDown={handleKeyDown}
           // maxDate={searchApptFilterObj?.end_date}
           onChange={(date) => {
             handleStartDate(date);
@@ -474,6 +488,7 @@ const ApptListView = () => {
         <CustomDatePicker
           label={t('end_date')}
           selected={searchApptFilterObj?.end_date}
+          handleKeyDown={handleKeyDown}
           // minDate={searchApptFilterObj?.start_date}
           onChange={(date) => {
             handleEndDate(date);

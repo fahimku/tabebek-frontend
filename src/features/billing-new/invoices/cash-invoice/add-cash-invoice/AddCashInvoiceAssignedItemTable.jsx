@@ -182,7 +182,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      cell: (row) => <CustomTableCell nocolor value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {

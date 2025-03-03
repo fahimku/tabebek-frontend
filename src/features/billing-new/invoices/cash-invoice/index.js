@@ -14,7 +14,14 @@ import CashInvoiceDetails from './add-cash-invoice/CashInvoiceDetails';
 import CashInvoiceConnections from './cash-invoice-connections';
 import CashInvoiceActions from './add-cash-invoice/CashInvoiceActions';
 import StatusChip from '../invoice-table/StatusChip';
-import { Chip, Stack } from '@mui/material';
+import { Chip, Stack, Tooltip } from '@mui/material';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import doneAllFill from '@iconify/icons-eva/done-all-fill';
+import { Icon } from '@iconify/react';
+
+import { MIconButton } from 'src/components/@material-extend';
+import { VerifyInvoice } from '../config/InvoiceApi';
+import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 
 const ZStatus = ({ status }) => {
   var str = `Zatca Status: ${status}`;
@@ -68,13 +75,21 @@ const CashInvoice = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   var invType = state?.billType || SOInvData?.actual_type || SOInvData?.patient_information?.bill_type;
+
   // console.log(state,"state");
+
 
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
+
+  // const handleVerify = () => {
+  //   dispatch(VerifyInvoice(SOInvData?.id)).then(({ data }) => {
+  //     // dispatch(ViewCashInvoice(data?.data?.id));
+  //   });
+  // };
 
   const tabs = [
     {
@@ -150,6 +165,14 @@ const CashInvoice = () => {
     invTitle = t(viewOnly ? '' : id ? '' : `${t('cash_invoice')} - ${invNumber}`);
   }
 
+  // const VerifyBtn = (
+  //   <Tooltip title=" Mark all as verify">
+  //     <MIconButton color="primary" onClick={handleVerify}>
+  //       <Icon icon={doneAllFill} width={28} height={28} />
+  //     </MIconButton>
+  //   </Tooltip>
+  // );
+
   return (
     <>
       <TitleWrapper>
@@ -176,6 +199,7 @@ const CashInvoice = () => {
               />
             ))}
           </Tabs>
+          {/* {SOInvData?.invoice_status === 'Approved' && <VerifyBtn />} */}
         </Box>
         {tabs?.map((v, i) => (
           <TabPanel

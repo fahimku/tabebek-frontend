@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
 import { setDefaultNamespace, t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -41,10 +41,11 @@ import RecurringAppt from '../recurring-appt';
 import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 import EditNotesTable from './EditNotesTable';
+import { ExpandMore } from '@mui/icons-material';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
@@ -437,6 +438,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               .then(({ data }) => {
                 if (data?.success) {
                   setData(data?.data);
+
+                  setValue("comment", "")
+
                 }
               });
 
@@ -486,7 +490,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           staff_id: data?.staff_id?.id || '',
           specialty_id: data?.speciality_id?.id || '',
           sub_specialty_id: subSpValue,
-          comment: data?.comment || '',
+          comment: '',
           appointment_unique_id: '',
           patient_confirmed: data?.patient_confirmed || false,
           telehealth_status:
@@ -497,6 +501,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setValue("comment", "")
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
@@ -516,7 +521,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              dispatch(ViewSingleAppt(data?.data?.id));
+
+              setValue("comment", "");
+              dispatch(ViewSingleAppt(data?.data?.id))
+
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
@@ -919,6 +927,34 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             </Grid>
           </Grid>
         </Box>
+
+          )}
+          <Grid item xs={12}>
+            <MuiTextField
+              name="comment"
+              label={t('notes')}
+              multiline={true}
+              disabled={viewOnly}
+              rows={2}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Notes</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <EditNotesTable setData={setData} />
+
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>}
+        </Grid>
+
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Box className="section2">
           <Grid container spacing={2}>

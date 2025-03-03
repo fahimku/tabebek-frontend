@@ -168,10 +168,16 @@ const Receipts = () => {
     fetchData();
   };
 
+  const handleKeyPress = (event) => {
+    if (event?.key === 'Enter') {
+      handlePaymentFilter();
+    }
+  };
+
   const filters = (
     <Grid container spacing={2} marginTop={0}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} handleKeyDown={handleKeyPress} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
@@ -186,6 +192,21 @@ const Receipts = () => {
               dispatch(ReceiptCustomers());
             }
           }}
+          handleKeyDown={handleKeyPress}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft No.')}
+          placeholder="123456"
+          changehandler={(newValue) => handleDraftNo(newValue)}
+          handleKeyDown={handleKeyPress}
+          required={false}
           control={control}
           rules={{
             required: false,
@@ -199,30 +220,20 @@ const Receipts = () => {
           placeholder="123456"
           changehandler={(newValue) => handleReceiptNo(newValue)}
           required={false}
+          handleKeyDown={handleKeyPress}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField
-          name="draft_number"
-          label={t('Draft No.')}
-          placeholder="123456"
-          changehandler={(newValue) => handleDraftNo(newValue)}
-          required={false}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSelect
           name="status"
           label="Status"
           changeHandler={(newValue) => handleRcptStatus(newValue)}
+          handleKeyDown={handleKeyPress}
           control={control}
           rules={{
             required: false,
@@ -237,16 +248,17 @@ const Receipts = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" isClear={isClear} />
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" isClear={isClear} handleKeyDown={handleKeyPress} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" isClear={isClear} />
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" isClear={isClear} handleKeyDown={handleKeyPress} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={watch('start_date')}
           onChange={(newValue) => handleStartDate(newValue)}
+          handleKeyDown={handleKeyPress}
         />
       </Grid>
 
@@ -255,6 +267,7 @@ const Receipts = () => {
           label={t('End Date')}
           selected={watch('end_date')}
           onChange={(newValue) => handleEndDate(newValue)}
+          handleKeyDown={handleKeyPress}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

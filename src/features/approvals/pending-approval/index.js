@@ -185,6 +185,15 @@ const PendingApproval = () => {
     fetchList();
   };
 
+  const handleKeyPress = (event) => {
+    if (event?.key === 'Enter') {
+      body.start_point = 0;
+      body.limit = 10;
+      fetchList();
+      fetchList(0, 10);
+    }
+  };
+
   const filters = (
     <Grid container spacing={2} marginTop marginBottom>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -199,6 +208,7 @@ const PendingApproval = () => {
           value={pendingAprlFilter.patient_id || ''}
           onChange={(_, data) => handlePatientName(data)}
           // inputValue={filtersPatientDemographics.staff_id}
+          handleKeyDown={handleKeyPress}
           inputValue={patientName}
           onInputChange={(_, value) => {
             patientRef.current = value;
@@ -235,6 +245,7 @@ const PendingApproval = () => {
           options={approvalDoctors}
           getOptionLabel={(option) => option?.name || ''}
           value={pendingAprlFilter?.staff_id}
+          handleKeyDown={handleKeyPress}
           onChange={(e, newValue) => handleStaff(newValue)}
           onOpen={() => handleDocOpen()}
           renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
@@ -249,6 +260,7 @@ const PendingApproval = () => {
           getOptionLabel={(option) => option?.name || ''}
           value={pendingAprlFilter?.insurance_company_id}
           onChange={(e, newValue) => handleInsurance(newValue)}
+          handleKeyDown={handleKeyPress}
           onOpen={() => handleInsOpen()}
           renderInput={(params) => <TextField focused {...params} label="Insurance" placeholder="Choose" />}
         />
@@ -259,6 +271,7 @@ const PendingApproval = () => {
           label={t('Order Number')}
           placeholder="123456"
           required={false}
+          handleKeyDown={handleKeyPress}
           inputValue={pendingAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
         />
@@ -268,6 +281,7 @@ const PendingApproval = () => {
           label={t('start_date')}
           selected={pendingAprlFilter?.start_date}
           onChange={(date) => handleStartDate(date)}
+          handleKeyDown={handleKeyPress}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -275,6 +289,7 @@ const PendingApproval = () => {
           label={t('end_date')}
           selected={pendingAprlFilter?.end_date}
           onChange={(date) => handleEndDate(date)}
+          handleKeyDown={handleKeyPress}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
