@@ -130,7 +130,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       name: t('Remaining qty'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.remaining_quantity || '-',
+      selector: (row) => row?.quantity - row?.consume_quantity || 0,
     },
     {
       name: t('patient'),

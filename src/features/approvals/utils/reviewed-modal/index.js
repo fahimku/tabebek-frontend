@@ -69,11 +69,18 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   }, [singleReviewApr]);
 
   const handleSubmitPending = () => {
-    const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
-    const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
+    const expDate = approval_expiry_date ? moment(approval_expiry_date) : null;
+    const aprDate = approval_date ? moment(approval_date) : null;
 
-    if (!status || !approval_no || !approval_expiry_date ) {
-      toast.warning("Please, fill all fields");
+    const formattedExpDate = expDate ? expDate.format('DD-MM-YYYY') : '';
+    const formattedAprDate = aprDate ? aprDate.format('DD-MM-YYYY') : '';
+
+    if (!status || !approval_no || !approval_expiry_date) {
+      toast.warning('Please, fill all fields');
+      return;
+    }
+    if (expDate.isBefore(aprDate)) {
+      toast.warn("Expiry date can't be before the approval date.");
       return;
     }
 
@@ -109,8 +116,8 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       class_id: pInsInfo?.class_id || '',
       approval_status: status === 'Approved' ? 'Completed' : status || '',
       approval_number: approval_no,
-      approval_date: aprDate,
-      approval_expiry_date: expDate,
+      approval_date: formattedAprDate,
+      approval_expiry_date: formattedExpDate,
       preauth: preauth || '',
       remarks: remarks,
       item_ids: Array.from(selectedServices).toString(),
@@ -124,7 +131,6 @@ const ReviewedModal = ({ open, close, selectedId }) => {
     if (selectedServices.size === 0) {
       toast.warn('Please select at least one service.');
     } else {
-
       dispatch(ReviewAprStatus(body))
         .unwrap()
         .then(({ data }) => {

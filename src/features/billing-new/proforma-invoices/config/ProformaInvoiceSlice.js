@@ -25,6 +25,7 @@ const ProformaInvoiceSlice = createSlice({
       insurance_id: '',
       credit_id: '',
       invoice_status: '',
+      zatca_status: '',
     },
     performaInvoiceList: [],
     doctorStaffList: [],

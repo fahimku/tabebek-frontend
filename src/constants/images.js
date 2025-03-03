@@ -25,3 +25,4 @@ export const qatefStamp = require('../assets/stamps/qatef.png');
 export const ahsaaStamp = require('../assets/stamps/ahsaa.png');
 export const paidStatus = require('../assets/stamps/paid_status.png');
 export const symbolSAR = require('../assets/stamps/images.png');
+export const whatsAppLogo = require('../assets/icons/WhatsApp.svg.png');

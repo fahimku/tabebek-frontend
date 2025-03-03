@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
 import { setDefaultNamespace, t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -40,10 +40,11 @@ import RecurringAppt from '../recurring-appt';
 import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 import EditNotesTable from './EditNotesTable';
+import { ExpandMore } from '@mui/icons-material';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly }) => {
   const dispatch = useDispatch();
@@ -420,7 +421,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               .then(({ data }) => {
                 if (data?.success) {
                   setData(data?.data);
-
+                  setValue("comment", "")
                 }
               });
 
@@ -481,6 +482,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setValue("comment", "")
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
@@ -500,6 +502,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setValue("comment", "");
               dispatch(ViewSingleAppt(data?.data?.id))
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
@@ -873,9 +876,17 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <EditNotesTable />}
-          </Grid>
+          {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Notes</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <EditNotesTable setData={setData} />
+
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>}
         </Grid>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Grid container spacing={2} className="section2">

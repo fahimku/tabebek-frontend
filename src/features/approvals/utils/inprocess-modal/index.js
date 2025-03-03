@@ -50,12 +50,19 @@ const InprocessModal = ({ open, close, selectedId }) => {
   // console.log({ inProcessSelectedArr });
 
   const handleSubmitInProcess = () => {
-    var apptDate = aptdate ? moment(aptdate).format('DD-MM-YYYY') : moment(new Date()).format('DD-MM-YYYY');
-    var aprlExpirtyDate = approval_expiry_date
-      ? moment(approval_expiry_date).format('DD-MM-YYYY')
-      : moment(new Date()).format('DD-MM-YYYY');
+    var apptDate = aptdate ? moment(aptdate) : moment();
+    var aprlExpirtyDate = approval_expiry_date ? moment(approval_expiry_date) : moment();
+
+    var formattedApptDate = apptDate.format('DD-MM-YYYY');
+    var formattedAprlExpirtyDate = aprlExpirtyDate.format('DD-MM-YYYY');
+
     var arr1 = [];
     var arr2 = [];
+
+    if (aprlExpirtyDate.isBefore(apptDate)) {
+      toast.warn("Expiry date can't be before the appointment date.");
+      return;
+    }
 
     serviceList?.map((item) => {
       var isTrue = inProcessSelectedArr?.find((i) => i?.id === item?.id);
@@ -90,8 +97,8 @@ const InprocessModal = ({ open, close, selectedId }) => {
       class_id: pInsInfo?.class_id,
       approval_status: status,
       approval_number: approval_no || '',
-      approval_date: apptDate,
-      approval_expiry_date: aprlExpirtyDate || '',
+      approval_date: formattedApptDate || '',
+      approval_expiry_date: formattedAprlExpirtyDate || '',
       item_ids: arr1?.toString(),
       unCheckeServices: arr2?.toString(),
       preauth: preauth || '',

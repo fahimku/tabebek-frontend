@@ -761,6 +761,11 @@ const InvoiceSlice = createSlice({
         state.invoiceViewObj = data?.data;
       }
     },
+    ['invoice/VerifyInvoice/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['invoice/PendingInvoiceBills/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.pendingInvoiceList = data?.data;
