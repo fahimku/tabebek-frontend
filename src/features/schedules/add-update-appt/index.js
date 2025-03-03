@@ -101,8 +101,8 @@ const AddUpdateAppt = () => {
   const [isBlinking, setIsBlinking] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
 
-  const updateApptApi = () => {
-    dispatch(ViewSingleAppt(calSlotObj?.id))
+  const updateApptApi = (apptId) => {
+    dispatch(ViewSingleAppt(apptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -427,8 +427,9 @@ const AddUpdateAppt = () => {
   };
 
   useEffect(() => {
+    console.log('00000000000');
     if (isNotify) {
-      updateApptApi();
+      updateApptApi(calSlotObj?.id);
       if (isNotify) dispatch(handleNotify(false));
     }
     if (newApptFetch.current) return;
@@ -441,7 +442,7 @@ const AddUpdateAppt = () => {
       })
     );
     if (calSlotObj?.id) {
-      updateApptApi();
+      updateApptApi(calSlotObj?.id);
     } else if (calSlotObj?.waiting_appt_id) {
       waitingApptApi();
     } else {
@@ -551,6 +552,7 @@ const AddUpdateAppt = () => {
           setError={setError}
           clearErrors={clearErrors}
           viewOnly={isapptEdit}
+          updateApptApi={updateApptApi}
         />
       ),
       isShow: true,
