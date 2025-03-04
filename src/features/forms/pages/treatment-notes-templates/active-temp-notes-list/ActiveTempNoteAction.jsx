@@ -65,7 +65,7 @@ const ActiveTempNoteAction = ({ selectedId }) => {
           >
             Permissions
           </MenuItem> */}
-          <MenuItem
+          {/* <MenuItem
             onClick={() => {
               setOpenDelete(true);
               // setIsConfirm(true);
@@ -73,7 +73,7 @@ const ActiveTempNoteAction = ({ selectedId }) => {
             }}
           >
             {t('delete')}
-          </MenuItem>
+          </MenuItem> */}
         </DropDown>
       )}
       {openDelete && (

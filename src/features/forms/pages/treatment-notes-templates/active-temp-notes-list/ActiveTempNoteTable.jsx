@@ -42,6 +42,12 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       selector: (row) => row?.template_type || '-',
     },
     {
+      name: t('Template Code'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.id || '-',
+    },
+    {
       name: t('no_of_sections'),
       sortable: false,
       omit: false,
