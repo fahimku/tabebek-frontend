@@ -14,7 +14,7 @@ import CashInvoiceDetails from './add-cash-invoice/CashInvoiceDetails';
 import CashInvoiceConnections from './cash-invoice-connections';
 import CashInvoiceActions from './add-cash-invoice/CashInvoiceActions';
 import StatusChip from '../invoice-table/StatusChip';
-import { Chip, Stack, Tooltip } from '@mui/material';
+import { Chip, IconButton, Stack, Tooltip } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import doneAllFill from '@iconify/icons-eva/done-all-fill';
 import { Icon } from '@iconify/react';
@@ -22,6 +22,9 @@ import { Icon } from '@iconify/react';
 import { MIconButton } from 'src/components/@material-extend';
 import { VerifyInvoice } from '../config/InvoiceApi';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
+import { ZatcaStatus } from '../invoice-table';
+import { ViewInvoice } from './config/CashInvoiceApi';
+import { Cached, Restore } from '@mui/icons-material';
 
 const ZStatus = ({ status }) => {
   var str = `Zatca Status: ${status}`;
@@ -83,11 +86,15 @@ const CashInvoice = () => {
     setValue(newValue);
   };
 
-  // const handleVerify = () => {
-  //   dispatch(VerifyInvoice(SOInvData?.id)).then(({ data }) => {
-  //     // dispatch(ViewCashInvoice(data?.data?.id));
-  //   });
-  // };
+  const handleVerify = () => {
+    dispatch(VerifyInvoice(SOInvData?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(ViewInvoice(SOInvData?.id));
+        }
+      });
+  };
 
   const tabs = [
     {
@@ -163,14 +170,6 @@ const CashInvoice = () => {
     invTitle = t(viewOnly ? '' : id ? '' : `${t('cash_invoice')} - ${invNumber}`);
   }
 
-  // const VerifyBtn = (
-  //   <Tooltip title=" Mark all as verify">
-  //     <MIconButton color="primary" onClick={handleVerify}>
-  //       <Icon icon={doneAllFill} width={28} height={28} />
-  //     </MIconButton>
-  //   </Tooltip>
-  // );
-
   return (
     <>
       <TitleWrapper>
@@ -178,7 +177,7 @@ const CashInvoice = () => {
         <HeadTitle>
           <Box marginRight={1}>{invTitle}</Box>
           {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />}
-          {SOInvData?.zatca_status ? <ZStatus status={SOInvData?.zatca_status} /> : ''}
+          {SOInvData?.zatca_status_info ? <ZStatus status={SOInvData?.zatca_status_info} /> : ''}
         </HeadTitle>
         <Wrapper>
           <CashInvoiceActions setValue={setValue} />
@@ -197,7 +196,24 @@ const CashInvoice = () => {
               />
             ))}
           </Tabs>
-          {/* {SOInvData?.invoice_status === 'Approved' && <VerifyBtn />} */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {SOInvData?.verify_status && <ZatcaStatus zatca_status={'Verified'} status="Success" />}
+            {!SOInvData?.verify_status && <ZatcaStatus zatca_status={'Not Verified'} status="" />}
+            {SOInvData?.invoice_status === 'Approved' && !SOInvData?.verify_status && (
+              <Tooltip title=" Mark  as verify">
+                <MIconButton color="primary" onClick={handleVerify}>
+                  <Icon icon={doneAllFill} width={20} height={20} />
+                </MIconButton>
+              </Tooltip>
+            )}
+            {SOInvData?.invoice_status === 'Approved' && SOInvData?.verify_status && (
+              <Tooltip title=" Mark  as un verify">
+                <IconButton onClick={handleVerify}>
+                  <Cached width={20} height={20} />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
         </Box>
         {tabs?.map((v, i) => (
           <TabPanel

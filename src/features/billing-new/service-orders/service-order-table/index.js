@@ -179,7 +179,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
     {
       name: t('Exp. Date'),
       sortable: false,
-      omit: false,
+      omit: true,
       selector: (row) => (row?.expiry_date ? moment(row?.expiry_date).format('DD-MM-YYYY') : '-'),
       width: '10rem',
     },

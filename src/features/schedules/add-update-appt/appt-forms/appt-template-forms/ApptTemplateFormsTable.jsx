@@ -194,7 +194,7 @@ const ApptFormAction = ({ row }) => {
       </div>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.hash_id && apptFormStatus === 'Draft' && (
+          {row?.hash_id && row?.share_status !== "Approved" && row?.practitioner_status !== "Approved" && (
             <>
               <MenuItem onClick={() => handleShareWithPatient()}>
                 <ListItemIcon>
@@ -226,7 +226,7 @@ const ApptFormAction = ({ row }) => {
               </MenuItem>
             </>
           )}
-          {(apptFormStatus === 'Pending' || apptFormStatus === 'Draft') && (
+          {(row?.share_status === "Draft" && row?.practitioner_status === 'Draft') && (
             <MenuItem onClick={() => handleDelete()}>
               <ListItemIcon>
                 <DeleteIcon />

@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -95,10 +95,10 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.invoice_status &&
     SOInvData?.invoice_status !== 'Draft' &&
     SOInvData?.invoice_status !== 'Cancelled' &&
-    SOInvData?.zatca_status === 'Not Reported' ;
+    SOInvData?.zatca_status === 'Not Reported';
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
   const isShowZatca =
-    SOInvData?.zatca_status === 'Not Reported' &&
+    SOInvData?.zatca_status_info === 'Not Reported' &&
     SOInvData?.invoice_status !== 'Draft' &&
     SOInvData?.invoice_status !== 'Cancelled';
 
@@ -156,14 +156,24 @@ const CashInvoiceActions = ({ setValue }) => {
           )
         )}
         {isShowZatca ? (
-          <MuiSubmitBtn
-            type="button"
-            variant="contained"
-            width="10rem"
-            height="2rem"
-            text="Submit to Zatca"
-            onClick={() => handleSubmitToZatca()}
-          />
+
+          <Tooltip
+            title={!SOInvData?.verify_status ? "Please verify invoice before submitting to Zatca" : ""}
+            disableHoverListener={SOInvData?.verify_status}
+          >
+            <span>
+              <MuiSubmitBtn
+                type="button"
+                variant="contained"
+                width="10rem"
+                height="2rem"
+                text="Submit to Zatca"
+                disabled={!SOInvData?.verify_status}
+                onClick={() => handleSubmitToZatca()}
+              />
+            </span>
+          </Tooltip>
+
         ) : (
           ''
         )}

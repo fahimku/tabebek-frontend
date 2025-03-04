@@ -20,7 +20,7 @@ const EditNotesTable = () => {
 
   const { notes, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
-  const [edit, setEdit] = useState(false);
+  const [editIndex, setEditIndex] = useState(-1);
 
   console.log(notes)
 
@@ -52,7 +52,7 @@ const EditNotesTable = () => {
             <MuiTextField
               name="note"
               inputValue={row?.note || ''}
-              disabled={!edit}
+              disabled={editIndex !== index}
               type="text"
               changehandler={(newValue) => handleNoteChanges(newValue, index)}
               control={control}
@@ -80,7 +80,11 @@ const EditNotesTable = () => {
       ),
       button: true,
       allowOverflow: true,
-      cell: (row) => <TableAction row={row} edit={edit} setEdit={setEdit} singleApptData={singleApptData} />,
+      cell: (row, index) => <TableAction row={row}
+        editIndex={editIndex}
+        setEditIndex={setEditIndex}
+        rowIndex={index}
+        singleApptData={singleApptData} />,
     },
   ];
   return (
@@ -103,10 +107,11 @@ const EditNotesTable = () => {
 
 export default EditNotesTable;
 
-const TableAction = ({ setEdit, edit, row, singleApptData }) => {
+const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData }) => {
 
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [originalNote, setOriginalNote] = useState(row?.note);
 
   const dispatch = useDispatch();
 
@@ -142,42 +147,55 @@ const TableAction = ({ setEdit, edit, row, singleApptData }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setEdit(false);
+          setEditIndex(-1); // Reset edit state after saving
           dispatch(ViewSingleAppt(singleApptData?.id));
         }
       });
   };
 
+
+  const handleRevert = () => {
+    setEditIndex(-1);
+    dispatch(
+      handleNote({
+        check: 'EDIT_NOTE',
+        newValue: originalNote,
+        index: editIndex,
+      })
+    );
+  }
   return (
     <>
-      {!edit && (
-        <IconButton onClick={() => setEdit(true)}>
+      {editIndex !== rowIndex && (
+        <IconButton onClick={() => setEditIndex(rowIndex)}>
           <Edit fontSize="small" />
         </IconButton>
       )}
 
-      {edit && (
-        <IconButton onClick={editNote}>
-          <Save fontSize="small" />
-        </IconButton>
-      )}
-      {edit && (
-        <IconButton onClick={() => setEdit(false)}>
-          <Undo fontSize="small" />
-        </IconButton>
+      {editIndex === rowIndex && (
+        <>
+          <IconButton onClick={editNote}>
+            <Save fontSize="small" />
+          </IconButton>
+          <IconButton onClick={handleRevert}>
+            <Undo fontSize="small" />
+          </IconButton>
+        </>
       )}
 
-      {!edit && (
+      {editIndex !== rowIndex && (
         <IconButton onClick={handleDeleteNote}>
           <Delete fontSize="small" />
         </IconButton>
       )}
 
-      {openDelete && <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center" fontSize={18}>
-          {t('delete_confirmation_msg')}
-        </Typography>
-      </MuiModal>}
+      {openDelete && (
+        <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center" fontSize={18}>
+            {t('delete_confirmation_msg')}
+          </Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
