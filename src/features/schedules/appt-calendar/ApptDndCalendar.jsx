@@ -200,32 +200,54 @@ const ApptDndCalendar = () => {
   const moveEvent = useCallback(
     ({ event, start, end, isAllDay: droppedOnAllDaySlot = false }) => {
       const isMove = event?.appointment_id && (viewType === 'day' || viewType === 'week');
-      // || event?.class_id || viewType === 'agenda'
+      let endTime = moment(end);
+      let startTime = moment(start);
+
+      // 🛑 Prevent next-day appointments (e.g., ending at 12:15 AM)
+      if (endTime.isSameOrAfter(startTime, 'day') && endTime.isBefore(startTime)) {
+        toast.warn('Time selection is incorrect: End time cannot be on the next day.');
+        return;
+      }
+      // console.log(endTime.format('hh:mm A'), 'safddsaf');
+      // ✅ Adjust end time if it reaches 12:00 AM (set to 11:59 PM)
+      if (endTime.format('hh:mm A') === '12:00 AM' && startTime.format('A') === 'PM') {
+        endTime = endTime.clone().set({ hour: 23, minute: 59 });
+      }
+      //  else if (endTime.format('hh:mm A') === '12:59 AM') {
+      //   endTime = endTime.clone().set({ hour: 23, minute: 60 });
+      // }
+
       if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
           event.allDay = true;
         }
-        const isBlocked = isRangeBlocked(start, end, event?.resourceId, blockList);
+
+        // Check if the slot is blocked
+        const isBlocked = isRangeBlocked(start, endTime.toDate(), event?.resourceId, blockList);
         if (isBlocked?.status) {
           toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
           return;
         }
+
+        // Check for conflicting events
         const conflictEvent = CalendarApptList?.find(
-          (e) => (start >= e?.start && start < e?.end) || (end > e?.start && end <= e?.end)
+          (e) => (start >= e?.start && start < e?.end) || (endTime.toDate() > e?.start && endTime.toDate() <= e?.end)
         );
         if (conflictEvent) {
           toast.warn(conflictEvent?.reason);
           return;
         }
-        setMovedEvent({ event, start, end, allDay });
+        // console.log({ event, start, end: endTime.toDate(), allDay });
+        // Apply final time adjustments
+        setMovedEvent({ event, start, end: endTime.toDate(), allDay });
         setDragShow(true);
       }
     },
     [viewType, blockList, CalendarApptList]
   );
 
-  const resizeEvent = useCallback(({ event, start, end }) => { }, []);
+  const resizeEvent = useCallback(({ event, start, end }) => {}, []);
 
   const { views, ...otherProps } = useMemo(
     () => ({

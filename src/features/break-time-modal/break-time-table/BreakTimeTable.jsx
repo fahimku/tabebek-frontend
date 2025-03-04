@@ -113,13 +113,26 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
 };
 
 const BreakTimeTable = ({ fetchList, setIsEdit, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
   const { breakTimeList } = useSelector((s) => s.BreakTimeSlice);
+
+  const handleEdit = (row) => {
+    setIsEdit(true);
+    dispatch(ViewBreakTime(row?.id));
+  };
 
   const tableColums = [
     {
       name: 'Practitioner',
       sortable: false,
       cell: (row) => row?.staff_information?.name || '-',
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {row?.staff_information?.name || ''}
+          </Box>
+        );
+      },
       selector: (row) => row?.staff_information?.name || '-',
     },
     {
