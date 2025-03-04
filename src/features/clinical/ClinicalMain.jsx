@@ -347,7 +347,10 @@ const ClinicalMain = () => {
       <Grid container spacing={2}>
         {aptClinicList?.count?.map((item) => {
           return (
-            <Grid item xs={12} md={4} lg={2} xl={1.5}>
+            <Grid item xs={12} md={4} lg={2} xl={1.5} onClick={() => {
+              body.appointment_status = item?.id;
+              dispatch(GetAptClinic(body));
+            }}>
               <DoctorPatientCard
                 bgcolor={item?.title === filterObj?.appointment_status ? item?.bgColor : ''}
                 color={item?.color || ''}
@@ -505,9 +508,8 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
-                                item?.patient_information?.family_name || ''
-                              } ` || ''}
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
+                                } ` || ''}
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>

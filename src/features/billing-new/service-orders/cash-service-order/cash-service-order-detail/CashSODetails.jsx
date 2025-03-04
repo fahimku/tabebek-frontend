@@ -70,7 +70,7 @@ const CashSODetails = () => {
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || null);
           setValue('expiry_date', newObj?.expiry_date || null);
-          setValue('create_time', ctime || currentTime());
+          setValue('create_time', ctime || "");
           setValue('customer_id', newObj?.cusotmers[0]?.customer_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');

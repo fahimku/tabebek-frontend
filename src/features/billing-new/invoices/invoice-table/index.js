@@ -324,7 +324,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       sortable: false,
       omit: false,
       minWidth: '10rem',
-      cell: (row) => <ZatcaStatus status={row?.zatca_status} zatca_status={row?.zatca_information} />,
+      cell: (row) => <ZatcaStatus status={row?.zatca_status_info} zatca_status={row?.zatca_information} />,
       selector: (row) => row?.invoice_status,
     },
     {

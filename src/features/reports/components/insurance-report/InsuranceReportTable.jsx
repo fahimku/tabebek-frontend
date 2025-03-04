@@ -65,12 +65,12 @@ const InsuranceReportTable = ({ tableData, loading, totalRows, handlePerRowsChan
           row?.id_type === 'Iqama'
             ? '1'
             : row?.id_type === 'Id' || row?.id_type === 'ID'
-            ? '3'
-            : row?.id_type === 'PassPort'
-            ? '2'
-            : row?.id_type === 'Visa'
-            ? '4'
-            : '';
+              ? '3'
+              : row?.id_type === 'PassPort'
+                ? '2'
+                : row?.id_type === 'Visa'
+                  ? '4'
+                  : '';
         return pIdType;
       },
     },
@@ -150,22 +150,22 @@ const InsuranceReportTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'SCFHS No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.license_no || '-',
+      selector: (row) => row?.practitioners[0]?.license_no || '-',
     },
     {
       name: 'Doctor Name',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.invoice_information?.practitioner_info || ''} />,
-      selector: (row) => row?.invoice_information?.practitioner_info || '-',
+      cell: (row) => <CustomTableCell value={row?.practitioners[0]?.name || ''} />,
+      selector: (row) => row?.practitioners[0]?.name || '-',
     },
     {
       name: 'Speciality',
       sortable: false,
       omit: false,
       selector: (row) => {
-        const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
-        return spInfo?.specialityName || '';
+        // const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
+        return row?.practitioners[0]?.speciality?.name || '';
       },
     },
     {
@@ -173,8 +173,8 @@ const InsuranceReportTable = ({ tableData, loading, totalRows, handlePerRowsChan
       sortable: false,
       omit: false,
       minWidth: '20rem',
-      cell: (row) => <CustomTableCell value={row?.chiefComplaint || ''} />,
-      selector: (row) => row?.chiefComplaint || '-',
+      cell: (row) => <CustomTableCell value={row?.chief_complaints?.map(item => item?.chief_complaint).join(",") || ''} />,
+      selector: (row) => row?.chief_complaints?.map(item => item?.chief_complaint).join(",") || '-',
     },
     {
       name: 'Claim Type',
@@ -199,17 +199,9 @@ const InsuranceReportTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Visit Type',
       sortable: false,
       omit: false,
-      selector: (row) => {
-        const visitType =
-          row?.visit_type === 'Standard'
-            ? '1'
-            : row?.visit_type === 'Followup'
-            ? '2'
-            : row?.visit_type === 'Referral'
-            ? '5'
-            : '';
-        return visitType;
-      },
+      selector: (row) => "1"
+
+      ,
     },
   ];
 

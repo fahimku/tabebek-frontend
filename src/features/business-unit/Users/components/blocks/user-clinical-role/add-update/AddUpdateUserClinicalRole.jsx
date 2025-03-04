@@ -32,6 +32,7 @@ import UserClinicalPermissions from './user-clinical-permissions/UserClinicalPer
 import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
+import { MapSharp } from '@mui/icons-material';
 
 const AddUpdateUserClinicalRole = () => {
   const dispatch = useDispatch();
@@ -70,6 +71,10 @@ const AddUpdateUserClinicalRole = () => {
 
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [selectedServiceType, setSelectedServiceType] = useState([]);
+  const [selectedSpeciality, setSelectedSpeciality] = useState([]);
+  const [selectedSubSpeciality, setSelectedSubSpeciality] = useState([]);
+
+  console.log(selectedSubSpeciality)
 
   useEffect(() => {
     dispatch(
@@ -78,6 +83,9 @@ const AddUpdateUserClinicalRole = () => {
       })
     );
   }, []);
+
+
+
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
@@ -88,6 +96,10 @@ const AddUpdateUserClinicalRole = () => {
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
       setValue('room_id', singleClinicalRole?.room_information);
+      setValue("speciality_id", singleClinicalRole?.speciality_information?.map((appt) => ({
+        speciality_id: appt.id, // Set speciality_id
+        sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
+      })));
       setValue('default_status', singleClinicalRole?.default_status);
       setValue('allow_service', singleClinicalRole?.allow_service);
       setValue('allow_package', singleClinicalRole?.allow_package);
@@ -97,6 +109,11 @@ const AddUpdateUserClinicalRole = () => {
       const filteredItemsStatus = apptStatusList.filter((item) => idArraysStatus?.includes(item.id));
       const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
       const filteredItemServiceType = apptServiceTypeList.filter((item) => idArraysServiceType?.includes(item.id));
+      setSelectedSpeciality(singleClinicalRole?.speciality_information?.filter(item => item?.checkbox_status));
+      setSelectedSubSpeciality(
+        singleClinicalRole?.speciality_information.filter(item => item?.checkbox_status)
+          ?.flatMap(item => item?.sub_specialities)
+      );
       console.log(filteredItemsStatus, filteredItemsStatus);
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
@@ -315,7 +332,7 @@ const AddUpdateUserClinicalRole = () => {
         user_id: singleUserData?.id || id,
         default_status: watch('default_status'),
         business_unit_id: watch('business_unit_id'),
-        speciality_list: sp1,
+        speciality_list: watch("speciality_id"),
         permission_id: watch('permission_id') || {},
         room_id: watch('room_id') || {},
         room_id: watch('room_id')?.id || {},
@@ -436,7 +453,7 @@ const AddUpdateUserClinicalRole = () => {
         user_id: singleUserData?.id || id,
         default_status: watch('default_status'),
         business_unit_id: watch('business_unit_id'),
-        speciality_list: sp1,
+        speciality_list: watch("speciality_id"),
         permission_id: watch('permission_id') || {},
         room_id: watch('room_id') || {},
         allow_service: watch('allow_service'),
@@ -482,7 +499,7 @@ const AddUpdateUserClinicalRole = () => {
         spacing={2}
         component="form"
         noValidate
-        // onSubmit={handleSubmit(handleAddClinicalRole)}
+      // onSubmit={handleSubmit(handleAddClinicalRole)}
       >
         <Grid item xs={12}>
           <TitleWrapper>
@@ -526,113 +543,62 @@ const AddUpdateUserClinicalRole = () => {
           />
         </Grid>
         <Grid item xs={12} lg={4}>
-          <Autocomplete
-            multiple
-            sx={insuranceStyle}
-            limitTags={1}
-            size="small"
-            disableCloseOnSelect
-            options={userSpecialitiesList}
+          <MultiSelectDropDown
+            name="speciality_id"
+            label={t('Specilaity Name')}
+            hideAfter={3}
+            options={userSpecialitiesList && userSpecialitiesList?.length > 0 ? userSpecialitiesList?.map(({ speciality_name }) => speciality_name) : []}
+            selected={selectedSpeciality.map(({ speciality_name }) => speciality_name || '') || []}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            value={selectedUserSpecialities}
-            onChange={(_, newValue) => {
-              handleUserSpeciality(newValue);
-              console.log('newValue', newValue);
-              dispatch(
-                handleClinicalActivityLogs({
-                  check: 'addUpdate',
-                  id: `Speciality`,
-                  newLog: newValue
-                    .map((v) => {
-                      return v.speciality_name;
-                    })
-                    .toString(),
-                  updatedBy: userData?.name,
-                  prevValue: clinicalRoleOld?.speciality_information
-                    .map((v) => {
-                      return v.speciality_name;
-                    })
-                    .toString(),
-                })
-              );
+            getOptionLabel={(option) => option || ''}
+            control={control}
+            setSelected={(value) => {
+              const updateStatus = userSpecialitiesList
+                .filter((appt) => value?.includes(appt.speciality_name)) // Filter matching specialities
+                .map((appt) => ({
+                  speciality_id: appt.id, // Set speciality_id
+                  sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
+                }));
+
+              setSelectedSpeciality(userSpecialitiesList
+                .filter((appt) => value?.includes(appt.speciality_name)));
+              setSelectedSubSpeciality(userSpecialitiesList
+                .filter((appt) => value?.includes(appt.speciality_name))
+                ?.flatMap(item => item?.sub_specialities))
+              setValue("speciality_id", updateStatus);
+
             }}
-            getOptionLabel={(option) => option?.speciality_name || ''}
-            renderTags={(tagValue, getTagProps) =>
-              tagValue?.map((option, index) => (
-                <Chip
-                  {...getTagProps({ index })}
-                  sx={{
-                    display: index > 1 ? 'none' : '',
-                  }}
-                  label={option?.speciality_name}
-                />
-              ))
-            }
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option?.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            )}
-            renderInput={(params) => (
-              <TextField focused {...params} label={t('speciality')} placeholder="Choose multiple.." />
-            )}
+            optionLabel={'Specilaity Name'}
+            rules={{
+              required: false,
+            }}
           />
+
         </Grid>
         <Grid item xs={12} lg={4}>
-          <Autocomplete
-            multiple
-            sx={insuranceStyle}
-            limitTags={1}
-            size="small"
-            disableCloseOnSelect
-            options={userSubSpecialitiesList}
+          <MultiSelectDropDown
+            name="subS"
+            label={t('Sub Speciality Name')}
+            hideAfter={3}
+            options={userSubSpecialitiesList && userSubSpecialitiesList?.length > 0 ? userSubSpecialitiesList?.map(({ name }) => name) : []}
+            selected={selectedSubSpeciality.map(({ name }) => name || '') || []}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            value={selectedUserSubSpecialities}
-            onChange={(_, newValue) => {
-              handleUserSubSpeciality(newValue);
-              const subSpOldArr = [];
-              clinicalRoleOld?.speciality_information
-                .map((v) => {
-                  v.sub_specialities.map(({ name }) => {
-                    subSpOldArr.push(name);
-                  });
-                })
-                .toString(),
-                dispatch(
-                  handleClinicalActivityLogs({
-                    check: 'addUpdate',
-                    id: `Sub Speciality`,
-                    newLog: newValue
-                      .map((v) => {
-                        return v.name;
-                      })
-                      .toString(),
-                    updatedBy: userData?.name,
-                    prevValue: subSpOldArr.toString(),
-                  })
-                );
+            getOptionLabel={(option) => option || ''}
+            control={control}
+            setSelected={(value) => {
+              const updateStatus = userSubSpecialitiesList
+                .filter((appt) => value?.includes(appt.name));
+
+              setSelectedSubSpeciality(updateStatus);
+              setValue("subSpeciality", updateStatus);
+
             }}
-            getOptionLabel={(option) => option?.name || userSubSpecialitiesList[0]?.name}
-            renderTags={(tagValue, getTagProps) =>
-              tagValue?.map((option, index) => (
-                <Chip
-                  {...getTagProps({ index })}
-                  sx={{
-                    display: index > 1 ? 'none' : '',
-                  }}
-                  label={option?.name}
-                />
-              ))
-            }
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            )}
-            renderInput={(params) => (
-              <TextField focused {...params} label={t('Sub Speciality')} placeholder="Choose multiple.." />
-            )}
+            optionLabel={'Specilaity Name'}
+            rules={{
+              required: false,
+            }}
           />
+
         </Grid>
         <Grid item xs={12} lg={4}>
           <MuiAutoComplete

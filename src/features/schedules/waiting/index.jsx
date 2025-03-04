@@ -82,8 +82,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
     type: WaitingAppointmentFilters.type || '',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(WaitingAppointmentFilters.start_date) || getDateFormate(getToday()),
-    end_date: getDateFormate(WaitingAppointmentFilters.end_date) || getDateFormate(getToday()),
+    start_date: WaitingAppointmentFilters.start_date || getDateFormate(getToday()),
+    end_date: WaitingAppointmentFilters.end_date || getDateFormate(getToday()),
     class_recurring_id: '',
   };
 
@@ -109,8 +109,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
       '';
     body.patient_id = WaitingAppointmentFilters.patient_id ? WaitingAppointmentFilters.patient_id?.id : '';
     body.type = WaitingAppointmentFilters.type;
-    body.start_date = getDateFormate(WaitingAppointmentFilters.start_date) || '';
-    body.end_date = getDateFormate(WaitingAppointmentFilters.end_date) || '';
+    body.start_date = WaitingAppointmentFilters.start_date || getDateFormate(getToday()) || '';
+    body.end_date = WaitingAppointmentFilters.end_date || getDateFormate(getToday()) || '';
 
     dispatch(apptWaitingList(body))
       .unwrap()
@@ -330,7 +330,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
             handleFilter({ check: 'type', value: value });
           }}
           label={t('Type')}
-          // disabled={!WaitingAppointmentFilters.staff_id ? true : false}
+        // disabled={!WaitingAppointmentFilters.staff_id ? true : false}
         >
           {['Choose', 'Appointment', 'Class']?.map((item) => (
             <MenuItem value={item === 'Choose' ? '' : item}>{item}</MenuItem>
@@ -374,9 +374,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   return (
