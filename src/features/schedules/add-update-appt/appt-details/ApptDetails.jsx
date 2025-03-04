@@ -928,7 +928,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           </Grid>
         </Box>
 
-          )}
+        <Grid>
           <Grid item xs={12}>
             <MuiTextField
               name="comment"
