@@ -144,12 +144,34 @@ const MedicalRecords = ({ close }) => {
       ),
       selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
     },
+    // {
+    //   name: 'Appt. ID',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+    //   cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+    // },
     {
       name: 'Appt. ID',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <Box sx={docStrStyle}>
+          <p style={{marginRight:"4px"}}>{row?.appointment_id}</p>
+          {row?.clincal_icon && (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  There are clinical notes on this visit.
+                </Typography>
+              }
+            >
+              <DescriptionIcon />
+            </HtmlTooltip>
+          )}
+        </Box>
+      ),
       selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
-      cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
     },
     {
       name: 'Practitioner',
@@ -162,7 +184,7 @@ const MedicalRecords = ({ close }) => {
       name: t('speciality'),
       sortable: false,
       omit: false,
-      grow: 2,
+      // grow: 2,
       cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
       selector: (row) => row?.speciality_information?.speciality || '-',
     },
@@ -170,7 +192,7 @@ const MedicalRecords = ({ close }) => {
       name: t('time'),
       sortable: false,
       omit: false,
-      grow: 3,
+      // grow: 3,
       cell: (row) => (
         <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
       ),
@@ -184,6 +206,7 @@ const MedicalRecords = ({ close }) => {
       cell: (row, index) => row?.appt_status_information?.name || '-',
       selector: (row) => row?.appt_status_information?.name || '-',
     },
+    
     // {
     //   name: 'Specialist / Doctor Name',
     //   sortable: false,
