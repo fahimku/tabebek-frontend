@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom';
 import { HeadTitle, TitleWrapper, boxWrapper } from '../../services/shared/sharedStyle';
 // import { handleSpSubSpStaff } from "./config/ReportsSlice";
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import ContactsIcon from '@mui/icons-material/Contacts';
 // import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 
@@ -37,6 +38,12 @@ const FormsMain = () => {
       name: t('templates_library'),
       icon: <FormatListBulletedIcon />,
       to: 'treatment-note-templates',
+    },
+    {
+      id: 1,
+      name: t('My Template'),
+      icon: <ContactsIcon />,
+      // to: 'treatment-note-my-templates',
     },
     // {
     //   id: 2,

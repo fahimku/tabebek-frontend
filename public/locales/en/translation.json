@@ -797,7 +797,7 @@
   "description": "Description",
   "account_swift_code": "Account Swift Code",
   "buyer": "Buyer",
-  "attach_diagnosis": "want to attach diagnosis?",
+  "attach_diagnosis": "Want to attach diagnosis?",
   "attach_service": "Want to attach services?",
   "attach_body_charts": "Want to attach body charts?",
   "add_body_charts": "Add body charts",
@@ -812,7 +812,7 @@
   "copy_previous": "Copy Previous",
   "update_treatment_note": "Update Template",
   "show_specialist_profession": "Show specialist profession",
-  "print_added_notes": "want to print added notes?",
+  "print_added_notes": "Want to print added notes?",
   "present_complaint": "Present Complaint",
   "provisional_diagnosis": "Provisional Diagnosis",
   "diagnosis_code": "Diagnosis Code",
@@ -911,8 +911,8 @@
   "required": "Required",
   "save_form": "Save Form",
   "add_section": "Add Section",
-  "patients_date_of_birth": "show the patient's date of birth",
-  "patients_medicare_number": "show the patient's medicare number",
+  "patients_date_of_birth": "Show the patient's date of birth",
+  "patients_medicare_number": "Show the patient's medicare number",
   "archive": "Archive",
   "restore": "Restore",
   "export_as_pdf": "Export as pdf",
@@ -1139,5 +1139,6 @@
   "unit_selling_price": "Unit Selling Price",
   "selling_price_includes_vat": "Selling Price Includes Vat",
   "barcode": "Barcode",
-  "Arabic": "Arabic"
+  "Arabic": "Arabic",
+  "print_doctor_first_and_last_name": "Print doctor first and lastname"
 }

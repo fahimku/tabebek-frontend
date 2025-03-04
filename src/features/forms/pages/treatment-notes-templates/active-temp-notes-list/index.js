@@ -30,6 +30,7 @@ const ActiveTempNoteList = () => {
     limit: 10,
     search: '',
     status: 'Active',
+    template_type: ""
   };
 
   const fetchList = () => {

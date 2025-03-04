@@ -514,6 +514,7 @@ const MainRoutes = () => {
             <Route path="consent-forms" element={<ConsentFormsMain />} />
             <Route path="add-update-consent-forms" element={<AddConsentMain />} />
             <Route path="add-update-consent-forms/:id" element={<AddConsentMain />} />
+            <Route path="treatment-note-my-templates" element={<TreatmentNotesTemplatesMain />} />
           </Route>
         </Route>
 
