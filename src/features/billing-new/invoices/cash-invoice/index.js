@@ -78,7 +78,9 @@ const CashInvoice = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   var invType = state?.billType || SOInvData?.actual_type || SOInvData?.patient_information?.bill_type;
-  console.log(state, 'state');
+
+  // console.log(state,"state");
+
 
   const [value, setValue] = useState(0);
 

@@ -5,14 +5,14 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptStaffPrice, GetApptMyServices } from '../../config/AddUpdateApptApi';
-import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
+import { handleApptBulkServices, handleApptData, handleAptFrom, setApptModal } from '../../config/AddUpdateApptSlice';
+import { useNavigate } from 'react-router-dom';
 
 export const handleMyPkgStatus = (status) => {
   var color = '';
@@ -28,9 +28,10 @@ export const handleMyPkgStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const MyApptServices = ({ isAdded }) => {
+const MyApptServices = ({ isAdded, close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const navigate = useNavigate();
   const { control, setValue, watch } = useForm({
     defaultValues: {
       search: '',
@@ -171,6 +172,31 @@ const MyApptServices = ({ isAdded }) => {
     {
       name: t('Order No.'),
       sortable: false,
+      cell: (row) => {
+        return (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/billing/view-service-order/${row?.service_order_id}`, {
+                state: {
+                  isView: true,
+                  status: 'Approved',
+                },
+              });
+              dispatch(handleAptFrom(''));
+              dispatch(
+                handleApptData({
+                  check: 'reset',
+                })
+              );
+              dispatch(setApptModal(false));
+              close();
+            }}
+          >
+            {`SO - ${row?.order_number || ''}`}
+          </Box>
+        );
+      },
       selector: (row) => `SO - ${row?.order_number || ''}` || '-',
     },
     {

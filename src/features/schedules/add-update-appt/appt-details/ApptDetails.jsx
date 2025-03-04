@@ -27,6 +27,7 @@ import {
   handleApptData,
   handleAptFrom,
   handleBillPackageService,
+  handleCalSlot,
   handleStaffRosterBreak,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
@@ -46,7 +47,7 @@ import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleAppt
 import EditNotesTable from './EditNotesTable';
 import { ExpandMore } from '@mui/icons-material';
 
-const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly }) => {
+const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
   const {
     singleApptData,
@@ -623,8 +624,32 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     }
   };
 
+  const handleViewPrvAppt = () => {
+    dispatch(setApptModal(true));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: prvApptObj,
+      })
+    );
+    updateApptApi(prvApptObj?.id);
+  };
+
+  const handleViewNxtAppt = () => {
+    dispatch(setApptModal(true));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: nxtApptObj,
+      })
+    );
+    updateApptApi(prvApptObj?.id);
+  };
+
   const pAdvance = watch('patient_id')?.advance_amount;
   const pDue = watch('patient_id')?.due_amount;
+  const prvApptObj = singleApptData?.next_previous_appointment?.previous_appt || null;
+  const nxtApptObj = singleApptData?.next_previous_appointment?.next_appt || null;
 
   const matchedStaff = apptStaffList?.find((staff) => staff?.id === watch('staff_id')?.id);
   const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
@@ -632,249 +657,129 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   return (
     <>
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
-        <Grid container spacing={2} className="section1">
-          <Grid item xs={12} md={8}>
-            <ApptPatientSearch
-              tempPatient={tempPatient}
-              control={control}
-              setValue={setValue}
-              watch={watch}
-              isapptEdit={viewOnly}
-            />
-          </Grid>
-          <Grid item xs={12} md={4} sx={apptPatientStyle}>
-            {watch('patient_id')?.id ? (
-              <HtmlTooltip
-                title={
-                  <Typography color="inherit" variant="caption">
-                    {t('Update Patient')}
-                  </Typography>
-                }
-              >
-                <IconButton
-                  sx={addPatientStyle}
-                  size="small"
-                  onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
+        <Box className="section1">
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={8}>
+              <ApptPatientSearch
+                tempPatient={tempPatient}
+                control={control}
+                setValue={setValue}
+                watch={watch}
+                isapptEdit={viewOnly}
+              />
+            </Grid>
+            <Grid item xs={12} md={4} sx={apptPatientStyle}>
+              {watch('patient_id')?.id ? (
+                <HtmlTooltip
+                  title={
+                    <Typography color="inherit" variant="caption">
+                      {t('Update Patient')}
+                    </Typography>
+                  }
                 >
-                  <CreateIcon />
-                </IconButton>
-              </HtmlTooltip>
-            ) : (
-              <HtmlTooltip
-                title={
-                  <Typography color="inherit" variant="caption">
-                    {t('Create Temporary Patient')}
-                  </Typography>
-                }
-              >
-                <IconButton sx={addPatientStyle} onClick={() => setTempPatient(!tempPatient)}>
-                  <AddIcon />
-                </IconButton>
-              </HtmlTooltip>
-            )}
-            <Box className="pType">
+                  <IconButton
+                    sx={addPatientStyle}
+                    size="small"
+                    onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
+                  >
+                    <CreateIcon />
+                  </IconButton>
+                </HtmlTooltip>
+              ) : (
+                <HtmlTooltip
+                  title={
+                    <Typography color="inherit" variant="caption">
+                      {t('Create Temporary Patient')}
+                    </Typography>
+                  }
+                >
+                  <IconButton sx={addPatientStyle} onClick={() => setTempPatient(!tempPatient)}>
+                    <AddIcon />
+                  </IconButton>
+                </HtmlTooltip>
+              )}
+              <Box className="pType">
+                <MuiAutoComplete
+                  name="patient_type"
+                  label={t('Bill Type')}
+                  disableClearable={true}
+                  isRequired={true}
+                  disabled={singleApptData?.id}
+                  list={pTypeList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option}
+                  changehandler={(newValue) => handleTypeOfPatient(newValue)}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Box>
+            </Grid>
+            {tempPatient && <ApptTempPatientFields control={control} setValue={setValue} watch={watch} />}
+            <Grid item xs={12} md={4}>
               <MuiAutoComplete
-                name="patient_type"
-                label={t('Bill Type')}
+                name="staff_id"
+                label={t('practitioner')}
                 disableClearable={true}
                 isRequired={true}
-                disabled={singleApptData?.id}
-                list={pTypeList}
-                isOptionEqualToValue={(option, value) => option === value}
-                getOptionLabel={(option) => option}
-                changehandler={(newValue) => handleTypeOfPatient(newValue)}
+                disabled={viewOnly}
+                list={apptStaffList}
+                getOptionLabel={(option) => option?.name || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                changehandler={(newValue) => handleApptPractitioner(newValue)}
                 control={control}
                 rules={{
                   required: true,
                 }}
               />
-            </Box>
-          </Grid>
-          {tempPatient && <ApptTempPatientFields control={control} setValue={setValue} watch={watch} />}
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="staff_id"
-              label={t('practitioner')}
-              disableClearable={true}
-              isRequired={true}
-              disabled={viewOnly}
-              list={apptStaffList}
-              getOptionLabel={(option) => option?.name || ''}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              changehandler={(newValue) => handleApptPractitioner(newValue)}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="speciality_id"
-              label={t('speciality')}
-              isRequired={true}
-              disabled={viewOnly}
-              disableClearable={true}
-              list={apptSpList}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              getOptionLabel={(option) => option?.speciality_name || ''}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            {/* <CustomDatePicker
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="speciality_id"
+                label={t('speciality')}
+                isRequired={true}
+                disabled={viewOnly}
+                disableClearable={true}
+                list={apptSpList}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.speciality_name || ''}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              {/* <CustomDatePicker
               label={t('date')}
               selected={watch('date')}
               onChange={(date) => {
                 handleApptDate(date);
               }}
             /> */}
-            <MuiDatePicker
-              name="date"
-              label={t('date')}
-              disabled={viewOnly}
-              inputFormat="dd-MM-yyyy"
-              isRequired={true}
-              handleChange={(newValue) => handleApptDate(newValue)}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="visit_type"
-              label={t('visit_type')}
-              disabled={viewOnly}
-              disableClearable={true}
-              placeholder="Choose"
-              isOptionEqualToValue={(option, value) => option === value}
-              list={visitTypeList}
-              getOptionLabel={(option) => option}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="appointment_type"
-              label={t('appointment_type')}
-              isRequired={true}
-              disableClearable={true}
-              disabled={viewOnly}
-              placeholder="Choose"
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              list={apptTypeList}
-              getOptionLabel={(option) => option?.name || ''}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="appointment_status"
-              label={t('appointment_status')}
-              isRequired={true}
-              disableClearable={true}
-              disabled={viewOnly || !appointment_status?.edit}
-              getOptionDisabled={(option) => {
-                if (filteredStatusArray?.length === 0) {
-                  return true;
-                }
-                return (
-                  !filteredStatusArray.some((status) => status.id === option.id) ||
-                  (option?.is_reschedule && singleApptData?.id)
-                );
-              }}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              list={apptStatusList}
-              getOptionLabel={(option) => option?.name || ''}
-              changehandler={(newValue) => handleApptStatus(newValue)}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <CustomTimePicker
-              label={t('from')}
-              timeValue={watch('start_time')}
-              getValue={handleStartTime}
-              disabled={viewOnly}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="duration"
-              label={t('duration')}
-              isRequired={true}
-              disableClearable={true}
-              disabled={viewOnly}
-              list={calSlotObj?.duration?.split(',')}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
-              changehandler={(newValue) => handleDuration(newValue)}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <CustomTimePicker label={t('to')} disabled={true} timeValue={watch('end_time')} />
-          </Grid>
-          <Grid item xs={12} md={4} display="none">
-            <MuiTextField
-              name="resource"
-              label={t('resource')}
-              disabled={viewOnly}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="service_type"
-              label={t('service_type')}
-              isRequired={true}
-              disableClearable={true}
-              disabled={viewOnly}
-              list={apptServiceTypeList}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              getOptionLabel={(option) => option?.name || ''}
-              getOptionDisabled={(option) => {
-                if (filteredServiceArray?.length === 0) {
-                  return true;
-                }
-                return !filteredServiceArray.some((status) => status.id === option.id);
-              }}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          {showTeleHealthField && (
+              <MuiDatePicker
+                name="date"
+                label={t('date')}
+                disabled={viewOnly}
+                inputFormat="dd-MM-yyyy"
+                isRequired={true}
+                handleChange={(newValue) => handleApptDate(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
             <Grid item xs={12} md={4}>
               <MuiAutoComplete
-                name="telehealth_status"
-                label={'Tele-Health'}
+                name="visit_type"
+                label={t('visit_type')}
                 disabled={viewOnly}
                 disableClearable={true}
                 placeholder="Choose"
                 isOptionEqualToValue={(option, value) => option === value}
-                list={teleHealthList}
+                list={visitTypeList}
                 getOptionLabel={(option) => option}
                 control={control}
                 rules={{
@@ -882,6 +787,147 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 }}
               />
             </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="appointment_type"
+                label={t('appointment_type')}
+                isRequired={true}
+                disableClearable={true}
+                disabled={viewOnly}
+                placeholder="Choose"
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                list={apptTypeList}
+                getOptionLabel={(option) => option?.name || ''}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="appointment_status"
+                label={t('appointment_status')}
+                isRequired={true}
+                disableClearable={true}
+                disabled={viewOnly || !appointment_status?.edit}
+                getOptionDisabled={(option) => {
+                  if (filteredStatusArray?.length === 0) {
+                    return true;
+                  }
+                  return (
+                    !filteredStatusArray.some((status) => status.id === option.id) ||
+                    (option?.is_reschedule && singleApptData?.id)
+                  );
+                }}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                list={apptStatusList}
+                getOptionLabel={(option) => option?.name || ''}
+                changehandler={(newValue) => handleApptStatus(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <CustomTimePicker
+                label={t('from')}
+                timeValue={watch('start_time')}
+                getValue={handleStartTime}
+                disabled={viewOnly}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="duration"
+                label={t('duration')}
+                isRequired={true}
+                disableClearable={true}
+                disabled={viewOnly}
+                list={calSlotObj?.duration?.split(',')}
+                isOptionEqualToValue={(option, value) => option === value}
+                getOptionLabel={(option) => option || ''}
+                changehandler={(newValue) => handleDuration(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <CustomTimePicker label={t('to')} disabled={true} timeValue={watch('end_time')} />
+            </Grid>
+            <Grid item xs={12} md={4} display="none">
+              <MuiTextField
+                name="resource"
+                label={t('resource')}
+                disabled={viewOnly}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="service_type"
+                label={t('service_type')}
+                isRequired={true}
+                disableClearable={true}
+                disabled={viewOnly}
+                list={apptServiceTypeList}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.name || ''}
+                getOptionDisabled={(option) => {
+                  if (filteredServiceArray?.length === 0) {
+                    return true;
+                  }
+                  return !filteredServiceArray.some((status) => status.id === option.id);
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            {showTeleHealthField && (
+              <Grid item xs={12} md={4}>
+                <MuiAutoComplete
+                  name="telehealth_status"
+                  label={'Tele-Health'}
+                  disabled={viewOnly}
+                  disableClearable={true}
+                  placeholder="Choose"
+                  isOptionEqualToValue={(option, value) => option === value}
+                  list={teleHealthList}
+                  getOptionLabel={(option) => option}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12}>
+              <MuiTextField
+                name="comment"
+                label={t('notes')}
+                multiline={true}
+                disabled={viewOnly}
+                rows={2}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <EditNotesTable />}
+            </Grid>
+          </Grid>
+        </Box>
+
           )}
           <Grid item xs={12}>
             <MuiTextField
@@ -908,100 +954,127 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             </AccordionStyle>
           </Grid>}
         </Grid>
+
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
-        <Grid container spacing={2} className="section2">
-          <Grid item xs={12}>
-            {(patient_due_balance?.view || patient_advance_balance?.view) && watch('patient_id')?.id && (
-              <Box sx={apptPatientStyle}>
-                <Typography className="balanceText">{t('patient_balance')}:</Typography>
-                <Typography className="balanceText">
-                  {pAdvance > pDue ? (
-                    <span
-                      style={{
-                        color: 'green',
-                      }}
-                    >{`(${fNumber(pAdvance - pDue)})`}</span>
-                  ) : (
-                    <span
-                      style={{
-                        color: 'red',
-                      }}
-                    >
-                      {fNumber(pDue - pAdvance)}
-                    </span>
+        <Box className="section2">
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              {watch('patient_id')?.id && (
+                <>
+                  {patient_due_balance?.view && (
+                    <Box sx={apptPatientStyle}>
+                      <Typography className="balanceText">{t('Debit')}:</Typography>
+                      <Typography className="balanceText">
+                        <span
+                          style={{
+                            color: 'red',
+                          }}
+                        >{`(${fNumber(pDue)})`}</span>
+                      </Typography>
+                    </Box>
                   )}
-                </Typography>
-              </Box>
-            )}
-            <MuiCheckBox
-              name="allow_sms"
-              label={t('send_sms')}
-              disabled={viewOnly}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              name="send_whatsapp"
-              label={t('send_whatsapp')}
-              disabled={true}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              name="call"
-              label={t('Call')}
-              disabled={true}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              name="send_email"
-              label={t('send_email')}
-              disabled={viewOnly}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              name="patient_confirmed"
-              label={t('patient_confirmed')}
-              disabled={viewOnly}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            {watch('visit_type') !== 'Followup' && (
+                  {patient_advance_balance?.view && (
+                    <Box sx={apptPatientStyle}>
+                      <Typography className="balanceText">{t('Credit')}:</Typography>
+                      <Typography className="balanceText">
+                        <span
+                          style={{
+                            color: 'green',
+                          }}
+                        >
+                          {fNumber(pAdvance)}
+                        </span>
+                      </Typography>
+                    </Box>
+                  )}
+                </>
+              )}
               <MuiCheckBox
-                name="charge_consultation"
-                label={t('charge_consultation')}
-                changehandler={(e) => handleChargeConsultation(e.target.checked)}
-                disabled={viewOnly || singleApptData?.patient_file_type === 'Temporary'}
+                name="allow_sms"
+                label={t('send_sms')}
+                disabled={viewOnly}
                 control={control}
                 rules={{
                   required: false,
                 }}
               />
-            )}
-            <MuiCheckBox
-              name="repeat_appt"
-              label={t('repeate_this_Appt')}
-              disabled={isRepeatAppt?.id || viewOnly}
-              // changehandler={(e) => handleChargeConsultation(e.target.checked)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+              <MuiCheckBox
+                name="send_whatsapp"
+                label={t('send_whatsapp')}
+                disabled={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <MuiCheckBox
+                name="call"
+                label={t('Call')}
+                disabled={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <MuiCheckBox
+                name="send_email"
+                label={t('send_email')}
+                disabled={viewOnly}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <MuiCheckBox
+                name="patient_confirmed"
+                label={t('patient_confirmed')}
+                disabled={viewOnly}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              {watch('visit_type') !== 'Followup' && (
+                <MuiCheckBox
+                  name="charge_consultation"
+                  label={t('charge_consultation')}
+                  changehandler={(e) => handleChargeConsultation(e.target.checked)}
+                  disabled={viewOnly || singleApptData?.patient_file_type === 'Temporary'}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              )}
+              <MuiCheckBox
+                name="repeat_appt"
+                label={t('repeate_this_Appt')}
+                disabled={isRepeatAppt?.id || viewOnly}
+                // changehandler={(e) => handleChargeConsultation(e.target.checked)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              {nxtApptObj && (
+                <Box sx={prvNxtApptStyle}>
+                  <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
+                  <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
+                    {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${fTimeString(nxtApptObj?.start_time)}.`}
+                  </Typography>
+                </Box>
+              )}
+              {prvApptObj && (
+                <Box sx={prvNxtApptStyle}>
+                  <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
+                  <Typography className="txt2Style" onClick={() => handleViewPrvAppt()}>
+                    {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${fTimeString(prvApptObj?.start_time)}.`}
+                  </Typography>
+                </Box>
+              )}
+            </Grid>
           </Grid>
-        </Grid>
+        </Box>
         {watch('repeat_appt') && <RecurringAppt control={control} watch={watch} />}
         <Box className="footerBtnStyle">
           {singleApptData?.id && !viewOnly && (
@@ -1089,8 +1162,8 @@ const detailStyle = {
   marginTop: '1.5rem',
   '.section1': {
     width: {
-      sx: '100%',
-      md: '80%',
+      sm: '100%',
+      md: '76%',
     },
   },
   '.ddStyle': {
@@ -1101,8 +1174,8 @@ const detailStyle = {
   },
   '.section2': {
     width: {
-      sx: '100%',
-      md: '15%',
+      sm: '100%',
+      md: '19%',
     },
     '.MuiFormControlLabel-root': {
       marginRight: '0px',
@@ -1138,6 +1211,24 @@ export const apptPatientStyle = {
     fontSize: '14px',
     fontSize: '12px',
     textTransform: 'capitalize',
+  },
+};
+
+export const prvNxtApptStyle = {
+  '.txt1Style': {
+    fontSize: '12px',
+    fontWeight: '500',
+  },
+  '.txt2Style': {
+    fontSize: '10px',
+    color: '#000',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    '&:hover': {
+      color: ' #fe506a !important',
+      // fontWeight: '500',
+      cursor: 'pointer',
+    },
   },
 };
 

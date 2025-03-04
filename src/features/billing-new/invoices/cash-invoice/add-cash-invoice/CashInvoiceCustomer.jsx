@@ -17,7 +17,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
   const viewOnly = state?.isView;
   const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
 
-  console.log(SOInvData);
+  // console.log(SOInvData);
 
   const handleInvCustomer = (newValue) => {
     dispatch(handleCashInvoiceStatus(true));
@@ -93,7 +93,9 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
+
             disabled={SOInvData?.zatca_status_info !== "Not Reported" && SOInvData?.zatca_status_info}
+
             label={t('edit_date_and_time')}
             control={control}
             rules={{

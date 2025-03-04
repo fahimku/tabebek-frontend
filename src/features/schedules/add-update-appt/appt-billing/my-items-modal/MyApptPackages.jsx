@@ -10,9 +10,10 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import moment from 'moment';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptStaffPrice, GetApptMyPackages } from '../../config/AddUpdateApptApi';
-import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
+import { handleApptBulkServices, handleApptData, handleAptFrom, setApptModal } from '../../config/AddUpdateApptSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { handleMyPkgStatus } from './MyApptServices';
+import { useNavigate } from 'react-router-dom';
 
 const isExpiredPkg = (row) => {
   if (row?.expiry_date) {
@@ -185,9 +186,10 @@ const InnerPackageServices = ({ selectedItem }) => {
   );
 };
 
-const MyApptPackages = () => {
+const MyApptPackages = ({ close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const navigate = useNavigate();
   const { control, setValue, watch } = useForm({
     defaultValues: {
       search: '',
@@ -253,6 +255,31 @@ const MyApptPackages = () => {
     {
       name: t('Order No.'),
       sortable: false,
+      cell: (row) => {
+        return (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/billing/view-service-order/${row?.service_order_id}`, {
+                state: {
+                  isView: true,
+                  status: 'Approved',
+                },
+              });
+              dispatch(handleAptFrom(''));
+              dispatch(
+                handleApptData({
+                  check: 'reset',
+                })
+              );
+              dispatch(setApptModal(false));
+              close();
+            }}
+          >
+            {`SO - ${row?.order_number || ''}`}
+          </Box>
+        );
+      },
       selector: (row) => `SO - ${row?.order_number || ''}` || '-',
     },
     {

@@ -13,7 +13,7 @@ import { getFixedAmount } from 'src/constants/helper';
 import { GetCIAdvancePayments } from '../config/CashInvoiceApi';
 import { t } from 'i18next';
 
-const InvAdvancePaymentTable = ({ tableData, viewOnly, loading , soId}) => {
+const InvAdvancePaymentTable = ({ tableData, viewOnly, loading, soId }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -136,61 +136,59 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading , soId}) => {
       omit: false,
       selector: (row) => row?.unallocated_amount || '',
     },
-    {
-      name: t('allocated_amt'),
-      sortable: false,
-      omit: false,
-      selector: (row) => getFixedAmount(row?.allocate_amount) || '',
-    },
     // {
     //   name: t('allocated_amt'),
     //   sortable: false,
     //   omit: false,
-    //   cell: (row, index) => {
-    //     return (
-    //       <Box
-    //         sx={{
-    //           ':hover': {
-    //             display: 'flex',
-    //             justifyContent: 'center',
-    //             alignItems: 'center',
-    //             border: viewOnly ? '' : '.3px solid #c5c5c5',
-    //             height: '100%',
-    //           },
-    //         }}
-    //       >
-    //         <MuiTextField
-    //           inputValue={getFixedAmount(row?.allocate_amount)}
-    //           type="number"
-    //           // disabled={viewOnly}
-    //           disabled={true}
-    //           changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}
-    //         />
-    //       </Box>
-    //     );
-    //   },
-    //   conditionalCellStyles: [
-    //     {
-    //       when: (row) => row?.allocate_amount >= 0,
-    //       style: {
-    //         padding: '0',
-    //       },
-    //     },
-    //   ],
-    //   selector: (row) => row?.english_description || '',
+    //   selector: (row) => getFixedAmount(row?.allocate_amount) || '',
     // },
+    {
+      name: t('allocated_amt'),
+      sortable: false,
+      omit: false,
+      cell: (row, index) => {
+        return (
+          <Box
+            sx={{
+              ':hover': {
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                border: viewOnly ? '' : '.3px solid #c5c5c5',
+                height: '100%',
+              },
+            }}
+          >
+            <MuiTextField
+              inputValue={getFixedAmount(row?.allocate_amount)}
+              type="number"
+              disabled={viewOnly}
+              // disabled={true}
+              changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}
+            />
+          </Box>
+        );
+      },
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.allocate_amount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      selector: (row) => row?.english_description || '',
+    },
   ];
 
-  console.log(tableData,"tableData");
-  console.log(soId,"soId");
-  const filteredData = tableData.filter(item => item?.service_order_id === soId);
-  
+  // const filteredData = tableData.filter((item) => item?.service_order_id === soId); // commented because now is filter is going from backend.
+
   return (
     <Box sx={tableInputStyle}>
       <StyledDataTable
         title=""
         columns={tableColums}
-        data={filteredData || []}
+        data={tableData || []}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         direction="auto"
@@ -208,7 +206,7 @@ const CashInvoiceAdvancePayment = () => {
   const viewOnly = state?.isView;
   const { ciAdvancePaymentsList, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { id } = useParams();
-  const theme = useTheme();  
+  const theme = useTheme();
 
   const [loading, setLoading] = useState(false);
 
@@ -272,7 +270,12 @@ const CashInvoiceAdvancePayment = () => {
               </Grid>
             )}
             <Grid item xs={12}>
-              <InvAdvancePaymentTable tableData={ciAdvancePaymentsList} loading={loading} viewOnly={viewOnly} soId={state?.soId}/>
+              <InvAdvancePaymentTable
+                tableData={ciAdvancePaymentsList}
+                loading={loading}
+                viewOnly={viewOnly}
+                soId={state?.soId}
+              />
             </Grid>
           </Grid>
         </AccordionDetails>
