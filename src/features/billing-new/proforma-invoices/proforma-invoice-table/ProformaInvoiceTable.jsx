@@ -4,7 +4,7 @@ import { getDateFormate } from 'src/constants/helper';
 import { Box, IconButton, Typography } from '@mui/material';
 import { getInvoiceType } from '../../utils/invoicetype';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { customStyles } from '../../invoices/invoice-table';
+import { customStyles, ZatcaStatus } from '../../invoices/invoice-table';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PerformaTableAccordion from './PerformaTableAccordion';
 import PerformaTableAction from './PerformaTableAction';
@@ -102,9 +102,8 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
                 navigate(`/patient/update/${row?.patient_id}`);
               }}
             >
-              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-                row?.patient_information?.middle_name || ''
-              } ${row?.patient_information?.family_name || ''} `}
+              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+                } ${row?.patient_information?.family_name || ''} `}
             </Box>
           </HtmlTooltip>
         );
@@ -163,7 +162,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
         getInvoiceType(row?.invoice_type) === 'Credit'
           ? row?.credit_invoice_information?.credit_receivable
           : // : row?.performa_invoice_information?.insurance_receivable, waheed sir said to change
-            row?.performa_invoice_information?.net_insurance_receivable,
+          row?.performa_invoice_information?.net_insurance_receivable,
       style: {
         minWidth: '0 !important',
       },

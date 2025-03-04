@@ -126,7 +126,7 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
           <MuiSelect
             name="order_type"
             label={t('order_type')}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             //  value={status} changeHandler={(newValue) => setStatus(newValue)}
             changeHandler={() => {
               dispatch(handleServiceOrderStatus(true));

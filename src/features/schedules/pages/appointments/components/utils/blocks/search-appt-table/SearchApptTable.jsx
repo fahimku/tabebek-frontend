@@ -310,7 +310,34 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         }}
       >
         <div>{row?.service_type_information?.name}</div>
-        &nbsp; <div>{` ${row?.duration}m`}</div>
+        &nbsp; <div style={{ display: "flex", alignItems: "center", gap: 0.5 }}>{` ${row?.duration}m`}
+
+          {row?.services && row?.services?.length > 0 && <Tooltip title="Consumed Session" arrow>
+            <Box
+              sx={{
+                width: 20,
+                height: 20,
+                borderRadius: "50%",
+                backgroundColor: t => t.palette.primary.main, // MUI primary blue
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 12,
+                fontWeight: "bold",
+                ml: 0.5,
+                cursor: "pointer",
+                "&:hover": {
+                  backgroundColor: t => t.palette.primary.dark, // Darker blue on hover
+                },
+              }}
+            >
+              {row?.services.reduce((sum, service) => {
+                return sum + (service.inv_qty || 0);
+              }, 0)}
+            </Box>
+          </Tooltip>}
+        </div>
       </Box>
     );
     const handleNotesShow = (event) => {
@@ -428,9 +455,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           navigate(`/patient/update/${row?.patient_id}`);
         }}
       >
-        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
-        } ${row?.patient_information?.family_name || ''}`}
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+          } ${row?.patient_information?.family_name || ''}`}
       </Box>
     );
 
@@ -607,8 +633,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       grow: 4,
       cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
         } ${row?.patient_information?.family_name || ''}`,
     },
     {

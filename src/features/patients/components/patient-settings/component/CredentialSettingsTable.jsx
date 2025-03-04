@@ -9,10 +9,11 @@ import { handleCredentialPatient } from 'src/features/patients/config/PatientSli
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
+import moment from 'moment';
 
 const CredentialSettingsTable = ({ filters, tableData, setShow }) => {
     const dispatch = useDispatch();
-    
+
     const handleEdit = (row) => {
         setShow(true);
         dispatch(handleCredentialPatient(row))
@@ -25,54 +26,59 @@ const CredentialSettingsTable = ({ filters, tableData, setShow }) => {
             selector: (row) => row?.user_id || '-',
             cell: (row) => {
                 return (
-                    <Box className="styledLink" onClick={()=>handleEdit(row)}>
-                        { row.user_information?.name || '-'}
+                    <Box className="styledLink" onClick={() => handleEdit(row)}>
+                        {row.user_information?.name || '-'}
                     </Box>
                 );
             },
-            
+
         },
         {
             name: t('business_unit'),
             sortable: false,
             omit: false,
-            selector: (row) => row?.business_unit_id || '-',
-            cell: (row) => <CustomTableCell value={row?.business_unit_id || ''} />,
+            selector: (row) => row?.business_unit_information?.name || '-',
+        },
+        {
+            name: t('Created By'),
+            sortable: false,
+            omit: false,
+            selector: (row) => row?.created_information?.name || '-',
         },
         {
             name: t('Expiry Date'),
             sortable: false,
             omit: false,
-            selector: (row) => row?.expiry_date || '-',
+            selector: (row) => moment(row?.expiry_date).format("DD-MM-YYYY") || '-',
         },
-        
+
         {
             name: t('action'),
             cell: (row) => (
-                <CredentialSettingsTableAction row={row} setShow={setShow}  />
+                <CredentialSettingsTableAction row={row} setShow={setShow} />
             ),
             allowOverflow: true,
             button: true,
         },
     ];
-  return (
-      <>
-          <DataTable
-              title={filters}
-              columns={tableColums}
-              data={tableData}
-              pagination
-              paginationServer
-              direction='auto'
-              responsive 
-              subHeaderAlign='right'
-              subHeaderWrap
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-      </>
-  )
+    return (
+        <>
+            <DataTable
+                title={filters}
+                columns={tableColums}
+                data={tableData}
+                pagination
+                paginationServer
+                direction='auto'
+                responsive
+                subHeaderAlign='right'
+                subHeaderWrap
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+            />
+        </>
+    )
 }
 
 export default CredentialSettingsTable

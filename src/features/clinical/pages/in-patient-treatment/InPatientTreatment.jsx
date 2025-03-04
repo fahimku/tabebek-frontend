@@ -23,7 +23,7 @@ import {
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
-  handleOpenMedicalHistory
+  handleOpenMedicalHistory,
 } from '../../config/ClinicalSlice';
 import {
   CreateAptNotes,
@@ -63,6 +63,8 @@ import UnSavedChangedDialog from './components/UnSavedChangedDialog';
 import TreatmentConsentForms from './components/consent-forms';
 import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import PatientMedicalHistory from 'src/features/patients/components/patient-medical-history/PatientMedicalHistory';
+import useFileAccess from 'src/hooks/useFileAccess';
+import FileAccessPasswordModal from 'src/features/patients/components/FileAccessPasswordModal';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -72,7 +74,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const patientId = pathname?.split('/')[4];
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-
   const {
     vital_sign,
     vitalSignsList,
@@ -95,10 +96,16 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
     isOpenMedicalRecord,
-    isOpenMedicalHistory
+    isOpenMedicalHistory,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
+
+  const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
+    SingleAptClinicObj?.patient_file_credential_status,
+    SingleAptClinicObj?.user_patient_file_access
+  );
+  console.log({ hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal });
 
   const {
     clinical_vital_signs_module,
@@ -452,19 +459,21 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
       setValue('search_template', null);
       // dispatch(GetTreatmentNotes(aptId));
-      dispatch(ViewPatientTemplate({
-        business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-        patient_id: SingleAptClinicObj?.id || '',
-        practitioner_id: SingleAptClinicObj?.staff_id || '',
-        specialty_id: SingleAptClinicObj?.speciality_id || '',
-        appointment_id: aptId || '',
-        template_id:"",
-        template_type:"",
-        start_date:"",
-        end_date:"",
-        start_point:0,
-        limit:100000
-      }));
+      dispatch(
+        ViewPatientTemplate({
+          business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+          patient_id: SingleAptClinicObj?.id || '',
+          practitioner_id: SingleAptClinicObj?.staff_id || '',
+          specialty_id: SingleAptClinicObj?.speciality_id || '',
+          appointment_id: aptId || '',
+          template_id: '',
+          template_type: '',
+          start_date: '',
+          end_date: '',
+          start_point: 0,
+          limit: 100000,
+        })
+      );
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
@@ -733,6 +742,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     dispatch(storeAppointmentID(aptId));
   }, []);
 
+  useEffect(() => {
+    if (hasAccess) {
+      setHasAccess(false);
+      dispatch(handleOpenMedicalRecord(true));
+    }
+  }, [hasAccess]);
+
   const patientTreatmentList = [
     {
       title: 'Vital Signs',
@@ -932,7 +948,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const contentStyle = {
     width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
-  };  
+  };
 
   const disabledStatus =
     noEdit ||
@@ -972,7 +988,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 // disabled={disabledStatus}
                 width="9rem"
                 height="2rem"
-                onClick={() => dispatch(handleOpenMedicalRecord(true))}
+                onClick={() => {
+                  checkAccess();
+                }}
               />
               <MuiSubmitBtn
                 text="Save as draft"
@@ -1013,8 +1031,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                       .unwrap()
                       .then(({ data }) => {
                         if (data.success) {
-                          console.log(data,"data");
-                          
+                          console.log(data, 'data');
+
                           // console.log('data', data);
                           setPrintData(data?.data);
                           dispatch(
@@ -1192,16 +1210,23 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       {isOpenMedicalHistory && (
         <MuiSideModal
           width={75}
-          title={t("Medical History")}
+          title={t('Medical History')}
           open={isOpenMedicalHistory}
           close={() => {
-            dispatch(handleOpenMedicalHistory(false))
+            dispatch(handleOpenMedicalHistory(false));
           }}
         >
           <PatientMedicalHistory />
         </MuiSideModal>
       )}
       <UnSavedChangedDialog openDialog={openDialog} handleSaveAsDraft={handleSavedAsDraft} handleClose={handleClose} />
+      <FileAccessPasswordModal
+        pID={patientId}
+        buID={buInfo?.id}
+        setHasAccess={setHasAccess}
+        showPasswordModal={showPasswordModal}
+        closePasswordModal={closePasswordModal}
+      />
     </>
   );
 };

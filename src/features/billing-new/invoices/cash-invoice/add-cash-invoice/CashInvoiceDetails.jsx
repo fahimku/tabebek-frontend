@@ -111,7 +111,7 @@ const CashInvoiceDetails = () => {
             pInfo?.first_name || ''
           } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           setValue('patient_id', pName);
-          setValue('bill_type', pInfo?.bill_type);
+          setValue('bill_type', newObj?.bill_type || newObj?.actual_type);
           setValue('patient_gender', pInfo?.gender);
           setValue('patient_IqamaID', pInfo?.iqama_id_no);
           setValue('patient_advance_amount', pInfo?.advance_amount);
@@ -201,6 +201,7 @@ const CashInvoiceDetails = () => {
                     newArr.push(item);
                   }
                 });
+                console.log({ newArr });
 
                 dispatch(
                   handleCIAdvance({
@@ -514,7 +515,7 @@ const CashInvoiceDetails = () => {
           setValue('invoice_date', new Date(cdate) || getToday());
           setValue('invoice_time', ctime || currentTime());
           setValue('patient_id', pName);
-          setValue('bill_type', pType);
+          setValue('bill_type', newObj?.bill_type || newObj?.actual_type);
           setValue('patient_gender', pInfo?.gender);
           setValue('patient_IqamaID', pInfo?.iqama_id_no);
           setValue('patient_advance_amount', pInfo?.advance_amount);
@@ -743,7 +744,7 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
-  console.log({ tes: state?.section_type });
+  // console.log({ tes: state?.section_type });
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;

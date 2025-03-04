@@ -1,5 +1,5 @@
 import { Add } from '@mui/icons-material';
-import {  Button, Grid,  } from '@mui/material'
+import { Button, Grid, } from '@mui/material'
 import { t } from 'i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -20,21 +20,21 @@ const CredienticalSettings = () => {
   console.log(credentialpatients)
   const { control, watch } = useForm({
     defaultValues: {
-      search:''
+      search: ''
     }
   })
-  
+
   const [show, setShow] = useState(false);
   const [data, setData] = useState([]);
-  const {id} = useParams()
-  const searchRef = useRef(); 
+  const { id } = useParams()
+  const searchRef = useRef();
   const handleSearchChange = useCallback(
     debounceFunc((newValue) => {
       searchRef.current = newValue;
     }, 1000),
     []
   );
-  
+
   useEffect(() => {
     if (id) {
       const body = { patient_id: id };
@@ -56,30 +56,30 @@ const CredienticalSettings = () => {
   }, [watch("search"), credentialpatients]);
 
 
-   
-  
+
+
 
   const filters = (
-      <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-        <Grid item xs={12} sx={6} md={6} lg={4}>
-          <MuiTextField
-            innerRef={searchRef}
-            name="search"
-            label={t('search')}
-            placeholder={t('search')}
-            required={false}
-            changehandler={(newValue) => handleSearchChange(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
+    <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
+      <Grid item xs={12} sx={6} md={6} lg={4}>
+        <MuiTextField
+          innerRef={searchRef}
+          name="search"
+          label={t('search')}
+          placeholder={t('search')}
+          required={false}
+          changehandler={(newValue) => handleSearchChange(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
       </Grid>
-    );
+    </Grid>
+  );
   return (
     <>
-      {show ? <AddUpdateCredienticalSettings setShow={setShow}  /> : (
+      {show ? <AddUpdateCredienticalSettings setShow={setShow} /> : (
         <>
           <TitleWrapper>
             <HeadTitle></HeadTitle>

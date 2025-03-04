@@ -78,11 +78,11 @@ export const MainContainer = styled(Container)(() => ({
 //   },
 // }));
 
-export const UlDot = styled(Box)(({width , height}) => ({
+export const UlDot = styled(Box)(({ width, height }) => ({
   display: 'inline-block',
-  width:width ||  '4px',
-  height:height || '4px',
-  borderRadius: '50%',  
+  width: width || '4px',
+  height: height || '4px',
+  borderRadius: '50%',
   margin: '0 5px',
   backgroundColor: '#000',
 }));
@@ -703,6 +703,9 @@ export const StyledDataTable = styled(DataTable)`
 
 export const tabBox = {
   borderBottom: 1,
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
   borderColor: 'divider',
   '& .MuiTab-root': {
     textTransform: 'capitalize',
