@@ -130,7 +130,7 @@ const PatientFinInfoNestedTable = ({ selectedItem }) => {
           if (item?.from_section === 'Service Order' || item?.from_section === 'Service Order Amount') {
             var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
             var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;
-            logString = `Receipt No. ${linkedObj?.receipt_information?.receipt_number || ''} Paid Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
+            logString = `Order No. ${linkedObj?.service_order_information?.order_number || ''} / Receipt No. ${linkedObj?.receipt_information?.receipt_number || ''}, Paid Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
           } else if (item?.from_section === 'Credit Note') {
             var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
             var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;
@@ -153,6 +153,10 @@ const PatientFinInfoNestedTable = ({ selectedItem }) => {
             var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
             var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;
             logString = `Receipt No. ${linkedObj?.receipt_information?.receipt_number || ''}, Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
+          } else if (item?.from_section === 'Service Order Advance Amount') {
+            var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
+            var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;
+            logString = `Order No. ${linkedObj?.service_order_information?.order_number || ''} Paid Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
           }
 
           return (

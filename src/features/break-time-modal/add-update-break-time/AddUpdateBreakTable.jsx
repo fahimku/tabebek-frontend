@@ -50,17 +50,18 @@ const BreakDuration = ({ row, index }) => {
   const dispatch = useDispatch();
 
   const handleDurationChange = (newValue) => {
-    var dValue = newValue <= 5 ? 5 : newValue;
+    // var dValue = newValue % 5 === 0 ? newValue : Math.ceil(newValue / 5) * 5;
+    // console.log({ dValue, newValue });
     dispatch(
       handleSlots({
         check: 'EDIT',
-        value: dValue,
+        value: newValue,
         index,
         target: 'duration',
       })
     );
     var startTime = moment(row.start_time, 'h:mm A');
-    var endTime = startTime.clone().add(dValue, 'minutes');
+    var endTime = startTime.clone().add(newValue, 'minutes');
     var endTimeStr = endTime.format('hh:mm A');
 
     dispatch(
@@ -80,6 +81,10 @@ const BreakDuration = ({ row, index }) => {
         type="number"
         inputValue={row?.duration}
         changehandler={(newValue) => handleDurationChange(newValue)}
+        handleBlur={(newValue) => {
+          var dValue = newValue % 5 === 0 ? newValue : Math.ceil(newValue / 5) * 5;
+          handleDurationChange(dValue);
+        }}
       />
     </>
   );

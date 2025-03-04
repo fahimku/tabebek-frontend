@@ -247,7 +247,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     var endTime = startTime.clone().add(durationMinutes, 'minutes');
 
     // Check if endTime is exactly 12:00 AM
-    if (endTime.format('hh:mm A') === '12:00 AM') {
+    if (endTime.format('hh:mm A') === '12:00 AM' && startTime.format('A') === 'PM') {
       endTime = endTime.clone().set({ hour: 23, minute: 59 }); // Set to 11:59 PM
     }
 
@@ -259,7 +259,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     var startTime = moment(watch('start_time'), 'h:mm A');
     var endTime = startTime.clone().add(newValue, 'minutes');
     // Check if endTime is exactly 12:00 AM
-    if (endTime.format('hh:mm A') === '12:00 AM') {
+    if (endTime.format('hh:mm A') === '12:00 AM' && startTime.format('A') === 'PM') {
       endTime = endTime.clone().set({ hour: 23, minute: 59 }); // Set to 11:59 PM
     }
     var endTimeStr = endTime.format('hh:mm A');
@@ -353,10 +353,25 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
     }
+    var startTime = moment(data?.start_time, 'h:mm A');
     var endTime = moment(data?.end_time, 'h:mm A');
 
-    // Check if endTime is on the next day (after 11:59 PM)
-    if (endTime.format('A') === 'AM' && endTime.hour() === 0 && endTime.minute() > 0) {
+    // // Case 1: Allow appointments starting and ending on the same day
+    // if (startTime.format('A') === 'AM' && endTime.format('A') === 'AM') {
+    //   console.log('Valid appointment (AM to AM)');
+    // } else if (startTime.format('A') === 'PM' && endTime.format('A') === 'PM') {
+    //   console.log('Valid appointment (PM to PM)');
+    // }
+    // // Case 2: Allow appointments that start at 12:00 AM and go into AM hours
+    // else if (startTime.format('hh:mm A') === '12:00 AM' && endTime.format('A') === 'AM') {
+    //   console.log('Valid appointment (12:00 AM to AM)');
+    // }
+    // Case 3: Block appointments that go from PM into the next day (e.g., 11:50 PM - 12:15 AM)
+    if (
+      startTime.format('A') === 'PM' &&
+      endTime.format('A') === 'AM'
+      // endTime.format('A') === 'AM' && endTime.hour() === 0 && endTime.minute() > 0
+    ) {
       toast.warn('End time cannot be on the next day!');
       return;
     }
@@ -439,8 +454,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 if (data?.success) {
                   setData(data?.data);
 
-                  setValue("comment", "")
-
+                  setValue('comment', '');
                 }
               });
 
@@ -501,7 +515,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              setValue("comment", "")
+              setValue('comment', '');
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
@@ -521,9 +535,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-
-              setValue("comment", "");
-              dispatch(ViewSingleAppt(data?.data?.id))
+              setValue('comment', '');
+              dispatch(ViewSingleAppt(data?.data?.id));
 
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
@@ -922,39 +935,20 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 }}
               />
             </Grid>
+          </Grid>
+          {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && (
             <Grid item xs={12}>
-              {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <EditNotesTable />}
+              <AccordionStyle>
+                <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
+                  <HeadTitle>Notes</HeadTitle>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <EditNotesTable setData={setData} />
+                </AccordionDetails>
+              </AccordionStyle>
             </Grid>
-          </Grid>
-        </Box>
-
           )}
-          <Grid item xs={12}>
-            <MuiTextField
-              name="comment"
-              label={t('notes')}
-              multiline={true}
-              disabled={viewOnly}
-              rows={2}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && <Grid item xs={12}>
-            <AccordionStyle>
-              <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
-                <HeadTitle>Notes</HeadTitle>
-              </AccordionSummary>
-              <AccordionDetails>
-                <EditNotesTable setData={setData} />
-
-              </AccordionDetails>
-            </AccordionStyle>
-          </Grid>}
-        </Grid>
-
+        </Box>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Box className="section2">
           <Grid container spacing={2}>
@@ -1056,22 +1050,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                   required: false,
                 }}
               />
-              {nxtApptObj && (
-                <Box sx={prvNxtApptStyle}>
-                  <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
-                  <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
-                    {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${fTimeString(nxtApptObj?.start_time)}.`}
-                  </Typography>
-                </Box>
-              )}
-              {prvApptObj && (
-                <Box sx={prvNxtApptStyle}>
-                  <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
-                  <Typography className="txt2Style" onClick={() => handleViewPrvAppt()}>
-                    {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${fTimeString(prvApptObj?.start_time)}.`}
-                  </Typography>
-                </Box>
-              )}
             </Grid>
           </Grid>
         </Box>
@@ -1106,6 +1084,32 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             </Button>
           )}
         </Box>
+      </Box>
+      <Box mb={1}>
+        {nxtApptObj && (
+          <Box sx={prvNxtApptStyle}>
+            <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
+            <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
+              {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
+              <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
+                {nxtApptObj?.appt_status_information?.name || ''}
+              </span>
+              {`.`}
+            </Typography>
+          </Box>
+        )}
+        {prvApptObj && (
+          <Box sx={prvNxtApptStyle}>
+            <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
+            <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
+              {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
+              <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
+                {prvApptObj?.appt_status_information?.name || ''}
+              </span>
+              {`.`}
+            </Typography>
+          </Box>
+        )}
       </Box>
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
@@ -1216,11 +1220,11 @@ export const apptPatientStyle = {
 
 export const prvNxtApptStyle = {
   '.txt1Style': {
-    fontSize: '12px',
+    fontSize: '13px',
     fontWeight: '500',
   },
   '.txt2Style': {
-    fontSize: '10px',
+    fontSize: '12px',
     color: '#000',
     textDecoration: 'none',
     cursor: 'pointer',

@@ -10,7 +10,7 @@ import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
 import { toSeconds } from 'src/constants/helper';
 
 const listFunc = (lastOne, list, check) => {
-  var timeList = [];
+  var timeList = [];  
   if (!lastOne) return list;
   else if (list?.length !== 0) {
     list?.map((bItem) => {

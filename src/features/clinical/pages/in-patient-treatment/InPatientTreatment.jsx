@@ -105,7 +105,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     SingleAptClinicObj?.patient_file_credential_status,
     SingleAptClinicObj?.user_patient_file_access
   );
-  console.log({ hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal });
 
   const {
     clinical_vital_signs_module,
