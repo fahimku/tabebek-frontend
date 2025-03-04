@@ -31,6 +31,7 @@ const ArchiveTempNoteList = () => {
     limit: 10,
     search: '',
     status: 'Archive',
+    template_type: ""
   };
 
   const fetchList = () => {

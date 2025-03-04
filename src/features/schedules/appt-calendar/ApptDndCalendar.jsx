@@ -71,6 +71,8 @@ const ApptDndCalendar = () => {
     staffRosterObj,
   } = useSelector((state) => state.ApptCalendarSlice);
 
+  const { WaitingAppointmentFilters } =
+    useSelector((state) => state.WaitingAppointmentSlice);
   // const ptAppt =
   //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
   // const ptValue = Number(ptAppt[0] || 0);
@@ -79,17 +81,22 @@ const ApptDndCalendar = () => {
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
+  console.log(WaitingAppointmentFilters)
+
   const [openClassAppt, setOpenClassAppt] = useState(false);
   const [openWAppt, setOpenWAppt] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [movedEvent, setMovedEvent] = useState(null);
   const [dragShow, setDragShow] = useState(false);
 
+
   const doctorList = apptFilterObj?.staff_id?.map((item) => {
     var wCount = apptDocWaitingList?.find((i) => i?.resourceId === item?.id)?.waiting_count || 0;
     const singleCount = apptCount[item?.id] || 0;
     const handleWCount = () => {
       dispatch(handleWaitingAppointmentsFilters({ check: 'staff_id', value: item }));
+      dispatch(handleWaitingAppointmentsFilters({ check: 'start_date', value: selectedDay }));
+      dispatch(handleWaitingAppointmentsFilters({ check: 'end_date', value: selectedDay }));
       setOpenWAppt(true);
     };
     return {

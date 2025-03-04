@@ -210,13 +210,13 @@ const InvServiceSalesReport = () => {
       .then(({ data }) => {
         if (data?.success) {
           const flattenedArray = data?.data && data?.data?.length > 0 && data?.data?.reduce((result, row) => {
-
+            const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
             result.push([
               moment(row?.invoice_date).format("DD-MM-YYYY") || "",
               `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.patient_name || ''}`,
               row?.patient_information?.iqama_id_no,
               row?.patient_information?.country_information?.name,
-              selectedBranches?.map(item => item?.name).join(","),
+              buInfo(row)?.name || "",
               row?.invoice_number ? `INV - ${row?.invoice_number}` : `PRO - ${row?.performa_number}` || '-',
               row?.service_code || '-',
               row?.service_description_english || '',

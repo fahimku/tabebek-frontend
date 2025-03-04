@@ -119,7 +119,8 @@ export const SingleInvoiceView = createAsyncThunk('invoice/SingleInvoiceView', a
   return result;
 });
 export const VerifyInvoice = createAsyncThunk('invoice/VerifyInvoice', async (id) => {
-  let result = await AsyncInstance.get(`invoice-verify-status/${id}`)
+  let result = await apiInstance
+    .get(`invoice-verify-status/${id}`)
     .then((response) => {
       return response;
     })

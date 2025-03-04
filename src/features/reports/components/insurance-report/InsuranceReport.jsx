@@ -208,8 +208,8 @@ const InsuranceReport = () => {
       insurance_id: watch('insurance_id')?.id || '',
       start_date: getDateFormate(watch('start_date')),
       end_date: getDateFormate(watch('end_date')),
-      start_point:0,
-      limit:totalRows
+      start_point: 0,
+      limit: totalRows
     };
 
     dispatch(GetInsuranceReport(body))
@@ -263,8 +263,8 @@ const InsuranceReport = () => {
               row?.performa_number || '',
               fInvDate || '',
               row?.practitioners?.map(item => item?.license_no) || '',
-              row?.invoice_information?.practitioner_info || '',
-              spInfo?.specialityName || '',
+              row?.practitioners[0]?.name || '',
+              row?.practitioners[0]?.speciality?.name || '',
               row?.chief_complaints[0]?.chief_complaint || '',
               'O' || '',
               '',
@@ -282,7 +282,7 @@ const InsuranceReport = () => {
               '',
               '',
               '',
-              visitType,
+              '1',
               '',
               '',
               '',
@@ -322,7 +322,7 @@ const InsuranceReport = () => {
               seq || '',
               row?.performa_number || '',
               row?.service_code || '',
-              row?.attendance_count || 0,
+              row?.attendance_count,
               row?.service_description_english || '',
               '',
               fInvDate || '',
@@ -358,7 +358,7 @@ const InsuranceReport = () => {
           mainObj?.reduce((result, row, index) => {
             var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
             const seq = isInvIdSame ? index : index + 1;
-            result.push([seq || '', row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '',""]);
+            result.push([seq || '', row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '', ""]);
             return result;
           }, []);
 
@@ -388,7 +388,7 @@ const InsuranceReport = () => {
     body.start_date = 0;
     body.limit = 10;
   };
-  
+
 
   const filters = (
     <Grid
@@ -435,7 +435,7 @@ const InsuranceReport = () => {
           name="start_date"
           label={t('Start date')}
           selected={watch("start_date")}
-          onChange={newValue => setValue("start_date",newValue)}
+          onChange={newValue => setValue("start_date", newValue)}
           control={control}
           rules={{
             required: false,
@@ -447,7 +447,7 @@ const InsuranceReport = () => {
           name="end_date"
           label={t('End Date')}
           selected={watch("end_date")}
-          onChange={newValue => setValue("end_date",newValue)}
+          onChange={newValue => setValue("end_date", newValue)}
           control={control}
           rules={{
             required: false,
