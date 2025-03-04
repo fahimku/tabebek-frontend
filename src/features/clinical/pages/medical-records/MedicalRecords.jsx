@@ -40,6 +40,7 @@ import { handleClinicalReset } from '../../config/ClinicalSlice';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
+import { fTimeString } from 'src/utils/formatTime';
 
 const MedicalRecords = ({ close }) => {
   const dispatch = useDispatch();
@@ -156,6 +157,32 @@ const MedicalRecords = ({ close }) => {
       omit: false,
       selector: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
       cell: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
+    },
+    {
+      name: t('speciality'),
+      sortable: false,
+      omit: false,
+      grow: 2,
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
+      selector: (row) => row?.speciality_information?.speciality || '-',
+    },
+    {
+      name: t('time'),
+      sortable: false,
+      omit: false,
+      grow: 3,
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
+      ),
+      selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
+    },
+    {
+      name: t('status'),
+      sortable: false,
+      omit: false,
+      // cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
+      cell: (row, index) => row?.appt_status_information?.name || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
     },
     // {
     //   name: 'Specialist / Doctor Name',
