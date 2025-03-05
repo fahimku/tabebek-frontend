@@ -28,6 +28,7 @@ import {
   handleAptFrom,
   handleBillPackageService,
   handleCalSlot,
+  handleNote,
   handleStaffRosterBreak,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
@@ -45,7 +46,7 @@ import { AccordionStyle, HeadTitle, HtmlTooltip } from 'src/services/shared/shar
 import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 import EditNotesTable from './EditNotesTable';
-import { ExpandMore } from '@mui/icons-material';
+import { Add, ExpandMore } from '@mui/icons-material';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
@@ -667,6 +668,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const matchedStaff = apptStaffList?.find((staff) => staff?.id === watch('staff_id')?.id);
   const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
 
+
+
   return (
     <>
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
@@ -922,7 +925,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 />
               </Grid>
             )}
-            <Grid item xs={12}>
+            {!singleApptData || singleApptData?.notes?.length === 0 && <Grid item xs={12}>
               <MuiTextField
                 name="comment"
                 label={t('notes')}
@@ -934,19 +937,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                   required: false,
                 }}
               />
-            </Grid>
+            </Grid>}
           </Grid>
           {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && (
-            <Grid item xs={12}>
-              <AccordionStyle>
-                <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
-                  <HeadTitle>Notes</HeadTitle>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <EditNotesTable setData={setData} />
-                </AccordionDetails>
-              </AccordionStyle>
-            </Grid>
+            <EditNotesTable />
           )}
         </Box>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
@@ -1091,7 +1085,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-              //  onClick={() => handleViewNxtAppt()}
+            //  onClick={() => handleViewNxtAppt()}
             >
               {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
               <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
@@ -1106,7 +1100,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-              //  onClick={() => handleViewPrvAppt()}
+            //  onClick={() => handleViewPrvAppt()}
             >
               {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
               <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>

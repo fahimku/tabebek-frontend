@@ -38,6 +38,18 @@ export const EditPatientNote = createAsyncThunk('appointment/EditPatientNote', a
 
   return result;
 });
+export const CreatePatientNote = createAsyncThunk('appointment/CreatePatientNote', async (body) => {
+  let result = await apiInstance
+    .post(`create-appointment-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const DeletePatientNote = createAsyncThunk('appointment/DeletePatientNote', async (body) => {
   let result = await apiInstance

@@ -38,6 +38,8 @@ const GeneralSettings = () => {
       edit_finilize_clinical_notes: false,
       allow_future_appt_attendance: false,
       bulk_print_primary_doctor: false,
+      duplicate_approval_number: false,
+      duplicate_payment_reference_number: false,
 
     },
   });
@@ -67,6 +69,8 @@ const GeneralSettings = () => {
           setValue('allow_auto_bulk', data?.allow_auto_bulk);
           setValue('allow_future_appt_attendance', data?.allow_future_appt_attendance);
           setValue('bulk_print_primary_doctor', data?.bulk_print_primary_doctor);
+          setValue('duplicate_approval_number', data?.duplicate_approval_number);
+          setValue('duplicate_payment_reference_number', data?.duplicate_payment_reference_number);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
           setValue('allow_bulk_without_payment', data?.allow_bulk_without_payment);
           setValue('so_by_multiple', data?.so_by_multiple);
@@ -411,7 +415,40 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}  >
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Duplicate Approval Number')}
+                </Typography>
+              </Box>
+
+              <MuiSwitch
+                name="duplicate_approval_number"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}  >
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Duplicate Payment Reference Number')}
+                </Typography>
+              </Box>
+
+              <MuiSwitch
+                name="duplicate_payment_reference_number"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
           </Grid>
+
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn variant="contained" text={t('update')} />
             {/* <MuiSubmitBtn

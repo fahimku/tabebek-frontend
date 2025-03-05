@@ -118,6 +118,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       approval_number: approval_no,
       approval_date: formattedAprDate,
       approval_expiry_date: formattedExpDate,
+      duplicate_approval_number: logedinBusinessunitList[0]?.setting?.duplicate_approval_number || false,
       preauth: preauth || '',
       remarks: remarks,
       item_ids: Array.from(selectedServices).toString(),
