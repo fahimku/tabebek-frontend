@@ -43,7 +43,7 @@ const FormsMain = () => {
       id: 1,
       name: t('My Template'),
       icon: <ContactsIcon />,
-      // to: 'treatment-note-my-templates',
+      to: 'treatment-note-my-templates',
     },
     // {
     //   id: 2,
