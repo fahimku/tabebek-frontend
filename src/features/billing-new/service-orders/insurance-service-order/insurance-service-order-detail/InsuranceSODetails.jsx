@@ -37,7 +37,6 @@ const InsuranceSODetails = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
 
@@ -119,7 +118,7 @@ const InsuranceSODetails = () => {
                       check: 'REPLACE_ARR',
                       value: doctorList,
                       fValue: null,
-                      type: soPatient?.patient_id?.id_type,
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
 
@@ -129,7 +128,7 @@ const InsuranceSODetails = () => {
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.insurance_customer_information?.coinsurance_maximum,
                       coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
-                      type: soPatient?.patient_id?.id_type,
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
                   setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
@@ -175,6 +174,7 @@ const InsuranceSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type: newObj?.patient_information?.id_type,
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -220,6 +220,7 @@ const InsuranceSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
+                    type: newObj?.patient_information?.id_type,
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -269,7 +270,7 @@ const InsuranceSODetails = () => {
                 check: 'REPLACE_ARR',
                 value: doctorList,
                 fValue,
-                type: soPatient?.patient_id?.id_type,
+                type: newObj?.patient_information?.id_type,
               })
             );
           }

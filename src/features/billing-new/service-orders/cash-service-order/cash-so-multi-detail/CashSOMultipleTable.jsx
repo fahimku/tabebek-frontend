@@ -461,7 +461,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        console.log(row?.services);
+        console.log({ row });
         return (
           <CustomTableCell
             value={

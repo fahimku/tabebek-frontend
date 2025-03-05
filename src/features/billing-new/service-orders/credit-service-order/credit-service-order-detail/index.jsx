@@ -181,6 +181,7 @@ const CreditServiceOrderMain = () => {
                 check: 'list',
                 newList: newObj?.bill_services,
                 fValue,
+                type: newObj?.patient_information?.id_type,
               })
             );
           }
@@ -260,6 +261,7 @@ const CreditServiceOrderMain = () => {
                       check: 'list',
                       newList: billArr,
                       fValue: null,
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
 
@@ -269,7 +271,7 @@ const CreditServiceOrderMain = () => {
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.credit_customer_information?.maximum_payable,
                       coInsPatientShare: newObj?.credit_customer_information?.patient_share,
-                      type: soPatient?.patient_id?.id_type,
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
 
