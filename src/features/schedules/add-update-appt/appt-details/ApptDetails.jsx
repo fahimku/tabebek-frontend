@@ -1085,11 +1085,14 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           )}
         </Box>
       </Box>
-      <Box mb={1}>
+      <Box mb={2} sx={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
         {nxtApptObj && (
           <Box sx={prvNxtApptStyle}>
             <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
-            <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
+            <Typography
+              className="txt2Style"
+              //  onClick={() => handleViewNxtAppt()}
+            >
               {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
               <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
                 {nxtApptObj?.appt_status_information?.name || ''}
@@ -1101,7 +1104,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         {prvApptObj && (
           <Box sx={prvNxtApptStyle}>
             <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
-            <Typography className="txt2Style" onClick={() => handleViewNxtAppt()}>
+            <Typography
+              className="txt2Style"
+              //  onClick={() => handleViewPrvAppt()}
+            >
               {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
               <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
                 {prvApptObj?.appt_status_information?.name || ''}
@@ -1219,6 +1225,7 @@ export const apptPatientStyle = {
 };
 
 export const prvNxtApptStyle = {
+  width: 'fit-content',
   '.txt1Style': {
     fontSize: '13px',
     fontWeight: '500',

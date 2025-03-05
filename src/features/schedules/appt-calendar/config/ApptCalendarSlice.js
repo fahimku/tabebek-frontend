@@ -496,9 +496,11 @@ export const removeBlockedSlot = (blockedSlots, resourceId, start, end) => {
   while (currentTime < endTime) {
     const slotKey = `${currentTime.toISOString()}_${resourceId}`;
     if (updatedBlockedSlots.has(slotKey)) {
+      console.log({ slotKey });
       updatedBlockedSlots.delete(slotKey); // Remove the slot from the map
     }
     currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
   }
+  console.log({ updatedBlockedSlots, blockedSlots });
   return updatedBlockedSlots;
 };

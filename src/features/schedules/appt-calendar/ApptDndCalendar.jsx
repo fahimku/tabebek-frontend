@@ -71,8 +71,7 @@ const ApptDndCalendar = () => {
     staffRosterObj,
   } = useSelector((state) => state.ApptCalendarSlice);
 
-  const { WaitingAppointmentFilters } =
-    useSelector((state) => state.WaitingAppointmentSlice);
+  const { WaitingAppointmentFilters } = useSelector((state) => state.WaitingAppointmentSlice);
   // const ptAppt =
   //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
   // const ptValue = Number(ptAppt[0] || 0);
@@ -81,14 +80,13 @@ const ApptDndCalendar = () => {
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
-  console.log(WaitingAppointmentFilters)
+  // console.log(WaitingAppointmentFilters)
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
   const [openWAppt, setOpenWAppt] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [movedEvent, setMovedEvent] = useState(null);
   const [dragShow, setDragShow] = useState(false);
-
 
   const doctorList = apptFilterObj?.staff_id?.map((item) => {
     var wCount = apptDocWaitingList?.find((i) => i?.resourceId === item?.id)?.waiting_count || 0;
@@ -242,6 +240,19 @@ const ApptDndCalendar = () => {
         // Apply final time adjustments
         setMovedEvent({ event, start, end: endTime.toDate(), allDay });
         setDragShow(true);
+        var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
+        const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === event?.resourceId);
+        const newBlockArr = removeBlockedSlot(blockList, event?.resourceId, start, end);
+        console.log({ newBlockArr, selectedDocObj, start, end });
+        if (selectedDocObj?.allow_multiple_appointments === 0) {
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'list',
+              blockSlots: newBlockArr,
+              obj: selectedRoster?.roster_info,
+            })
+          );
+        }
       }
     },
     [viewType, blockList, CalendarApptList]
@@ -262,30 +273,33 @@ const ApptDndCalendar = () => {
     [CalendarApptList]
   );
 
-  const slotPropGetter = (date, resourceId) => {
-    const slotKey = `${date?.toISOString()}_${resourceId}`;
-    const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === resourceId);
-    if (!selectedRoster?.roster_info?.roster?.available_status) {
-      return {
-        style: {
-          background: 'rgb(216 216 216 / 39%)',
-          borderTop: 'none',
-          pointerEvents: 'none', // Prevent interactions with disabled slots
-          cursor: 'not-allowed',
-        },
-      };
-    } else if (blockList?.has(slotKey)) {
-      return {
-        style: {
-          background: 'rgb(216 216 216 / 39%)',
-          borderTop: 'none',
-          pointerEvents: 'none', // Prevent interactions with disabled slots
-          cursor: 'not-allowed',
-        },
-      };
-    }
-    return {};
-  };
+  const slotPropGetter = useCallback(
+    (date, resourceId) => {
+      const slotKey = `${date?.toISOString()}_${resourceId}`;
+      const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === resourceId);
+      if (!selectedRoster?.roster_info?.roster?.available_status) {
+        return {
+          style: {
+            background: 'rgb(216 216 216 / 39%)',
+            borderTop: 'none',
+            pointerEvents: 'none', // Prevent interactions with disabled slots
+            cursor: 'not-allowed',
+          },
+        };
+      } else if (blockList?.has(slotKey)) {
+        return {
+          style: {
+            background: 'rgb(216 216 216 / 39%)',
+            borderTop: 'none',
+            pointerEvents: 'none', // Prevent interactions with disabled slots
+            cursor: 'not-allowed',
+          },
+        };
+      }
+      return {};
+    },
+    [staffRosterObj, blockList]
+  );
 
   const slotGroupPropGetter = useCallback(
     () => ({
