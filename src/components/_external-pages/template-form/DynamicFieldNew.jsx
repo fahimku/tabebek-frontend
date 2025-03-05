@@ -43,7 +43,7 @@ import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 
-function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate, preview }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
-  const language = templateData?.template_information?.language || templateData?.language;
+  const language = templateData?.template_information?.language || templateData?.language || "english";
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -1972,7 +1972,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               <Box sx={sectionStyle}></Box>
               </>
             )}
-            {question.qType === 'Radio Button' && (<>
+            {question.qType === 'Radio Button' || question.qType === "Radio Button Group" && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -3386,7 +3386,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
       {sectionContent && renderSections(sectionContent, language)}
 
-      <Button
+      {!preview && <Button
         type="submit"
         variant="contained"
         onClick={() => onSubmit()}
@@ -3396,6 +3396,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       >
         {editTemplate ? "Update" : "Submit"}
       </Button>
+      }
     </Box>
   );
 }
