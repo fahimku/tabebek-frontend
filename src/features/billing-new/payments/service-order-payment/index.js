@@ -406,7 +406,8 @@ const AddUpdateServiceOrderPayment = () => {
           // Set table data
           const serviceOrderEntry = {
             type: 'Service Order',
-            name: dObj?.order_number,
+            id: dObj?.id,
+            name: `SO - ${dObj?.order_number}`,
             grand_total: dObj?.net_amount,
             pending_amount: dObj?.pending_amount,
             allocated: dObj?.pending_amount,
