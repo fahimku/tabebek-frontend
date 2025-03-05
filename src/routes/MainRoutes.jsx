@@ -411,6 +411,7 @@ import FormAppointmentTemplate from 'src/components/_external-pages/template-for
 import ReceiptPaymentList from 'src/features/reports/components/billing-reports/receipt-payment-summary/ReceiptPaymentList';
 import InvoiceSummaryReport from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import InvoiceSummaryReportList from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
+import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -514,7 +515,7 @@ const MainRoutes = () => {
             <Route path="consent-forms" element={<ConsentFormsMain />} />
             <Route path="add-update-consent-forms" element={<AddConsentMain />} />
             <Route path="add-update-consent-forms/:id" element={<AddConsentMain />} />
-            <Route path="treatment-note-my-templates" element={<TreatmentNotesTemplatesMain />} />
+            <Route path="treatment-note-my-templates" element={<TreatmentNotesMyTemplatesMain />} />
           </Route>
         </Route>
 

@@ -45,7 +45,7 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       name: t('Template Code'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.id || '-',
+      selector: (row) => row?.template_code ?? '-',
     },
     {
       name: t('no_of_sections'),
@@ -58,6 +58,12 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',
+    },
+    {
+      name: t('Signed Status'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.signed_status ? "Signed" : "Not Signed" || '',
     },
     {
       name: t('action'),
