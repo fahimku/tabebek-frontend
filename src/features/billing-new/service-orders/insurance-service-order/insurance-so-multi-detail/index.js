@@ -197,6 +197,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     else if (isEmptySec) return toast.warn('Please fill section data.');
     else if (isDCode) return toast.warn('Please attach atleast one diagnosis.');
     else if (!watch('cheifComplaint')) return toast.warn('Please add chief Complaint.');
+    else if (!watch('create_date')) return toast.warn('Please , select the create date');
 
     dispatch(setInsSOLoading(true));
     var staffArr = [];

@@ -6,11 +6,16 @@ import EmailIcon from '@mui/icons-material/Email';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { fTimeString } from 'src/utils/formatTime';
+import { t } from 'i18next';
 
 export default function ClinicalPInfoCard() {
   const navigate = useNavigate();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
+  console.log({ SingleAptClinicObj });
+  const prvApptObj = SingleAptClinicObj?.next_previous_appointment?.previous_appt || null;
+  const nxtApptObj = SingleAptClinicObj?.next_previous_appointment?.next_appt || null;
 
   return (
     <Box
@@ -38,11 +43,11 @@ export default function ClinicalPInfoCard() {
           navigate(`/patient/update/${SingleAptClinicObj?.id}`);
         }}
       >
-        <Typography variant="h6" fontWeight="bold" >
-          {SingleAptClinicObj?.name || '-'} 
+        <Typography variant="h6" fontWeight="bold">
+          {SingleAptClinicObj?.name || '-'}
         </Typography>
       </Box>
-      
+
       <Typography variant="body2" color="text.secondary">
         {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
       </Typography>
@@ -65,7 +70,6 @@ export default function ClinicalPInfoCard() {
       </Typography> */}
 
       {/* Contact Information */}
-      {/* <Divider sx={{ my: 2 }} /> */}
       <List dense>
         <ListItem>
           <ListItemIcon>
@@ -86,6 +90,39 @@ export default function ClinicalPInfoCard() {
           <ListItemText primary={SingleAptClinicObj?.email || '-'} />
         </ListItem>
       </List>
+      <Divider sx={{ my: 2 }} />
+      <Box mb={2} sx={{ textAlign: 'left !important' }}>
+        {nxtApptObj && (
+          <Box sx={prvNxtApptStyle}>
+            <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
+            <Typography
+              className="txt2Style"
+              //  onClick={() => handleViewNxtAppt()}
+            >
+              {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
+              <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
+                {nxtApptObj?.appt_status_information?.name || ''}
+              </span>
+              {`.`}
+            </Typography>
+          </Box>
+        )}
+        {prvApptObj && (
+          <Box sx={prvNxtApptStyle}>
+            <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
+            <Typography
+              className="txt2Style"
+              //  onClick={() => handleViewPrvAppt()}
+            >
+              {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
+              <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
+                {prvApptObj?.appt_status_information?.name || ''}
+              </span>
+              {`.`}
+            </Typography>
+          </Box>
+        )}
+      </Box>
 
       {/* Work Experience */}
       {/* <Divider sx={{ my: 2 }} />
@@ -103,3 +140,22 @@ export default function ClinicalPInfoCard() {
     </Box>
   );
 }
+
+export const prvNxtApptStyle = {
+  width: 'fit-content',
+  '.txt1Style': {
+    fontSize: '13px',
+    fontWeight: '500',
+  },
+  '.txt2Style': {
+    fontSize: '12px',
+    color: '#000',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    '&:hover': {
+      color: ' #fe506a !important',
+      // fontWeight: '500',
+      cursor: 'pointer',
+    },
+  },
+};
