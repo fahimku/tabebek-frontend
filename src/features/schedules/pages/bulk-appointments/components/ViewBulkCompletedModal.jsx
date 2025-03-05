@@ -91,8 +91,8 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       omit: false,
       selector: (row) => {
         console.log(row)
-        return (<Tooltip placement="left" title={`${primaryDoctor ? row?.primary_staff_information?.name || "-" : row?.staff_information?.name ?? ''} `}>
-          <span>{`${primaryDoctor ? row?.primary_staff_information?.name || "-" : row?.staff_information?.name || ''} `}</span>
+        return (<Tooltip placement="left" title={`${row?.staff_information?.name} `}>
+          <span>{`${row?.staff_information?.name || ''} `}</span>
         </Tooltip>)
       },
       fixed: true,

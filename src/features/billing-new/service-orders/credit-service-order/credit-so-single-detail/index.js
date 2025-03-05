@@ -195,6 +195,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
   const handleCreditSO = (type) => {
     // var isBulkService = null;
     if (creditSelectedItems?.length <= 0) return toast.warn('Please select at least one Item.');
+    if (!watch('create_date')) return toast.warn('Please , select the create date');
     // commented => waheed sir (select from my package)
     // if (type === 'Approved' && singleCreditSOObj?.appt_class_id && !isCheckedApptQty) {
     //   isBulkService = creditSelectedItems?.find(
