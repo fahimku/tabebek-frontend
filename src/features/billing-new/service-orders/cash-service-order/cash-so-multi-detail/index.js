@@ -157,6 +157,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
   const handleCashMultiSO = (type) => {
     const isEmptySec = cashMultiStaffList?.find((i) => !i?.staff_id?.id || i?.srAndPkgList?.length === 0);
     if (isEmptySec) return toast.warn('Please fill section data.');
+    if (!watch('create_date')) return toast.warn('Please , select the create date');
 
     dispatch(setSOLoading(true));
     var staffArr = [];
