@@ -130,6 +130,8 @@ const AddUpdateApptSlice = createSlice({
       var arr = [...state.notes];
       if (payload?.check === 'EDIT_NOTE') {
         arr[payload?.index].note = payload?.newValue;
+      } else if (payload?.check === 'ADD_NOTE') {
+        arr.push({ id: null, note: '' });
       }
       state.notes = arr;
     },
@@ -200,10 +202,10 @@ const AddUpdateApptSlice = createSlice({
       }
     },
     handleChangeAppointmentStatus: (state, { payload }) => {
-      const { index, newValue , check } = payload;
+      const { index, newValue, check } = payload;
       var arr = [...state.recurringList];
-      if (check === "CHANGE_APPT_STATUS") {
-          arr[index].appointment_status = newValue?.id;
+      if (check === 'CHANGE_APPT_STATUS') {
+        arr[index].appointment_status = newValue?.id;
         arr[index].appt_status_information = newValue;
       }
       state.recurringList = arr;
@@ -646,7 +648,7 @@ const AddUpdateApptSlice = createSlice({
         state.notes = data?.data?.notes;
 
         var recurappts = data?.data?.recuring_appointment?.appointments;
-          state.appointmentAvaliablity= data?.data?.recuring_appointment?.appointments;
+        state.appointmentAvaliablity = data?.data?.recuring_appointment?.appointments;
 
         if (recurappts?.length > 0) {
           var arr1 = [];
@@ -785,7 +787,7 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/WhatsAppPatientTemplate/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        toast.success(data?.message)
+        toast.success(data?.message);
       }
     },
     ['apptAddUpdate/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
@@ -933,22 +935,26 @@ const AddUpdateApptSlice = createSlice({
               end_time: fTimeString(item?.end_time),
               practitioner_name: item?.staff_information?.name || 'Unknown', // Default if name is missing
             }));
-          } else if (state?.singleApptData?.recuring_appointment?.appointments?.length <= newArr?.length && state?.singleApptData?.recuring_appointment?.appointments?.length > 0) {
+          } else if (
+            state?.singleApptData?.recuring_appointment?.appointments?.length <= newArr?.length &&
+            state?.singleApptData?.recuring_appointment?.appointments?.length > 0
+          ) {
             state.recurringList = newArr.map((item, index) => {
               return {
                 ...item,
-                appointment_status:state.appointmentAvaliablity?.length > 0 && state.appointmentAvaliablity[index]?.appointment_status ,
+                appointment_status:
+                  state.appointmentAvaliablity?.length > 0 && state.appointmentAvaliablity[index]?.appointment_status,
                 appt_status_information:
-                 state.appointmentAvaliablity?.length > 0&& state.appointmentAvaliablity?.[index]?.appt_status_information 
+                  state.appointmentAvaliablity?.length > 0 &&
+                  state.appointmentAvaliablity?.[index]?.appt_status_information,
               };
             });
-            
           } else {
             state.recurringList = newArr;
           }
         } else {
           const newArr = handleRecurringData(data?.data, st, et);
-            state.recurringList = newArr;
+          state.recurringList = newArr;
         }
       }
     },

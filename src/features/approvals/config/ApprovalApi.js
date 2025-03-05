@@ -67,6 +67,7 @@ export const InprocessAprStatus = createAsyncThunk('approval/InprocessAprStatus'
   formData.append('approval_date', params?.approval_date);
   formData.append('activity_log', params?.activity_log);
   formData.append('comment', params?.comment);
+  formData.append('duplicate_approval_number', params?.duplicate_approval_number);
 
   return await apiInstance
     .post(`change-status-in-process-approval`, formData)
@@ -113,6 +114,7 @@ export const ReviewAprStatus = createAsyncThunk('approval/ReviewAprStatus', asyn
   formData.append('unCheckeServices', params?.unCheckeServices);
   formData.append('activity_log', params?.activity_log);
   formData.append('comment', params?.comment);
+  formData.append('duplicate_approval_number', params?.duplicate_approval_number);
 
   return await apiInstance
     .post(`change-status-reviewed-approval`, formData)
@@ -237,5 +239,5 @@ export const DeleteApproval = createAsyncThunk('approval/DeleteApproval', async 
     .catch((error) => {
       return error.response;
     });
-    return result;
+  return result;
 });

@@ -28,6 +28,8 @@ const InprocessModal = ({ open, close, selectedId }) => {
   const pInfo = singleinProgressApr?.patient_information;
   const pInsInfo = singleinProgressApr?.patient_insurance_information;
 
+  console.log(logedinBusinessunitList[0]);
+
   const pMrn = pInfo?.patient_mrn || '';
   const fName = pInfo?.first_name || '';
   const mName = pInfo?.middle_name || '';
@@ -101,6 +103,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
       approval_expiry_date: formattedAprlExpirtyDate || '',
       item_ids: arr1?.toString(),
       unCheckeServices: arr2?.toString(),
+      duplicate_approval_number: logedinBusinessunitList[0]?.setting?.duplicate_approval_number || false,
       preauth: preauth || '',
       remarks: remarks || '',
       activity_log: '',

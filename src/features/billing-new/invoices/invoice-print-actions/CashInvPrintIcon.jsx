@@ -14,6 +14,7 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
 
+
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
   const [openPrint, setOpenPrint] = useState(false);
 
