@@ -12,6 +12,12 @@ import { t } from 'i18next';
 const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const tableColums = [
     {
+      name: t('Code'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.template_code ?? '-',
+    },
+    {
       name: t('name'),
       sortable: false,
       omit: false,
@@ -27,13 +33,13 @@ const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChan
     },
 
     {
-      name: t('no_of_sections'),
+      name: t('Sections'),
       sortable: false,
       omit: false,
       selector: (row) => row?.section_count || '',
     },
     {
-      name: t('template_type'),
+      name: t('Questions'),
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',

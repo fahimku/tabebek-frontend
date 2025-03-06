@@ -40,7 +40,7 @@ import { HeadTitle, TitleWrapper, backIconStyle } from 'src/services/shared/shar
 import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import InPatientDrawer from 'src/features/clinical/pages/in-patient-treatment/InPatientDrawer';
 import { InvoiceToolbar } from '../../utils/patient-treatmentnotes/treatmentnote-print';
 import VitalSignsPrint from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceVitalSigns';
@@ -56,6 +56,30 @@ import CommentTableView from './view-blocks/CommentTableView';
 import InvoiceComments from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import { toast } from 'react-toastify';
+import moment from 'moment';
+import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
+import DescriptionIcon from '@mui/icons-material/Description';
+import { fTimeString } from 'src/utils/formatTime';
+import MuiChip from 'src/components/form/MuiChip';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import EditIcon from '@mui/icons-material/Edit';
+
+export const PatientApptStatus = ({ row }) => {
+  return (
+    <>
+      {row?.appt_status_information?.id ? (
+        <MuiChip
+          color={row?.appt_status_information?.font_colour}
+          bgColor={row?.appt_status_information?.colour}
+          label={row?.appt_status_information?.name}
+        />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -99,6 +123,9 @@ const ClinicalRecords = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [totalRows, setTotalRows] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [page, setPage] = useState(0);  
 
   const {
     vital_sign,
@@ -141,13 +168,15 @@ const ClinicalRecords = () => {
   const body = {
     appointment_id: '',
     patient_id: patientId,
-    start_point: page1,
-    limit: rowsPerPage1,
+    start_point: page,
+    limit: rowsPerPage,
   };
 
   const fetchList = () => {
-    dispatch(GetCaseSummary(body)).then(() => {
+    setLoading(true);
+    dispatch(GetCaseSummary(body)).then((res) => {
       setLoading(false);
+      setTotalRows(res?.payload?.data?.total_rows);
     });
     // dispatch(GetCustomers(body))
     //   .unwrap()
@@ -159,7 +188,6 @@ const ClinicalRecords = () => {
   };
 
   useEffect(() => {
-    setLoading(true);
     fetchList();
     setActive('vital-signs');
   }, [page1, rowsPerPage1]);
@@ -197,41 +225,73 @@ const ClinicalRecords = () => {
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => <MedicalRecordView row={row} />,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell value={row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'} />
+      ),
+      selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
+    },
+    // {
+    //   name: 'Appt. ID',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+    //   cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+    // },
+    {
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <Box sx={docStrStyle}>
+          <p style={{marginRight:"4px"}}>{row?.appointment_id}</p>
+          {row?.clincal_icon && (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  There are clinical notes on this visit.
+                </Typography>
+              }
+            >
+              <DescriptionIcon />
+            </HtmlTooltip>
+          )}
+        </Box>
+      ),
+      selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
     },
     {
-      name: 'Specialist / Doctor Name',
+      name: 'Practitioner',
       sortable: false,
-      selector: (row) => row?.doctor_name || '-',
-      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
+      omit: false,
+      selector: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.staff_information.name || '-'} />,
     },
     {
-      name: 'Chief Complaint',
+      name: t('speciality'),
       sortable: false,
-      selector: (row) => row?.chief_complaint || '-',
-      cell: (row) => <CustomTableCell value={row?.chief_complaint} />,
+      omit: false,
+      // grow: 2,
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
+      selector: (row) => row?.speciality_information?.speciality || '-',
     },
     {
-      name: 'Temperature',
+      name: t('time'),
       sortable: false,
-      selector: (row) => row?.temperature || '-',
+      omit: false,
+      // grow: 3,
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
+      ),
+      selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
     },
     {
-      name: 'BP sys/Dia',
+      name: t('status'),
       sortable: false,
-      selector: (row) => row?.bp_sys_dia || '-',
+      omit: false,
+      selector: (row) => row?.appt_status_information?.name || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
     },
-    {
-      name: 'Diagnosis',
-      sortable: false,
-      selector: (row) => row?.diagnosis || '-',
-    },
-    {
-      name: 'Medicine',
-      sortable: false,
-      selector: (row) => row?.medicine || '-',
-    },
-
     {
       name: (
         <>
@@ -244,10 +304,16 @@ const ClinicalRecords = () => {
           </IconButton>
         </>
       ),
-      cell: (row, index) => {
+      cell: (row) => {
         return (
           <>
-            {/* {printData && (
+            <IconButton onClick={() => handlePreviousVisitPrint(row)}>
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+            {/* <IconButton onClick={(event) => handleOpen(event, row)}>
+              <MoreVertIcon />
+            </IconButton> */}
+            {printData && open === row?.id && (
               <PrintComponent
                 text={'Visit summary'}
                 onPrintOpen={() => setPrintData(null)}
@@ -257,49 +323,21 @@ const ClinicalRecords = () => {
                     invoice={row}
                     printData={printData}
                     servicesData={servicesData}
+                    printedName={userData?.name}
                   />
                 }
               />
+            )}
+            {/* {anchorEl && open === row?.id && (
+              <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+                <MenuItem onClick={() => handleOpenMedicalRecord(row)}>
+                  <ListItemIcon>
+                    <EditIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>{t('Edit')}</ListItemText>
+                </MenuItem>
+              </DropDown>
             )} */}
-            <InvoiceToolbar
-              handleOpen={() => {
-                setShow(null);
-                dispatch(getPrintClinicalNote(row.id))
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data.success) {
-                      setPrintData(data?.data);
-                      dispatch(
-                        GetRecordSingleServiceOrderAppointment({
-                          appointment_id: row.id || '',
-                          patient_id: patientId,
-                          business_unit_id: logedinBusinessunitList[0]?.id,
-                          gender: singlePatientView.gender,
-                          bill_type: singlePatientView.bill_type,
-                          type: row?.class_relation_id ? 'Class' : 'Appointment',
-                          practitioner_id: row?.staff_id,
-                        })
-                      )
-                        .unwrap()
-                        .then(({ data }) => {
-                          if (data.success) {
-                            setServicesData(data?.data);
-                          }
-                        });
-                    }
-                  });
-              }}
-            >
-              {printData && (
-                <InvoiceVisitSummary
-                  roleHasPermissionList={roleHasPermissionList}
-                  invoice={printData}
-                  printData={printData}
-                  servicesData={servicesData}
-                  printedName={userData?.name}
-                />
-              )}
-            </InvoiceToolbar>
           </>
         );
       },
@@ -307,6 +345,121 @@ const ClinicalRecords = () => {
       button: true,
     },
   ];
+
+  // const tableColums = [
+  //   {
+  //     name: 'Date',
+  //     sortable: false,
+  //     selector: (row) => <MedicalRecordView row={row} />,
+  //   },
+  //   {
+  //     name: 'Specialist / Doctor Name',
+  //     sortable: false,
+  //     selector: (row) => row?.doctor_name || '-',
+  //     cell: (row) => <CustomTableCell value={row?.doctor_name} />,
+  //   },
+  //   {
+  //     name: 'Chief Complaint',
+  //     sortable: false,
+  //     selector: (row) => row?.chief_complaint || '-',
+  //     cell: (row) => <CustomTableCell value={row?.chief_complaint} />,
+  //   },
+  //   {
+  //     name: 'Temperature',
+  //     sortable: false,
+  //     selector: (row) => row?.temperature || '-',
+  //   },
+  //   {
+  //     name: 'BP sys/Dia',
+  //     sortable: false,
+  //     selector: (row) => row?.bp_sys_dia || '-',
+  //   },
+  //   {
+  //     name: 'Diagnosis',
+  //     sortable: false,
+  //     selector: (row) => row?.diagnosis || '-',
+  //   },
+  //   {
+  //     name: 'Medicine',
+  //     sortable: false,
+  //     selector: (row) => row?.medicine || '-',
+  //   },
+
+  //   {
+  //     name: (
+  //       <>
+  //         <IconButton
+  //           onClick={() => {
+  //             setOpen(!open);
+  //           }}
+  //         >
+  //           <SettingsIcon />
+  //         </IconButton>
+  //       </>
+  //     ),
+  //     cell: (row, index) => {
+  //       return (
+  //         <>
+  //           {/* {printData && (
+  //             <PrintComponent
+  //               text={'Visit summary'}
+  //               onPrintOpen={() => setPrintData(null)}
+  //               child={
+  //                 <InvoiceVisitSummary
+  //                   roleHasPermissionList={roleHasPermissionList}
+  //                   invoice={row}
+  //                   printData={printData}
+  //                   servicesData={servicesData}
+  //                 />
+  //               }
+  //             />
+  //           )} */}
+  //           <InvoiceToolbar
+  //             handleOpen={() => {
+  //               setShow(null);
+  //               dispatch(getPrintClinicalNote(row.id))
+  //                 .unwrap()
+  //                 .then(({ data }) => {
+  //                   if (data.success) {
+  //                     setPrintData(data?.data);
+  //                     dispatch(
+  //                       GetRecordSingleServiceOrderAppointment({
+  //                         appointment_id: row.id || '',
+  //                         patient_id: patientId,
+  //                         business_unit_id: logedinBusinessunitList[0]?.id,
+  //                         gender: singlePatientView.gender,
+  //                         bill_type: singlePatientView.bill_type,
+  //                         type: row?.class_relation_id ? 'Class' : 'Appointment',
+  //                         practitioner_id: row?.staff_id,
+  //                       })
+  //                     )
+  //                       .unwrap()
+  //                       .then(({ data }) => {
+  //                         if (data.success) {
+  //                           setServicesData(data?.data);
+  //                         }
+  //                       });
+  //                   }
+  //                 });
+  //             }}
+  //           >
+  //             {printData && (
+  //               <InvoiceVisitSummary
+  //                 roleHasPermissionList={roleHasPermissionList}
+  //                 invoice={printData}
+  //                 printData={printData}
+  //                 servicesData={servicesData}
+  //                 printedName={userData?.name}
+  //               />
+  //             )}
+  //           </InvoiceToolbar>
+  //         </>
+  //       );
+  //     },
+  //     allowOverflow: true,
+  //     button: true,
+  //   },
+  // ];
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
@@ -317,17 +470,19 @@ const ClinicalRecords = () => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
-    setRowsPerPage1(newPerPage);
+    setRowsPerPage(newPerPage);
     fetchList();
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
+
   const patientTreatmentList = [
     {
       title: 'Vital Signs',
@@ -477,24 +632,29 @@ const ClinicalRecords = () => {
     },
   ];
 
-  // console.log('appointmentData', appointmentData);
+  const ExpandedComponent = useCallback(({ data }) => <SummaryView apptId={data?.id || ''} />, []);
+
   return (
     <>
       <Box sx={pWrapper}>
-        {!isShowDetails ? (
+        {/* {!isShowDetails ? ( */}
           <DataTable
             title={''}
             columns={visibleColumns}
             data={caseSummaryList?.data}
             pagination
             paginationServer
-            paginationTotalRows={caseSummaryList?.data?.length}
-            paginationComponent={CustomTablePagination}
+            paginationTotalRows={totalRows}
+            // paginationComponent={CustomTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
             onChangeRowsPerPage={handlePerRowsChange}
             onChangePage={handlePageChange}
+            // expandableRowsComponent={ExpandedComponent}
+            paginationComponent={DataTablePagination}
+            // expandableRows
             direction="auto"
+            fixedHeaderScrollHeight="75vh"
             responsive
             subHeaderAlign="right"
             subHeaderWrap
@@ -503,7 +663,7 @@ const ClinicalRecords = () => {
             pointerOnHover
             customStyles={customStyles}
           />
-        ) : (
+        {/* ) : (
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -571,7 +731,7 @@ const ClinicalRecords = () => {
               </Box>
             </Grid>
           </Grid>
-        )}
+        )} */}
 
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
@@ -587,7 +747,7 @@ const ClinicalRecords = () => {
         />
         {/* ================================== */}
 
-        <Box mt={3} sx={{ display: 'none' }}>
+        {/* <Box mt={3} sx={{ display: 'none' }}>
           {loading ? (
             <MedicalRecordSkeleton />
           ) : caseSummaryList?.data?.length !== 0 ? (
@@ -617,7 +777,7 @@ const ClinicalRecords = () => {
                         }}
                       >
                         {/* {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />} */}
-                        {item?.appointment_date}
+                        {/* {item?.appointment_date}
                       </TableCell>
                       <TableCell>{item?.doctor_name}</TableCell>
                       <TableCell>{item?.chief_complaint}</TableCell>
@@ -672,7 +832,7 @@ const ClinicalRecords = () => {
                           }
                         />
                       )} */}
-                      </TableCell>
+                      {/* </TableCell> */} 
                       {/* <TableCell
                       align="center"
                       sx={{
@@ -684,7 +844,7 @@ const ClinicalRecords = () => {
                     >
                       view
                     </TableCell> */}
-                    </TableRow>
+                    {/* </TableRow>
                     {open === item?.id && toggle && (
                       <TableRow sx={{ backgroundColor: '#fff !important' }}>
                         <TableCell
@@ -701,20 +861,20 @@ const ClinicalRecords = () => {
                     )}
                   </>
                 ))}
-              </MuiTable>
-              <MuiPagination
+              </MuiTable> */}
+              {/* <MuiPagination
                 page={page1}
                 rowsPerPage={rowsPerPage1}
                 setPage={setPage1}
                 setRowsPerPage={setRowsPerPage1}
                 label={t('Medical Records Per Page')}
                 count={caseSummaryList?.data?.length}
-              />
-            </>
-          ) : (
-            <NoData value={t('case summary')} />
-          )}
-        </Box>
+              /> */}
+            {/* </> */}
+        {/* //   ) : (
+        //     <NoData value={t('case summary')} />
+        //   )}
+        // </Box> */}
       </Box>
     </>
   );
@@ -731,3 +891,11 @@ const tableHead = [
   'Medicine',
   'Print',
 ];
+const docStrStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  '.MuiSvgIcon-root': {
+    fontSize: '1rem',
+    fill: '#a4a3a3',
+  },
+};
