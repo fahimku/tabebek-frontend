@@ -201,7 +201,7 @@ const PatientTreatmentNoteTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.appointment_information?.id || "-"}`,
+      selector: (row) => `${row?.appointment_information?.appointment_id || "-"}`,
       width: "9rem"
     },
     {

@@ -672,6 +672,81 @@ export const StyledDataTable = styled(DataTable)`
       font-size: 14px;
       font-weight: 600;
       color: #000;
+      .rdt_TableHeadRow {
+        border-bottom: 0.5px solid #eee;
+        border-radius: 5px 5px 0 0;
+        background-color: #f4f6f8;
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+      }
+    }
+
+    .rdt_TableRow {
+      // border-left: 1px solid #eee;
+      border-bottom: 0.5px solid #eee;
+    }
+
+    .rdt_TableCell {
+      // text-align: center;
+      border-right: 0.5px solid #eee;
+      // padding: 0px;
+    }
+    // .rdt_TableCell div {
+    //   padding-left: 16px;
+    //   padding-right: 16px;
+    // }
+
+    .rdt_TableRow:last-child .rdt_TableCell {
+      border-bottom: none;
+      // border-right: none;
+    }
+
+    .rdt_TableRow:last-child {
+      border-bottom: none;
+      border-radius: 0 0 5px 5px;
+    }
+  }
+`;
+export const StyledDataTableNoHeader = styled(DataTable)`
+  && {
+    .rdt_Table {
+      border: 0.5px solid #eee;
+      border-radius: 5px;
+    }
+    .gUHoGv {
+      border-radius: 5px;
+    }
+    .cTsUPQ {
+      border-radius: 5px;
+    }
+    .bSqufN {
+      border-radius: 5px;
+    }
+    .dCdWgW {
+      border-bottom: 0.5px solid #eee;
+    }
+
+    .rdt_TableHeader {
+      // border: 0.5px solid #eee;
+      // background-color: #f4f6f8;
+      // font-size: 14px;
+      // fontweight: 600;
+      // color: #000;
+    }
+
+    // .rdt_TableCol {
+    //   padding: 0px;
+    // }
+
+    .rdt_TableHeadRow {
+      border-bottom: 0.5px solid #eee;
+      border-radius: 5px 5px 0 0;
+      background-color: #f4f6f8;
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+      display: none;
     }
 
     .rdt_TableRow {

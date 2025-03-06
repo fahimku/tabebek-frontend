@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { getFixedAmount } from 'src/constants/helper';
+import { getFixedAmount, getToday } from 'src/constants/helper';
 import moment from 'moment';
 // import { base64ToSvg } from 'src/utils/formatString';
 import { useEffect, useState } from 'react';
@@ -401,7 +401,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date && moment(invoice?.create_date).format('DD-MM-YYYY')}
+                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : getToday()}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignRight]}>

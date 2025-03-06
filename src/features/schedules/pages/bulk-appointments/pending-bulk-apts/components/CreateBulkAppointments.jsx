@@ -84,6 +84,8 @@ const CreateBulkAppointments = () => {
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
   const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+  const settings = logedinBusinessunitList[0]?.setting;
+  console.log({ settings: settings?.bulk_primary_doctor })
   const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
   const filteredStatusArray = apptStatusListBulk.filter(item => idsStatusArray?.includes(item?.id))
 
@@ -573,6 +575,7 @@ const CreateBulkAppointments = () => {
             name="staff_id"
             label={t('Practitioner')}
             getOptionLabel={(option) => option.name || ''}
+            disabled={settings?.bulk_primary_doctor}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {

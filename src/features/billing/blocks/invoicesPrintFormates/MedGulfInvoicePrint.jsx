@@ -215,7 +215,7 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
+                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : ''}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight]}>
@@ -322,7 +322,7 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
+                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : '-'}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>

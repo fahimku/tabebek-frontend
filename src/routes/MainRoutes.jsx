@@ -686,9 +686,8 @@ const MainRoutes = () => {
           <Route path="sales/sales-order/:id" element={<AddUpdateSalesOrder />} />
 
           <Route path="sales/sales-invoices" element={<SalesInvoiceMain />} />
-          <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice isViewOnly={false} />} />
-          <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice isViewOnly={false} />} />
-          <Route path="sales/view-sales-invoices/:id" element={<AddUpdateSalesInvoice isViewOnly={true} />} />
+          <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice />} />
+          <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice />} />
 
           <Route path="sales/sales-return" element={<SalesReturnMain />} />
           <Route path="sales/sales-return/add" element={<AddUpdateSalesReturn />} />

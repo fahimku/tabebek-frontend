@@ -77,7 +77,7 @@ const PatientAttendanceTemplateTable = ({
             name: 'Appt. ID',
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.appointment_information?.id || "-"}`,
+            selector: (row) => `${row?.appointment_information?.appointment_id || "-"}`,
             width: "9rem"
         },
         {
@@ -216,28 +216,28 @@ const PatientAttendanceTemplateTable = ({
             button: true
         },
     ];
-    
+
 
     useEffect(() => {
-            if (isReadyToPrint) {
-                handlePrint();
-            }
+        if (isReadyToPrint) {
+            handlePrint();
+        }
     }, [isReadyToPrint]);
-    
+
 
     const contextActions = React.useMemo(() => {
         const handlePrintAppt = () => {
-          dispatch(
-              ViewPatientTemplate(body)
-          )
-            .unwrap()
-            .then(({ data }) => {
-                setToggleClearRows(!toggledClearRows);
-              if (data.success) {
-                  setPatientAttendanceData(selectedRows);
-                  setIsReadyToPrint(true);
-              }
-            });
+            dispatch(
+                ViewPatientTemplate(body)
+            )
+                .unwrap()
+                .then(({ data }) => {
+                    setToggleClearRows(!toggledClearRows);
+                    if (data.success) {
+                        setPatientAttendanceData(selectedRows);
+                        setIsReadyToPrint(true);
+                    }
+                });
         };
         return (
             <>
@@ -248,17 +248,17 @@ const PatientAttendanceTemplateTable = ({
                 </Box>
             </>
         );
-    }, [tableData,selectedRows ,patientAttendanceData , setPatientAttendanceData]);
+    }, [tableData, selectedRows, patientAttendanceData, setPatientAttendanceData]);
     const handleRowSelected = useCallback(
         (state) => {
-          setSelectedRows(state.selectedRows);
+            setSelectedRows(state.selectedRows);
         },
-        [selectedRows,patientAttendanceData]
-      );
+        [selectedRows, patientAttendanceData]
+    );
 
     //   const ExpandedComponent = ({ data }) => <ViewUserInfo selectedItem={data} />;
 
-      
+
     const handlePrint = useReactToPrint({
         content: () => printRef.current,
         documentTitle: patientAttendanceData?.template_information?.name || "Template Form",
@@ -339,7 +339,7 @@ const PatientAttendanceTemplateTable = ({
         console.log(templateData)
         return (
             <div ref={ref} className="print-container">
-                {templateData?.map((item,index) => (
+                {templateData?.map((item, index) => (
                     <TemplatePDFPrint templateData={item} printedName={patientAttendanceData[index]?.created_by_information?.name || "Ahmed"} />
                 ))}
             </div>
@@ -348,8 +348,8 @@ const PatientAttendanceTemplateTable = ({
 
     return (
         <>
-            
-            
+
+
             <Box mb={2}>
                 {filters}
             </Box>
@@ -387,7 +387,7 @@ const PatientAttendanceTemplateTable = ({
 
             <div style={{ display: "none" }}>
                 <PrintForm ref={printRef} invoice={patientAttendanceData} printedName={patientAttendanceData?.template_information?.name} />
-            </div>          
+            </div>
         </>
     );
 };

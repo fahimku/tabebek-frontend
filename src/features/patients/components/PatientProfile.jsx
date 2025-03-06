@@ -113,6 +113,9 @@ const PatientProfile = () => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   var hijriInput = document.getElementById('calender');
+  const settings = logedinBusinessunitList[0]?.setting;
+
+
   // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
   // const [logoShow, setLogoShow] = useState(null);
@@ -709,7 +712,7 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   name="country_id"
                   label={t('country')}
-                  isRequired={false}
+                  isRequired={settings?.patient_nationality_required}
                   defaultValue={country_list[0]}
                   list={country_list}
                   isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -740,7 +743,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: settings?.patient_nationality_required,
                   }}
                 />
               </Grid>

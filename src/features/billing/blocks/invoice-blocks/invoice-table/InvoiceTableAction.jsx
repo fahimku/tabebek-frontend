@@ -78,14 +78,14 @@ const InvoiceTableAction = ({ row, fetchList }) => {
         row?.invoice_type === 'Cash' && row?.appointment_id
           ? `/invoice/update-cash-invoice/${row?.id}`
           : row?.invoice_type === 'Insurance'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Credit'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Insurance'
-          ? `/invoice/update-insurance-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Credit'
-          ? `/invoice/update-credit-invoice/${row?.id}`
-          : ``;
+            ? `/performa/update-simple-invoice/${row?.id}`
+            : row?.invoice_type === 'Credit'
+              ? `/performa/update-simple-invoice/${row?.id}`
+              : row?.invoice_type === 'Cash Insurance'
+                ? `/invoice/update-insurance-invoice/${row?.id}`
+                : row?.invoice_type === 'Cash Credit'
+                  ? `/invoice/update-credit-invoice/${row?.id}`
+                  : ``;
       navigate(move);
     }
   };
