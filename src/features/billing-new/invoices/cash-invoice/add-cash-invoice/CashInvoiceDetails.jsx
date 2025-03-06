@@ -470,6 +470,7 @@ const CashInvoiceDetails = () => {
                     newArr.push(i);
                   }
                 });
+                console.log({ newArr });
 
                 dispatch(
                   handleCIAdvance({
