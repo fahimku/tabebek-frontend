@@ -29,8 +29,9 @@ import { LoadingButton } from '@mui/lab';
 import { ar } from 'date-fns/locale';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../config/SalesInvoiceSlice';
 import SaleinvActivityLogs from './SaleinvActivityLogs';
+import moment from 'moment';
 
-const AddupdateSalesInvoiceDetails = () => {
+const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
@@ -51,6 +52,7 @@ const AddupdateSalesInvoiceDetails = () => {
       invoice_time: currentTime(),
       invoice_date: getToday(),
       comment: '',
+      supply_date: getToday()
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -163,6 +165,11 @@ const AddupdateSalesInvoiceDetails = () => {
             var buId = data?.length > 0 ? data[0]?.id : '';
             setValue('business_unit_id', buId && data[0]);
             dispatch(GetBuUsers(buId));
+            dispatch(
+              handleSalesInvTableData({
+                check: 'reset',
+              })
+            );
           });
       }
     }
@@ -277,6 +284,8 @@ const AddupdateSalesInvoiceDetails = () => {
       net_before_vat: salesFooterObj?.net_before_vat,
       tax: salesFooterObj?.tax,
       co_insurance: salesFooterObj?.co_insurance,
+      supply_date: watch("supply_date") ? moment(watch("supply_date")).format("DD-MM-YYYY") : getToday(),
+      supply_time: moment().format('h:mm A'),
       vat_on_co_insurance: salesFooterObj?.vat_on_co_insurance,
       citizen_vat_exemption: salesFooterObj?.vat_exemption_co_insurance,
       net_amount: salesFooterObj?.net_amount,
@@ -297,6 +306,8 @@ const AddupdateSalesInvoiceDetails = () => {
         invoice_type: 'Insurance',
         invoice_ids: saleInvIds,
         comment: watch('comment') || '',
+        supply_date: watch("supply_date") ? moment(watch("supply_date")).format("DD-MM-YYYY") : getToday(),
+        supply_time: moment().format('h:mm'),
         activity_log: '',
         invoice_service: invArr,
         invoice_information: insObj,
@@ -316,6 +327,7 @@ const AddupdateSalesInvoiceDetails = () => {
                   check: 'reset',
                 })
               );
+              navigate(`/sales/sales-invoices`)
             }
           });
       }
@@ -332,7 +344,8 @@ const AddupdateSalesInvoiceDetails = () => {
                   check: 'reset',
                 })
               );
-              handleViewProformaInv(id);
+              handleDraftViewProformaInv(data?.data?.id);
+              navigate(`/sales/sales-invoices`)
             }
           });
       }
@@ -349,7 +362,9 @@ const AddupdateSalesInvoiceDetails = () => {
                 check: 'reset',
               })
             );
-            handleViewProformaInv(id);
+            handleDraftViewProformaInv(data?.data?.id);
+            navigate(`/sales/sales-invoices`)
+            dispatch(handleSaleInvStatus(false));
           }
         });
     }
@@ -439,6 +454,22 @@ const AddupdateSalesInvoiceDetails = () => {
                 control={control}
                 rules={{
                   required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} lg={6}>
+              <CustomDatePickerFrmHok
+                name="supply_date"
+                label={t("Month Supply Date")}
+                selected={watch("supply_date")}
+                onChange={newValue => {
+                  dispatch(handleSaleInvStatus(true));
+                }}
+                errors={errors}
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true
                 }}
               />
             </Grid>
