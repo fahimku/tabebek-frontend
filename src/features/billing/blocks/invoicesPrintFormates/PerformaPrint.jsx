@@ -79,9 +79,8 @@ export default function PerformaPrint({ invoice, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                patientInfo?.family_name || ''
-              }`}</Text>
+              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -289,7 +288,7 @@ export default function PerformaPrint({ invoice, printedName }) {
                     {/* {invoice?.patient_information?.bill_type === "Insurance" ? 
                     item?.code
                     : `SER - ${item?.code}`} */}
-                    </Text>
+                  </Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>

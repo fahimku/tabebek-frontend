@@ -4,7 +4,10 @@ import { printstyles } from 'src/assets/printStyles';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
-import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp, symbolSAR } from 'src/constants/images';
+// import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp, symbolSAR } from 'src/constants/images';
+
+import paidStatus from 'src/assets/stamps/paid_status.png';
+import { symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
@@ -12,6 +15,9 @@ export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
+
+
+
 
   return (
     <Document>
@@ -106,7 +112,7 @@ export default function CashPrint({ invoice, printedName }) {
         </View>
 
         <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
-          {invoice?.practitioners?.length > 0 &&
+          {invoice?.practitioners && invoice?.practitioners?.length > 0 &&
             invoice?.practitioners?.map((i) => {
               return (
                 <>
@@ -193,7 +199,7 @@ export default function CashPrint({ invoice, printedName }) {
           </View>
 
           <View style={printstyles.tableBody}>
-            {invoice?.services?.map((item, index) => (
+            {invoice?.services && invoice?.services?.length > 0 && invoice?.services?.map((item, index) => (
               <View style={printstyles.tableRow} key={item?.id || index + 1}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
@@ -277,7 +283,7 @@ export default function CashPrint({ invoice, printedName }) {
               />
             )}
           </View>
-          {/* inv Calc */}
+          {/* inv Calc*/}
           <View style={printstyles.tableCell_5}>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
               <View style={printstyles.tableCell_3} />
@@ -483,21 +489,21 @@ export default function CashPrint({ invoice, printedName }) {
           </View>
         </View>
 
-        {invoice?.paid_status === 'Paid' && (
+        {invoice?.paid_status && invoice?.paid_status === 'Paid' && (
           <View style={printstyles.paidStyle}>
             <View style={printstyles.StatusWrapper}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
                 <Text>
-                  <Image source={paidStatus} style={{ height: 150, width: 150 }} />
+                  <Image src={paidStatus} style={{ height: 150, width: 150 }} />
                 </Text>
               </View>
             </View>
           </View>
         )}
 
-        {invoice?.business_unit_information?.stamp && (
+        {invoice?.business_unit_information && invoice?.business_unit_information?.stamp && (
           <View style={printstyles.stampStyle}>
-            <Image source={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
+            <Image src={invoice?.business_unit_information?.stamp} style={{ height: 100, width: 100 }} />
           </View>
         )}
 
