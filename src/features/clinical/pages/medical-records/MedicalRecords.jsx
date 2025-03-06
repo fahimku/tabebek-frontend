@@ -41,6 +41,23 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
 import { fTimeString } from 'src/utils/formatTime';
+import MuiChip from 'src/components/form/MuiChip';
+
+export const PatientApptStatus = ({ row }) => {
+  return (
+    <>
+      {row?.appt_status_information?.id ? (
+        <MuiChip
+          color={row?.appt_status_information?.font_colour}
+          bgColor={row?.appt_status_information?.colour}
+          label={row?.appt_status_information?.name}
+        />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 
 const MedicalRecords = ({ close }) => {
   const dispatch = useDispatch();
@@ -53,16 +70,17 @@ const MedicalRecords = ({ close }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
 
-  const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [page, setPage] = useState(0);
+  // const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(null);
   const [toggle, setToggle] = useState(false);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-  const [totalRows, setTotalRows] = useState(0);
+  const [totalRows, setTotalRows] = useState(10);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [openM, setOpenM] = useState(false);
@@ -72,14 +90,15 @@ const MedicalRecords = ({ close }) => {
     // bagicha sir removed
     // appointment_id: aptId,
     patient_id: patientId,
-    start_point: 0,
-    // limit: rowsPerPage1,
-    limit: 500000,
+    start_point: page,
+    limit: rowsPerPage,
+    // limit: 500000,
   };
   const fetchList = () => {
     setLoading(true);
-    dispatch(GetCaseSummary(body)).then(() => {
+    dispatch(GetCaseSummary(body)).then((res) => {
       setLoading(false);
+      setTotalRows(res?.payload?.data?.total_rows);
     });
   };
   useEffect(() => {
@@ -202,9 +221,8 @@ const MedicalRecords = ({ close }) => {
       name: t('status'),
       sortable: false,
       omit: false,
-      // cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
-      cell: (row, index) => row?.appt_status_information?.name || '-',
       selector: (row) => row?.appt_status_information?.name || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
     },
     
     // {
@@ -331,6 +349,19 @@ const MedicalRecords = ({ close }) => {
     );
   };
 
+   const handlePageChange = useCallback((page) => {
+      body.start_point = page - 1;
+      fetchList();
+    }, []);
+  
+    const handlePerRowsChange = useCallback((newPerPage, page) => {
+      page = 0;
+      body.start_point = 0;
+      body.limit = newPerPage;
+      setRowsPerPage(newPerPage);
+      fetchList();
+    }, []);
+
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
@@ -444,14 +475,14 @@ const MedicalRecords = ({ close }) => {
                   </>
                 ))}
               </MuiTable>
-              <MuiPagination
+              {/* <MuiPagination
                 page={page1}
                 rowsPerPage={rowsPerPage1}
                 setPage={setPage1}
                 setRowsPerPage1={setRowsPerPage1}
                 label={t('Medical Records Per Page')}
                 count={caseSummaryList?.data?.length}
-              />
+              /> */}
             </>
           ) : (
             <NoData value={t('case summary')} />
@@ -464,6 +495,7 @@ const MedicalRecords = ({ close }) => {
           columns={visibleColumns}
           data={caseSummaryList?.data || []}
           pagination
+          paginationServer
           paginationTotalRows={totalRows}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
@@ -478,6 +510,8 @@ const MedicalRecords = ({ close }) => {
           expandableRows
           expandableRowsComponent={ExpandedComponent}
           paginationComponent={DataTablePagination}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
           customStyles={customStyles}
         />
 

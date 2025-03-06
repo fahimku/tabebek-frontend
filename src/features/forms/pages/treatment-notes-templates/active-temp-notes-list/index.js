@@ -55,14 +55,8 @@ const ActiveTempNoteList = () => {
     user_id: ''
   };
 
-  console.log(watch(),"watch");
-  console.log(reportDoctorList,"reportDoctorList");
-
-  
-
   const fetchList = () => {
     setLoading(true);
-    // let docIds = selectedStaff.map((a) => a.id);
     body.search = watch('search');
     body.business_unit_id = watch('business_unit_id')?.id || "";
     body.speciality_id = watch('speciality_id')?.id || "";
