@@ -573,22 +573,15 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={2}>
-          
+        <Grid item xs={12} md={2}>     
           <Button
-          variant="contained"
-          color="primary"
-          data-html2canvas-ignore
-          onClick={handleOpenPreview}
-          // sx={{
-          //   marginY: '1rem',
-          //   display: 'block',
-          //   marginLeft: 'auto',
-          //   marginRight: 'auto',
-          // }}
-        >
-          {t('preview')}
-        </Button>
+            variant="contained"
+            color="primary"
+            data-html2canvas-ignore
+            onClick={handleOpenPreview}
+          >
+            {t('preview')}
+          </Button>
         </Grid>
         <Grid item xs={12} md={10}>
           <Grid container spacing={2}>

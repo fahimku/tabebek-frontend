@@ -1972,7 +1972,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               <Box sx={sectionStyle}></Box>
               </>
             )}
-            {question.qType === 'Radio Button' || question.qType === "Radio Button Group" && (<>
+            {(question.qType === 'Radio Button' || question.qType === "Radio Button Group") && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
