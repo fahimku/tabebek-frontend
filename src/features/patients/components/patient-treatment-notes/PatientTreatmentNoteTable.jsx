@@ -26,7 +26,7 @@ const PatientTreatmentNoteTable = ({
   handlePageChange,
   handlePerRowsChange,
   handleRefresh,
-  body
+  body,
 }) => {
   const dispatch = useDispatch();
   const [selectedRows, setSelectedRows] = useState([]);
@@ -41,7 +41,7 @@ const PatientTreatmentNoteTable = ({
   }, [isReadyToPrint]);
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
-    documentTitle: patientConsentData?.template_information?.name || "Template Form",
+    documentTitle: patientConsentData?.template_information?.name || 'Template Form',
     pageStyle: `
             @page {
               margin-top: 0; /* Removes the default header margin */
@@ -62,9 +62,7 @@ const PatientTreatmentNoteTable = ({
 
   const contextActions = React.useMemo(() => {
     const handlePrintAppt = () => {
-      dispatch(
-        ViewPatientTemplate(body)
-      )
+      dispatch(ViewPatientTemplate(body))
         .unwrap()
         .then(({ data }) => {
           setToggleClearRows(!toggledClearRows);
@@ -95,8 +93,8 @@ const PatientTreatmentNoteTable = ({
     const printedName = props?.printedName;
 
     useEffect(() => {
-      const style = document.createElement("style");
-      style.type = "text/css";
+      const style = document.createElement('style');
+      style.type = 'text/css';
       style.textContent = `
         @media print {
           body {
@@ -147,11 +145,14 @@ const PatientTreatmentNoteTable = ({
         document.head.removeChild(style);
       };
     }, []);
-    console.log(templateData)
+    console.log(templateData);
     return (
       <div ref={ref} className="print-container">
         {templateData?.map((item, index) => (
-          <TemplatePDFPrint templateData={item} printedName={patientConsentData[index]?.created_by_information?.name || "Ahmed"} />
+          <TemplatePDFPrint
+            templateData={item}
+            printedName={patientConsentData[index]?.created_by_information?.name || 'Ahmed'}
+          />
         ))}
       </div>
     );
@@ -166,7 +167,7 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_information?.name || ''}</span>
         </Tooltip>
       ),
-      width: "12rem",
+      width: '12rem',
     },
     {
       name: t('Template Type'),
@@ -176,14 +177,14 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.template_type || row?.template_information?.template_type || ''}</span>
         </Tooltip>
       ),
-      width: "11rem",
+      width: '11rem',
     },
     {
       name: 'Create Date',
       sortable: false,
       omit: false,
-      selector: (row) => moment(row?.create_date).format("DD-MM-YYYY") || "-",
-      width: "9rem"
+      selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
+      width: '9rem',
     },
     // {
     //   name: 'Document Version',
@@ -201,15 +202,18 @@ const PatientTreatmentNoteTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.appointment_information?.id || "-"}`,
-      width: "9rem"
+      selector: (row) => `${row?.appointment_information?.appointment_id || '-'}`,
+      width: '9rem',
     },
     {
       name: 'Appt. Date',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_information?.appointment_date ? getDateFormate(new Date(row?.appointment_information?.appointment_date)) : "-",
-      width: "10rem"
+      selector: (row) =>
+        row?.appointment_information?.appointment_date
+          ? getDateFormate(new Date(row?.appointment_information?.appointment_date))
+          : '-',
+      width: '10rem',
     },
     // {
     //   name: 'Branch',
@@ -236,14 +240,14 @@ const PatientTreatmentNoteTable = ({
           <span>{row?.practitioner_information?.name || ''}</span>
         </Tooltip>
       ),
-      width: "11rem"
+      width: '11rem',
     },
     {
-      name: "Created By",
+      name: 'Created By',
       sortable: false,
       omit: false,
-      selector: row => row?.created_by_information?.name || "",
-      width: "10rem"
+      selector: (row) => row?.created_by_information?.name || '',
+      width: '10rem',
     },
     {
       name: t('Practitioner Status'),
@@ -271,7 +275,7 @@ const PatientTreatmentNoteTable = ({
           <Chip label={row?.practitioner_status} />
         </Stack>
       ),
-      width: "16rem"
+      width: '16rem',
     },
 
     // {
@@ -343,20 +347,24 @@ const PatientTreatmentNoteTable = ({
     // },
     {
       name: 'Action',
-      cell: (row) => <PatientTreatmentNoteAction size="small" singleNote={row} setIsCreate={setIsCreate} handleRefresh={handleRefresh} />,
+      cell: (row) => (
+        <PatientTreatmentNoteAction
+          size="small"
+          singleNote={row}
+          setIsCreate={setIsCreate}
+          handleRefresh={handleRefresh}
+        />
+      ),
       allowOverflow: true,
-      button: true
+      button: true,
     },
   ];
 
   //   const ExpandedComponent = ({ data }) => <ViewUserInfo selectedItem={data} />;
 
-
   return (
     <>
-      <Box mb={2} >
-        {filters}
-      </Box>
+      <Box mb={2}>{filters}</Box>
       <DataTable
         title={selectedRows?.length > 0 ? ' ' : ''}
         columns={tableColums}
@@ -388,8 +396,12 @@ const PatientTreatmentNoteTable = ({
         pointerOnHover
         customStyles={customStyles}
       />
-      <div style={{ display: "none" }}>
-        <PrintForm ref={printRef} invoice={patientConsentData} printedName={patientConsentData?.template_information?.name} />
+      <div style={{ display: 'none' }}>
+        <PrintForm
+          ref={printRef}
+          invoice={patientConsentData}
+          printedName={patientConsentData?.template_information?.name}
+        />
       </div>
     </>
   );
