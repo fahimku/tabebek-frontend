@@ -45,7 +45,7 @@ const EditNotesTable = () => {
 
   const tableColumns = [
     {
-      name: 'Notes',
+      name: null,
       sortable: false,
       omit: false,
       // selector: (row) => row?.note || '',
@@ -76,11 +76,7 @@ const EditNotesTable = () => {
       ],
     },
     {
-      name: (
-        <IconButton>
-          <Settings />
-        </IconButton>
-      ),
+      name: null,
       button: true,
       allowOverflow: true,
       cell: (row, index) => <TableAction row={row}
@@ -147,6 +143,7 @@ const EditNotesTable = () => {
             subHeaderWrap
             fixedHeader
             highlightOnHover
+            noHeader
             pointerOnHover
           />
         </AccordionDetails>
