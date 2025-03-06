@@ -40,7 +40,7 @@ const ApptRefreshIcon = () => {
           </Typography>
         }
       >
-        <IconButton sx={iconStyle} onClick={() => handleRefresh(true)}>
+        <IconButton sx={iconStyle} onClick={() => handleRefresh(true)} disabled={apptFilterObj?.staff_id?.length === 0}>
           <CachedIcon />
         </IconButton>
       </HtmlTooltip>

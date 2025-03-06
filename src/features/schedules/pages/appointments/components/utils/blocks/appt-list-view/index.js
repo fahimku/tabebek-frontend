@@ -80,7 +80,7 @@ const ApptListView = () => {
 
     var docValue = '';
     if (searchApptFilterObj?.staff_id?.length === 0) {
-      docValue = calendarStaffList?.map((i) => i?.id);
+      docValue = [];
     } else docValue = searchApptFilterObj?.staff_id?.map((item) => item?.id) || [];
     body.staff_id = docValue;
 
