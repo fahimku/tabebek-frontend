@@ -460,6 +460,8 @@ const CashInvoiceDetails = () => {
                 var newArr = [];
                 data?.data?.map((i) => {
                   const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
+                  // && j?.from_section == i?.section
+                  // console.log({ fItem });
                   if (fItem) {
                     newArr.push({
                       ...i,
