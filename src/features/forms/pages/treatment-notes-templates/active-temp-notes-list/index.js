@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { Box, Grid, MenuItem, IconButton } from '@mui/material';
+import { Box, Grid, MenuItem, IconButton, FormControlLabel, Checkbox, TextField, Chip, Autocomplete } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -11,9 +11,11 @@ import ActiveTempNoteTable from './ActiveTempNoteTable';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import MuiSelect from 'src/components/form/MuiSelect';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetTreatmentNoteBUApi } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
+import { GetBuSpSubSpAndStaff } from 'src/features/reports/config/ReportsApi';
+import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 
 const ActiveTempNoteList = () => {
   const dispatch = useDispatch();
@@ -24,7 +26,8 @@ const ActiveTempNoteList = () => {
       search: '',
       template_type: '',
       business_unit_id: '',
-      speciality_id: ''
+      speciality_id: '',
+      user_id: ''
     },
   });
   console.log(watch(),"wacth");
@@ -32,6 +35,9 @@ const ActiveTempNoteList = () => {
   const { activeTemplateNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { reportSpecialityList, reportSubSpecialityList, reportDoctorList, selectedStaff } = useSelector(
+      (state) => state.ReportsSlice
+    );
   
   // console.log(activeTemplateNotesList);
 
@@ -45,12 +51,23 @@ const ActiveTempNoteList = () => {
     status: 'Active',
     template_type: '',
     business_unit_id: '',
-    speciality_id:''
+    speciality_id:'',
+    user_id: ''
   };
+
+  console.log(watch(),"watch");
+  console.log(reportDoctorList,"reportDoctorList");
+
+  
 
   const fetchList = () => {
     setLoading(true);
+    // let docIds = selectedStaff.map((a) => a.id);
     body.search = watch('search');
+    body.business_unit_id = watch('business_unit_id')?.id || "";
+    body.speciality_id = watch('speciality_id')?.id || "";
+    body.template_type = watch('template_type') || "";
+    body.user_id = watch('user_id').id || "";
     dispatch(GetActiveTemplateNotes(body))
       .unwrap()
       .then(({ data }) => {
@@ -96,41 +113,54 @@ const ActiveTempNoteList = () => {
     fetchList();
   }, []);
 
+   const handleSp = (newValue) => {
+    console.log(newValue,"newValuesp");
+    body.speciality_id = newValue?.id;
+    fetchList();
+  };    
+
   const clearFilters = () => {
       reset();
-      // dispatch(
-      //   handleSpSubSpStaff({
-      //     check: 'doc',
-      //     newData: [],
-      //   })
-      // );
       fetchList();
-    };
+      dispatch(
+        handleSpSubSpStaff({
+          check: 'clear',
+          newData: [],
+        })
+      );
+      dispatch(
+        handleSpSubSpStaff({
+          check: 'anltcDoc',
+          newData: [],
+        })
+      );
+  };
 
   const filters = (
     <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
           <MuiAutoComplete
             name="business_unit_id"
             label={t('Branch')}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             list={buNotesList}
-            getOptionLabel={(option) => option?.name || buNotesList[0]?.name || ''}
-            // changeHandler={(newValue) => handleBusinessUnitChange(newValue)}
+            getOptionLabel={(option) => option?.name || ''}
             changehandler={(newValue) => {
+              setValue('speciality_id', '');
+              setValue('user_id', '');
               body.business_unit_id = newValue?.id;
               fetchList();
-              // dispatch(GetBuSpSubSpAndStaff(newValue?.id))
-              //   .unwrap()
-              //   .then(({ data: { data } }) => {
-              //     dispatch(
-              //       handleSpSubSpStaff({
-              //         check: 'sp',
-              //         newData: data[0],
-              //       })
-              //     );
-              //   });
+              dispatch(GetBuSpSubSpAndStaff(newValue?.id))
+                .unwrap()
+                .then(({ data: { data } }) => {
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: data[0],
+                    })
+                  );
+                });
             }}
             onOpen={() => {
               if (buNotesList?.length === 0) {
@@ -142,19 +172,38 @@ const ActiveTempNoteList = () => {
               required: false,
             }}
           />
-      </Grid> */}
+      </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiTextField
-          innerRef={searchRef}
-          name="search"
-          label={t('Search')}
-          required={false}
-          changehandler={(newValue) => handleSearchChange(newValue)}
+        <MuiAutoComplete
+          name="speciality_id"
+          label={t('Speciality')}
+          disableClearable={true}
+          list={reportSpecialityList}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          // || reportSpecialityList[0]?.speciality_name
+          changehandler={(newValue) => handleSp(newValue)}
           control={control}
           rules={{
             required: false,
           }}
-        /> 
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="user_id"
+          label={t('Practitioner')}
+          disableClearable={true}
+          list={reportDoctorList || []}
+          getOptionLabel={(option) => option?.name || ''}
+          value={selectedStaff}
+          control={control}
+          disabled={!watch('business_unit_id')?.id}
+          changehandler={(newValue) => {
+            body.user_id = newValue;
+            fetchList();
+          }}
+          
+        />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSelect
@@ -178,6 +227,19 @@ const ActiveTempNoteList = () => {
             </MenuItem>
           ))}
         </MuiSelect>
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiTextField
+          innerRef={searchRef}
+          name="search"
+          label={t('Search')}
+          required={false}
+          changehandler={(newValue) => handleSearchChange(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        /> 
       </Grid>
     </Grid>
   );

@@ -545,7 +545,9 @@ const ReportsSlice = createSlice({
         state.selectedStaff = newData;
       } else if (check === 'anltcDoc') {
         state.reportDoctorList = newData;
-      }
+      } else if (check === 'clear') {
+        state.reportSpecialityList = newData;
+      } 
     },
     handlePatientBalanceInnerTable: (state, { payload }) => {
       var arr = [...state.patientBalancesList.data];
