@@ -76,10 +76,6 @@ const ActiveTempNoteAction = ({ selectedId }) => {
     });
   };
 
-  console.log(templateData,"templateData11");
-  console.log(selectedTemplate,"templateData11");
-  
-
   const handleClosePreview = () => {
     setOpenPreview(false);
     setMenu(null);
