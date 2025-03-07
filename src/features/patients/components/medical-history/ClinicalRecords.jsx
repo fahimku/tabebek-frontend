@@ -12,6 +12,7 @@ import {
   GetCaseSummary,
   GetRecordSingleServiceOrderAppointment,
   getPrintClinicalNote,
+  getPrintMedicalRecord,
 } from 'src/features/clinical/config/ClinicalApi';
 import SummaryView from 'src/features/clinical/pages/in-patient-treatment/components/blocks/SummaryView';
 import MedicalRecordSkeleton from 'src/features/clinical/pages/in-patient-treatment/skeletons/MedicalRecordSkeleton';
@@ -64,6 +65,7 @@ import MuiChip from 'src/components/form/MuiChip';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 export const PatientApptStatus = ({ row }) => {
   return (
@@ -126,6 +128,7 @@ const ClinicalRecords = () => {
   const [totalRows, setTotalRows] = useState(10);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(0);  
+  const [openM, setOpenM] = useState(false);
 
   const {
     vital_sign,
@@ -221,6 +224,36 @@ const ClinicalRecords = () => {
     );
   };
 
+  const handlePreviousVisitPrint = (item) => {
+      setOpen(item?.id);
+      setShow(null);
+      dispatch(getPrintMedicalRecord(item?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setPrintData(data?.data);
+            // console.log('item', item);
+            // dispatch(
+            //   GetRecordSingleServiceOrderAppointment({
+            //     appointment_id: item?.id,
+            //     business_unit_id: logedinBusinessunitList[0]?.id,
+            //     bill_type: item?.patient_type || 'Cash',
+            //     practitioner_id: item?.staff_id,
+            //     patient_id: item?.patient_id,
+            //     gender: item?.gender,
+            //     type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+            //   })
+            // )
+            //   .unwrap()
+            //   .then(({ data }) => {
+            //     if (data.success) {
+            //       setServicesData(data?.data);
+            //     }
+            //   });
+          }
+        });
+    };
+
   const tableColums = [
     {
       name: 'Date',
@@ -231,13 +264,6 @@ const ClinicalRecords = () => {
       ),
       selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
     },
-    // {
-    //   name: 'Appt. ID',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
-    //   cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
-    // },
     {
       name: 'Appt. ID',
       sortable: false,
@@ -297,47 +323,55 @@ const ClinicalRecords = () => {
         <>
           <IconButton
             onClick={() => {
-              setOpen(!open);
+              setOpenM(!openM);
             }}
           >
             <SettingsIcon />
           </IconButton>
         </>
       ),
-      cell: (row) => {
+      cell: (row, index) => {
         return (
           <>
-            <IconButton onClick={() => handlePreviousVisitPrint(row)}>
-              <LocalPrintshopTwoToneIcon />
-            </IconButton>
-            {/* <IconButton onClick={(event) => handleOpen(event, row)}>
-              <MoreVertIcon />
-            </IconButton> */}
-            {printData && open === row?.id && (
-              <PrintComponent
-                text={'Visit summary'}
-                onPrintOpen={() => setPrintData(null)}
-                child={
-                  <InvoiceVisitSummary
-                    roleHasPermissionList={roleHasPermissionList}
-                    invoice={row}
-                    printData={printData}
-                    servicesData={servicesData}
-                    printedName={userData?.name}
-                  />
-                }
-              />
-            )}
-            {/* {anchorEl && open === row?.id && (
-              <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-                <MenuItem onClick={() => handleOpenMedicalRecord(row)}>
-                  <ListItemIcon>
-                    <EditIcon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText>{t('Edit')}</ListItemText>
-                </MenuItem>
-              </DropDown>
-            )} */}
+            <InvoiceToolbar
+              handleOpen={() => {
+                setShow(null);
+                dispatch(getPrintMedicalRecord(row.id))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data.success) {
+                      setPrintData(data?.data);
+                      // dispatch(
+                      //   GetRecordSingleServiceOrderAppointment({
+                      //     appointment_id: row.id || '',
+                      //     patient_id: patientId,
+                      //     business_unit_id: logedinBusinessunitList[0]?.id,
+                      //     gender: singlePatientView.gender,
+                      //     bill_type: singlePatientView.bill_type,
+                      //     type: row?.class_relation_id ? 'Class' : 'Appointment',
+                      //     practitioner_id: row?.staff_id,
+                      //   })
+                      // )
+                      //   .unwrap()
+                      //   .then(({ data }) => {
+                      //     if (data.success) {
+                      //       setServicesData(data?.data);
+                      //     }
+                      //   });
+                    }
+                  });
+              }}
+            >
+              {printData && (
+                <InvoiceVisitSummary
+                  roleHasPermissionList={roleHasPermissionList}
+                  invoice={printData}
+                  printData={printData}
+                  servicesData={servicesData}
+                  printedName={userData?.name}
+                />
+              )}
+            </InvoiceToolbar>
           </>
         );
       },
@@ -738,11 +772,11 @@ const ClinicalRecords = () => {
         </MuiModal>
 
         <DataTableSettingModal
-          open={open}
-          close={() => setOpen(false)}
+          open={openM}
+          close={() => setOpenM(false)}
           tableColums={tableColums}
           omittedColumns={omittedColumns}
-          preDisabled={['']}
+          preDisabled={[t('date')]}
           handleCheckboxChange={handleCheckboxChange}
         />
         {/* ================================== */}

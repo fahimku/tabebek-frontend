@@ -42,6 +42,7 @@ import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
 import { fTimeString } from 'src/utils/formatTime';
 import MuiChip from 'src/components/form/MuiChip';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
 export const PatientApptStatus = ({ row }) => {
   return (
@@ -298,43 +299,102 @@ const MedicalRecords = ({ close }) => {
           </IconButton>
         </>
       ),
-      cell: (row) => {
-        return (
-          <>
-            <IconButton onClick={() => handlePreviousVisitPrint(row)}>
-              <LocalPrintshopTwoToneIcon />
-            </IconButton>
-            <IconButton onClick={(event) => handleOpen(event, row)}>
-              <MoreVertIcon />
-            </IconButton>
-            {printData && open === row?.id && (
-              <PrintComponent
-                text={'Visit summary'}
-                onPrintOpen={() => setPrintData(null)}
-                child={
-                  <InvoiceVisitSummary
-                    roleHasPermissionList={roleHasPermissionList}
-                    invoice={row}
-                    printData={printData}
-                    servicesData={servicesData}
-                    printedName={userData?.name}
-                  />
-                }
-              />
-            )}
-            {anchorEl && open === row?.id && (
-              <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-                <MenuItem onClick={() => handleOpenMedicalRecord(row)}>
-                  <ListItemIcon>
-                    <EditIcon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText>{t('Edit')}</ListItemText>
-                </MenuItem>
-              </DropDown>
-            )}
-          </>
-        );
-      },
+      cell: (row, index) => {
+              return (
+                <>
+                  {/* {printData && (
+                    <PrintComponent
+                      text={'Visit summary'}
+                      onPrintOpen={() => setPrintData(null)}
+                      child={
+                        <InvoiceVisitSummary
+                          roleHasPermissionList={roleHasPermissionList}
+                          invoice={row}
+                          printData={printData}
+                          servicesData={servicesData}
+                        />
+                      }
+                    />
+                  )} */}
+                  <InvoiceToolbar
+                    handleOpen={() => {
+                      setShow(null);
+                      dispatch(getPrintMedicalRecord(row.id))
+                        .unwrap()
+                        .then(({ data }) => {
+                          if (data.success) {
+                            setPrintData(data?.data);
+                            // dispatch(
+                            //   GetRecordSingleServiceOrderAppointment({
+                            //     appointment_id: row.id || '',
+                            //     patient_id: patientId,
+                            //     business_unit_id: logedinBusinessunitList[0]?.id,
+                            //     gender: singlePatientView.gender,
+                            //     bill_type: singlePatientView.bill_type,
+                            //     type: row?.class_relation_id ? 'Class' : 'Appointment',
+                            //     practitioner_id: row?.staff_id,
+                            //   })
+                            // )
+                            //   .unwrap()
+                            //   .then(({ data }) => {
+                            //     if (data.success) {
+                            //       setServicesData(data?.data);
+                            //     }
+                            //   });
+                          }
+                        });
+                    }}
+                  >
+                    {printData && (
+                      <InvoiceVisitSummary
+                        roleHasPermissionList={roleHasPermissionList}
+                        invoice={printData}
+                        printData={printData}
+                        servicesData={servicesData}
+                        printedName={userData?.name}
+                      />
+                    )}
+                  </InvoiceToolbar>
+                </>
+              );
+            },
+      // cell: (row) => {
+      //   return (
+      //     <>
+      //       <IconButton onClick={() => handlePreviousVisitPrint(row)}>
+      //         <LocalPrintshopTwoToneIcon />
+      //       </IconButton>
+      //       <IconButton onClick={(event) => handleOpen(event, row)}>
+      //         <MoreVertIcon />
+      //       </IconButton>
+      //       {printData && open === row?.id && (
+      //         <PrintComponent
+      //           text={'Visit summary'}
+      //           onPrintOpen={() => setPrintData(null)}
+      //           child={
+      //             <InvoiceVisitSummary
+      //               roleHasPermissionList={roleHasPermissionList}
+      //               invoice={row}
+      //               printData={printData}
+      //               servicesData={servicesData}
+      //               printedName={userData?.name}
+      //             />
+      //           }
+      //         />
+      //       )}
+      //       {anchorEl && open === row?.id && (
+      //         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+      //           <MenuItem onClick={() => handleOpenMedicalRecord(row)}>
+      //             <ListItemIcon>
+      //               <EditIcon fontSize="small" />
+      //             </ListItemIcon>
+      //             <ListItemText>{t('Edit')}</ListItemText>
+      //           </MenuItem>
+      //         </DropDown>
+      //       )}
+      //     </>
+      //   );
+      // },
       allowOverflow: true,
       button: true,
     },
