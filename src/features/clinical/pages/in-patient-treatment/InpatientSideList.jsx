@@ -58,6 +58,9 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     clinical_prescription_medicine_module,
   } = roleHasPermissionList;  
 
+  console.log(roleHasPermissionList,"roleHasPermissionList");
+  
+
   const patientTreatmentList = [
     {
       title: 'Bill Items',
@@ -161,6 +164,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'SOAP Notes',
       to: 'soap-notes',
+      // role: clinical_soap_notes?.view,
       role: clinical_soap_notes?.view,
       icon: <Icon icon="material-symbols-light:add-notes-outline" />,
       // print: (

@@ -20,10 +20,6 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
   const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
   const [list, setList] = useState([]);
 
-  console.log(singleApptData,"singleApptData");
-  
-
-
   const body = {
     business_unit_id: buID,
     staff_id: singleApptData?.staff_id?.id || "",
