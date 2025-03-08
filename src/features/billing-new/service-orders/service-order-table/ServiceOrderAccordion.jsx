@@ -1,10 +1,56 @@
 import React from 'react';
-import { Grid, Typography } from '@mui/material';
+import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
-import { CollapseStyle } from 'src/services/shared/sharedStyle';
+import { CollapseStyle, connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
+import SOInvConn from '../service-order-connections/SOInvConn';
+import { useNavigate } from 'react-router-dom';
 
 const ServiceOrderAccordion = ({ selectedItem }) => {
+  const navigate = useNavigate();
+
+  const InvText = ({ item }) => {
+    var invStr = "";
+    if (item?.invoice_status === "Approved" || item?.invoice_status === "Cancelled") {
+      if (item?.invoice_number && item?.performa_number) {
+        invStr = `PRO - ${item?.performa_number} - INV - ${item?.invoice_number} , Status :  ${item?.invoice_status}`;
+      } else if (item?.invoice_number && !item?.performa_number) {
+        invStr = `INV - ${item?.invoice_number} , Status :  ${item?.invoice_status}`;
+      } else if (item?.performa_number && !item?.invoice_number) {
+        invStr = `PRO - ${item?.performa_number} , Status :  ${item?.invoice_status}`;
+      }
+    } else {
+      invStr = `DRAFT - ${item?.draft_number}`;
+    }
+    const handleInvMove = () => {
+      navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
+        state: {
+          isView: true,
+          section: item?.performa_number ? 'Proforma' : 'Insurance',
+        },
+      });
+    };
+
+    return (
+      <>
+        <Box>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('Move to invoice')}
+              </Typography>
+            }
+          >
+            <Box sx={{ cursor: "pointer" }} onClick={() => handleInvMove()}>
+              {invStr}
+            </Box>
+          </HtmlTooltip>
+        </Box>
+      </>
+    );
+  };
+
+
   console.log(selectedItem)
   return (
     <>
@@ -38,6 +84,21 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           <CollapseStyle>
             <Typography className="title">{t('appointment_id')}:</Typography>
             <Typography className="content">{selectedItem?.appointment_id || '-'}</Typography>
+          </CollapseStyle>
+          <CollapseStyle sx={{ alignItems: "center" }}>
+            <Typography className="title">{t('Invoice')}:</Typography>
+            <Typography className="content">
+              {selectedItem?.invoice?.length > 0 ? <List dense="dense" >
+                {selectedItem?.invoice?.length > 0 &&
+                  selectedItem?.invoice?.map((item, index) =>
+                  (
+                    <ListItem sx={{ paddingLeft: "0 !important", fontWeight: "normal !important" }}>
+                      <ListItemText primary={<InvText item={item} />} />
+                    </ListItem>
+                  )
+                  )}
+              </List> : "-"}
+            </Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">{t('practitioner')}:</Typography>

@@ -262,6 +262,7 @@ const PatientAttendanceTemplateTable = ({
 
   //   const ExpandedComponent = ({ data }) => <ViewUserInfo selectedItem={data} />;
 
+
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: patientAttendanceData?.template_information?.name || 'Template Form',
@@ -333,7 +334,9 @@ const PatientAttendanceTemplateTable = ({
             
         }
       `;
+
       document.head.appendChild(style);
+
 
       return () => {
         document.head.removeChild(style);

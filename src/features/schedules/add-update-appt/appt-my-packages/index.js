@@ -85,7 +85,7 @@ const ApptMyPackages = ({ watch, viewOnly }) => {
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
           {!viewOnly && value === 0 && (
             <MuiSubmitBtn
-              text={t('my_packages')}
+              text={t('Add Item')}
               variant="contained"
               type="button"
               width="9rem"
