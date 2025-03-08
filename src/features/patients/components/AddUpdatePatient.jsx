@@ -201,7 +201,7 @@ const AddUpdatePatient = () => {
       </TitleWrapper>
 
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="s_p">
+        <Tabs value={value} onChange={handleChange} aria-label="s_p" className={"overflowAutoClass"}>
           {tabs
             ?.filter((j) => j?.isShow)
             ?.map((v, i) => (

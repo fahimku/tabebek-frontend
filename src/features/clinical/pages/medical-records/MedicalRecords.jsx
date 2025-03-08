@@ -93,7 +93,13 @@ const MedicalRecords = ({ close }) => {
     patient_id: patientId,
     start_point: page,
     limit: rowsPerPage,
-    // limit: 500000,
+    start_date: "",
+    end_date: "",
+    staff_id: [],
+    sub_speciality_id: "",
+    appointment_status: "",
+    appointment_number: "",
+    added_note : ""
   };
   const fetchList = () => {
     setLoading(true);

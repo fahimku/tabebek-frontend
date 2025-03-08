@@ -168,11 +168,19 @@ const ClinicalRecords = () => {
   //   });
   // }, []);
 
-  const body = {
+
+  let body = {
     appointment_id: '',
     patient_id: patientId,
     start_point: page,
     limit: rowsPerPage,
+    start_date: "",
+    end_date: "",
+    staff_id: [],
+    sub_speciality_id: "",
+    appointment_status: "",
+    appointment_number: "",
+    added_note : ""
   };
 
   const fetchList = () => {
