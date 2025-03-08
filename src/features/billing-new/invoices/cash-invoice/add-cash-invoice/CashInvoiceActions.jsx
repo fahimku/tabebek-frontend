@@ -15,6 +15,7 @@ import { useDispatch } from 'react-redux';
 import { SubmitInvoiceToZatca } from '../../config/InvoiceApi';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { toast } from 'react-toastify';
 
 const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -57,15 +58,16 @@ const CashInvoiceActions = ({ setValue }) => {
   };
 
   const handleMoveToCreditNote = () => {
-    if (SOInvData?.id) {
-      navigate(`/billing/credit-note/create-credit-note`, {
-        state: {
-          invId: SOInvData?.id,
-          isInvoiceCredit: true,
-        },
-      });
-    }
-    setMenu(null);
+    toast.info('Under Development');
+    // if (SOInvData?.id) {
+    //   navigate(`/billing/credit-note/create-credit-note`, {
+    //     state: {
+    //       invId: SOInvData?.id,
+    //       isInvoiceCredit: true,
+    //     },
+    //   });
+    // }
+    // setMenu(null);
   };
 
   const handleInvAmend = () => {
@@ -89,7 +91,8 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.invoice_status === 'Approved' &&
     SOInvData?.cash_invoice_information?.pending_amount > 0;
 
-  const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
+  const isCreditNote = true;
+  //  Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add; // need to discuss with bagicha sir for now i commented.
   const isCancelInv =
     SOInvData &&
     SOInvData?.invoice_status &&
@@ -156,9 +159,8 @@ const CashInvoiceActions = ({ setValue }) => {
           )
         )}
         {isShowZatca ? (
-
           <Tooltip
-            title={!SOInvData?.verify_status ? "Please verify invoice before submitting to Zatca" : ""}
+            title={!SOInvData?.verify_status ? 'Please verify invoice before submitting to Zatca' : ''}
             disableHoverListener={SOInvData?.verify_status}
           >
             <span>
@@ -173,7 +175,6 @@ const CashInvoiceActions = ({ setValue }) => {
               />
             </span>
           </Tooltip>
-
         ) : (
           ''
         )}
