@@ -72,6 +72,9 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
   if (!templateData) {
     return '';
   }
+
+  console.log(templateData,"templateData");
+  
   return (
     <Box
       sx={{
@@ -92,7 +95,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           width: '100%',
         }}
       >
-        <Typography variant="subtitle1" fontWeight="500">
+        <Typography variant="subtitle1" fontWeight="500" sx={{ width: '500px'}}>
           {templateData?.template_information?.name}
         </Typography>
 
