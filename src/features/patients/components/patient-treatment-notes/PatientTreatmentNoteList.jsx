@@ -50,6 +50,8 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
 
+  const patientTreatmentRef = useRef(null);
+
   let buIds = buSelected.map((a) => a.id);
   let spIds = spSelected.map((a) => a.speciality_id);
   let docIds = docSelected.map((a) => a.id);
@@ -205,8 +207,26 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
     setRowsPerPage(newPerPage);
   }, []);
 
+  useEffect(() => {
+    if (!patientTreatmentRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = patientTreatmentRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
-    <Grid container spacing={2} marginTop>
+    <Grid container spacing={2} marginTop ref={patientTreatmentRef} >
       <Grid item xs={12} md={6} lg={3}>
         <Autocomplete
           multiple

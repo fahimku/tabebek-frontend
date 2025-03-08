@@ -20,7 +20,7 @@ const ImportExportDropdownReceipt = ({ watch }) => {
     const body = {
       start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : watch('start_date'),
       end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : watch('end_date'),
-
+      customer_id: '',
       patient_id: watch('patient_id'),
       draft_number: '',
       receipt_number: watch('receipt_number'),
@@ -38,21 +38,27 @@ const ImportExportDropdownReceipt = ({ watch }) => {
           data?.data &&
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
+            var title = '';
+            if (row?.type === 'Pay' && row?.receipt_status !== "Draft") {
+              title = `Pay - ${row?.receipt_number || ''}`;
+            } else if (row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled') {
+              title = `REC - ${row?.receipt_number || ''}`;
+            } else {
+              title = `DRFT - ${row?.draft_number || ''}`;
+            }
             result.push([
-              row?.receipt_status === 'Approved'
-                ? `REC - ${row?.receipt_number || ''}`
-                : `DRFT - ${row?.draft_number || ''}` || '-',
+              title,
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
 
-              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.middle_name || ''}  ${
-                row?.family_name || ''
+              `${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${row?.patient_information?.family_name || ''
               }`,
-              row?.customer_information?.name,
+              row?.customer_id,
               fNumber(row?.advance_amount),
               fNumber(row?.receipt_amount),
               row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
               row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
               row?.type || '-',
+              row?.section || '-',
               row?.receipt_status || '',
             ]);
 
@@ -71,6 +77,7 @@ const ImportExportDropdownReceipt = ({ watch }) => {
               'Payment Method',
               'Reference No.',
               'Payment Type',
+              'Ref. Section',
               'Status',
             ],
             ...(flattenedArray || []),
@@ -88,7 +95,8 @@ const ImportExportDropdownReceipt = ({ watch }) => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
+        <MenuItem >Export as pdf</MenuItem>
+        <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
       </DropDown>
     </>
   );

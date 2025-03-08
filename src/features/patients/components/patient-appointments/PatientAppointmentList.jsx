@@ -66,6 +66,8 @@ const PatientAppointmentList = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
 
+  const patientApptRef = useRef(null)
+
   const body = {
     start_point: 0,
     limit: rowsPerPage,
@@ -178,8 +180,26 @@ const PatientAppointmentList = () => {
     );
   };
 
+  useEffect(() => {
+    if (!patientApptRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = patientApptRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
-    <Grid container spacing={2} marginTop>
+    <Grid container spacing={2} marginTop ref={patientApptRef} >
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"

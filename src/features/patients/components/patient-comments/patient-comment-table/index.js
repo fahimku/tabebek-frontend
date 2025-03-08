@@ -29,7 +29,7 @@ const PatientCommentList = () => {
       end_date: null,
       created_by_id: '',
       updated_by_id: '',
-      status:""
+      status: '',
     },
   });
   const { patientCommentsList, singlePatientView } = useSelector((state) => state.PatientSlice);
@@ -48,10 +48,12 @@ const PatientCommentList = () => {
     created_by_id: watch('created_by_id'),
     start_date: null,
     end_date: null,
-    status:watch("status")?.value || "",
+    status: watch('status')?.value || '',
   };
 
-  console.log(watch("status"));
+  const patientCommentRef = useRef(null);
+
+  console.log(watch('status'));
 
   const fetchList = () => {
     setLoading(true);
@@ -59,7 +61,7 @@ const PatientCommentList = () => {
     body.created_by_id = watch('created_by_id') || '';
     body.start_date = watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : null;
     body.end_date = watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : null;
-    body.status = watch("status")?.value || "";
+    body.status = watch('status')?.value || '';
     dispatch(GetPatientComments(body))
       .unwrap()
       .then(({ data }) => {
@@ -117,9 +119,26 @@ const PatientCommentList = () => {
     setRowsPerPage(10);
     fetchList();
   };
+  useEffect(() => {
+    if (!patientCommentRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = patientCommentRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
-    <Grid container spacing={2} component="form" noValidate>
+    <Grid container spacing={2} component="form" noValidate ref={patientCommentRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
       </Grid>
@@ -139,15 +158,14 @@ const PatientCommentList = () => {
           label={t('status')}
           value={watch('status') || ''}
           list={statusList}
-          changeHandler={newValue => setValue("status", newValue)}
-          getOptionLabel={option => option?.name || ""}
+          changeHandler={(newValue) => setValue('status', newValue)}
+          getOptionLabel={(option) => option?.name || ''}
           control={control}
           isRequired={false}
           rules={{
-            required:false
+            required: false,
           }}
         />
-        
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSubmitBtn type="button" text="Filter" onClick={() => handleFilter()} />
@@ -218,14 +236,13 @@ const PatientCommentList = () => {
 
 export default PatientCommentList;
 
-
 const statusList = [
   {
-    name: "Active",
-    value:true,
+    name: 'Active',
+    value: true,
   },
   {
-    name: "In Active",
-    value:false
-  }
-]
+    name: 'In Active',
+    value: false,
+  },
+];

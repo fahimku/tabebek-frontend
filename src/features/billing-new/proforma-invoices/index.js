@@ -110,6 +110,7 @@ const Proformas = () => {
       invoice_status: '',
       status: '',
       appointment_number: '',
+      zatca_status: '',
       business_unit_id: '',
       customer_id: '',
     };

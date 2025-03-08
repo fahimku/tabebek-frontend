@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,6 +16,8 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const { proformaFilterObj } = useSelector((state) => state.ProformaInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
+
+  const performaRef = useRef(null);
 
   const [doctors, setDoctors] = useState([]);
 
@@ -150,15 +152,33 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
     }
   };
 
+  useEffect(() => {
+    if (!performaRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = performaRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <>
-      <Grid container spacing={2} noValidate>
+      <Grid container spacing={2} noValidate ref={performaRef}>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={proformaFilterObj?.patient_id}
             onObjChange={handlePatientChange}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -175,7 +195,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
             )}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -184,7 +204,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('draft_number')}
             required={false}
             placeholder="123456"
-            handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
             inputValue={proformaFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftId(newValue)}
           />
@@ -197,7 +217,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={proformaFilterObj?.invoice_number}
             changehandler={(newValue) => handleInvId(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -208,7 +228,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={proformaFilterObj?.appointment_number}
             changehandler={(newValue) => handleAptId(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -231,9 +251,9 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Zatca Status')}
             value={proformaFilterObj?.zatca_status}
             changeHandler={(newValue) => handleZatcaStatus(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">All</MenuItem>
+            <MenuItem value="">Choose</MenuItem>
             {["Not Reported", "Reported"].map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -245,7 +265,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('bill_type')}
             value={proformaFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
             {billTypeList.map((item) => (
@@ -267,7 +287,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('start_date')}
             selected={proformaFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -275,7 +295,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('end_date')}
             selected={proformaFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

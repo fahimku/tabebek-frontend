@@ -446,6 +446,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         business_unit_id: buObj?.id,
         send_email: data?.send_email || false,
+        allow_whatsapp: data?.send_whatsapp || false
       },
     };
     if (singleApptData?.id) {
@@ -993,7 +994,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               <MuiCheckBox
                 name="send_whatsapp"
                 label={t('send_whatsapp')}
-                disabled={true}
+                disabled={false}
                 control={control}
                 rules={{
                   required: false,

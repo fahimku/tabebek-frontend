@@ -33,6 +33,7 @@ const ExpiredService = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
+  const expServiceRef = useRef(null);
 
   const body = {
     start_point: 0,
@@ -98,12 +99,31 @@ const ExpiredService = () => {
     setRowsPerPage(newPerPage);
   };
 
+  useEffect(() => {
+    if (!expServiceRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = expServiceRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
     <Grid
       container
       spacing={2}
       marginTop
       marginBottom
+      ref={expServiceRef}
       component="form"
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}

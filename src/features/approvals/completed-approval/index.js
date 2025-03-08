@@ -25,6 +25,7 @@ const CompletedApproval = () => {
     (state) => state.ApprovalSlice
   );
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const completeApprovalRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
@@ -207,9 +208,26 @@ const CompletedApproval = () => {
     body.limit = 10;
     fetchList();
   };
+  useEffect(() => {
+    if (!completeApprovalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = completeApprovalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
-    <Grid container spacing={2} marginTop marginBottom>
+    <Grid container spacing={2} marginTop marginBottom ref={completeApprovalRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           size="small"
@@ -290,6 +308,7 @@ const CompletedApproval = () => {
         <MuiTextField
           name="approval_number"
           label={t('Approval Number')}
+          placeholder="123456"
           required={false}
           inputValue={completedAprlFilter?.approval_number}
           changehandler={(newValue) => handleApprovalNoChange(newValue)}
@@ -299,6 +318,7 @@ const CompletedApproval = () => {
         <MuiTextField
           name="performa_number"
           label={t('Proforma Number')}
+          placeholder="123456"
           required={false}
           inputValue={completedAprlFilter?.performa_number}
           changehandler={(newValue) => handleProformaNoChange(newValue)}

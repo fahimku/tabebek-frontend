@@ -37,6 +37,8 @@ const CreditMain = () => {
   const [isShow, setIsShow] = useState(true);
   const [menu1, setMenu1] = useState(null);
 
+  const creditRef = useRef(null)
+
   const { handleSubmit, reset } = useForm({
     defaultValues: {
       search: '',
@@ -83,6 +85,23 @@ const CreditMain = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
+  useEffect(() => {
+    if (!creditRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = creditRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
     <Grid
@@ -92,6 +111,7 @@ const CreditMain = () => {
       marginBottom={1}
       component="form"
       noValidate
+      ref={creditRef}
       onSubmit={handleSubmit(fetchList)}
     >
       <Grid item xs={6} md={3}>

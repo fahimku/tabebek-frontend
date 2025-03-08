@@ -4,6 +4,7 @@ import { getFixedAmount, getToday } from 'src/constants/helper';
 import moment from 'moment';
 // import { base64ToSvg } from 'src/utils/formatString';
 import { useEffect, useState } from 'react';
+import { symbolSAR } from 'src/constants/images';
 // utils
 
 const styles = StyleSheet.create({
@@ -224,7 +225,10 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Gross Excluding VAT </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={styles.titleArabic1}> {getFixedAmount(invoice?.gross_amount) || 0} </Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+              </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>إجمالي المبلغ غير شامل ضريبة القيمة المضافة </Text>
@@ -235,7 +239,10 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Discount Applied </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={styles.titleArabic1}> {getFixedAmount(invoice?.discount_amount) || 0} </Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+              </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>إجمالي مبلغ الخصومات </Text>
@@ -246,8 +253,9 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Deductible Amount </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={styles.titleArabic1}>
-                {getFixedAmount(invoice?.performa_invoice_information?.co_insurance || '0')}
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(invoice?.performa_invoice_information?.co_insurance || 0) || 0}</Text>
               </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
@@ -283,9 +291,11 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Net Amount </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={styles.titleArabic1}>
-                {getFixedAmount(invoice?.performa_invoice_information?.insurance_receivable || '0')}
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0) || 0}</Text>
               </Text>
+
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>إجمالي صافي المبلغ </Text>
@@ -310,7 +320,10 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               {/* <Text style={styles.titleArabic1}>
                 {getFixedAmount(invoice?.performa_invoice_information?.vat_on_insurance_receivable || '0')}
               </Text> */}
-              <Text style={styles.titleArabic1}>{Number(vatAmount)?.toFixed(2) || 0} </Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(vatAmount || 0) || 0}</Text>
+              </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>قيمة الضريبة المضافة </Text>
@@ -321,7 +334,10 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Amount Including VAT </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={styles.titleArabic1}>{Number(netInsRecv)?.toFixed(2) || 0}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(netInsRecv || 0) || 0}</Text>
+              </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>إجمالي المبلغ شاملاً ضريبة القيمة المضافة </Text>

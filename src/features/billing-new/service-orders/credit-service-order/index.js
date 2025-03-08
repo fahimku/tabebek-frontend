@@ -17,6 +17,9 @@ const CreditServiceOrder = () => {
   const viewOnly = state?.isView;
   const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+
+  const tabDisabled = !id || singleCreditSOObj?.status === 'Draft';
+
   // console.log({singleCreditSOObj})
 
   const [value, setValue] = useState(0);
@@ -38,6 +41,7 @@ const CreditServiceOrder = () => {
     },
     {
       label: 'Address & Contact',
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -47,6 +51,8 @@ const CreditServiceOrder = () => {
     },
     {
       label: 'Terms',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -56,6 +62,8 @@ const CreditServiceOrder = () => {
     },
     {
       label: 'More Info',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -65,6 +73,8 @@ const CreditServiceOrder = () => {
     },
     {
       label: 'Connections',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -83,6 +93,7 @@ const CreditServiceOrder = () => {
             {tabs?.map((v, i) => (
               <Tab
                 label={v?.label}
+                disabled={v?.disabled} // Ensure this is added
                 sx={{
                   display: v?.isShow ? 'block' : 'none',
                 }}

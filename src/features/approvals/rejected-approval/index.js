@@ -25,6 +25,7 @@ const RejectedApproval = () => {
     (state) => state.ApprovalSlice
   );
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const rejectApprovalRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
@@ -196,8 +197,26 @@ const RejectedApproval = () => {
     fetchList();
   };
 
+  useEffect(() => {
+    if (!rejectApprovalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = rejectApprovalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
-    <Grid container spacing={2} marginTop marginBottom>
+    <Grid container spacing={2} marginTop marginBottom ref={rejectApprovalRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           size="small"

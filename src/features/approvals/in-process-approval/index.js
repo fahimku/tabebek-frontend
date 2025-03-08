@@ -26,6 +26,8 @@ const InProcessApproval = () => {
   );
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
+  const InprocessAprovalRef = useRef(null);
+
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
   const [PLoading, setPLoading] = useState(false);
@@ -183,9 +185,26 @@ const InProcessApproval = () => {
     body.limit = 10;
     fetchList();
   };
+  useEffect(() => {
+    if (!InprocessAprovalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = InprocessAprovalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
-    <Grid container spacing={2} marginTop marginBottom>
+    <Grid container spacing={2} marginTop marginBottom ref={InprocessAprovalRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           size="small"

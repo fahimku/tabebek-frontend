@@ -62,6 +62,8 @@ const ApptListView = () => {
   const [specilaity, setSpeciality] = useState([]);
   // const [apptStatusList, setApptStatusList] = useState([]);
 
+  const listApptRef = useRef(null);
+
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
@@ -358,6 +360,24 @@ const ApptListView = () => {
     }
   };
 
+  useEffect(() => {
+    if (!listApptRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = listApptRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
     <Grid
       container
@@ -365,6 +385,7 @@ const ApptListView = () => {
       marginTop
       marginBottom
       component="form"
+      ref={listApptRef}
       // noValidate
       // onSubmit={handleSubmit((data) => handleFilter(data))}
     >

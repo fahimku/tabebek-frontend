@@ -4,6 +4,7 @@ import { currencyFormate } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { printstyles } from 'src/assets/printStyles';
+import { symbolSAR } from 'src/constants/images';
 // utils
 
 // ----------------------------------------------------------------------
@@ -148,7 +149,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.gross_amount) || 0}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{footerTotalObj?.gross_amount.toFixed(2) || 0}</Text>
+              </Text>
             </View>
           </View>
           <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -159,7 +163,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.discount_amount || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(footerTotalObj?.discount || 0) || 0}</Text>
+              </Text>
             </View>
           </View>
           <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -170,7 +177,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.net_before_vat || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(footerTotalObj?.net_before_vat || 0) || 0}</Text>
+              </Text>
             </View>
           </View>
 
@@ -182,7 +192,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.tax || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(footerTotalObj?.tax || 0) || 0}</Text>
+              </Text>
             </View>
           </View>
 
@@ -195,7 +208,8 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
               <Text style={printstyles.titleArabic1}>
-                {currencyFormate(footerTotalObj?.citizen_vat_exemption || 0)}
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(footerTotalObj?.citizen_vat_exemption || 0) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -208,7 +222,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.net_amount || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>
+                <Image src={symbolSAR} width={5} height={5} />
+                <Text>{fNumber(footerTotalObj?.net_amount || 0) || 0}</Text>
+              </Text>
             </View>
           </View>
         </View>
@@ -244,9 +261,8 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
-                printObj?.patient_information?.family_name || ''
-              }`}</Text>
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${printObj?.patient_information?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -260,9 +276,8 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${
-                printObj?.patient_information?.country_information?.name || '-'
-              }`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.country_information?.name || '-'
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>

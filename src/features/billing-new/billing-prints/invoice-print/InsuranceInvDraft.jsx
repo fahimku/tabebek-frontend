@@ -4,6 +4,7 @@ import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper'
 import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 import moment from 'moment';
+import { symbolSAR } from 'src/constants/images';
 // utils
 
 // ----------------------------------------------------------------------
@@ -35,9 +36,8 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                patientInfo?.family_name || ''
-              }`}</Text>
+              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -245,7 +245,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.co_insurance_with_vat) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.co_insurance_with_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -257,7 +260,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.citizen_vat_exemption || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.citizen_vat_exemption || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -269,7 +275,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.net_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.net_amount?.gross_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
           </View>
@@ -282,7 +291,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -294,7 +306,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -306,7 +321,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.net_before_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -318,7 +336,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.tax || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.tax || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             {invoice?.payment_method?.length > 0 &&

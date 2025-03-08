@@ -79,8 +79,9 @@ const CashInvoice = () => {
   const viewOnly = state?.isView;
   var invType = state?.billType || SOInvData?.actual_type || SOInvData?.patient_information?.bill_type;
 
-  // console.log(state,"state");
+  const tabDisabled = !id || SOInvData?.invoice_status === 'Draft';
 
+  // console.log(state,"state");
 
   const [value, setValue] = useState(0);
 
@@ -106,6 +107,7 @@ const CashInvoice = () => {
     },
     {
       label: t('contact_and_address'),
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -115,6 +117,8 @@ const CashInvoice = () => {
     },
     {
       label: t('terms'),
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -124,6 +128,8 @@ const CashInvoice = () => {
     },
     {
       label: t('more_info'),
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -133,11 +139,15 @@ const CashInvoice = () => {
     },
     {
       label: t('connections'),
+      disabled: tabDisabled,
+
       TabPanel: <CashInvoiceConnections />,
       isShow: true,
     },
     {
       label: t('forms'),
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -191,6 +201,7 @@ const CashInvoice = () => {
             {tabs?.map((v, i) => (
               <Tab
                 label={v?.label}
+                disabled={v?.disabled}
                 sx={{
                   display: v?.isShow ? 'block' : 'none',
                 }}
