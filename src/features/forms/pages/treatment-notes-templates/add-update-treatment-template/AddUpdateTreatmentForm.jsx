@@ -260,63 +260,63 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   const [selectedTemplate, setSelectedTemplate] = useState(); 
   const [loading, setLoading] = useState(false); 
 
-  const handleOpenPreview = (e) => {
-      e.preventDefault();
-      setOpenPreview(true);
-      // setLoading(true);
-      // dispatch(GetSingleTreatmentNote(id))
-      // .unwrap()
-      // .then(({ data: { data } }) => {
-      //   if(data){
-      //   if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
-      //     setSelectedTemplate(data?.content);
-      //     setTemplateData(data);
-      //   } else {
-      //     setSelectedTemplate(JSON.parse(data?.content));
-      //     setTemplateData(data);
-      //   }
-      // }
-      //   setLoading(false);     
-      // });
-    };
+  // const handleOpenPreview = (e) => {
+  //     e.preventDefault();
+  //     setOpenPreview(true);
+  //     // setLoading(true);
+  //     // dispatch(GetSingleTreatmentNote(id))
+  //     // .unwrap()
+  //     // .then(({ data: { data } }) => {
+  //     //   if(data){
+  //     //   if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+  //     //     setSelectedTemplate(data?.content);
+  //     //     setTemplateData(data);
+  //     //   } else {
+  //     //     setSelectedTemplate(JSON.parse(data?.content));
+  //     //     setTemplateData(data);
+  //     //   }
+  //     // }
+  //     //   setLoading(false);     
+  //     // });
+  //   };
 
-    const handleClosePreview = () => {
-      setOpenPreview(false);
-      // setSelectedTemplate();
-      // setTemplateData();
-    };
-    const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
-      <Grid item xs={12} key={item}>
-        <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-      </Grid>
-    ));
+    // const handleClosePreview = () => {
+    //   setOpenPreview(false);
+    //   // setSelectedTemplate();
+    //   // setTemplateData();
+    // };
+    // const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
+    //   <Grid item xs={12} key={item}>
+    //     <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
+    //   </Grid>
+    // ));
 
-    const renderSection = useCallback(
-      (card, index) => {
-        return (
-          <Box
-              sx={{
-                backgroundColor: '#fff',
-                padding: 2,
-                borderRadius: 2,
-                minWidth: "70%",
-                maxWidth: { xs: '100%', md: '80%', lg: '60%' },
-                margin: '1rem auto',
-                boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
-              }}
-            >
-            <DynamicFieldNew
-              templateData={templateData}
-              content={selectedTemplate}
-              preview={true}
-              // newTemplate={true}
-              // onAddNewTemplate={true}
-            />
-            </Box>
-        );
-      },
-      [selectedTemplate]
-    );
+    // const renderSection = useCallback(
+    //   (card, index) => {
+    //     return (
+    //       <Box
+    //           sx={{
+    //             backgroundColor: '#fff',
+    //             padding: 2,
+    //             borderRadius: 2,
+    //             minWidth: "70%",
+    //             maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+    //             margin: '1rem auto',
+    //             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+    //           }}
+    //         >
+    //         <DynamicFieldNew
+    //           templateData={templateData}
+    //           content={selectedTemplate}
+    //           preview={true}
+    //           // newTemplate={true}
+    //           // onAddNewTemplate={true}
+    //         />
+    //         </Box>
+    //     );
+    //   },
+    //   [selectedTemplate]
+    // );
   // Extended toggleVisibility function
   const toggleVisibilityTop = () => {
     const scrolled = window.pageYOffset; // Current scroll position
@@ -578,7 +578,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
             variant="contained"
             color="primary"
             data-html2canvas-ignore
-            onClick={handleOpenPreview}
+            // onClick={handleOpenPreview}
+            onClick={() => {
+              window.open(`/preview-template-form/${id}`);
+            }}
           >
             {t('preview')}
           </Button>
@@ -706,7 +709,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           <KeyboardArrowUpIcon sx={{ fontSize: '2rem', transform: 'rotate(180deg)' }} />
         </Fab>
       </Zoom>
-      <Dialog
+      {/* <Dialog
         fullScreen
         open={openPreview}
         onClose={handleClosePreview}
@@ -724,7 +727,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         <Box>
            {loading ? skeletonView : templateData && renderSection(templateData) }
         </Box>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 };

@@ -182,6 +182,10 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
+
+    if (isShowNotes && !question.questionAns) {
+      return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
+    }
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -385,7 +389,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           <Box
                             sx={{
                               flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                              background: '#f9f9f9',
+                              background: question?.questionAns && '#f9f9f9',
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               padding: '8px',
@@ -395,7 +399,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           >
                             <Box
                               dangerouslySetInnerHTML={{
-                                __html: question?.questionAns
+                                __html: !question?.questionAns ? "&nbsp;" : question?.questionAns
                                   ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
                                   ?.replace(/\n\n\n/g, '<br><br><br>')
                                   ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
@@ -875,7 +879,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 size="small"
                                 sx={{ pointerEvents: 'none', padding: 0, marginRight: '5px' }}
                               />
-                              <Typography fontWeight="bold">Yes</Typography>
+                              <Typography>Yes</Typography>
                             </Box>
 
                             {/* No Button */}
@@ -976,7 +980,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 size="small"
                                 sx={{ pointerEvents: 'none', padding: 0, marginRight: '5px' }}
                               />
-                              <Typography fontWeight="bold">{'نعم'}</Typography>
+                              <Typography>{'نعم'}</Typography>
                             </Box>
 
                             {/* No Button */}
@@ -1163,7 +1167,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                     )}
                   </Box>
                 </Grid>
-                {isShowNotes && question?.isShowDetail && (
+                {question?.isShowDetail && (
                   <>
                     <Grid item xs={12}>
                       <Box mt="1rem">
@@ -1402,7 +1406,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                     )}
                   </Box>
                 </Grid>
-                {isShowNotes && question?.isShowDetail && (
+                {question?.isShowDetail && (
                   <>
                     <Grid item xs={12}>
                       <Box mt="1rem">
@@ -1643,7 +1647,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                   </Box>
                 </Grid>
 
-                {isShowNotes && question?.isShowDetail && (
+                {question?.isShowDetail && (
                   <>
                     <Grid item xs={12}>
                       <Box mt="1rem">

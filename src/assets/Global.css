@@ -234,3 +234,7 @@ scrollbar-width: thin; */
   font-weight: bold !important;
   font-size: 12px !important;
 }
+
+.overflowAutoClass .MuiTabs-flexContainer{
+  overflow: auto;
+}

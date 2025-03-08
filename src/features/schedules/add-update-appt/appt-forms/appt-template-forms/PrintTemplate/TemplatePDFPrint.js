@@ -65,13 +65,16 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
     //   selector: (row) => row?.appointment_status || '-',
     // },
   ];
-  const isShowNotes = templateData?.template_informaion?.print_added_notes;
+  const isShowNotes = templateData?.template_information?.print_added_notes;
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
 
   if (!templateData) {
     return '';
   }
+
+  console.log(templateData,"templateData");
+  
   return (
     <Box
       sx={{
@@ -92,7 +95,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           width: '100%',
         }}
       >
-        <Typography variant="subtitle1" fontWeight="500">
+        <Typography variant="subtitle1" fontWeight="500" sx={{ width: '500px'}}>
           {templateData?.template_information?.name}
         </Typography>
 
