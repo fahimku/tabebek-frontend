@@ -101,6 +101,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
       setValue('charge_consultation', false);
       setValue('allow_sms', newValue?.patient_settings?.allow_sms);
       setValue('send_email', newValue?.patient_settings?.allow_email);
+      setValue('send_whatsapp', newValue?.patient_settings?.allow_whatsapp);
       if (newValue?.comment) {
         setOpen(true);
       } else {

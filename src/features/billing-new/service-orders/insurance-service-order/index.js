@@ -10,10 +10,16 @@ import PatientInsuranceInfo from 'src/features/patients/components/PatientInsura
 import { useSelector } from 'react-redux';
 import ServiceOrderConnections from '../service-order-connections';
 import { t } from 'i18next';
+import { useParams } from 'react-router-dom';
 
 const InsuranceServiceOrder = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const [value, setValue] = useState(0);
+
+  const { id } = useParams();
+
+  const tabDisabled = !id || insSOObj?.status === 'Draft';
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -32,6 +38,8 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: 'Address & Contact',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -41,6 +49,8 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: 'Terms',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -50,6 +60,8 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: 'More Info',
+      disabled: tabDisabled,
+
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -59,6 +71,8 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: t('connections'),
+      disabled: tabDisabled,
+
       TabPanel: <ServiceOrderConnections />,
       isShow: true,
     },
@@ -73,6 +87,7 @@ const InsuranceServiceOrder = () => {
             {tabs?.map((v, i) => (
               <Tab
                 label={v?.label}
+                disabled={v?.disabled}
                 sx={{
                   display: v?.isShow ? 'block' : 'none',
                 }}

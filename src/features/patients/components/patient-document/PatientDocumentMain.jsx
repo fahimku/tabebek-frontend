@@ -1,7 +1,7 @@
 import { Grid, IconButton, Typography, Dialog, DialogContent, DialogTitle, Box } from '@mui/material';
 import { t } from 'i18next';
 import moment from 'moment';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -46,6 +46,7 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
 
   const [open, setOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const patientDocRef = useRef(null);
 
   const handleClose = () => {
     setOpen(false);
@@ -173,6 +174,34 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
     fetchList(body);
   }, []);
 
+  useEffect(() => {
+    if (!patientDocRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        body.search = watch("search") || '';
+        body.type = watch("type") || '';
+        setLoading(true);
+        dispatch(GetPatientDocument(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setLoading(false);
+            }
+          });
+      }
+    };
+
+    const inputElement = patientDocRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+
   return !isCreate ? (
     <>
       <TitleWrapper>
@@ -189,6 +218,7 @@ const PatientDocumentMain = ({ type, idFromCom, compType, name }) => {
         component="form"
         noValidate
         marginTop
+        ref={patientDocRef}
         // onSubmit={handleSubmit(handleCustomerDocs)}
         // onReset={() => handleReset()}
         onSubmit={handleSubmit((data) => handleFilter(data))}

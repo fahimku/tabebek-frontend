@@ -122,6 +122,7 @@ const EditNotesTable = () => {
               </Box>
             </Box>
             {appointment_notes?.add && <IconButton
+              disabled={editIndex !== -1}
               className="add-note-button"
               onClick={e => {
                 e.preventDefault();

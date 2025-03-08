@@ -1,6 +1,6 @@
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -20,6 +20,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [doctors, setDoctors] = useState([]);
+  const salesInvoiceRef = useRef(null);
 
   const handlePatientChange = (newValue) => {
     setIsClear(false);
@@ -170,9 +171,27 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     // }
   };
 
+  useEffect(() => {
+    if (!salesInvoiceRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = salesInvoiceRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <>
-      <Grid container spacing={2} marginTop marginBottom noValidate>
+      <Grid container spacing={2} marginTop marginBottom ref={salesInvoiceRef} noValidate>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiAutoComplete
             name="business_unit_id"

@@ -20,7 +20,7 @@ import { GetServiceOrderInvData } from 'src/features/billing-new/invoices/cash-i
 import { toast } from 'react-toastify';
 import { cashMultipleFooterCalc } from '../cash-so-multi-detail';
 
-const CashSOHeaderAction = ({ setValue }) => {
+const CashSOHeaderAction = ({ setValue, currentTab }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -245,6 +245,7 @@ const CashSOHeaderAction = ({ setValue }) => {
               billType={singleServiceOrderObj?.bill_type}
               setAnchorEl={setAnchorEl}
               changeTab={setValue}
+              tabValue={currentTab}
             />
           )}
           {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>{t('Amend')}</MenuItem>}

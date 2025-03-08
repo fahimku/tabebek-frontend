@@ -169,7 +169,7 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     handleCashMultiStaffServices: (state, { payload }) => {
-      console.log(payload?.type)
+      console.log(payload?.type);
       if (payload?.check === 'ADD_SERVICE') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
         const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Service');
@@ -260,7 +260,6 @@ const CashServiceOrderSlice = createSlice({
 
         state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
       } else if (payload?.check === 'CASH_MULTI_CALC') {
-        
         const arr = [...state.cashMultiStaffList];
         var combinObj = {
           quantity: 0,
@@ -279,7 +278,8 @@ const CashServiceOrderSlice = createSlice({
             discount_amount: combinObj?.discount_amount + footerObj?.discount_amount,
             before_vat: combinObj?.before_vat + footerObj?.before_vat,
             vat: combinObj?.vat + footerObj?.vat,
-            citizen_vat_exemption: payload?.type !== "ID" ? 0 : combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
+            citizen_vat_exemption:
+              payload?.type !== 'ID' ? 0 : combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
             net_amount: combinObj?.net_amount + footerObj?.net_amount,
           };
 

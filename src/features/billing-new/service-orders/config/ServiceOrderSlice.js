@@ -275,6 +275,11 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/CancelServiceOrder/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['serviceorder/GetUnallocatedPayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.unallocatedPaymentList = data?.data?.filter((i) => i?.section !== 'Service Order Amount');

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,6 +18,7 @@ const SalesOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [doctors, setDoctors] = useState([]);
+  const salesOrderRef = useRef(null);
 
   const handlePatientChange = (newValue) => {
     setIsClear(false);
@@ -140,9 +141,27 @@ const SalesOrderFilters = ({ isClear, setIsClear, fetchList }) => {
     // }
   };
 
+  useEffect(() => {
+    if (!salesOrderRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = salesOrderRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <>
-      <Grid container spacing={2} noValidate>
+      <Grid container spacing={2} noValidate ref={salesOrderRef} >
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={salesFilterObj?.patient_id}

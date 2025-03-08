@@ -26,7 +26,7 @@ const ReviewedApproval = () => {
   );
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
- 
+  const reviewedApprovalRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
@@ -198,8 +198,25 @@ const ReviewedApproval = () => {
     fetchList();
   };
 
+  useEffect(() => {
+    if (!reviewedApprovalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = reviewedApprovalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
   const filters = (
-    <Grid container spacing={2} marginTop marginBottom>
+    <Grid container spacing={2} marginTop marginBottom ref={reviewedApprovalRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           size="small"

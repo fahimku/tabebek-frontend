@@ -35,6 +35,7 @@ const ArchivedPackages = ({ setIsImportArchivedPackages, isImportArchivedPackage
   const [serviceTypeList, setServiceTypeList] = useState([]);
   const [classficList, setClassficList] = useState([]);
   const [subClassificationList, setSubClassificationList] = useState([]);
+  const archivedPkgRef = useRef(null);
 
   const body = {
     start_point: 0,
@@ -178,11 +179,30 @@ const ArchivedPackages = ({ setIsImportArchivedPackages, isImportArchivedPackage
     }
   }, [isImportArchivedPackages]);
 
+  useEffect(() => {
+    if (!archivedPkgRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = archivedPkgRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = isShowFilter ? (
     <Grid
       container
       spacing={2}
       marginTop
+      ref={archivedPkgRef}
       component="form"
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}

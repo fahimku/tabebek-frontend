@@ -28,6 +28,7 @@ const PatientConsentFormList = ({ setIsCreate }) => {
     });
     const { userData } = useSelector((state) => state.AuthSlice);
     const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
+    const patientConsentRef = useRef(null);
 
     const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
 
@@ -169,8 +170,27 @@ const PatientConsentFormList = ({ setIsCreate }) => {
         setRowsPerPage(newPerPage);
     }, []);
 
+    useEffect(() => {
+        if (!patientConsentRef.current) return;
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                fetchList();
+            }
+        };
+
+        const inputElement = patientConsentRef.current;
+        inputElement.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            inputElement.removeEventListener('keydown', handleKeyDown);
+        };
+    }, []);
+
+
     const filters = (
-        <Grid container spacing={2} marginTop>
+        <Grid container spacing={2} ref={patientConsentRef} >
             <Grid item xs={12} md={6} lg={3}>
                 <Autocomplete
                     multiple

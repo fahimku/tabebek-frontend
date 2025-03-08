@@ -5,6 +5,7 @@ import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { printstyles } from 'src/assets/printStyles';
 import { Fragment } from 'react';
+import { symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
@@ -199,9 +200,8 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
-                printObj?.patient_information?.family_name || ''
-              }`}</Text>
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${printObj?.patient_information?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -215,9 +215,8 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${
-                printObj?.patient_information?.country_information?.name || '-'
-              }`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.country_information?.name || '-'
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -343,7 +342,10 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.recPaid)?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(printObj?.fCalc?.recPaid || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -353,7 +355,10 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.pendingTotal)?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(printObj?.fCalc?.pendingTotal || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -364,7 +369,10 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المستفاد من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.availed_amt)?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(printObj?.fCalc?.availed_amt || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -375,7 +383,10 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.balance_amt)?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(printObj?.fCalc?.balance_amt || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
           </View>

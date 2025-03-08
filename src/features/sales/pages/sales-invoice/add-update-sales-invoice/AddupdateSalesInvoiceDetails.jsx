@@ -460,7 +460,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
             <Grid item xs={12} lg={6}>
               <CustomDatePickerFrmHok
                 name="supply_date"
-                label={t("Month Supply Date")}
+                label={t("Supply Date")}
                 selected={watch("supply_date")}
                 onChange={newValue => {
                   dispatch(handleSaleInvStatus(true));

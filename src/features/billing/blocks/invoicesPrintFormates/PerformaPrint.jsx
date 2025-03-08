@@ -4,6 +4,8 @@ import { currencyFormate, getDateFormate, getFixedAmount, getToday } from 'src/c
 import { isInvoiceType } from '../../utils/UpdateCashInvoice';
 import { printstyles } from 'src/assets/printStyles';
 import moment from 'moment';
+import { symbolSAR } from 'src/constants/images';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 // ----------------------------------------------------------------------
@@ -30,7 +32,10 @@ export default function PerformaPrint({ invoice, printedName }) {
         <Text style={printstyles.titleArabic1}> {insCredit} ضريبة القيمة المضافة</Text>
       </View>
       <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}>
-        <Text>{currencyFormate(invoice?.credit_invoice_information?.vat_exemption_credit_receivable)}</Text>
+        <Text style={printstyles.titleArabic1}>
+          <Image src={symbolSAR} width={5} height={5} />
+          <Text>{fNumber(invoice?.credit_invoice_information?.vat_exemption_credit_receivable || 0) || 0}</Text>
+        </Text>
       </View>
     </>
   );
@@ -42,11 +47,15 @@ export default function PerformaPrint({ invoice, printedName }) {
         <Text style={printstyles.titleArabic1}> {insCredit} الصافي المستحق </Text>
       </View>
       <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}>
-        <Text>
-          {isInsurance === 'Insurance'
-            ? currencyFormate(invoice?.performa_invoice_information?.net_insurance_receivable)
-            : currencyFormate(invoice?.credit_invoice_information?.net_credit_receivable) || '0'}
+        <Text style={printstyles.titleArabic1}>
+          <Image src={symbolSAR} width={5} height={5} />
+          <Text>
+            {isInsurance === 'Insurance'
+              ? fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0)
+              : fNumber(invoice?.credit_invoice_information?.net_credit_receivable || 0) || '0'}
+          </Text>
         </Text>
+
       </View>
     </>
   );
@@ -189,11 +198,12 @@ export default function PerformaPrint({ invoice, printedName }) {
             <Text style={printstyles.titleEng}>Total due. /</Text>
             <Text style={printstyles.titleArabic1}> رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
             <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-              SAR.
+              <Image src={symbolSAR} width={20} height={20} />
               {isInsurance === 'Insurance'
-                ? invoice?.performa_invoice_information?.net_insurance_receivable || 0
-                : invoice?.credit_invoice_information?.net_credit_receivable || 0}
+                ? fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0)
+                : fNumber(invoice?.credit_invoice_information?.net_credit_receivable || 0) || 0}
             </Text>
+
             {/* </View> */}
           </View>
         </View>
@@ -373,7 +383,10 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View
                 style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}
               >
-                <Text>{currencyFormate(invoice?.cash_invoice_information?.co_insurance) || '0'}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.co_insurance || 0) || 0}</Text>
+                </Text>
               </View>
               <View style={printstyles.tableCell_6}>
                 <Text style={[printstyles.lowerTitle]}>
@@ -381,7 +394,10 @@ export default function PerformaPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text>{currencyFormate(invoice?.gross_amount) || '0'}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -392,7 +408,10 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View
                 style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}
               >
-                <Text>{currencyFormate(invoice?.cash_invoice_information?.vat_on_co_insurance) || '0'}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.vat_on_co_insurance || 0) || 0}</Text>
+                </Text>
               </View>
               <View style={printstyles.tableCell_6}>
                 <Text style={[printstyles.lowerTitle]}>
@@ -400,7 +419,10 @@ export default function PerformaPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text>{currencyFormate(invoice?.discount_amount || '0')}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -411,7 +433,10 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View
                 style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}
               >
-                <Text>{currencyFormate(invoice?.cash_invoice_information?.citizen_vat_exemption) || '0'}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.citizen_vat_exemption || 0) || 0}</Text>
+                </Text>
               </View>
 
               <View style={printstyles.tableCell_6}>
@@ -420,7 +445,10 @@ export default function PerformaPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text>{currencyFormate(invoice?.net_before_vat || '0')}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.net_before_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -432,10 +460,13 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View
                 style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}
               >
-                <Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
                   {isInsurance === 'Insurance'
-                    ? currencyFormate(invoice?.performa_invoice_information?.insurance_receivable)
-                    : currencyFormate(invoice?.credit_invoice_information?.credit_receivable) || '0'}
+                    ? fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0)
+                    : fNumber(invoice?.credit_invoice_information?.credit_receivable || 0) || '0'}
+                </Text>
+                <Text>
                 </Text>
               </View>
 
@@ -445,7 +476,10 @@ export default function PerformaPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text>{currencyFormate(invoice?.tax || '0')}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.tax || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -457,10 +491,13 @@ export default function PerformaPrint({ invoice, printedName }) {
               <View
                 style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}
               >
-                <Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
                   {isInsurance === 'Insurance'
-                    ? currencyFormate(invoice?.performa_invoice_information?.vat_on_insurance_receivable)
-                    : currencyFormate(invoice?.credit_invoice_information?.vat_on_credit_receivable) || '0'}
+                    ? fNumber(invoice?.performa_invoice_information?.vat_on_insurance_receivable || 0)
+                    : fNumber(invoice?.credit_invoice_information?.vat_on_credit_receivable || 0) || '0'}
+                </Text>
+                <Text>
                 </Text>
               </View>
 
@@ -470,7 +507,10 @@ export default function PerformaPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_6, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text>{currencyFormate(invoice?.cash_invoice_information?.net_amount)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.net_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 

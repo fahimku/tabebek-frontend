@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
   Box,
@@ -84,6 +84,7 @@ const PolicyMain = () => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
+  const policyRef = useRef(null);
 
   const body = {
     start_point: page1,
@@ -113,9 +114,26 @@ const PolicyMain = () => {
   const handleFilter = (data) => {
     dispatch(handlePolicyFilters(data));
   };
+  useEffect(() => {
+    if (!policyRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = policyRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
-    <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList(loginBusinessUnit))}>
+    <Grid container spacing={2} component="form" marginTop noValidate ref={policyRef} onSubmit={handleSubmit((data) => fetchList(loginBusinessUnit))}>
       {/* <Grid item xs={12} sm={6} md={3}>
         <Autocomplete
           id="business_unit_id"
