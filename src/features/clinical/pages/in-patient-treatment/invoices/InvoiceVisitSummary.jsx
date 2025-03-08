@@ -196,7 +196,7 @@ export default function InvoiceVisitSummary({
     clinical_treatment_forms_module,
   } = roleHasPermissionList;
 
-  // console.log({ printData });
+  // console.log({ printData });  
 
   const arrCmpnt = [
     {

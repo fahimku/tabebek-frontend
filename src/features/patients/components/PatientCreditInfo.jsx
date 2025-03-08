@@ -34,20 +34,25 @@ const PatientCreditInfo = ({ pId }) => {
 
   useEffect(() => {
     if (pId) {
-      dispatch(PatientCredit(pId)).unwrap().then(({ data }) => {
-        if (data?.success) {
-          setValue('selectedCredit', {
-            id: data?.data?.credit_id,
-            code: data?.data?.credit_code,
-            name: data?.data?.credit_name,
-            customer_id: data?.data?.customer_id,
-          });
-          setValue('patient_share', data?.data?.patient_share || 0);
-          setValue('maximum_payable', data?.data?.maximum_payable || 0);
-          setValue('expiry_date', moment(data?.data?.expiry_limit).format('YYYY-MM-DD') || null);
-        }
-      })
-    } 
+      dispatch(PatientCredit(pId))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('selectedCredit', {
+              id: data?.data?.credit_id,
+              code: data?.data?.credit_code,
+              name: data?.data?.credit_name,
+              customer_id: data?.data?.customer_id,
+            });
+            setValue('patient_share', data?.data?.patient_share || 0);
+            setValue('maximum_payable', data?.data?.maximum_payable || 0);
+            setValue(
+              'expiry_date',
+              data?.data?.expiry_limit ? moment(data?.data?.expiry_limit, 'DD-MM-YYYY').toDate() : null
+            );
+          }
+        });
+    }
   }, [pId]);
   // useEffect(() => {
   //   if (selectedPatientCredit?.id) {

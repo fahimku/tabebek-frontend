@@ -195,6 +195,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading, soId }) => {
         responsive
         subHeaderAlign="right"
         fixedHeader
+        // noHeader
       />
     </Box>
   );

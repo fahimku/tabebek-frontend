@@ -240,19 +240,19 @@ const ApptDndCalendar = () => {
         // Apply final time adjustments
         setMovedEvent({ event, start, end: endTime.toDate(), allDay });
         setDragShow(true);
-        var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
-        const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === event?.resourceId);
-        const newBlockArr = removeBlockedSlot(blockList, event?.resourceId, start, end);
-        console.log({ newBlockArr, selectedDocObj, start, end });
-        if (selectedDocObj?.allow_multiple_appointments === 0) {
-          dispatch(
-            handleStaffRosterBreak({
-              type: 'list',
-              blockSlots: newBlockArr,
-              obj: selectedRoster?.roster_info,
-            })
-          );
-        }
+        // var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
+        // const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === event?.resourceId);
+        // const newBlockArr = removeBlockedSlot(blockList, event?.resourceId, start, end);
+        // console.log({ newBlockArr, selectedDocObj, start, end });
+        // if (selectedDocObj?.allow_multiple_appointments === 0) {
+        //   dispatch(
+        //     handleStaffRosterBreak({
+        //       type: 'list',
+        //       blockSlots: newBlockArr,
+        //       obj: selectedRoster?.roster_info,
+        //     })
+        //   );
+        // }
       }
     },
     [viewType, blockList, CalendarApptList]
