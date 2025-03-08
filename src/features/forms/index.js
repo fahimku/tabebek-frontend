@@ -35,13 +35,13 @@ const FormsMain = () => {
   const noteList = [
     {
       id: 1,
-      name: t('templates_library'),
+      name: t('My Template'),
       icon: <FormatListBulletedIcon />,
       to: 'treatment-note-templates',
     },
     {
       id: 1,
-      name: t('My Template'),
+      name: t('templates_library'),
       icon: <ContactsIcon />,
       to: 'treatment-note-my-templates',
     },

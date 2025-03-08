@@ -16,6 +16,12 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
 
   const tableColums = [
     {
+      name: t('Code'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.template_code ?? '-',
+    },
+    {
       name: t('name'),
       sortable: false,
       omit: false,
@@ -41,29 +47,24 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       omit: false,
       selector: (row) => row?.template_type || '-',
     },
+    
     {
-      name: t('Template Code'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.template_code ?? '-',
-    },
-    {
-      name: t('no_of_sections'),
+      name: t('Sections'),
       sortable: false,
       omit: false,
       selector: (row) => row?.section_count || '',
     },
     {
-      name: t('No. of questions'),
+      name: t('Questions'),
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',
     },
     {
-      name: t('Signed Status'),
+      name: t('Assigned Status'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.signed_status ? "Signed" : "Not Signed" || '',
+      selector: (row) => row?.signed_status ? "Yes" : "No" || '',
     },
     {
       name: t('action'),
