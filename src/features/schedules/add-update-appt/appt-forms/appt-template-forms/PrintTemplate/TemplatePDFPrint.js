@@ -65,7 +65,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
     //   selector: (row) => row?.appointment_status || '-',
     // },
   ];
-  const isShowNotes = templateData?.template_informaion?.print_added_notes;
+  const isShowNotes = templateData?.template_information?.print_added_notes;
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
 

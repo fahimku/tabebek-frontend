@@ -24,9 +24,9 @@ import TemplateSignatureFormPrint from 'src/components/_external-pages/template-
 import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+// const Transition = React.forwardRef(function Transition(props, ref) {
+//   return <Slide direction="up" ref={ref} {...props} />;
+// });
 
 
 const ActiveTempNoteAction = ({ selectedId }) => {
@@ -56,63 +56,63 @@ const ActiveTempNoteAction = ({ selectedId }) => {
     }
   }, [isConfirm]);
 
-  const handleOpenPreview = (e) => {
-    e.preventDefault();
-    setOpenPreview(true);
-    setLoading(true);
-    dispatch(GetSingleTreatmentNote(selectedId))
-    .unwrap()
-    .then(({ data: { data } }) => {
-      if(data){
-      if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
-        setSelectedTemplate(data?.content);
-        setTemplateData(data);
-      } else {
-        setSelectedTemplate(JSON.parse(data?.content));
-        setTemplateData(data);
-      }
-    }
-      setLoading(false);     
-    });
-  };
+  // const handleOpenPreview = (e) => {
+  //   e.preventDefault();
+  //   setOpenPreview(true);
+  //   setLoading(true);
+  //   dispatch(GetSingleTreatmentNote(selectedId))
+  //   .unwrap()
+  //   .then(({ data: { data } }) => {
+  //     if(data){
+  //     if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+  //       setSelectedTemplate(data?.content);
+  //       setTemplateData(data);
+  //     } else {
+  //       setSelectedTemplate(JSON.parse(data?.content));
+  //       setTemplateData(data);
+  //     }
+  //   }
+  //     setLoading(false);     
+  //   });
+  // };
 
-  const handleClosePreview = () => {
-    setOpenPreview(false);
-    setMenu(null);
-  };
+  // const handleClosePreview = () => {
+  //   setOpenPreview(false);
+  //   setMenu(null);
+  // };
 
-  const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
-    <Grid item xs={12} key={item}>
-      <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-    </Grid>
-  ));
+  // const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
+  //   <Grid item xs={12} key={item}>
+  //     <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
+  //   </Grid>
+  // ));
 
-  const renderSection = useCallback(
-    (card, index) => {
-      return (
-        <Box
-            sx={{
-              backgroundColor: '#fff',
-              padding: 2,
-              borderRadius: 2,
-              minWidth: "70%",
-              maxWidth: { xs: '100%', md: '80%', lg: '60%' },
-              margin: '1rem auto',
-              boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
-            }}
-          >
-          <DynamicFieldNew
-            templateData={templateData}
-            content={selectedTemplate}
-            preview={true}
-            // newTemplate={true}
-            // onAddNewTemplate={true}
-          />
-          </Box>
-      );
-    },
-    [selectedTemplate]
-  );
+  // const renderSection = useCallback(
+  //   (card, index) => {
+  //     return (
+  //       <Box
+  //           sx={{
+  //             backgroundColor: '#fff',
+  //             padding: 2,
+  //             borderRadius: 2,
+  //             minWidth: "70%",
+  //             maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+  //             margin: '1rem auto',
+  //             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  //           }}
+  //         >
+  //         <DynamicFieldNew
+  //           templateData={templateData}
+  //           content={selectedTemplate}
+  //           preview={true}
+  //           // newTemplate={true}
+  //           // onAddNewTemplate={true}
+  //         />
+  //         </Box>
+  //     );
+  //   },
+  //   [selectedTemplate]
+  // );
 
   return (
     <>
@@ -126,10 +126,10 @@ const ActiveTempNoteAction = ({ selectedId }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
           <MenuItem 
-          // onClick={() => 
-          //   navigate(`/forms/update-treatement-note/${selectedId}`)
-          // }
-          onClick={handleOpenPreview}
+            onClick={() => {
+              window.open(`/preview-template-form/${selectedId}`);
+            }}
+          // onClick={handleOpenPreview}
           >
           {t('preview')}
           </MenuItem>
@@ -179,7 +179,7 @@ const ActiveTempNoteAction = ({ selectedId }) => {
         <ActiveTempNotePermissionModal selectedId={selectedId} open={openModal} close={() => setOpenModal(false)} />
       )}
 
-      <Dialog
+      {/* <Dialog
         fullScreen
         open={openPreview}
         onClose={handleClosePreview}
@@ -197,7 +197,7 @@ const ActiveTempNoteAction = ({ selectedId }) => {
         <Box>
            {loading ? skeletonView : templateData && renderSection(templateData) }
         </Box>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 };

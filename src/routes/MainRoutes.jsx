@@ -412,6 +412,7 @@ import ReceiptPaymentList from 'src/features/reports/components/billing-reports/
 import InvoiceSummaryReport from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import InvoiceSummaryReportList from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
+import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -488,6 +489,7 @@ const MainRoutes = () => {
         <Route path="test" element={<TestingPdf />} />
         <Route path="template-certificate" element={<TemplateSignatureForm />} />
         <Route path="form-appointment-template" element={<FormAppointmentTemplate />} />
+        <Route path="preview-template-form/:id" element={<TemplatePDFPreview />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
