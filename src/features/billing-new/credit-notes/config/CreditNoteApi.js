@@ -14,3 +14,16 @@ export const GetCreditNoteInvData = createAsyncThunk('creditNote/GetCreditNoteIn
 
   return result;
 });
+
+export const CreateCreditNote = createAsyncThunk('creditNote/CreateCreditNote', async (body) => {
+  let result = await apiInstance
+    .post(`/draft-branch-credit-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

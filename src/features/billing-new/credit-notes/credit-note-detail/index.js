@@ -22,7 +22,7 @@ import { t } from 'i18next';
 import CNCustomer from './CNCustomer';
 import CNPatient from './CNPatient';
 import { handleCNStatus, setCNCustomers, setCNLoading, handleCNPkgServices } from '../config/CreditNoteSlice';
-import { GetCreditNoteInvData } from '../config/CreditNoteApi';
+import { CreateCreditNote, GetCreditNoteInvData } from '../config/CreditNoteApi';
 import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
 import CreditNoteAssignedItemTable from './CreditNoteAssignedItemTable';
 import CashCNFooter from './CashCNFooter';
@@ -56,7 +56,7 @@ const CreditNoteDetails = () => {
   });
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { cnStatus, creditNoteData, selectedCNServices, iscnLoading, invFooterObj } = useSelector(
+  const { cnStatus, creditNoteData, selectedCNServices, iscnLoading, cnFooterObj } = useSelector(
     (state) => state.CreditNoteSlice
   );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -108,7 +108,6 @@ const CreditNoteDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
-          const soArr = newObj?.services?.map((i) => i?.service_order_id);
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
 
           if (newObj?.bill_type === 'Cash') {
@@ -272,7 +271,6 @@ const CreditNoteDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
-          const soArr = newObj?.services?.map((i) => i?.service_order_id);
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
           var customerNewArr = newObj?.cusotmers?.map((i) => {
             return {
@@ -488,81 +486,51 @@ const CreditNoteDetails = () => {
     // }
   }, [state]);
 
-  const handleSelectedInvItems = (netAmt) => {
-    var soArr = [];
-    var docArr = [];
-    var invServiceArr = [];
+  const handleSelectedCNItems = () => {
+    var cnServiceArr = [];
     selectedCNServices?.map((i) => {
-      var isDoc = creditNoteData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
-      const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
-      if (isDoc?.staff_id && !isDup) {
-        docArr.push({
-          staff_id: isDoc?.staff_id,
-          specialty_id: isDoc?.specialty_id,
-          sub_specialty_id: isDoc?.sub_specialty_id,
-          type: isDoc?.type || '',
-          amount: netAmt / creditNoteData?.practitioners?.length,
-        });
-      }
-
-      if (i?.service_order_id) {
-        soArr.push({
-          ...i,
-          delivery_note_id: i?.delivery_note_id || '',
-          patient_share: i?.patient_share || 0,
+      if (i?.service_type === 'Service') {
+        cnServiceArr.push({
+          id: i?.id,
+          service_id: i?.service_id,
+          type: i?.type,
+          code: i?.code,
+          approval_id: i?.approval_id || '',
+          nphies_code: i?.nphies_code || '',
+          other_code: i?.other_code || '',
+          english_description: i?.english_description,
+          arabic_description: i?.arabic_description,
+          classification: i?.classification_information?.name,
+          sub_classification: i?.sub_classification_information?.name,
+          service_type: i?.service_type,
+          quantity: i?.quantity,
+          price: i?.price,
+          gross_amount: i?.gross_amount,
+          discount: i?.discount || 0,
+          discount_amount: i?.discount_amount || 0,
+          discount_type: i?.discount_type,
+          before_vat: i?.before_vat,
+          patient_share: i?.before_vat,
+          vat: i?.vat,
+          vat_exemption: i?.vat_exemption,
+          net_amount: i?.net_amount,
+          tax: i?.tax || 0,
+          service_duration: i?.service_duration,
+          no_of_session: i?.no_of_session,
+          approval: 'No',
+          approval_status: false,
+          staff_id: i?.staff_id,
+          delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
+          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
+          credit_insurance_share: i?.credit_insurance_share || 0,
           patient_vat_amount: i?.patient_vat_amount || 0,
           net_patient_share: i?.net_patient_share || 0,
-          credit_insurance_share: i?.credit_insurance_share || 0,
           ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
-          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
           net_ins_credit_share: i?.net_ins_credit_share || 0,
         });
-      } else {
-        if (i?.service_type === 'Service') {
-          invServiceArr.push({
-            id: i?.id,
-            type: i?.type,
-            code: i?.code,
-            invoice_item_id: i?.invoice_item_id || '',
-            approval_id: i?.approval_id || '',
-            nphies_code: i?.nphies_code || '',
-            other_code: i?.other_code || '',
-            english_description: i?.english_description,
-            arabic_description: i?.arabic_description,
-            classification: i?.classification_information?.name,
-            sub_classification: i?.sub_classification_information?.name,
-            service_type: i?.service_type,
-            quantity: i?.quantity,
-            price: i?.price,
-            gross_amount: i?.gross_amount,
-            discount: i?.discount || 0,
-            discount_amount: i?.discount_amount || 0,
-            before_vat: i?.before_vat,
-            patient_share: i?.before_vat,
-            vat: i?.vat,
-            vat_exemption: i?.vat_exemption,
-            net_amount: i?.net_amount,
-            tax: i?.tax || 0,
-            service_duration: i?.service_duration,
-            no_of_session: i?.no_of_session,
-            approval: 'No',
-            approval_status: false,
-            bulk_status: i?.bulk_status,
-            allow_bulk: i?.inventory_setting_information?.bulk_status || false,
-            staff_id: i?.staff_id,
-            delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
-            ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
-            credit_insurance_share: i?.credit_insurance_share || 0,
-            approval_information: i?.approval_information,
-            patient_vat_amount: i?.patient_vat_amount || 0,
-            net_patient_share: i?.net_patient_share || 0,
-            ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
-            net_ins_credit_share: i?.net_ins_credit_share || 0,
-          });
-        }
       }
     });
-    return { docArr, soArr, invServiceArr };
+    return { cnServiceArr };
   };
 
   const handlePairTo = (netAmt) => {
@@ -572,10 +540,10 @@ const CreditNoteDetails = () => {
       if (netAmt > 0) {
         invType = 'Cash Credit';
         pairTo = '3';
-      } else if (netAmt > 0 && invFooterObj?.insurance_credit_receivable == 0) {
+      } else if (netAmt > 0 && cnFooterObj?.insurance_credit_receivable == 0) {
         invType = 'Cash';
         pairTo = '1';
-      } else if (netAmt == 0 && invFooterObj?.insurance_credit_receivable > 0) {
+      } else if (netAmt == 0 && cnFooterObj?.insurance_credit_receivable > 0) {
         invType = 'Credit Performa';
         pairTo = '2';
       } else {
@@ -602,266 +570,180 @@ const CreditNoteDetails = () => {
   };
 
   const handleAddUpdateCreditNote = (type) => {
-    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
-    var receiptAmt = getFixedAmount(watch('receipt_amount')) || 0;
-    var totalReceived = receiptAmt;
-    var pendingAmt = netAmt - totalReceived;
+    var netAmt = parseInt(cnFooterObj?.net_amount || 0);
+    var pendingAmt = 0;
+    var mainPendingAmt = 0;
+    var mainReceiptAmt = 0;
 
-    var expiryDate = null;
-    var isDateExpired = false;
-    if (watch('customer_id')?.bill_type === 'Insurance') {
-      const currentDate = moment();
-      if (isConfirm?.type === 2) {
-        if (creditNoteData?.insurance_company_id != creditNoteData?.insurance_customer_information?.insurance_id) {
-          expiryDate = creditNoteData?.policy_information?.expiry_date;
-          isDateExpired = moment(expiryDate).isBefore(currentDate);
-          if (isDateExpired) return toast.warn('Policy expired.');
-          setInfoData({
-            ...infoData,
-            ins: 'Insurance Company',
-            policy: 'Policy',
-            class: 'Class',
-          });
-          setIsConfirm({
-            status: true,
-            type: 1,
-          });
-          return;
-        } else if (creditNoteData?.policy_id != creditNoteData?.insurance_customer_information?.policy_id) {
-          expiryDate = creditNoteData?.policy_information?.expiry_date;
-          isDateExpired = moment(expiryDate).isBefore(currentDate);
-          if (isDateExpired) return toast.warn('Policy expired.');
-          setInfoData({
-            ...infoData,
-            policy: 'Policy',
-            class: 'Class',
-          });
-          setIsConfirm({
-            status: true,
-            type: 1,
-          });
-          return;
-        } else if (creditNoteData?.class_id != creditNoteData?.insurance_customer_information?.class_id) {
-          setInfoData({
-            ...infoData,
-            class: 'Class',
-          });
-          setIsConfirm({
-            status: true,
-            type: 1,
-          });
-          return;
-        }
-      } else {
-        expiryDate = creditNoteData?.insurance_customer_information?.expiry_date;
-        isDateExpired = moment(expiryDate).isBefore(currentDate);
-        if (isDateExpired) return toast.warn('Policy expired.');
-        setIsConfirm({
-          status: false,
-          type: 2,
-        });
-      }
+    const { cnServiceArr } = handleSelectedCNItems();
+
+    var cashObj = null;
+    var insCreditObj = null;
+    var pType = '';
+    if (watch('customer_id')?.actual_type === 'Cash') {
+      cashObj = watch('customer_id');
+      insCreditObj = null;
+      pType = 'Cash';
+      pendingAmt = creditNoteData?.cash_invoice_information?.pending_amount || 0;
+    }
+    if (watch('customer_id')?.actual_type === 'Credit') {
+      cashObj = null;
+      insCreditObj = watch('customer_id');
+      pType = 'Credit';
+      pendingAmt = creditNoteData?.credit_invoice_information?.pending_amount || 0;
+    }
+    if (watch('customer_id')?.actual_type === 'Insurance') {
+      cashObj = null;
+      insCreditObj = watch('customer_id');
+      pType = 'Insurance';
+      pendingAmt = creditNoteData?.performa_invoice_information?.pending_amount || 0;
     }
 
-    var modeArr = [];
-    var isFilled = [];
-    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    splitPaymentJson?.map((i) => {
-      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
-        isFilled.push(true);
-      } else {
-        modeArr.push({
-          id: i?.id || '',
-          payment_mode_id: i?.mode_of_payment?.id,
-          payment_method: i?.mode_of_payment?.mode,
-          payment_transaction_id: i?.trans_id,
-          amount: parseFloat(i?.amount),
-        });
-      }
-      return i.mode_of_payment?.mode;
+    if (pendingAmt >= netAmt) {
+      mainPendingAmt = netAmt;
+    } else {
+      mainPendingAmt = pendingAmt;
+      mainReceiptAmt = netAmt - pendingAmt;
+    }
+
+    var pShare = Number(creditNoteData?.coinsurance_patient_share || 0);
+    var pMaxAmt =
+      Number(creditNoteData?.visit_information?.patient_max_payable || 0) - Number(creditNoteData?.visit_payable || 0);
+
+    var staffSpIDs = [];
+    var staffObjArr = [];
+    creditNoteData?.practitioners?.map((i) => {
+      staffSpIDs.push(i?.specialty_id);
+      staffObjArr.push({
+        staff_id: i?.staff_id,
+        specialty_id: i?.specialty_id,
+        sub_specialty_id: i?.sub_specialty_id,
+        type: i?.type || '',
+        amount: netAmt / creditNoteData?.practitioners?.length,
+      });
     });
 
-    if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
-    else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
-    else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
-    else {
-      var usedAdvance = [];
-      const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
-
-      // return;
-
-      var cashObj = '';
-      var insCreditObj = '';
-      var invType = '';
-      var pType = '';
-      if (watch('customer_id')?.bill_type === 'Cash') {
-        cashObj = watch('customer_id');
-        insCreditObj = '';
-        invType = 'Cash';
-        pType = 'Cash';
-      }
-      if (watch('customer_id')?.bill_type === 'Credit') {
-        cashObj = creditNoteData?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
-        insCreditObj = creditNoteData?.credit_customer_information;
-        invType = 'Cash Credit';
-        pType = 'Credit';
-      }
-      if (watch('customer_id')?.bill_type === 'Insurance') {
-        cashObj = creditNoteData?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
-        insCreditObj = watch('customer_id');
-        invType = 'Cash Insurance';
-        pType = 'Insurance';
-      }
-
-      var pShare = Number(creditNoteData?.coinsurance_patient_share || 0);
-      var pMaxAmt =
-        Number(creditNoteData?.visit_information?.patient_max_payable || 0) -
-        Number(creditNoteData?.visit_payable || 0);
-
-      var staffSpIDs = [];
-      var staffObjArr = [];
-      creditNoteData?.practitioners?.map((i) => {
-        staffSpIDs.push(i?.specialty_id);
-        staffObjArr.push({
-          staff_id: i?.staff_id,
-          specialty_id: i?.specialty_id,
-          sub_specialty_id: i?.sub_specialty_id,
-          type: i?.type || '',
-          amount: netAmt / creditNoteData?.practitioners?.length,
-        });
-      });
-
-      const body = {
-        id,
-        obj: {
-          invoice_id: creditNoteData?.cash_invoice_information?.brach_invoice_id,
-          cash_invoice_id: creditNoteData?.cash_invoice_information?.brach_invoice_id,
-          appointment_id: '',
-          patient_id: creditNoteData?.patient_id || creditNoteData?.patient_information?.id || '',
-          patient_type: pType || '',
-          patient_mrn: creditNoteData?.patient_information?.patient_mrn || '',
-          invoice_date: getDateFormate(watch('invoice_date') || getToday()),
-          invoice_time: watch('invoice_time'),
-          business_unit_id: watch('business_unit_id')?.id || '',
-          is_so: state?.soId ? true : false,
-          is_appt: false,
-          staff_id: creditNoteData?.staff_id || '',
-          sub_specialty_id: creditNoteData?.sub_specialty_id || '',
-          service_order_services: [],
-          invoice_service: [],
-          items: [],
-          billing: [],
-          cash_customer_id: cashObj?.customer_id || '',
-          ins_credit_customer_id: insCreditObj?.customer_id || '',
-          speciality_id: staffSpIDs?.toString() || '',
-          invoice_information: {
-            gross_amount: invFooterObj?.gross_amount || 0,
-            discount_amount: invFooterObj?.discount_amount || 0,
-            net_before_vat: invFooterObj?.before_vat || 0,
-            tax: invFooterObj?.vat || 0,
-            net_amount: getFixedAmount(netAmt) || 0,
-            receipt_amount: receiptAmt || 0,
-            pending_amount: getFixedAmount(pendingAmt) || 0,
-            refund_amount: 0,
-            citizen_vat_exemption: invFooterObj?.citizen_vat_exemption || 0,
-            credit_applied: 0,
-            credit_by_id: null,
-            paid_status: '',
-            credit_id: insCreditObj?.credit_id || '',
-            insurance_id: creditNoteData?.insurance_company_id || '',
-            policy_id: creditNoteData?.policy_id || '',
-            class_id: creditNoteData?.class_id || '',
-            co_insurance: pType === 'Cash' ? invFooterObj?.before_vat || 0 : invFooterObj?.co_insurance || 0,
-            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.vat || 0 : invFooterObj?.vat_on_co_insurance || 0,
-            coInsurance: pShare || 0, //patient share (%) applicable
-            coInsuranceMax: pMaxAmt || 0, //patient share (amount) applicable
-            insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || 0,
-            vat_on_insurance_credit_receivable: invFooterObj?.vat_on_insurance_credit_receivable || 0,
-            citizen_vat_exemption_insurance_credit_receivable:
-              invFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0,
-            net_insurance_credit_receivable: invFooterObj?.net_insurance_credit_receivable || 0,
-            refund_insurance_credit_receivable: 0,
-          },
-          comment: watch('comment') || '',
-          activity_log: '',
-          status: type,
-          advance_use: usedAdvance,
-          allow_bulk: logedInBUObj?.setting?.allow_bulk,
-          type: state?.aptType || creditNoteData?.type,
-          practitioners: state?.section_type === 'Calendar' || id ? staffObjArr : docArr,
-          section: state?.inv_section || creditNoteData?.section || '',
-          invoice_type: invType || '',
-          origin_url: `${window.location.origin}/invoice/`,
+    const body = {
+      id,
+      obj: {
+        invoice_id: creditNoteData?.id,
+        cash_invoice_id: creditNoteData?.cash_invoice_information?.brach_invoice_id,
+        appointment_id: '',
+        patient_id: creditNoteData?.patient_id || creditNoteData?.patient_information?.id || '',
+        patient_type: pType || '',
+        patient_mrn: creditNoteData?.patient_information?.patient_mrn || '',
+        invoice_date: getDateFormate(watch('invoice_date') || getToday()),
+        invoice_time: watch('invoice_time'),
+        business_unit_id: watch('business_unit_id')?.id || '',
+        is_so: state?.soId ? true : false,
+        is_appt: false,
+        service_order_services: [],
+        invoice_service: [],
+        billing: [],
+        items: cnServiceArr,
+        cash_customer_id: cashObj?.customer_id || '',
+        ins_credit_customer_id: insCreditObj?.customer_id || '',
+        speciality_id: staffSpIDs?.toString() || '',
+        invoice_information: {
+          gross_amount: cnFooterObj?.gross_amount || 0,
+          discount_amount: cnFooterObj?.discount_amount || 0,
+          net_before_vat: cnFooterObj?.before_vat || 0,
+          tax: cnFooterObj?.vat || 0,
+          net_amount: getFixedAmount(netAmt) || 0,
+          receipt_amount: mainReceiptAmt || 0,
+          pending_amount: mainPendingAmt || 0,
+          refund_amount: mainPendingAmt,
+          citizen_vat_exemption: cnFooterObj?.citizen_vat_exemption || 0,
+          credit_applied: 0,
+          credit_by_id: null,
+          paid_status: '',
+          credit_id: insCreditObj?.credit_id || '',
+          insurance_id: creditNoteData?.insurance_company_id || '',
+          policy_id: creditNoteData?.policy_id || '',
+          class_id: creditNoteData?.class_id || '',
+          co_insurance: pType === 'Cash' ? cnFooterObj?.before_vat || 0 : cnFooterObj?.co_insurance || 0,
+          vat_on_co_insurance: pType === 'Cash' ? cnFooterObj?.vat || 0 : cnFooterObj?.vat_on_co_insurance || 0,
+          coInsurance: pShare || 0, //patient share (%) applicable
+          coInsuranceMax: pMaxAmt || 0, //patient share (amount) applicable
+          insurance_credit_receivable: cnFooterObj?.insurance_credit_receivable || 0,
+          vat_on_insurance_credit_receivable: cnFooterObj?.vat_on_insurance_credit_receivable || 0,
+          citizen_vat_exemption_insurance_credit_receivable:
+            cnFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0,
+          net_insurance_credit_receivable: cnFooterObj?.net_insurance_credit_receivable || 0,
+          refund_insurance_credit_receivable: 0,
         },
-      };
+        comment: watch('comment') || '',
+        activity_log: '',
+        practitioners: staffObjArr,
+        section: 'Credit Note' || '',
+        invoice_type: pType || '',
+      },
+    };
 
-      // console.log({ body, invFooterObj });
+    // console.log({ body, cnFooterObj });
 
-      // return;
+    // return;
 
-      dispatch(setCNLoading(true));
-      if (id) {
-        if (type === 'Draft') {
-          body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
-          body.obj.is_so = creditNoteData?.is_so || '';
-          body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
-          body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
-          body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
-          // console.log({ body, invFooterObj });
-          // return;
-          dispatch(UpdateDraftCashInvoice(body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                GetSingleDrftInv(id);
-              } else {
-                dispatch(setCNLoading(false));
-              }
-            });
-        } else if (creditNoteData?.cash_invoice_information?.id) {
-          const { invType, pairTo } = handlePairTo(netAmt);
-          var soStatus = 'Unpaid';
-          if (pendingAmt <= 0) soStatus = 'Paid';
-          else if (pendingAmt >= netAmt) soStatus = 'Unpaid';
-          else if (pendingAmt > 0 && pendingAmt < netAmt) soStatus = 'Partially Paid';
-          body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
-          body.obj.is_so = creditNoteData?.is_so || '';
-          body.obj.invoice_information.paid_status = soStatus;
-          body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
-          body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
-          body.obj.invoice_type = invType;
-          body.obj.pair_to = pairTo;
-          body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
-
-          // approve
-          dispatch(ApproveDraftCashInvoice(body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                navigate('/billing/invoices');
-              }
-              dispatch(setCNLoading(false));
-            });
-        }
-      } else {
-        body.obj.appointment_id = creditNoteData?.appointment_id || '';
-        // body.obj.visit_id = '';
+    dispatch(setCNLoading(true));
+    if (id) {
+      if (type === 'Draft') {
+        body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
+        body.obj.is_so = creditNoteData?.is_so || '';
+        body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
+        body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
-        if (state.isAmend) body.obj.invoice_parent_id = creditNoteData?.id || '';
-        // console.log({ body });
+        // console.log({ body, cnFooterObj });
         // return;
-        dispatch(CreateCashInvoice(body?.obj))
+        dispatch(UpdateDraftCashInvoice(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              GetSingleDrftInv(data?.data?.id);
-              navigate(`/billing/invoices/update-invoice/${data?.data?.id}`);
+              GetSingleDrftInv(id);
             } else {
               dispatch(setCNLoading(false));
             }
           });
+      } else if (creditNoteData?.cash_invoice_information?.id) {
+        const { invType, pairTo } = handlePairTo(netAmt);
+        var soStatus = 'Unpaid';
+        if (pendingAmt <= 0) soStatus = 'Paid';
+        else if (pendingAmt >= netAmt) soStatus = 'Unpaid';
+        else if (pendingAmt > 0 && pendingAmt < netAmt) soStatus = 'Partially Paid';
+        body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
+        body.obj.is_so = creditNoteData?.is_so || '';
+        body.obj.invoice_information.paid_status = soStatus;
+        body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
+        body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
+        body.obj.invoice_type = invType;
+        body.obj.pair_to = pairTo;
+        body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+
+        // approve
+        dispatch(ApproveDraftCashInvoice(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              navigate('/billing/invoices');
+            }
+            dispatch(setCNLoading(false));
+          });
       }
+    } else {
+      body.obj.appointment_id = creditNoteData?.appointment_id || '';
+      // body.obj.visit_id = '';
+      body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+      // console.log({ body });
+      // return;
+      dispatch(CreateCreditNote(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            GetSingleDrftInv(data?.data?.id);
+            navigate(`/billing/credit-note/update-credit-note/${data?.data?.id}`);
+          } else {
+            dispatch(setCNLoading(false));
+          }
+        });
     }
   };
 
