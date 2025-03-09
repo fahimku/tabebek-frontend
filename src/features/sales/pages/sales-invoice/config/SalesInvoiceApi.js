@@ -6,7 +6,8 @@ import apiInstance from 'src/config/AxiosInstance';
 
 export const GetNewInvoices = createAsyncThunk('salesInvoice/GetNewInvoices', async (body) => {
   // invoice-list
-  let result = await AsyncInstance.post(`invoices`, body)
+  let result = await apiInstance
+    .post(`invoices`, body)
     .then((response) => {
       return response;
     })
@@ -18,7 +19,8 @@ export const GetNewInvoices = createAsyncThunk('salesInvoice/GetNewInvoices', as
 });
 
 export const invoiceExport = createAsyncThunk('salesInvoice/invoiceExport', async (body) => {
-  let result = await AsyncInstance.post(`invoice-export`, body)
+  let result = await apiInstance
+    .post(`invoice-export`, body)
     .then((response) => {
       return response;
     })
@@ -30,7 +32,8 @@ export const invoiceExport = createAsyncThunk('salesInvoice/invoiceExport', asyn
 });
 
 export const GetMultipleInvoices = createAsyncThunk('salesInvoice/GetMultipleInvoices', async (body) => {
-  let result = await AsyncInstance.post(`print-multi-invoice`, body)
+  let result = await apiInstance
+    .post(`print-multi-invoice`, body)
     .then((response) => {
       return response;
     })
@@ -42,7 +45,8 @@ export const GetMultipleInvoices = createAsyncThunk('salesInvoice/GetMultipleInv
 });
 
 export const GetBuUsers = createAsyncThunk('salesInvoice/GetBuUsers', async (id) => {
-  let result = await AsyncInstance.get(`business-unit-customer/${id}`)
+  let result = await apiInstance
+    .get(`business-unit-customer/${id}`)
     .then((response) => {
       return response;
     })
@@ -54,7 +58,8 @@ export const GetBuUsers = createAsyncThunk('salesInvoice/GetBuUsers', async (id)
 });
 
 export const GetProformaInvoices = createAsyncThunk('salesInvoice/GetProformaInvoices', async (body) => {
-  let result = await AsyncInstance.post(`pending-performa-invoice`, body)
+  let result = await apiInstance
+    .post(`pending-performa-invoice`, body)
     .then((response) => {
       return response;
     })
@@ -66,7 +71,8 @@ export const GetProformaInvoices = createAsyncThunk('salesInvoice/GetProformaInv
 });
 
 export const DraftTaxInvoice = createAsyncThunk('salesInvoice/DraftTaxInvoice', async (body) => {
-  let result = await AsyncInstance.post(`draft-tax-invoice`, body)
+  let result = await apiInstance
+    .post(`draft-tax-invoice`, body)
     .then((response) => {
       return response;
     })
@@ -78,7 +84,8 @@ export const DraftTaxInvoice = createAsyncThunk('salesInvoice/DraftTaxInvoice', 
 });
 
 export const ViewTaxInvoice = createAsyncThunk('salesInvoice/ViewTaxInvoice', async (id) => {
-  let result = await AsyncInstance.get(`view-draft-tax-invoice/${id}`)
+  let result = await apiInstance
+    .get(`view-draft-tax-invoice/${id}`)
     .then((response) => {
       return response;
     })
@@ -90,7 +97,8 @@ export const ViewTaxInvoice = createAsyncThunk('salesInvoice/ViewTaxInvoice', as
 });
 
 export const UpdateTaxInvoice = createAsyncThunk('salesInvoice/UpdateTaxInvoice', async (body) => {
-  let result = await AsyncInstance.post(`update-tax-invoice/${body?.id}`, body?.obj)
+  let result = await apiInstance
+    .post(`update-tax-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -102,7 +110,8 @@ export const UpdateTaxInvoice = createAsyncThunk('salesInvoice/UpdateTaxInvoice'
 });
 
 export const ApproveTaxInvoice = createAsyncThunk('salesInvoice/ApproveTaxInvoice', async (body) => {
-  let result = await AsyncInstance.post(`approve-tax-invoice/${body?.id}`, body?.obj)
+  let result = await apiInstance
+    .post(`approve-tax-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -114,7 +123,8 @@ export const ApproveTaxInvoice = createAsyncThunk('salesInvoice/ApproveTaxInvoic
 });
 
 export const ViewApprovedTaxInvoice = createAsyncThunk('salesInvoice/ViewApprovedTaxInvoice', async (id) => {
-  let result = await AsyncInstance.get(`view-approve-tax-invoice/${id}`)
+  let result = await apiInstance
+    .get(`view-approve-tax-invoice/${id}`)
     .then((response) => {
       return response;
     })
@@ -126,7 +136,8 @@ export const ViewApprovedTaxInvoice = createAsyncThunk('salesInvoice/ViewApprove
 });
 
 export const DeleteTaxInvoice = createAsyncThunk('salesInvoice/DeleteTaxInvoice', async (body) => {
-  let result = await AsyncInstance.post(`delete-tax-invoice/${body?.id}`, body?.obj)
+  let result = await apiInstance
+    .post(`delete-tax-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

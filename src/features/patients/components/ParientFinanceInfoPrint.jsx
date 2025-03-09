@@ -188,7 +188,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>{fNumber(totalCreditPdf)}</Text>
               </View>
               <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.titleArabic1}>{totalBalancePdf > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalancePdf))})` : getFixedAmountBalance(totalBalancePdf)}</Text>
+                <Text style={printstyles.titleArabic1}>{totalBalancePdf > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalancePdf))})` : Math.abs(getFixedAmountBalance(totalBalancePdf))}</Text>
               </View>
             </View>
           </View>

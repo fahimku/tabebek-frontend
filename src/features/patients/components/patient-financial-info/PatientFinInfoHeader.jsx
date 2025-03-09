@@ -93,7 +93,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
       'Total', // Label for totals
       fNumber(totalDebit), // Total Debit
       fNumber(totalCredit), // Total Credit
-      totalBalance > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalance))})` : getFixedAmountBalance(totalBalance) // Total Balance
+      totalBalance > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalance))})` : Math.abs(getFixedAmountBalance(totalBalance)) // Total Balance
     ]);
 
     await handleDownloadXLSX(
