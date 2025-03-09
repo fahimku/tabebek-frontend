@@ -58,16 +58,13 @@ const CashInvoiceActions = ({ setValue }) => {
   };
 
   const handleMoveToCreditNote = () => {
-    toast.info('Under Development');
-    // if (SOInvData?.id) {
-    //   navigate(`/billing/credit-note/create-credit-note`, {
-    //     state: {
-    //       invId: SOInvData?.id,
-    //       isInvoiceCredit: true,
-    //     },
-    //   });
-    // }
+    // navigate(`/billing/credit-note/create-credit-note`, {
+    //   state: {
+    //     invId: id,
+    //   },
+    // });
     // setMenu(null);
+    toast.info('Under Development');
   };
 
   const handleInvAmend = () => {

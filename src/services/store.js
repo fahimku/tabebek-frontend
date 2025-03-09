@@ -57,7 +57,7 @@ import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/request-quotation/config/RequestQuotationSlice';
-import VendorQoutationSlice from 'src/features/purchases/pages/purchase-orders/vendor-quotation/config/VendorQoutationSlice'
+import VendorQoutationSlice from 'src/features/purchases/pages/purchase-orders/vendor-quotation/config/VendorQoutationSlice';
 import PurchaseOrderSlice from 'src/features/purchases/pages/purchase-orders/purchase-order/config/PurchaseOrderSlice';
 import PurchaseBillSlice from 'src/features/purchases/pages/purchase-orders/purchase-bill/config/PurchaseBillSlice';
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
@@ -95,6 +95,7 @@ import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/Pa
 import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/config/PatientServiceOrderSlice';
 import JournalLedgerSlice from 'src/features/accounts/pages/journal-ledger/config/JournalLedgeSlice';
 import MaterialRequestSlice from 'src/features/purchases/pages/purchase-orders/material-request/config/MaterialRequestSlice';
+import CreditNoteSlice from 'src/features/billing-new/credit-notes/config/CreditNoteSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -186,6 +187,7 @@ const reducers = combineReducers({
   PatientServiceOrderSlice,
   JournalLedgerSlice,
   MaterialRequestSlice,
+  CreditNoteSlice,
 });
 
 const persistConfig = {

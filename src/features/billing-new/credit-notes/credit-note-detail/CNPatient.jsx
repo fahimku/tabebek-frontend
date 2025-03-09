@@ -1,0 +1,121 @@
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import React from 'react';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+
+const CNPatient = ({ control, watch }) => {
+  return (
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('patient')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_id"
+            label={t('name')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="bill_type"
+            label={t('bill_type')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_gender"
+            label={t('gender')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_IqamaID"
+            label={t('iqama_id_no')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_advance_amount"
+            label={t('advance_amt')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="due_amount"
+            label={t('Due Amount')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_country"
+            label={t('country')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="staff_id"
+            label={t('practitioner')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="business_unit_id"
+            label={t('Branch')}
+            inputValue={watch('business_unit_id')?.name}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default CNPatient;

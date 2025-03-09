@@ -14,7 +14,6 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDiscountAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import SelectedServicesTable from 'src/features/business-unit/Users/components/blocks/user-clinical-role/add-update/user-clinical-permissions/user-service-permissions/SelectedServicesTable';
 
 const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
   const dispatch = useDispatch();
@@ -24,10 +23,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
-  const { selectedInvServices } =
-    useSelector((state) => state.CashInvoiceSlice);
-
-
+  const { selectedInvServices } = useSelector((state) => state.CashInvoiceSlice);
 
   // console.log(selectedInvServices)
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
@@ -205,7 +201,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
               inputValue={parseInt(Math.floor(row?.quantity))}
               type="number"
               disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(parseInt(Math.floor((newValue))), row, index)}
+              changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), row, index)}
             />
           </TableInputWrapper>
         ),
@@ -308,9 +304,16 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       omit: false,
       selector: (row) => {
         // console.log(row)
-        return fNumber(SOInvData?.vat_exemption_status ? (SOInvData?.bill_type === "Credit" ? row?.ins_credit_vat_amount + row?.vat_exemption : row?.vat_exemption || 0) : 0) || 0
-      }
-      ,
+        return (
+          fNumber(
+            SOInvData?.vat_exemption_status
+              ? SOInvData?.bill_type === 'Credit'
+                ? row?.ins_credit_vat_amount + row?.vat_exemption
+                : row?.vat_exemption || 0
+              : 0
+          ) || 0
+        );
+      },
     },
     {
       name: t('net_amt'),
