@@ -74,6 +74,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
+          setValue("supply_date", viewObj?.create_date)
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {
@@ -94,6 +95,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
             vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
             vat_exemption_insurance_credit_receivable:
               viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+            supply_date: viewObj?.create_date,
             net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
             net_amount: viewObj?.performa_invoice_information?.net_amount,
           };
@@ -116,6 +118,8 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
+          setValue("supply_date", viewObj?.create_date)
+          console.log({ viewObj })
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {

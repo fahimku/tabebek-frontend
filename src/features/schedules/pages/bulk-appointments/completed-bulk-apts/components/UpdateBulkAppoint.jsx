@@ -545,8 +545,8 @@ const UpdateBulkAppoint = () => {
       .unwrap()
       .then(({ data }) => {
         let singleBulkAptData = data?.data;
-        setValue("primary_doctor", singleBulkAptData?.staff_information?.name)
-        setValue("primary")
+        setValue("primary_doctor", singleBulkAptData?.primary_staff_information?.name)
+        // setValue("primary")
         if (data?.success) {
           dispatch(GetBulkBusinessUnit(userData?.id))
             .unwrap()
@@ -700,11 +700,6 @@ const UpdateBulkAppoint = () => {
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {
-              dispatch(
-                handleTableChange({
-                  check: 'removeAll',
-                })
-              );
               dispatch(
                 CalendarSpStaff({
                   date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),

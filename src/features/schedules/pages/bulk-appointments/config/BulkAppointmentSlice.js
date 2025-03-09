@@ -527,6 +527,9 @@ const BulkAppointmentSlice = createSlice({
         // arr[payload.index].status = status;
         // arr[payload.index].color_code = color_code;
         state.availabilityList = arr;
+      } else if (payload?.check === 'practitioner') {
+        arr[payload.index].doctor = payload.newValue;
+        state.availabilityList = arr;
       } else if (payload?.check === 'appointment_status') {
         arr[payload.index].appointment_status = payload.newValue;
         state.availabilityList = arr;
