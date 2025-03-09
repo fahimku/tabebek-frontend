@@ -170,12 +170,14 @@ const styles = StyleSheet.create({
   },
 });
 
-export const TawuniyaInvoicePrint = ({ invoice }) => {
+export const TawuniyaInvoicePrint = ({ invoice, sales }) => {
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const performaInfo = invoice?.performa_invoice_information;
   var vatAmount = (Number(performaInfo?.insurance_receivable || 0) / 100) * 15;
   var netInsRecv = Number(performaInfo?.insurance_receivable || 0) + vatAmount;
+  const buInfoSales = invoice?.business_unit_information;
+
   console.log({ invoice });
 
   return (
@@ -183,12 +185,12 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
       <Document version="1.7">
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb8]}>
-            <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            {invoice?.insurance_barcode && <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Value Added Tax Invoice</Text>
               <Text style={styles.headArabic}>فاتورة ضريبة القيمة المضافة</Text>
             </View>
-            <Image source={invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -232,7 +234,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>VAT Registry No. For Service Provider :</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>{buInfo?.tax_number || ''} </Text>
+                <Text style={styles.titleEng1}>{sales ? buInfoSales?.tax_number : buInfo?.tax_number} </Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>الرقم الضريبي لمقدم الخدمة: </Text>
@@ -245,7 +247,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleEng1}>
                   {
-                    invoice?.supply_date ? moment(invoice?.supply_date).format('MMMM YYYY') : '-'
+                    invoice?.supply_date ? moment(invoice?.supply_date).format('MMMM YYYY') : moment(invoice?.create_date).format("DD-MM-YYYY")
                     // 'January 2025'
                   }
                 </Text>
