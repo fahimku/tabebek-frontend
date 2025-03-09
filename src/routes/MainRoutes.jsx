@@ -412,6 +412,7 @@ import ReceiptPaymentList from 'src/features/reports/components/billing-reports/
 import InvoiceSummaryReport from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import InvoiceSummaryReportList from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
+import CreditNote from 'src/features/billing-new/credit-notes';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -865,8 +866,9 @@ const MainRoutes = () => {
             <Route path="receipts/simple-payment/:id" element={<AddUpdateSimplePayment />} />
 
             <Route path="credit-notes" element={<CreditNotes />} />
-            <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
-            <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
+            <Route path="credit-note/create-credit-note" element={<CreditNote />} />
+            <Route path="credit-note/update-credit-note/:id" element={<CreditNote />} />
+            <Route path="credit-note/update-aewsr" element={<AddupdateCreditNote />} />
           </Route>
         </Route>
 
@@ -966,7 +968,10 @@ const MainRoutes = () => {
           <Route path="buying/request-for-quotation" element={<RequestQuotation />} />
           <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation isViewOnly={false} />} />
           <Route path="buying/request-for-quotation/:id" element={<AddUpdateRequestQuotation isViewOnly={false} />} />
-          <Route path="buying/request-for-quotation-view/:id" element={<AddUpdateRequestQuotation isViewOnly={true} />} />
+          <Route
+            path="buying/request-for-quotation-view/:id"
+            element={<AddUpdateRequestQuotation isViewOnly={true} />}
+          />
 
           <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
           <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
