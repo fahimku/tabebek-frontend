@@ -20,6 +20,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
   const { availabilityList } = useSelector((state) => state.BulkAppointmentSlice);
 
+
   const { control, setValue } = useForm({
     defaultValues: {
       bulk_table_doc: row?.selectedDoc,
@@ -111,7 +112,9 @@ const TimeChangeList = ({ row, index, watch }) => {
 const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdit }) => {
   const dispatch = useDispatch();
   const { singleCompletedBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const [status, setStatus] = useState('');
+  const [practitoner, setPractitoner] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
   const [toggledClearRows, setToggleClearRows] = useState(false);
 
@@ -395,6 +398,54 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       //     }
       //   });
     };
+    const handlePractitioner = (newValue) => {
+      console.log('newValue', newValue);
+      setPractitoner(newValue);
+      selectedRows?.forEach((val) => {
+        const index = data.findIndex((item) => item.practitioner_id === val.practitioner_id && item.date === val.date);
+        if (index !== -1) {
+          dispatch(
+            CalendarSpStaff({
+              date: moment(val.date).format('DD-MM-YYYY'),
+              practitioner_id: newValue?.id,
+              allow_multiple_appointments: newValue?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data, success }) => {
+              if (data.success) {
+                dispatch(handleTableChange({ check: 'doc', newValue, slots: data, index }));
+                setPractitoner("");
+                setToggleClearRows([]);
+                setSelectedRows([])
+              }
+            })
+        }
+      })
+
+      // const body = {
+      //   appointment_status: newValue,
+      //   appointments: selectedRows?.map((i) => {
+      //     var pName = `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`;
+      //     return {
+      //       id: i?.id,
+      //       appointment_id: i?.appointment_id,
+      //       patient_name: pName,
+      //     };
+      //   }),
+      // };
+      // dispatch(MultiApptStatus(body))
+      //   .unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       handleViewBulk();
+      //       setSelectedRows([]);
+      //       handleClearRows();
+      //       setStatus('');
+      //     }
+      //   });
+    };
+
 
     const handleClearRows = () => {
       setToggleClearRows(!toggledClearRows);
@@ -413,14 +464,26 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
               ))}
             </MuiSelect>
           </Box>
+          <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
+            <MuiSelect label="Practitoner" value={practitoner} changeHandler={(newValue) => handlePractitioner(newValue)}>
+              <MenuItem value="">Choose</MenuItem>
+              {calendarStaffList?.map((option, index) => (
+                <MenuItem key={`${option?.id}_${index}`} value={option}>
+                  {option?.name}
+                </MenuItem>
+              ))}
+            </MuiSelect>
+          </Box>
         </Box>
       </>
     );
-  }, [data, status, selectedRows, apptStatusListBulk]);
+  }, [data, status, selectedRows, apptStatusListBulk, practitoner]);
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
+
+  console.log({ selectedRows })
   return (
     <Box
       sx={{

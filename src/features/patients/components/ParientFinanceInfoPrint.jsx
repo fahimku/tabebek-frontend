@@ -18,10 +18,14 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
   const getFixedAmountBalance = (num) => {
     if (num === 0) return 0;
     return truncateToSixDecimals(num).toFixed(2); // Ensures display format
-  };  
+  };
 
-  console.log(printObj,"printObj");
-  
+  console.log({ printObj })
+
+  const totalDebitPdf = printObj?.tableData?.length > 0 ? printObj?.tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0) : 0;
+  const totalCreditPdf = printObj?.tableData?.length > 0 ? printObj?.tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0) : 0;
+  const totalBalancePdf = totalCreditPdf - totalDebitPdf; // Or use your balance calculation logic
+
 
   return (
     <Document>
@@ -34,7 +38,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
 
           <Image source={printObj?.businessUnitInfo?.image} style={{ height: 70 }} alt="business unit image" />
         </View>
-       
+
         <View style={[printstyles.gridContainer, { marginTop: -45 }]}>
           <View style={printstyles.col3}>
             <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
@@ -42,9 +46,8 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Name / <Text style={printstyles.titleArabic1}>الاسم </Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${printObj?.first_name || ''} ${printObj?.middle_name || ''} ${
-                printObj?.family_name || ''
-              }`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${printObj?.first_name || ''} ${printObj?.middle_name || ''} ${printObj?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -129,10 +132,25 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
                       <Text style={printstyles.titleArabic1}>{item?.business_unit_information?.name || '-'}</Text>
                     </View>
                     <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.create_date ? moment(item?.create_date).format('DD-MM-YYYY'): "-"}</Text>
+                      <Text style={printstyles.titleArabic1}>{item?.create_date ? moment(item?.create_date).format('DD-MM-YYYY') : "-"}</Text>
                     </View>
-                    <View style={[printstyles.tableCell_5, printstyles.alignCenter,printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.transaction_type || '-'}</Text>
+                    <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                      <Text style={printstyles.titleArabic1}>
+                        {item?.transaction_type === "Invoice"
+                          ? `Invoice No. ${item?.code}`
+                          : item?.transaction_type === "Receipt"
+                            ? `Receipt No. ${item?.code}`
+                            : item?.transaction_type === "Pay Receipt"
+                              ? `Pay No. ${item?.code}`
+                              : item?.transaction_type === "Transfer Amount"
+                                ? `Balance Transfer to ${item?.patient_mrn ? item?.patient_mrn + " - " : ""}${item?.first_name || ""} ${item?.middle_name || ""} ${item?.family_name || ""}`
+                                : item?.transaction_type === "Receive Amount"
+                                  ? `Balance Transfer from ${item?.patient_mrn ? item?.patient_mrn + " - " : ""}${item?.first_name || ""} ${item?.middle_name || ""} ${item?.family_name || ""}`
+                                  : item?.transaction_type === "Debit Opening Balance" || item?.transaction_type === "Credit Opening Balance"
+                                    ? item?.opening_balance_description || ""
+                                    : "-"}
+                      </Text>
+
                     </View>
                     <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                       <Text style={printstyles.titleArabic1}>{fNumber(debitTotal)}</Text>
@@ -147,6 +165,32 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
                 </>
               );
             })}
+            <View style={printstyles.tableRow}>
+              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}></Text>
+              </View>
+              <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}></Text>
+              </View>
+              <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}></Text>
+              </View>
+              <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}>
+                  Total
+                </Text>
+
+              </View>
+              <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}>{fNumber(totalDebitPdf)}</Text>
+              </View>
+              <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}>{fNumber(totalCreditPdf)}</Text>
+              </View>
+              <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                <Text style={printstyles.titleArabic1}>{totalBalancePdf > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalancePdf))})` : getFixedAmountBalance(totalBalancePdf)}</Text>
+              </View>
+            </View>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 20 }}>
             {printObj?.businessUnitInfo?.signature && (

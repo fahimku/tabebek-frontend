@@ -19,8 +19,8 @@ const PatientFinInfo = () => {
 
   const { control, watch, setValue } = useForm({
     defaultValues: {
-      start_date: null,
-      end_date: null,
+      start_date: '',
+      end_date: '',
       business_unit_id: null,
     },
   });
@@ -34,7 +34,7 @@ const PatientFinInfo = () => {
     end_date: '',
   };
 
-  const fetchList = () => {
+  const fetchList = (body) => {
     setLoading(true);
     dispatch(GetBUInPatient(userData?.id))
       .unwrap()
@@ -60,7 +60,7 @@ const PatientFinInfo = () => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    fetchList();
+    fetchList(body);
   }, []);
 
   return (
