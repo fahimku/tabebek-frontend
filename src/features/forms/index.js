@@ -35,7 +35,7 @@ const FormsMain = () => {
   const noteList = [
     {
       id: 1,
-      name: t('My Template'),
+      name: t('My Templates'),
       icon: <FormatListBulletedIcon />,
       to: 'treatment-note-templates',
     },

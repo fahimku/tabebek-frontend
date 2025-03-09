@@ -15,6 +15,10 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  const totalDebit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0) : 0;
+  const totalCredit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0) : 0;
+  const totalBalance = totalCredit - totalDebit; // Or use your balance calculation logic
+
   const FinancialTrnscText = ({ row }) => {
     var str = '';
     if (row?.transaction_type === 'Invoice') {
@@ -25,6 +29,8 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       //     ? `(${row?.invoice_receipt?.map((i) => `Invoice No. ${i?.code || ''}`).toString()})`
       //     : `(${row?.service_order_receipts?.map((i) => `Service Order No. ${i?.order_number || ''}`).toString()})`;
       str = `Receipt No. ${row?.code}`;
+    } else if (row?.transaction_type === "Pay Receipt") {
+      str = `Pay No.  ${row?.code}`
     } else if (row?.transaction_type === 'Transfer Amount') {
       str = `Balance Transfer to. ${row?.patient_mrn ? row?.patient_mrn + ' - ' : ''}
       ${row?.first_name ? row?.first_name : ''} 
@@ -70,29 +76,36 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       name: 'Business Unit',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.business_unit_information?.name || '-'} `} />,
-      selector: (row) => row?.business_unit_information?.name || '-',
+      cell: (row) => row?.isTotalRow ? "" : <CustomTableCell value={`${row?.business_unit_information?.name || '-'} `} />,
+      selector: (row) => row?.isTotalRow ? "" : row?.business_unit_information?.name || '-',
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
-      selector: (row) => row?.create_date || '-',
+      cell: (row) => row?.isTotalRow ? "" : <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
+      selector: (row) => row?.isTotalRow ? "" : row?.create_date || '-',
     },
     {
       name: 'Transaction',
       sortable: false,
       omit: false,
-      cell: (row) => <FinancialTrnscText row={row} />,
-      selector: (row) => row?.transaction_type || '-',
+      cell: (row) => row?.isTotalRow ? <CustomTableCell value={"Total"} /> : <FinancialTrnscText row={row} />,
+      selector: (row) => row?.isTotalRow ? "Total" : row?.transaction_type || '-',
     },
     {
       name: 'Debit',
       sortable: false,
       omit: false,
       selector: (row) => {
-        var debitTotal = row?.type === 'Debit' ? row?.amount : 0;
+        if (row.isTotalRow) {
+          return (
+            <Typography variant="caption" color="red">
+              {fNumber(row.debit)}
+            </Typography>
+          );
+        }
+        const debitTotal = row.type === "Debit" ? row.amount : 0;
         return (
           <Typography variant="caption" color="red">
             {fNumber(debitTotal)}
@@ -104,15 +117,17 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       name: 'Credit',
       sortable: false,
       omit: false,
-      selector: (row, index) => {
-        var creditTotal = row?.type === 'Credit' ? row?.amount : 0;
+      selector: (row) => {
+        if (row.isTotalRow) {
+          return (
+            <Typography variant="caption" sx={{ color: "#008000" }}>
+              {fNumber(row.credit)}
+            </Typography>
+          );
+        }
+        const creditTotal = row.type === "Credit" ? row.amount : 0;
         return (
-          <Typography
-            variant="caption"
-            sx={{
-              color: '#008000',
-            }}
-          >
+          <Typography variant="caption" sx={{ color: "#008000" }}>
             {fNumber(creditTotal)}
           </Typography>
         );
@@ -122,25 +137,27 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       name: 'Balance',
       sortable: false,
       omit: false,
-      selector: (row, index) => {
-        // var balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
-        const balanceValue = row?.balance === '' ? 0 : truncateToSixDecimals(row?.balance);
-
+      selector: (row) => {
+        if (row.isTotalRow) {
+          const balanceValue = truncateToSixDecimals(totalBalance);
+          return (
+            <Typography variant="caption" sx={{ color: balanceValue > 0 ? "#008000" : "red" }}>
+              {balanceValue > 0
+                ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
+                : getFixedAmountBalance(balanceValue)}
+            </Typography>
+          );
+        }
+        const balanceValue = row.balance === "" ? 0 : truncateToSixDecimals(row.balance);
         return (
-          <Typography
-            variant="caption"
-            sx={{
-              // color: row?.balance < 0 ? '#008000' : 'red',
-              color: balanceValue < 0 ? '#008000' : 'red',
-            }}
-          >
+          <Typography variant="caption" sx={{ color: balanceValue < 0 ? "#008000" : "red" }}>
             {balanceValue < 0
               ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
               : getFixedAmountBalance(balanceValue)}
-            {/* {row?.balance < 0 ? `(${Math.abs(getFixedAmount(row?.balance))})` : getFixedAmount(row?.balance)} */}
           </Typography>
         );
       },
+
     },
     {
       name: (
@@ -167,13 +184,26 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
-  const ExpandedComponent = useCallback(({ data }) => <PatientFinInfoNestedTable selectedItem={data} />, []);
+  const ExpandedComponent = useCallback(({ data }) => !data?.isTotalRow && <PatientFinInfoNestedTable selectedItem={data} />, []);
+
+  const totalsRow = {
+    id: "totals",
+    isTotalRow: true,
+    business_unit_information: { name: "-" },
+    create_date: "-",
+    transaction_type: "-",
+    debit: totalDebit,
+    credit: totalCredit,
+    balance: totalBalance,
+  };
+
+  const data = [...tableData || [], totalsRow];
 
   return (
     <>
       <Grid item xs={12}>
         <StyledDataTable
-          data={tableData || []}
+          data={tableData?.length > 0 ? data : []}
           columns={visibleColumns}
           // pagination
           // loading={loading}
