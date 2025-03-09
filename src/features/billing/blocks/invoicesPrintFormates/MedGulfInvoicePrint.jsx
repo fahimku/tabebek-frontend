@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { getFixedAmount } from 'src/constants/helper';
 import moment from 'moment';
+import { symbolSAR } from 'src/constants/images';
 // utils
 
 const styles = StyleSheet.create({
@@ -215,7 +216,7 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
+                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : ''}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight]}>
@@ -322,7 +323,7 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
+                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : '-'}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>
@@ -362,7 +363,10 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>{getFixedAmount(invoice?.gross_amount) || 0} </Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={styles.tableRow}>
@@ -373,7 +377,10 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>{getFixedAmount(invoice?.discount_amount) || 0} </Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={styles.tableRow}>
@@ -384,8 +391,9 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>
-                  {getFixedAmount(invoice?.performa_invoice_information?.co_insurance || '0')}{' '}
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.performa_invoice_information?.co_insurance || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -397,8 +405,9 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>
-                  {getFixedAmount(invoice?.performa_invoice_information?.insurance_receivable || '0')}{' '}
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -421,8 +430,9 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>
-                  {getFixedAmount(invoice?.performa_invoice_information?.vat_on_insurance_receivable || '0')}{' '}
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.performa_invoice_information?.vat_on_insurance_receivable || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -434,8 +444,9 @@ export const MedGulfInvoicePrint = ({ invoice }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>
-                  {getFixedAmount(invoice?.performa_invoice_information?.net_insurance_receivable || '0')}
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0) || 0}</Text>
                 </Text>
               </View>
             </View>

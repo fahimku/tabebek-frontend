@@ -36,13 +36,13 @@ const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
               height="2rem"
               textSize="16px"
               startIcon={<AddIcon />}
-              // onClick={() =>
-              //   navigate(`/performa/create-simple-invoice`, {
-              //     state: {
-              //       invoiceType: 'Customer',
-              //     },
-              //   })
-              // }
+            // onClick={() =>
+            //   navigate(`/performa/create-simple-invoice`, {
+            //     state: {
+            //       invoiceType: 'Customer',
+            //     },
+            //   })
+            // }
             />
           </PermissionsGate>
           {/* <SOImportDropdown /> */}

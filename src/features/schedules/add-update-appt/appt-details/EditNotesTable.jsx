@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import { AccordionStyle, HeadTitle, StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, StyledDataTable, StyledDataTableNoHeader, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { handleNote } from '../config/AddUpdateApptSlice';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -14,13 +14,17 @@ import { t } from 'i18next';
 import { CreatePatientNote, DeletePatientNote, EditPatientNote } from '../../pages/appointments/config/AppointmentApi';
 import { ViewSingleAppt } from '../config/AddUpdateApptApi';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { toast } from 'react-toastify';
 
 const EditNotesTable = () => {
   const dispatch = useDispatch();
 
   const { notes, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_notes } = roleHasPermissionList;
   const [edit, setEdit] = useState(false);
   const [editIndex, setEditIndex] = useState(-1);
+  const [empty, setEmpty] = useState(false);
 
   console.log(notes)
 
@@ -51,12 +55,13 @@ const EditNotesTable = () => {
       // selector: (row) => row?.note || '',
       cell: (row, index) => {
         return (
-          <TableInputWrapper>
+          <TableInputWrapper sx={{ border: `2px solid ${empty === index ? 'red' : 'transparent'}` }} >
             <MuiTextField
               name={`notes.${index}.note`}
               inputValue={!edit ? row?.note : watch(`notes.${index}.note`)}
               disabled={editIndex !== index}
               type="text"
+
               changehandler={(newValue) => setValue(`notes.${index}.note`, newValue)}
               control={control}
               rules={{
@@ -86,6 +91,7 @@ const EditNotesTable = () => {
         singleApptData={singleApptData}
         setValue={setValue}
         setEdit={setEdit}
+        setEmpty={setEmpty}
         watch={watch}
       />,
     },
@@ -115,7 +121,8 @@ const EditNotesTable = () => {
                 {singleApptData?.notes?.length}
               </Box>
             </Box>
-            <IconButton
+            {appointment_notes?.add && <IconButton
+              disabled={editIndex !== -1}
               className="add-note-button"
               onClick={e => {
                 e.preventDefault();
@@ -127,11 +134,11 @@ const EditNotesTable = () => {
               sx={{ p: 0 }}
             >
               <Add />
-            </IconButton>
+            </IconButton>}
           </HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <StyledDataTable
+          <StyledDataTableNoHeader
             title=""
             data={notes}
             columns={tableColumns}
@@ -155,11 +162,13 @@ const EditNotesTable = () => {
 
 export default EditNotesTable;
 
-const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, setValue, setEdit, watch }) => {
+const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, setValue, setEdit, watch, setEmpty }) => {
 
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [originalNote, setOriginalNote] = useState(row?.note);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_notes } = roleHasPermissionList;
 
   const dispatch = useDispatch();
 
@@ -186,6 +195,10 @@ const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, s
   }, [isConfirm]);
 
   const editNote = () => {
+    if (!watch(`notes.${rowIndex}.note`)) {
+      setEmpty(rowIndex);
+      return;
+    }
     const body = {
       appointment_id: singleApptData?.id,
       comment: watch(`notes.${rowIndex}.note`),
@@ -199,6 +212,7 @@ const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, s
           dispatch(ViewSingleAppt(singleApptData?.id));
           setEdit(false);
           setValue(`notes.${rowIndex}.note`, "")
+          setEmpty(false);
         }
       });
   };
@@ -210,6 +224,10 @@ const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, s
   }
 
   const createNote = () => {
+    if (!watch(`notes.${rowIndex}.note`)) {
+      setEmpty(rowIndex);
+      return;
+    }
     const body = {
       appointment_id: singleApptData?.id,
       comment: watch(`notes.${rowIndex}.note`),
@@ -222,13 +240,14 @@ const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, s
           dispatch(ViewSingleAppt(singleApptData?.id));
           setEdit(false);
           setValue(`notes.${rowIndex}.note`, "")
+          setEmpty(false);
         }
       });
   }
 
   return (
     <>
-      {editIndex !== rowIndex && row?.id && (
+      {editIndex !== rowIndex && row?.id && appointment_notes?.update && (
         <IconButton onClick={() => {
           setEditIndex(rowIndex)
           setEdit(true);
@@ -249,7 +268,7 @@ const TableAction = ({ setEditIndex, editIndex, row, rowIndex, singleApptData, s
         </>
       )}
 
-      {editIndex !== rowIndex && row?.id && (
+      {editIndex !== rowIndex && row?.id && appointment_notes?.delete && (
         <IconButton onClick={handleDeleteNote}>
           <Delete fontSize="small" />
         </IconButton>

@@ -14,9 +14,19 @@ import CreditPrint from 'src/features/billing/blocks/invoicesPrintFormates/Credi
 import CashInsurancePrint from 'src/features/billing/blocks/invoicesPrintFormates/CashInsurancePrint';
 import CashCreditPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashCreditPrint';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
-import CashDraft from '../../billing-prints/invoice-print/CashDraft';
+import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
+import { findInsCompanyName } from 'src/utils/formatString';
+import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
+import { AlEtihadInvoicePrint } from 'src/features/billing/blocks/invoicesPrintFormates/AlEtihadInvoicePrint';
+import { MedGulfInvoicePrint } from 'src/features/billing/blocks/invoicesPrintFormates/MedGulfInvoicePrint';
+import { BupaInvoicePrint } from 'src/features/billing/blocks/invoicesPrintFormates/BupaInvoicePrint';
+import { TawuniyaInvoicePrint } from 'src/features/billing/blocks/invoicesPrintFormates/TawuniyaInvoicePrint';
+import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/InsuranceInvPrintIcon';
+import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
+import DraftDeleteReasonModal from './DraftDeleteReasonModal';
+import { checkInvoiceType } from '.';
 
-const InvoiceTableAction = () => {
+const InvoiceTableAction = ({ fetchList, row }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -25,17 +35,22 @@ const InvoiceTableAction = () => {
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
     roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
+  const isDraftPrint = row?.invoice_status === 'Draft';
+  const invType = row?.invoice_type;
+
+  const isApprovePrint =
+    row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+
+  const insCompanyName = findInsCompanyName(row?.insurance_company_information?.name || '');
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleOpenPreview = (selectedId) => {
+  const handleOpenPreview = () => {
     const body = {
-      invoiceid: id,
+      invoiceid: row?.id,
       apiType:
-        SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit'
-          ? 'print-insurance-credit-invoice'
-          : 'print-branch-invoice',
+        'view-approve-tax-invoice'
     };
     dispatch(GenerateInvoicePdf(body))
       .unwrap()
@@ -46,25 +61,27 @@ const InvoiceTableAction = () => {
       });
   };
 
-  const handleDraftPreview = useCallback((selectedId) => {
-    if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {
-      dispatch(ViewPerformaTaxInvoice(selectedId))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-          }
-        });
-    } else {
-      dispatch(DraftPDF(selectedId))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-          }
-        });
-    }
-  }, []);
+  console.log({ invType })
+
+  // const handleDraftPreview = useCallback((selectedId) => {
+  //   if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {
+  //     dispatch(ViewPerformaTaxInvoice(selectedId))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           setPrintAbleInvoice(data?.data);
+  //         }
+  //       });
+  //   } else {
+  //     dispatch(DraftPDF(selectedId))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           setPrintAbleInvoice(data?.data);
+  //         }
+  //       });
+  //   }
+  // }, []);
 
   const handleMenu = (event) => {
     if (SOInvData?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
@@ -118,7 +135,7 @@ const InvoiceTableAction = () => {
           <CreditCompanyModal selectedId={row?.id} fetchList={fetchList} />
         )} */}
         {userData?.id === 22050 && <CreditCompanyModal selectedId={SOInvData?.id} />}
-        {SOInvData?.invoice_status !== 'Draft' && isEdit ? (
+        {/* {SOInvData?.invoice_status !== 'Draft' && isEdit ? (
           <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
             {SOInvData?.invoice_type === 'Insurance' ? (
               <InsurancePrint invoice={printAbleInvoice} type="no" />
@@ -138,19 +155,65 @@ const InvoiceTableAction = () => {
           </InvoiceToolbar>
         ) : (
           <Box padding="1rem"></Box>
-        )}
-        {(isPayment || isCreditNote) && (
-          <IconButton onClick={(event) => handleMenu(event)}>
-            <MoreVertIcon />
-          </IconButton>
-        )}
+        )} */}
+        <IconButton onClick={(event) => handleMenu(event)}>
+          <MoreVertIcon />
+        </IconButton>
+
         {menu && (
           <DropDown ddlist={[]} ddWidth="9.5rem" control={menu} setcontrol={setMenu}>
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )} */}
-            {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
-            {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>}
+            {invType === 'Cash' && (
+              <CashInvPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
+            )}
+
+            {(invType === 'Cash Insurance' || invType === 'Insurance') &&
+              (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <AlEtihadInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : insCompanyName === 'medgulf' && row?.section === 'Tax Invoice' ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <MedGulfInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : insCompanyName === 'bupa' && row?.section === 'Tax Invoice' ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <BupaInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : insCompanyName === 'tawuniya' && row?.section === 'Tax Invoice' ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <TawuniyaInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : (
+                <InsuranceInvPrintIcon
+                  isDraftPrint={isDraftPrint}
+                  isApprovePrint={isApprovePrint}
+                  id={row?.id}
+                  from="list"
+                />
+              ))}
+
+            {invType === 'Cash Credit' && (
+              <CreditInvPrintIcon
+                isDraftPrint={isDraftPrint}
+                isApprovePrint={isApprovePrint}
+                id={row?.id}
+                from="list"
+              />
+            )}
+
+            {row?.invoice_status === 'Draft' && draft_invoice?.delete && (
+              <DraftDeleteReasonModal
+                billType={checkInvoiceType(row)}
+                serviceid={row?.id}
+                fetchList={fetchList}
+                row={row}
+              />
+            )}
+            {/* {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
+            {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>} */}
           </DropDown>
         )}
       </Box>

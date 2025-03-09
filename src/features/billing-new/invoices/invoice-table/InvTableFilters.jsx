@@ -1,6 +1,6 @@
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -20,6 +20,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [doctors, setDoctors] = useState([]);
+  const invoiceRef = useRef(null);
 
   const handlePatientChange = (newValue) => {
     setIsClear(false);
@@ -180,11 +181,28 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     }
   };
 
+  useEffect(() => {
+    if (!invoiceRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = invoiceRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
 
   return (
     <>
-      <Grid container spacing={2} marginTop marginBottom noValidate>
+      <Grid container spacing={2} marginTop marginBottom noValidate ref={invoiceRef}>
         {/* <Grid item xs={12} sm={6} md={3} xl={2}>
           <Autocomplete
             name="business_unit_id"
@@ -203,7 +221,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             pObj={invFilterObj?.patient_id}
             onObjChange={handlePatientChange}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -220,7 +238,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
             )}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -231,7 +249,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             required={false}
             inputValue={invFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftChange(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -242,7 +260,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             required={false}
             inputValue={invFilterObj?.invoice_number}
             changehandler={(newValue) => handleInvChange(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -253,7 +271,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             required={false}
             inputValue={invFilterObj?.appointment_number}
             changehandler={(newValue) => handleApptIDChange(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -262,7 +280,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Zatca Status')}
             value={invFilterObj?.zatca_status}
             changeHandler={(newValue) => handleZatcaStatus(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">{t('all')}</MenuItem>
             {["Not Reported", "Reported"].map((item) => (
@@ -278,7 +296,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('status')}
             value={invFilterObj?.invoice_status}
             changeHandler={(newValue) => handleInvStatus(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">{t('all')}</MenuItem>
             {invoiceTypeList.map((item) => (
@@ -294,7 +312,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('bill_type')}
             value={invFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">{t('all')}</MenuItem>
             {billTypeList.map((item) => (
@@ -310,7 +328,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             createByObj={invFilterObj?.created_by_id}
             onObjChange={handleCreatedByName}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -319,7 +337,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             approveByObj={invFilterObj?.approved_by_id}
             onObjChange={handleApprovedByName}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -327,7 +345,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('start_date')}
             selected={invFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -335,7 +353,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('end_date')}
             selected={invFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -349,4 +367,4 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
 export default InvTableFilters;
 
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
-const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled'];
+const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', "Verified", "Unverified "];

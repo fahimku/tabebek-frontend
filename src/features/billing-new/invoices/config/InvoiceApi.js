@@ -16,7 +16,8 @@ export const GetSearchInvoicePatient = createAsyncThunk('invoice/GetSearchInvoic
   return result;
 });
 export const invoiceExport = createAsyncThunk('invoice/invoiceExport', async (body) => {
-  let result = await AsyncInstance.post(`invoice-export`, body)
+  let result = await apiInstance
+    .post(`invoice-export`, body)
     .then((response) => {
       return response;
     })

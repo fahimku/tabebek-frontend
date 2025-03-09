@@ -297,14 +297,19 @@ const SOImportDropdown = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
+            const remainQty = row?.quantity - row?.consume_quantity;
             result.push([
               row?.order_number ? `Order - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}` || '-',
-              row?.create_date ? moment(row?.create_date) : '',
-              row?.appt_class_information?.appointment_id || '',
+              row?.create_date ? moment(row?.create_date).format("DD_MM-YYYY") : '',
               row?.quantity || '',
-              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.family_name || ''} `,
-              row?.staff_information?.name || '',
+              remainQty || 0,
+              `${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''} `,
+              row?.practitioners[0]?.name || '',
+              row?.practitioners[0]?.speciality?.name || '',
               row?.bill_type || '',
+              row?.expiry_date ? moment(row?.expiry_date).format('DD-MM-YYYY') : '-',
+              row?.so_section ? row?.so_section : 'Single',
+              row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-',
               row?.status || '',
             ]);
 
@@ -313,7 +318,7 @@ const SOImportDropdown = () => {
 
         await handleDownloadXLSX(
           [
-            ['No', 'Date', 'Appt. ID', 'Qty', 'Patient', 'Practitioner', 'Bill Type', 'Status'],
+            ['No', 'Date', 'Qty', 'Remaining qty', 'Patient', 'Practitioner', 'Speciality', 'Bill Type', 'Exp. Date', "Order Type", 'Approval No.', 'Status'],
             ...(flattenedArray || []),
           ],
           'ServiceOrder'
@@ -329,8 +334,8 @@ const SOImportDropdown = () => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => setImportShow(true)}>{t('import')}</MenuItem>
-        <MenuItem onClick={() => downloadExcel()}>{t('export')}</MenuItem>
+        <MenuItem >{t('Export as pdf')}</MenuItem>
+        <MenuItem onClick={() => downloadExcel()}>{t('Export as excel')}</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel

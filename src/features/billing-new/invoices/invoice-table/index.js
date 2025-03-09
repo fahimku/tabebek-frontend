@@ -66,6 +66,43 @@ export const ZatcaStatus = ({ status, zatca_status }) => {
     </Stack>
   );
 };
+export const VerifiedStatus = ({ status, zatca_status }) => {
+  var str = zatca_status;
+  var color = '';
+  var bgColor = '';
+  if (status === 'Verified') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Unverified') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        '.MuiChip-root': {
+          color: color,
+          backgroundColor: bgColor,
+          fontWeight: 600,
+          borderRadius: '5px',
+          height: '25px',
+          '.MuiChip-label': {
+            paddingLeft: '7px',
+            paddingRight: '7px',
+          },
+        },
+      }}
+    >
+      <Chip label={str} />
+    </Stack>
+  );
+};
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -326,6 +363,19 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       minWidth: '10rem',
       cell: (row) => <ZatcaStatus status={row?.zatca_status_info} zatca_status={row?.zatca_information} />,
       selector: (row) => row?.invoice_status,
+    },
+    {
+      name: t('Verified status'),
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      cell: (row) => (
+        <VerifiedStatus
+          status={row?.verify_status ? 'Verified' : 'Unverified'}
+          zatca_status={row?.verify_status ? 'Verified' : 'Unverified'}
+        />
+      ),
+      selector: (row) => (row?.verify_status ? 'Verified' : 'Unverified'),
     },
     {
       name: t('status'),

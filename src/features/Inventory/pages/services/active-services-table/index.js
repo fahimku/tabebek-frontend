@@ -27,13 +27,14 @@ const ActiveServices = () => {
       created_by_id: '',
     },
   });
-  
+
   const [loading, setLoading] = useState(false);
-  const [page1, setpage1] = useState(0)
+  const [page1, setpage1] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
+  const activeServiceRef = useRef(null);
 
   const body = {
     start_point: page1,
@@ -46,10 +47,9 @@ const ActiveServices = () => {
     created_by_id: '',
   };
 
-
   const fetchList = (body) => {
     setLoading(true);
-     
+
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -73,7 +73,7 @@ const ActiveServices = () => {
     body.service_type = '';
     body.created_by_id = '';
     fetchList(body);
-  }, [page1,rowsPerPage]);
+  }, [page1, rowsPerPage]);
 
   const handleFilters = (data) => {
     setLoading(true);
@@ -82,7 +82,7 @@ const ActiveServices = () => {
     body.sub_classification_id = data?.sub_classification_id?.id || '';
     body.service_type = data?.service_type?.title || '';
     body.created_by_id = data?.created_by_id || '';
-    
+
     dispatch(handleActiveSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
@@ -94,27 +94,48 @@ const ActiveServices = () => {
       });
   };
 
- 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     // dispatch(handleActiveSFilter(body));
     fetchList(body);
   }, []);
-  
-  const handlePerRowsChange = useCallback(
-    (newPerPage, page) => {
-      page = 0;
-      body.start_point = 0;
-      body.limit = newPerPage;
-      setRowsPerPage(newPerPage);
-      // dispatch(handleActiveSFilter(body));
-      fetchList(body);
-    },
-    []
-  );
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage(newPerPage);
+    // dispatch(handleActiveSFilter(body));
+    fetchList(body);
+  }, []);
+
+  useEffect(() => {
+    if (!activeServiceRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(body);
+      }
+    };
+
+    const inputElement = activeServiceRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filters = (
-    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
+    <Grid
+      container
+      spacing={2}
+      component="form"
+      noValidate
+      ref={activeServiceRef}
+      onSubmit={handleSubmit((data) => handleFilters(data))}
+    >
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           name="search"

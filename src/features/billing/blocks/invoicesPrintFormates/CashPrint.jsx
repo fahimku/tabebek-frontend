@@ -105,7 +105,7 @@ export default function CashPrint({ invoice, printedName }) {
                 Total due. / <Text style={printstyles.titleArabic1}>المبلغ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
               <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{invoice?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
+                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{fNumber(invoice?.cash_invoice_information?.pending_amount || 0) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -293,7 +293,12 @@ export default function CashPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || '-'}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Text style={printstyles.titleArabic1}>
+                    <Image src={symbolSAR} width={5} height={5} />
+                    <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+                  </Text>
+                </Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -304,7 +309,10 @@ export default function CashPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -315,7 +323,10 @@ export default function CashPrint({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.net_before_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -329,7 +340,8 @@ export default function CashPrint({ invoice, printedName }) {
                 </View>
                 <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                   <Text style={printstyles.titleArabic1}>
-                    {currencyFormate(invoice?.cash_invoice_information?.vat_on_co_insurance || 0)}
+                    <Image src={symbolSAR} width={5} height={5} />
+                    <Text>{fNumber(invoice?.cash_invoice_information?.vat_on_co_insurance || 0) || 0}</Text>
                   </Text>
                 </View>
               </View>
@@ -345,8 +357,10 @@ export default function CashPrint({ invoice, printedName }) {
                 </View>
                 <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                   <Text style={printstyles.titleArabic1}>
-                    {currencyFormate(invoice?.cash_invoice_information?.citizen_vat_exemption || 0)}
+                    <Image src={symbolSAR} width={5} height={5} />
+                    <Text>{fNumber(invoice?.cash_invoice_information?.citizen_vat_exemption || 0) || 0}</Text>
                   </Text>
+
                 </View>
               </View>
             )}
@@ -360,7 +374,9 @@ export default function CashPrint({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.net_amount || 0)}
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.net_amount || 0) || 0}</Text>
+
                 </Text>
               </View>
             </View>
@@ -374,7 +390,8 @@ export default function CashPrint({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.credit_applied) || 0}
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.credit_applied || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -388,7 +405,8 @@ export default function CashPrint({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.receipt_amount || 0)}
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.receipt_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -402,7 +420,8 @@ export default function CashPrint({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.pending_amount || 0)}
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.pending_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -482,7 +501,8 @@ export default function CashPrint({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={[printstyles.h4, printstyles.titleArabic1]}>
-                  {currencyFormate(invoice?.cash_invoice_information?.net_amount || '-')}
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.cash_invoice_information?.net_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>

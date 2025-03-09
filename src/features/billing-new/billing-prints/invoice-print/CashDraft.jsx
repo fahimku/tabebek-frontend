@@ -95,7 +95,7 @@ export default function CashDraft({ invoice, printedName }) {
                 Total due. / <Text style={printstyles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
               <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{invoice?.cash_invoice_information?.pending_amount.toFixed(2) || 0}</Text>
+                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{fNumber(invoice?.cash_invoice_information?.pending_amount || 0) || 0}</Text>
               </Text>
             </View>
           </View>
@@ -202,27 +202,39 @@ export default function CashDraft({ invoice, printedName }) {
                     <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
                   </View>
                   <View style={[printstyles.tableCell_4, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
+                    <Text style={printstyles.titleArabic1}>
+                      <Text>{fNumber(item?.price || 0) || 0}</Text>
+                    </Text>
                   </View>
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+                    <Text style={printstyles.titleArabic1}>
+                      <Text>{fNumber(item?.gross_amount || 0) || 0}</Text>
+                    </Text>
                   </View>
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+                    <Text style={printstyles.titleArabic1}>
+                      <Text>{fNumber(item?.discount_amount || 0) || 0}</Text>
+                    </Text>
                   </View>
 
                   {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
                     <>
                       <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                        <Text style={printstyles.titleArabic1}>{fNumber(item?.tax)}</Text>
+                        <Text style={printstyles.titleArabic1}>
+                          <Text>{fNumber(item?.tax || 0) || 0}</Text>
+                        </Text>
                       </View>
                       <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                        <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                        <Text style={printstyles.titleArabic1}>
+                          <Text>{fNumber(item?.vat || 0) || 0}</Text>
+                        </Text>
                       </View>
                     </>
                   )}
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+                    <Text style={printstyles.titleArabic1}>
+                      <Text>{fNumber(item?.net_amount || 0) || 0}</Text>
+                    </Text>
                   </View>
                 </View>
               ))}
@@ -242,7 +254,7 @@ export default function CashDraft({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.gross_amount.toFixed(2) || 0}</Text>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.gross_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -256,7 +268,7 @@ export default function CashDraft({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.discount_amount.toFixed(2) || 0}</Text>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.discount_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -270,7 +282,7 @@ export default function CashDraft({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.before_vat.toFixed(2) || 0}</Text>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.before_vat || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -285,7 +297,7 @@ export default function CashDraft({ invoice, printedName }) {
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
 
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.vat.toFixed(2) || 0}</Text>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.vat || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -299,7 +311,7 @@ export default function CashDraft({ invoice, printedName }) {
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{invoice?.fObj?.net_amount.toFixed(2) || 0}</Text>
+                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.net_amount || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
@@ -316,7 +328,7 @@ export default function CashDraft({ invoice, printedName }) {
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                         <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.payment_method.toFixed(2) || 0}</Text>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.payment_method || 0) || 0}</Text>
                         </Text>
                       </View>
                     </View>
@@ -329,7 +341,7 @@ export default function CashDraft({ invoice, printedName }) {
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                         <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.amount.toFixed(2) || 0}</Text>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.amount || 0) || 0}</Text>
                         </Text>
                         <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
                       </View>
@@ -343,7 +355,7 @@ export default function CashDraft({ invoice, printedName }) {
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                         <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{modeItem?.payment_transaction_id.toFixed(2) || 0}</Text>
+                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.payment_transaction_id || 0) || 0}</Text>
                         </Text>
                       </View>
                     </View>

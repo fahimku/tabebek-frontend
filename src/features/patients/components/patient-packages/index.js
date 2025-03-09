@@ -27,7 +27,7 @@ const PatientPackages = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const fetchRef = useRef(false);
-  
+
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -42,6 +42,8 @@ const PatientPackages = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { reportBUList, packageAssignmentList } = useSelector((state) => state.ReportsSlice);
+
+  const pkgRef = useRef(null);
   // console.log({ packageAssignmentList });
 
   const [show, setShow] = useState(false);
@@ -256,8 +258,33 @@ const PatientPackages = () => {
     }
   };
 
+  useEffect(() => {
+    if (!pkgRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = pkgRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
-    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
+    <Grid
+      container
+      spacing={2}
+      component="form"
+      noValidate
+      ref={pkgRef}
+      onSubmit={handleSubmit((data) => handleFilters(data))}
+    >
       <Grid item xs={12} md={3}>
         <Autocomplete
           sx={insuranceStyle}

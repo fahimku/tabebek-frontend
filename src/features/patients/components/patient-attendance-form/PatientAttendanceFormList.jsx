@@ -43,6 +43,8 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [totalRows, setTotalRows] = useState(0);
 
+    const patientAttendRef = useRef(null);
+
     const body = {
         // start_point: 0,
         // limit: rowsPerPage,
@@ -169,8 +171,26 @@ const PatientAttendanceFormList = ({ setIsCreate }) => {
         setRowsPerPage(newPerPage);
     }, []);
 
+    useEffect(() => {
+        if (!patientAttendRef.current) return;
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent default form submission behavior
+                fetchList();
+            }
+        };
+
+        const inputElement = patientAttendRef.current;
+        inputElement.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            inputElement.removeEventListener('keydown', handleKeyDown);
+        };
+    }, []);
+
     const filters = (
-        <Grid container spacing={2} marginTop>
+        <Grid container spacing={2} marginTop ref={patientAttendRef} >
             <Grid item xs={12} md={6} lg={3}>
                 <Autocomplete
                     multiple

@@ -6,16 +6,19 @@ import { useForm } from 'react-hook-form';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import SOLinkedTransactionsModal from './SOLinkedTransactionsModal';
 import { handleSOLinkedTranc } from '../../config/ServiceOrderSlice';
 import { CancelServiceOrder } from '../../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
+import { GetApprovedServiceOrderView } from '../config/CashServiceOrderApi';
+import { toast } from 'react-toastify';
 
-const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl, changeTab }) => {
+const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl, changeTab, currentTab }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
+  const { id } = useParams()
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
 
   const [show, setShow] = useState(false);
@@ -38,12 +41,19 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl, changeTab 
           //     check: 'reset',
           //   })
           // );
-          navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
-            state: {
-              fromStatus: true,
-              isView: true,
-            },
-          });
+          // toast.success(data?.message);
+          dispatch(GetApprovedServiceOrderView(id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+
+              navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
+                state: {
+                  fromStatus: true,
+                  isView: true,
+                },
+              });
+              setValue(currentTab)
+            }
+          })
           setValue('comment', '');
           setShow(false);
           setAnchorEl(null);

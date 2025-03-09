@@ -28,6 +28,7 @@ import {
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import InvoiceTableAction from './InvoiceTableAction';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -327,7 +328,7 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
           </IconButton>
         </>
       ),
-      cell: (row) => <InvoiceTableActionNew size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => <InvoiceTableAction row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

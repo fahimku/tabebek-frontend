@@ -21,7 +21,7 @@ const InsuranceTable = ({ isShow }) => {
 
   const { insuranceCompaniesList, payersFilters } = useSelector((state) => state.InsuranceSlice);
 
-  console.log(insuranceCompaniesList);
+  const payerRef = useRef(null);
 
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
@@ -49,7 +49,7 @@ const InsuranceTable = ({ isShow }) => {
     setLoading(true);
     dispatch(
       GetInsuranceCompanies({
-        ...body, 
+        ...body,
         company_type:
           payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
         status: payersFilters?.status || '',
@@ -83,12 +83,31 @@ const InsuranceTable = ({ isShow }) => {
     fetchList();
   }, [rowPage1, rowsPerPage]);
 
+  useEffect(() => {
+    if (!payerRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList();
+      }
+    };
+
+    const inputElement = payerRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const filters = (
     <Grid
       container
       spacing={2}
       marginTop={0}
       marginBottom={1}
+      ref={payerRef}
       component="form"
       noValidate
       onSubmit={handleSubmit(fetchList)}

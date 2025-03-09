@@ -413,6 +413,7 @@ import InvoiceSummaryReport from 'src/features/reports/components/billing-report
 import InvoiceSummaryReportList from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
 import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
 import CreditNote from 'src/features/billing-new/credit-notes';
+import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -489,6 +490,7 @@ const MainRoutes = () => {
         <Route path="test" element={<TestingPdf />} />
         <Route path="template-certificate" element={<TemplateSignatureForm />} />
         <Route path="form-appointment-template" element={<FormAppointmentTemplate />} />
+        <Route path="preview-template-form/:id" element={<TemplatePDFPreview />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
@@ -687,9 +689,8 @@ const MainRoutes = () => {
           <Route path="sales/sales-order/:id" element={<AddUpdateSalesOrder />} />
 
           <Route path="sales/sales-invoices" element={<SalesInvoiceMain />} />
-          <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice isViewOnly={false} />} />
-          <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice isViewOnly={false} />} />
-          <Route path="sales/view-sales-invoices/:id" element={<AddUpdateSalesInvoice isViewOnly={true} />} />
+          <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice />} />
+          <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice />} />
 
           <Route path="sales/sales-return" element={<SalesReturnMain />} />
           <Route path="sales/sales-return/add" element={<AddUpdateSalesReturn />} />

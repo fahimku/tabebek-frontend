@@ -40,6 +40,8 @@ const GeneralSettings = () => {
       bulk_print_primary_doctor: false,
       duplicate_approval_number: false,
       duplicate_payment_reference_number: false,
+      bulk_primary_doctor: false,
+      patient_nationality_required: false,
 
     },
   });
@@ -71,6 +73,8 @@ const GeneralSettings = () => {
           setValue('bulk_print_primary_doctor', data?.bulk_print_primary_doctor);
           setValue('duplicate_approval_number', data?.duplicate_approval_number);
           setValue('duplicate_payment_reference_number', data?.duplicate_payment_reference_number);
+          setValue('bulk_primary_doctor', data?.bulk_primary_doctor);
+          setValue('patient_nationality_required', data?.patient_nationality_required);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
           setValue('allow_bulk_without_payment', data?.allow_bulk_without_payment);
           setValue('so_by_multiple', data?.so_by_multiple);
@@ -441,6 +445,38 @@ const GeneralSettings = () => {
 
               <MuiSwitch
                 name="duplicate_payment_reference_number"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}  >
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Bulk appt. primary doctor')}
+                </Typography>
+              </Box>
+
+              <MuiSwitch
+                name="bulk_primary_doctor"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}  >
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Patient Nationality')}
+                </Typography>
+              </Box>
+
+              <MuiSwitch
+                name="patient_nationality_required"
                 control={control}
                 rules={{
                   required: false,

@@ -5,7 +5,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 import moment from 'moment';
 // utils
-import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp } from 'src/constants/images';
+import { paidStatus, dammamStamp, khobarStamp, jubailStamp, qatefStamp, ahsaaStamp, symbolSAR } from 'src/constants/images';
 // ----------------------------------------------------------------------
 
 export default function InsuranceInvApproved({ invoice, printedName }) {
@@ -14,7 +14,7 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
   const patientInfo = invoice?.patient_information;
   const cashInvInfo = invoice?.cash_invoice_information || null;
   var invDate = invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : '-';
- 
+
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -35,9 +35,8 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                patientInfo?.family_name || ''
-              }`}</Text>
+              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -239,7 +238,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.co_insurance_with_vat) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.co_insurance_with_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -251,7 +253,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.citizen_vat_exemption || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.citizen_vat_exemption || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -263,7 +268,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.net_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(cashInvInfo?.net_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
           </View>
@@ -276,7 +284,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -288,7 +299,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -300,7 +314,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.net_before_vat || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
 
@@ -312,7 +329,10 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.tax || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.tax || 0) || 0}</Text>
+                </Text>
               </View>
             </View>
             {invoice?.payment_method?.length > 0 &&
@@ -358,8 +378,8 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
           </View>
         </View>
 
-          {invoice?.paid_status === 'Paid' && (
-        <View style={printstyles.paidStyle}>
+        {invoice?.paid_status === 'Paid' && (
+          <View style={printstyles.paidStyle}>
             <View style={printstyles.StatusWrapper}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
                 <Text>
@@ -367,8 +387,8 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                 </Text>
               </View>
             </View>
-        </View>
-          )}
+          </View>
+        )}
 
         {invoice?.business_unit_information?.stamp && (
           <View style={printstyles.stampStyle}>

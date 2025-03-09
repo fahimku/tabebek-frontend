@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,6 +20,24 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [doctors, setDoctors] = useState([]);
+  const serviceOrderRef = useRef(null)
+  useEffect(() => {
+    if (!serviceOrderRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        fetchList(0, 10);
+      }
+    };
+
+    const inputElement = serviceOrderRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const handleBUChange = (newValue) => {
     dispatch(
@@ -156,7 +174,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
 
   return (
     <>
-      <Grid container spacing={2} noValidate>
+      <Grid container spacing={2} noValidate ref={serviceOrderRef}>
         {/* <Grid item xs={12} sm={6} md={3} xl={2}>
           <Autocomplete
             name="business_unit_id"
@@ -175,7 +193,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             pObj={soFilterObj?.patient_id}
             onObjChange={handlePatientChange}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -192,7 +210,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
             )}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -201,7 +219,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('draft_number')}
             required={false}
             placeholder="123456"
-            handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
             inputValue={soFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftId(newValue)}
           />
@@ -214,7 +232,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={soFilterObj?.order_number}
             changehandler={(newValue) => handleOrderId(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -225,7 +243,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={soFilterObj?.appointment_number}
             changehandler={(newValue) => handleAptId(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -234,7 +252,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('status')}
             value={soFilterObj?.status}
             changeHandler={(newValue) => handleStatus(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
             {statusList.map((item) => (
@@ -248,7 +266,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('bill_type')}
             value={soFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
             {billTypeList.map((item) => (
@@ -262,7 +280,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             createByObj={soFilterObj?.created_by_id}
             onObjChange={handleCreatedByName}
             isClear={isClear}
-            handleKeyDown={handleKeyPress}
+          // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -270,7 +288,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('start_date')}
             selected={soFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -278,7 +296,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('end_date')}
             selected={soFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
-            onKeyDown={handleKeyPress}
+          // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

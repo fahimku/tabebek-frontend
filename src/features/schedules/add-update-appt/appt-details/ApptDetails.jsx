@@ -71,8 +71,12 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { calSlotObj, selectedDay, viewType, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
+  const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+
+
+
+
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -442,6 +446,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         business_unit_id: buObj?.id,
         send_email: data?.send_email || false,
+        allow_whatsapp: data?.send_whatsapp || false
       },
     };
     if (singleApptData?.id) {
@@ -925,7 +930,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 />
               </Grid>
             )}
-            {!singleApptData || singleApptData?.notes?.length === 0 && <Grid item xs={12}>
+            {(!singleApptData || singleApptData?.notes?.length === 0) && appointment_notes?.view && <Grid item xs={12}>
               <MuiTextField
                 name="comment"
                 label={t('notes')}
@@ -939,7 +944,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               />
             </Grid>}
           </Grid>
-          {singleApptData && singleApptData?.notes && singleApptData?.notes?.length > 0 && (
+          {singleApptData && singleApptData?.notes && appointment_notes?.view && singleApptData?.notes?.length > 0 && (
             <EditNotesTable />
           )}
         </Box>
@@ -989,7 +994,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               <MuiCheckBox
                 name="send_whatsapp"
                 label={t('send_whatsapp')}
-                disabled={true}
+                disabled={false}
                 control={control}
                 rules={{
                   required: false,

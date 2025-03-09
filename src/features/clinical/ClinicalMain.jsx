@@ -133,6 +133,8 @@ const ClinicalMain = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
 
+  const clinicalRef = useRef(null);
+
   const [page1, setPage1] = useState(0);
   const [staff, setStaff] = useState('');
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -341,6 +343,23 @@ const ClinicalMain = () => {
     setSelectedItem(item);
     setShow1(event?.currentTarget);
   };
+  useEffect(() => {
+    if (!clinicalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        handleClinicalFilter()
+      }
+    };
+
+    const inputElement = clinicalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return (
     <>
@@ -395,7 +414,7 @@ const ClinicalMain = () => {
           ))} */}
         </Grid>
 
-        <Grid container spacing={2} marginTop>
+        <Grid container spacing={2} marginTop ref={clinicalRef} >
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <Autocomplete
               size="small"

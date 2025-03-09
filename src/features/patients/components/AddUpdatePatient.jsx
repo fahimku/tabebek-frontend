@@ -41,6 +41,7 @@ const AddUpdatePatient = () => {
     fileAccess?.user_patient_file_access
   );
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const tabDisabled = !id;
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const {
     patient_basic_Information,
@@ -114,6 +115,7 @@ const AddUpdatePatient = () => {
     {
       label: 'Dashboard',
       TabPanel: <SinglePatientView />,
+      disabled: tabDisabled,
       isShow: patient_basic_Information?.view,
     },
     {
@@ -123,26 +125,32 @@ const AddUpdatePatient = () => {
     },
     {
       label: 'Settings',
+      disabled: tabDisabled,
       TabPanel: <PatientSettings />,
       isShow: patient_settings?.view,
     },
     {
       label: 'Financials',
+      disabled: tabDisabled,
       TabPanel: <PatientFinInfo />,
       isShow: patient_financial_Information?.view,
     },
     {
       label: 'Documents',
+      disabled: tabDisabled,
       TabPanel: <PatientDocuments />,
       isShow: patient_document_Information?.view,
     },
     {
       label: 'Packages',
+      disabled: tabDisabled,
+
       TabPanel: <PatientPackages />,
       isShow: patient_packages?.view,
     },
     {
       label: isCash,
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={pWrapper}>
           <PatientInsuranceInfo pId={id || singlePatientView?.id} />
@@ -152,6 +160,7 @@ const AddUpdatePatient = () => {
     },
     {
       label: isCash,
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={pWrapper}>
           <PatientCreditInfo pId={id || singlePatientView?.id} />
@@ -161,31 +170,37 @@ const AddUpdatePatient = () => {
     },
     {
       label: 'Appointments',
+      disabled: tabDisabled,
       TabPanel: <PatientAppointments />,
       isShow: patient_appointments?.view,
     },
     {
       label: 'Dependents',
+      disabled: tabDisabled,
       TabPanel: <PatientDependents />,
       isShow: patient_dependents?.view,
     },
     {
       label: 'Medical Records',
+      disabled: tabDisabled,
       TabPanel: <ClinicalRecords />,
       isShow: patient_medical_records?.view,
     },
     {
       label: "Medical History",
-      TabPanel: <PatientMedicalHistory /> ,
+      disabled: tabDisabled,
+      TabPanel: <PatientMedicalHistory />,
       isShow: patient_medical_records?.view,
     },
     {
       label: 'Notes',
+      disabled: tabDisabled,
       TabPanel: <PatientComments />,
       isShow: patient_notes?.view,
     },
     {
       label: 'Logs',
+      disabled: tabDisabled,
       TabPanel: <PatientActivityLogs />,
       isShow: patient_activity_logs?.view && id,
     },
@@ -201,11 +216,11 @@ const AddUpdatePatient = () => {
       </TitleWrapper>
 
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="s_p">
+        <Tabs value={value} onChange={handleChange} aria-label="s_p" className={"overflowAutoClass"}>
           {tabs
             ?.filter((j) => j?.isShow)
             ?.map((v, i) => (
-              <Tab label={v?.label} value={i} />
+              <Tab label={v?.label} disabled={v?.disabled} value={i} />
             ))}
         </Tabs>
       </Box>

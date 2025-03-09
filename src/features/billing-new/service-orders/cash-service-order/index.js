@@ -9,10 +9,13 @@ import CashSOHeader from './cash-service-order-header/CashSOHeader';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import ServiceOrderConnections from '../service-order-connections';
+import { useParams } from 'react-router-dom';
 
 const CashServiceOrder = () => {
   const [value, setValue] = useState(0);
-  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { id } = useParams();
+  const tabDisabled = !id || singleServiceOrderObj?.status === 'Draft';
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -26,6 +29,7 @@ const CashServiceOrder = () => {
     },
     {
       label: t('address_and_contact'),
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -35,6 +39,7 @@ const CashServiceOrder = () => {
     },
     {
       label: t('terms'),
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -44,6 +49,7 @@ const CashServiceOrder = () => {
     },
     {
       label: t('more_info'),
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -54,10 +60,12 @@ const CashServiceOrder = () => {
     {
       label: t('connections'),
       TabPanel: <ServiceOrderConnections />,
+      disabled: tabDisabled,
       isShow: true,
     },
     {
       label: t('Forms'),
+      disabled: tabDisabled,
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -69,13 +77,14 @@ const CashServiceOrder = () => {
 
   return (
     <>
-      <CashSOHeader setValue={setValue} />
+      <CashSOHeader currentTab={value} setValue={setValue} />
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="service order">
             {tabs?.map((v, i) => (
               <Tab
                 label={v?.label}
+                disabled={v?.disabled} // Ensure this is added
                 sx={{
                   display: v?.isShow ? 'block' : 'none',
                 }}
