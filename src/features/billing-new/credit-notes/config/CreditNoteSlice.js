@@ -48,6 +48,11 @@ const CreditNoteSlice = createSlice({
         state.allCNServices = payload?.data?.data?.items;
       }
     },
+    ['creditNote/CreateCreditNote/fulfilled']: (_, { payload }) => {
+      if (payload?.status === 200) {
+        toast.success(payload?.data?.data?.message);
+      }
+    },
   },
 });
 
