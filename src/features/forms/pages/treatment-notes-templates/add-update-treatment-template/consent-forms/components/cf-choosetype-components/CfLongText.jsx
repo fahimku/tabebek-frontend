@@ -40,7 +40,8 @@ const CfLongText = ({ index, questionCards, setQuestionCards, language }) => {
           style={{ width: '100%' }}
           id={`longText${questionCards[index]?.id}_${index}_`}
           reactQuillRef={reactQuillRef}
-          placeholder="Enter English text..."
+          // placeholder="Enter English text..."
+          placeholder=""
           value={questionCards[index]?.longText || ''}
           onChange={(val) => changeValue(val, 'longText')}
         />
@@ -66,7 +67,8 @@ const CfLongText = ({ index, questionCards, setQuestionCards, language }) => {
           reactQuillRef={reactQuillRefArabic}
           value={questionCards[index]?.longTextArabic || ''}
           onChange={(val) => changeValue(val, 'longTextArabic')}
-          placeholder="أدخل النص بالعربية..."
+          // placeholder="أدخل النص بالعربية..."
+          placeholder=""
           // style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
         />
       }
