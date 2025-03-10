@@ -743,7 +743,7 @@ const CreditNoteDetails = () => {
               <LoadingButton
                 loading={iscnLoading}
                 type="button"
-                disabled={selectedCNServices?.length === 0}
+                disabled={selectedCNServices?.length === 0 || true}
                 width="9rem"
                 variant="contained"
                 onClick={() => handleAddUpdateCreditNote('Approved')}
