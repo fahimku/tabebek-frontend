@@ -4,7 +4,7 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { useLocation, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
@@ -14,7 +14,7 @@ import CashInvoiceDetails from './add-cash-invoice/CashInvoiceDetails';
 import CashInvoiceConnections from './cash-invoice-connections';
 import CashInvoiceActions from './add-cash-invoice/CashInvoiceActions';
 import StatusChip from '../invoice-table/StatusChip';
-import { Chip, IconButton, Stack, Tooltip } from '@mui/material';
+import { Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import doneAllFill from '@iconify/icons-eva/done-all-fill';
 import { Icon } from '@iconify/react';
@@ -24,7 +24,7 @@ import { VerifyInvoice } from '../config/InvoiceApi';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 import { ZatcaStatus } from '../invoice-table';
 import { ViewInvoice } from './config/CashInvoiceApi';
-import { Cached, Restore } from '@mui/icons-material';
+import { Cached, Info, Restore } from '@mui/icons-material';
 
 const ZStatus = ({ status }) => {
   var str = `Zatca Status: ${status}`;
@@ -210,6 +210,17 @@ const CashInvoice = () => {
             ))}
           </Tabs>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <IconButton size="small" color="primary">
+              <HtmlTooltip
+                title={
+                  <Typography variant="caption" color="textSecondary">
+                    This verification is an internal verification of invoices before reporting it to ZATCA
+                  </Typography>
+                }
+              >
+                <Info fontSize="small" />
+              </HtmlTooltip>
+            </IconButton>
             {SOInvData?.verify_status && <ZatcaStatus zatca_status={'Verified'} status="Success" />}
             {!SOInvData?.verify_status && <ZatcaStatus zatca_status={'Not Verified'} status="" />}
             {SOInvData?.invoice_status === 'Approved' && !SOInvData?.verify_status && (

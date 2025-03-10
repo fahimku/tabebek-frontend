@@ -185,7 +185,7 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Bulk Appointment</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Bulk Appointment - {bulkData?.bulk_number}</Text>
             <Text style={styles.headArabic}>مواعيد مجمعة</Text>
           </View>
           <Image source={bulkData?.business_unit_information?.image} style={{ height: 70 }} alt="business_unit_image" />

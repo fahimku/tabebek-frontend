@@ -52,6 +52,8 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
       });
   };
 
+  console.log({ printAbleInvoice })
+
   return (
     <>
       {isDraftPrint && (

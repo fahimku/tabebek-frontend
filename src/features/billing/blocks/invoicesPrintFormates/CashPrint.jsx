@@ -11,6 +11,38 @@ import { symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
+const handleStatusColors = (status) => {
+  const colors = {
+    color: 'rgb(99, 115, 129)',
+    bgColor: 'rgba(145, 158, 171, 0.16)'
+  };
+
+  if (status === 'Approved') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    colors.color = '#9c4621';
+    colors.bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Reviewed') {
+    colors.color = 'rgb(243 206 25)';
+    colors.bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    colors.color = 'rgb(183, 110, 0)';
+    colors.bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+
+  return colors;
+};
+
 export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
@@ -24,8 +56,33 @@ export default function CashPrint({ invoice, printedName }) {
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-            <Text style={printstyles.headArabic}>فاتورة ضريبية مبسطة</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+              <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
+                Service Order - {invoice?.draft_number || ''}
+              </Text>
+              {invoice?.invoice_status && (
+                <View style={[
+                  {
+                    backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    marginTop: 2
+                  }
+                ]}>
+                  <Text style={{
+                    color: handleStatusColors(invoice?.invoice_status).color,
+                    fontSize: 10,
+                    fontWeight: 'bold'
+                  }}>
+                    {invoice?.invoice_status}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View>
+              <Text style={printstyles.headArabic}>طلب الخدمة</Text>
+            </View>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
         </View>

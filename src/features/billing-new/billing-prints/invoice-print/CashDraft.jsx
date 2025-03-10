@@ -8,6 +8,38 @@ import moment from 'moment';
 import { paidStatus, symbolSAR } from 'src/constants/images';
 // ----------------------------------------------------------------------
 
+const handleStatusColors = (status) => {
+  const colors = {
+    color: 'rgb(99, 115, 129)',
+    bgColor: 'rgba(145, 158, 171, 0.16)'
+  };
+
+  if (status === 'Approved') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    colors.color = '#9c4621';
+    colors.bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Reviewed') {
+    colors.color = 'rgb(243 206 25)';
+    colors.bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    colors.color = 'rgb(183, 110, 0)';
+    colors.bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+
+  return colors;
+};
+
 export default function CashDraft({ invoice, printedName }) {
   // console.log({ invoice });
   const buInfo = invoice?.business_unit_information || null;
@@ -20,8 +52,33 @@ export default function CashDraft({ invoice, printedName }) {
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Draft Invoice</Text>
-            <Text style={printstyles.headArabic}>فاتورة مسودة</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+              <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
+                Service Order - {invoice?.draft_number || ''}
+              </Text>
+              {invoice?.invoice_status && (
+                <View style={[
+                  {
+                    backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    marginTop: 2
+                  }
+                ]}>
+                  <Text style={{
+                    color: handleStatusColors(invoice?.invoice_status).color,
+                    fontSize: 10,
+                    fontWeight: 'bold'
+                  }}>
+                    {invoice?.invoice_status}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View>
+              <Text style={printstyles.headArabic}>طلب الخدمة</Text>
+            </View>
           </View>
           <Image source={buInfo?.image} style={{ height: 70 }} alt="sdfsdg" />
         </View>
@@ -253,9 +310,15 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.gross_amount || 0) || 0}</Text>
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                  <Image
+                    src={symbolSAR}
+                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  />
+                  <Text style={printstyles.titleArabic1}>
+                    {fNumber(invoice?.fObj?.gross_amount || 0) || 0}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -267,9 +330,15 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.discount_amount || 0) || 0}</Text>
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                  <Image
+                    src={symbolSAR}
+                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  />
+                  <Text style={printstyles.titleArabic1}>
+                    {fNumber(invoice?.fObj?.discount_amount || 0) || 0}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -281,9 +350,15 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.before_vat || 0) || 0}</Text>
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                  <Image
+                    src={symbolSAR}
+                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  />
+                  <Text style={printstyles.titleArabic1}>
+                    {fNumber(invoice?.fObj?.before_vat || 0) || 0}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -295,10 +370,15 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.vat || 0) || 0}</Text>
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                  <Image
+                    src={symbolSAR}
+                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  />
+                  <Text style={printstyles.titleArabic1}>
+                    {fNumber(invoice?.fObj?.vat || 0) || 0}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -310,9 +390,15 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-                  <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(invoice?.fObj?.net_amount || 0) || 0}</Text>
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                  <Image
+                    src={symbolSAR}
+                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  />
+                  <Text style={printstyles.titleArabic1}>
+                    {fNumber(invoice?.fObj?.net_amount || 0) || 0}
+                  </Text>
+                </View>
               </View>
             </View>
             {invoice?.payment_method?.length > 0 &&
@@ -327,9 +413,15 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.payment_method || 0) || 0}</Text>
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                          <Image
+                            src={symbolSAR}
+                            style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                          />
+                          <Text style={printstyles.titleArabic1}>
+                            {fNumber(modeItem?.payment_method || 0) || 0}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                     <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -340,9 +432,15 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.amount || 0) || 0}</Text>
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                          <Image
+                            src={symbolSAR}
+                            style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                          />
+                          <Text style={printstyles.titleArabic1}>
+                            {fNumber(modeItem?.amount || 0) || 0}
+                          </Text>
+                        </View>
                         <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
                       </View>
                     </View>
@@ -354,9 +452,15 @@ export default function CashDraft({ invoice, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <Text style={printstyles.titleArabic1}>
-                          <Image source={symbolSAR} style={{ height: 5, width: 5 }} /> <Text>{fNumber(modeItem?.payment_transaction_id || 0) || 0}</Text>
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                          <Image
+                            src={symbolSAR}
+                            style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                          />
+                          <Text style={printstyles.titleArabic1}>
+                            {fNumber(modeItem?.payment_transaction_id || 0) || 0}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                   </>
