@@ -170,10 +170,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export const BupaInvoicePrint = ({ invoice }) => {
+export const BupaInvoicePrint = ({ invoice, sales }) => {
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const performaInfo = invoice?.performa_invoice_information;
+  const buInfoSales = invoice?.business_unit_information;
+
 
   const BuyerTable = () => {
     return (
@@ -553,12 +555,12 @@ export const BupaInvoicePrint = ({ invoice }) => {
       <Document version="1.7">
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb8]}>
-            <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            {invoice?.insurance_barcode && <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1 }]}>Tax Invoice</Text>
               <Text style={styles.headArabic}>الفاتورة الضريبية</Text>
             </View>
-            <Image source={invoice?.business_unit_image} style={{ height: 50 }} alt="business unit image" />
+            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ""} style={{ height: 50 }} alt="business unit image" />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -566,7 +568,7 @@ export const BupaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>Provider VAT Number (Rigistered)</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>{buInfo?.tax_number}</Text>
+                <Text style={styles.titleEng1}>{sales ? buInfoSales?.tax_number : buInfo?.tax_number}</Text>
                 {/* //{buInfo?.tax_number} */}
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>

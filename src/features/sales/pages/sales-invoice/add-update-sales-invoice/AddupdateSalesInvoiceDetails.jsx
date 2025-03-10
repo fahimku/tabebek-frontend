@@ -74,7 +74,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
-          setValue("supply_date", viewObj?.create_date)
+          setValue("supply_date", viewObj?.month_supply_date)
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {
@@ -118,7 +118,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
-          setValue("supply_date", viewObj?.create_date)
+          setValue("supply_date", viewObj?.month_supply_date)
           console.log({ viewObj })
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
@@ -465,6 +465,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
               <CustomDatePickerFrmHok
                 name="supply_date"
                 label={t("Supply Date")}
+                disabled={viewOnly}
                 selected={watch("supply_date")}
                 onChange={newValue => {
                   dispatch(handleSaleInvStatus(true));

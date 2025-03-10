@@ -300,7 +300,7 @@ const SOImportDropdown = () => {
             const remainQty = row?.quantity - row?.consume_quantity;
             result.push([
               row?.order_number ? `Order - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}` || '-',
-              row?.create_date ? moment(row?.create_date).format("DD_MM-YYYY") : '',
+              row?.create_date ? moment(row?.create_date).format("DD-MM-YYYY") : '',
               row?.quantity || '',
               remainQty || 0,
               `${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''} `,

@@ -25,6 +25,7 @@ import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-pri
 import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
 import DraftDeleteReasonModal from './DraftDeleteReasonModal';
 import { checkInvoiceType } from '.';
+import SalesDeleteReasonModal from './SalesDeleteReasonModal';
 
 const InvoiceTableAction = ({ fetchList, row }) => {
   const dispatch = useDispatch();
@@ -41,7 +42,8 @@ const InvoiceTableAction = ({ fetchList, row }) => {
   const isApprovePrint =
     row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
-  const insCompanyName = findInsCompanyName(row?.insurance_company_information?.name || '');
+  const insCompanyName = findInsCompanyName(row?.cusotmers[0]?.customer_information?.name || row?.insurance_company_information?.nam);
+
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
@@ -61,7 +63,7 @@ const InvoiceTableAction = ({ fetchList, row }) => {
       });
   };
 
-  console.log({ invType })
+  console.log({ invType, insCompanyName })
 
   // const handleDraftPreview = useCallback((selectedId) => {
   //   if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {
@@ -118,6 +120,8 @@ const InvoiceTableAction = ({ fetchList, row }) => {
     setMenu(null);
   };
 
+  console.log({ invType })
+
   const isPayment =
     SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
@@ -172,19 +176,19 @@ const InvoiceTableAction = ({ fetchList, row }) => {
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
               (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-                  <AlEtihadInvoicePrint invoice={printAbleInvoice} />
+                  <AlEtihadInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>
               ) : insCompanyName === 'medgulf' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-                  <MedGulfInvoicePrint invoice={printAbleInvoice} />
+                  <MedGulfInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>
               ) : insCompanyName === 'bupa' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-                  <BupaInvoicePrint invoice={printAbleInvoice} />
+                  <BupaInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>
               ) : insCompanyName === 'tawuniya' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-                  <TawuniyaInvoicePrint invoice={printAbleInvoice} />
+                  <TawuniyaInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>
               ) : (
                 <InsuranceInvPrintIcon
@@ -205,9 +209,8 @@ const InvoiceTableAction = ({ fetchList, row }) => {
             )}
 
             {row?.invoice_status === 'Draft' && draft_invoice?.delete && (
-              <DraftDeleteReasonModal
-                billType={checkInvoiceType(row)}
-                serviceid={row?.id}
+              <SalesDeleteReasonModal
+
                 fetchList={fetchList}
                 row={row}
               />

@@ -35,7 +35,7 @@ export const statusColor = (row) => {
   return { color, bgColor, statusType };
 };
 
-export default function StatusChip({ row }) {
+export default function StatusChip({ row, sales }) {
   return (
     <Stack
       direction="row"

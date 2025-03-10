@@ -167,7 +167,7 @@ const ImportExportDropdown = () => {
             };
             result.push([
               row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-',
-              row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
+              row?.create_date ? moment(row?.create_date).format("DD-MM-YYYY") : '',
               `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
               `${row?.practitioners[0]?.name || '-'} `,
               `${row?.practitioners[0]?.speciality?.name || '-'} `,

@@ -730,6 +730,7 @@ const CreditNoteDetails = () => {
       }
     } else {
       body.obj.appointment_id = creditNoteData?.appointment_id || '';
+      // body.obj.visit_id = '';
       body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
       // console.log({ body });
       // return;

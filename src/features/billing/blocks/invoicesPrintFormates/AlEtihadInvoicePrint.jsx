@@ -5,6 +5,7 @@ import moment from 'moment';
 // import { base64ToSvg } from 'src/utils/formatString';
 import { useEffect, useState } from 'react';
 import { symbolSAR } from 'src/constants/images';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -170,9 +171,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export const AlEtihadInvoicePrint = ({ invoice }) => {
+export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
+  const buInfoSales = invoice?.business_unit_information;
+
+  console.log({ sales })
 
   const [barCodeImg, setBarCodeImg] = useState('');
 
@@ -225,7 +229,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Gross Excluding VAT </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
               </Text>
@@ -239,7 +243,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Discount Applied </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
               </Text>
@@ -253,7 +257,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Deductible Amount </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(invoice?.performa_invoice_information?.co_insurance || 0) || 0}</Text>
               </Text>
@@ -291,7 +295,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Net Amount </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0) || 0}</Text>
               </Text>
@@ -320,7 +324,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               {/* <Text style={styles.titleArabic1}>
                 {getFixedAmount(invoice?.performa_invoice_information?.vat_on_insurance_receivable || '0')}
               </Text> */}
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(vatAmount || 0) || 0}</Text>
               </Text>
@@ -334,7 +338,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleArabic1}>Total Amount Including VAT </Text>
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
-              <Text style={printstyles.titleArabic1}>
+              <Text style={styles.titleArabic1}>
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(netInsRecv || 0) || 0}</Text>
               </Text>
@@ -359,12 +363,12 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
       <Document>
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb40]}>
-            <Image src={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            {invoice?.insurance_barcode && <Image src={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Tax Invoice</Text>
               {/* <Text style={styles.headArabic}>فاتورة الأولية</Text> */}
             </View>
-            <Image source={invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ""} style={{ height: 60 }} alt="business unit image" />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -372,7 +376,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleArabic1}>Provider VAT Number (Rigistered )</Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>{buInfo?.tax_number}</Text>
+                <Text style={styles.titleArabic1}>{sales ? buInfoSales?.tax_number : buInfo?.tax_number}</Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignRight]}>
                 <Text style={styles.titleArabic1}>رقم السجل الضريبي لمزود الخدمة</Text>
@@ -417,7 +421,7 @@ export const AlEtihadInvoicePrint = ({ invoice }) => {
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : getToday()}
+                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('DD-MM-YYYY') : moment(invoice?.create_date).format('DD-MM-YYYY')}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignRight]}>

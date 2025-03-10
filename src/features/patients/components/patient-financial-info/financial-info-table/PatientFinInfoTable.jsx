@@ -144,7 +144,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
             <Typography variant="caption" sx={{ color: balanceValue > 0 ? "#008000" : "red" }}>
               {balanceValue > 0
                 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
-                : getFixedAmountBalance(balanceValue)}
+                : Math.abs(getFixedAmountBalance(balanceValue))}
             </Typography>
           );
         }
