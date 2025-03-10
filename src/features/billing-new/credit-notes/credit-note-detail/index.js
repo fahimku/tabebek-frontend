@@ -7,12 +7,10 @@ import { useDispatch } from 'react-redux';
 import { currentTime, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
 // import {
-//   AppearDraftInv,
 //   ApproveDraftCashInvoice,
 //   CreateCashInvoice,
 //   GetServiceOrderInvData,
 //   InvDeliveryNotesItems,
-//   UpdateDraftCashInvoice,
 //   ViewInvoice,
 // } from '../config/CashInvoiceApi';
 import { toast } from 'react-toastify';
@@ -22,7 +20,12 @@ import { t } from 'i18next';
 import CNCustomer from './CNCustomer';
 import CNPatient from './CNPatient';
 import { handleCNStatus, setCNCustomers, setCNLoading, handleCNPkgServices } from '../config/CreditNoteSlice';
-import { CreateCreditNote, GetCreditNoteInvData } from '../config/CreditNoteApi';
+import {
+  CreateCreditNote,
+  GetCreditNoteInvData,
+  UpdateDraftCreditNote,
+  ViewSingleCreditNote,
+} from '../config/CreditNoteApi';
 import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
 import CreditNoteAssignedItemTable from './CreditNoteAssignedItemTable';
 import CashCNFooter from './CashCNFooter';
@@ -161,11 +164,7 @@ const CreditNoteDetails = () => {
   };
 
   const handleCNFromInv = (id) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
+    console.log({ state, id });
     reset();
     dispatch(handleCNStatus(true));
     dispatch(GetCreditNoteInvData(id))
@@ -177,6 +176,8 @@ const CreditNoteDetails = () => {
           var pName = `${pInfo?.patient_mrn || ''} ${
             pInfo?.first_name || ''
           } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          var buInfo = newObj?.business_unit_information || null;
+
           setValue('patient_id', pName);
           setValue('bill_type', newObj?.bill_type || newObj?.actual_type);
           setValue('patient_gender', pInfo?.gender);
@@ -186,43 +187,38 @@ const CreditNoteDetails = () => {
           setValue('patient_country', pInfo?.country_information?.name);
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
-          setValue('business_unit_id', newObj?.business_unit_information || '');
+          setValue('business_unit_id', buInfo || '');
 
-          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
-
-          if (pInfo?.bill_type === 'Cash') {
+          if (newObj?.actual_type === 'Cash') {
             setValue('customer_id', newObj?.cusotmers[0]);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
                 billType: 'Cash',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
-                billType: pInfo?.bill_type,
+                billType: newObj?.actual_type,
               })
             );
-          } else if (pInfo?.bill_type === 'Credit') {
+          } else if (newObj?.actual_type === 'Credit') {
             var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === pInfo?.bill_type);
             setValue('customer_id', customerObj);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
                 co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
               })
             );
-          } else if (pInfo?.bill_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === pInfo?.bill_type);
+          } else if (newObj?.actual_type === 'Insurance') {
+            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === pInfo?.bill_type);
             setValue('customer_id', customerObj);
             var coInsMax =
               Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax || 0,
@@ -230,24 +226,14 @@ const CreditNoteDetails = () => {
               })
             );
           }
-
-          if (isCashType) {
-            dispatch(setCNCustomers(newObj?.cusotmers));
-          } else {
-            dispatch(setCNCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
-          }
+          dispatch(setCNCustomers(newObj?.cusotmers));
         }
       });
   };
 
-  const GetSingleDrftInv = (id) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
+  const GetSingleDrftCN = (id) => {
     reset();
-    dispatch(AppearDraftInv(id))
+    dispatch(ViewSingleCreditNote(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -267,36 +253,25 @@ const CreditNoteDetails = () => {
           setValue('patient_advance_amount', pInfo?.advance_amount);
           setValue('due_amount', pInfo?.due_amount);
           setValue('patient_country', pInfo?.country_information?.name);
-          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
-          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
-          var customerNewArr = newObj?.cusotmers?.map((i) => {
-            return {
-              ...i,
-              bill_type: i?.actual_type,
-            };
-          });
-
           if (newObj?.actual_type === 'Cash') {
-            setValue('customer_id', customerNewArr[0]);
+            setValue('customer_id', newObj?.cusotmers[0]);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
                 billType: 'Cash',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: newObj?.actual_type,
               })
             );
           } else if (newObj?.actual_type === 'Credit') {
-            var customerObj = customerNewArr?.find((i) => i?.bill_type === newObj?.actual_type);
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
@@ -304,14 +279,13 @@ const CreditNoteDetails = () => {
               })
             );
           } else if (newObj?.actual_type === 'Insurance') {
-            var customerObj = customerNewArr?.find((i) => i?.bill_type === newObj?.actual_type);
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
             var coInsMax =
               Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax,
@@ -320,27 +294,7 @@ const CreditNoteDetails = () => {
             );
           }
 
-          if (isCashType) {
-            dispatch(setCNCustomers(customerNewArr));
-          } else {
-            dispatch(setCNCustomers(customerNewArr?.filter((i) => i?.bill_type !== 'Cash')));
-          }
-
-          var pArr = [];
-          newObj?.payment_method?.map((i) => {
-            pArr.push({
-              id: i?.id,
-              mode_of_payment: i?.mode_information,
-              amount: i?.amount,
-              trans_id: i?.payment_transaction_id,
-            });
-          });
-          dispatch(
-            handleSplitPaymentMode({
-              check: 'list',
-              newArr: pArr,
-            })
-          );
+          dispatch(setCNCustomers(newObj?.cusotmers));
         } else {
           dispatch(setCNLoading(false));
         }
@@ -465,25 +419,18 @@ const CreditNoteDetails = () => {
   };
 
   useEffect(() => {
-    // if (state?.id && !state?.isAmend) {
-    //   GetViewInv(state?.id);
-    // }
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (state.invId) {
-      handleCNFromInv(state.invId);
+    if (state?.invId) {
+      handleCNFromInv(state?.invId);
+    } else {
+      if (viewOnly && id) {
+        // GetViewInv(id);
+      }
+      if (id) {
+        GetSingleDrftCN(id);
+      }
     }
-    // if (state?.section_type === 'Calendar') {
-    //   handleInvFromAppt(state?.appointment_id, state?.patient_id);
-    // } else if (state?.soId) {
-    //   handleInvFromServiceOrder();
-    // } else {
-    //   if (viewOnly) {
-    //     GetViewInv(id);
-    //   } else {
-    //     GetSingleDrftInv(id);
-    //   }
-    // }
   }, [state]);
 
   const handleSelectedCNItems = () => {
@@ -500,7 +447,7 @@ const CreditNoteDetails = () => {
           other_code: i?.other_code || '',
           english_description: i?.english_description,
           arabic_description: i?.arabic_description,
-          classification: i?.classification_information?.name,
+          classification: i?.classification,
           sub_classification: i?.sub_classification_information?.name,
           service_type: i?.service_type,
           quantity: i?.quantity,
@@ -519,7 +466,7 @@ const CreditNoteDetails = () => {
           no_of_session: i?.no_of_session,
           approval: 'No',
           approval_status: false,
-          staff_id: i?.staff_id,
+          staff_id: i?.staff_id || '',
           delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
           ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
           credit_insurance_share: i?.credit_insurance_share || 0,
@@ -570,10 +517,11 @@ const CreditNoteDetails = () => {
   };
 
   const handleAddUpdateCreditNote = (type) => {
+    var advanceAmt = parseInt(creditNoteData?.cash_invoice_information?.credit_applied || 0);
     var netAmt = parseInt(cnFooterObj?.net_amount || 0);
-    var pendingAmt = 0;
-    var mainPendingAmt = 0;
-    var mainReceiptAmt = 0;
+    var receiptAmt = parseInt(creditNoteData?.cash_invoice_information?.receipt_amount || 0);
+    var totalReceived = receiptAmt + advanceAmt; // This is refund amount--> bagicha sir
+    var pendingAmt = netAmt - totalReceived;
 
     const { cnServiceArr } = handleSelectedCNItems();
 
@@ -584,26 +532,16 @@ const CreditNoteDetails = () => {
       cashObj = watch('customer_id');
       insCreditObj = null;
       pType = 'Cash';
-      pendingAmt = creditNoteData?.cash_invoice_information?.pending_amount || 0;
     }
     if (watch('customer_id')?.actual_type === 'Credit') {
       cashObj = null;
       insCreditObj = watch('customer_id');
       pType = 'Credit';
-      pendingAmt = creditNoteData?.credit_invoice_information?.pending_amount || 0;
     }
     if (watch('customer_id')?.actual_type === 'Insurance') {
       cashObj = null;
       insCreditObj = watch('customer_id');
       pType = 'Insurance';
-      pendingAmt = creditNoteData?.performa_invoice_information?.pending_amount || 0;
-    }
-
-    if (pendingAmt >= netAmt) {
-      mainPendingAmt = netAmt;
-    } else {
-      mainPendingAmt = pendingAmt;
-      mainReceiptAmt = netAmt - pendingAmt;
     }
 
     var pShare = Number(creditNoteData?.coinsurance_patient_share || 0);
@@ -627,7 +565,9 @@ const CreditNoteDetails = () => {
       id,
       obj: {
         invoice_id: creditNoteData?.id,
-        cash_invoice_id: creditNoteData?.cash_invoice_information?.brach_invoice_id,
+        cash_invoice_id: creditNoteData?.cash_invoice_information?.id,
+        credit_invoice_id: creditNoteData?.credit_invoice_information?.id || '',
+        insurance_invoice_id: creditNoteData?.performa_invoice_information?.id || '',
         appointment_id: '',
         patient_id: creditNoteData?.patient_id || creditNoteData?.patient_information?.id || '',
         patient_type: pType || '',
@@ -650,9 +590,9 @@ const CreditNoteDetails = () => {
           net_before_vat: cnFooterObj?.before_vat || 0,
           tax: cnFooterObj?.vat || 0,
           net_amount: getFixedAmount(netAmt) || 0,
-          receipt_amount: mainReceiptAmt || 0,
-          pending_amount: mainPendingAmt || 0,
-          refund_amount: mainPendingAmt,
+          receipt_amount: totalReceived || 0,
+          pending_amount: pendingAmt || 0,
+          refund_amount: totalReceived,
           citizen_vat_exemption: cnFooterObj?.citizen_vat_exemption || 0,
           credit_applied: 0,
           credit_by_id: null,
@@ -692,13 +632,14 @@ const CreditNoteDetails = () => {
         body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
         body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+        body.obj.status = type || '';
         // console.log({ body, cnFooterObj });
         // return;
-        dispatch(UpdateDraftCashInvoice(body))
+        dispatch(UpdateDraftCreditNote(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              GetSingleDrftInv(id);
+              GetSingleDrftCN(id);
             } else {
               dispatch(setCNLoading(false));
             }
@@ -719,6 +660,8 @@ const CreditNoteDetails = () => {
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
 
         // approve
+        console.log({ body });
+        return;
         dispatch(ApproveDraftCashInvoice(body))
           .unwrap()
           .then(({ data }) => {
@@ -730,7 +673,6 @@ const CreditNoteDetails = () => {
       }
     } else {
       body.obj.appointment_id = creditNoteData?.appointment_id || '';
-      // body.obj.visit_id = '';
       body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
       // console.log({ body });
       // return;
@@ -738,7 +680,7 @@ const CreditNoteDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            GetSingleDrftInv(data?.data?.id);
+            GetSingleDrftCN(data?.data?.id);
             navigate(`/billing/credit-note/update-credit-note/${data?.data?.id}`);
           } else {
             dispatch(setCNLoading(false));
@@ -763,8 +705,6 @@ const CreditNoteDetails = () => {
   const handleAdded = (value) => {
     dispatch(handleCNStatus(value));
   };
-
-  console.log(watch('customer_id'));
 
   return (
     <>

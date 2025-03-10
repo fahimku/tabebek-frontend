@@ -31,7 +31,6 @@ const CNCustomer = ({ control, watch }) => {
     dispatch(
       handleCNPkgServices({
         check: 'calc',
-        c_id: creditNoteData?.patient_information?.country_id,
         billType: newValue?.bill_type,
         co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
         co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
@@ -54,7 +53,7 @@ const CNCustomer = ({ control, watch }) => {
             name="customer_id"
             label={t('name')}
             disableClearable={true}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             list={cnCustomers || []}
             isOptionEqualToValue={(option, value) => option?.customer_id === value?.customer_id}
             getOptionLabel={(option) => option?.customer_information?.name || ''}

@@ -58,13 +58,13 @@ const CashInvoiceActions = ({ setValue }) => {
   };
 
   const handleMoveToCreditNote = () => {
-    // navigate(`/billing/credit-note/create-credit-note`, {
-    //   state: {
-    //     invId: id,
-    //   },
-    // });
-    // setMenu(null);
-    toast.info('Under Development');
+    navigate(`/billing/credit-note/create-credit-note`, {
+      state: {
+        invId: SOInvData?.id,
+      },
+    });
+    setMenu(null);
+    // toast.info('Under Development');
   };
 
   const handleInvAmend = () => {
@@ -95,7 +95,7 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.invoice_status &&
     SOInvData?.invoice_status !== 'Draft' &&
     SOInvData?.invoice_status !== 'Cancelled' &&
-    SOInvData?.zatca_status_info === 'Not Reported';
+    SOInvData?.zatca_status === 'Not Reported';
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
   const isShowZatca =
     SOInvData?.zatca_status_info === 'Not Reported' &&
