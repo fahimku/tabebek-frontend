@@ -24,9 +24,10 @@ const CreditNoteSlice = createSlice({
       state.iscnLoading = payload;
     },
     handleCNPkgServices: (state, { payload }) => {
+      console.log({ payload });
       if (payload?.check === 'qty') {
         var newArr = [...state.selectedCNServices];
-        newArr[payload?.index].quantity = payload.value;
+        newArr[payload?.index].quantity = payload?.value;
         state.selectedCNServices = newArr;
       } else if (payload.check === 'calc') {
         var arr = [...state?.selectedCNServices];
@@ -42,13 +43,23 @@ const CreditNoteSlice = createSlice({
     ['creditNote/GetCreditNoteInvData/fulfilled']: (state, { payload }) => {
       if (payload?.status === 200) {
         state.creditNoteData = payload?.data?.data;
-        state.selectedCNServices = payload?.data?.data?.items?.filter(
-          (i) => i?.invoice_type === payload?.data?.data?.actual_type // need to ask from bagicha sir where to get bill type
-        );
+        state.selectedCNServices = payload?.data?.data?.items;
         state.allCNServices = payload?.data?.data?.items;
       }
     },
     ['creditNote/CreateCreditNote/fulfilled']: (_, { payload }) => {
+      if (payload?.status === 200) {
+        toast.success(payload?.data?.data?.message);
+      }
+    },
+    ['creditNote/ViewSingleCreditNote/fulfilled']: (state, { payload }) => {
+      if (payload?.status === 200) {
+        state.creditNoteData = payload?.data?.data;
+        state.selectedCNServices = payload?.data?.data?.items;
+        state.allCNServices = payload?.data?.data?.items;
+      }
+    },
+    ['creditNote/UpdateDraftCreditNote/fulfilled']: (_, { payload }) => {
       if (payload?.status === 200) {
         toast.success(payload?.data?.data?.message);
       }
