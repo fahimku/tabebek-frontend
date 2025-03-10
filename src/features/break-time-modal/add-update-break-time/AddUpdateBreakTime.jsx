@@ -24,13 +24,15 @@ import {
 } from '../config/BreakTimeSlice';
 import { GetBreakSp, UserBookTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
 import moment from 'moment';
-import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { CalendarApptsDayView, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import DatePicker from 'react-datepicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { fTime24 } from 'src/utils/formatTime';
 import BreakRecurringTable from '../break-recurring/BreakRecurringTable';
 import ApptsBookedModal from '../break-recurring/ApptsBookedModal';
+import { GetApptStaffSp, StaffRosterBreaks } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { handleStaffRosterBreak } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const checkBreakTime = (start, end, breakDate, apptArr) => {
   var s1 = moment(start, 'h:mm A').clone().add(1, 'minutes');
@@ -352,16 +354,14 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                 days: wekArr?.length > 0 ? wekArr : [moment(sDate).format('dddd')],
                 repeat_event: repeatEvent ? 1 : 0,
                 day_event: spDays?.newArr || [],
-                // day_event: repeatEvent ? spDays?.newArr : [],
               },
             };
-            // console.log({ body });
 
             dispatch(singleBreakData?.id ? updateUserBreaks(body) : addUserBreaks(body?.obj))
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
-                  handleReset();
+                  handleGoBack()
                 }
               });
           }
@@ -525,7 +525,7 @@ export default AddUpdateBreakTime;
 //     setValue('break_date', docBreakTimeObj?.break_date);
 //     const body = {
 //       user_id: userData?.id,
-//       
+//
 //     };
 //     dispatch(GetClassSpeciality(body))
 //       .unwrap()

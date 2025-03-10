@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 // import DraftDeleteReasonModal from './DraftDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const PatientFilesAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const PatientFilesAction = ({ row, fetchList }) => {
 
   const handleEdit = () => {
     navigate(`update/${row?.id}`);
+    dispatch(GetPatientSettings({ keyword: "required_fields" }))
   };
 
   const handleMenu = (event) => {

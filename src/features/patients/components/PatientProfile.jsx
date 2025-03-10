@@ -44,6 +44,7 @@ import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import PatientCreditModal from './PatientCreditModal';
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -124,11 +125,14 @@ const PatientProfile = () => {
   const [showCredit, setShowCredit] = useState(false);
   const [type, setType] = useState('');
   const [updatePatientData, setUpdatePatientData] = useState();
+  const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-
+    dispatch(GetPatientSettings({
+      "keyword": "required_field"
+    }))
     dispatch(handleResetInsCredit());
     if (id) {
       dispatch(ViewPatient(id))
@@ -712,7 +716,7 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   name="country_id"
                   label={t('country')}
-                  isRequired={settings?.patient_nationality_required}
+                  isRequired={patientRequiredFieldsSett?.nationality}
                   defaultValue={country_list[0]}
                   list={country_list}
                   isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -743,7 +747,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: settings?.patient_nationality_required,
+                    required: patientRequiredFieldsSett?.nationality,
                   }}
                 />
               </Grid>
@@ -938,32 +942,32 @@ const PatientProfile = () => {
                 </MuiSelect>
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiSelect
-                  label={t('religion')}
-                  name="religion"
-                  defaultValue={updatePatientData?.religion}
-                  changeHandler={(newValue) => {
+                <MuiAutoComplete
+                  label={t('language')}
+                  name="language"
+                  defaultValue={updatePatientData?.language}
+                  list={languagesList}
+                  isRequired={patientRequiredFieldsSett?.language}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  changehandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
                         check: 'addUpdate',
-                        id: `Religion`,
+                        id: `Language`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.religion,
+                        prevValue: singlePatientView?.language,
                       })
                     );
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: patientRequiredFieldsSett?.language,
                   }}
-                >
-                  <MenuItem value="">Choose</MenuItem>
-                  {religionList?.map((item) => (
-                    <MenuItem value={item}>{t(item)}</MenuItem>
-                  ))}
-                </MuiSelect>
+                />
               </Grid>
+
               <Grid item xs={12} md={3}>
                 <MuiTextField
                   label={t('profession')}
@@ -1289,21 +1293,18 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiAutoComplete
-                  label={t('language')}
-                  name="language"
-                  defaultValue={updatePatientData?.language}
-                  list={languagesList}
-                  isOptionEqualToValue={(option, value) => option === value}
-                  getOptionLabel={(option) => option || ''}
-                  changehandler={(newValue) => {
+                <MuiSelect
+                  label={t('religion')}
+                  name="religion"
+                  defaultValue={updatePatientData?.religion}
+                  changeHandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
                         check: 'addUpdate',
-                        id: `Language`,
+                        id: `Religion`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.language,
+                        prevValue: singlePatientView?.religion,
                       })
                     );
                   }}
@@ -1311,8 +1312,14 @@ const PatientProfile = () => {
                   rules={{
                     required: false,
                   }}
-                />
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {religionList?.map((item) => (
+                    <MenuItem value={item}>{t(item)}</MenuItem>
+                  ))}
+                </MuiSelect>
               </Grid>
+
               <Grid item xs={12} md={3}>
                 <MuiSelect
                   label={t('blood_group')}

@@ -642,3 +642,30 @@ export const BUSignatureImage = createAsyncThunk('users/BUSignatureImage', async
 
   return result;
 });
+
+//! patient settings
+export const GetPatientSettings = createAsyncThunk('users/GetPatientSettings', async (body) => {
+  let result = await apiInstance
+    .post(`patient-gen-settings`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdatePatientSettings = createAsyncThunk('users/UpdatePatientSettings', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-gen-setting`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

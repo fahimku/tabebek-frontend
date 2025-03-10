@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import { HtmlTooltip, StyledDataTable } from 'src/services/shared/sharedStyle';
 import SearchPatientInput from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/SearchPatientInput';
 import { useSelector } from 'react-redux';
@@ -22,14 +22,15 @@ import { FindPatient } from 'src/features/billing/config/BillingApi';
 import { useForm } from 'react-hook-form';
 import { GetSingleClassAppt } from '../config/ClassApptApi';
 import { fTimeString } from 'src/utils/formatTime';
+import { CalendarApptsDayView } from '../../appt-calendar/config/ApptCalendarApi';
 
-const ClassApptPatients = ({addPatient, closePatient}) => {
+const ClassApptPatients = ({ addPatient, closePatient }) => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   const { classApptObj } = useSelector((state) => state.ClassApptSlice);
 
-  console.log(classApptObj,"classApptObj");
-  
+  console.log(classApptObj, "classApptObj");
+
   const [paientModal, setPaientModal] = useState(false);
   const [patientData, setPatientData] = useState([]);
   const [isPatient, setIsPatient] = useState(false);
@@ -46,7 +47,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
     //   patient_id: searchApptFilterObj?.patient_id,
     //   staff_id: searchApptFilterObj?.staff_id,
     // },
-  });  
+  });
 
   const TableApptStatus = ({ selectedItem, index }) => {
     const dispatch = useDispatch();
@@ -59,44 +60,44 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       setShow1(null);
 
       // if (selectedItem?.status === 'prev') {
-        const body1 = {
-          id: selectedItem?.appointment_id,
-          appointment_status: item?.id,
-        };
+      const body1 = {
+        id: selectedItem?.appointment_id,
+        appointment_status: item?.id,
+      };
 
-        dispatch(AppointmentStatus(body1))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              dispatch(GetSingleClassAppt(classApptObj?.id))
-              dispatch(
-                handlePatientJson({
-                  check: 'apptStatus',
-                  newValue: item?.id,
-                  index,
-                })
-              );
-            }
-          });
+      dispatch(AppointmentStatus(body1))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(GetSingleClassAppt(classApptObj?.id))
+            dispatch(
+              handlePatientJson({
+                check: 'apptStatus',
+                newValue: item?.id,
+                index,
+              })
+            );
+          }
+        });
 
-        // dispatch(
-        //   ClassPatientConfirmed({
-        //     appointment_id: row?.patientData?.appointment_id,
-        //     patient_confirmed: newValue,
-        //   })
-        // )
-        //   .unwrap()
-        //   .then(({ data }) => {
-        //     if (data?.success) {
-        //       dispatch(
-        //         handlePatientJson({
-        //           check: 'patientConfirm',
-        //           newValue,
-        //           index,
-        //         })
-        //       );
-        //     }
-        //   });
+      // dispatch(
+      //   ClassPatientConfirmed({
+      //     appointment_id: row?.patientData?.appointment_id,
+      //     patient_confirmed: newValue,
+      //   })
+      // )
+      //   .unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       dispatch(
+      //         handlePatientJson({
+      //           check: 'patientConfirm',
+      //           newValue,
+      //           index,
+      //         })
+      //       );
+      //     }
+      //   });
       // } else {
       //   dispatch(
       //     handlePatientJson({
@@ -106,7 +107,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       //     })
       //   );
       // }
-    };    
+    };
 
     return (
       <>
@@ -176,25 +177,25 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
 
   const handlePatientConfirmed = (newValue, row, index) => {
     // if (row?.status !== 'prev') {
-      dispatch(
-        ClassPatientConfirmed({
-          appointment_id: row?.appointment_id,
-          patient_confirmed: newValue,
-        })
-      )
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            dispatch(GetSingleClassAppt(classApptObj?.id))
-            dispatch(
-              handlePatientJson({
-                check: 'patientConfirm',
-                newValue,
-                index,
-              })
-            );
-          }
-        });
+    dispatch(
+      ClassPatientConfirmed({
+        appointment_id: row?.appointment_id,
+        patient_confirmed: newValue,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(GetSingleClassAppt(classApptObj?.id))
+          dispatch(
+            handlePatientJson({
+              check: 'patientConfirm',
+              newValue,
+              index,
+            })
+          );
+        }
+      });
     // } else {
     //   dispatch(
     //     handlePatientJson({
@@ -205,7 +206,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
     //   );
     // }
   };
-    
+
   const tableColums = [
     {
       name: '#',
@@ -218,10 +219,9 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       name: 'Patient',
       sortable: false,
       minWidth: '8rem',
-      cell: (row, index) => (  
+      cell: (row, index) => (
         `${row?.patient_information?.patient_mrn === 0 ? "0" : row?.patient_information?.patient_mrn} - 
-        ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
-          row?.patient_information?.family_name || ''}`
+        ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`
       ),
       // selector: (row) => row?.patient_information?.patient_mrn + " - " + 
       // row?.patient_information?.first_name ? row?.patient_information?.first_name + " "  : "" +
@@ -250,8 +250,8 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
 
     {
       name: <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-      Status
-    </Box>,
+        Status
+      </Box>,
       sortable: false,
       minWidth: '8rem',
       selector: (row, index) => {
@@ -310,19 +310,19 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       class_id: classApptObj?.class_id,
     };
     dispatch(FutureClassAppointment(body))
-    .unwrap()
-    .then(({ data }) => {      
-      if (data?.success) {
-        setPatientData(data?.data);
-        // dispatch(
-        //   handlePatientJson({
-        //     check: 'apptStatus',
-        //     newValue: item?.id,
-        //     index,
-        //   })
-        // );
-      }
-    });
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPatientData(data?.data);
+          // dispatch(
+          //   handlePatientJson({
+          //     check: 'apptStatus',
+          //     newValue: item?.id,
+          //     index,
+          //   })
+          // );
+        }
+      });
 
   };
 
@@ -341,7 +341,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
   const handlePatientSearch = React.useCallback(
     debounceFunc((value) => {
       if (value !== '') {
-        if(!value.includes("|")) {
+        if (!value.includes("|")) {
           setIsPatient(true);
           setSelectedRows([]);
           return dispatch(
@@ -351,7 +351,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
           )
             .unwrap()
             .then(({ data }) => {
-              if(data.success) {
+              if (data.success) {
                 setSearchList(data?.data);
                 setIsPatient(false);
               }
@@ -359,17 +359,17 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
                 setSearchList([]);
                 setIsPatient(false);
               }
-              
+
             });
-          }
         }
-        
+      }
+
     }, 1000),
     []
   );
 
   const handlePatient = (newValue) => {
-    console.log(newValue,"newValue");
+    console.log(newValue, "newValue");
     setSelectedRows([]);
   };
 
@@ -401,7 +401,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       // maxWidth: '6rem',
       selector: (row) => `${row?.added_patient_count} / ${row?.patient_count}` || '-',
     },
-    
+
     {
       name: 'Appt Date',
       // maxWidth: '8rem',
@@ -442,9 +442,8 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
 
   const pName = (option) =>
     option ?
-      `${option?.patient_mrn === 0 ? "0" : option?.patient_mrn} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      `${option?.patient_mrn === 0 ? "0" : option?.patient_mrn} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   // const maxPatientsAllowed = patientData[0]?.patient_count || 0;
@@ -454,20 +453,20 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
   const handleRowSelected = React.useCallback(
     (state) => {
       const selectedData = state.selectedRows;
-  
+
       // if (selectedData.length > totalAllowed) {
       //   toast.warn(`You cannot select more than ${totalAllowed} patients!`);
       //   return; // Prevent adding more selections
       // }
-  
+
       setSelectedRows(selectedData);
     },
     [selectedRows]
   );
-  
+
   const handleAssignPatientClass = () => {
     const transformedData = selectedRows.map((row, index) => ({
-      id: row.id, 
+      id: row.id,
       class_id: classApptObj?.class_id,
       appointment_date: row.appointment_date,
       staff_id: row.staff_id,
@@ -475,35 +474,43 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
       start_time: row.start_time,
       duration: row.duration,
       end_time: row.end_time,
-      service_type: row.service_type, 
-      appointment_status: row.appointment_status, 
+      service_type: row.service_type,
+      appointment_status: row.appointment_status,
       appointment_type: ''
-  }));
-    const body= {
-      patient_id : getValues("app_patient_id")?.id,
-      classes : transformedData
+    }));
+    const body = {
+      patient_id: getValues("app_patient_id")?.id,
+      classes: transformedData
     }
-    console.log(body,"body");
+    console.log(body, "body");
 
     dispatch(AssignPatientClassRecurring(body))
       .unwrap()
-      .then((res) => {  
-            
+      .then((res) => {
+
         if (res?.data?.success) {
-          handleClosePatient();  
+          console.log(res?.data)
+          handleClosePatient();
           dispatch(
             handlePatientJson({
               check: 'addPatient',
             })
           );
           dispatch(GetSingleClassAppt(classApptObj?.id))
+          dispatch(CalendarApptsDayView({
+            appointment_status: "",
+            date: "10-03-2025",
+            patient_id: null,
+            practitioner_id: [classApptObj?.staff_id],
+            sub_speciality_id: ""
+          }))
         }
         else {
 
         }
       });
-    
-  };  
+
+  };
 
   return (
     <>
@@ -521,7 +528,7 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
             fixedHeader
             highlightOnHover
             pointerOnHover
-            sx={{ maxHeight: "450px"}}
+            sx={{ maxHeight: "450px" }}
           />
         </Grid>
         <Grid item xs={12}>
@@ -540,92 +547,92 @@ const ClassApptPatients = ({addPatient, closePatient}) => {
         </Grid>
       </Grid>
       <MuiDialog open={paientModal} close={handleClosePatient} title={`Add Patients - ${`CLS#${classApptObj?.code} - ${classApptObj?.name} `}`} size="md" height="39rem">
-      <Grid
-        container
-        spacing={2}
-        marginTop
-        marginBottom
-        component="form"
+        <Grid
+          container
+          spacing={2}
+          marginTop
+          marginBottom
+          component="form"
         // noValidate
         // onSubmit={handleSubmit((data) => handleFilter(data))}
-      >
-      <Grid item xs={12}>
-        <MuiAutoComplete
-          name="app_patient_id"
-          label={t('patient_name')}
-          placeholder="Search patient by name/ MRN/ Phone/ ID"
-          list={searchList || []}
-          getOptionLabel={(option) => pName(option)}
-          onInputChange={(newValue) => {handlePatientSearch(newValue)}}
-          changehandler={(newValue) => handlePatient(newValue)}
-          endIcon={isPatient && <CircularProgress color="inherit" size={20} />}          
-          control={control}
-        />
-      </Grid>
-      </Grid>
-      {watch("app_patient_id") &&
-          <>
-      <Grid item xs={12}>
-          <StyledDataTable
-            title={selectedRows?.length > 0 ? ' ' : ''}
-            // title={
-            //   selectedRows?.length === 0 ? false : 
-            //   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-            //     <span>{selectedRows.length > 0 ? `${selectedRows.length} item(s) selected` : ""}</span>
-            //     {selectedRows.length > 0 && (
-            //       <button
-            //         style={{
-            //           background: "#ff4d4f",
-            //           color: "#fff",
-            //           border: "none",
-            //           padding: "5px 10px",
-            //           borderRadius: "4px",
-            //           cursor: "pointer",
-            //           fontSize: "14px"
-            //         }}
-            //         onClick={() => setSelectedRows([])} // Uncheck all
-            //       >
-            //         Uncheck All
-            //       </button>
-            //     )}
-            //   </div>
-            // }
-            columns={patientTableColums}
-            data={patientData}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            selectableRows
-            onSelectedRowsChange={handleRowSelected}
-            // selectableRowsNoSelectAll 
-            // selectableRowDisabled={(row) =>
-            //   selectedRows.length >= totalAllowed && !selectedRows.some((s) => s.id === row.id)
-            // }
-            selectableRowDisabled={(row) =>
-              row.added_patient_count >= row.patient_count
-            }
-            sx={{maxHeight: "450px"}}
-          />
-        </Grid>
-        <Grid item xs={12} align="right" marginTop={2}>
-            <Button
-              variant="contained"
-              type="button"
-              id="move_forward"
-              size="medium"
-              // sx={moveForwardStyle}
-              onClick={() => handleAssignPatientClass()}
-              disabled={selectedRows?.length > 0 ? false : true}
-            >
-              Save
-            </Button>
+        >
+          <Grid item xs={12}>
+            <MuiAutoComplete
+              name="app_patient_id"
+              label={t('patient_name')}
+              placeholder="Search patient by name/ MRN/ Phone/ ID"
+              list={searchList || []}
+              getOptionLabel={(option) => pName(option)}
+              onInputChange={(newValue) => { handlePatientSearch(newValue) }}
+              changehandler={(newValue) => handlePatient(newValue)}
+              endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
+              control={control}
+            />
           </Grid>
+        </Grid>
+        {watch("app_patient_id") &&
+          <>
+            <Grid item xs={12}>
+              <StyledDataTable
+                title={selectedRows?.length > 0 ? ' ' : ''}
+                // title={
+                //   selectedRows?.length === 0 ? false : 
+                //   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+                //     <span>{selectedRows.length > 0 ? `${selectedRows.length} item(s) selected` : ""}</span>
+                //     {selectedRows.length > 0 && (
+                //       <button
+                //         style={{
+                //           background: "#ff4d4f",
+                //           color: "#fff",
+                //           border: "none",
+                //           padding: "5px 10px",
+                //           borderRadius: "4px",
+                //           cursor: "pointer",
+                //           fontSize: "14px"
+                //         }}
+                //         onClick={() => setSelectedRows([])} // Uncheck all
+                //       >
+                //         Uncheck All
+                //       </button>
+                //     )}
+                //   </div>
+                // }
+                columns={patientTableColums}
+                data={patientData}
+                direction="auto"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                selectableRows
+                onSelectedRowsChange={handleRowSelected}
+                // selectableRowsNoSelectAll 
+                // selectableRowDisabled={(row) =>
+                //   selectedRows.length >= totalAllowed && !selectedRows.some((s) => s.id === row.id)
+                // }
+                selectableRowDisabled={(row) =>
+                  row.added_patient_count >= row.patient_count
+                }
+                sx={{ maxHeight: "450px" }}
+              />
+            </Grid>
+            <Grid item xs={12} align="right" marginTop={2}>
+              <Button
+                variant="contained"
+                type="button"
+                id="move_forward"
+                size="medium"
+                // sx={moveForwardStyle}
+                onClick={() => handleAssignPatientClass()}
+                disabled={selectedRows?.length > 0 ? false : true}
+              >
+                Save
+              </Button>
+            </Grid>
           </>
-      }
+        }
       </MuiDialog>
     </>
   );

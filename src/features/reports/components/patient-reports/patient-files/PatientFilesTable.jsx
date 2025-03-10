@@ -3,6 +3,7 @@ import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import moment from 'moment';
 import React, { useState } from 'react'
 import DataTable from 'react-data-table-component';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
 import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
@@ -10,13 +11,15 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import PatientCompleteProfileRange from 'src/features/patients/utils/patients-list-components/patient-files/PatientCompleteProfileRange';
 import PatientFilesAction from 'src/features/patients/utils/patients-list-components/patient-files/PatientFilesAction';
 
-const PatientFilesTable = ({ tableData,  totalRows, handlePageChange, handlePerRowsChange, fetchList, loading }) => {
-     const navigate = useNavigate();
-      const [open, setOpen] = useState(false);
-      const [omittedColumns, setOmittedColumns] = useState([
+const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRowsChange, fetchList, loading }) => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [open, setOpen] = useState(false);
+    const [omittedColumns, setOmittedColumns] = useState([
         'Branch',
         'Creditor Company',
         'Registration Date',
@@ -27,7 +30,7 @@ const PatientFilesTable = ({ tableData,  totalRows, handlePageChange, handlePerR
         'Profession',
         'Language',
         'Marital status',
-      ]);
+    ]);
     const PatientName = ({ row }) => {
         const handlePatientNavigate = () => {
             // dispatch(
@@ -36,6 +39,7 @@ const PatientFilesTable = ({ tableData,  totalRows, handlePageChange, handlePerR
             //   })
             // );
             navigate(`update/${row?.id}`);
+
         };
         const name = (
             <Typography
@@ -48,7 +52,9 @@ const PatientFilesTable = ({ tableData,  totalRows, handlePageChange, handlePerR
                         cursor: 'pointer',
                     },
                 }}
-                onClick={() => handlePatientNavigate()}
+                onClick={() => {
+                    handlePatientNavigate();
+                }}
             >
                 <Tooltip
                     placement="left"
@@ -260,41 +266,41 @@ const PatientFilesTable = ({ tableData,  totalRows, handlePageChange, handlePerR
     };
 
     const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
-  return (
-      <>
-          <DataTable
-              title={""}
-              columns={visibleColumns}
-              data={tableData} 
-              pagination
-              paginationServer
-              paginationTotalRows={totalRows}
-              paginationComponent={DataTablePagination}
-              progressPending={loading}
-              progressComponent={<LinearIndeterminate />}
-              onChangeRowsPerPage={handlePerRowsChange}
-              onChangePage={handlePageChange}
-              //  defaultSortFieldId={1}
-              direction="auto"
-              fixedHeaderScrollHeight="75vh"
-              responsive
-              subHeaderAlign="right"
-              subHeaderWrap
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-          <DataTableSettingModal
-              open={open}
-              close={() => setOpen(false)}
-              tableColums={tableColums}
-              omittedColumns={omittedColumns}
-              preDisabled={['Patient', 'Gender', 'Phone', 'Date of birth']}
-              handleCheckboxChange={handleCheckboxChange}
-          />
-      </>
-  )
+    return (
+        <>
+            <DataTable
+                title={""}
+                columns={visibleColumns}
+                data={tableData}
+                pagination
+                paginationServer
+                paginationTotalRows={totalRows}
+                paginationComponent={DataTablePagination}
+                progressPending={loading}
+                progressComponent={<LinearIndeterminate />}
+                onChangeRowsPerPage={handlePerRowsChange}
+                onChangePage={handlePageChange}
+                //  defaultSortFieldId={1}
+                direction="auto"
+                fixedHeaderScrollHeight="75vh"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+            />
+            <DataTableSettingModal
+                open={open}
+                close={() => setOpen(false)}
+                tableColums={tableColums}
+                omittedColumns={omittedColumns}
+                preDisabled={['Patient', 'Gender', 'Phone', 'Date of birth']}
+                handleCheckboxChange={handleCheckboxChange}
+            />
+        </>
+    )
 }
 
 export default PatientFilesTable

@@ -19,6 +19,7 @@ const BusinessUnitProfileSlice = createSlice({
     BUGenSettingsObjsList: [],
     integrationsList: {},
     socialMediaList: [],
+    patientRequiredFieldsSett: [],
     clinicTimingList: [],
     holidaysList: [],
     dateRangeList: [],
@@ -291,6 +292,11 @@ const BusinessUnitProfileSlice = createSlice({
     ['businessUnitProfile/AddClinicalTime/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['users/GetPatientSettings/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.patientRequiredFieldsSett = data?.data?.value;
       }
     },
     ['businessUnitProfile/UpdateClinicalTime/fulfilled']: (_, { payload: { data, status } }) => {

@@ -75,6 +75,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
           setValue("supply_date", viewObj?.month_supply_date)
+          setValue("invoice_date", viewObj?.create_date)
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {
@@ -118,6 +119,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
+          setValue("invoice_date", viewObj?.approved_date)
           setValue("supply_date", viewObj?.month_supply_date)
           console.log({ viewObj })
           dispatch(GetBuUsers(viewObj?.business_unit_id))
