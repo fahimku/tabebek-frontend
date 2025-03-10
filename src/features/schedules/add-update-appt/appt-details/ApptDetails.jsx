@@ -47,6 +47,7 @@ import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleAppt
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 import EditNotesTable from './EditNotesTable';
 import { Add, ExpandMore } from '@mui/icons-material';
+// import NxtPrevAppts from './NxtPrevAppts';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
@@ -73,10 +74,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-
-
-
-
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -446,7 +443,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         business_unit_id: buObj?.id,
         send_email: data?.send_email || false,
-        allow_whatsapp: data?.send_whatsapp || false
+        allow_whatsapp: data?.send_whatsapp || false,
       },
     };
     if (singleApptData?.id) {
@@ -672,8 +669,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const matchedStaff = apptStaffList?.find((staff) => staff?.id === watch('staff_id')?.id);
   const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
-
-
 
   return (
     <>
@@ -930,19 +925,21 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 />
               </Grid>
             )}
-            {(!singleApptData || singleApptData?.notes?.length === 0) && appointment_notes?.view && <Grid item xs={12}>
-              <MuiTextField
-                name="comment"
-                label={t('notes')}
-                multiline={true}
-                disabled={viewOnly}
-                rows={2}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>}
+            {(!singleApptData || singleApptData?.notes?.length === 0) && appointment_notes?.view && (
+              <Grid item xs={12}>
+                <MuiTextField
+                  name="comment"
+                  label={t('notes')}
+                  multiline={true}
+                  disabled={viewOnly}
+                  rows={2}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            )}
           </Grid>
           {singleApptData && singleApptData?.notes && appointment_notes?.view && singleApptData?.notes?.length > 0 && (
             <EditNotesTable />
@@ -1090,7 +1087,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-            //  onClick={() => handleViewNxtAppt()}
+              //  onClick={() => handleViewNxtAppt()}
             >
               {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
               <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
@@ -1105,7 +1102,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-            //  onClick={() => handleViewPrvAppt()}
+              //  onClick={() => handleViewPrvAppt()}
             >
               {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
               <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
@@ -1116,6 +1113,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           </Box>
         )}
       </Box>
+      {/* <NxtPrevAppts /> */}
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
       {isPatientAvailable && (

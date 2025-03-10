@@ -27,3 +27,29 @@ export const CreateCreditNote = createAsyncThunk('creditNote/CreateCreditNote', 
 
   return result;
 });
+
+export const ViewSingleCreditNote = createAsyncThunk('creditNote/ViewSingleCreditNote', async (id) => {
+  let result = await apiInstance
+    .get(`/show-branch-credit-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateDraftCreditNote = createAsyncThunk('creditNote/UpdateDraftCreditNote', async (body) => {
+  let result = await apiInstance
+    .post(`/update-branch-credit-note/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

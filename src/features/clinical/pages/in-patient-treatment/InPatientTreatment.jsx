@@ -106,6 +106,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     SingleAptClinicObj?.user_patient_file_access
   );
 
+
+
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -947,7 +949,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const contentStyle = {
     width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
-  };
+  };  
 
   const disabledStatus =
     noEdit ||

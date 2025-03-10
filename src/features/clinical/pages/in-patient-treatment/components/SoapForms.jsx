@@ -18,8 +18,6 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const patientId = pathname?.split('/')[4];
 
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-  console.log({ SingleAptClinicObj });
-  console.log(soapNoteObj, "soapNoteObj");
 
   const [loading, setLoading] = useState(false);
   const [sectionType, setSectionType] = useState('');
@@ -127,7 +125,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
           id={`Subjective-1`}
-          placeholder="Enter Subjective..."
+          // placeholder="Enter Subjective..."
           value={soapNoteObj?.subjective_soap}
           onChange={(val) => {
             handleChange(val, 'subjective_soap');
@@ -155,7 +153,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
           id={`objective_soap-1`}
-          placeholder="Enter Objective..."
+          // placeholder="Enter Objective..."
           value={soapNoteObj?.objective_soap}
           onChange={(val) => {
             handleChange(val, 'objective_soap');
@@ -183,7 +181,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
           id={`assessment_soap-1`}
-          placeholder="Enter Objective..."
+          // placeholder="Enter Objective..."
           value={soapNoteObj?.assessment_soap}
           onChange={(val) => {
             handleChange(val, 'assessment_soap');
@@ -211,7 +209,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
           id={`plan_soap-1`}
-          placeholder="Enter Plan..."
+          // placeholder="Enter Plan..."
           value={soapNoteObj?.plan_soap}
           onChange={(val) => {
             handleChange(val, 'plan_soap');

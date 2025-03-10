@@ -22,7 +22,6 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
 
-  console.log({ selectedCNServices });
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
@@ -158,10 +157,8 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || row?.vat;
-        return row?.type === 'Service' || row?.service_type === 'Service' || row?.service_type === 'Consultation'
-          ? tax
-          : '-';
+        console.log({ row });
+        return row?.vat || 0;
       },
     },
     {
@@ -170,7 +167,7 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
       omit: false,
       selector: (row) => {
         // console.log({ row });
-        return fNumber(row?.vat) || 0;
+        return fNumber(row?.vat_amount) || 0;
       },
     },
     {

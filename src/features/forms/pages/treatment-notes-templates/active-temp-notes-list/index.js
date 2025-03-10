@@ -27,7 +27,8 @@ const ActiveTempNoteList = () => {
       template_type: '',
       business_unit_id: '',
       speciality_id: '',
-      user_id: ''
+      user_id: '',
+      assign_template: ''
     },
   });
   console.log(watch(),"wacth");
@@ -52,7 +53,8 @@ const ActiveTempNoteList = () => {
     template_type: '',
     business_unit_id: '',
     speciality_id:'',
-    user_id: ''
+    user_id: '',
+    assign_template: ''
   };
 
   const fetchList = () => {

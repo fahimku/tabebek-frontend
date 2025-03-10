@@ -57,8 +57,6 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     clinical_investigation_module,
     clinical_prescription_medicine_module,
   } = roleHasPermissionList;  
-
-  console.log(roleHasPermissionList,"roleHasPermissionList");
   
 
   const patientTreatmentList = [
