@@ -8,9 +8,17 @@ import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
 import UpdateBulkAppoint from '../components/UpdateBulkAppoint';
 import CompletedBulkConnections from '../completed-bulk-connections/CompletedBulkConnections';
+import { useSelector } from 'react-redux';
+import { Print } from '@mui/icons-material';
+import { IconButton } from '@mui/material';
+import { BulkPrintComp } from '../components/CompletedBulkTable';
 
 const UpdateCompletedBulk = () => {
   const [value, setValue] = useState(0);
+
+  const { singleCompletedBulk } = useSelector(state => state.BulkAppointmentSlice);
+
+  console.log({ singleCompletedBulk })
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -34,8 +42,9 @@ const UpdateCompletedBulk = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/bulk-appointment?tab=1" />
-          {t('Update Bulk Appointment')}
+          {t(`BLK - ${singleCompletedBulk?.bulk_number}`)}
         </HeadTitle>
+        <BulkPrintComp row={singleCompletedBulk} />
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>

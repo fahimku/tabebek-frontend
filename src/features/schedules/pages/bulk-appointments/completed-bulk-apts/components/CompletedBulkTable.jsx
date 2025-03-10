@@ -77,7 +77,7 @@ const isExpiredSO = (row) => {
   return endOfExpiryDate.isBefore(now);
 };
 
-const BulkPrintComp = ({ row }) => {
+export const BulkPrintComp = ({ row }) => {
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
