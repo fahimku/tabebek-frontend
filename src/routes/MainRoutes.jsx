@@ -392,6 +392,7 @@ import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTa
 import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
 import PublicProfile from 'src/pages/Profile';
 import TabebekPortalApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-portal-settings';
+import TabebekPatientSettingsMain from 'src/features/tabebek-settings/tabebek-patient-settings/TabebekPatientSettingsMain';
 import TabebekIntegerationsSettingsMain from 'src/features/tabebek-settings/tabebek-integerations-settings';
 import AttForm from 'src/components/_external-pages/attendance-certificate/AttForm';
 import Proformas from 'src/features/billing-new/proforma-invoices';
@@ -1163,6 +1164,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
             <Route path="tabebek-portal-settings" element={<TabebekPortalApplicationNotificationMain />} />
+            <Route path="patient-portal-settings" element={<TabebekPatientSettingsMain />} />
             <Route path="tabebek-integerations-settings" element={<TabebekIntegerationsSettingsMain />} />
             <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />

@@ -80,7 +80,7 @@ const TabebekSettingMain = () => {
         },
         {
           name: t("Referrals"),
-          to:"/tabebek-settings/appointments-referrals"
+          to: "/tabebek-settings/appointments-referrals"
         }
       ],
     },
@@ -124,7 +124,7 @@ const TabebekSettingMain = () => {
       menuList: [
         {
           name: t('gen_settings'),
-          to: '#',
+          to: '/tabebek-settings/patient-portal-settings',
         },
       ],
     },
