@@ -697,8 +697,6 @@ const MedicalRecords = ({ close }) => {
     {id:"Yes", name:"Yes"},
     {id:"No", name:"No"}
   ]
-
-  console.log(watch('added_note'),"added");
   
   const filters = (
     <Grid
@@ -757,7 +755,7 @@ const MedicalRecords = ({ close }) => {
         />
       </Grid>
       
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiTextField
           name="appointment_id"
           control={control}
@@ -771,7 +769,7 @@ const MedicalRecords = ({ close }) => {
             required: false,
           }}
         />
-      </Grid>
+      </Grid> */}
       {/*
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
