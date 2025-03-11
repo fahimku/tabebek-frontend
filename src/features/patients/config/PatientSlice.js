@@ -432,6 +432,11 @@ const PatientSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['patient/MergePatientFile/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['patient/PatientFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);

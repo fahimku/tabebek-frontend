@@ -730,3 +730,16 @@ export const CheckFileAccess = createAsyncThunk('patient/CheckFileAccess', async
 
   return result;
 });
+
+export const MergePatientFile = createAsyncThunk('patient/MergePatientFile', async (body) => {
+  let result = await apiInstance
+    .post(`merge-patient-file`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
