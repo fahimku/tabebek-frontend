@@ -176,7 +176,7 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const buInfoSales = invoice?.business_unit_information;
 
-  console.log({ sales })
+  console.log({ sales });
 
   const [barCodeImg, setBarCodeImg] = useState('');
 
@@ -206,7 +206,9 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleArabic1}>
-                {invoice?.approved_date && moment(invoice?.approved_date).format('MMMM')}
+                {invoice?.month_supply_date
+                  ? moment(invoice?.month_supply_date).format('MMMM')
+                  : moment(invoice?.create_date).format('MMMM')}
               </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
@@ -299,7 +301,6 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
                 <Image src={symbolSAR} width={5} height={5} />
                 <Text>{fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0) || 0}</Text>
               </Text>
-
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
               <Text style={styles.titleArabic1}>إجمالي صافي المبلغ </Text>
@@ -363,12 +364,18 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
       <Document>
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb40]}>
-            {invoice?.insurance_barcode && <Image src={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
+            {invoice?.insurance_barcode && (
+              <Image src={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            )}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Tax Invoice</Text>
               {/* <Text style={styles.headArabic}>فاتورة الأولية</Text> */}
             </View>
-            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ""} style={{ height: 60 }} alt="business unit image" />
+            <Image
+              source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ''}
+              style={{ height: 60 }}
+              alt="business unit image"
+            />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -421,7 +428,9 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('DD-MM-YYYY') : moment(invoice?.create_date).format('DD-MM-YYYY')}
+                  {invoice?.month_supply_date
+                    ? moment(invoice?.month_supply_date).format('DD-MM-YYYY')
+                    : moment(invoice?.create_date).format('DD-MM-YYYY')}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignRight]}>
@@ -493,7 +502,7 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
             </View>
           </View>
           <Text style={styles.createdBy} fixed>
-            Created on :  {moment(invoice?.create_date).format('lll')}
+            Created on : {moment(invoice?.create_date).format('lll')}
           </Text>
           <Text
             style={styles.pageNumber}

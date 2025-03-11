@@ -137,28 +137,6 @@ const CreditNote = () => {
   var invTitle = '';
   var invNumber =
     creditNoteData?.performa_number || creditNoteData?.invoice_number || creditNoteData?.draft_number || '';
-  // if (invType === 'Insurance') {
-  //   var title = state?.section === 'Proforma' ? 'Proforma' : 'Insurance';
-  //   invTitle = `${title}${t(' Invoice')} - ${invNumber}`;
-  // } else if (invType === 'Credit') {
-  //   invTitle = t(
-  //     viewOnly
-  //       ? `${t('Credit Invoice')} - ${invNumber}`
-  //       : id
-  //         ? `${t('Credit Invoice')} - ${invNumber}`
-  //         : `${t('Credit Invoice')} - ${invNumber}`
-  //   );
-  // } else if (invType === 'Cash') {
-  //   invTitle = t(
-  //     viewOnly
-  //       ? `${t('cash_invoice')} - ${invNumber}`
-  //       : id
-  //         ? `${t('cash_invoice')} - ${invNumber}`
-  //         : `${t('cash_invoice')} - ${invNumber}`
-  //   );
-  // } else {
-  //   invTitle = t(viewOnly ? '' : id ? '' : `${t('Credit Note')} - ${invNumber}`);
-  // }
   invTitle = viewOnly || id ? `${t('Credit Note')} - ${invNumber}` : `${t('Credit Note')}`;
 
   return (

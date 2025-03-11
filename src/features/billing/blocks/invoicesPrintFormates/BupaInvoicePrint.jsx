@@ -176,7 +176,6 @@ export const BupaInvoicePrint = ({ invoice, sales }) => {
   const performaInfo = invoice?.performa_invoice_information;
   const buInfoSales = invoice?.business_unit_information;
 
-
   const BuyerTable = () => {
     return (
       <>
@@ -411,8 +410,14 @@ export const BupaInvoicePrint = ({ invoice, sales }) => {
             {/* Period/Mon. of Supply */}
             <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleEng1}>
-                {'January 2025'}
+                {/* {'January 2025'} */}
                 {/* {invoice?.create_date && moment(invoice?.create_date).format('MM-YYYY')} */}
+                {
+                  invoice?.month_supply_date &&
+                    moment(invoice?.month_supply_date, 'YYYY-MM-DD HH:mm:ss').format('MMMM YYYY')
+
+                  // moment(invoice?.month_supply_date).format('lll')
+                }
               </Text>
             </View>
             <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
@@ -555,12 +560,18 @@ export const BupaInvoicePrint = ({ invoice, sales }) => {
       <Document version="1.7">
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb8]}>
-            {invoice?.insurance_barcode && <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
+            {invoice?.insurance_barcode && (
+              <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            )}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1 }]}>Tax Invoice</Text>
               <Text style={styles.headArabic}>الفاتورة الضريبية</Text>
             </View>
-            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ""} style={{ height: 50 }} alt="business unit image" />
+            <Image
+              source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image || ''}
+              style={{ height: 50 }}
+              alt="business unit image"
+            />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -704,7 +715,7 @@ export const BupaInvoicePrint = ({ invoice, sales }) => {
             </View>
           </View>
           <Text style={styles.createdBy} fixed>
-            Created On :  {moment(invoice?.create_date).format('lll')}
+            Created On : {moment(invoice?.create_date).format('lll')}
           </Text>
           <Text
             style={styles.pageNumber}
