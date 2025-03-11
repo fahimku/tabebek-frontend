@@ -17,8 +17,6 @@ const SelectedPatientService = ({ setIsDraft, disabledStatus }) => {
   const [loading, setLoading] = useState(true);
   const [value, setValue] = React.useState('1');
 
-  console.log({ SingleAptClinicObj });
-
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
