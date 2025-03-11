@@ -294,9 +294,9 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
   return (
     <>
-      <MuiSideModal close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
+      <MuiSideModal close={() => setShow(false)} open={show} title={t(`BLK - ${selectedItem?.bulk_number}`)} size="lg">
         <Grid container spacing={2}>
-          <Grid item xs={12} md={4}>
+          {/* <Grid item xs={12} md={4}>
             <MuiAutoComplete
               name="sign_unsigned"
               label={t('')}
@@ -307,7 +307,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
               value={signUnSigned}
               changehandler={(newValue) => handleSignUnSign(newValue)}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12}>
             <DataTable
               title={selectedRows?.length > 0 ? ' ' : ''}

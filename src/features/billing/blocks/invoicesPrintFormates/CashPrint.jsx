@@ -11,6 +11,49 @@ import { symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
+const statusColor = (invoice) => {
+  const invoiceStatus = invoice?.invoice_status;
+  const paidStatus = invoice?.paid_status;
+
+  if (invoiceStatus === 'Approved') {
+    switch (paidStatus) {
+      case 'Unpaid':
+        return {
+          color: 'rgb(193 176 60)',
+          bgColor: 'rgb(255 242 0 / 31%)'
+        };
+      case 'Partially Paid':
+        return {
+          color: 'rgb(183, 110, 0)',
+          bgColor: 'rgba(255, 171, 0, 0.16)'
+        };
+      case 'Paid':
+        return {
+          color: 'rgb(17, 141, 87)',
+          bgColor: 'rgba(34, 197, 94, 0.16)'
+        };
+      default:
+        return {
+          color: 'rgb(183, 29, 24)',
+          bgColor: 'rgba(255, 86, 48, 0.16)'
+        };
+    }
+  }
+
+  if (invoiceStatus === 'Cancelled') {
+    return {
+      color: 'rgb(183, 29, 24)',
+      bgColor: 'rgba(255, 86, 48, 0.16)'
+    };
+  }
+
+  // Default colors for other statuses
+  return {
+    color: 'rgb(99, 115, 129)',
+    bgColor: 'rgba(145, 158, 171, 0.16)'
+  };
+};
+
 export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
@@ -23,9 +66,36 @@ export default function CashPrint({ invoice, printedName }) {
     <Document>
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
-          <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-            <Text style={printstyles.headArabic}>فاتورة ضريبية مبسطة</Text>
+          <View style={{ alignItems: 'flex-end', flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+              <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
+                Service Order - {invoice?.draft_number || ''}
+              </Text>
+              {invoice?.invoice_status && (
+                <View style={[
+                  {
+                    backgroundColor: statusColor(invoice).bgColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    marginTop: 2
+                  }
+                ]}>
+                  <Text style={{
+                    color: statusColor(invoice).color,
+                    fontSize: 10,
+                    fontWeight: 'bold'
+                  }}>
+                    {invoice?.invoice_status === 'Approved'
+                      ? (invoice?.paid_status || 'Overdue')
+                      : invoice?.invoice_status}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View>
+              <Text style={printstyles.headArabic}>طلب الخدمة</Text>
+            </View>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
         </View>

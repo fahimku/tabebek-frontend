@@ -23,7 +23,7 @@ const MuiSideModal = (props) => {
       <DialogTitle sx={headerWrapper} {...other}>
         {close ? (
           <IconButton aria-label="close" onClick={() => close()} sx={iconWrapper}>
-            <ClearIcon sx={{ color: '#F44336' }} />
+            <ClearIcon sx={{ color: '#F44336', fontSize: "28px" }} />
           </IconButton>
         ) : null}
         {title}

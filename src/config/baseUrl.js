@@ -16,6 +16,7 @@ const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
 
 const workingdirectory = childsparkpanel;
+const workingdirectory = localWorking;
 
 const getSideImage = () => {
   var development = '';
