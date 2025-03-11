@@ -191,13 +191,19 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
       <Document>
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb40]}>
-            {invoice?.insurance_barcode && <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="insurance_barcode" />}
+            {invoice?.insurance_barcode && (
+              <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="insurance_barcode" />
+            )}
             <View />
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>VAT Invoice</Text>
               <Text style={styles.headArabic}> فاتورة ضريبة القيمة المضافة</Text>
             </View>
-            <Image source={sales ? invoice?.business_unit_information?.Image : invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+            <Image
+              source={sales ? invoice?.business_unit_information?.Image : invoice?.business_unit_image}
+              style={{ height: 60 }}
+              alt="business unit image"
+            />
           </View>
           <View style={[styles.table]}>
             <View style={styles.tableRow}>
@@ -217,7 +223,9 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : moment(invoice?.create_date).format("DD-MM-YYYY")}
+                  {invoice?.month_supply_date
+                    ? moment(invoice?.month_supply_date).format('DD-MM-YYYY')
+                    : moment(invoice?.create_date).format('DD-MM-YYYY')}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight]}>
@@ -324,7 +332,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.supply_date ? moment(invoice?.supply_date).format('DD-MM-YYYY') : '-'}
+                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('DD-MM-YYYY') : '-'}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>
@@ -453,7 +461,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
             </View>
           </View>
           <Text style={styles.createdBy} fixed>
-            Created On :  {moment(invoice?.create_date).format('lll')}
+            Created On : {moment(invoice?.create_date).format('lll')}
           </Text>
           <Text
             style={styles.pageNumber}

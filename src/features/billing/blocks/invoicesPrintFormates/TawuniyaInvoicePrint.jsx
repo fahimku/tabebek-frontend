@@ -185,12 +185,18 @@ export const TawuniyaInvoicePrint = ({ invoice, sales }) => {
       <Document version="1.7">
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb8]}>
-            {invoice?.insurance_barcode && <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />}
+            {invoice?.insurance_barcode && (
+              <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
+            )}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Value Added Tax Invoice</Text>
               <Text style={styles.headArabic}>فاتورة ضريبة القيمة المضافة</Text>
             </View>
-            <Image source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+            <Image
+              source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image}
+              style={{ height: 60 }}
+              alt="business unit image"
+            />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -247,7 +253,9 @@ export const TawuniyaInvoicePrint = ({ invoice, sales }) => {
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleEng1}>
                   {
-                    invoice?.supply_date ? moment(invoice?.supply_date).format('MMMM YYYY') : moment(invoice?.create_date).format("DD-MM-YYYY")
+                    invoice?.month_supply_date
+                      ? moment(invoice?.month_supply_date).format('DD-MM-YYYY')
+                      : moment(invoice?.create_date).format('DD-MM-YYYY')
                     // 'January 2025'
                   }
                 </Text>

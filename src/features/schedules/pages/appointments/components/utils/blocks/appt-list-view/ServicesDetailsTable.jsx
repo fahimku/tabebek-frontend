@@ -8,7 +8,10 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const ServicesDetailsTable = ({ selectedItem }) => {
   const handleNetAmt = (row) => {
-    var discAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
+    var discAmt =
+      row?.discount_type === 'AMT'
+        ? parseInt(row?.discount_amount || 0)
+        : getDiscountAmount(row?.discount, row?.quantity, row?.price);
     var grossAmt = getGrossAmount(row?.quantity, row?.price);
     var singleVat = parseInt(row?.vat || 0) / parseInt(row?.actual_quantity || 0);
     var singleVatExmpt = row?.vat_exemption > 0 ? singleVat : 0;
