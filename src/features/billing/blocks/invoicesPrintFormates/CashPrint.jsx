@@ -11,36 +11,47 @@ import { symbolSAR } from 'src/constants/images';
 
 // ----------------------------------------------------------------------
 
-const handleStatusColors = (status) => {
-  const colors = {
+const statusColor = (invoice) => {
+  const invoiceStatus = invoice?.invoice_status;
+  const paidStatus = invoice?.paid_status;
+
+  if (invoiceStatus === 'Approved') {
+    switch (paidStatus) {
+      case 'Unpaid':
+        return {
+          color: 'rgb(193 176 60)',
+          bgColor: 'rgb(255 242 0 / 31%)'
+        };
+      case 'Partially Paid':
+        return {
+          color: 'rgb(183, 110, 0)',
+          bgColor: 'rgba(255, 171, 0, 0.16)'
+        };
+      case 'Paid':
+        return {
+          color: 'rgb(17, 141, 87)',
+          bgColor: 'rgba(34, 197, 94, 0.16)'
+        };
+      default:
+        return {
+          color: 'rgb(183, 29, 24)',
+          bgColor: 'rgba(255, 86, 48, 0.16)'
+        };
+    }
+  }
+
+  if (invoiceStatus === 'Cancelled') {
+    return {
+      color: 'rgb(183, 29, 24)',
+      bgColor: 'rgba(255, 86, 48, 0.16)'
+    };
+  }
+
+  // Default colors for other statuses
+  return {
     color: 'rgb(99, 115, 129)',
     bgColor: 'rgba(145, 158, 171, 0.16)'
   };
-
-  if (status === 'Approved') {
-    colors.color = 'rgb(17, 141, 87)';
-    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
-  } else if (status === 'Completed') {
-    colors.color = 'rgb(17, 141, 87)';
-    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
-  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
-    colors.color = '#9c4621';
-    colors.bgColor = '#fff5f0';
-  } else if (status === 'Cancelled') {
-    colors.color = 'rgb(183, 29, 24)';
-    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
-  } else if (status === 'Reviewed') {
-    colors.color = 'rgb(243 206 25)';
-    colors.bgColor = 'rgb(255 239 97 / 26%)';
-  } else if (status === 'In-Process') {
-    colors.color = 'rgb(183, 110, 0)';
-    colors.bgColor = 'rgba(255, 171, 0, 0.16)';
-  } else if (status === 'Rejected') {
-    colors.color = 'rgb(183, 29, 24)';
-    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
-  }
-
-  return colors;
 };
 
 export default function CashPrint({ invoice, printedName }) {
@@ -55,7 +66,7 @@ export default function CashPrint({ invoice, printedName }) {
     <Document>
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
-          <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+          <View style={{ alignItems: 'flex-end', flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
                 Service Order - {invoice?.draft_number || ''}
@@ -63,7 +74,7 @@ export default function CashPrint({ invoice, printedName }) {
               {invoice?.invoice_status && (
                 <View style={[
                   {
-                    backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
+                    backgroundColor: statusColor(invoice).bgColor,
                     borderRadius: 4,
                     paddingHorizontal: 8,
                     paddingVertical: 2,
@@ -71,11 +82,13 @@ export default function CashPrint({ invoice, printedName }) {
                   }
                 ]}>
                   <Text style={{
-                    color: handleStatusColors(invoice?.invoice_status).color,
+                    color: statusColor(invoice).color,
                     fontSize: 10,
                     fontWeight: 'bold'
                   }}>
-                    {invoice?.invoice_status}
+                    {invoice?.invoice_status === 'Approved'
+                      ? (invoice?.paid_status || 'Overdue')
+                      : invoice?.invoice_status}
                   </Text>
                 </View>
               )}
