@@ -26,20 +26,21 @@ const RecurringWrapper = styled(Grid)(({ theme }) => ({
 
 const RecurringAppt = ({ control, watch }) => {
   const dispatch = useDispatch();
-  const { userData, } = useSelector((state) => state.AuthSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { apptModalDetails, appointmentAvaliablity, aptRecurringweek, recurringList, minTillDate, singleApptData } =
     useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
-    const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (singleApptData) {
-      setShow(true)
+      setShow(true);
     }
-  },[])
-  
+  }, []);
+
+  console.log({ aptRecurringweek });
 
   const checkApptAvailability = (dArr) => {
     const isTrue = watch('staff_id')?.id && watch('speciality_id')?.id;
@@ -60,15 +61,15 @@ const RecurringAppt = ({ control, watch }) => {
         start_date: startDate.format('DD-MM-YYYY'),
         end_date: moment(watch('till_date')).format('DD-MM-YYYY'),
         quantity: dayArr?.length,
-        no_of_session: 1, 
-        appointment_status:watch("appointment_status")?.id,
+        no_of_session: 1,
+        appointment_status: watch('appointment_status')?.id,
         start_time: fTime24(watch('start_time')) || '',
         duration: watch('duration'),
         staff_id: watch('staff_id')?.id,
         sub_specialty_id: subSp?.length > 0 ? subSp[0]?.id : '',
       };
-      
-      dispatch(RecurringApptApi(body))
+
+      dispatch(RecurringApptApi(body));
     }
   };
 

@@ -52,6 +52,9 @@ const BusinessUnitProfile = ({ setvalue }) => {
       type: '',
       email: '',
       address: '',
+      other_address: '',
+      latitude: '',
+      longitude: '',
       account_closure_date: getToday(),
       account_start_date: getToday(),
       bank_account_title: '',
@@ -100,6 +103,9 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('time_zone', data?.time_zone);
         setValue('country_code', data?.country_code);
         setValue('address', data?.address);
+        setValue('other_address', data?.other_address);
+        setValue('latitude', data?.latitude);
+        setValue('longitude', data?.longitude);
         setValue('account_start_date', new Date(data?.account_details?.account_start_date));
         setValue('account_closure_date', new Date(data?.account_details?.account_closure_date));
         setValue('bank_account_title', data?.bank_details?.bank_account_title);
@@ -485,6 +491,30 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   }}
                 />
               </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="latitude"
+                  label={t('Latitude')}
+                  placeholder=""
+                  isRequired={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="longitude"
+                  label={t('Longitude')}
+                  placeholder=""
+                  isRequired={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
               <Grid item xs={12} md={12}>
                 <MuiTextField
                   name="address"
@@ -492,6 +522,19 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   rows={3}
                   label={t('address')}
                   placeholder="Click on the map to get the address"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={12}>
+                <MuiTextField
+                  name="other_address"
+                  multiline={true}
+                  rows={3}
+                  label={t('Other Address')}
+                  placeholder=""
                   control={control}
                   rules={{
                     required: false,

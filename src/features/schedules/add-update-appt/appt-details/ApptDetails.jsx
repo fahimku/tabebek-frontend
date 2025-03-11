@@ -95,6 +95,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_status: watch('appointment_status')?.id,
   };
 
+  console.log({ aptRecurringweek: aptRecurringweek?.some(item => item.status === true) });
+
+  const isSelectedDay = aptRecurringweek?.some(item => item.status === true);
+
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
       dispatch(PatientApptCheck(availableBody));
@@ -355,6 +359,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
     }
+    if (watch("repeat_appt") && (recurringList?.length === 0 || !isSelectedDay)) {
+      toast.warn("Please, select recurring appointment");
+      return;
+    }
     var startTime = moment(data?.start_time, 'h:mm A');
     var endTime = moment(data?.end_time, 'h:mm A');
 
@@ -398,6 +406,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn('Recurring schedule is unavailable.');
       return;
     }
+
+
     var apptDate = moment(data?.date).format('YYYY-MM-DD');
     var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
     const date1 = moment(apptDate);
@@ -1087,7 +1097,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-              //  onClick={() => handleViewNxtAppt()}
+            //  onClick={() => handleViewNxtAppt()}
             >
               {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
               <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
@@ -1102,7 +1112,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
             <Typography
               className="txt2Style"
-              //  onClick={() => handleViewPrvAppt()}
+            //  onClick={() => handleViewPrvAppt()}
             >
               {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
               <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>

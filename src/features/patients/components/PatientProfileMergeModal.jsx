@@ -19,7 +19,7 @@ const PatientProfileMergeModal = ({ open, close, singlePatientView }) => {
     const [error, setError] = useState(false);
     const { control, handleSubmit } = useForm({
         defaultValues: {
-            delete: "",
+            merge: "",
             from_patient_id: "",
             to_patient_id: '',
             from_patient_name: "",
@@ -41,7 +41,7 @@ const PatientProfileMergeModal = ({ open, close, singlePatientView }) => {
         if (!data?.to_patient_id) {
             toast.warning("Please, choose the patient that need to merge");
             return;
-        } else if (!data?.delete || data?.delete !== "delete") {
+        } else if (!data?.merge || data?.merge !== "merge") {
             setError(true);
             return;
         }
@@ -85,12 +85,12 @@ const PatientProfileMergeModal = ({ open, close, singlePatientView }) => {
                     <Grid item xs={1} />
                     <Grid item xs={5} >
 
-                        <Typography color="primary"><span style={{ color: "#000", marginRight: "2px" }} >Type </span> <strong> "delete" </strong><span style={{ color: "#000", marginLeft: "2px" }} > to confirm</span></Typography>
+                        <Typography color="primary"><span style={{ color: "#000", marginRight: "2px" }} >Type </span> <strong> "merge" </strong><span style={{ color: "#000", marginLeft: "2px" }} > to confirm</span></Typography>
                     </Grid>
                     <Grid item xs={6} sx={{ border: t => `2px solid ${error ? t.palette.error.light : "transaprent"}`, borderRadius: 1.25 }}>
                         <MuiTextField
-                            name="delete"
-                            placeholder="delete"
+                            name="merge"
+                            placeholder="merge"
                             control={control}
 
                             rules={{
