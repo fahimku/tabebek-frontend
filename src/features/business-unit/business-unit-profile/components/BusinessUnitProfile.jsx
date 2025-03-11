@@ -521,7 +521,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   multiline={true}
                   rows={3}
                   label={t('address')}
-                  placeholder="Click on the map to get the address"
+                  placeholder="Click on the map to get the address "
                   control={control}
                   rules={{
                     required: false,
