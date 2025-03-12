@@ -15,6 +15,7 @@ import AppointmentInformation from './AppointmentInformation';
 import { useDispatch } from 'react-redux';
 
 const ApptCard = ({ event }) => {
+  console.log({ event });
   const [showModal, setShowModal] = useState(false);
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
@@ -27,7 +28,20 @@ const ApptCard = ({ event }) => {
   const pString = (
     <Box sx={pStrStyle}>
       {event?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
-      <p>{` ${event?.appt_status_information?.name || ''}: ${pName}, ${sType} `}</p>
+      <p>{`Appt - ${event?.appointment_id} ,  ${event?.appt_status_information?.name || ''}: ${pName}, ${sType} `}</p>
+      {event?.is_recurring_appt && (
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              Recurring Appointment
+            </Typography>
+          }
+        >
+          <IconButton size="small">
+            ®
+          </IconButton>
+        </HtmlTooltip>
+      )}
       <HtmlTooltip
         title={
           <Typography color="inherit" variant="caption">
@@ -79,6 +93,7 @@ const ApptCard = ({ event }) => {
           <IconButton>
             <ReceiptIcon />
           </IconButton>
+
           {event?.comment && (
             <HtmlTooltip
               title={

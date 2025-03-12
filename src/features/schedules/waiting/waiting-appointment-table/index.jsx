@@ -27,6 +27,7 @@ const WaitingAppointmentTable = ({
   setShow,
   show,
   setMode,
+  setViewMode,
   mode,
   setValue,
 }) => {
@@ -94,9 +95,8 @@ const WaitingAppointmentTable = ({
           //   navigate(`/patient/update/${row?.patient_id}`);
           // }}
           >
-            {` ${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.middle_name || ''
-            } ${row?.patient_information?.family_name || ''} `}
+            {` ${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+              } ${row?.patient_information?.family_name || ''} `}
           </Box>
         );
         return (
@@ -164,7 +164,7 @@ const WaitingAppointmentTable = ({
           </IconButton>
         </>
       ),
-      cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setMode, mode, setValue }} />,
+      cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setViewMode, setMode, mode, setValue }} />,
       maxWidth: '0',
     },
   ];

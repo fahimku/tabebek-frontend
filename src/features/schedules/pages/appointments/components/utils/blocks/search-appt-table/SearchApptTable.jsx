@@ -214,6 +214,19 @@ const TableApptType = ({ row }) => {
       <Box className="styledLink" onClick={() => handleViewAppt()}>
         {row?.appointment_id}
       </Box>
+      {row?.is_recurring_appt && (
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              Recurring Appointment
+            </Typography>
+          }
+        >
+          <IconButton size="small">
+            ®
+          </IconButton>
+        </HtmlTooltip>
+      )}
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
@@ -614,15 +627,15 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       name: t('appt_id'),
       sortable: false,
       omit: false,
-      grow: 0,
       cell: (row) => <TableApptType row={row} />,
       selector: (row) => row?.appointment_id,
+      minWidth: "8rem"
     },
     {
       name: t('service'),
       sortable: false,
       omit: false,
-      minWidth: '13rem',
+      minWidth: '15rem',
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },

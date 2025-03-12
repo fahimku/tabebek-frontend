@@ -12,7 +12,7 @@ import moment from 'moment';
 import { deleteApptWaiting } from '../configs/WaitingAppointmentApi';
 import { handleAptFrom, handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 
-const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue }) => {
+const TableAction = ({ row, fetchList, setShow, show, setViewMode, setMode, mode, setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -37,7 +37,30 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
   const handleEdit = () => {
     setMenu(null);
     setShow(true);
+    setViewMode(false)
+    setMode('Edit');
 
+    setValue('appointment_date', row.appointment_date);
+    setValue('patient_id', row.patient_information);
+
+    setValue('speciality_id', {
+      speciality_name: row?.speciality_information?.name,
+      id: row?.speciality_information?.id,
+      sub_specialities: [row?.sub_speciality_information],
+    });
+    setValue('sub_speciality_id', row.sub_speciality_information);
+    setValue('staff_id', row.staff_information);
+    setValue('priority', row.priority);
+    setValue('id', row.id);
+    setValue('sequence', row.sequence);
+    setValue('note', row.note || '');
+    setValue('type', row.type);
+    setValue('class_recurring_id', row.class_recurring_information || '');
+  };
+  const handleView = () => {
+    setMenu(null);
+    setShow(true);
+    setViewMode(true)
     setMode('Edit');
 
     setValue('appointment_date', row.appointment_date);
@@ -85,11 +108,12 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          {row?.status === "Pending" && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
+          {row?.status === "Pending" && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
           {row.status === 'Pending' && (
             <MenuItem onClick={() => handleCreateAppointment()}>Create Appointment</MenuItem>
           )}
+          {row?.status !== "Pending" && <MenuItem onClick={() => handleView()}>View</MenuItem>}
         </DropDown>
       )}
       {openDelete && (

@@ -42,12 +42,14 @@ const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, apptStatusList } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, apptStatusList, apptServiceTypeList } =
+    useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+
+  console.log({ apptServiceTypeList });
+
   const { isNotify } = useSelector((state) => state.SharedSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -248,7 +250,7 @@ const AddUpdateAppt = () => {
     dispatch(GetApptStatus('Create Appointment'))
       ?.unwrap()
       .then(({ data }) => {
-        setValue('appointment_status', data?.data[0] || null);
+        setValue('  ', data?.data[0] || null);
       });
     dispatch(GetApptServiceType())
       ?.unwrap()
@@ -330,12 +332,14 @@ const AddUpdateAppt = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          console.log({ newObj });
           setValue('patient_id', newObj?.patient_information);
           setValue('patient_type', newObj?.patient_information?.bill_type || '');
           setValue('staff_id', newObj?.staff_id);
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
           setValue('visit_type', newObj?.visit_type);
+          setValue('speciality_id', newObj?.speciality_information);
           setValue('telehealth_status', newObj?.telehealth_status);
           setValue('start_time', fTimeString(newObj?.start_time));
           setValue('send_email', newObj?.patient_information?.send_email || false);
@@ -352,19 +356,22 @@ const AddUpdateAppt = () => {
           dispatch(GetApptType())
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_type);
-              setValue('appointment_type', selected || null);
+              if (data?.success) {
+                console.log({ data: data?.data });
+                var selected = data?.data[0];
+                setValue('appointment_type', selected || null);
+              }
             });
           dispatch(GetApptStatus('Update Appointment'))
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_status);
+              var selected = data?.data[0];
               setValue('appointment_status', selected || null);
             });
           dispatch(GetApptServiceType())
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id == newObj?.service_type);
+              var selected = data?.data[0];
               setValue('service_type', selected || null);
             });
 
@@ -390,9 +397,8 @@ const AddUpdateAppt = () => {
           }
           dispatch(GetApptStaff())
             .unwrap()
-            .then((response) => {
-              const data = response?.result?.data || null;
-              if (data.success) {
+            .then(({ data }) => {
+              if (data?.success) {
                 dispatch(
                   GetApptStaffSp({
                     date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
@@ -401,15 +407,16 @@ const AddUpdateAppt = () => {
                   })
                 )
                   .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success) {
-                      var selected = data?.data?.find((i) => i?.id == newObj?.speciality_id);
-
+                  .then(({ result }) => {
+                    if (result?.data?.success) {
+                      var selected = result?.data?.data?.find((i) => i?.id == newObj?.speciality_id);
+                      // console.log({ selected });
                       const spData = {
-                        id: selected?.id,
-                        speciality_name: selected?.speciality_name,
-                        sub_specialities: selected?.sub_specialities,
+                        id: newObj?.speciality_information?.id,
+                        speciality_name: newObj?.speciality_information?.name,
+                        sub_specialities: [newObj?.sub_speciality_information],
                       };
+                      console.log({ spData });
                       setValue('speciality_id', spData || null);
                       // console.log(data);
                       dispatch(

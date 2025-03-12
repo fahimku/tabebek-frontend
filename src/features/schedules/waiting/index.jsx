@@ -60,6 +60,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [viewMode, setViewMode] = useState(false);
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
@@ -435,6 +436,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
               filters={isShowFilter ? filters : <></>}
               loading={loading}
               fetchList={fetchList}
+              setViewMode={setViewMode}
               totalRows={totalRows}
               handlePerRowsChange={handlePerRowsChange}
               handlePageChange={handlePageChange}
@@ -449,7 +451,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
           <AddEditWaitingApp
             setShow={setAddEditShow}
             show={addEditShow}
-            mode={mode}
+            viewMode={viewMode}
             setMode={setMode}
             fetchList={fetchList}
             {...{ handleSubmit, control, setValue, watch, reset }}

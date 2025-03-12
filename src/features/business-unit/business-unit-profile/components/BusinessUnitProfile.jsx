@@ -496,10 +496,10 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   name="latitude"
                   label={t('Latitude')}
                   placeholder=""
-                  isRequired={true}
+                  isRequired={false}
                   control={control}
                   rules={{
-                    required: true,
+                    required: false,
                   }}
                 />
               </Grid>
@@ -508,10 +508,10 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   name="longitude"
                   label={t('Longitude')}
                   placeholder=""
-                  isRequired={true}
+                  isRequired={false}
                   control={control}
                   rules={{
-                    required: true,
+                    required: false,
                   }}
                 />
               </Grid>

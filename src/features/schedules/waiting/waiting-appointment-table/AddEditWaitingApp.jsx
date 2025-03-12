@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { Autocomplete, CircularProgress, Grid, InputAdornment, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
 
 import MuiDialog from 'src/components/form/MuiDialog';
 import DatePicker from 'react-datepicker';
@@ -33,6 +33,7 @@ const AddEditWaitingApp = ({
   control,
   setValue,
   watch,
+  viewMode,
   reset,
 }) => {
   const { t } = useTranslation();
@@ -116,9 +117,8 @@ const AddEditWaitingApp = ({
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   const handlePatientChange = (newValue) => {
@@ -202,7 +202,7 @@ const AddEditWaitingApp = ({
         reset();
       }}
       open={show}
-      title={mode === 'add' ? t('Add Appointment Waiting') : t('Edit Appointment Waiting')}
+      title={mode === 'add' ? t('Add Appointment Waiting') : viewMode ? t('View Appointment Waiting') : t('Edit Appointment Waiting')}
       size="md"
       height="30rem"
     >
@@ -219,6 +219,7 @@ const AddEditWaitingApp = ({
             name="staff_id"
             label={t('Practitioner')}
             getOptionLabel={(option) => option.name || ''}
+            disabled={viewMode}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {
@@ -246,14 +247,14 @@ const AddEditWaitingApp = ({
           <MuiAutoComplete
             name="speciality_id"
             label={t('Speciality')}
-            disabled={!watch('staff_id')}
+            disabled={!watch('staff_id') || viewMode}
             disableClearable={true}
             list={calendarSpList.filter((v, i) => {
               return i !== 0;
             })}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
-            changehandler={(newValue) => {}}
+            changehandler={(newValue) => { }}
             control={control}
             rules={{
               required: true,
@@ -267,6 +268,7 @@ const AddEditWaitingApp = ({
             id="patient_id"
             name="patient_id"
             ref={patientRef}
+            disabled={viewMode}
             options={calendarPatientList}
             getOptionLabel={(option) => pName(option) || ''}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -332,10 +334,11 @@ const AddEditWaitingApp = ({
             name="priority"
             label={t('Priority')}
             disableClearable={true}
+            disabled={viewMode}
             list={['VIP', 'High', 'Medium', 'Low']}
             inputValue={watch()}
             getOptionLabel={(option) => option || ''}
-            changehandler={(newValue) => {}}
+            changehandler={(newValue) => { }}
             control={control}
             rules={{
               required: true,
@@ -348,6 +351,7 @@ const AddEditWaitingApp = ({
             name="sequence"
             type="number"
             label={t('Sequence')}
+            disabled={viewMode}
             control={control}
             rules={{
               required: true,
@@ -359,7 +363,7 @@ const AddEditWaitingApp = ({
           <MuiSelect
             name="type"
             label={t('Type')}
-            disabled={!watch('staff_id') || !watch('speciality_id') ? true : false}
+            disabled={viewMode || !watch('staff_id') || !watch('speciality_id') ? true : false}
             control={control}
             rules={{
               required: true,
@@ -375,6 +379,7 @@ const AddEditWaitingApp = ({
           <CustomDatePicker
             label={t('Appointment Date')}
             selected={watch('appointment_date')}
+            disabled={viewMode}
             onChange={(date) => {
               setValue('appointment_date', date);
               setValue('class_recurring_id', '');
@@ -388,7 +393,7 @@ const AddEditWaitingApp = ({
               name="class_recurring_id"
               label={t('Class Recurring')}
               loading={classLoading}
-              disabled={classLoading}
+              disabled={classLoading || viewMode}
               getOptionLabel={(option) => (option.code && option.name ? option.code + '-' + option.name : '')}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               disableClearable={true}
@@ -407,6 +412,7 @@ const AddEditWaitingApp = ({
           <MuiTextField
             name="note"
             label={t('Note')}
+            disabled={viewMode}
             rows={3}
             multiline={true}
             control={control}
@@ -416,11 +422,47 @@ const AddEditWaitingApp = ({
           />
         </Grid>
         <Grid item xs={12} md={12} display={'flex'} justifyContent={'flex-end'}>
-          <MuiSubmitBtn width="6rem" height="2.2rem" text={t('Save')} />
+          <MuiSubmitBtn width="6rem" height="2.2rem" text={t('Save')} disabled={viewMode} />
         </Grid>
       </Grid>
+      <Box mb={2} sx={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        <Box sx={prvNxtApptStyle}>
+          <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
+          <Typography
+            className="txt2Style"
+          //  onClick={() => handleViewNxtAppt()}
+          >
+            {/* {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
+            <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
+              {nxtApptObj?.appt_status_information?.name || ''}
+            </span> */}
+            Appt - 192665
+            {`.`}
+          </Typography>
+        </Box>
+
+
+      </Box>
     </MuiDialog>
   );
 };
 
 export default AddEditWaitingApp;
+export const prvNxtApptStyle = {
+  width: 'fit-content',
+  '.txt1Style': {
+    fontSize: '13px',
+    fontWeight: '500',
+  },
+  '.txt2Style': {
+    fontSize: '12px',
+    color: '#000',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    '&:hover': {
+      color: ' #fe506a !important',
+      // fontWeight: '500',
+      cursor: 'pointer',
+    },
+  },
+};
