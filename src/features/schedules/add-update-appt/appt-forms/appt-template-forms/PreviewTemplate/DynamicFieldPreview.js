@@ -3120,7 +3120,16 @@ function DynamicFieldPreview({ templateData, content}) {
   const StyledQuillWrapper = styled.div`
   .ql-toolbar {
     background-color: #F4F6F8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
   }
+    .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    }
 `;
 
   return (

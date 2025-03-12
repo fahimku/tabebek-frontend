@@ -422,9 +422,28 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               onChange={(e) => {
                 handleChoosType(e);
               }}
+              MenuProps={{
+                PaperProps: {
+                  style: {
+                    maxHeight: 350, // Set max height for scroll
+                    overflowY: 'auto',
+                  },
+                },
+              }}
             >
               {typeList?.map((item) => (
-                <MenuItem value={item}>
+                <MenuItem 
+                key={item} 
+                value={item}
+                sx={{
+                  backgroundColor: questionCard?.qType === item ? '#4fb6bb' : 'inherit',
+                  borderLeft: questionCard?.qType === item ? '4px solid #4fb6bb' : 'none', 
+                  paddingLeft: '12px',
+                  '&:hover': {
+                    backgroundColor: '#4fb6bb',
+                  },
+                }}
+                >
                   {item === "Select Matrix" ? "Matrix" : 
                     item === "Radio Button" ? "Single Choice" :
                     item === "Checkboxes" ? "Multiple Choice" :

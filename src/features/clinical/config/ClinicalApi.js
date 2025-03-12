@@ -778,6 +778,18 @@ export const BranchSpecialityUser = createAsyncThunk('clinical/BranchSpecialityU
   return result;
 });
 
+export const BranchSpecialityAllUser = createAsyncThunk('clinical/BranchSpecialityAllUser', async (body) => {
+  let result = await AsyncInstance.post(`branch-speciality-all-user`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const getDoctorClinicComment = createAsyncThunk('clinical/getDoctorClinicComment', async (id) => {
   let result = await apiInstance
     .get(`doctor-clinic-comment/${id}`)

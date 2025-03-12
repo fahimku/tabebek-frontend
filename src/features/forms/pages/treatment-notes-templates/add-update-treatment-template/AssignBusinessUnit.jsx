@@ -17,7 +17,7 @@ import {
   TemplateNotePermisson,
 } from '../config/TreatmentNotesTemplatesApi';
 import DataTable from 'react-data-table-component';
-import { BranchSpeciality, BranchSpecialityUser } from 'src/features/clinical/config/ClinicalApi';
+import { BranchSpeciality, BranchSpecialityUser, BranchSpecialityAllUser } from 'src/features/clinical/config/ClinicalApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { handleBsPermissions, handleBsPermissionsSubTbl } from '../config/TreatmentNotesTemplatesSlice';
@@ -172,7 +172,7 @@ const AssignBusinessUnit = ({ setValue }) => {
 
           if (!specialityId || !businessUnitId) return; // Skip if IDs are missing
 
-          dispatch(BranchSpecialityUser({ speciality_id: specialityId, business_unit_id: businessUnitId }))
+          dispatch(BranchSpecialityAllUser({ speciality_id: specialityId, business_unit_id: businessUnitId }))
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
@@ -185,7 +185,7 @@ const AssignBusinessUnit = ({ setValue }) => {
                   })
                 );
               }
-            })
+            }) 
             .catch((error) => {
               console.error(`Error handling BranchSpecialityUser for index ${index}:`, error);
             });
@@ -430,7 +430,7 @@ const AssignBusinessUnit = ({ setValue }) => {
         business_unit_id: bId || '',
       };
 
-      dispatch(BranchSpecialityUser(body))
+      dispatch(BranchSpecialityAllUser(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
