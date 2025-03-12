@@ -292,7 +292,7 @@ const AddUpdateAppt = () => {
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
       setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
       // console.log('12345678');
-      if (viewType === 'week') {
+      // if (viewType === 'week') {
         dispatch(
           GetApptStaffSp({
             date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
@@ -312,7 +312,7 @@ const AddUpdateAppt = () => {
               );
             }
           });
-      } else {
+      // } else {
         // dispatch(
         //   handleStaffRosterBreak({
         //     type: 'list',
@@ -320,7 +320,7 @@ const AddUpdateAppt = () => {
         //     obj: staffRosterObj,
         //   })
         // );
-      }
+      // }
     }
   };
 
@@ -427,7 +427,6 @@ const AddUpdateAppt = () => {
   };
 
   useEffect(() => {
-    console.log('00000000000');
     if (isNotify) {
       updateApptApi(calSlotObj?.id);
       if (isNotify) dispatch(handleNotify(false));

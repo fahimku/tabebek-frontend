@@ -47,7 +47,7 @@ import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleAppt
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 import EditNotesTable from './EditNotesTable';
 import { Add, ExpandMore } from '@mui/icons-material';
-// import NxtPrevAppts from './NxtPrevAppts';
+import NxtPrevAppts from './NxtPrevAppts';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
@@ -157,7 +157,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       .unwrap()
       .then((response) => {
         const data = response?.result?.data || null;
-        console.log(data);
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
 
@@ -650,32 +649,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     }
   };
 
-  const handleViewPrvAppt = () => {
-    dispatch(setApptModal(true));
-    dispatch(
-      handleCalSlot({
-        check: 'event',
-        sObj: prvApptObj,
-      })
-    );
-    updateApptApi(prvApptObj?.id);
-  };
-
-  const handleViewNxtAppt = () => {
-    dispatch(setApptModal(true));
-    dispatch(
-      handleCalSlot({
-        check: 'event',
-        sObj: nxtApptObj,
-      })
-    );
-    updateApptApi(prvApptObj?.id);
-  };
-
   const pAdvance = watch('patient_id')?.advance_amount;
   const pDue = watch('patient_id')?.due_amount;
-  const prvApptObj = singleApptData?.next_previous_appointment?.previous_appt || null;
-  const nxtApptObj = singleApptData?.next_previous_appointment?.next_appt || null;
 
   const matchedStaff = apptStaffList?.find((staff) => staff?.id === watch('staff_id')?.id);
   const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
@@ -871,7 +846,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 isRequired={true}
                 disableClearable={true}
                 disabled={viewOnly}
-                list={calSlotObj?.duration?.split(',')}
+                list={
+                  calSlotObj?.duration ? calSlotObj?.duration?.split(',') : buObj?.duration_slot?.duration?.split(',')
+                } // duration now we are taking from business unit (for listing and calendar)
+                // list={calSlotObj?.duration?.split(',')}
+                // list={buObj?.duration_slot?.duration?.split(',')}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => option || ''}
                 changehandler={(newValue) => handleDuration(newValue)}
@@ -1091,40 +1070,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           )}
         </Box>
       </Box>
-      <Box mb={2} sx={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-        {nxtApptObj && (
-          <Box sx={prvNxtApptStyle}>
-            <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
-            <Typography
-              className="txt2Style"
-            //  onClick={() => handleViewNxtAppt()}
-            >
-              {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
-              <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
-                {nxtApptObj?.appt_status_information?.name || ''}
-              </span>
-              {`.`}
-            </Typography>
-          </Box>
-        )}
-        {prvApptObj && (
-          <Box sx={prvNxtApptStyle}>
-            <Typography className="txt1Style">{t('Previous Appointment')}:</Typography>
-            <Typography
-              className="txt2Style"
-            //  onClick={() => handleViewPrvAppt()}
-            >
-              {`Appt - ${prvApptObj?.appointment_id || ''} with ${prvApptObj?.staff_information?.name || ''} at ${prvApptObj?.appointment_date ? moment(prvApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(prvApptObj?.start_time)}, `}
-              <span style={{ color: prvApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
-                {prvApptObj?.appt_status_information?.name || ''}
-              </span>
-              {`.`}
-            </Typography>
-          </Box>
-        )}
-      </Box>
-      {/* <NxtPrevAppts /> */}
-
+      <NxtPrevAppts />
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
       {isPatientAvailable && (
         <PatientAvailabilityModal open={isPatientAvailable} close={() => setPatientAvailable(false)} />
@@ -1228,25 +1174,6 @@ export const apptPatientStyle = {
     fontSize: '14px',
     fontSize: '12px',
     textTransform: 'capitalize',
-  },
-};
-
-export const prvNxtApptStyle = {
-  width: 'fit-content',
-  '.txt1Style': {
-    fontSize: '13px',
-    fontWeight: '500',
-  },
-  '.txt2Style': {
-    fontSize: '12px',
-    color: '#000',
-    textDecoration: 'none',
-    cursor: 'pointer',
-    '&:hover': {
-      color: ' #fe506a !important',
-      // fontWeight: '500',
-      cursor: 'pointer',
-    },
   },
 };
 

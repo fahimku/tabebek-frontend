@@ -424,7 +424,12 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               }}
             >
               {typeList?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
+                <MenuItem value={item}>
+                  {item === "Select Matrix" ? "Matrix" : 
+                    item === "Radio Button" ? "Single Choice" :
+                    item === "Checkboxes" ? "Multiple Choice" :
+                  item }
+                </MenuItem>
               ))}
             </Select>
           </Box>

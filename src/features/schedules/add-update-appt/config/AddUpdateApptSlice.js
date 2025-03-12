@@ -1082,7 +1082,6 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/CreateApptFromWaiting/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        console.log(data?.data);
         state.waitingReqData = data?.data;
       }
     },

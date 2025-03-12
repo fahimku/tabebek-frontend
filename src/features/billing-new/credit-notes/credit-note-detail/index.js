@@ -720,21 +720,16 @@ const CreditNoteDetails = () => {
         </Grid>
         {watch('customer_id')?.actual_type === 'Cash' && <CashCNFooter />}
         {/* Need to ask bagicha sir about type */}
-        {/* {watch('customer_id')?.bill_type === 'Credit' && (
+        {/* {watch('customer_id')?.actual_type === 'Credit' && (
           <InvCreditFooter
             control={control}
             watch={watch}
             setValue={setValue}
             handleAdded={handleAdded}
           />
-        )}
-        {watch('customer_id')?.bill_type === 'Insurance' && (
-          <InsuranceInvFooter
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            handleAdded={handleAdded}
-          />
+        )}*/}
+        {/* {watch('customer_id')?.actual_type === 'Insurance' && (
+          <InsuranceInvFooter control={control} watch={watch} setValue={setValue} handleAdded={handleAdded} />
         )} */}
 
         {!viewOnly && (

@@ -1111,7 +1111,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                         direction: 'ltr',
                                       }}
                                     /> */}
-
+<StyledQuillWrapper>
                                     <ReactQuill
                                           ref={reactQuillRef} // Correctly passing ref
                                           style={{ width: "100%" }}
@@ -1126,6 +1126,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                           }}
                                           readOnly={templateData?.template_type === "For Consent" ? true : false}
                                         />
+                                        </StyledQuillWrapper>
                                     
                               </>
                           </Grid>
@@ -1197,6 +1198,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                         }
                                       `}
                                     </style>
+                                    <StyledQuillWrapper>
                                     <ReactQuill
                                       className='arabic-quill'
                                       ref={reactQuillRef} // Correctly passing ref
@@ -1213,6 +1215,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                       }}
                                       readOnly={templateData?.template_type === "For Consent" ? true : false}
                                     />
+                                    </StyledQuillWrapper>
                       
                                 </>
                           </Grid>
@@ -3113,6 +3116,12 @@ function DynamicFieldPreview({ templateData, content}) {
       pointerEvents: 'none',
     },
   });
+
+  const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+  }
+`;
 
   return (
     <Box component="form" sx={formStyle}>
