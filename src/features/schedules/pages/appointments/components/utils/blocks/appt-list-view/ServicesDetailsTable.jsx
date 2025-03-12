@@ -72,7 +72,20 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       name: t('discount_amt'),
       name: 'Discount Amt.',
       sortable: false,
-      selector: (row) => getDiscountAmount(row?.discount, row?.quantity, row?.price) || '0',
+      cell: (row) => {
+        var discAmt =
+          row?.discount_type === 'AMT'
+            ? parseInt(row?.discount_amount || 0)
+            : getDiscountAmount(row?.discount, row?.quantity, row?.price);
+        return fNumber(discAmt) || '0';
+      },
+      selector: (row) => {
+        var discAmt =
+          row?.discount_type === 'AMT'
+            ? parseInt(row?.discount_amount || 0)
+            : getDiscountAmount(row?.discount, row?.quantity, row?.price);
+        return fNumber(discAmt) || '0';
+      },
     },
     {
       name: t('vat_amt'),
