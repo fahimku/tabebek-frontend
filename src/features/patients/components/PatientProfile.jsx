@@ -850,6 +850,7 @@ const PatientProfile = () => {
                     />
                   </FormControl>
                   <datepicker-hijri
+
                     placeholder="dd-mm-yyyy"
                     reference="calender"
                     placement="bottom"
