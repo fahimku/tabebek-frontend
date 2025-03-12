@@ -95,6 +95,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_status: watch('appointment_status')?.id,
   };
 
+  console.log({ aptRecurringweek: aptRecurringweek?.some(item => item.status === true) });
+
+  const isSelectedDay = aptRecurringweek?.some(item => item.status === true);
+
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
       dispatch(PatientApptCheck(availableBody));
@@ -354,6 +358,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
     }
+    if (watch("repeat_appt") && (recurringList?.length === 0 || !isSelectedDay)) {
+      toast.warn("Please, select recurring appointment");
+      return;
+    }
     var startTime = moment(data?.start_time, 'h:mm A');
     var endTime = moment(data?.end_time, 'h:mm A');
 
@@ -397,6 +405,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn('Recurring schedule is unavailable.');
       return;
     }
+
+
     var apptDate = moment(data?.date).format('YYYY-MM-DD');
     var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
     const date1 = moment(apptDate);
@@ -1061,7 +1071,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         </Box>
       </Box>
       <NxtPrevAppts />
-
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
       {isPatientAvailable && (
         <PatientAvailabilityModal open={isPatientAvailable} close={() => setPatientAvailable(false)} />

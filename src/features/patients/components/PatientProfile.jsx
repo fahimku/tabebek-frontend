@@ -1490,7 +1490,7 @@ const PatientProfile = () => {
       </Grid>
       {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
       {showCredit && <PatientCreditModal open={showCredit} close={() => setShowCredit(false)} type={type} />}
-      {showMegreModal && < PatientProfileMergeModal open={showMegreModal} close={() => setShowMergeModal(false)} />}
+      {showMegreModal && < PatientProfileMergeModal open={showMegreModal} close={() => setShowMergeModal(false)} singlePatientView={singlePatientView} />}
     </>
   );
 };

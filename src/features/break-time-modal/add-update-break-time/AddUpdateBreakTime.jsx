@@ -87,6 +87,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const [show, setShow] = useState(false);
   const [ApptSlotData, setApptSlotData] = useState([]);
+  const [avaliblityBreakTime, setAvailabiltyBreakTime] = useState(false)
 
   useEffect(() => {
     if (singleBreakData?.id) {
@@ -96,8 +97,10 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       setValue('start_date', singleBreakData.start_date);
       setValue('repeat_event', singleBreakData.repeat_event);
       setValue('staff_id', singleBreakData.staff_information);
+      changeBreakTime();
     }
   }, [singleBreakData]);
+
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -164,34 +167,111 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         },
       })
     );
+
+    // Get current end date or use today's date
+    const endDate = watch("end_date") || new Date();
+    const dayName = moment(endDate).format('dddd');
+
+    // Find and select the corresponding day in weekArr
+    const dayIndex = weekArr.findIndex(dayObj => dayObj.day === dayName);
+
+
+    setAvailabiltyBreakTime(true);
+    handleTillDate(endDate);
+    // handleBreakDays(dayName, dayIndex)
+    changeBreakTime();
+  };
+
+  const updateDaysArr = () => {
+    const selectedDate = watch("date") || new Date();
+    const selectedDayName = moment(selectedDate).format('dddd');
+
+    // Check if all days have status as false
+    const allFalse = weekArr.every(day => !day.status);
+
+    if (allFalse) {
+      // Find the index of the day matching selectedDayName
+      const dayIndex = weekArr.findIndex(day => day.day === selectedDayName);
+
+      if (dayIndex !== -1) {
+        // Create a new array with the updated status
+        const updatedDaysArr = weekArr.map((day, index) =>
+          index === dayIndex ? { ...day, status: true } : day
+        );
+
+        console.log("Updated daysArr:", updatedDaysArr);
+        return updatedDaysArr;
+      }
+    }
+
+    return weekArr; // Return original if not all false
+  };
+
+  const updatedate = updateDaysArr();
+
+
+  const changeBreakTime = () => {
+    const endDate = watch("repeat_event") ? watch("end_date") : watch("date") || new Date();
+    const dayName = moment(endDate).format('dddd');
+
+    // Find and select the corresponding day in weekArr
+    const dayIndex = weekArr.findIndex(dayObj => dayObj.day === dayName);
+
+
+    setAvailabiltyBreakTime(true);
+    handleTillDate(endDate);
+    // handleBreakDays(dayName, dayIndex)
+    const findObj = weekArr[dayIndex];
+    Object.freeze(findObj);
+    var fObj = { ...findObj };
+    fObj.status = dayName;
+    var arr = [...weekArr];
+    arr[dayIndex] = fObj;
+    handleRepeatBreakAvailability(arr, watch('end_date'));
+  }
+
+  const handleBreakDays = (newValue, index) => {
+    // Update Redux state first
+    dispatch(handleDays({
+      check: 'add',
+      newValue,
+      index,
+    }));
+
+    // Use updated state from Redux after dispatch
+    const updatedWeekArr = weekArr.map((day, i) =>
+      i === index ? { ...day, status: newValue } : day
+    );
+
+    // Calculate availability with updated days array
+    handleRepeatBreakAvailability(updatedWeekArr, watch('end_date'));
   };
 
   const handleRepeatBreakAvailability = (daysArr, endDate) => {
-    dispatch(
-      handleBreakRecurring({
-        check: 'RECURRTABLE',
-        startDate: watch('start_date'),
-        endDate: endDate,
-        daysArr,
-      })
-    );
+    // Always use the latest state values
+    const finalDaysArr = daysArr.some(d => d.status)
+      ? daysArr
+      : handleDefaultDaySelection();
+
+    dispatch(handleBreakRecurring({
+      check: 'RECURRTABLE',
+      startDate: watch('start_date'),
+      endDate: endDate,
+      daysArr: finalDaysArr,
+    }));
   };
 
-  const handleBreakDays = (newValue, index) => {
-    dispatch(
-      handleDays({
-        check: 'add',
-        newValue,
-        index,
-      })
-    );
-    const findObj = weekArr[index];
-    Object.freeze(findObj);
-    var fObj = { ...findObj };
-    fObj.status = newValue;
-    var arr = [...weekArr];
-    arr[index] = fObj;
-    handleRepeatBreakAvailability(arr, watch('end_date'));
+  const handleDefaultDaySelection = () => {
+    const targetDate = watch('repeat_event')
+      ? watch('end_date')
+      : watch('start_date') || new Date();
+
+    const dayName = moment(targetDate).format('dddd');
+
+    return weekArr.map(day => ({
+      ...day,
+      status: day.day === dayName ? true : day.status
+    }));
   };
 
   const handleTillDate = (date) => {
@@ -451,7 +531,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <AddUpdateBreakTable data={selectedBreakTime} docId={watch('staff_id')?.id} control={control} />
+          <AddUpdateBreakTable data={selectedBreakTime} docId={watch('staff_id')?.id} control={control} changeBreakTime={changeBreakTime} />
         </Grid>
         <Grid item xs={12}>
           <MuiSubmitBtn
@@ -466,7 +546,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           />
         </Grid>
 
-        {watch('repeat_event') && (
+        {(watch('repeat_event')) && (
           <>
             <Grid item xs={9}>
               {weekArr?.map((item, index) => (
