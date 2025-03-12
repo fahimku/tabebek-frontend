@@ -153,7 +153,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       .unwrap()
       .then((response) => {
         const data = response?.result?.data || null;
-        console.log(data);
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
 
@@ -837,7 +836,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 isRequired={true}
                 disableClearable={true}
                 disabled={viewOnly}
-                list={calSlotObj?.duration?.split(',')}
+                list={
+                  calSlotObj?.duration ? calSlotObj?.duration?.split(',') : buObj?.duration_slot?.duration?.split(',')
+                } // duration now we are taking from business unit (for listing and calendar)
+                // list={calSlotObj?.duration?.split(',')}
+                // list={buObj?.duration_slot?.duration?.split(',')}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => option || ''}
                 changehandler={(newValue) => handleDuration(newValue)}
@@ -1057,7 +1060,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           )}
         </Box>
       </Box>
-      <Box mb={2} sx={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}></Box>
       <NxtPrevAppts />
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
