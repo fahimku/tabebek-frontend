@@ -52,6 +52,14 @@ import BlinkingDot from 'src/components/ui/BlinkDot';
 import { StarRate } from '@mui/icons-material';
 import { MiniDashboardCard } from 'src/components/ui/MiniDashboardCard';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import GroupsIcon from '@mui/icons-material/Groups';
+import PersonIcon from '@mui/icons-material/Person';
+import Person2Icon from '@mui/icons-material/Person2';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -143,8 +151,6 @@ const ClinicalMain = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
-
-  console.log({ aptClinicList });
 
   const body = {
     staff_id: filterObj.staff_id?.id || '',
@@ -361,6 +367,53 @@ const ClinicalMain = () => {
     };
   }, []);
 
+  const TableApptType = ({ row }) => {
+    const dispatch = useDispatch();
+    const handleViewAppt = () => {
+      dispatch(setApptModal(true));
+      dispatch(handleAptFrom('apptList'));
+      dispatch(
+        handleCalSlot({
+          check: 'event',
+          sObj: row,
+        })
+      );
+    };
+  
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Box className="styledLink" onClick={() => handleViewAppt()}>
+          {row?.appointment_id}
+        </Box>
+        <HtmlTooltip
+          title={
+            <Typography variant="caption" color="inherit">
+              {row?.patient_information?.gender}
+            </Typography>
+          }
+        >
+          {row?.class_relation_id ? (
+            row?.patient_information?.gender === 'Male' ? (
+              <GroupsIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+            ) : (
+              <Groups2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+            )
+          ) : row?.patient_information?.gender === 'Male' ? (
+            <PersonIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+          ) : (
+            <Person2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+          )}
+        </HtmlTooltip>
+      </Box>
+    );
+  };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -541,7 +594,8 @@ const ClinicalMain = () => {
                         </TableCell>
                         <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
-                        <TableCell>{item?.appointment_id || ''}</TableCell>
+                        {/* <TableCell>{item?.appointment_id || ''}</TableCell>  */}
+                        <TableCell>{<TableApptType row={item} />}</TableCell> 
                         <TableCell>{item?.staff_information?.name || ''}</TableCell>
                         <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
                         <TableCell>{item?.duration || ''}</TableCell>
@@ -699,6 +753,8 @@ const EmptyBox = styled('div')(({ theme, color }) => ({
   borderRadius: '50%',
   margin: 5,
 }));
+
+
 // const dashboardList = [
 //   {
 //     name: 'Total Patients',
