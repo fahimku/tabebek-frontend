@@ -12,7 +12,7 @@ import moment from 'moment';
 import { deleteApptWaiting } from '../configs/WaitingAppointmentApi';
 import { handleAptFrom, handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 
-const TableAction = ({ row, fetchList, setShow, show, setViewMode, setMode, mode, setValue }) => {
+const TableAction = ({ row, fetchList, setShow, show, setViewMode, setMode, mode, setValue, setConnection }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -42,7 +42,7 @@ const TableAction = ({ row, fetchList, setShow, show, setViewMode, setMode, mode
 
     setValue('appointment_date', row.appointment_date);
     setValue('patient_id', row.patient_information);
-
+    setConnection(row?.appointment_info)
     setValue('speciality_id', {
       speciality_name: row?.speciality_information?.name,
       id: row?.speciality_information?.id,
@@ -62,6 +62,7 @@ const TableAction = ({ row, fetchList, setShow, show, setViewMode, setMode, mode
     setShow(true);
     setViewMode(true)
     setMode('Edit');
+    setConnection(row?.appointment_info)
 
     setValue('appointment_date', row.appointment_date);
     setValue('patient_id', row.patient_information);

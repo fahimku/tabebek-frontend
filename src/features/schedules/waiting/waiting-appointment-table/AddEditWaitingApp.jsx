@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
 
 import MuiDialog from 'src/components/form/MuiDialog';
-import DatePicker from 'react-datepicker';
+import ConnectionTable from './ConnectionTable';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
@@ -33,6 +33,8 @@ const AddEditWaitingApp = ({
   control,
   setValue,
   watch,
+  setViewMode,
+  connection,
   viewMode,
   reset,
 }) => {
@@ -51,6 +53,7 @@ const AddEditWaitingApp = ({
   const [patientName, setPatientName] = useState('');
   const [loading, setLoading] = useState(false);
   const patientRef = useRef('');
+
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
@@ -178,9 +181,12 @@ const AddEditWaitingApp = ({
           setShow(false);
           setMode('');
           fetchList();
+          setViewMode(false)
         }
       });
   };
+
+
 
   useEffect(() => {
     if (mode !== 'add') {
@@ -192,13 +198,14 @@ const AddEditWaitingApp = ({
         })
       );
     }
-  }, [mode]);
+  }, []);
 
   return (
     <MuiDialog
       close={() => {
         setShow(!show);
         setMode('');
+        setViewMode(false)
         reset();
       }}
       open={show}
@@ -424,25 +431,11 @@ const AddEditWaitingApp = ({
         <Grid item xs={12} md={12} display={'flex'} justifyContent={'flex-end'}>
           <MuiSubmitBtn width="6rem" height="2.2rem" text={t('Save')} disabled={viewMode} />
         </Grid>
+        <Grid item xs={12} >
+          <ConnectionTable connection={connection} />
+        </Grid>
       </Grid>
-      <Box mb={2} sx={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-        <Box sx={prvNxtApptStyle}>
-          <Typography className="txt1Style">{t('Upcomoing Appointment')}:</Typography>
-          <Typography
-            className="txt2Style"
-          //  onClick={() => handleViewNxtAppt()}
-          >
-            {/* {`Appt - ${nxtApptObj?.appointment_id || ''} with ${nxtApptObj?.staff_information?.name || ''} at ${nxtApptObj?.appointment_date ? moment(nxtApptObj?.appointment_date).format('DD-MM-YYYY') : ''} ${fTimeString(nxtApptObj?.start_time)}, `}
-            <span style={{ color: nxtApptObj?.appt_status_information?.colour || 'black', fontWeight: '500' }}>
-              {nxtApptObj?.appt_status_information?.name || ''}
-            </span> */}
-            Appt - 192665
-            {`.`}
-          </Typography>
-        </Box>
 
-
-      </Box>
     </MuiDialog>
   );
 };

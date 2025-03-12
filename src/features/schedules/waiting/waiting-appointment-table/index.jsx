@@ -14,6 +14,8 @@ import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import TableAction from './TableAction';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import { handleAptFrom, handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
+import { useDispatch } from 'react-redux';
 
 const WaitingAppointmentTable = ({
   tableData,
@@ -25,12 +27,14 @@ const WaitingAppointmentTable = ({
   handlePerRowsChange,
   handlePageChange,
   setShow,
+  setConnection,
   show,
   setMode,
   setViewMode,
   mode,
   setValue,
 }) => {
+  const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
@@ -67,6 +71,30 @@ const WaitingAppointmentTable = ({
       />
     );
   };
+
+
+
+  const ApptInfo = ({ row }) => {
+    console.log(row)
+    const showAppointment = () => {
+      dispatch(setApptModal(true));
+      dispatch(handleAptFrom('apptList'));
+      dispatch(
+        handleCalSlot({
+          check: 'event',
+          sObj: row?.appointment_info,
+        })
+      );
+
+    };
+    return (
+      <Box className="styledLink" onClick={showAppointment} >
+        {
+          row?.appointment_info ? `Appt - ${row?.appointment_info?.appointment_id}` : "-"
+        }
+      </Box>
+    )
+  }
 
   const tableColums = [
     {
@@ -113,6 +141,12 @@ const WaitingAppointmentTable = ({
           <span>{`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}</span>
         </Tooltip>
       ),
+    },
+    {
+      name: "Appt. ID",
+      omit: false,
+      sortable: false,
+      cell: (row) => <ApptInfo row={row} />
     },
     {
       name: 'Mobile',
@@ -164,7 +198,7 @@ const WaitingAppointmentTable = ({
           </IconButton>
         </>
       ),
-      cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setViewMode, setMode, mode, setValue }} />,
+      cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setConnection, setViewMode, setMode, mode, setValue }} />,
       maxWidth: '0',
     },
   ];

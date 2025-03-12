@@ -127,6 +127,7 @@ const PatientFilesTable = ({
       selector: (row) => row?.gender || '-',
       width: "9rem"
     },
+
     {
       name: 'Phone',
       sortable: false,
@@ -197,6 +198,12 @@ const PatientFilesTable = ({
       minWidth: '7rem',
       selector: (row) => row?.referred_by || '-',
       width: "12rem"
+    },
+    {
+      name: "File Merge",
+      sortable: false,
+      omit: false,
+      selector: row => row?.merge_file_status ? "Yes" : "No"
     },
     {
       name: 'Location',

@@ -85,7 +85,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
   const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
-
+  console.log({ id: calSlotObj?.waiting_appt_id })
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),
