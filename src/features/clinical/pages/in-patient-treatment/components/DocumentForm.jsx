@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, MenuItem, Select, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,6 +23,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const DocumentForm = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -43,6 +44,7 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
   const [loading, setLoading] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [titleDocument, setTitleDocument] = useState('');
+  const [typeDocument, setTypeDocument] = useState('');
   const [recordID, setRecordID] = useState('');
   const { control, reset, watch } = useForm({});
   const [mode, setMode] = useState(null)
@@ -59,9 +61,11 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
       patient_id: patientId || '',
       staff_id: SingleAptClinicObj?.staff_id || '',
       start_point: 0,
-      limit:10
+      limit:10,
+      type: '',
+      search: '',
     };
-    dispatch(GetClinicDocument(body))
+    dispatch(GetClinicDocument(body)) 
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -83,7 +87,7 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
   };
 
   const formeSubmit = () => {
-    if (customerDoc === null || titleDocument === '') {
+    if (customerDoc === null || titleDocument === '' || typeDocument === '') {
       return toast.warn('Please fill the form');
     }
     const documentFile = mode === "Edit" ? newFileUpload || "" : customerDoc;
@@ -95,8 +99,10 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
       patient_id: SingleAptClinicObj?.id,
       clinic_note_id: null,
       appointment_id: aptId,
-      status: 'Approved'
-    };
+      status: 'Approved',
+      type: typeDocument || "",
+      activity_logs: ""
+    };    
 
     dispatch(mode === "Edit" ? EditClinicalDocument(obj): UploadClinicDocument(obj))
       .unwrap()
@@ -108,6 +114,8 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
             staff_id: SingleAptClinicObj?.staff_id || '',
             start_point: 0,
             limit: 10,
+            type: '',
+            search: '',
             
           };
           dispatch(GetClinicDocument(body));
@@ -119,6 +127,7 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
     document.querySelector('input[type="file"]').value = '';
     setCustomerDoc(null);
     setTitleDocument('');
+    setTypeDocument('')
     setRecordID('');
     reset();
   };
@@ -150,6 +159,11 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
       selector: (row) => row?.title || '',
     },
     {
+      name: 'Type',
+      sortable: false,
+      selector: (row) => row?.type || '',
+    },
+    {
       name: 'Document',
       sortable: false,
       cell: (row) => (
@@ -175,6 +189,8 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
       button: true,
     },
   ];
+
+  const typeList = ["Gen. Document", "Medical Report"]
 
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
@@ -220,7 +236,31 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
                   required: false,
                 }}
               />
-            </Grid>
+        </Grid>
+      <Grid item xs={12} md={4} >  
+        <MuiSelect
+          name="type"
+          label={t('Type')}
+          // disabled={mode === 'Edit' || mode === 'Child'}
+          isRequired={true}
+          changeHandler={(newValue) => setTypeDocument(newValue)}
+          value={typeDocument || ""}
+          // control={control}
+          // rules={{
+          //   required: mode === 'Add',
+          // }}
+        >
+          <MenuItem disabled value="">
+            Choose
+          </MenuItem>
+          {typeList?.map(
+              (item) =>
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+            )}
+        </MuiSelect>
+      </Grid>
       <Grid item xs={12} display={'flex'}>
         <Button disabled={disabledStatus} sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
           Reset
@@ -268,6 +308,8 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
                 staff_id: SingleAptClinicObj?.staff_id || '',
                 start_point: 0,
                 limit:10,
+                type: '',
+                search: '',
               };
               dispatch(GetClinicDocument(body));
             }
@@ -291,6 +333,7 @@ const DocumentForm = ({ setIsDraft, disabledStatus }) => {
       getFileName(selectedItem?.document)
       setCustomerDoc(selectedItem.document);
       setTitleDocument(selectedItem.title);
+      setTypeDocument(selectedItem.type);
       setRecordID(selectedItem.id);
       setMode("Edit")
       // console.log('title', selectedItem.document);
