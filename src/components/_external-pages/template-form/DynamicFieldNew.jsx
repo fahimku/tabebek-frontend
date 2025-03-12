@@ -1376,8 +1376,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         direction: 'ltr',
                                       }}
                                     /> */}
-
-                                    <ReactQuill
+                                      <StyledQuillWrapper>
+                                        <ReactQuill
                                           ref={reactQuillRef} // Correctly passing ref
                                           style={{ width: "100%" }}
                                           id={`longText${question.id}_${questionIndex}_`}
@@ -1391,6 +1391,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                           }}
                                           readOnly={templateData?.template_type === "For Consent" ? true : false}
                                         />
+                                      </StyledQuillWrapper>
                                     
                               </>
                           </Grid>
@@ -1462,6 +1463,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         }
                                       `}
                                     </style>
+                                    <StyledQuillWrapper>
                                     <ReactQuill
                                       className='arabic-quill'
                                       ref={reactQuillRef} // Correctly passing ref
@@ -1478,6 +1480,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                       }}
                                       readOnly={templateData?.template_type === "For Consent" ? true : false}
                                     />
+                                    </StyledQuillWrapper>
                       
                                 </>
                           </Grid>
@@ -3378,6 +3381,12 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       pointerEvents: 'none',
     },
   });
+
+  const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+  }
+`;
 
   console.log(sectionContent,"sectionContent");
   console.log(templateData,"templateData");

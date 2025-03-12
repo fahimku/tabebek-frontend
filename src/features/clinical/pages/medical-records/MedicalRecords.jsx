@@ -7,7 +7,7 @@ import {
   MenuItem,
   TableCell,
   TableRow,
-  Typography,
+  Typography,Grid, Autocomplete, FormControlLabel, TextField, Checkbox, Chip
 } from '@mui/material';
 import { t } from 'i18next';
 import React, { useCallback, useState } from 'react';
@@ -43,6 +43,15 @@ import EditIcon from '@mui/icons-material/Edit';
 import { fTimeString } from 'src/utils/formatTime';
 import MuiChip from 'src/components/form/MuiChip';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
+import { handleSearchApptFilters } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { id } from 'date-fns/locale';
 
 export const PatientApptStatus = ({ row }) => {
   return (
@@ -64,12 +73,38 @@ const MedicalRecords = ({ close }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  // const aptId = pathname?.split('/')[3];
+  const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+
+  const apptListRef = useRef(null);
+  const listApptRef = useRef(null);
+  
+  const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
+  const { aptPatientsList, searchAppointmentList, searchApptFilterObj, calendarSpList } = useSelector(
+    (state) => state.AppointmentSlice
+  );
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  
+  const { control, watch, reset, setValue } = useForm({
+      defaultValues: {
+        // start_date: searchApptFilterObj?.start_date,
+        // end_date: searchApptFilterObj?.end_date || '',
+        start_date: null,
+        end_date: null,
+        appointment_status: searchApptFilterObj?.appt_status?.id || '',
+        patient_id: searchApptFilterObj?.patient_id,
+        staff_id: searchApptFilterObj?.staff_id,
+        appointment_id: searchApptFilterObj?.appointment_id || '',
+        speciality_id: searchApptFilterObj?.sp_id,
+      },
+  });  
+
+  const [startPoint, setStartPoint] = useState(0);
+  
 
   const [page, setPage] = useState(0);
   // const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -87,20 +122,24 @@ const MedicalRecords = ({ close }) => {
   const [openM, setOpenM] = useState(false);
 
   let body = {
-    appointment_id: '',
     // bagicha sir removed
     // appointment_id: aptId,
+    appointment_id: aptId,
     patient_id: patientId,
-    start_point: page,
-    limit: rowsPerPage,
-    start_date: "",
-    end_date: "",
-    staff_id: [],
-    sub_speciality_id: "",
-    appointment_status: "",
-    appointment_number: "",
-    added_note : ""
+    start_point: 0,
+    limit: 10,
+    // start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
+    // end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
+    staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || watch('staff_id').map((item) => item?.id) || [],
+    specialty_id: searchApptFilterObj?.sp_id?.id || watch('sp_id')?.id || '',
+    sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+    appointment_status: searchApptFilterObj?.appt_status?.id || watch('appt_status')?.id || '',
+    appointment_number: watch('appointment_id') || '',
+    added_note : watch('added_note')?.id || '',
+    start_date: getDateFormate(watch('start_date')) || '',
+    end_date: getDateFormate(watch('end_date')) || '',
   };
+  
   const fetchList = () => {
     setLoading(true);
     dispatch(GetCaseSummary(body)).then((res) => {
@@ -112,6 +151,40 @@ const MedicalRecords = ({ close }) => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     fetchList();
+  }, []);
+
+  useEffect(() => {
+    if (calendarStaffList?.length === 0) {
+          dispatch(CalendarStaff())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const findOne = data?.data?.find((i) => i?.id === userData?.id);
+                if (findOne?.id) {
+                  handleDoctorChange([findOne]);
+                  dispatch(
+                    handleSearchApptFilters({
+                      check: 'staff_id',
+                      value: findOne,
+                    })
+                  );
+                }
+              }
+            });
+        }
+      dispatch(GetApptStatus('Appointment Calendar Filter'));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      console.log("cleaned up");
+      reset();
+      dispatch(
+        handleSearchApptFilters({
+          check: 'reset',
+        })
+      );
+      };
   }, []);
 
   const handlePreviousVisitPrint = (item) => {
@@ -415,22 +488,413 @@ const MedicalRecords = ({ close }) => {
     );
   };
 
-   const handlePageChange = useCallback((page) => {
-      body.start_point = page - 1;
-      fetchList();
-    }, []);
-  
-    const handlePerRowsChange = useCallback((newPerPage, page) => {
-      page = 0;
-      body.start_point = 0;
-      body.limit = newPerPage;
-      setRowsPerPage(newPerPage);
-      fetchList();
-    }, []);
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    // setPage(page - 1);
+    // fetchList();
+    setLoading(true);
+    var body1 = {
+      appointment_id: aptId,
+      patient_id: patientId,
+      start_point: page - 1,
+      limit: 10,
+      staff_id:  watch('staff_id').map((item) => item?.id) || [],
+      specialty_id:  watch('sp_id')?.id || '',
+      sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+      appointment_status: watch('appt_status')?.id || '',
+      appointment_number: watch('appointment_id') || '',
+      added_note : watch('added_note')?.id || '',
+      start_date: getDateFormate(watch('start_date')) || '',
+      end_date: getDateFormate(watch('end_date')) || '',
+    };
+    dispatch(GetCaseSummary(body1)).then((res) => {
+      setLoading(false);
+      setTotalRows(res?.payload?.data?.total_rows);
+    });
+  }, []);
 
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage(newPerPage);
+    // fetchList();
+    setLoading(true);
+    var body1 = {
+      appointment_id: aptId,
+      patient_id: patientId,
+      start_point: 0,
+      limit: newPerPage,
+      staff_id:  watch('staff_id').map((item) => item?.id) || [],
+      specialty_id:  watch('sp_id')?.id || '',
+      sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+      appointment_status: watch('appt_status')?.id || '',
+      appointment_number: watch('appointment_id') || '',
+      added_note : watch('added_note')?.id || '',
+      start_date: getDateFormate(watch('start_date')) || '',
+      end_date: getDateFormate(watch('end_date')) || '',
+    };
+    dispatch(GetCaseSummary(body1)).then((res) => {
+      setLoading(false);
+      setTotalRows(res?.payload?.data?.total_rows);
+    });
+  }, []);
+    
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
+  const clearFilters = () => {
+      reset();
+      dispatch(
+        handleSearchApptFilters({
+          check: 'reset',
+        })
+      );
+      setStartPoint(0);
+      setPage(0);
+      setLoading(true);
+      var body = {
+        appointment_id: aptId,
+        patient_id: patientId,
+        start_point: 0,
+        limit: rowsPerPage,
+        start_date: "",
+        end_date: "",
+        staff_id: [],
+        sub_speciality_id: '',
+        appointment_status: '',
+        appointment_number: '',
+        added_note : ""
+      };
+      dispatch(GetCaseSummary(body)).then((res) => {
+        setLoading(false);
+        setTotalRows(res?.payload?.data?.total_rows);
+      });
+  };
+
+  const handleApptStatus = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'appt_status',
+        newValue,
+      })
+    );
+  };
+  const handleDocApi = (newValue) => {
+    var lastItem = newValue[newValue?.length - 1];
+    if (!lastItem?.id) return;
+    dispatch(
+      CalendarSpStaff({
+        date: searchApptFilterObj?.appt_date ? moment(searchApptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
+        practitioner_id: lastItem?.id,
+        allow_multiple_appointments: lastItem?.allow_multiple_appointments,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          // setSpeciality(data?.data);
+        }
+      });
+  };
+  const handleDoctorChange = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'staff',
+        newValue,
+      })
+    );
+    if (newValue?.length > 0) {
+      handleDocApi(newValue);
+    } else {
+      // handleSp(null);
+    }
+  };
+  const Tags = (tagValue, getTagProps) =>
+    tagValue?.slice(0, 1)?.map((option, index) => {
+      return (
+        <>
+          <Chip {...getTagProps({ index })} label={option?.name} />
+          {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+        </>
+      );
+    });
+
+  const CustomOptions = (props, option, { selected }) => {
+    return (
+      <li {...props}>
+        <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+      </li>
+    );
+  };
+  const InputField = (params) => <TextField focused {...params} label="Practitioners" placeholder="Choose" />;
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      setStartPoint(0);
+      body.start_point = 0;
+      fetchList();
+      if (apptListRef?.current) {
+        apptListRef?.current?.scrollTo(0, 0);
+      }
+    }
+  };
+
+  const handleFilter = () => {
+    setStartPoint(0);
+    body.start_point = 0;
+    fetchList();
+    if (apptListRef?.current) {
+      apptListRef?.current?.scrollTo(0, 0);
+    }
+  };
+
+  const handleSp = (newValue) => {
+      var subSpValue = null;
+      if (newValue?.id !== -1) {
+        const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
+        subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+      } else {
+        subSpValue = '';
+      }
+      dispatch(
+        handleSearchApptFilters({
+          check: 'sp',
+          newValue,
+          subSpValue,
+        })
+      );
+    };
+
+  const handleStartDate = (newValue) => {
+      // console.log('newValue', newValue);
+      dispatch(
+        handleSearchApptFilters({
+          check: 'start_date',
+          newValue,
+        })
+      );
+  };
+  
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'end_date',
+        newValue,
+      })
+    );
+  };
+
+  const handleAppointmentId = (newValue) => {
+      dispatch(
+        handleSearchApptFilters({
+          check: 'appointment_id',
+          newValue,
+        })
+      );
+    };
+
+  const addedNoteList = [
+    {id:"Yes", name:"Yes"},
+    {id:"No", name:"No"}
+  ]
+  
+  const filters = (
+    <Grid
+      container
+      spacing={2}
+      marginTop
+      marginBottom
+      component="form"
+      ref={listApptRef}
+      // noValidate
+      // onSubmit={handleSubmit((data) => handleFilter(data))}
+    >
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={calendatDocStyle}
+          limitTags={1}
+          size="small"
+          options={calendarStaffList || []}
+          disableCloseOnSelect
+          value={searchApptFilterObj?.staff_id}
+          onChange={(_, data) => {handleDoctorChange(data); setValue('staff_id', data)}}
+          renderTags={Tags}
+          getOptionLabel={(option) => option?.name}
+          renderOption={CustomOptions}
+          renderInput={InputField}
+          handleKeyDown={handleKeyDown}
+        />
+      </Grid>
+       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          id="sp_id"
+          size="small"
+          // disableClearable
+          disablePortal
+          disabled={searchApptFilterObj?.staff_id?.length === 0}
+          options={calendarSpList}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={searchApptFilterObj?.sp_id}
+          handleKeyDown={handleKeyDown}
+          onChange={(_, value) => {
+            handleSp(value);
+            setValue('sp_id', value)
+          }}
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('speciality')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
+      </Grid>
+      
+      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="appointment_id"
+          control={control}
+          isRequired={false}
+          label="Appointment ID"
+          inputValue={searchApptFilterObj?.appointment_id}
+          handleKeyDown={handleKeyDown}
+          placeholder="123456"
+          changehandler={(newValue) => {handleAppointmentId(newValue); setValue('appointment_id', newValue)}}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid> */}
+      {/*
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="patient_id"
+          label={t('patient_name')}
+          placeholder={t('search_patient_by_placeholder')}
+          list={aptPatientsList}
+          inputValue={searchApptFilterObj?.patient_id}
+          getOptionLabel={(option) => option?.name || ''}
+          onInputChange={(newValue) => handlePatientSearch(newValue)}
+          handleKeyDown={handleKeyDown}
+          changehandler={(newValue) => handlePatient(newValue)}
+          //   handleKeyDown={(e) => handleSearchKeyDown(e)}
+          endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>*/}
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <Autocomplete
+          id="appointment_status"
+          size="small"
+          disableClearable
+          disablePortal
+          options={[{ id: 999, name: 'All' }, ...apptStatusList]}
+          handleKeyDown={handleKeyDown}
+          getOptionLabel={(option) => option?.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={searchApptFilterObj?.appt_status || { id: 999, name: 'All' }}
+          onChange={(_, value) => {
+            handleApptStatus(value);
+            setValue('appt_status', value)
+          }}
+          control
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('appointment_status')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <Autocomplete
+          id="added_note"
+          size="small"
+          // disableClearable
+          disablePortal
+          options={addedNoteList}
+          // handleKeyDown={handleKeyDown}
+          getOptionLabel={(option) => option?.name || ''}
+          // isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={watch('added_note') || null}
+          onChange={(_, value) => {
+            setValue('added_note', value)
+          }}
+          control
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('Added Note')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+          label={t('start_date')}
+          // selected={searchApptFilterObj?.start_date}
+          selected={watch('start_date')}
+          handleKeyDown={handleKeyDown}
+          // maxDate={searchApptFilterObj?.end_date}
+          // onChange={(date) => {
+          //   handleStartDate(date);
+          // }}
+          onChange={(date) => setValue('start_date', date)}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+          label={t('end_date')}
+          // selected={searchApptFilterObj?.end_date}
+          selected={watch('end_date')}
+          handleKeyDown={handleKeyDown}
+          // minDate={searchApptFilterObj?.start_date}
+          // onChange={(date) => {
+          //   handleEndDate(date);
+          // }}
+          onChange={(date) => setValue('end_date', date)}
+        />
+      </Grid> 
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn
+          type="button"
+          marginLeft="0px"
+          // width="5rem"
+          // height="2rem"
+          text={t('filter')}
+          onClick={() => handleFilter()}
+        />
+        <MuiSubmitBtn
+            type="button"
+            marginLeft="5px"
+            // width="5rem"
+            // height="2rem"
+            text={t('Clear')}
+            onClick={() => clearFilters()}
+          />
+      </Grid>
+    </Grid>
+  );
+
   return (
     <>
+      {filters}
       {!1 && (
         <Box>
           {loading ? (
@@ -612,5 +1076,18 @@ const docStrStyle = {
   '.MuiSvgIcon-root': {
     fontSize: '1rem',
     fill: '#a4a3a3',
+  },
+};
+
+const calendatDocStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
   },
 };

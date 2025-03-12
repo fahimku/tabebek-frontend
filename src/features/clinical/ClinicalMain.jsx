@@ -419,7 +419,7 @@ const ClinicalMain = () => {
             <Autocomplete
               size="small"
               id="staff_id"
-              disableClearable
+              // disableClearable
               options={calendarStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}

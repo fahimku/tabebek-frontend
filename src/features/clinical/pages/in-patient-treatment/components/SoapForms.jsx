@@ -9,6 +9,7 @@ import { GetClinicalSoapNoteHistory, PreviousSoapHistory } from 'src/features/cl
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import ReactQuill from 'react-quill';
 // import { SpeechToText } from 'src/components/speech-to-text';
+import styled from "styled-components";
 
 const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -120,7 +121,8 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('subjective_soap')}f
         /> */}
-        <Typography style={{ color: 'black', fontWeight: '500', fontSize: "13px" }}>{t('Subjective')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Subjective')}:</Typography>
+        <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
@@ -134,6 +136,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             direction: "ltr",
           }}
         />
+        </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
         {/* <MuiTextField
@@ -148,7 +151,8 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('objective_soap')}
         /> */}
-        <Typography style={{ color: 'black', fontWeight: '500', fontSize: "13px" }}>{t('Objective')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Objective')}:</Typography>
+        <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
@@ -162,6 +166,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             direction: "ltr",
           }}
         />
+        </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
         {/* <MuiTextField
@@ -176,7 +181,8 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('assessment_soap')}
         /> */}
-        <Typography style={{ color: 'black', fontWeight: '500', fontSize: "13px" }}>{t('Assessment')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Assessment')}:</Typography>
+        <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
@@ -190,6 +196,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             direction: "ltr",
           }}
         />
+        </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
         {/* <MuiTextField
@@ -204,7 +211,8 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('plan_soap')}
         /> */}
-        <Typography style={{ color: 'black', fontWeight: '500', fontSize: "13px" }}>{t('Plan')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Plan')}:</Typography>
+        <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
           style={{ width: "100%" }}
@@ -218,6 +226,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             direction: "ltr",
           }}
         />
+        </StyledQuillWrapper>
       </Grid>
     </Grid>
   );
@@ -226,3 +235,18 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
 };
 
 export default SoapForms;
+
+const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+    .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    }
+`;
