@@ -3,7 +3,6 @@ import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import moment from 'moment';
 import React, { useState } from 'react'
 import DataTable from 'react-data-table-component';
-import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
 import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
@@ -11,12 +10,10 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import PatientCompleteProfileRange from 'src/features/patients/utils/patients-list-components/patient-files/PatientCompleteProfileRange';
 import PatientFilesAction from 'src/features/patients/utils/patients-list-components/patient-files/PatientFilesAction';
 
 const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRowsChange, fetchList, loading }) => {
-    const dispatch = useDispatch();
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [omittedColumns, setOmittedColumns] = useState([
@@ -39,7 +36,6 @@ const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRo
             //   })
             // );
             navigate(`update/${row?.id}`);
-
         };
         const name = (
             <Typography
@@ -52,9 +48,7 @@ const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRo
                         cursor: 'pointer',
                     },
                 }}
-                onClick={() => {
-                    handlePatientNavigate();
-                }}
+                onClick={() => handlePatientNavigate()}
             >
                 <Tooltip
                     placement="left"

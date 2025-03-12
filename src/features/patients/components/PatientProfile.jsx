@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, FormControl, Grid, InputLabel, MenuItem, OutlinedInput } from '@mui/material';
+import { Box, Button, FormControl, Grid, InputLabel, MenuItem, OutlinedInput } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -45,6 +45,7 @@ import ReactCountryFlag from 'react-country-flag';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import PatientCreditModal from './PatientCreditModal';
 import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+import PatientProfileMergeModal from './PatientProfileMergeModal';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -113,6 +114,7 @@ const PatientProfile = () => {
   const { patient_basic_Information } = roleHasPermissionList;
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+  const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
   var hijriInput = document.getElementById('calender');
   const settings = logedinBusinessunitList[0]?.setting;
 
@@ -125,7 +127,9 @@ const PatientProfile = () => {
   const [showCredit, setShowCredit] = useState(false);
   const [type, setType] = useState('');
   const [updatePatientData, setUpdatePatientData] = useState();
-  const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
+  const [showMegreModal, setShowMergeModal] = useState(false);
+
+
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -530,7 +534,7 @@ const PatientProfile = () => {
         <Grid item xs={12}>
           <Box sx={pWrapper}>
             <Grid container spacing={2}>
-              <Grid item xs={12}>
+              <Grid item xs={6}>
                 <MuiCheckBox
                   name="new_born"
                   label={t('new_born')}
@@ -539,6 +543,11 @@ const PatientProfile = () => {
                     required: false,
                   }}
                 />
+              </Grid>
+              <Grid item xs={6} textAlign={"right"}>
+                <Button variant='contained' onClick={() => setShowMergeModal(true)} >
+                  Merge File
+                </Button>
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiTextField
@@ -1481,6 +1490,7 @@ const PatientProfile = () => {
       </Grid>
       {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
       {showCredit && <PatientCreditModal open={showCredit} close={() => setShowCredit(false)} type={type} />}
+      {showMegreModal && < PatientProfileMergeModal open={showMegreModal} close={() => setShowMergeModal(false)} singlePatientView={singlePatientView} />}
     </>
   );
 };

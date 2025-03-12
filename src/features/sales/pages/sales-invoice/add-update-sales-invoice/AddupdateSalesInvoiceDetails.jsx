@@ -64,6 +64,8 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
+  console.log(watch("supply_date"))
+
   const [open, setOpen] = useState(false);
 
   const handleDraftViewProformaInv = (pId) => {
@@ -306,7 +308,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
     const body = {
       id,
       obj: {
-        invoice_date: getDateFormate(watch('invoice_date') || getToday()),
+        invoice_date: watch("invoice_date") ? moment(watch("invoice_date")).format("DD-MM-YYYY") : getToday(),
         invoice_time: watch('invoice_time'),
         business_unit_id: watch('business_unit_id')?.id,
         invoice_type: 'Insurance',

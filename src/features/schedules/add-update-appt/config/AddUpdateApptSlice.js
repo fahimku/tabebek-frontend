@@ -9,37 +9,37 @@ import { computeBlockedSlots, dateFormate } from '../../appt-calendar/config/App
 const recurWeek = [
   {
     id: 1,
-    status: true,
+    status: false,
     day: 'Sunday',
   },
   {
     id: 2,
-    status: true,
+    status: false,
     day: 'Monday',
   },
   {
     id: 3,
-    status: true,
+    status: false,
     day: 'Tuesday',
   },
   {
     id: 4,
-    status: true,
+    status: false,
     day: 'Wednesday',
   },
   {
     id: 5,
-    status: true,
+    status: false,
     day: 'Thursday',
   },
   {
     id: 6,
-    status: true,
+    status: false,
     day: 'Friday',
   },
   {
     id: 7,
-    status: true,
+    status: false,
     day: 'Saturday',
   },
 ];
@@ -1082,7 +1082,6 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/CreateApptFromWaiting/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        console.log(data?.data);
         state.waitingReqData = data?.data;
       }
     },

@@ -39,14 +39,14 @@ const PatientFilesAction = ({ row, fetchList }) => {
           <MoreVertIcon />
         </IconButton>
         {menu && (
-          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {row?.invoice_status !== 'Approved' && invoice_print?.view && (
+          row?.invoice_status !== 'Approved' && invoice_print?.view && !row?.merge_file_status && (
+            <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
               <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-            )}
-            {/* {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
-              <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
-            )} */}
-          </DropDown>
+              {/* {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
+                <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
+                )} */}
+            </DropDown>
+          )
         )}
       </Box>
     </>
