@@ -7,7 +7,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { CancelAppt } from '../config/AddUpdateApptApi';
+import { CancelAppt, GetApptStaffSp } from '../config/AddUpdateApptApi';
 import { handleApptData, setApptModal } from '../config/AddUpdateApptSlice';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
@@ -18,6 +18,7 @@ const CancelApptModal = ({ open, close }) => {
   const dispatch = useDispatch();
   const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const { singleApptData, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
+  console.log({ singleApptData })
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
       delete_reason: '',
@@ -65,7 +66,16 @@ const CancelApptModal = ({ open, close }) => {
               practitioner_id: docIds || [],
               sub_speciality_id: '',
             };
-            dispatch(CalendarApptsDayView(pBody));
+            dispatch(CalendarApptsDayView(pBody)).unwrap().then((data) => {
+              // console.log({ data })
+              if (data?.result?.data) {
+                dispatch(GetApptStaffSp({
+                  allow_allow_multiple_appointments: singleApptData?.staff_id?.allow_multiple_appointments,
+                  date: singleApptData?.appointment_date,
+                  practitioner_id: singleApptData?.staff_id?.id
+                }))
+              }
+            })
             // dispatch(handleAptBlockList({ type: 'delete', event: singleApptData }));
 
             setValue('delete_reason', { title: '' });
@@ -87,6 +97,7 @@ const CancelApptModal = ({ open, close }) => {
             );
             dispatch(setApptModal(false));
             close();
+
           }
         });
     }

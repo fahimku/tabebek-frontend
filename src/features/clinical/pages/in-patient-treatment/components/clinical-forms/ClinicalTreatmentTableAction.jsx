@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Delete, Edit, MoreVert, Print,  } from "@mui/icons-material"
-import { Box, IconButton, MenuItem, Typography,Stack } from "@mui/material"
+import { Delete, Edit, MoreVert, Print, } from "@mui/icons-material"
+import { Box, IconButton, MenuItem, Typography, Stack } from "@mui/material"
 import DropDown from "src/components/ui/DropDown";
 import { InvoiceToolbar } from "src/features/patients/utils/patient-treatmentnotes/treatmentnote-print";
 import TreatmentNoteInvoicePDF from "../../invoices/Test";
@@ -20,40 +20,40 @@ import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone
 import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 
 const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {
-    const dispatch = useDispatch();
-    const printRef = useRef();  
-    const { userData } = useSelector((state) => state.AuthSlice);
-    const [invoiceData, setInvoiceData] = useState(null);
-    const [isConfirm, setIsConfirm] = useState(false);
-    const [openDelete, setOpenDelete] = useState(false);
-    const [show, setShow] = useState(false);
-    const [menu, setMenu] = useState(null);
-    const [isReadyToPrint, setIsReadyToPrint] = useState(false);
+  const dispatch = useDispatch();
+  const printRef = useRef();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const [invoiceData, setInvoiceData] = useState(null);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [show, setShow] = useState(false);
+  const [menu, setMenu] = useState(null);
+  const [isReadyToPrint, setIsReadyToPrint] = useState(false);
 
-    const isEditAssetForm =
-        row?.clinic_note_status === 'Finalize' && userData?.user_settings?.allow_edit_assesment_forms === 1;
+  const isEditAssetForm =
+    row?.clinic_note_status === 'Finalize' && userData?.user_settings?.allow_edit_assesment_forms === 1;
 
-      const handleOpen = (row) => {
-        dispatch(ViewPatientIDTemplate(row?.id))
-          .unwrap()
-          .then(({ data }) => {
-            if (data.success) {
-              setInvoiceData(data.data);
-              setIsReadyToPrint(true);
-            }
-          });
-      };
-    
-      useEffect(() => {
-        if (isReadyToPrint) {
-          handlePrint();
+  const handleOpen = (row) => {
+    dispatch(ViewPatientIDTemplate(row?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setInvoiceData(data.data);
+          setIsReadyToPrint(true);
         }
-      }, [isReadyToPrint]);
-    
-      const handlePrint = useReactToPrint({
-        content: () => printRef.current,
-        documentTitle: invoiceData?.template_information?.name || "Template Form",
-        pageStyle: `
+      });
+  };
+
+  useEffect(() => {
+    if (isReadyToPrint) {
+      handlePrint();
+    }
+  }, [isReadyToPrint]);
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+    documentTitle: invoiceData?.template_information?.name || "Template Form",
+    pageStyle: `
           @page {
             margin-top: 0; /* Removes the default header margin */
             margin-bottom: 20mm; /* Keeps space for the footer */
@@ -65,20 +65,20 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
             -webkit-print-color-adjust: exact; /* Preserve colors in print */
           }
         `,
-        onAfterPrint: () => {      
-          // Reset isReadyToPrint to false after the print dialog is closed
-          setIsReadyToPrint(false);
-        },
-      });
-    
-      const PrintForm = React.forwardRef((props, ref) => {
-        const templateData = props?.invoice;
-        const printedName = props?.printedName;
-      
-        useEffect(() => {
-          const style = document.createElement("style");
-          style.type = "text/css";
-          style.textContent = `
+    onAfterPrint: () => {
+      // Reset isReadyToPrint to false after the print dialog is closed
+      setIsReadyToPrint(false);
+    },
+  });
+
+  const PrintForm = React.forwardRef((props, ref) => {
+    const templateData = props?.invoice;
+    const printedName = props?.printedName;
+
+    useEffect(() => {
+      const style = document.createElement("style");
+      style.type = "text/css";
+      style.textContent = `
             @media print {
               body {
                 margin: 0;
@@ -122,136 +122,138 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                 
             }
           `;
-          document.head.appendChild(style);
-      
-          return () => {
-            document.head.removeChild(style);
-          };
-        }, []);
-        
-        return (
-          <div ref={ref} className="print-container">
-            <TemplatePDFPrint templateData={templateData} printedName={printedName} />
-          </div>
-        );
-      });
+      document.head.appendChild(style);
 
-    useEffect(() => {
-        if (isConfirm) {
-          // dispatch(DeleteTreatmentNote(row?.id))
-          dispatch(DeletePatientTemplate(row?.id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                if (singleNoteId) {
-                  handleRefresh();
-                }
-                // dispatch(handleTreatmentNoteList({ type: 'delete', id: row?.id }));
-                dispatch(
-                  handleApptAttendanceForm({
-                    check: 'DELETE',
-                    id: row?.id,
-                  })
-                );
-                setOpenDelete(false);
-              }
-            });
-        }
-      }, [isConfirm]);
-    
-    const handleMenu = (event) => {
-        setMenu(event.currentTarget);
-        // handleRefresh()
-    };
+      return () => {
+        document.head.removeChild(style);
+      };
+    }, []);
 
-    const handleShareWithPatient = () => {
-      setShow(true);
-    };
+    return (
+      <div ref={ref} className="print-container">
+        <TemplatePDFPrint templateData={templateData} printedName={printedName} />
+      </div>
+    );
+  });
+
+  useEffect(() => {
+    if (isConfirm) {
+      // dispatch(DeleteTreatmentNote(row?.id))
+      dispatch(DeletePatientTemplate(row?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (singleNoteId) {
+              handleRefresh();
+            }
+            // dispatch(handleTreatmentNoteList({ type: 'delete', id: row?.id }));
+            dispatch(
+              handleApptAttendanceForm({
+                check: 'DELETE',
+                id: row?.id,
+              })
+            );
+            setOpenDelete(false);
+          }
+        });
+    }
+  }, [isConfirm]);
+
+  const handleMenu = (event) => {
+    setMenu(event.currentTarget);
+    // handleRefresh()
+  };
+
+  const handleShareWithPatient = () => {
+    setShow(true);
+  };
   return (
-      <>
-          <Box
-              sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-              }}
-          >
-            
-              <IconButton onClick={(event) => {
-                  handleMenu(event);
+    <>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
 
-              }}>
-                  <MoreVert />
-              </IconButton>
+        <IconButton onClick={(event) => {
+          handleMenu(event);
 
-              {menu && (
-                (row.practitioner_status !== 'Approved' && row.share_status !== 'Approved') &&
-                  <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-                    {(row.practitioner_status === 'Draft' && row.share_status === 'Draft') &&
-                      <MenuItem 
-                        onClick={() => handleShareWithPatient()}
-                        sx={menuItemStyle} 
-                      >
-                        <ShareIcon sx={{ mr: 1 }}/> Share
-                      </MenuItem>
-                    }
-                      {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
-                      {/* {(isEditAssetForm || row?.share_status === 'Approved') && */}
-                      {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
-                        <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)}>
-                          <Edit sx={{ mr: 1 }} /> Edit
-                        </MenuItem>
-                      }
-                      {/* {row?.clinic_note_status !== 'Finalize' &&  */}
-                      {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
-                      <MenuItem onClick={() => {
-                          setOpenDelete(true);
-                      }} sx={menuItemStyle} ><Delete sx={{ mr: 1 }} /> Delete</MenuItem>
-                      {/* } */}
-                  </DropDown>
-              )}
-              
-              <Box 
-                sx={{
-                  visibility: row.practitioner_status === 'Approved' || row.share_status === 'Approved' ? 'unset' : 'hidden',
-                }}
+        }}>
+          <MoreVert />
+        </IconButton>
+
+        {menu && (
+          (row.practitioner_status !== 'Approved' && row.share_status !== 'Approved') &&
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            {(row.practitioner_status === 'Draft' && row.share_status === 'Draft') &&
+              <MenuItem
+                onClick={() => handleShareWithPatient()}
+                sx={menuItemStyle}
               >
-                <Stack direction="row" justifyContent="center" spacing={1.5}>
-                  <IconButton
-                    onClick={() => handleOpen(row)}
-                    sx={{
-                      ':hover': {
-                        color: (t) => t.palette.primary.main,
-                      },
-                    }}
-                  >
-                    <LocalPrintshopTwoToneIcon />
-                  </IconButton>
-                </Stack>
-              </Box>
-                
-              
-              {openDelete && (
-                    <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-                        <Typography align="center" fontSize={18}>
-                            {t('delete_confirmation_msg')}
-                        </Typography>
-                    </MuiModal>
-              )}
-              <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={row} businessUnitId={businessUnitId}/>
-              <div style={{ display: "none" }}>
-              <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
-              </div>
-          </Box>
-      </>
+
+                <ShareIcon sx={{ mr: 1 }} /> Share
+              </MenuItem>
+            }
+            {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
+            {/* {(isEditAssetForm || row?.share_status === 'Approved') && */}
+            {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
+              <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)}>
+                <Edit sx={{ mr: 1 }} /> Edit
+              </MenuItem>
+            }
+            {/* {row?.clinic_note_status !== 'Finalize' &&  */}
+
+            {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
+            <MenuItem sx={menuItemStyle} onClick={() => handleOpen(row)} >
+              <LocalPrintshopTwoToneIcon sx={{ mr: 1 }} /> Print
+            </MenuItem>
+            <MenuItem onClick={() => {
+              setOpenDelete(true);
+            }} sx={menuItemStyle} >
+              <Delete sx={{ mr: 1 }} /> Delete</MenuItem>
+            {/* } */}
+          </DropDown>
+        )}
+        {/* 
+        <Box>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleOpen(row)}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+        </Box> */}
+
+
+        {openDelete && (
+          <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center" fontSize={18}>
+              {t('delete_confirmation_msg')}
+            </Typography>
+          </MuiModal>
+        )}
+        <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={row} businessUnitId={businessUnitId} />
+        <div style={{ display: "none" }}>
+          <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+        </div>
+      </Box>
+    </>
   )
 }
 
 export default ClinicalTreatmentTableAction
 
 const menuItemStyle = {
-    ":hover": {
-        color: t => t.palette.primary.main,
-        fontWeight:"semibold",
-    }
+  ":hover": {
+    color: t => t.palette.primary.main,
+    fontWeight: "semibold",
+  }
 }

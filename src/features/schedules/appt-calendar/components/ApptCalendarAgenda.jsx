@@ -50,7 +50,20 @@ const AgendaTable = ({ tableData }) => {
 
               const pText = (
                 <>
-                  {`${row?.appt_status_information?.name || ''}: ${pName}, ${t('service_type')}: ${row?.service_type_information?.name || ''}, `}
+                  {`Appt - ${row?.appointment_id} , ${row?.appt_status_information?.name || ''}: ${pName}, ${t('service_type')}: ${row?.service_type_information?.name || ''} , `}
+                  {row?.is_recurring_appt && (
+                    <HtmlTooltip
+                      title={
+                        <Typography color="inherit" variant="caption">
+                          Recurring Appointment
+                        </Typography>
+                      }
+                    >
+                      <IconButton size="small">
+                        ®
+                      </IconButton>
+                    </HtmlTooltip>
+                  )}
                   <span
                     style={{
                       color: row?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',

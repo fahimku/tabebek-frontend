@@ -85,7 +85,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
   const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
-
+  console.log({ id: calSlotObj?.waiting_appt_id })
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),
@@ -95,7 +95,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_status: watch('appointment_status')?.id,
   };
 
-  console.log({ aptRecurringweek: aptRecurringweek?.some(item => item.status === true) });
 
   const isSelectedDay = aptRecurringweek?.some(item => item.status === true);
 
@@ -340,6 +339,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn('Practitioner not available.');
       return;
     }
+
+
+
     const isBlocked = isRangeBlocked(
       convertTimeToISO(watch('start_time')),
       convertTimeToISO(watch('end_time')),
@@ -1057,7 +1059,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           {!viewOnly && (
             <Button
               variant="outlined"
-              disabled={btnLoading}
+              disabled={btnLoading || singleApptData?.appt_status_information?.is_cancelled}
               type="submit"
               sx={{
                 width: '6rem',
