@@ -27,6 +27,17 @@ export const GetSOInsuranceServices = createAsyncThunk('SOInsurance/GetSOInsuran
 
   return result;
 });
+export const FilterChiefComplaint = createAsyncThunk('SOInsurance/FilterChiefComplaint', async (body) => {
+  let result = await AsyncInstance.post(`filter-chief-complaint`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetSOInsurancePackages = createAsyncThunk('SOInsurance/GetSOInsurancePackages', async (body) => {
   let result = await AsyncInstance.post(`branch-insuarnce-packages`, body)

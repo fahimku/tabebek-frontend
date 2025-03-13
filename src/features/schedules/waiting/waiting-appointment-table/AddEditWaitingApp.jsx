@@ -238,8 +238,10 @@ const AddEditWaitingApp = ({
                 })
               )
                 .unwrap()
-                .then(({ data, success }) => {
-                  if (success) setValue('speciality_id', data.data[1] || '');
+                .then(({ data }) => {
+                  if (data?.success) {
+                    setValue("speciality_id", data?.data[0])
+                  };
                 });
             }}
             list={calendarStaffList}

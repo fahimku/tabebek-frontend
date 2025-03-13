@@ -88,6 +88,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const [show, setShow] = useState(false);
   const [ApptSlotData, setApptSlotData] = useState([]);
   const [avaliblityBreakTime, setAvailabiltyBreakTime] = useState(false)
+  const [data, setData] = useState([])
 
   useEffect(() => {
     if (singleBreakData?.id) {
@@ -98,9 +99,13 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       setValue('repeat_event', singleBreakData.repeat_event);
       setValue('staff_id', singleBreakData.staff_information);
       changeBreakTime();
+
+
+
     }
   }, [singleBreakData]);
 
+  console.log({ slots })
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -176,7 +181,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           end_time: '00:15 AM',
           duration: 15,
           reason: '',
-          color: '#ff4d4dad',
+          color: '#000',
         },
       })
     );
@@ -215,21 +220,45 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     handleRepeatBreakAvailability(arr, watch('end_date'));
   }
 
-  const handleBreakDays = (newValue, index) => {
-    // Update Redux state first
-    dispatch(handleDays({
-      check: 'add',
-      newValue,
-      index,
-    }));
+  const mergeUniqueBreakDates = (existing = [], newData = []) => {
+    const dateMap = new Map();
 
-    // Use updated state from Redux after dispatch
-    const updatedWeekArr = weekArr.map((day, i) =>
+    // Add existing day_event items first
+    existing.forEach(item => {
+      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
+      dateMap.set(dateKey, {
+        ...item,
+        break_date: moment(item.break_date).toDate(),
+      });
+    });
+
+    // Override with new recurring data
+    newData.forEach(item => {
+      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
+      dateMap.set(dateKey, {
+        ...item,
+        break_date: moment(item.break_date).toDate(),
+      });
+    });
+
+    return Array.from(dateMap.values());
+  };
+
+  const handleBreakDays = (newValue, index) => {
+    dispatch(handleDays({ check: 'add', newValue, index }));
+
+    // Get current state
+    const updatedDays = weekArr.map((day, i) =>
       i === index ? { ...day, status: newValue } : day
     );
 
-    // Calculate availability with updated days array
-    handleRepeatBreakAvailability(updatedWeekArr, watch('end_date'));
+    // Always include start date's day
+    const startDay = moment(watch('start_date')).format('dddd');
+    const finalDays = updatedDays.map(day =>
+      day.day === startDay ? { ...day, status: true } : day
+    );
+
+    handleRepeatBreakAvailability(finalDays, watch('end_date'));
   };
 
   const handleRepeatBreakAvailability = (daysArr, endDate) => {
@@ -241,20 +270,24 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       status: day.day === startDay ? true : day.status
     }));
 
-    // Check if any days are selected (will always include start day)
-    const hasSelectedDays = updatedDaysArr.some(d => d.status);
+    // Check if only the start day is selected
+    const selectedDays = updatedDaysArr.filter(day => day.status);
+    const isOnlyStartDaySelected = selectedDays.length === 1 &&
+      selectedDays[0].day === startDay;
 
-    const finalDaysArr = hasSelectedDays
-      ? updatedDaysArr
-      : handleDefaultDaySelection();
+    console.log({ isOnlyStartDaySelected })
+    console.log({ daysArr: !weekArr?.some(day => day?.status === true) });
+    console.log({ weekArr });
+
 
     dispatch(handleBreakRecurring({
       check: 'RECURRTABLE',
       startDate: watch('start_date'),
-      endDate: endDate,
-      daysArr: finalDaysArr,
+      endDate: isOnlyStartDaySelected ? watch("start_date") : watch("end_date"),
+      daysArr: updatedDaysArr,
     }));
   };
+
 
   const handleDefaultDaySelection = () => {
     const targetDate = watch('start_date')
@@ -319,6 +352,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     return { newArr, blockArr };
   };
 
+  console.log({ selectedBreakTime })
+
   const handleSaveBreak = (data) => {
     if (slots.length === 0) {
       return toast.warn('Please enter time slot!');
@@ -328,6 +363,9 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     }
     if (!data?.start_date) {
       return toast.warn('Please enter valid start date!');
+    }
+    if (slots.some(item => !item.reason || item.reason.trim() === "")) {
+      return toast.warn("Please, enter a reason for all time slots!");
     }
     const wekArr = [];
     if (data?.repeat_event) {

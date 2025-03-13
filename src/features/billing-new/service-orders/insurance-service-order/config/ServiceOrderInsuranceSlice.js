@@ -27,6 +27,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     insSelectedItems: [],
     soInsuranceServices: [],
     soInsurancePackages: [],
+    filterChiefComplaintData: [],
     insSOFooterObj: null,
     insSOObj: null,
     insStaffList: [staffObj],
@@ -560,6 +561,11 @@ const ServiceOrderInsuranceSlice = createSlice({
     ['SOInsurance/GetSOInsPkgServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.soInsPkgServices = data;
+      }
+    },
+    ['SOInsurance/FilterChiefComplaint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.filterChiefComplaintData = data?.data;
       }
     },
     ['SOInsurance/CreateInsSO/fulfilled']: (_, { payload: { data, status } }) => {

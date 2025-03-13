@@ -218,7 +218,7 @@ const TableApptType = ({ row }) => {
         <HtmlTooltip
           title={
             <Typography color="inherit" variant="caption">
-              Recurring Appointment
+              Repeat appointment
             </Typography>
           }
         >
@@ -472,9 +472,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           navigate(`/patient/update/${row?.patient_id}`);
         }}
       >
-        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
-        } ${row?.patient_information?.family_name || ''}`}
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+          } ${row?.patient_information?.family_name || ''}`}
       </Box>
     );
 
@@ -651,8 +650,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       grow: 4,
       cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
         } ${row?.patient_information?.family_name || ''}`,
     },
     {

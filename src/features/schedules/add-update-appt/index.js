@@ -126,7 +126,7 @@ const AddUpdateAppt = () => {
           setValue('speciality_id', spData);
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
-          setValue('visit_type', newObj?.visit_type);
+          setValue('visit_type', newObj?.visit_type || watch('visit_type'));
           setValue('telehealth_status', newObj?.telehealth_status);
           setValue('start_time', fTimeString(newObj?.start_time));
           setValue('send_email', newObj?.patient_information?.send_email || false);
@@ -236,7 +236,7 @@ const AddUpdateAppt = () => {
     setValue('patient_id', apptModalDetails?.patient_id);
     setValue('patient_type', apptModalDetails?.patient_type);
     setValue('date', apptModalDetails?.date);
-    setValue('visit_type', apptModalDetails?.visit_type);
+    setValue('visit_type', apptModalDetails?.visit_type || watch('visit_type'));
     setValue('start_time', apptModalDetails?.start_time);
     setValue('duration', apptModalDetails?.duration);
     setValue('end_time', apptModalDetails?.end_time);
@@ -250,7 +250,7 @@ const AddUpdateAppt = () => {
     dispatch(GetApptStatus('Create Appointment'))
       ?.unwrap()
       .then(({ data }) => {
-        setValue('  ', data?.data[0] || null);
+        setValue('appointment_status', data?.data[0] || null);
       });
     dispatch(GetApptServiceType())
       ?.unwrap()
@@ -294,7 +294,7 @@ const AddUpdateAppt = () => {
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
       setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
       // console.log('12345678');
-      // if (viewType === 'week') {
+      if (viewType === 'week') {
         dispatch(
           GetApptStaffSp({
             date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
@@ -314,7 +314,7 @@ const AddUpdateAppt = () => {
               );
             }
           });
-      // } else {
+      } else {
         // dispatch(
         //   handleStaffRosterBreak({
         //     type: 'list',
@@ -322,7 +322,7 @@ const AddUpdateAppt = () => {
         //     obj: staffRosterObj,
         //   })
         // );
-      // }
+      }
     }
   };
 
@@ -338,7 +338,7 @@ const AddUpdateAppt = () => {
           setValue('staff_id', newObj?.staff_id);
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
-          setValue('visit_type', newObj?.visit_type);
+          setValue('visit_type', newObj?.visit_type || watch('visit_type'));
           setValue('speciality_id', newObj?.speciality_information);
           setValue('telehealth_status', newObj?.telehealth_status);
           setValue('start_time', fTimeString(newObj?.start_time));
@@ -385,16 +385,7 @@ const AddUpdateAppt = () => {
           if (newObj?.recuring_appointment?.appointments?.length > 0) {
             setValue('repeat_appt', true);
           }
-          dispatch(
-            handleStaffRosterBreak({
-              type: 'breakArr',
-              obj: newObj?.roster_info,
-            })
-          );
 
-          if (newObj?.staff_id?.allow_multiple_appointments == 0) {
-            dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
-          }
           dispatch(GetApptStaff())
             .unwrap()
             .then(({ data }) => {
@@ -416,15 +407,15 @@ const AddUpdateAppt = () => {
                         speciality_name: newObj?.speciality_information?.name,
                         sub_specialities: [newObj?.sub_speciality_information],
                       };
-                      console.log({ spData });
+                      console.log({ spData: result?.data?.data });
                       setValue('speciality_id', spData || null);
-                      // console.log(data);
-                      dispatch(
-                        handleStaffRosterBreak({
-                          type: 'breakArr',
-                          obj: data?.roster_info,
-                        })
-                      );
+                      console.log(data);
+                      // dispatch(
+                      //   handleStaffRosterBreak({
+                      //     type: 'breakArr',
+                      //     obj: data?.roster_info,
+                      //   })
+                      // );
                     }
                   });
               }

@@ -76,9 +76,8 @@ const PatientProfileMergeModal = ({ open, close, singlePatientView }) => {
                 </Grid>
                 <Grid item xs={12}>
                     <Typography color="primary">
-                        <span style={{ color: "#000" }}>You are about to permanently merge and all its contents.
-                            You will not be able to recover this file.{' '}</span>
-                        <strong >This operation can't be undone.</strong>
+                        <span style={{ color: "#000" }}>You are about to permanently merge this file and all its contents. You will not be able to recover this file.</span>
+                        <strong > This operation can't be undone.</strong>
                     </Typography>
                 </Grid>
                 <Box sx={{ display: "flex", alignItems: "center", mt: 2, width: "100%" }}>

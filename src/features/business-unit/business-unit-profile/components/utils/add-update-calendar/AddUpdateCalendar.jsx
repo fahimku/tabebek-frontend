@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
 import { customInput } from 'src/features/comapny-profile/profile.style';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -282,38 +283,34 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={3} xl={2}>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DatePicker
-              label={t('start_date')}
-              name="start_date"
-              inputFormat="dd-MM-yyyy"
-              views={['year', 'month', 'day']}
-              maxDate={end_date}
-              // minDate={end_date}
-              value={start_date}
-              onChange={(newValue) => handleStartDate(newValue)}
-              renderInput={(params) => <TextField sx={customInput} fullWidth size="small" focused {...params} />}
-              shouldDisableDate={shouldDisableStartDate}
-            />
-          </LocalizationProvider>
+          <CustomDatePicker
+            label={t('start_date')}
+            name="start_date"
+            inputFormat="dd-MM-yyyy"
+            views={['year', 'month', 'day']}
+            maxDate={end_date}
+            // minDate={end_date}
+            selected={start_date}
+            onChange={(newValue) => handleStartDate(newValue)}
+            renderInput={(params) => <TextField sx={customInput} fullWidth size="small" focused {...params} />}
+            shouldDisableDate={shouldDisableStartDate}
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={3} xl={2}>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DatePicker
-              label={t('end_date')}
-              name="end_date"
-              // disablePast
-              inputFormat="dd-MM-yyyy"
-              views={['year', 'month', 'day']}
-              disabled={start_date ? false : true}
-              // maxDate={endMax}
-              minDate={start_date}
-              value={end_date}
-              onChange={(newValue) => handleEndDate(newValue)}
-              renderInput={(params) => <TextField sx={customInput} fullWidth size="small" focused {...params} />}
-              shouldDisableDate={shouldDisableStartDate}
-            />
-          </LocalizationProvider>
+          <CustomDatePicker
+            label={t('end_date')}
+            name="end_date"
+            // disablePast
+            inputFormat="dd-MM-yyyy"
+            views={['year', 'month', 'day']}
+            disabled={start_date ? false : true}
+            // maxDate={endMax}
+            minDate={start_date}
+            selected={end_date}
+            onChange={(newValue) => handleEndDate(newValue)}
+            renderInput={(params) => <TextField sx={customInput} fullWidth size="small" focused {...params} />}
+            shouldDisableDate={shouldDisableStartDate}
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <TextField

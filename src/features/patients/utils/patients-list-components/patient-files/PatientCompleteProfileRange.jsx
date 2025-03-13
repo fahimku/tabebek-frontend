@@ -1,15 +1,27 @@
 import { Info } from "@mui/icons-material";
 import { Box, IconButton, LinearProgress, Tooltip, Typography } from "@mui/material";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux"; // Import useSelector
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const PatientCompleteProfileRange = ({ row }) => {
+
+    const dispatch = useDispatch();
+
     const [completeProfileRange, setCompleteProfileRange] = useState(0);
-    const [missingFields, setMissingFields] = useState([]); // To track missing fields
+    const [missingFields, setMissingFields] = useState([]);
+
+    // Get patientRequiredFieldsSett from Redux store
+    const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
+
+
 
     useEffect(() => {
+
         if (row) {
-            // Map field names to corresponding values from the `row` object
-            const fieldMappings = {
+            // Basic required fields from row object
+            let fieldMappings = {
                 "First Name": row?.first_name,
                 "Family Name": row?.family_name,
                 "Title (Salutation)": row?.salutation,
@@ -20,12 +32,20 @@ const PatientCompleteProfileRange = ({ row }) => {
                 "Bill Type": row?.bill_type,
             };
 
+            // Conditionally add 'Language' and 'Country' if required in settings
+            if (patientRequiredFieldsSett?.language) {
+                fieldMappings["Language"] = row?.language;
+            }
+            if (patientRequiredFieldsSett?.country) {
+                fieldMappings["Country"] = row?.country;
+            }
+
             // Identify missing fields
             const missing = Object.entries(fieldMappings)
-                .filter(([_, value]) => !value) // Find fields with falsy values
-                .map(([field]) => field); // Extract the field names
+                .filter(([_, value]) => !value) // Find empty fields
+                .map(([field]) => field); // Extract field names
 
-            // Calculate completeness percentage
+            // Calculate progress percentage
             const totalFields = Object.keys(fieldMappings).length;
             const filledFields = totalFields - missing.length;
             const completeness = Math.round((filledFields / totalFields) * 100);
@@ -34,8 +54,9 @@ const PatientCompleteProfileRange = ({ row }) => {
             setCompleteProfileRange(completeness);
             setMissingFields(missing);
         }
-    }, [row]);
+    }, [row, patientRequiredFieldsSett]); // Recalculate if Redux state changes
 
+    // Dynamic color changes based on completion percentage
     const pColor =
         completeProfileRange <= 30 ? "#ff6f61" : completeProfileRange <= 80 ? "#1e88e5" : "#43a047";
     const sColor = completeProfileRange <= 60 ? "#555" : "#fff";
@@ -44,16 +65,15 @@ const PatientCompleteProfileRange = ({ row }) => {
         <>
             {completeProfileRange < 100 && (
                 <IconButton size="small">
-                    <Tooltip 
+                    <Tooltip
                         placement="bottom"
-                        
                         title={
                             missingFields.length > 0 ? (
-                                <Box sx={{ color: "red" }} >
+                                <Box sx={{ color: "red" }}>
                                     The Missing fields are:
                                     <br />
                                     {missingFields.map((field, index) => (
-                                        <Box sx={{ml:1}}  key={index}>
+                                        <Box sx={{ ml: 1 }} key={index}>
                                             - {field}
                                             <br />
                                         </Box>
@@ -67,7 +87,7 @@ const PatientCompleteProfileRange = ({ row }) => {
                 </IconButton>
             )}
 
-            <Box sx={{minWidth:"4rem", width:"5rem" ,  maxWidth:"5rem" ,position: "relative", padding: "10px 0" }}>
+            <Box sx={{ minWidth: "4rem", width: "5rem", maxWidth: "5rem", position: "relative", padding: "10px 0" }}>
                 {/* Linear Progress Bar */}
                 <LinearProgress
                     variant="determinate"
@@ -75,15 +95,14 @@ const PatientCompleteProfileRange = ({ row }) => {
                     sx={{
                         height: 20,
                         borderRadius: 5,
-                        backgroundColor: "#fff", // Gray for unfilled part
+                        backgroundColor: "#fff",
                         border: "1px solid #d4d4d4",
                         "& .MuiLinearProgress-bar": {
-                            transform:
-                                completeProfileRange > 0
-                                    ? `translateX(-${100 - completeProfileRange}%) !important`
-                                    : 0,
-                            backgroundColor: pColor, // Dynamic color for filled portion
-                            transition: "width 0.5s ease-in-out", // Smooth animation when filling
+                            transform: completeProfileRange > 0
+                                ? `translateX(-${100 - completeProfileRange}%) !important`
+                                : 0,
+                            backgroundColor: pColor,
+                            transition: "width 0.5s ease-in-out",
                         },
                     }}
                 />

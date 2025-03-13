@@ -55,7 +55,7 @@ const AgendaTable = ({ tableData }) => {
                     <HtmlTooltip
                       title={
                         <Typography color="inherit" variant="caption">
-                          Recurring Appointment
+                          Repeat appointment
                         </Typography>
                       }
                     >

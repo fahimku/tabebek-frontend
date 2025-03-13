@@ -39,6 +39,7 @@ const PatientFilesTable = ({
     'Religion',
     'Profession',
     'Language',
+    "File Merge",
     'Marital status',
   ]);
 
