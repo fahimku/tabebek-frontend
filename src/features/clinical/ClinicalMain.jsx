@@ -562,6 +562,8 @@ const ClinicalMain = () => {
                         <TableCell>
                           {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
                         </TableCell>
+                        <TableCell>{<TableApptType row={item} />}</TableCell>
+                        <TableCell>{item?.service_type_information?.name || ''}</TableCell>
                         <TableCell
                           sx={{
                             fontSize: '14px',
@@ -581,7 +583,17 @@ const ClinicalMain = () => {
                           <Box sx={pStrStyle}>
                             <p>
                               {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
-                                } ` || ''}
+                                } ` || ''}<br />
+                                <Typography
+                                  component="span"
+                                  sx={{
+                                    color: (t) => t.palette.primary.main,
+                                    fontWeight: 'bold',
+                                    fontSize: '13px',
+                                  }}
+                                >
+                                  {item?.patient_information?.phone || ''}
+                                </Typography>
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>
@@ -593,9 +605,9 @@ const ClinicalMain = () => {
                             : ''}
                         </TableCell>
                         <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
-                        <TableCell>{item?.service_type_information?.name || ''}</TableCell>
+                        
                         {/* <TableCell>{item?.appointment_id || ''}</TableCell>  */}
-                        <TableCell>{<TableApptType row={item} />}</TableCell> 
+                         
                         <TableCell>{item?.staff_information?.name || ''}</TableCell>
                         <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
                         <TableCell>{item?.duration || ''}</TableCell>
@@ -719,12 +731,12 @@ export default ClinicalMain;
 const tableHead = [
   '',
   'Date',
-  'Name',
+  'Appt. ID',
+  'Service',
+  'Patient',
   'Gender',
   'Age',
   'Patient Type',
-  'Service Type',
-  'Appt. ID',
   // 'visit Id',
   // 'Visit Time',
   'Practitioner',

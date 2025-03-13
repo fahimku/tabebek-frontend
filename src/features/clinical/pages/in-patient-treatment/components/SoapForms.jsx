@@ -121,7 +121,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('subjective_soap')}f
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Subjective')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Subjective')}:</Typography>
         <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
@@ -151,7 +151,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('objective_soap')}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Objective')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Objective')}:</Typography>
         <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
@@ -181,7 +181,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('assessment_soap')}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Assessment')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Assessment')}:</Typography>
         <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
@@ -211,7 +211,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('plan_soap')}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "13px" }}>{t('Plan')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Plan')}:</Typography>
         <StyledQuillWrapper>
         <ReactQuill
           ref={reactQuillRef} // Correctly passing ref
