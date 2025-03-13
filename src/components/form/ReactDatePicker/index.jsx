@@ -8,12 +8,12 @@ import { Box, FormHelperText } from '@mui/material';
 import styled from '@emotion/styled';
 
 const CustomDatePicker = (props) => {
-  const { label, formik, id,isTable, ...other } = props;
+  const { label, formik, id,isTable, language, ...other } = props;
   const isClr = formik?.touched?.[id] && formik?.errors?.[id];
 
   return (
     <>
-      <CustomDPWrapper color={isClr ? '#FF4842' : ''} isTable={isTable} >
+      <CustomDPWrapper color={isClr ? '#FF4842' : ''} isTable={isTable} language={language}>
         {!isTable && <label className="custom-date-picker-label focused">{label}</label>}
         <DatePicker
           {...props}
@@ -29,7 +29,21 @@ const CustomDatePicker = (props) => {
           todayButton="Today"
           isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
           icon={<InsertInvitationIcon />}
-          
+          popperPlacement={language === "arabic" || language === 'english' ? "bottom" : "bottom-start"}
+          // popperModifiers={language === "arabic" ? [
+          //   {
+          //     name: "preventOverflow",
+          //     options: {
+          //       boundary: "window",  // Ensures it doesn't get cut off
+          //     },
+          //   },
+          //   {
+          //     name: "flip",
+          //     options: {
+          //       fallbackPlacements: ["bottom"],  // Keeps it below
+          //     },
+          //   },
+          // ] : []} // No extra modifiers for other languages
         
         />
       </CustomDPWrapper>
@@ -55,7 +69,7 @@ CustomDatePicker.defaultProps = {
   onBlur: () => null,
 };
 
-export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
+export const CustomDPWrapper = styled(Box)(({ theme, color , isTable, language}) => ({
   position: 'relative !important',
   input: { fontSize: '12px !important' },
   '.custom-date-picker-label': {
@@ -160,8 +174,8 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
   },
   '.date-picker-icon .MuiSvgIcon-root': { fontSize: '1.2rem !important' },
   '.react-datepicker__close-icon': {
-    left: theme.direction === 'rtl' ? `0 !important` : '',
-    right: theme.direction === 'ltr' ? `0 !important` : '',
+    left: language === "arabic" ? '10px !important' : theme.direction === 'rtl' ? `0 !important` : '',  
+    right: language === "arabic" ? 'unset !important' : theme.direction === 'ltr' ? `0 !important` : '',  
   },
   '.react-datepicker__close-icon::after': {
     backgroundColor: '#ffffff !important',
@@ -169,5 +183,8 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
     fontSize: '1rem !important',
     width: '27px !important',
     height: '25px !important',
+  },
+  '.react-datepicker__calendar-icon': {
+    visibility: language === "arabic" ? "hidden" : "visible",
   },
 }));
