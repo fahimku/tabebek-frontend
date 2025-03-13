@@ -126,6 +126,9 @@ const AddUpdateApptSlice = createSlice({
     handleDeleteUsedServiceInAppt: (state, { payload }) => {
       state.singlebillApptUsedList = state.singlebillApptUsedList?.filter((_, index) => index !== payload);
     },
+    resetAptRecurringWeek: (state, payload) => {
+      state.aptRecurringweek = recurWeek;
+    },
     handleNote: (state, { payload }) => {
       var arr = [...state.notes];
       if (payload?.check === 'EDIT_NOTE') {
@@ -1110,6 +1113,7 @@ export const {
   handleApptIcdCode,
   handleApptBulk,
   handleAppointmentRepeatSaving,
+  resetAptRecurringWeek,
   handleChangeAppointmentStatus,
   handleNote,
 } = AddUpdateApptSlice.actions;

@@ -319,7 +319,7 @@ const InsuranceSODetails = () => {
           <InsuranceProvisionalDiagnosis />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <InsuranceSOCheifComplaint control={control} />
+          <InsuranceSOCheifComplaint control={control} setValue={setValue} />
         </Grid>
         <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
         {/* {soPatient?.so_type === 'Multiple' ? (

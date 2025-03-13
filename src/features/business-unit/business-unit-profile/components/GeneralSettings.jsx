@@ -50,6 +50,7 @@ const GeneralSettings = () => {
   const { business_unit_general_settings } = roleHasPermissionList;
   const { autoLogout, dateFormat, pastAppointment } = BUGenSettingsObjsList;
 
+
   useEffect(() => {
     if (BUGenSettingsObjsList?.length === 0) {
       dispatch(GetBUGenSettingsObjs());
@@ -58,12 +59,12 @@ const GeneralSettings = () => {
       dispatch(GetGeneralSettings(id || singleBusinessUnitData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setValue('date_format', Number(data?.date_format));
+          setValue('date_format', Number(data?.date_format) || '');
           setValue('tax_id_length', data?.tax_id_length);
           setValue('registration_number_length', data?.registration_number_length);
           setValue('mobile_number_length', data?.mobile_number_length);
-          setValue('auto_logout_time', data?.auto_logout_time);
-          setValue('past_time_appointments', data?.past_time_appointments);
+          setValue('auto_logout_time', data?.auto_logout_time || "");
+          setValue('past_time_appointments', data?.past_time_appointments || "");
           setValue('registration_consent_from', data?.registration_consent_from);
           setValue('dispaly_in_online_booking', data?.dispaly_in_online_booking);
           setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
@@ -124,7 +125,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value=""  >Choose</MenuItem>
               {dateFormat?.map((item) => (
                 <MenuItem value={item?.id || watch('date_format')}>{item.title}</MenuItem>
               ))}
@@ -135,6 +136,7 @@ const GeneralSettings = () => {
               label={t('tax_id_length')}
               name="tax_id_length"
               control={control}
+              placeholder="123456"
               rules={{
                 required: false,
               }}
@@ -144,6 +146,7 @@ const GeneralSettings = () => {
             <MuiTextField
               label={t('reg_number_length')}
               name="registration_number_length"
+              placeholder="123456"
               control={control}
               rules={{
                 required: false,
@@ -154,6 +157,7 @@ const GeneralSettings = () => {
             <MuiTextField
               label={t('mobile_number_length')}
               name="mobile_number_length"
+              placeholder="123456"
               control={control}
               rules={{
                 required: false,
@@ -169,7 +173,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value=""  >Choose</MenuItem>
               {autoLogout?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
@@ -184,21 +188,11 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value=""  >Choose</MenuItem>
               {pastAppointment?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
             </MuiSelect>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <MuiTextField
-              label={t('Registration Consent Form')}
-              name="registration_consent_from"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
           </Grid>
           <Grid item xs={12} container>
             <Grid item xs={12} md={6} sx={itemStyle}>

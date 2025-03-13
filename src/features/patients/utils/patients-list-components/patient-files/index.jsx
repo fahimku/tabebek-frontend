@@ -6,6 +6,8 @@ import { GetPatients } from 'src/features/patients/config/PatientApi';
 import { debounceFunc } from 'src/constants/helper';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+
 import PatientFilesTable from './PatientFilesTable';
 
 const PatientFiles = ({ search, setSearch }) => {
@@ -35,6 +37,9 @@ const PatientFiles = ({ search, setSearch }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          dispatch(GetPatientSettings({
+            "keyword": "required_field"
+          }))
           setLoading(false);
           setTotalRows(data?.total_rows);
         } else {
@@ -92,10 +97,10 @@ const PatientFiles = ({ search, setSearch }) => {
     />
   );
   return (
-    <> 
+    <>
       <PatientFilesTable
         loading={loading}
-        filters={filters} 
+        filters={filters}
         searchValue={search}
         tableData={patientsList?.data}
         totalRows={totalRows}
