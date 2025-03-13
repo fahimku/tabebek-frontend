@@ -183,7 +183,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
 
-    if (isShowNotes && !question.questionAns) {
+    if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
     }
     return (
