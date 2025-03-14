@@ -10,12 +10,13 @@ import MuiSelect from 'src/components/form/MuiSelect';
 import { handlePresentIllnessList } from 'src/features/clinical/config/ClinicalSlice';
 import { getToday } from 'src/constants/helper';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AddUpdateIllness = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
-  const { control, handleSubmit, watch, reset } = useForm({
+  const { control, handleSubmit, watch, reset, setValue } = useForm({
     defaultValues: {
       location: '',
       duration: '',
@@ -29,6 +30,9 @@ const AddUpdateIllness = ({ setIsDraft, disabledStatus }) => {
       notes: '',
     },
   });
+
+  console.log(watch(),"watch");
+  
 
   const handlePresentIllness = (data) => {
     reset();
@@ -105,7 +109,7 @@ const AddUpdateIllness = ({ setIsDraft, disabledStatus }) => {
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <MuiDatePicker
+            {/* <MuiDatePicker
               disabled={disabledStatus}
               name="date_of_onset"
               placeholder={'Enter Value...'}
@@ -114,7 +118,20 @@ const AddUpdateIllness = ({ setIsDraft, disabledStatus }) => {
               control={control}
               rules={{
                 required: false,
+              }} 
+            /> */}
+            <CustomDatePicker
+              label={t('date of onset')}
+              name="date_of_onset"
+              selected={watch('date_of_onset')}
+              onChange={(date) => {
+                console.log(date,"date");
+                setValue('date_of_onset', date);
               }}
+              // control={control}
+              // rules={{
+              //   required: false,
+              // }} 
             />
           </Grid>
           <Grid item xs={12} md={4}>
