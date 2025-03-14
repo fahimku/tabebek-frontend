@@ -272,6 +272,22 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       row?.patient_information?.family_name || ''
     } `;
 
+  const invtitle = (row) => {
+    if (row?.invoice_status === 'Draft') {
+      if (row?.section === 'Credit Note') {
+        return `CN-DRFT - ${row?.draft_number}`;
+      } else {
+        return `DRFT - ${row?.draft_number}` || '-';
+      }
+    } else {
+      if (row?.section === 'Credit Note') {
+        return `CN - ${row?.invoice_number}`;
+      } else {
+        return `INV - ${row?.invoice_number}` || '-';
+      }
+    }
+  };
+
   const tableColums = [
     {
       name: t('no'),
@@ -279,9 +295,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       omit: false,
       selector: (row) => (
         <Box className="styledLink" onClick={() => handleNavigate(row)}>
-          {row?.invoice_status !== 'Draft'
-            ? `INV-${row?.invoice_number}`
-            : `${t('drft')} - ${row?.draft_number}` || '-'}
+          {invtitle(row)}
         </Box>
       ),
     },

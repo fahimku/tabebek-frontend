@@ -53,3 +53,16 @@ export const UpdateDraftCreditNote = createAsyncThunk('creditNote/UpdateDraftCre
 
   return result;
 });
+
+export const ApproveDraftCreditNote = createAsyncThunk('creditNote/ApproveDraftCreditNote', async (body) => {
+  let result = await apiInstance
+    .post(`/approve-branch-credit-note/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -63,7 +63,7 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
     dispatch(
       handleCNPkgServices({
         check: 'qty',
-        value: newValue <= row?.actual_quantity ? newValue : 1,
+        value: newValue <= row?.remaining_qty ? newValue : 1,
         index,
       })
     );
@@ -92,12 +92,22 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
     !invoice_service_qty?.add;
   var is_so_return = state?.inv_section === 'So Return' || creditNoteData?.section === 'So Return';
 
+  const handleCalcDiscount = (row) => {
+    var discountAmt = 0;
+    if (row?.discount_type === '%') {
+      discountAmt = `${fNumber(row?.discount)} %`;
+    } else {
+      discountAmt = `${fNumber(row?.discount_amount)} Amt.`;
+    }
+    return discountAmt;
+  };
+
   const tableColums = [
     {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell nocolor value={`${row?.code || ''}` || ''} />,
+      cell: (row) => <CustomTableCell nocolor value={`SER - ${row?.code || ''}` || ''} />,
     },
     {
       name: t('desc'),
@@ -113,7 +123,13 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
       selector: (row) => fNumber(row?.price) || 0,
     },
     {
-      name: t('qty'),
+      name: t('Qty.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.remaining_qty || 0,
+    },
+    {
+      name: t('Refund Qty.'),
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || 0,
@@ -149,43 +165,26 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
-      cell: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
+      selector: (row) => handleCalcDiscount(row) || 0,
+      cell: (row) => handleCalcDiscount(row) || 0,
     },
     {
       name: `${t('vat')}(%)`,
       sortable: false,
       omit: false,
-      selector: (row) => {
-        console.log({ row });
-        return row?.vat || 0;
-      },
+      selector: (row) => row?.vat || 0,
     },
     {
       name: t('vat_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => {
-        // console.log({ row });
-        return fNumber(row?.vat_amount) || 0;
-      },
+      selector: (row) => fNumber(row?.vat_amount) || 0,
     },
     {
       name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
-      selector: (row) => {
-        // console.log(row)
-        return (
-          fNumber(
-            creditNoteData?.vat_exemption_status
-              ? creditNoteData?.bill_type === 'Credit'
-                ? row?.ins_credit_vat_amount + row?.vat_exemption
-                : row?.vat_exemption || 0
-              : 0
-          ) || 0
-        );
-      },
+      selector: (row) => fNumber(row?.vat_exemption) || 0,
     },
     {
       name: t('net_amt'),

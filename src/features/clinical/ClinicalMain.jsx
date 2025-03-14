@@ -361,7 +361,7 @@ const ClinicalMain = () => {
     const handleKeyDown = (event) => {
       if (event.key === 'Enter') {
         event.preventDefault(); // Prevent default form submission behavior
-        handleClinicalFilter()
+        handleClinicalFilter();
       }
     };
 
@@ -469,10 +469,17 @@ const ClinicalMain = () => {
       <Grid container spacing={2}>
         {aptClinicList?.count?.map((item) => {
           return (
-            <Grid item xs={12} md={4} lg={2} xl={1.5} onClick={() => {
-              body.appointment_status = item?.id;
-              dispatch(GetAptClinic(body));
-            }}>
+            <Grid
+              item
+              xs={12}
+              md={4}
+              lg={2}
+              xl={1.5}
+              onClick={() => {
+                body.appointment_status = item?.id;
+                dispatch(GetAptClinic(body));
+              }}
+            >
               <DoctorPatientCard
                 bgcolor={item?.title === filterObj?.appointment_status ? item?.bgColor : ''}
                 color={item?.color || ''}
@@ -517,7 +524,7 @@ const ClinicalMain = () => {
           ))} */}
         </Grid>
 
-        <Grid container spacing={2} marginTop ref={clinicalRef} >
+        <Grid container spacing={2} marginTop ref={clinicalRef}>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <Autocomplete
               size="small"
@@ -667,7 +674,7 @@ const ClinicalMain = () => {
                             },
                           }}
                           onClick={() => {
-                            if (clinical_section_module?.view && !isCancel) {
+                            if (clinical_section_module?.view && (!isCancel || !isEdit)) {
                               dispatch(handleClinicalReset());
                               navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                             }
@@ -675,6 +682,9 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                                item?.patient_information?.family_name || ''
+                              } ` || ''}
                               {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
                                 } ` || ''}<br />
                                 <Typography

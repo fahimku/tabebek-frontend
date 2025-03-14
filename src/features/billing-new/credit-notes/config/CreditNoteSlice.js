@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cnCashItemsCalc } from '../utils';
+import { roundToTwo } from 'src/utils/formatNumber';
 
 const CreditNoteSlice = createSlice({
   name: 'creditNote',
@@ -24,7 +25,6 @@ const CreditNoteSlice = createSlice({
       state.iscnLoading = payload;
     },
     handleCNPkgServices: (state, { payload }) => {
-      console.log({ payload });
       if (payload?.check === 'qty') {
         var newArr = [...state.selectedCNServices];
         newArr[payload?.index].quantity = payload?.value;
@@ -42,9 +42,41 @@ const CreditNoteSlice = createSlice({
   extraReducers: {
     ['creditNote/GetCreditNoteInvData/fulfilled']: (state, { payload }) => {
       if (payload?.status === 200) {
-        state.creditNoteData = payload?.data?.data;
-        state.selectedCNServices = payload?.data?.data?.items;
-        state.allCNServices = payload?.data?.data?.items;
+        var dataObj = payload?.data?.data;
+        var cashRAmt = parseFloat(dataObj?.cash_invoice_information?.receipt_amount || 0);
+        var creditNoteRAmt = parseFloat(dataObj?.credit_note_calculation?.receipt_amount || 0);
+        var receiptAmount = cashRAmt - creditNoteRAmt;
+
+        var cashAdvanceAmt = parseFloat(dataObj?.cash_invoice_information?.credit_applied || 0);
+        var creditNoteAdvanceAmt = parseFloat(dataObj?.credit_note_calculation?.credit_applied || 0);
+        var creditApplied = cashAdvanceAmt - creditNoteAdvanceAmt;
+
+        var cashPendingAmt = parseFloat(dataObj?.cash_invoice_information?.pending_amount || 0);
+        var creditNotePendingAmt = parseFloat(dataObj?.credit_note_calculation?.pending_amount || 0);
+        var pendingAmount = cashPendingAmt - creditNotePendingAmt;
+
+        state.creditNoteData = {
+          ...dataObj,
+          cash_invoice_information: {
+            ...dataObj?.cash_invoice_information,
+            receipt_amount: receiptAmount,
+            credit_applied: creditApplied,
+            pending_amount: pendingAmount,
+          },
+        };
+        var list = dataObj?.items?.map((e) => {
+          const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
+          let discAmt = parseFloat(e?.discount_amount || '0');
+          let itemDiscamt = (discAmt / remainingQty || 0).toFixed(6);
+          return {
+            ...e,
+            quantity: remainingQty,
+            remaining_qty: remainingQty,
+            item_disc_amt: itemDiscamt,
+          };
+        });
+        state.selectedCNServices = list;
+        state.allCNServices = list;
       }
     },
     ['creditNote/CreateCreditNote/fulfilled']: (_, { payload }) => {
@@ -54,12 +86,51 @@ const CreditNoteSlice = createSlice({
     },
     ['creditNote/ViewSingleCreditNote/fulfilled']: (state, { payload }) => {
       if (payload?.status === 200) {
-        state.creditNoteData = payload?.data?.data;
-        state.selectedCNServices = payload?.data?.data?.items;
-        state.allCNServices = payload?.data?.data?.items;
+        var dataObj = payload?.data?.data;
+        var cashRAmt = parseFloat(dataObj?.parent_invoice_information?.cash_invoice_information?.receipt_amount || 0);
+        var creditNoteRAmt = parseFloat(dataObj?.credit_note_calculation?.receipt_amount || 0);
+        var receiptAmount = cashRAmt - creditNoteRAmt;
+
+        var cashAdvanceAmt = parseFloat(
+          dataObj?.parent_invoice_information?.cash_invoice_information?.credit_applied || 0
+        );
+        var creditNoteAdvanceAmt = parseFloat(dataObj?.credit_note_calculation?.credit_applied || 0);
+        var creditApplied = cashAdvanceAmt - creditNoteAdvanceAmt;
+
+        var cashPendingAmt = parseFloat(
+          dataObj?.parent_invoice_information?.cash_invoice_information?.pending_amount || 0
+        );
+        var creditNotePendingAmt = parseFloat(dataObj?.credit_note_calculation?.pending_amount || 0);
+        var pendingAmount = cashPendingAmt - creditNotePendingAmt;
+
+        state.creditNoteData = {
+          ...dataObj,
+          cash_invoice_information: {
+            ...dataObj?.cash_invoice_information,
+            receipt_amount: receiptAmount,
+            credit_applied: creditApplied,
+            pending_amount: pendingAmount,
+          },
+        };
+        var list = dataObj?.items?.map((e) => {
+          const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
+          return {
+            ...e,
+            quantity: e?.quantity,
+            remaining_qty: remainingQty,
+            item_disc_amt: e?.discount_amount,
+          };
+        });
+        state.selectedCNServices = list;
+        state.allCNServices = list;
       }
     },
     ['creditNote/UpdateDraftCreditNote/fulfilled']: (_, { payload }) => {
+      if (payload?.status === 200) {
+        toast.success(payload?.data?.data?.message);
+      }
+    },
+    ['creditNote/ApproveDraftCreditNote/fulfilled']: (_, { payload }) => {
       if (payload?.status === 200) {
         toast.success(payload?.data?.data?.message);
       }

@@ -1,26 +1,18 @@
 import { Grid } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { currentTime, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
-// import {
-//   ApproveDraftCashInvoice,
-//   CreateCashInvoice,
-//   GetServiceOrderInvData,
-//   InvDeliveryNotesItems,
-//   ViewInvoice,
-// } from '../config/CashInvoiceApi';
 import { toast } from 'react-toastify';
-import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
 import { t } from 'i18next';
 import CNCustomer from './CNCustomer';
 import CNPatient from './CNPatient';
 import { handleCNStatus, setCNCustomers, setCNLoading, handleCNPkgServices } from '../config/CreditNoteSlice';
 import {
+  ApproveDraftCreditNote,
   CreateCreditNote,
   GetCreditNoteInvData,
   UpdateDraftCreditNote,
@@ -29,6 +21,7 @@ import {
 import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
 import CreditNoteAssignedItemTable from './CreditNoteAssignedItemTable';
 import CashCNFooter from './CashCNFooter';
+import CNActivityLogs from './CNActivityLogs';
 
 const CreditNoteDetails = () => {
   const dispatch = useDispatch();
@@ -164,7 +157,6 @@ const CreditNoteDetails = () => {
   };
 
   const handleCNFromInv = (id) => {
-    console.log({ state, id });
     reset();
     dispatch(handleCNStatus(true));
     dispatch(GetCreditNoteInvData(id))
@@ -295,6 +287,7 @@ const CreditNoteDetails = () => {
           }
 
           dispatch(setCNCustomers(newObj?.cusotmers));
+          dispatch(setCNLoading(false));
         } else {
           dispatch(setCNLoading(false));
         }
@@ -439,6 +432,7 @@ const CreditNoteDetails = () => {
       if (i?.service_type === 'Service') {
         cnServiceArr.push({
           id: i?.id,
+          order_item_id: i?.order_item_id || '',
           service_id: i?.service_id,
           type: i?.type,
           code: i?.code,
@@ -459,9 +453,9 @@ const CreditNoteDetails = () => {
           before_vat: i?.before_vat,
           patient_share: i?.before_vat,
           vat: i?.vat,
+          vat_amount: i?.vat_amount,
           vat_exemption: i?.vat_exemption,
           net_amount: i?.net_amount,
-          tax: i?.tax || 0,
           service_duration: i?.service_duration,
           no_of_session: i?.no_of_session,
           approval: 'No',
@@ -516,12 +510,43 @@ const CreditNoteDetails = () => {
     return { invType, pairTo };
   };
 
+  const handleCreditAmtCalc = () => {
+    var netAmt = parseFloat(cnFooterObj?.net_amount || 0);
+    const cashInvInfo = creditNoteData?.cash_invoice_information;
+    var receiptAmt = parseFloat(cashInvInfo?.receipt_amount || 0);
+    var advanceAmt = parseFloat(cashInvInfo?.credit_applied || 0);
+    var pendingAmt = parseFloat(cashInvInfo?.pending_amount || 0);
+    var refundAmt = 0;
+    if (pendingAmt >= netAmt) {
+      pendingAmt = netAmt;
+      receiptAmt = 0;
+      advanceAmt = 0;
+      refundAmt = 0;
+    } else {
+      var unSettledAmt = netAmt;
+      if (pendingAmt > 0) {
+        unSettledAmt = netAmt - pendingAmt;
+        if (receiptAmt >= unSettledAmt) {
+          receiptAmt = unSettledAmt;
+          advanceAmt = 0;
+          refundAmt = receiptAmt + advanceAmt;
+        } else {
+          unSettledAmt = unSettledAmt - receiptAmt;
+          if (advanceAmt >= unSettledAmt) {
+            advanceAmt = unSettledAmt;
+          } else {
+            unSettledAmt = unSettledAmt - advanceAmt;
+            if (unSettledAmt > 0) toast.error('calculation error.');
+          }
+          refundAmt = receiptAmt + advanceAmt;
+        }
+      }
+    }
+    return { receiptAmt, advanceAmt, pendingAmt, refundAmt };
+  };
+
   const handleAddUpdateCreditNote = (type) => {
-    var advanceAmt = parseInt(creditNoteData?.cash_invoice_information?.credit_applied || 0);
-    var netAmt = parseInt(cnFooterObj?.net_amount || 0);
-    var receiptAmt = parseInt(creditNoteData?.cash_invoice_information?.receipt_amount || 0);
-    var totalReceived = receiptAmt + advanceAmt; // This is refund amount--> bagicha sir
-    var pendingAmt = netAmt - totalReceived;
+    var netAmt = parseFloat(cnFooterObj?.net_amount || 0);
 
     const { cnServiceArr } = handleSelectedCNItems();
 
@@ -564,10 +589,10 @@ const CreditNoteDetails = () => {
     const body = {
       id,
       obj: {
-        invoice_id: creditNoteData?.id,
-        cash_invoice_id: creditNoteData?.cash_invoice_information?.id,
-        credit_invoice_id: creditNoteData?.credit_invoice_information?.id || '',
-        insurance_invoice_id: creditNoteData?.performa_invoice_information?.id || '',
+        invoice_id: '',
+        cash_invoice_id: '',
+        credit_invoice_id: '',
+        insurance_invoice_id: '',
         appointment_id: '',
         patient_id: creditNoteData?.patient_id || creditNoteData?.patient_information?.id || '',
         patient_type: pType || '',
@@ -575,7 +600,7 @@ const CreditNoteDetails = () => {
         invoice_date: getDateFormate(watch('invoice_date') || getToday()),
         invoice_time: watch('invoice_time'),
         business_unit_id: watch('business_unit_id')?.id || '',
-        is_so: state?.soId ? true : false,
+        is_so: false,
         is_appt: false,
         service_order_services: [],
         invoice_service: [],
@@ -589,12 +614,12 @@ const CreditNoteDetails = () => {
           discount_amount: cnFooterObj?.discount_amount || 0,
           net_before_vat: cnFooterObj?.before_vat || 0,
           tax: cnFooterObj?.vat || 0,
-          net_amount: getFixedAmount(netAmt) || 0,
-          receipt_amount: totalReceived || 0,
-          pending_amount: pendingAmt || 0,
-          refund_amount: totalReceived,
-          citizen_vat_exemption: cnFooterObj?.citizen_vat_exemption || 0,
+          net_amount: netAmt || 0,
+          receipt_amount: 0,
           credit_applied: 0,
+          refund_amount: 0,
+          pending_amount: 0,
+          citizen_vat_exemption: cnFooterObj?.citizen_vat_exemption || 0,
           credit_by_id: null,
           paid_status: '',
           credit_id: insCreditObj?.credit_id || '',
@@ -616,7 +641,7 @@ const CreditNoteDetails = () => {
         activity_log: '',
         practitioners: staffObjArr,
         section: 'Credit Note' || '',
-        invoice_type: pType || '',
+        invoice_type: creditNoteData?.invoice_type || '',
       },
     };
 
@@ -627,11 +652,20 @@ const CreditNoteDetails = () => {
     dispatch(setCNLoading(true));
     if (id) {
       if (type === 'Draft') {
+        const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
+        const pInvInfo = creditNoteData?.parent_invoice_information;
+        body.obj.invoice_id = pInvInfo?.id || '';
+        body.obj.cash_invoice_id = pInvInfo?.cash_invoice_information?.id || '';
+        body.obj.credit_invoice_id = pInvInfo?.credit_invoice_information?.id || '';
+        body.obj.insurance_invoice_id = pInvInfo?.performa_invoice_information?.id || '';
         body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
-        body.obj.is_so = creditNoteData?.is_so || '';
-        body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
-        body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+        body.obj.is_so = creditNoteData?.is_so || false;
+        body.obj.is_appt = creditNoteData?.is_appt || false;
+        body.obj.invoice_information.receipt_amount = receiptAmt;
+        body.obj.invoice_information.credit_applied = advanceAmt;
+        body.obj.invoice_information.refund_amount = refundAmt;
+        body.obj.invoice_information.pending_amount = pendingAmt;
         body.obj.status = type || '';
         // console.log({ body, cnFooterObj });
         // return;
@@ -644,25 +678,32 @@ const CreditNoteDetails = () => {
               dispatch(setCNLoading(false));
             }
           });
-      } else if (creditNoteData?.cash_invoice_information?.id) {
+      }
+      if (type === 'Approved') {
         const { invType, pairTo } = handlePairTo(netAmt);
-        var soStatus = 'Unpaid';
-        if (pendingAmt <= 0) soStatus = 'Paid';
-        else if (pendingAmt >= netAmt) soStatus = 'Unpaid';
-        else if (pendingAmt > 0 && pendingAmt < netAmt) soStatus = 'Partially Paid';
+        const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
+        const pInvInfo = creditNoteData?.parent_invoice_information;
+        body.obj.invoice_id = pInvInfo?.id || '';
+        body.obj.cash_invoice_id = pInvInfo?.cash_invoice_information?.id || '';
+        body.obj.credit_invoice_id = pInvInfo?.credit_invoice_information?.id || '';
+        body.obj.insurance_invoice_id = pInvInfo?.performa_invoice_information?.id || '';
         body.obj.appointment_id = creditNoteData?.appointment_information?.id || '';
-        body.obj.is_so = creditNoteData?.is_so || '';
-        body.obj.invoice_information.paid_status = soStatus;
-        body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
-        body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
-        body.obj.invoice_type = invType;
-        body.obj.pair_to = pairTo;
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+        body.obj.is_so = creditNoteData?.is_so || false;
+        body.obj.is_appt = creditNoteData?.is_appt || false;
+        body.obj.invoice_information.receipt_amount = receiptAmt;
+        body.obj.invoice_information.credit_applied = advanceAmt;
+        body.obj.invoice_information.refund_amount = refundAmt;
+        body.obj.invoice_information.pending_amount = pendingAmt;
+        body.obj.status = type || '';
+        body.obj.invoice_information.paid_status = 'Unpaid';
+        body.obj.invoice_type = invType;
+        body.obj.pair_to = '1';
 
         // approve
-        console.log({ body });
-        return;
-        dispatch(ApproveDraftCashInvoice(body))
+        // console.log({ body });
+        // return;
+        dispatch(ApproveDraftCreditNote(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -672,10 +713,22 @@ const CreditNoteDetails = () => {
           });
       }
     } else {
+      const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
+      body.obj.invoice_id = creditNoteData?.id || '';
+      body.obj.cash_invoice_id = creditNoteData?.cash_invoice_information?.id || '';
+      body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
+      body.obj.insurance_invoice_id = creditNoteData?.performa_invoice_information?.id || '';
       body.obj.appointment_id = creditNoteData?.appointment_id || '';
       body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
+      body.obj.is_so = creditNoteData?.is_so || false;
+      body.obj.is_appt = creditNoteData?.is_appt || false;
+      body.obj.invoice_information.receipt_amount = receiptAmt;
+      body.obj.invoice_information.credit_applied = advanceAmt;
+      body.obj.invoice_information.refund_amount = refundAmt;
+      body.obj.invoice_information.pending_amount = pendingAmt;
       // console.log({ body });
       // return;
+
       dispatch(CreateCreditNote(body?.obj))
         .unwrap()
         .then(({ data }) => {
@@ -738,7 +791,7 @@ const CreditNoteDetails = () => {
               <LoadingButton
                 loading={iscnLoading}
                 type="button"
-                disabled={selectedCNServices?.length === 0 || true}
+                disabled={selectedCNServices?.length === 0}
                 width="9rem"
                 variant="contained"
                 onClick={() => handleAddUpdateCreditNote('Approved')}
@@ -770,12 +823,32 @@ const CreditNoteDetails = () => {
         {/* <Grid item xs={12}>
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid> */}
-        {/* <Grid item xs={12}>
-          <CashInvoiceActivityLogs control={control} viewOnly={viewOnly} />
-        </Grid> */}
+        <Grid item xs={12}>
+          <CNActivityLogs control={control} viewOnly={viewOnly} />
+        </Grid>
       </Grid>
     </>
   );
 };
 
 export default CreditNoteDetails;
+
+// cash receipt amount
+// if (pendingAmt >= netAmt) {
+//   pendingAmt = netAmt;
+//   fRecAmt = 0;
+//   fAdvanceAmt = 0;
+//   fRefundAmt = 0;
+// } else {
+//   var unSettledAmt = netAmt;
+//   if (pendingAmt > 0) {
+//     unSettledAmt = netAmt - pendingAmt;
+//     if (unSettledAmt >= fRecAmt) {
+//       fRecAmt = fRecAmt;
+//       fAdvanceAmt = unSettledAmt - fRecAmt;
+//     } else {
+//       fRecAmt = unSettledAmt;
+//       fAdvanceAmt = 0;
+//     }
+//   }
+// }
