@@ -6,7 +6,7 @@ import { DeleteClinicalTime, GetClinicalTime } from '../config/BusinessUnitApi';
 import PublicHolidayModal from './PublicHolidayModal';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
-import { HeadTitle,  TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { getDateFormate } from '../../../../constants/helper';
 import { useParams } from 'react-router-dom';
@@ -53,9 +53,9 @@ const Calender = () => {
     }
   }, [isConfirm]);
 
-  
 
-  const TableAction = ({item}) => {
+
+  const TableAction = ({ item }) => {
     return (
       <IconButton
         onClick={(event) => {
@@ -74,21 +74,21 @@ const Calender = () => {
 
   const tableColumns = [
     {
-      name:"Special Timing",
+      name: "Special Timing",
       sortable: false,
       omit: false,
       selector: row => <Box className="styledLink" onClick={() => {
-        handleEdit(row); 
-      }} >{ `special timing` || "-" }</Box>
+        handleEdit(row);
+      }} >{`Special timing` || "-"}</Box>
     },
     {
       name: "Description",
       sortable: false,
       omit: false,
       selector: row => `${row.description || "-"}`,
-      
+
     },
-    { 
+    {
       name: "Start Date",
       sortable: false,
       omit: false,
@@ -110,17 +110,17 @@ const Calender = () => {
       name: "End Time",
       sortable: false,
       omit: false,
-      selector:row =>`${row?.end_time}` || "-"
+      selector: row => `${row?.end_time}` || "-"
     },
     {
       name: "Action",
       button: true,
-      allowOverflow:true,
-      cell:row => <TableAction item={row} />
+      allowOverflow: true,
+      cell: row => <TableAction item={row} />
     }
   ]
 
-  
+
 
   return (
     <>
@@ -145,23 +145,23 @@ const Calender = () => {
               )}
             </TitleWrapper>
           </Grid>
-            <Grid item xs={12}>
-              <DataTable
-                data={clinicTimingList?.clinic_timing}
-                columns={tableColumns}
-                pagination
-                paginationComponent={DataTablePagination}
-                progressComponent={<LinearIndeterminate />}
-                direction="auto"
-                fixedHeaderScrollHeight="75vh"
-                responsive
-                subHeaderAlign="right"
-                subHeaderWrap
-                fixedHeader
-                highlightOnHover
-                pointerOnHover
-                customStyles={customStyles}
-              />
+          <Grid item xs={12}>
+            <DataTable
+              data={clinicTimingList?.clinic_timing}
+              columns={tableColumns}
+              pagination
+              paginationComponent={DataTablePagination}
+              progressComponent={<LinearIndeterminate />}
+              direction="auto"
+              fixedHeaderScrollHeight="75vh"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
           </Grid>
         </Grid>
       )}

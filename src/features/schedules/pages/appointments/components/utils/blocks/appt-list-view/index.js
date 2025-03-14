@@ -50,6 +50,7 @@ const ApptListView = () => {
       staff_id: searchApptFilterObj?.staff_id,
       appointment_id: searchApptFilterObj?.appointment_id || '',
       speciality_id: searchApptFilterObj?.sp_id,
+      sub_speciality_id: searchApptFilterObj?.sub_sp_id,
     },
   });
 
@@ -65,11 +66,11 @@ const ApptListView = () => {
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
-    appointment_status: searchApptFilterObj?.appt_status?.id || '',
+    appointment_status: searchApptFilterObj?.appt_status?.id === -1 ? '' : searchApptFilterObj?.appt_status?.id || '',
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || [],
     specialty_id: searchApptFilterObj?.sp_id?.id || '',
-    sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+    sub_speciality_id: searchApptFilterObj?.sub_sp_id?.id !== -1 ? searchApptFilterObj?.sub_sp_id?.id : '',
     appointment_number: watch('appointment_id') || '',
     start_point: 0,
     limit: 20,
@@ -452,11 +453,11 @@ const ApptListView = () => {
           size="small"
           disableClearable
           disablePortal
-          options={[{ id: 999, name: 'All' }, ...apptStatusList]}
+          options={[{ id: -1, name: 'All' }, ...apptStatusList]}
           handleKeyDown={handleKeyDown}
           getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={searchApptFilterObj?.appt_status || { id: 999, name: 'All' }}
+          value={searchApptFilterObj?.appt_status || { id: -1, name: 'All' }}
           onChange={(_, value) => {
             handleApptStatus(value);
           }}

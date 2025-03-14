@@ -30,6 +30,7 @@ import {
   handleCalSlot,
   handleNote,
   handleStaffRosterBreak,
+  resetAptRecurringWeek,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
@@ -75,6 +76,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
+  console.log({ apptStaffRoster })
+
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
@@ -85,7 +88,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
   const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
-
+  console.log({ id: calSlotObj?.waiting_appt_id })
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),
@@ -95,7 +98,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_status: watch('appointment_status')?.id,
   };
 
-  console.log({ aptRecurringweek: aptRecurringweek?.some(item => item.status === true) });
 
   const isSelectedDay = aptRecurringweek?.some(item => item.status === true);
 
@@ -340,6 +342,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn('Practitioner not available.');
       return;
     }
+
+
+
     const isBlocked = isRangeBlocked(
       convertTimeToISO(watch('start_time')),
       convertTimeToISO(watch('end_time')),
@@ -429,7 +434,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           } || null,
         patient_type: data?.patient_type || '',
         bill_type: 'Cash',
-        visit_type: data?.visit_type || '',
+        visit_type: data?.visit_type || visitTypeList[0],
         appointment_status: data?.appointment_status?.id || '',
         appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
         start_time: fTime24(data?.start_time) || '',
@@ -505,7 +510,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           name: watch('name') || '',
           phone: watch('phone') || '',
           country_id: watch('country_id')?.value || '',
-          visit_type: data?.visit_type || '',
+          visit_type: data?.visit_type || visitTypeList[0],
           appointment_status: data?.appointment_status?.id || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
           start_time: fTime24(data?.start_time) || '',
@@ -1029,7 +1034,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 name="repeat_appt"
                 label={t('repeate_this_Appt')}
                 disabled={isRepeatAppt?.id || viewOnly}
-                // changehandler={(e) => handleChargeConsultation(e.target.checked)}
+                changehandler={(e) => {
+                  if (!e.target.checked && recurringList?.length === 0) {
+                    dispatch(resetAptRecurringWeek())
+                  }
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -1045,6 +1054,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               variant="outlined"
               color="error"
               type="button"
+              disabled={singleApptData?.appt_status_information?.is_cancelled}
               sx={{
                 width: '6rem',
                 height: '2.2rem',
@@ -1057,7 +1067,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           {!viewOnly && (
             <Button
               variant="outlined"
-              disabled={btnLoading}
+              disabled={btnLoading || singleApptData?.appt_status_information?.is_cancelled}
               type="submit"
               sx={{
                 width: '6rem',

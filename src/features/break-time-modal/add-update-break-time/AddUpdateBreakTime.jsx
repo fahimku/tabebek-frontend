@@ -88,6 +88,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const [show, setShow] = useState(false);
   const [ApptSlotData, setApptSlotData] = useState([]);
   const [avaliblityBreakTime, setAvailabiltyBreakTime] = useState(false)
+  const [data, setData] = useState([])
 
   useEffect(() => {
     if (singleBreakData?.id) {
@@ -98,9 +99,13 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       setValue('repeat_event', singleBreakData.repeat_event);
       setValue('staff_id', singleBreakData.staff_information);
       changeBreakTime();
+
+
+
     }
   }, [singleBreakData]);
 
+  console.log({ slots })
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -147,10 +152,23 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleStartDate = (date) => {
     setValue('start_date', date);
-    var sDate = moment(date);
-    var eDate = moment(watch('end_date'));
-    if (sDate.isAfter(eDate)) {
-      setValue('end_date', date);
+    const isSingleDay = moment(date).isSame(moment(watch('end_date')));
+
+    if (isSingleDay) {
+      // Force include the selected date's day
+      const startDay = moment(date).format('dddd');
+      const updatedDays = weekArr.map(day => ({
+        ...day,
+        status: day.day === startDay
+      }));
+      dispatch(handleDays({ check: 'updateAll', daysArr: updatedDays }));
+      handleRepeatBreakAvailability(updatedDays, date);
+    } else {
+      const eDate = moment(watch('end_date'));
+      if (moment(date).isAfter(eDate)) {
+        setValue('end_date', date);
+      }
+      handleRepeatBreakAvailability(weekArr, watch('end_date'));
     }
   };
 
@@ -163,7 +181,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           end_time: '00:15 AM',
           duration: 15,
           reason: '',
-          color: '#ff4d4dad',
+          color: '#000',
         },
       })
     );
@@ -182,36 +200,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     changeBreakTime();
   };
 
-  const updateDaysArr = () => {
-    const selectedDate = watch("date") || new Date();
-    const selectedDayName = moment(selectedDate).format('dddd');
-
-    // Check if all days have status as false
-    const allFalse = weekArr.every(day => !day.status);
-
-    if (allFalse) {
-      // Find the index of the day matching selectedDayName
-      const dayIndex = weekArr.findIndex(day => day.day === selectedDayName);
-
-      if (dayIndex !== -1) {
-        // Create a new array with the updated status
-        const updatedDaysArr = weekArr.map((day, index) =>
-          index === dayIndex ? { ...day, status: true } : day
-        );
-
-        console.log("Updated daysArr:", updatedDaysArr);
-        return updatedDaysArr;
-      }
-    }
-
-    return weekArr; // Return original if not all false
-  };
-
-  const updatedate = updateDaysArr();
-
-
   const changeBreakTime = () => {
-    const endDate = watch("repeat_event") ? watch("end_date") : watch("date") || new Date();
+    const endDate = watch("repeat_event") ? watch("end_date") : watch("start_date") || new Date();
     const dayName = moment(endDate).format('dddd');
 
     // Find and select the corresponding day in weekArr
@@ -230,41 +220,77 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     handleRepeatBreakAvailability(arr, watch('end_date'));
   }
 
-  const handleBreakDays = (newValue, index) => {
-    // Update Redux state first
-    dispatch(handleDays({
-      check: 'add',
-      newValue,
-      index,
-    }));
+  const mergeUniqueBreakDates = (existing = [], newData = []) => {
+    const dateMap = new Map();
 
-    // Use updated state from Redux after dispatch
-    const updatedWeekArr = weekArr.map((day, i) =>
+    // Add existing day_event items first
+    existing.forEach(item => {
+      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
+      dateMap.set(dateKey, {
+        ...item,
+        break_date: moment(item.break_date).toDate(),
+      });
+    });
+
+    // Override with new recurring data
+    newData.forEach(item => {
+      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
+      dateMap.set(dateKey, {
+        ...item,
+        break_date: moment(item.break_date).toDate(),
+      });
+    });
+
+    return Array.from(dateMap.values());
+  };
+
+  const handleBreakDays = (newValue, index) => {
+    dispatch(handleDays({ check: 'add', newValue, index }));
+
+    // Get current state
+    const updatedDays = weekArr.map((day, i) =>
       i === index ? { ...day, status: newValue } : day
     );
 
-    // Calculate availability with updated days array
-    handleRepeatBreakAvailability(updatedWeekArr, watch('end_date'));
+    // Always include start date's day
+    const startDay = moment(watch('start_date')).format('dddd');
+    const finalDays = updatedDays.map(day =>
+      day.day === startDay ? { ...day, status: true } : day
+    );
+
+    handleRepeatBreakAvailability(finalDays, watch('end_date'));
   };
 
   const handleRepeatBreakAvailability = (daysArr, endDate) => {
-    // Always use the latest state values
-    const finalDaysArr = daysArr.some(d => d.status)
-      ? daysArr
-      : handleDefaultDaySelection();
+    const startDay = moment(watch('start_date')).format('dddd');
+
+    // Force include start date's day and merge with user selections
+    const updatedDaysArr = daysArr.map(day => ({
+      ...day,
+      status: day.day === startDay ? true : day.status
+    }));
+
+    // Check if only the start day is selected
+    const selectedDays = updatedDaysArr.filter(day => day.status);
+    const isOnlyStartDaySelected = selectedDays.length === 1 &&
+      selectedDays[0].day === startDay;
+
+    console.log({ isOnlyStartDaySelected })
+    console.log({ daysArr: !weekArr?.some(day => day?.status === true) });
+    console.log({ weekArr });
+
 
     dispatch(handleBreakRecurring({
       check: 'RECURRTABLE',
       startDate: watch('start_date'),
-      endDate: endDate,
-      daysArr: finalDaysArr,
+      endDate: isOnlyStartDaySelected ? watch("start_date") : watch("end_date"),
+      daysArr: updatedDaysArr,
     }));
   };
 
+
   const handleDefaultDaySelection = () => {
-    const targetDate = watch('repeat_event')
-      ? watch('end_date')
-      : watch('start_date') || new Date();
+    const targetDate = watch('start_date')
 
     const dayName = moment(targetDate).format('dddd');
 
@@ -276,7 +302,19 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleTillDate = (date) => {
     setValue('end_date', date);
-    handleRepeatBreakAvailability(weekArr, date);
+    const isSingleDay = moment(watch('start_date')).isSame(moment(date));
+
+    if (isSingleDay) {
+      // Force include the selected date's day
+      const startDay = moment(watch('start_date')).format('dddd');
+      const updatedDays = weekArr.map(day => ({
+        ...day,
+        status: day.day === startDay
+      }));
+      handleRepeatBreakAvailability(updatedDays, date);
+    } else {
+      handleRepeatBreakAvailability(weekArr, date);
+    }
   };
 
   const handleBreakRecurrArr = (arr, apptData) => {
@@ -300,14 +338,21 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         };
       });
 
+
+
       newArr.push({
         ...i,
         break_date: moment(i?.break_date).format('DD-MM-YYYY'),
         date_break_time: innerArr,
       });
     });
+
+
+
     return { newArr, blockArr };
   };
+
+  console.log({ selectedBreakTime })
 
   const handleSaveBreak = (data) => {
     if (slots.length === 0) {
@@ -318,6 +363,9 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     }
     if (!data?.start_date) {
       return toast.warn('Please enter valid start date!');
+    }
+    if (slots.some(item => !item.reason || item.reason.trim() === "")) {
+      return toast.warn("Please, enter a reason for all time slots!");
     }
     const wekArr = [];
     if (data?.repeat_event) {
@@ -331,9 +379,9 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         }
       }
 
-      if (!weekFlag) {
-        return toast.warn('Please select days!');
-      }
+      // if (!weekFlag) {
+      //   return toast.warn('Please select days!');
+      // }
       if (!data.end_date) {
         return toast.warn('Please enter valid end date!');
       }

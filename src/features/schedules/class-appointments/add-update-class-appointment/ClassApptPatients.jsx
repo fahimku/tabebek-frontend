@@ -525,10 +525,11 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
             responsive
             subHeaderAlign="right"
             subHeaderWrap
+            fixedHeaderScrollHeight="75vh"
             fixedHeader
             highlightOnHover
             pointerOnHover
-            sx={{ maxHeight: "450px" }}
+            sx={{ maxHeight: "100px" }}
           />
         </Grid>
         <Grid item xs={12}>

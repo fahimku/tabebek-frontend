@@ -53,7 +53,7 @@ export default function UnSavedChangedDialog({ openDialog, handleClose, handleSa
             </DialogContent>
             <DialogActions>
                 <Button variant='contained' onClick={handleSaveAsDraft}>
-                    Save Modification
+                    Save Changes
                 </Button>
 
                 <Button onClick={handleClose}>

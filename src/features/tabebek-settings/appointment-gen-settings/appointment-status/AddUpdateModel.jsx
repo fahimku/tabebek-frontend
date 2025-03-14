@@ -308,6 +308,7 @@ const statusViewList = [
   'Appointment List',
   'Clinical List',
   'Patient Appointment',
+  'Medical Record'
 ];
 
 {

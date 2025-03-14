@@ -53,12 +53,12 @@ const AddUpdateReferral = () => {
       patient_id: '',
       note: '',
       service_order: "",
-      comment:""
+      comment: ""
     },
   });
   const { apptReferralObject, activityLogs } = useSelector((state) => state.AppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice); 
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   console.log(apptReferralObject?.apptReferralSingleObject)
   const [show, setShow] = useState(false);
@@ -179,7 +179,7 @@ const AddUpdateReferral = () => {
         PatientApptSearch({
           patient_id: watch('patient_id')?.id,
           search: aptSearchRef.current || '',
-          staff_id:watch("staff_id") || ""
+          staff_id: watch("staff_id") || ""
         })
       )
         .unwrap()
@@ -230,7 +230,7 @@ const AddUpdateReferral = () => {
       !watch('from_business_unit_id') ||
       !watch('from_staff_id') ||
       !watch('business_unit_id') ||
-      !watch('staff_id') 
+      !watch('staff_id')
     ) {
       return toast.warn('Please fill all fields.');
     }
@@ -256,7 +256,7 @@ const AddUpdateReferral = () => {
       appointment_id: watch('appt_id')?.id || '',
       patient_id: watch('patient_id')?.id,
       bill_type: watch('patient_id')?.bill_type,
-      service_order:watch("service_order") || "",
+      service_order: watch("service_order") || "",
       services: services,
       packages: packages,
       from_staff_id: watch('from_staff_id')?.id,
@@ -265,7 +265,7 @@ const AddUpdateReferral = () => {
       from_sub_speciality_id: watch('from_sub_speciality_id')?.id || '',
       ...(id && { activity_log: activityLogs ?? "" }),
       status: 'Pending',
-      comment:watch("comment") || ""
+      comment: watch("comment") || ""
     };
     dispatch(id ? UpdateAppointmentReferral({ id, ...obj }) : SendAppointmentReferral(obj))
       .unwrap()
@@ -287,9 +287,8 @@ const AddUpdateReferral = () => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
-          option?.family_name || ''
-        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
+      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   return (
@@ -297,7 +296,7 @@ const AddUpdateReferral = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/appointment-referrals" />
-          {t(id ? (disabledForView ? `View Referral - ${id}` : `Update Referral - ${id}`) : 'Add Referral')}
+          {t(id ? (disabledForView ? `View Referral - ${code}` : `Update Referral - ${code}`) : 'Add Referral')}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -322,7 +321,7 @@ const AddUpdateReferral = () => {
                 setValue('sub_speciality_id', '');
                 setValue('staff_id', '');
                 dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
-                
+
                 handleAptSearch(true);
               }}
               inputValue={patientName}
@@ -696,13 +695,13 @@ const AddUpdateReferral = () => {
             </Grid>
           )}
         </Grid>
-        <Grid item xs={12} marginTop sx={{mt:2}} >
+        <Grid item xs={12} marginTop sx={{ mt: 2 }} >
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
               <HeadTitle>Comments & Logs</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
-               <MuiTextField
+              <MuiTextField
                 name="comment"
                 label={t('Comment')}
                 rows={3}
@@ -714,7 +713,7 @@ const AddUpdateReferral = () => {
                       id: "comment ",
                       newLog: newValue,
                       updatedBy: userData?.name,
-                      prevValue:""
+                      prevValue: ""
                     }))
                   }
                 }}
@@ -726,7 +725,7 @@ const AddUpdateReferral = () => {
               {id && apptReferralObject?.apptReferralSingleObject?.log?.length > 0 && <Box>
                 <ApptReferralsLogs logsData={apptReferralObject?.apptReferralSingleObject?.log} />
               </Box>}
-              
+
             </AccordionDetails>
           </AccordionStyle>
         </Grid>

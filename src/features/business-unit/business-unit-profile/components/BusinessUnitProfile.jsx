@@ -78,7 +78,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { taxAppliedList } = useSelector((state) => state.CompanyProfileSlice);
-  // console.log(currencyList);
+  console.log(taxAppliedList?.data);
 
   const [open, setOpen] = useState(false);
   const [logoShow, setLogoShow] = useState(null);
@@ -86,15 +86,18 @@ const BusinessUnitProfile = ({ setvalue }) => {
   const [stampShow, setStampShow] = useState(null);
   const [logoObj, setLogoObj] = useState(null);
 
+  console.log(watch("tax_applied"))
+
   useEffect(() => {
     if (id || singleBusinessUnitData?.id) {
       dispatch(GetSingleBusinessUnit(id || singleBusinessUnitData?.id)).then(({ payload: { data } }) => {
+        console.log(data?.tax_applied)
         setValue('country_id', data?.country_id);
         setValue('name', data?.organization_name);
         setValue('other_name', data?.other_name);
         setValue('registration_number', data?.registration_number);
         setValue('tax_number', data?.tax_number);
-        setValue('tax_applied', JSON.parse(data?.tax_applied || null));
+        setValue('tax_applied', taxAppliedList?.data?.filter(item => item?.id == data?.tax_applied)[0]);
         setValue('type', data?.type);
         setValue('cchi_number', data?.cchi_number);
         setValue('currency', data?.currency);
@@ -285,6 +288,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   label={t('tax_applied')}
                   isRequired={true}
                   disableClearable={true}
+                  inputValue={watch("tax_applied")}
                   list={taxAppliedList?.data}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   getOptionLabel={(option) => taxOption(option)}
@@ -496,10 +500,10 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   name="latitude"
                   label={t('Latitude')}
                   placeholder=""
-                  isRequired={true}
+                  isRequired={false}
                   control={control}
                   rules={{
-                    required: true,
+                    required: false,
                   }}
                 />
               </Grid>
@@ -508,10 +512,10 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   name="longitude"
                   label={t('Longitude')}
                   placeholder=""
-                  isRequired={true}
+                  isRequired={false}
                   control={control}
                   rules={{
-                    required: true,
+                    required: false,
                   }}
                 />
               </Grid>

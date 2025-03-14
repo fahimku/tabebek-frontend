@@ -155,7 +155,7 @@ const BreakTimeSlice = createSlice({
     handleDays: (state, { payload }) => {
       var arr = [...state.weekArr];
       if (payload.check === 'add') {
-        arr[payload?.index].status = payload?.newValue;
+        arr[payload?.index].status = Boolean(payload?.newValue);
         state.weekArr = arr;
       } else if (payload.check === 'list') {
         arr?.map((item) => {

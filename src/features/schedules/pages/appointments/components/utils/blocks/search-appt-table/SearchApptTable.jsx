@@ -214,6 +214,19 @@ const TableApptType = ({ row }) => {
       <Box className="styledLink" onClick={() => handleViewAppt()}>
         {row?.appointment_id}
       </Box>
+      {row?.is_recurring_appt && (
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              Repeat appointment
+            </Typography>
+          }
+        >
+          <IconButton size="small">
+            ®
+          </IconButton>
+        </HtmlTooltip>
+      )}
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
@@ -459,9 +472,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           navigate(`/patient/update/${row?.patient_id}`);
         }}
       >
-        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
-        } ${row?.patient_information?.family_name || ''}`}
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+          } ${row?.patient_information?.family_name || ''}`}
       </Box>
     );
 
@@ -619,15 +631,15 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       name: t('appt_id'),
       sortable: false,
       omit: false,
-      grow: 0,
       cell: (row) => <TableApptType row={row} />,
       selector: (row) => row?.appointment_id,
+      minWidth: "8rem"
     },
     {
       name: t('service'),
       sortable: false,
       omit: false,
-      minWidth: '13rem',
+      minWidth: '15rem',
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
@@ -638,8 +650,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       grow: 4,
       cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.middle_name || ''
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
         } ${row?.patient_information?.family_name || ''}`,
     },
     {

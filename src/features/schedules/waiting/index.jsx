@@ -60,6 +60,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [viewMode, setViewMode] = useState(false);
+  const [connection, setConnection] = useState(null);
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
@@ -378,6 +380,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
       } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
+
   return (
     <>
       <Box sx={isModal ? '' : reportTableWrapper}>
@@ -421,8 +424,10 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
                     textSize="16px"
                     startIcon={<AddIcon />}
                     onClick={() => {
-                      setAddEditShow(true);
                       setMode('add');
+                      setAddEditShow(true);
+                      setViewMode(false)
+                      setConnection(null)
                     }}
                   />
                 </Wrapper>
@@ -435,7 +440,9 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
               filters={isShowFilter ? filters : <></>}
               loading={loading}
               fetchList={fetchList}
+              setViewMode={setViewMode}
               totalRows={totalRows}
+              setConnection={setConnection}
               handlePerRowsChange={handlePerRowsChange}
               handlePageChange={handlePageChange}
               setShow={setAddEditShow}
@@ -449,9 +456,12 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
           <AddEditWaitingApp
             setShow={setAddEditShow}
             show={addEditShow}
-            mode={mode}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
             setMode={setMode}
             fetchList={fetchList}
+            mode={mode}
+            connection={connection}
             {...{ handleSubmit, control, setValue, watch, reset }}
           />
         )}

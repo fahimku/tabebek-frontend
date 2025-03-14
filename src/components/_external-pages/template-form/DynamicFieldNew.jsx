@@ -1547,6 +1547,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               sx={{
                                 direction: 'ltr', // English is left-aligned
                             }}
+                            language='english'
                             />
                       </>
                     </Grid>
@@ -1598,7 +1599,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               }}
                               sx={{
                                 direction: 'rtl',
-                            }}
+                              }}
+                              language='arabic'
                             />
                         </>
                     </Grid>
@@ -3382,12 +3384,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     },
   });
 
-  const StyledQuillWrapper = styled.div`
-  .ql-toolbar {
-    background-color: #F4F6F8 !important;
-  }
-`;
-
   console.log(sectionContent,"sectionContent");
   console.log(templateData,"templateData");
 
@@ -3420,3 +3416,18 @@ const sectionStyle = {
     border: "1px solid rgba(145, 158, 171, 0.24)",
     margin: "10px 0px"
 };
+
+const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+    .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    }
+`;

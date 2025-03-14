@@ -850,10 +850,12 @@ const PatientProfile = () => {
                     />
                   </FormControl>
                   <datepicker-hijri
+
                     placeholder="dd-mm-yyyy"
                     reference="calender"
                     placement="bottom"
                     date-format="iDD-iMM-iYYYY"
+                    max-date={new Date()}
                     // selected-date="1441/02/01"
                     onClick={() => handleHijriDate()}
                   ></datepicker-hijri>
