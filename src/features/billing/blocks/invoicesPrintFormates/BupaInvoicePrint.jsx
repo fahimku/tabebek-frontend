@@ -560,9 +560,8 @@ export const BupaInvoicePrint = ({ invoice, sales }) => {
       <Document version="1.7">
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb8]}>
-            {invoice?.insurance_barcode && (
-              <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
-            )}
+            {invoice?.barcode && <Image source={invoice?.barcode} style={{ height: 60 }} alt="barcode" />}
+            {/* Rizwan ullah: changed invoice?.insurance_barcode to invoice?.barcode because in api its coming in this parameter */}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1 }]}>Tax Invoice</Text>
               <Text style={styles.headArabic}>الفاتورة الضريبية</Text>

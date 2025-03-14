@@ -38,7 +38,7 @@ const CNCustomer = ({ control, watch }) => {
       })
     );
   };
-  // console.log(watch('customer_id'));
+  console.log({ creditNoteData });
 
   return (
     <>
@@ -80,14 +80,6 @@ const CNCustomer = ({ control, watch }) => {
             disabled={true}
             inputValue={`${creditNoteData?.cash_invoice_information?.pending_amount || 0}`}
           />
-          {/* <Box
-            sx={{
-              color: 'red',
-              fontWeight: 'bold',
-            }}
-          >
-            {`Total Due: ${creditNoteData?.cash_invoice_information?.pending_amount || 0}`}
-          </Box> */}
         </Grid>
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox

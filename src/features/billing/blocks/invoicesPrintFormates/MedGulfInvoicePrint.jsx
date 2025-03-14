@@ -191,9 +191,8 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
       <Document>
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb40]}>
-            {invoice?.insurance_barcode && (
-              <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="insurance_barcode" />
-            )}
+            {invoice?.barcode && <Image src={invoice?.barcode} style={{ height: 60 }} alt="business unit image" />}
+            {/* Rizwan ullah: changed invoice?.insurance_barcode to invoice?.barcode because in api its coming in this parameter */}
             <View />
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>VAT Invoice</Text>

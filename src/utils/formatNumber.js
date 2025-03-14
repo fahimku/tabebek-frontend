@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js';
 import { replace } from 'lodash';
 import numeral from 'numeral';
 
@@ -21,4 +22,12 @@ export function fShortenNumber(number) {
 
 export function fData(number) {
   return numeral(number).format('0.0 b');
+}
+
+export function roundToTwo(number) {
+  return Math.round((number + Number.EPSILON) * 100) / 100;
+}
+
+export function toFixedNumber(value, decimalPlaces = 6) {
+  return new Decimal(value).toFixed(decimalPlaces) * 1;
 }

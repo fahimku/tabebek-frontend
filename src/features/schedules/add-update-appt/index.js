@@ -293,33 +293,33 @@ const AddUpdateAppt = () => {
       setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
       // console.log('12345678');
       // if (viewType === 'week') {
-        dispatch(
-          GetApptStaffSp({
-            date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
-            practitioner_id: apptModalDetails.staff_id?.id,
-            allow_multiple_appointments: apptModalDetails.staff_id?.allow_multiple_appointments,
-          })
-        )
-          .unwrap()
-          .then((response) => {
-            const data = response?.result?.data || null;
-            if (data?.success) {
-              dispatch(
-                handleStaffRosterBreak({
-                  type: 'breakArr',
-                  obj: data?.roster_info,
-                })
-              );
-            }
-          });
+      dispatch(
+        GetApptStaffSp({
+          date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+          practitioner_id: apptModalDetails.staff_id?.id,
+          allow_multiple_appointments: apptModalDetails.staff_id?.allow_multiple_appointments,
+        })
+      )
+        .unwrap()
+        .then((response) => {
+          const data = response?.result?.data || null;
+          if (data?.success) {
+            // dispatch(
+            //   handleStaffRosterBreak({
+            //     type: 'breakArr',
+            //     obj: data?.roster_info,
+            //   })
+            // );
+          }
+        });
       // } else {
-        // dispatch(
-        //   handleStaffRosterBreak({
-        //     type: 'list',
-        //     breakList: apptBlockTimeList,
-        //     obj: staffRosterObj,
-        //   })
-        // );
+      // dispatch(
+      //   handleStaffRosterBreak({
+      //     type: 'list',
+      //     breakList: apptBlockTimeList,
+      //     obj: staffRosterObj,
+      //   })
+      // );
       // }
     }
   };
