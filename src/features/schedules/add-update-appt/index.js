@@ -48,8 +48,6 @@ const AddUpdateAppt = () => {
     (state) => state.ApptCalendarSlice
   );
 
-  console.log({ apptServiceTypeList });
-
   const { isNotify } = useSelector((state) => state.SharedSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);

@@ -11,7 +11,7 @@ import {
   TableCell,
   TableRow,
   TextField,
-  Typography,
+  Typography,CircularProgress
 } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
@@ -29,7 +29,7 @@ import { DoctorPatientCard } from './styles';
 import { getDateFormate } from '../../constants/helper';
 import { useRef } from 'react';
 import DropDown from 'src/components/ui/DropDown';
-import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
+import { AppointmentStatus, AptPatients } from '../schedules/pages/appointments/config/AppointmentApi';
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
@@ -60,6 +60,9 @@ import {
 import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
 import Person2Icon from '@mui/icons-material/Person2';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleSearchApptFilters } from '../schedules/pages/appointments/config/AppointmentSlice';
+import { debounceFunc } from 'src/constants/helper';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -140,7 +143,9 @@ const ClinicalMain = () => {
   const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
-
+  const { aptPatientsList, searchApptFilterObj } = useSelector(
+    (state) => state.AppointmentSlice
+  );  
   const clinicalRef = useRef(null);
 
   const [page1, setPage1] = useState(0);
@@ -151,17 +156,18 @@ const ClinicalMain = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
   const filteredStatusArray = apptStatusList.filter((item) => idsStatusArray?.includes(item?.id));
+  const [isPatient, setIsPatient] = useState(false);
 
   const body = {
     staff_id: filterObj.staff_id?.id || '',
     start_date: getDateFormate(filterObj.start_date) || '',
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
-    appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
+    appointment_status: filterObj?.appointment_status?.id || '',
     start_point: 0,
     limit: rowsPerPage1,
   };
-
+  
   useEffect(() => {
     if (isNotify) {
       dispatch(GetApptStatus('Clinical'));
@@ -262,7 +268,7 @@ const ClinicalMain = () => {
       value: '',
     });
     handleFilter({
-      value: 'Total Patients',
+      value: '',
       check: 'appointment_status',
     });
     handleFilter({
@@ -271,15 +277,15 @@ const ClinicalMain = () => {
     });
     reset();
     setPage1(0);
-    setRowsPerPage1(20);
+    setRowsPerPage1(10);
     const body1 = {
-      staff_id: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id)?.id : '',
+      staff_id: "",
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',
       appointment_status: '',
       start_point: 0,
-      limit: 20,
+      limit: 10,
     };
     dispatch(GetAptClinic(body1));
   };
@@ -323,7 +329,7 @@ const ClinicalMain = () => {
       start_date: getDateFormate(filterObj.start_date) || '',
       end_date: getDateFormate(filterObj.end_date) || '',
       patient_id: filterObj.search?.id || '',
-      appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
+      appointment_status: filterObj?.appointment_status?.id || '',
       start_point: page1,
       limit: rowsPerPage1,
     };
@@ -414,6 +420,50 @@ const ClinicalMain = () => {
     );
   };
 
+  const handlePatient = (newValue) => {
+    handleFilter({
+      check: 'search',
+      value: newValue,
+    });
+  };
+
+  //  call debounce callback for search
+  const handlePatientSearch = React.useCallback(
+    debounceFunc((value) => {
+      if (value !== '') {
+        setIsPatient(true);
+        return dispatch(
+          AptPatients({
+            search: value,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            setIsPatient(false);
+          });
+      }
+    }, 1000),
+    []
+  );
+
+  const handleKeyDown = (event) => {
+    // if (event.key === 'Enter') {
+    //   setStartPoint(0);
+    //   body.start_point = 0;
+    //   fetchList();
+    //   if (apptListRef?.current) {
+    //     apptListRef?.current?.scrollTo(0, 0);
+    //   }
+    // }
+  };
+
+  const handleApptStatus = (newValue) => {
+      handleFilter({
+        check: 'appointment_status',
+        value: newValue,
+      });
+    };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -493,7 +543,50 @@ const ClinicalMain = () => {
             />
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
+            {/* <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} /> */}
+            <MuiAutoComplete
+              name="patient_id"
+              label={t('patient_name')}
+              placeholder={t('search_patient_by_placeholder')}
+              list={aptPatientsList}
+              inputValue={searchApptFilterObj?.patient_id}
+              getOptionLabel={(option) => option?.name || ''}
+              onInputChange={(newValue) => handlePatientSearch(newValue)}
+              handleKeyDown={handleKeyDown}
+              changehandler={(newValue) => handlePatient(newValue)}
+              //   handleKeyDown={(e) => handleSearchKeyDown(e)}
+              endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} lg={3} xl={2}>
+            <Autocomplete
+              id="appointment_status"
+              size="small"
+              // disableClearable
+              disablePortal
+              options={[{ id: -1, name: 'All' }, ...apptStatusList]}
+              handleKeyDown={handleKeyDown}
+              getOptionLabel={(option) => option?.name || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              value={filterObj?.appointment_status || { id: -1, name: 'All' }}
+              onChange={(_, value) => {
+                handleApptStatus(value);
+              }}
+              renderInput={(params) => (
+                <TextField
+                  focused
+                  size="small"
+                  {...params}
+                  label={t('appointment_status')}
+                  variant="outlined"
+                  placeholder="Choose"
+                />
+              )}
+            />
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <CustomDatePicker
@@ -527,9 +620,9 @@ const ClinicalMain = () => {
             }}
           >
             <MuiSubmitBtn text={t('filters')} onClick={() => handleClinicalFilter()} />
-            {/* <IconButton onClick={() => handleReferesh()}>
+            <IconButton onClick={() => handleReferesh()}>
               <RefreshIcon />
-            </IconButton> */}
+            </IconButton>
           </Grid>
           <Grid item xs={12} md={12}>
             {aptClinicList?.total_rows !== 0 ? (

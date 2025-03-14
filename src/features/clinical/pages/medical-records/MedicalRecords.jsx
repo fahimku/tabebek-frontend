@@ -103,6 +103,9 @@ const MedicalRecords = ({ close }) => {
       },
   });  
 
+  console.log(searchApptFilterObj,"searchApptFilterObj");
+  
+
   const [startPoint, setStartPoint] = useState(0);
   
 
@@ -132,7 +135,7 @@ const MedicalRecords = ({ close }) => {
     // end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
     staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || watch('staff_id').map((item) => item?.id) || [],
     specialty_id: searchApptFilterObj?.sp_id?.id || watch('sp_id')?.id || '',
-    sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+    sub_speciality_id: searchApptFilterObj?.sp_id?.id ? searchApptFilterObj?.sub_sp_id : '',
     appointment_status: searchApptFilterObj?.appt_status?.id || watch('appt_status')?.id || '',
     appointment_number: watch('appointment_id') || '',
     added_note : watch('added_note')?.id || '',
@@ -500,7 +503,7 @@ const MedicalRecords = ({ close }) => {
       limit: 10,
       staff_id:  watch('staff_id').map((item) => item?.id) || [],
       specialty_id:  watch('sp_id')?.id || '',
-      sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+      sub_speciality_id: watch('sp_id')?.id ? searchApptFilterObj?.sub_sp_id : '',
       appointment_status: watch('appt_status')?.id || '',
       appointment_number: watch('appointment_id') || '',
       added_note : watch('added_note')?.id || '',
@@ -527,7 +530,7 @@ const MedicalRecords = ({ close }) => {
       limit: newPerPage,
       staff_id:  watch('staff_id').map((item) => item?.id) || [],
       specialty_id:  watch('sp_id')?.id || '',
-      sub_speciality_id: searchApptFilterObj?.sub_specialty_id || '',
+      sub_speciality_id: watch('sp_id')?.id ? searchApptFilterObj?.sub_sp_id : '',
       appointment_status: watch('appt_status')?.id || '',
       appointment_number: watch('appointment_id') || '',
       added_note : watch('added_note')?.id || '',

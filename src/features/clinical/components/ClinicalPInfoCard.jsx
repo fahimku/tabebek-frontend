@@ -8,6 +8,12 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { fTimeString } from 'src/utils/formatTime';
 import { t } from 'i18next';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import GroupsIcon from '@mui/icons-material/Groups';
+import PersonIcon from '@mui/icons-material/Person';
+import Groups2Icon from '@mui/icons-material/Groups2';
+import Person2Icon from '@mui/icons-material/Person2';
+import { Flag, Language } from '@mui/icons-material';
 
 export default function ClinicalPInfoCard() {
   const navigate = useNavigate();
@@ -15,6 +21,9 @@ export default function ClinicalPInfoCard() {
   const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
   const prvApptObj = SingleAptClinicObj?.next_previous_appointment?.previous_appt || null;
   const nxtApptObj = SingleAptClinicObj?.next_previous_appointment?.next_appt || null;
+
+  console.log(SingleAptClinicObj,"SingleAptClinicObj");
+  
 
   return (
     <Box
@@ -28,14 +37,15 @@ export default function ClinicalPInfoCard() {
         flexDirection: 'column',
         gap: 2,
         textAlign: 'center',
+        height:"100%"
       }}
     >
       {/* Avatar and Name */}
-      <Avatar
+      {/* <Avatar
         src="https://via.placeholder.com/100"
         alt={SingleAptClinicObj?.name || '-'}
         sx={{ width: 80, height: 80, margin: '0 auto' }}
-      />
+      /> */}
       <Box
         className="styledLink"
         onClick={() => {
@@ -51,8 +61,31 @@ export default function ClinicalPInfoCard() {
         {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
       </Typography>
 
+      {SingleAptClinicObj?.gender &&<Typography variant="body2" color="text.secondary">
+        <Box sx={{display: "inline-block", position: "relative", top:"-5px"}}>{SingleAptClinicObj?.gender}</Box>
+      <HtmlTooltip
+        title={
+          <Typography variant="caption" color="inherit">
+            {SingleAptClinicObj?.gender}
+          </Typography>
+        }
+      >
+        {SingleAptClinicObj?.class_relation_id ? (
+          SingleAptClinicObj?.gender === 'Male' ? (
+            <GroupsIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+          ) : (
+            <Groups2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+          )
+        ) : SingleAptClinicObj?.gender === 'Male' ? (
+          <PersonIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+        ) : (
+          <Person2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+        )}
+      </HtmlTooltip>
+      </Typography>}
+
       {/* Specialist and About Section */}
-      <Divider sx={{ my: 2 }} />
+      {/* <Divider sx={{ my: 2 }} /> */}
       {/* <Typography variant="subtitle2" fontWeight="bold">
         Specialist
       </Typography>
@@ -87,6 +120,12 @@ export default function ClinicalPInfoCard() {
             <EmailIcon color="primary" />
           </ListItemIcon>
           <ListItemText primary={SingleAptClinicObj?.email || '-'} />
+        </ListItem>
+        <ListItem>
+          <ListItemIcon>
+            <Language color="primary" />
+          </ListItemIcon>
+          <ListItemText primary={SingleAptClinicObj?.country_name || '-'} />
         </ListItem>
       </List>
       <Divider sx={{ my: 2 }} />
@@ -157,4 +196,9 @@ export const prvNxtApptStyle = {
       cursor: 'pointer',
     },
   },
+};
+
+const genderIconStyle = {
+  marginLeft: '.3rem',
+  fontSize: '1.3rem',
 };

@@ -65,6 +65,11 @@ import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt
 import PatientMedicalHistory from 'src/features/patients/components/patient-medical-history/PatientMedicalHistory';
 import useFileAccess from 'src/hooks/useFileAccess';
 import FileAccessPasswordModal from 'src/features/patients/components/FileAccessPasswordModal';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -105,8 +110,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     SingleAptClinicObj?.patient_file_credential_status,
     SingleAptClinicObj?.user_patient_file_access
   );
-
-
 
   const {
     clinical_vital_signs_module,
@@ -956,7 +959,17 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     (SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
       !buInfo?.setting?.edit_finilize_clinical_notes &&
       (!userData?.user_settings?.edit_my_clinic_notes || !userData?.user_settings?.edit_all_clinic_notes));
-
+      
+  const handleViewAppt = () => {
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: {id: aptId},
+      })
+    );
+  };
   return (
     <>
       <Grid container spacing={1} marginTop={0}>
@@ -1079,18 +1092,19 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 </MenuItem>
                 <MenuItem
                   onClick={() => {
-                    setShow(null);
+                    // setShow(null);
+                    handleViewAppt()
                   }}
                 >
                   View appointment
                 </MenuItem>
-                <MenuItem
+                {/* <MenuItem
                   onClick={() => {
                     setShow(null);
                   }}
                 >
                   Add image
-                </MenuItem>
+                </MenuItem> */}
               </DropDown>
             </Wrapper>
           </TitleWrapper>
