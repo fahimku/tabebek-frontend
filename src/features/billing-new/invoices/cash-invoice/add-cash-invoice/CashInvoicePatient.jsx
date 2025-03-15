@@ -62,6 +62,12 @@ const CashInvoicePatient = ({ control, watch }) => {
             name="patient_advance_amount"
             label={t('advance_amt')}
             disabled={true}
+            sx={{
+              '& .MuiOutlinedInput-input.Mui-disabled': {
+                color: 'green',
+                WebkitTextFillColor: 'green',
+              },
+            }}
             control={control}
             rules={{
               required: false,
@@ -74,6 +80,12 @@ const CashInvoicePatient = ({ control, watch }) => {
             label={t('Due Amount')}
             disabled={true}
             control={control}
+            sx={{
+              '& .MuiOutlinedInput-input.Mui-disabled': {
+                color: 'red',
+                WebkitTextFillColor: 'red',
+              },
+            }}
             rules={{
               required: false,
             }}

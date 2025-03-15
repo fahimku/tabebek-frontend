@@ -10,6 +10,7 @@ import InvoiceTable from './invoice-table';
 import InvTableHeader from './invoice-table/InvTableHeader';
 import InvTableFilters from './invoice-table/InvTableFilters';
 import moment from 'moment';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const Invoices = () => {
   const dispatch = useDispatch();
@@ -143,7 +144,7 @@ const Invoices = () => {
   return (
     <>
       <InvTableHeader isShow={isShow} setIsShow={setIsShow} handleRefresh={handleRefresh} />
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop={0}>
           {isShow && (
             <Grid item xs={12}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Delete, Edit, MoreVert, Print, } from "@mui/icons-material"
+import { Delete, Edit, MoreVert, Print, Visibility, } from "@mui/icons-material"
 import { Box, IconButton, MenuItem, Typography, Stack } from "@mui/material"
 import DropDown from "src/components/ui/DropDown";
 import { InvoiceToolbar } from "src/features/patients/utils/patient-treatmentnotes/treatmentnote-print";
@@ -19,7 +19,7 @@ import { useReactToPrint } from "react-to-print";
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 
-const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh, businessUnitId }) => {
+const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh, businessUnitId, handleView }) => {
   const dispatch = useDispatch();
   const printRef = useRef();
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -185,22 +185,25 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
         </IconButton>
 
         {menu && (
-          (row.practitioner_status !== 'Approved' && row.share_status !== 'Approved') &&
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {(row.practitioner_status === 'Draft' && row.share_status === 'Draft') &&
-              <MenuItem
-                onClick={() => handleShareWithPatient()}
-                sx={menuItemStyle}
-              >
+            <MenuItem
+              onClick={() => handleShareWithPatient()}
+              sx={menuItemStyle}
+            >
 
-                <ShareIcon sx={{ mr: 1 }} /> Share
-              </MenuItem>
-            }
+              <ShareIcon sx={{ mr: 1 }} /> Share
+            </MenuItem>
+
             {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
             {/* {(isEditAssetForm || row?.share_status === 'Approved') && */}
             {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
               <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)}>
                 <Edit sx={{ mr: 1 }} /> Edit
+              </MenuItem>
+            }
+            {((row?.practitioner_status === 'Approved') || (row?.share_status === 'Approved' && row?.practitioner_status !== 'Draft')) &&
+              <MenuItem sx={menuItemStyle} onClick={() => handleView(row)}>
+                <Visibility sx={{ mr: 1 }} /> View
               </MenuItem>
             }
             {/* {row?.clinic_note_status !== 'Finalize' &&  */}
@@ -209,11 +212,12 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
             <MenuItem sx={menuItemStyle} onClick={() => handleOpen(row)} >
               <LocalPrintshopTwoToneIcon sx={{ mr: 1 }} /> Print
             </MenuItem>
-            <MenuItem onClick={() => {
-              setOpenDelete(true);
-            }} sx={menuItemStyle} >
-              <Delete sx={{ mr: 1 }} /> Delete</MenuItem>
-            {/* } */}
+            {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
+              <MenuItem onClick={() => {
+                setOpenDelete(true);
+              }} sx={menuItemStyle} >
+                <Delete sx={{ mr: 1 }} /> Delete</MenuItem>
+            }
           </DropDown>
         )}
         {/* 
