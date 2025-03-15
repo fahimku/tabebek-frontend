@@ -378,7 +378,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('Zatca status'),
       sortable: false,
       omit: false,
-      minWidth: '10rem',
+      // minWidth: '10rem',
       cell: (row) => <ZatcaStatus status={row?.zatca_status_info} zatca_status={row?.zatca_information} />,
       selector: (row) => row?.invoice_status,
     },
@@ -386,7 +386,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('Verified status'),
       sortable: false,
       omit: false,
-      minWidth: '10rem',
+      // minWidth: '10rem',
       cell: (row) => (
         <VerifiedStatus
           status={row?.verify_status ? 'Verified' : 'Unverified'}
@@ -399,7 +399,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('section'),
       sortable: false,
       omit: false,
-      minWidth: '10rem',
+      // minWidth: '10rem',
       cell: (row) => row?.section || '',
       selector: (row) => row?.section || '',
     },
@@ -409,12 +409,12 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       omit: false,
       cell: (row) => (
         <Box display="flex" alignItems="center">
-          <Box sx={{ width: '6rem' }}>
+          <Box>
             <StatusChip row={row} />
           </Box>
           <Box>
-            {row?.credit_note_information?.length > 0 && (
-              <HtmlTooltip placement="left" title={t('credit_note_issued')}>
+            {row?.invoice_credit_not_informaton?.length > 0 && (
+              <HtmlTooltip title={t('credit_note_issued')}>
                 <IconButton>
                   <PaymentsIcon />
                 </IconButton>
