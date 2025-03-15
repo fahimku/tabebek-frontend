@@ -70,7 +70,7 @@ const ApptListView = () => {
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || [],
     specialty_id: searchApptFilterObj?.sp_id?.id || '',
-    sub_speciality_id: searchApptFilterObj?.sub_sp_id?.id !== -1 ? searchApptFilterObj?.sub_sp_id?.id : '',
+    sub_speciality_id: searchApptFilterObj?.sub_sp_id !== -1 ? searchApptFilterObj?.sub_sp_id : '',
     appointment_number: watch('appointment_id') || '',
     start_point: 0,
     limit: 20,
@@ -346,7 +346,7 @@ const ApptListView = () => {
     );
   };
 
-  // console.log(searchApptFilterObj?.appt_status);\\
+  console.log(searchApptFilterObj,"appointment");
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
@@ -390,7 +390,7 @@ const ApptListView = () => {
         <Autocomplete
           id="sp_id"
           size="small"
-          disableClearable
+          // disableClearable
           disablePortal
           disabled={searchApptFilterObj?.staff_id?.length === 0}
           options={calendarSpList}
