@@ -11,7 +11,8 @@ import {
   TableCell,
   TableRow,
   TextField,
-  Typography,CircularProgress
+  Typography,
+  CircularProgress,
 } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
@@ -143,9 +144,7 @@ const ClinicalMain = () => {
   const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
-  const { aptPatientsList, searchApptFilterObj } = useSelector(
-    (state) => state.AppointmentSlice
-  );  
+  const { aptPatientsList, searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
   const clinicalRef = useRef(null);
 
   const [page1, setPage1] = useState(0);
@@ -167,7 +166,7 @@ const ClinicalMain = () => {
     start_point: 0,
     limit: rowsPerPage1,
   };
-  
+
   useEffect(() => {
     if (isNotify) {
       dispatch(GetApptStatus('Clinical'));
@@ -279,7 +278,7 @@ const ClinicalMain = () => {
     setPage1(0);
     setRowsPerPage1(10);
     const body1 = {
-      staff_id: "",
+      staff_id: '',
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',
@@ -385,7 +384,7 @@ const ClinicalMain = () => {
         })
       );
     };
-  
+
     return (
       <Box
         sx={{
@@ -458,11 +457,11 @@ const ClinicalMain = () => {
   };
 
   const handleApptStatus = (newValue) => {
-      handleFilter({
-        check: 'appointment_status',
-        value: newValue,
-      });
-    };
+    handleFilter({
+      check: 'appointment_status',
+      value: newValue,
+    });
+  };
 
   return (
     <>
@@ -685,18 +684,20 @@ const ClinicalMain = () => {
                               {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
                                 item?.patient_information?.family_name || ''
                               } ` || ''}
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
-                                } ` || ''}<br />
-                                <Typography
-                                  component="span"
-                                  sx={{
-                                    color: (t) => t.palette.primary.main,
-                                    fontWeight: 'bold',
-                                    fontSize: '13px',
-                                  }}
-                                >
-                                  {item?.patient_information?.phone || ''}
-                                </Typography>
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                                item?.patient_information?.family_name || ''
+                              } ` || ''}
+                              <br />
+                              <Typography
+                                component="span"
+                                sx={{
+                                  color: (t) => t.palette.primary.main,
+                                  fontWeight: 'bold',
+                                  fontSize: '13px',
+                                }}
+                              >
+                                {item?.patient_information?.phone || ''}
+                              </Typography>
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>
@@ -708,9 +709,9 @@ const ClinicalMain = () => {
                             : ''}
                         </TableCell>
                         <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
-                        
+
                         {/* <TableCell>{item?.appointment_id || ''}</TableCell>  */}
-                         
+
                         <TableCell>{item?.staff_information?.name || ''}</TableCell>
                         <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
                         <TableCell>{item?.duration || ''}</TableCell>
@@ -868,7 +869,6 @@ const EmptyBox = styled('div')(({ theme, color }) => ({
   borderRadius: '50%',
   margin: 5,
 }));
-
 
 // const dashboardList = [
 //   {
