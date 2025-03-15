@@ -50,7 +50,7 @@ const ApptListView = () => {
       staff_id: searchApptFilterObj?.staff_id,
       appointment_id: searchApptFilterObj?.appointment_id || '',
       speciality_id: searchApptFilterObj?.sp_id,
-      sub_speciality_id: searchApptFilterObj?.sub_sp_id,
+      sub_speciality_id: searchApptFilterObj?.sub_sp_id?.id || '',
     },
   });
 
@@ -63,6 +63,8 @@ const ApptListView = () => {
   const [specilaity, setSpeciality] = useState([]);
   // const [apptStatusList, setApptStatusList] = useState([]);
 
+  console.log({ searchApptFilterObj });
+
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
@@ -70,7 +72,10 @@ const ApptListView = () => {
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.map((item) => item?.id) || [],
     specialty_id: searchApptFilterObj?.sp_id?.id || '',
-    sub_speciality_id: searchApptFilterObj?.sub_sp_id?.id !== -1 ? searchApptFilterObj?.sub_sp_id?.id : '',
+    sub_speciality_id:
+      searchApptFilterObj?.sub_sp_id?.id && searchApptFilterObj?.sub_sp_id?.id !== -1
+        ? searchApptFilterObj?.sub_sp_id?.id
+        : '',
     appointment_number: watch('appointment_id') || '',
     start_point: 0,
     limit: 20,
@@ -211,6 +216,12 @@ const ApptListView = () => {
       .then(({ data }) => {
         if (data?.success) {
           setSpeciality(data?.data);
+          dispatch(
+            handleSearchApptFilters({
+              check: 'sp',
+              newValue,
+            })
+          );
         }
       });
   };
@@ -278,7 +289,7 @@ const ApptListView = () => {
     var subSpValue = null;
     if (newValue?.id !== -1) {
       const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
-      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0] : '';
     } else {
       subSpValue = '';
     }

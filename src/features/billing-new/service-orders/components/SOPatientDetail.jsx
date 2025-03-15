@@ -364,10 +364,21 @@ const SOPatientDetail = ({ setValue }) => {
             label={t('advance_amt')}
             disabled={true}
             inputValue={soPatient?.patient_id?.advance_amount || 0}
+            sx={{
+              '& .MuiOutlinedInput-input.Mui-disabled': {
+                color: 'green',
+                WebkitTextFillColor: 'green',
+              },
+            }}
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('due_amt')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} />
+          <MuiTextField label={t('due_amt')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} sx={{
+            '& .MuiOutlinedInput-input.Mui-disabled': {
+              color: 'red',
+              WebkitTextFillColor: 'red',
+            },
+          }} />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField

@@ -202,7 +202,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop marginBottom noValidate ref={invoiceRef}>
+      <Grid container spacing={2} marginBottom noValidate ref={invoiceRef}>
         {/* <Grid item xs={12} sm={6} md={3} xl={2}>
           <Autocomplete
             name="business_unit_id"

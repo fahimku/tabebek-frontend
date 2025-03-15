@@ -29,7 +29,8 @@ const MuiTextField = (props) => {
     handleBlur,
     defaultValue,
     handleKeyDown,
-    handleOnFocus
+    handleOnFocus,
+    sx
   } = props;
   return control ? (
     <Controller
@@ -95,6 +96,7 @@ const MuiTextField = (props) => {
                   display: disabled ? 'none' : 'flex',
                 },
                 backgroundColor: (t) => (disabled ? t.palette.grey[300] : bgColor),
+                ...sx,
               }}
               onKeyDown={(event) => {
                 // console.log(event);
@@ -164,6 +166,7 @@ const MuiTextField = (props) => {
             display: disabled ? 'none' : 'flex',
           },
           backgroundColor: bgColor,
+          ...sx,
         }}
       />
     </FormControl>
