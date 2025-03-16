@@ -76,7 +76,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
-  console.log({ apptStaffRoster })
+  console.log({ apptStaffRoster });
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -88,7 +88,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
   const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
-  console.log({ id: calSlotObj?.waiting_appt_id })
+  console.log({ id: calSlotObj?.waiting_appt_id });
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),
@@ -98,8 +98,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_status: watch('appointment_status')?.id,
   };
 
-
-  const isSelectedDay = aptRecurringweek?.some(item => item.status === true);
+  const isSelectedDay = aptRecurringweek?.some((item) => item.status === true);
 
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
@@ -153,6 +152,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       GetApptStaffSp({
         date: moment(watch('date')).format('DD-MM-YYYY'),
         practitioner_id: newValue?.id,
+        doc_name: newValue?.name,
         allow_multiple_appointments: newValue?.allow_multiple_appointments,
       })
     )
@@ -343,8 +343,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       return;
     }
 
-
-
     const isBlocked = isRangeBlocked(
       convertTimeToISO(watch('start_time')),
       convertTimeToISO(watch('end_time')),
@@ -363,8 +361,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
     }
-    if (watch("repeat_appt") && (recurringList?.length === 0 || !isSelectedDay)) {
-      toast.warn("Please, select recurring appointment");
+    if (watch('repeat_appt') && (recurringList?.length === 0 || !isSelectedDay)) {
+      toast.warn('Please, select recurring appointment');
       return;
     }
     var startTime = moment(data?.start_time, 'h:mm A');
@@ -410,7 +408,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       toast.warn('Recurring schedule is unavailable.');
       return;
     }
-
 
     var apptDate = moment(data?.date).format('YYYY-MM-DD');
     var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
@@ -1036,7 +1033,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 disabled={isRepeatAppt?.id || viewOnly}
                 changehandler={(e) => {
                   if (!e.target.checked && recurringList?.length === 0) {
-                    dispatch(resetAptRecurringWeek())
+                    dispatch(resetAptRecurringWeek());
                   }
                 }}
                 control={control}

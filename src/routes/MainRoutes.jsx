@@ -870,6 +870,7 @@ const MainRoutes = () => {
             <Route path="credit-notes" element={<CreditNotes />} />
             <Route path="credit-note/create-credit-note" element={<CreditNote />} />
             <Route path="credit-note/update-credit-note/:id" element={<CreditNote />} />
+            <Route path="credit-note/view-credit-note/:id" element={<CreditNote />} />
             <Route path="credit-note/update-aewsr" element={<AddupdateCreditNote />} />
           </Route>
         </Route>

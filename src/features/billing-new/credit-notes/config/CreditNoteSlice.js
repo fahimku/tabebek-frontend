@@ -43,27 +43,8 @@ const CreditNoteSlice = createSlice({
     ['creditNote/GetCreditNoteInvData/fulfilled']: (state, { payload }) => {
       if (payload?.status === 200) {
         var dataObj = payload?.data?.data;
-        var cashRAmt = parseFloat(dataObj?.cash_invoice_information?.receipt_amount || 0);
-        var creditNoteRAmt = parseFloat(dataObj?.credit_note_calculation?.receipt_amount || 0);
-        var receiptAmount = cashRAmt - creditNoteRAmt;
 
-        var cashAdvanceAmt = parseFloat(dataObj?.cash_invoice_information?.credit_applied || 0);
-        var creditNoteAdvanceAmt = parseFloat(dataObj?.credit_note_calculation?.credit_applied || 0);
-        var creditApplied = cashAdvanceAmt - creditNoteAdvanceAmt;
-
-        var cashPendingAmt = parseFloat(dataObj?.cash_invoice_information?.pending_amount || 0);
-        var creditNotePendingAmt = parseFloat(dataObj?.credit_note_calculation?.pending_amount || 0);
-        var pendingAmount = cashPendingAmt - creditNotePendingAmt;
-
-        state.creditNoteData = {
-          ...dataObj,
-          cash_invoice_information: {
-            ...dataObj?.cash_invoice_information,
-            receipt_amount: receiptAmount,
-            credit_applied: creditApplied,
-            pending_amount: pendingAmount,
-          },
-        };
+        state.creditNoteData = dataObj;
         var list = dataObj?.items?.map((e) => {
           const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
           let discAmt = parseFloat(e?.discount_amount || '0');
@@ -87,38 +68,17 @@ const CreditNoteSlice = createSlice({
     ['creditNote/ViewSingleCreditNote/fulfilled']: (state, { payload }) => {
       if (payload?.status === 200) {
         var dataObj = payload?.data?.data;
-        var cashRAmt = parseFloat(dataObj?.parent_invoice_information?.cash_invoice_information?.receipt_amount || 0);
-        var creditNoteRAmt = parseFloat(dataObj?.credit_note_calculation?.receipt_amount || 0);
-        var receiptAmount = cashRAmt - creditNoteRAmt;
 
-        var cashAdvanceAmt = parseFloat(
-          dataObj?.parent_invoice_information?.cash_invoice_information?.credit_applied || 0
-        );
-        var creditNoteAdvanceAmt = parseFloat(dataObj?.credit_note_calculation?.credit_applied || 0);
-        var creditApplied = cashAdvanceAmt - creditNoteAdvanceAmt;
-
-        var cashPendingAmt = parseFloat(
-          dataObj?.parent_invoice_information?.cash_invoice_information?.pending_amount || 0
-        );
-        var creditNotePendingAmt = parseFloat(dataObj?.credit_note_calculation?.pending_amount || 0);
-        var pendingAmount = cashPendingAmt - creditNotePendingAmt;
-
-        state.creditNoteData = {
-          ...dataObj,
-          cash_invoice_information: {
-            ...dataObj?.cash_invoice_information,
-            receipt_amount: receiptAmount,
-            credit_applied: creditApplied,
-            pending_amount: pendingAmount,
-          },
-        };
+        state.creditNoteData = dataObj;
         var list = dataObj?.items?.map((e) => {
           const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
+          let discAmt = parseFloat(e?.discount_amount || 0);
+          let itemDiscamt = (discAmt / e?.quantity || 0).toFixed(6);
           return {
             ...e,
             quantity: e?.quantity,
             remaining_qty: remainingQty,
-            item_disc_amt: e?.discount_amount,
+            item_disc_amt: itemDiscamt,
           };
         });
         state.selectedCNServices = list;
@@ -139,15 +99,7 @@ const CreditNoteSlice = createSlice({
       if (payload?.status === 200) {
         var dataObj = payload?.data?.data;
         state.creditNoteData = dataObj;
-        var list = dataObj?.services?.map((e) => {
-          const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
-          return {
-            ...e,
-            quantity: e?.quantity,
-            remaining_qty: remainingQty,
-            item_disc_amt: e?.discount_amount,
-          };
-        });
+        var list = dataObj?.services;
         state.selectedCNServices = list;
         state.allCNServices = list;
       }
@@ -158,3 +110,43 @@ const CreditNoteSlice = createSlice({
 export const { handleCNStatus, setCNCustomers, setCNLoading, handleCNPkgServices } = CreditNoteSlice.actions;
 
 export default CreditNoteSlice.reducer;
+
+// ['creditNote/GetCreditNoteInvData/fulfilled']: (state, { payload }) => {
+//   if (payload?.status === 200) {
+//     var dataObj = payload?.data?.data;
+//     var cashRAmt = parseFloat(dataObj?.cash_invoice_information?.receipt_amount || 0);
+//     var creditNoteRAmt = parseFloat(dataObj?.credit_note_calculation?.receipt_amount || 0);
+//     var receiptAmount = cashRAmt - creditNoteRAmt;
+
+//     var cashAdvanceAmt = parseFloat(dataObj?.cash_invoice_information?.credit_applied || 0);
+//     var creditNoteAdvanceAmt = parseFloat(dataObj?.credit_note_calculation?.credit_applied || 0);
+//     var creditApplied = cashAdvanceAmt - creditNoteAdvanceAmt;
+
+//     var cashPendingAmt = parseFloat(dataObj?.cash_invoice_information?.pending_amount || 0);
+//     var creditNotePendingAmt = parseFloat(dataObj?.credit_note_calculation?.pending_amount || 0);
+//     var pendingAmount = cashPendingAmt - creditNotePendingAmt;
+
+//     state.creditNoteData = {
+//       ...dataObj,
+//       cash_invoice_information: {
+//         ...dataObj?.cash_invoice_information,
+//         receipt_amount: receiptAmount,
+//         credit_applied: creditApplied,
+//         pending_amount: pendingAmount,
+//       },
+//     };
+//     var list = dataObj?.items?.map((e) => {
+//       const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
+//       let discAmt = parseFloat(e?.discount_amount || '0');
+//       let itemDiscamt = (discAmt / remainingQty || 0).toFixed(6);
+//       return {
+//         ...e,
+//         quantity: remainingQty,
+//         remaining_qty: remainingQty,
+//         item_disc_amt: itemDiscamt,
+//       };
+//     });
+//     state.selectedCNServices = list;
+//     state.allCNServices = list;
+//   }
+// },

@@ -59,93 +59,6 @@ const CreditNoteDetails = () => {
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
 
-  const handleInvFromServiceOrder = () => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
-    reset();
-    dispatch(handleCNStatus(true));
-    dispatch(
-      GetServiceOrderInvData({
-        id: state?.soId,
-        secType: state?.inv_section,
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const newObj = data?.data;
-          const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
-          // var aprlDate = newObj?.approval_information[0]?.approval_date;
-          setValue('patient_id', pName);
-          setValue('bill_type', newObj?.bill_type);
-          // if (aprlDate) setValue('invoice_date', aprlDate);
-          setValue('patient_gender', pInfo?.gender);
-          setValue('patient_IqamaID', pInfo?.iqama_id_no);
-          setValue('patient_advance_amount', pInfo?.advance_amount);
-          setValue('due_amount', pInfo?.due_amount);
-          setValue('patient_country', pInfo?.country_information?.name);
-          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
-          setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
-          setValue('business_unit_id', newObj?.business_unit_information || '');
-
-          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
-
-          if (newObj?.bill_type === 'Cash') {
-            setValue('customer_id', newObj?.cusotmers && newObj?.cusotmers[0]);
-            dispatch(
-              handleCNPkgServices({
-                check: 'calc',
-                billType: 'Cash',
-                c_id: pInfo?.country_id,
-                billType: newObj?.bill_type,
-                type: pInfo?.id_type,
-              })
-            );
-          } else if (newObj?.bill_type === 'Credit') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
-            setValue('customer_id', customerObj);
-            dispatch(
-              handleCNPkgServices({
-                check: 'calc',
-                c_id: pInfo?.country_id,
-                billType: 'Credit',
-                type: pInfo?.id_type,
-                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
-                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
-              })
-            );
-          } else if (newObj?.bill_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
-            setValue('customer_id', customerObj);
-            var coInsMax =
-              Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-            dispatch(
-              handleCNPkgServices({
-                check: 'calc',
-                c_id: pInfo?.country_id,
-                type: pInfo?.id_type,
-                billType: 'Insurance',
-                co_ins_max: coInsMax || 0,
-                co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
-              })
-            );
-          }
-
-          if (isCashType) {
-            dispatch(setCNCustomers(newObj?.cusotmers));
-          } else {
-            dispatch(setCNCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
-          }
-        }
-      });
-  };
-
   const handleCNFromInv = (id) => {
     reset();
     dispatch(handleCNStatus(true));
@@ -278,6 +191,12 @@ const CreditNoteDetails = () => {
 
           dispatch(setCNCustomers(newObj?.cusotmers));
           dispatch(setCNLoading(false));
+
+          if (approve_invoice?.add) {
+            dispatch(handleCNStatus(false));
+          } else {
+            dispatch(handleCNStatus(true));
+          }
         } else {
           dispatch(setCNLoading(false));
         }
@@ -418,73 +337,29 @@ const CreditNoteDetails = () => {
 
   const handlePairTo = (netAmt) => {
     var invType = '';
-    var pairTo = '';
     if (watch('customer_id')?.bill_type === 'Credit') {
       if (netAmt > 0) {
         invType = 'Cash Credit';
-        pairTo = '3';
       } else if (netAmt > 0 && cnFooterObj?.insurance_credit_receivable == 0) {
         invType = 'Cash';
-        pairTo = '1';
       } else if (netAmt == 0 && cnFooterObj?.insurance_credit_receivable > 0) {
         invType = 'Credit Performa';
-        pairTo = '2';
       } else {
         invType = 'Cash Credit';
-        pairTo = '3';
       }
     } else if (watch('customer_id')?.bill_type === 'Insurance') {
       if (netAmt > 0) {
         invType = 'Cash Insurance';
-        pairTo = '3';
       } else if (netAmt <= 0) {
         invType = 'Insurance Performa';
-        pairTo = '2';
       } else {
         invType = 'Cash Insurance';
-        pairTo = '3';
       }
     } else {
       invType = 'Cash';
-      pairTo = '1';
     }
 
-    return { invType, pairTo };
-  };
-
-  const handleCreditAmtCalc = () => {
-    var netAmt = parseFloat(cnFooterObj?.net_amount || 0);
-    const cashInvInfo = creditNoteData?.cash_invoice_information;
-    var receiptAmt = parseFloat(cashInvInfo?.receipt_amount || 0);
-    var advanceAmt = parseFloat(cashInvInfo?.credit_applied || 0);
-    var pendingAmt = parseFloat(cashInvInfo?.pending_amount || 0);
-    var refundAmt = 0;
-    if (pendingAmt >= netAmt) {
-      pendingAmt = netAmt;
-      receiptAmt = 0;
-      advanceAmt = 0;
-      refundAmt = 0;
-    } else {
-      var unSettledAmt = netAmt;
-      if (pendingAmt > 0) {
-        unSettledAmt = netAmt - pendingAmt;
-        if (receiptAmt >= unSettledAmt) {
-          receiptAmt = unSettledAmt;
-          advanceAmt = 0;
-          refundAmt = receiptAmt + advanceAmt;
-        } else {
-          unSettledAmt = unSettledAmt - receiptAmt;
-          if (advanceAmt >= unSettledAmt) {
-            advanceAmt = unSettledAmt;
-          } else {
-            unSettledAmt = unSettledAmt - advanceAmt;
-            if (unSettledAmt > 0) toast.error('calculation error.');
-          }
-          refundAmt = receiptAmt + advanceAmt;
-        }
-      }
-    }
-    return { receiptAmt, advanceAmt, pendingAmt, refundAmt };
+    return { invType };
   };
 
   const handleAddUpdateCreditNote = (type) => {
@@ -594,7 +469,6 @@ const CreditNoteDetails = () => {
     dispatch(setCNLoading(true));
     if (id) {
       if (type === 'Draft') {
-        const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
         const pInvInfo = creditNoteData?.parent_invoice_information;
         body.obj.invoice_id = pInvInfo?.id || '';
         body.obj.cash_invoice_id = pInvInfo?.cash_invoice_information?.id || '';
@@ -604,10 +478,10 @@ const CreditNoteDetails = () => {
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
         body.obj.is_so = creditNoteData?.is_so || false;
         body.obj.is_appt = creditNoteData?.is_appt || false;
-        body.obj.invoice_information.receipt_amount = receiptAmt;
-        body.obj.invoice_information.credit_applied = advanceAmt;
-        body.obj.invoice_information.refund_amount = refundAmt;
-        body.obj.invoice_information.pending_amount = pendingAmt;
+        body.obj.invoice_information.receipt_amount = 0;
+        body.obj.invoice_information.credit_applied = 0;
+        body.obj.invoice_information.refund_amount = netAmt;
+        body.obj.invoice_information.pending_amount = netAmt;
         body.obj.status = type || '';
         // console.log({ body, cnFooterObj });
         // return;
@@ -622,8 +496,7 @@ const CreditNoteDetails = () => {
           });
       }
       if (type === 'Approved') {
-        const { invType, pairTo } = handlePairTo(netAmt);
-        const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
+        const { invType } = handlePairTo(netAmt);
         const pInvInfo = creditNoteData?.parent_invoice_information;
         body.obj.invoice_id = pInvInfo?.id || '';
         body.obj.cash_invoice_id = pInvInfo?.cash_invoice_information?.id || '';
@@ -633,10 +506,10 @@ const CreditNoteDetails = () => {
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
         body.obj.is_so = creditNoteData?.is_so || false;
         body.obj.is_appt = creditNoteData?.is_appt || false;
-        body.obj.invoice_information.receipt_amount = receiptAmt;
-        body.obj.invoice_information.credit_applied = advanceAmt;
-        body.obj.invoice_information.refund_amount = refundAmt;
-        body.obj.invoice_information.pending_amount = pendingAmt;
+        body.obj.invoice_information.receipt_amount = 0;
+        body.obj.invoice_information.credit_applied = 0;
+        body.obj.invoice_information.refund_amount = netAmt;
+        body.obj.invoice_information.pending_amount = netAmt;
         body.obj.status = type || '';
         body.obj.invoice_information.paid_status = 'Unpaid';
         body.obj.invoice_type = invType;
@@ -655,7 +528,6 @@ const CreditNoteDetails = () => {
           });
       }
     } else {
-      const { receiptAmt, advanceAmt, pendingAmt, refundAmt } = handleCreditAmtCalc();
       body.obj.invoice_id = creditNoteData?.id || '';
       body.obj.cash_invoice_id = creditNoteData?.cash_invoice_information?.id || '';
       body.obj.credit_invoice_id = creditNoteData?.credit_invoice_information?.id || '';
@@ -664,10 +536,10 @@ const CreditNoteDetails = () => {
       body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
       body.obj.is_so = creditNoteData?.is_so || false;
       body.obj.is_appt = creditNoteData?.is_appt || false;
-      body.obj.invoice_information.receipt_amount = receiptAmt;
-      body.obj.invoice_information.credit_applied = advanceAmt;
-      body.obj.invoice_information.refund_amount = refundAmt;
-      body.obj.invoice_information.pending_amount = pendingAmt;
+      body.obj.invoice_information.receipt_amount = 0;
+      body.obj.invoice_information.credit_applied = 0;
+      body.obj.invoice_information.refund_amount = netAmt;
+      body.obj.invoice_information.pending_amount = netAmt;
       // console.log({ body });
       // return;
 
@@ -726,7 +598,6 @@ const CreditNoteDetails = () => {
         {/* {watch('customer_id')?.actual_type === 'Insurance' && (
           <InsuranceInvFooter control={control} watch={watch} setValue={setValue} handleAdded={handleAdded} />
         )} */}
-
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {/* {!cnStatus && approve_invoice?.add ? ( */}
@@ -795,3 +666,37 @@ export default CreditNoteDetails;
 //     }
 //   }
 // }
+// const handleCreditAmtCalc = () => {
+//   var netAmt = parseFloat(cnFooterObj?.net_amount || 0);
+//   const cashInvInfo = creditNoteData?.cash_invoice_information;
+//   var receiptAmt = parseFloat(cashInvInfo?.receipt_amount || 0);
+//   var advanceAmt = parseFloat(cashInvInfo?.credit_applied || 0);
+//   var pendingAmt = parseFloat(cashInvInfo?.pending_amount || 0);
+//   var refundAmt = 0;
+//   if (pendingAmt >= netAmt) {
+//     pendingAmt = netAmt;
+//     receiptAmt = 0;
+//     advanceAmt = 0;
+//     refundAmt = 0;
+//   } else {
+//     var unSettledAmt = netAmt;
+//     if (pendingAmt > 0) {
+//       unSettledAmt = netAmt - pendingAmt;
+//       if (receiptAmt >= unSettledAmt) {
+//         receiptAmt = unSettledAmt;
+//         advanceAmt = 0;
+//         refundAmt = receiptAmt + advanceAmt;
+//       } else {
+//         unSettledAmt = unSettledAmt - receiptAmt;
+//         if (advanceAmt >= unSettledAmt) {
+//           advanceAmt = unSettledAmt;
+//         } else {
+//           unSettledAmt = unSettledAmt - advanceAmt;
+//           if (unSettledAmt > 0) toast.error('calculation error.');
+//         }
+//         refundAmt = receiptAmt + advanceAmt;
+//       }
+//     }
+//   }
+//   return { receiptAmt, advanceAmt, pendingAmt, refundAmt };
+// };

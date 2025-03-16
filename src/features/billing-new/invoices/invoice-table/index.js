@@ -198,11 +198,15 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const handleNavigate = (row) => {
     if (row?.section === 'Credit Note') {
-      navigate(`/billing/credit-note/update-credit-note/${row?.id}`, {
-        state: {
-          isView: true,
-        },
-      });
+      if (row?.invoice_status !== 'Draft') {
+        navigate(`/billing/credit-note/view-credit-note/${row?.id}`, {
+          state: {
+            isView: true,
+          },
+        });
+      } else {
+        navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
+      }
     } else {
       dispatch(handleCIAdvance());
       dispatch(handleCashInvoiceStatus(false));
@@ -363,7 +367,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
-      name: t('receipt_amt'),
+      name: t('Payment Amt.'),
       sortable: false,
       omit: false,
       selector: (row) =>
