@@ -215,11 +215,12 @@ const AddUpdateAppt = () => {
             dispatch(GetApptStaff())
               .unwrap()
               .then(({ data }) => {
-                if (data.success) {
+                if (data?.success) {
                   dispatch(
                     GetApptStaffSp({
                       date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
                       practitioner_id: newObj?.staff_id?.id,
+                      doc_name: newObj?.staff_id?.name || '',
                       allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
                     })
                   );
@@ -266,6 +267,7 @@ const AddUpdateAppt = () => {
               GetApptStaffSp({
                 date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
                 practitioner_id: data?.data[0]?.id,
+                doc_name: data?.data[0]?.name || '',
                 allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
               })
             )
@@ -297,6 +299,7 @@ const AddUpdateAppt = () => {
         GetApptStaffSp({
           date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
           practitioner_id: apptModalDetails.staff_id?.id,
+          doc_name: apptModalDetails.staff_id?.name || '',
           allow_multiple_appointments: apptModalDetails.staff_id?.allow_multiple_appointments,
         })
       )
@@ -392,6 +395,7 @@ const AddUpdateAppt = () => {
                   GetApptStaffSp({
                     date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
                     practitioner_id: newObj?.staff_id?.id,
+                    doc_name: newObj?.staff_id?.name || '',
                     allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
                   })
                 )

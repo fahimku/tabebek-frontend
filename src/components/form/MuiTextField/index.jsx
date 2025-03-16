@@ -30,7 +30,7 @@ const MuiTextField = (props) => {
     defaultValue,
     handleKeyDown,
     handleOnFocus,
-    sx
+    sx,
   } = props;
   return control ? (
     <Controller
@@ -79,6 +79,7 @@ const MuiTextField = (props) => {
               onBlur={(e) => {
                 handleBlur && handleBlur(e.target.value);
               }}
+              onWheel={(e) => e.target.blur()} // Prevents value change on scroll
               inputProps={{
                 autocomplete: 'new-password',
                 // form: {
@@ -139,6 +140,7 @@ const MuiTextField = (props) => {
         onBlur={(e) => {
           handleBlur && handleBlur(e.target.value);
         }}
+        onWheel={(e) => e.target.blur()} // Prevents value change on scroll
         inputProps={{
           autocomplete: 'new-password',
           // form: {
