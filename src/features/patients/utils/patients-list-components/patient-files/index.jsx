@@ -76,7 +76,7 @@ const PatientFiles = ({ search, setSearch }) => {
   };
 
   const handlePerRowsChange = (newPerPage, page) => {
-    body.start_point = page;
+    body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);

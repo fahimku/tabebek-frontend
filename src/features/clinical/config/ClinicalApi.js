@@ -23,7 +23,7 @@ export const GetCaseSummary = createAsyncThunk(
   'clinical/GetCaseSummary',
   async (body) =>
     // await AsyncInstance.post(`appointment-case-summary-clinic-note`, body)
-  await AsyncInstance.post(`medical-record-summary`, body)
+    await AsyncInstance.post(`medical-record-summary`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -326,7 +326,11 @@ export const TemplateNoteSearch = createAsyncThunk('clinical/TemplateNoteSearch'
 });
 
 export const SinglePatientApt = createAsyncThunk('clinical/SinglePatientApt', async (body) => {
-  let result = await AsyncInstance.post(`patient-appt-search`, { patient_id: body.patient_id, search: body.text, staff_id: body?.staff_id || '' })
+  let result = await AsyncInstance.post(`patient-appt-search`, {
+    patient_id: body.patient_id,
+    search: body.text,
+    staff_id: body?.staff_id || '',
+  })
     .then((response) => {
       return response;
     })
@@ -417,7 +421,8 @@ export const getRecordSingleAppointmentTemplateNote = createAsyncThunk(
 );
 
 export const GetTreatmentNotes = createAsyncThunk('clinical/GetTreatmentNotes', async (id) => {
-  let result = await AsyncInstance.get(`appointment-template-note/${id}`)
+  let result = await apiInstance
+    .get(`appointment-template-note/${id}`)
     .then((response) => {
       return response;
     })
@@ -880,7 +885,6 @@ export const handlePinAppr = createAsyncThunk('clinical/handlePinAppr', async (b
 
   return result;
 });
-
 
 export const getPrintMedicalRecord = createAsyncThunk('clinical/GetPrintMedicalRecord', async (id) => {
   let result = await apiInstance

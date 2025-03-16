@@ -23,7 +23,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const [loading, setLoading] = useState(false);
   const [sectionType, setSectionType] = useState('');
 
-  const reactQuillRef = useRef(null);  
+  const reactQuillRef = useRef(null);
 
 
   useEffect(() => {
@@ -73,7 +73,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
     //   handleChange(`${soapNoteObj?.plan_soap} ${text}`, sectionType);
     // }
   };
-  
+
   const copyPrevious = () => {
     setLoading(true);
     dispatch(
@@ -123,19 +123,19 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Subjective')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          ref={reactQuillRef} // Correctly passing ref
-          style={{ width: "100%" }}
-          id={`Subjective-1`}
-          // placeholder="Enter Subjective..."
-          value={soapNoteObj?.subjective_soap}
-          onChange={(val) => {
-            handleChange(val, 'subjective_soap');
-          }}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            ref={reactQuillRef} // Correctly passing ref
+            style={{ width: "100%" }}
+            id={`Subjective-1`}
+            // placeholder="Enter Subjective..."
+            value={soapNoteObj?.subjective_soap}
+            onChange={(val) => {
+              handleChange(val, 'subjective_soap');
+            }}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -153,19 +153,19 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Objective')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          ref={reactQuillRef} // Correctly passing ref
-          style={{ width: "100%" }}
-          id={`objective_soap-1`}
-          // placeholder="Enter Objective..."
-          value={soapNoteObj?.objective_soap}
-          onChange={(val) => {
-            handleChange(val, 'objective_soap');
-          }}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            ref={reactQuillRef} // Correctly passing ref
+            style={{ width: "100%" }}
+            id={`objective_soap-1`}
+            // placeholder="Enter Objective..."
+            value={soapNoteObj?.objective_soap}
+            onChange={(val) => {
+              handleChange(val, 'objective_soap');
+            }}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -183,19 +183,19 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Assessment')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          ref={reactQuillRef} // Correctly passing ref
-          style={{ width: "100%" }}
-          id={`assessment_soap-1`}
-          // placeholder="Enter Objective..."
-          value={soapNoteObj?.assessment_soap}
-          onChange={(val) => {
-            handleChange(val, 'assessment_soap');
-          }}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            ref={reactQuillRef} // Correctly passing ref
+            style={{ width: "100%" }}
+            id={`assessment_soap-1`}
+            // placeholder="Enter Objective..."
+            value={soapNoteObj?.assessment_soap}
+            onChange={(val) => {
+              handleChange(val, 'assessment_soap');
+            }}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -213,19 +213,19 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Plan')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          ref={reactQuillRef} // Correctly passing ref
-          style={{ width: "100%" }}
-          id={`plan_soap-1`}
-          // placeholder="Enter Plan..."
-          value={soapNoteObj?.plan_soap}
-          onChange={(val) => {
-            handleChange(val, 'plan_soap');
-          }}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            ref={reactQuillRef} // Correctly passing ref
+            style={{ width: "100%" }}
+            id={`plan_soap-1`}
+            // placeholder="Enter Plan..."
+            value={soapNoteObj?.plan_soap}
+            onChange={(val) => {
+              handleChange(val, 'plan_soap');
+            }}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
     </Grid>
@@ -245,8 +245,20 @@ const StyledQuillWrapper = styled.div`
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
   }
+    .quill {
+    transition: box-shadow 0.3s ease;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    }
     .ql-container.ql-snow {
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
+    
     }
+
+    & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+
 `;

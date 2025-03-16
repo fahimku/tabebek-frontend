@@ -47,6 +47,7 @@ import Toolbar from '@mui/material/Toolbar';
 import CloseIcon from '@mui/icons-material/Close';
 import Slide from '@mui/material/Slide';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
+import { Cached } from '@mui/icons-material';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -739,8 +740,8 @@ const ClinicalTreatmentForm = ({
                     {/* {t(singleNoteId ? 'update note' : 'add note')} */}
                     {t(templateID ? view ? "View template" : 'update template' : 'add template')}
                     {!templateID &&
-                      <IconButton onClick={() => handleRefresh()}>
-                        <RefreshIcon />
+                      <IconButton onClick={() => handleRefresh()} sx={itemStyle}>
+                        <Cached />
                       </IconButton>
                     }
                   </HeadTitle>
@@ -786,6 +787,7 @@ const ClinicalTreatmentForm = ({
                         disabled={disabledStatus}
                         width="12rem"
                         marginLeft="0px"
+                        variant="outlined"
                         startIcon={<ContentCopyIcon />}
                         onClick={() => handleCopyPrevious()}
                       >
@@ -860,8 +862,8 @@ const ClinicalTreatmentForm = ({
                 <HeadTitle>{t('Forms')}</HeadTitle>
                 <Wrapper>
 
-                  <IconButton onClick={() => refreshPatientList()}>
-                    <RefreshIcon />
+                  <IconButton onClick={() => refreshPatientList()} sx={itemStyle}>
+                    <Cached />
                   </IconButton>
 
                   <MuiSubmitBtn
@@ -966,7 +968,10 @@ const treatmentFormStyle = {
     margin: '1rem 0',
   },
 };
-
+const itemStyle = {
+  backgroundColor: (t) => t.palette.grey[300],
+  mx: '3px',
+};
 {
   /* <MuiSubmitBtn
         type="button"
