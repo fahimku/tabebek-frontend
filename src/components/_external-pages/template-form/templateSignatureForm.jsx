@@ -65,9 +65,9 @@ const SuccessBox = ({ isSubmitted }) => {
   );
 };
 
-const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => {
+const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, view }) => {
   const dispatch = useDispatch();
-  const { hash } = useLocation();  
+  const { hash } = useLocation();
 
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
@@ -87,21 +87,21 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
   };
 
   useEffect(() => {
-    if(editTemplate) {
+    if (editTemplate) {
       dispatch(ViewPatientIDTemplate(templateID))
-      .unwrap()
-      .then(({ data }) => {
-        console.log(data,"data");
-        
-        if (data?.success) {
-          setTemplateData(data?.data);
-          setIsSubmitted('form');
-          setLoading(false);
-        } else {
-          setLoading(false);
-          setIsSubmitted('submited');
-        }
-      });
+        .unwrap()
+        .then(({ data }) => {
+          console.log(data, "data");
+
+          if (data?.success) {
+            setTemplateData(data?.data);
+            setIsSubmitted('form');
+            setLoading(false);
+          } else {
+            setLoading(false);
+            setIsSubmitted('submited');
+          }
+        });
     } else {
       if (hash) {
         dispatch(sharePatientTemplate(body))
@@ -118,7 +118,7 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
           });
       }
     }
-    
+
   }, []);
 
   const renderCard = useCallback(
@@ -126,7 +126,7 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
       return templateData?.template_type === 'For Consent' || templateData?.template_type === 'For Attendance' ? (
         <></>
       ) : (
-        <DynamicFieldNew setIsSubmitted={setIsSubmitted} attID={templateData?.id} content={card} />
+        <DynamicFieldNew setIsSubmitted={setIsSubmitted} attID={templateData?.id} content={card} view={view} />
         // <SectionAccordion
         //   key={card.id}
         //   index={index}
@@ -209,7 +209,7 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
   }
   if (!templateData && isSubmitted === "form") {
     return 'No Data Found';
-  }  
+  }
   return (
     <>
       {isSubmitted === 'form' ? (
@@ -333,6 +333,7 @@ const TemplateSignatureForm = ({editTemplate, templateID, onUpdateTemplate}) => 
               content={templateData?.content}
               editTemplate={editTemplate}
               onUpdateTemplate={onUpdateTemplate}
+              view={view}
             />
           </Box>
         </>

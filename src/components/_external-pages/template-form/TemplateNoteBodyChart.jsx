@@ -31,7 +31,7 @@ const ImgviewModal = ({ open, close, selectedImg }) => {
   );
 };
 
-const TemplateNoteBodyChart = ({ sectionIndex, subSectionIndex, questionIndex, question, handleBodyChart }) => {
+const TemplateNoteBodyChart = ({ sectionIndex, subSectionIndex, questionIndex, question, handleBodyChart, view }) => {
   const dispatch = useDispatch();
 
   const [open, setOpen] = useState(false);
@@ -79,6 +79,7 @@ const TemplateNoteBodyChart = ({ sectionIndex, subSectionIndex, questionIndex, q
             startIcon={<AddIcon />}
             sx={{ ml: 'auto', textTransform: 'capitalize' }}
             onClick={() => setOpen(true)}
+            disabled={view}
           >
             Chart
           </Button>
@@ -88,7 +89,7 @@ const TemplateNoteBodyChart = ({ sectionIndex, subSectionIndex, questionIndex, q
         <Box sx={selectedChartImgsStyle}>
           {question?.bodyCharts?.map((item, index) => (
             <Box position="relative">
-              <IconButton className="deleteicon" onClick={() => handleDeleteImg(index)}>
+              <IconButton className="deleteicon" onClick={() => handleDeleteImg(index)} disabled={view}>
                 <DeleteIcon />
               </IconButton>
               <img src={item} className="sImg" alt={item} onClick={() => handleViewImg(index, item)} />

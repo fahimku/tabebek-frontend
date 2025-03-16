@@ -114,10 +114,11 @@ const ClinicalTreatmentForm = ({
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
-  const [show, setShow] = useState(false); 
-  const [showEdit, setShowEdit] = useState(false); 
-  const [templateData, setTemplateData] = useState(); 
-  
+  const [show, setShow] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [templateData, setTemplateData] = useState();
+  const [view, setView] = useState(false)
+
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
@@ -128,16 +129,16 @@ const ClinicalTreatmentForm = ({
       practitioner_id: SingleAptClinicObj?.staff_id || '',
       specialty_id: SingleAptClinicObj?.speciality_id || '',
       appointment_id: aptId || '',
-      template_id:"",
-      template_type:"",
-      start_date:"",
-      end_date:"",
-      start_point:0,
-      limit:100000
+      template_id: "",
+      template_type: "",
+      start_date: "",
+      end_date: "",
+      start_point: 0,
+      limit: 100000
     }));
     if (SingleAptClinicObj?.id) {
       dispatch(
-        ApptFormsSearch({ 
+        ApptFormsSearch({
           // search: '',
           // business_unit_id: SingleAptClinicObj?.business_unit_id,
           // speciality_id: SingleAptClinicObj?.speciality_id,
@@ -206,8 +207,8 @@ const ClinicalTreatmentForm = ({
     }, 1000),
     [SingleAptClinicObj]
   );
-  
-  const handleTempObj = (newValue) => {    
+
+  const handleTempObj = (newValue) => {
     setTempObj(newValue);
     setLoading(true);
     dispatch(handleBodyCharts());
@@ -216,7 +217,7 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          if(data){
+          if (data) {
             if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
               setSelectedTemplate(data?.content);
               setTemplateData(data);
@@ -226,7 +227,7 @@ const ClinicalTreatmentForm = ({
             }
             // setSelectedTemplate(data?.content);
             setMainObject(data);
-  
+
             setLoading(false);
             dispatch(
               GetPrevTreatmentNote({
@@ -243,11 +244,11 @@ const ClinicalTreatmentForm = ({
                   setPrevNote(data?.data);
                 }
               });
-          }        
+          }
           else {
             setLoading(false);
-          }  
-          
+          }
+
         });
     }
   };
@@ -287,12 +288,12 @@ const ClinicalTreatmentForm = ({
       practitioner_id: SingleAptClinicObj?.staff_id || '',
       specialty_id: SingleAptClinicObj?.speciality_id || '',
       appointment_id: aptId || '',
-      template_id:"",
-      template_type:"",
-      start_date:"",
-      end_date:"",
-      start_point:0,
-      limit:100000
+      template_id: "",
+      template_type: "",
+      start_date: "",
+      end_date: "",
+      start_point: 0,
+      limit: 100000
     }));
   };
 
@@ -331,94 +332,94 @@ const ClinicalTreatmentForm = ({
     </Grid>
   ));
   const isCalledRef = useRef(false);
-  const onAddNewTemplate = (sectionContent) => {    
-    
+  const onAddNewTemplate = (sectionContent) => {
+
 
     if (isCalledRef.current) {
-        return; // Prevent duplicate calls
+      return; // Prevent duplicate calls
     }
-    
+
     isCalledRef.current = true; // Mark as called
 
     let templateObj = {
-        template_id: templateData?.id,
-        name: templateData?.name,
-        template_type: templateData?.template_type,
-        version_code: templateData?.version_code,
-        version_date: templateData?.updated_at,
-        content: {
-            sections: sectionContent,
-        },
+      template_id: templateData?.id,
+      name: templateData?.name,
+      template_type: templateData?.template_type,
+      version_code: templateData?.version_code,
+      version_date: templateData?.updated_at,
+      content: {
+        sections: sectionContent,
+      },
     };
 
     const saveObj = {
-        business_unit_id: SingleAptClinicObj?.business_unit_id,
-        practitioner_id: SingleAptClinicObj?.staff_id,
-        specialty_id: SingleAptClinicObj?.speciality_id,
-        appointment_id: aptId,
-        patient_id: patientId,
-        templates: [templateObj] || [],
-    };      
+      business_unit_id: SingleAptClinicObj?.business_unit_id,
+      practitioner_id: SingleAptClinicObj?.staff_id,
+      specialty_id: SingleAptClinicObj?.speciality_id,
+      appointment_id: aptId,
+      patient_id: patientId,
+      templates: [templateObj] || [],
+    };
 
     dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
-        if (res?.payload?.data?.success) {
-            setShow(false);
-            dispatch(ViewPatientTemplate({
-                business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-                patient_id: SingleAptClinicObj?.id || '',
-                practitioner_id: SingleAptClinicObj?.staff_id || '',
-                specialty_id: SingleAptClinicObj?.speciality_id || '',
-                appointment_id: aptId || '',
-                template_id: "",
-                template_type: "",
-                start_date: "",
-                end_date: "",
-                start_point: 0,
-                limit: 100000
-            }));
-        }
-        isCalledRef.current = false; // Reset after API call completes
+      if (res?.payload?.data?.success) {
+        setShow(false);
+        dispatch(ViewPatientTemplate({
+          business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+          patient_id: SingleAptClinicObj?.id || '',
+          practitioner_id: SingleAptClinicObj?.staff_id || '',
+          specialty_id: SingleAptClinicObj?.speciality_id || '',
+          appointment_id: aptId || '',
+          template_id: "",
+          template_type: "",
+          start_date: "",
+          end_date: "",
+          start_point: 0,
+          limit: 100000
+        }));
+      }
+      isCalledRef.current = false; // Reset after API call completes
     });
   };
 
   const onUpdateTemplate = () => {
-          setShow(false);
-          dispatch(ViewPatientTemplate({
-            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-            patient_id: SingleAptClinicObj?.id || '',
-            practitioner_id: SingleAptClinicObj?.staff_id || '',
-            specialty_id: SingleAptClinicObj?.speciality_id || '',
-            appointment_id: aptId || '',
-            template_id:"",
-            template_type:"",
-            start_date:"",
-            end_date:"",
-            start_point:0,
-            limit:100000
-          }));
-    }
+    setShow(false);
+    dispatch(ViewPatientTemplate({
+      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+      patient_id: SingleAptClinicObj?.id || '',
+      practitioner_id: SingleAptClinicObj?.staff_id || '',
+      specialty_id: SingleAptClinicObj?.speciality_id || '',
+      appointment_id: aptId || '',
+      template_id: "",
+      template_type: "",
+      start_date: "",
+      end_date: "",
+      start_point: 0,
+      limit: 100000
+    }));
+  }
 
   const renderSection = useCallback(
     (card, index) => {
       return (
         <Box
-            sx={{
-              backgroundColor: '#fff',
-              padding: 2,
-              borderRadius: 2,
-              minWidth: "99%",
-              maxWidth: { xs: '100%', md: '80%', lg: '60%' },
-              margin: '1rem auto',
-              boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
-            }}
-          >
+          sx={{
+            backgroundColor: '#fff',
+            padding: 2,
+            borderRadius: 2,
+            minWidth: "99%",
+            maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+            margin: '1rem auto',
+            boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+          }}
+        >
           <DynamicFieldNew
             templateData={templateData}
             content={selectedTemplate}
             newTemplate={true}
             onAddNewTemplate={onAddNewTemplate}
           />
-          </Box>
+        </Box>
         // <AddPatientTreatmentNote
         //   key={card?.id}
         //   index={index}
@@ -642,9 +643,36 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const handleEdit = (data) => {
-      templateID = data?.id; 
-      setShow(true);
-    
+    templateID = data?.id;
+    setView(false)
+    setShow(true);
+
+    // dispatch(viewAppointmentTemplateNote(data?.id))
+    // dispatch(ViewPatientIDTemplate(data?.id))
+
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setSelectedTemplate(null);
+    //       setLoading(true);
+    //       dispatch(
+    //         handleTreatmentNote({
+    //           type: 'edit',
+    //           singleObj: data.data,
+    //           // id: data.data?.template_note_id,
+    //           id: data.data?.template_id,
+    //         })
+    //       );
+    //       setTimeout(() => {
+    //         setLoading(false);
+    //       }, 1000);
+    //     }
+    //   });
+  };
+  const handleView = (data) => {
+    templateID = data?.id;
+    setShow(true);
+    setView(true)
     // dispatch(viewAppointmentTemplateNote(data?.id))
     // dispatch(ViewPatientIDTemplate(data?.id))
 
@@ -677,14 +705,15 @@ const ClinicalTreatmentForm = ({
     templateID = "";
     setShow(true);
     handleRefresh();
+    setView(false)
   };
   const handleEditClose = () => {
     setShowEdit(false);
     templateID = "";
   };
 
-  console.log(selectedTemplate,"selectedTemplate");
-  
+  console.log(selectedTemplate, "selectedTemplate");
+
   return (
     <>
       <Grid container spacing={2}>
@@ -695,9 +724,9 @@ const ClinicalTreatmentForm = ({
               container
               sx={treatmentFormStyle}
               spacing={1}
-              // component={'form'}
-              // noValidate
-              // onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+            // component={'form'}
+            // noValidate
+            // onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
             >
               <Grid item xs={12}>
                 <TitleWrapper>
@@ -708,11 +737,11 @@ const ClinicalTreatmentForm = ({
                       <ArrowForwardIcon onClick={() => handleBackToList()} />
                     )}
                     {/* {t(singleNoteId ? 'update note' : 'add note')} */}
-                    {t(templateID ? 'update template' : 'add template')} 
+                    {t(templateID ? view ? "View template" : 'update template' : 'add template')}
                     {!templateID &&
-                    <IconButton onClick={() => handleRefresh()}>
-                      <RefreshIcon />
-                    </IconButton>
+                      <IconButton onClick={() => handleRefresh()}>
+                        <RefreshIcon />
+                      </IconButton>
                     }
                   </HeadTitle>
                 </TitleWrapper>
@@ -776,15 +805,15 @@ const ClinicalTreatmentForm = ({
                 }}
               >
                 {templateID ?
-                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate}/>
-                :
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate} view={view} />
+                  :
 
-                // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
-                loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate) 
+                  // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
+                  loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
 
                 }
-                  {/* <TemplateSignatureForm/> */}
-                
+                {/* <TemplateSignatureForm/> */}
+
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
 
                 {/* {singleNoteId || tempObj ? (
@@ -830,11 +859,11 @@ const ClinicalTreatmentForm = ({
               <TitleWrapper>
                 <HeadTitle>{t('Forms')}</HeadTitle>
                 <Wrapper>
-                  
-                    <IconButton onClick={() => refreshPatientList()}>
-                      <RefreshIcon />
-                    </IconButton>
-                    
+
+                  <IconButton onClick={() => refreshPatientList()}>
+                    <RefreshIcon />
+                  </IconButton>
+
                   <MuiSubmitBtn
                     text="new"
                     type="button"
@@ -882,6 +911,7 @@ const ClinicalTreatmentForm = ({
                   disabledStatus={disabledStatus}
                   handleRefresh={handleRefresh}
                   singleNoteId={singleNoteId}
+                  handleView={handleView}
                   handleEdit={handleEdit}
                   businessUnitId={SingleAptClinicObj?.business_unit_id}
                 />
@@ -890,27 +920,27 @@ const ClinicalTreatmentForm = ({
           </>
         )}
 
-      <Dialog
-        fullScreen
-        open={showEdit}
-        onClose={handleEditClose}
-        TransitionComponent={Transition}
-      >
-        <AppBar sx={{ position: 'relative' }}>
-          <Toolbar>     
-            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              
-            </Typography>
-            <Button autoFocus color="inherit" onClick={handleEditClose}>
-              <CloseIcon />
-            </Button>
-          </Toolbar>
-        </AppBar>
-        <Box>
-            <TemplateSignatureForm editTemplate={true} templateID={templateID}/>
-        </Box>
-      </Dialog>
-    
+        <Dialog
+          fullScreen
+          open={showEdit}
+          onClose={handleEditClose}
+          TransitionComponent={Transition}
+        >
+          <AppBar sx={{ position: 'relative' }}>
+            <Toolbar>
+              <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+
+              </Typography>
+              <Button autoFocus color="inherit" onClick={handleEditClose}>
+                <CloseIcon />
+              </Button>
+            </Toolbar>
+          </AppBar>
+          <Box>
+            <TemplateSignatureForm editTemplate={true} templateID={templateID} view={view} />
+          </Box>
+        </Dialog>
+
       </Grid>
     </>
   );
