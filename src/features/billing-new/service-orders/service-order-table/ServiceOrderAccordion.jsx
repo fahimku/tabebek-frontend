@@ -51,7 +51,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
   };
 
 
-  console.log(selectedItem)
+  console.log({ selectedItem });
   return (
     <>
       <Grid
@@ -83,7 +83,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">{t('appointment_id')}:</Typography>
-            <Typography className="content">{selectedItem?.appointment_id || '-'}</Typography>
+            <Typography className="content">{selectedItem?.appointment_id || selectedItem?.appt_class_information?.appointment_id}</Typography>
           </CollapseStyle>
           <CollapseStyle sx={{ alignItems: "center" }}>
             <Typography className="title">{t('Invoice')}:</Typography>

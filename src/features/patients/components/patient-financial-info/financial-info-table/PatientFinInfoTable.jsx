@@ -1,10 +1,10 @@
 import { Grid, IconButton, Typography } from '@mui/material';
 import React, { useCallback, useState } from 'react';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import PatientFinInfoTableAction from './PatientFinInfoTableAction';
-import { Print, Settings } from '@mui/icons-material';
+import { Info, Print, Settings } from '@mui/icons-material';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import moment from 'moment';
@@ -51,6 +51,31 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
         {/* <span>{row?.transaction_type}</span>
         <br /> */}
         <span>{str}</span>
+        <IconButton size="small" color="primary">
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="textSecondary">
+                {row?.paid_status || "Draft"}
+              </Typography>
+            }
+          >
+            <Info
+              fontSize="small"
+              sx={{
+                color:
+                  row?.paid_status === "Paid"
+                    ? "rgb(17, 141, 87)"
+                    : row?.paid_status === "Unpaid"
+                      ? "rgb(193, 176, 60)"
+                      : row?.paid_status === "Partially Paid"
+                        ? "rgb(183, 110, 0)"
+                        : "rgb(183, 29, 24)", // Default color for other statuses
+
+              }}
+            />
+
+          </HtmlTooltip>
+        </IconButton>
       </>
     );
     return <CustomTableCell value={fullStr} />;

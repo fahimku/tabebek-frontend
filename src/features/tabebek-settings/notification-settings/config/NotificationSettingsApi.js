@@ -41,8 +41,7 @@ export const UpdateNotification = createAsyncThunk(
 export const GetBranchUsers = createAsyncThunk(
   'notificationsSettings/GetBranchUsers',
   async (id) =>
-    await apiInstance
-      .get(`branch-user/${id}`)
+    await AsyncInstance.get(`branch-user/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );

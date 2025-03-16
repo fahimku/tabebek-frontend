@@ -15,6 +15,7 @@ import { handleSOFilters, handleSOReset } from "src/features/billing-new/service
 import { AddCredentialPatient, GetCredentialPatient, UpdateCredentialPatient } from "src/features/patients/config/PatientApi";
 import { handleCredentialPatient } from "src/features/patients/config/PatientSlice";
 import { GetDoctorsBUApi } from "src/features/reports/config/ReportsApi";
+import { GetBranchUsers } from "src/features/tabebek-settings/notification-settings/config/NotificationSettingsApi";
 import i18n from "src/i18n/i18n";
 import { backIconStyle, HeadTitle, TitleWrapper } from "src/services/shared/sharedStyle";
 
@@ -68,7 +69,7 @@ const AddUpdateCredienticalSettings = ({ setShow }) => {
     };
     const handleDocOpen = () => {
         if (doctors?.length === 0 && buID) {
-            dispatch(GetDoctorsBUApi(buID))
+            dispatch(GetBranchUsers(buID))
                 .unwrap()
                 .then(({ data }) => {
                     setDoctors(data?.data || []);
@@ -146,7 +147,7 @@ const AddUpdateCredienticalSettings = ({ setShow }) => {
 
                     <MuiAutoComplete
                         name="staff_id"
-                        label={t('Practitioner')}
+                        label={t('Users')}
                         isRequired={true}
                         list={doctors}
                         onOpen={() => handleDocOpen()}
