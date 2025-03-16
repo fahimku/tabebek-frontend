@@ -14,7 +14,7 @@ const FormRefreshBtn = () => {
     const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
-    
+
     const handleRefresh = () => {
         const body = {
             business_unit_id: buID,

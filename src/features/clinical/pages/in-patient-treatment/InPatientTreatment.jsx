@@ -361,57 +361,57 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     const past_medical_history =
       medicalHistory?.past_medical_history !== null
         ? {
-            title: medicalHistory?.past_medical_history,
-          }
+          title: medicalHistory?.past_medical_history,
+        }
         : null;
     const past_surgical_history =
       medicalHistory?.past_surgical_history !== null
         ? {
-            title: medicalHistory?.past_surgical_history,
-          }
+          title: medicalHistory?.past_surgical_history,
+        }
         : null;
     const birth_history =
       medicalHistory?.birth_history !== null
         ? {
-            title: medicalHistory?.birth_history,
-          }
+          title: medicalHistory?.birth_history,
+        }
         : null;
     const vaccination_history =
       medicalHistory?.vaccination_history !== null
         ? {
-            title: medicalHistory?.vaccination_history,
-          }
+          title: medicalHistory?.vaccination_history,
+        }
         : null;
     const past_dental_history =
       medicalHistory?.past_dental_history !== null
         ? {
-            title: medicalHistory?.past_dental_history,
-          }
+          title: medicalHistory?.past_dental_history,
+        }
         : null;
 
     const subjective_soap =
       soapNoteObj?.subjective_soap !== null
         ? {
-            title: soapNoteObj?.subjective_soap,
-          }
+          title: soapNoteObj?.subjective_soap,
+        }
         : null;
     const objective_soap =
       soapNoteObj?.objective_soap !== null
         ? {
-            title: soapNoteObj?.objective_soap,
-          }
+          title: soapNoteObj?.objective_soap,
+        }
         : null;
     const assessment_soap =
       soapNoteObj?.assessment_soap !== null
         ? {
-            title: soapNoteObj?.assessment_soap,
-          }
+          title: soapNoteObj?.assessment_soap,
+        }
         : null;
     const plan_soap =
       soapNoteObj?.plan_soap !== null
         ? {
-            title: soapNoteObj?.plan_soap,
-          }
+          title: soapNoteObj?.plan_soap,
+        }
         : null;
 
     const body = {
@@ -759,7 +759,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <VitalSignsPrint
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -774,7 +774,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'allergies',
       role: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceAllergies
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -789,7 +789,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceMedicalHistory
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -804,7 +804,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'complaint',
       role: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceCCHPI
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -825,7 +825,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceInvestigation
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
@@ -846,7 +846,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -873,7 +873,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceSoapNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -888,7 +888,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -917,7 +917,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'comments',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceComments
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -952,21 +952,21 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const contentStyle = {
     width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
-  };  
+  };
 
   const disabledStatus =
     noEdit ||
     (SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
       !buInfo?.setting?.edit_finilize_clinical_notes &&
       (!userData?.user_settings?.edit_my_clinic_notes || !userData?.user_settings?.edit_all_clinic_notes));
-      
+
   const handleViewAppt = () => {
     dispatch(setApptModal(true));
     dispatch(handleAptFrom('apptList'));
     dispatch(
       handleCalSlot({
         check: 'event',
-        sObj: {id: aptId},
+        sObj: { id: aptId },
       })
     );
   };
@@ -980,13 +980,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               {t('Treatment details')}
               <IconButton
                 onClick={toggleSidebar}
+
                 sx={{
                   ml: 2,
-                  border: '1px solid #e1e1e1',
-                  borderRadius: '0.3125rem !important',
                 }}
               >
-                {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+                <SlideshowIcon sx={{ transform: `rotate(${!isSidebarOpen ? '0' : '180deg'})` }} />
               </IconButton>
             </HeadTitle>
             <Wrapper>

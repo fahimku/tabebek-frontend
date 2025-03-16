@@ -14,7 +14,7 @@ import styled from "styled-components";
 const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
-  const reactQuillRef = useRef(null);  
+  const reactQuillRef = useRef(null);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const {
@@ -88,21 +88,21 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('title')}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Note')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Notes')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="title"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`Subjective-1`}
-          value={title}
-          onChange={(val) => {
-            handleChange(val, 'title');
-          }}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="title"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`Subjective-1`}
+            value={title}
+            onChange={(val) => {
+              handleChange(val, 'title');
+            }}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
     </Grid>
@@ -122,8 +122,20 @@ const StyledQuillWrapper = styled.div`
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
   }
+    .quill {
+    transition: box-shadow 0.3s ease;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    }
     .ql-container.ql-snow {
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
+    
     }
+
+    & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+
 `;

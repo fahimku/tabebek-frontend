@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Grid,Typography } from '@mui/material';
+import { Box, Grid, Typography } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,7 +18,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-  const reactQuillRef = useRef(null);  
+  const reactQuillRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -79,20 +79,20 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Medical History')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="past_medical_history"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`past_medical_history`}
-          value={medicalHistory?.past_medical_history}
-          onChange={(val) => {
-            handleChange(val, 'past_medical_history');
-          }}
-          readOnly={disabledStatus}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="past_medical_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`past_medical_history`}
+            value={medicalHistory?.past_medical_history}
+            onChange={(val) => {
+              handleChange(val, 'past_medical_history');
+            }}
+            readOnly={disabledStatus}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -109,20 +109,20 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Surgical History')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="past_surgical_history"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`past_surgical_history`}
-          value={medicalHistory?.past_surgical_history}
-          onChange={(val) => {
-            handleChange(val, 'past_surgical_history');
-          }}
-          readOnly={disabledStatus}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="past_surgical_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`past_surgical_history`}
+            value={medicalHistory?.past_surgical_history}
+            onChange={(val) => {
+              handleChange(val, 'past_surgical_history');
+            }}
+            readOnly={disabledStatus}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -139,20 +139,20 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Birth History')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="birth_history"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`birth_history`}
-          value={medicalHistory?.birth_history}
-          onChange={(val) => {
-            handleChange(val, 'birth_history');
-          }}
-          readOnly={disabledStatus}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="birth_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`birth_history`}
+            value={medicalHistory?.birth_history}
+            onChange={(val) => {
+              handleChange(val, 'birth_history');
+            }}
+            readOnly={disabledStatus}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -169,20 +169,20 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Vaccination History')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="vaccination_history"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`vaccination_history`}
-          value={medicalHistory?.vaccination_history}
-          onChange={(val) => {
-            handleChange(val, 'vaccination_history');
-          }}
-          readOnly={disabledStatus}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="vaccination_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`vaccination_history`}
+            value={medicalHistory?.vaccination_history}
+            onChange={(val) => {
+              handleChange(val, 'vaccination_history');
+            }}
+            readOnly={disabledStatus}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
@@ -199,20 +199,20 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Dental History')}:</Typography>
         <StyledQuillWrapper>
-        <ReactQuill
-          name="past_dental_history"
-          ref={reactQuillRef}
-          style={{ width: "100%" }}
-          id={`past_dental_history`}
-          value={medicalHistory?.past_dental_history}
-          onChange={(val) => {
-            handleChange(val, 'past_dental_history');
-          }}
-          readOnly={disabledStatus}
-          sx={{
-            direction: "ltr",
-          }}
-        />
+          <ReactQuill
+            name="past_dental_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`past_dental_history`}
+            value={medicalHistory?.past_dental_history}
+            onChange={(val) => {
+              handleChange(val, 'past_dental_history');
+            }}
+            readOnly={disabledStatus}
+            sx={{
+              direction: "ltr",
+            }}
+          />
         </StyledQuillWrapper>
       </Grid>
     </Grid>
@@ -232,8 +232,20 @@ const StyledQuillWrapper = styled.div`
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
   }
+    .quill {
+    transition: box-shadow 0.3s ease;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    }
     .ql-container.ql-snow {
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
+    
     }
+
+    & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+
 `;

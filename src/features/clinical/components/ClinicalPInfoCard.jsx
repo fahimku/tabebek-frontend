@@ -37,6 +37,7 @@ export default function ClinicalPInfoCard() {
         backgroundColor: 'white',
         display: 'flex',
         flexDirection: 'column',
+        borderTop: `2px solid #007BFF`,
         // gap: 2,
         // textAlign: 'center',
         height: "100%"
@@ -65,6 +66,26 @@ export default function ClinicalPInfoCard() {
             {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
           </Typography>
 
+          {SingleAptClinicObj?.country_name && <Typography variant="body2" color="text.secondary">
+
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  {SingleAptClinicObj?.gender}
+                </Typography>
+              }
+            >
+              <Language />
+            </HtmlTooltip>
+            <Box sx={{ display: "inline-block", position: "relative", top: "-5px" }}>{SingleAptClinicObj?.country_name}</Box>
+          </Typography>}
+        </Box>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Typography variant="body2" color="text.secondary">
+            {`Age - ${SingleAptClinicObj?.age || '-'} Years`}
+          </Typography>
+
+
           {SingleAptClinicObj?.gender && <Typography variant="body2" color="text.secondary">
 
             <HtmlTooltip
@@ -88,25 +109,8 @@ export default function ClinicalPInfoCard() {
             </HtmlTooltip>
             <Box sx={{ display: "inline-block", position: "relative", top: "-5px" }}>{SingleAptClinicObj?.gender}</Box>
           </Typography>}
-        </Box>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Typography variant="body2" color="text.secondary">
-            {`Age - ${SingleAptClinicObj?.age || '-'} Years`}
-          </Typography>
 
-          {SingleAptClinicObj?.gender && <Typography variant="body2" color="text.secondary">
 
-            <HtmlTooltip
-              title={
-                <Typography variant="caption" color="inherit">
-                  {SingleAptClinicObj?.gender}
-                </Typography>
-              }
-            >
-              <Language />
-            </HtmlTooltip>
-            <Box sx={{ display: "inline-block", position: "relative", top: "-5px" }}>{SingleAptClinicObj?.country_name}</Box>
-          </Typography>}
         </Box>
       </Box>
 

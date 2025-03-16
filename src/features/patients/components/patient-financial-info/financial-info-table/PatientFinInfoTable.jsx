@@ -51,7 +51,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
         {/* <span>{row?.transaction_type}</span>
         <br /> */}
         <span>{str}</span>
-        <IconButton size="small" color="primary">
+        {row?.transaction_type === "Invoice" && <IconButton size="small" color="primary">
           <HtmlTooltip
             title={
               <Typography variant="caption" color="textSecondary">
@@ -75,7 +75,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
             />
 
           </HtmlTooltip>
-        </IconButton>
+        </IconButton>}
       </>
     );
     return <CustomTableCell value={fullStr} />;
