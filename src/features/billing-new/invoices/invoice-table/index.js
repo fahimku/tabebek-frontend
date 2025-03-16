@@ -198,7 +198,11 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const handleNavigate = (row) => {
     if (row?.section === 'Credit Note') {
-      navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
+      navigate(`/billing/credit-note/update-credit-note/${row?.id}`, {
+        state: {
+          isView: true,
+        },
+      });
     } else {
       dispatch(handleCIAdvance());
       dispatch(handleCashInvoiceStatus(false));

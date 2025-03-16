@@ -135,6 +135,23 @@ const CreditNoteSlice = createSlice({
         toast.success(payload?.data?.data?.message);
       }
     },
+    ['creditNote/ViewApprovedCreditNote/fulfilled']: (state, { payload }) => {
+      if (payload?.status === 200) {
+        var dataObj = payload?.data?.data;
+        state.creditNoteData = dataObj;
+        var list = dataObj?.services?.map((e) => {
+          const remainingQty = parseInt(e?.actual_quantity || 0) - parseInt(e?.credit_note_qty || 0);
+          return {
+            ...e,
+            quantity: e?.quantity,
+            remaining_qty: remainingQty,
+            item_disc_amt: e?.discount_amount,
+          };
+        });
+        state.selectedCNServices = list;
+        state.allCNServices = list;
+      }
+    },
   },
 });
 
