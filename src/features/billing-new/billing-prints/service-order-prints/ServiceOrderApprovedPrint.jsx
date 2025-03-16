@@ -219,7 +219,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
-                Service Order - {printObj?.draft_number || ''}
+                Service Order - {printObj?.order_number || ''}
               </Text>
               {printObj?.status && (
                 <View style={[

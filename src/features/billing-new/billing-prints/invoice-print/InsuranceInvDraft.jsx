@@ -53,10 +53,11 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
     <Document>
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
-          <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+          <View style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
-                Draft Invoice - {invoice?.draft_number || ''}
+                {/* Draft Invoice - {invoice?.draft_number || ''} */}
+                Simplified Tax Invoice
               </Text>
               {invoice?.invoice_status && (
                 <View style={[
@@ -79,7 +80,7 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
               )}
             </View>
             <View>
-              <Text style={printstyles.headArabic}>طلب الخدمة</Text>
+              <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
             </View>
           </View>
           <Image source={buInfo?.image} style={{ height: 60 }} alt="business unit image" />
