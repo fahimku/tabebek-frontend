@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, Typography } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,10 +8,13 @@ import { handleChangeNote, handleClinicalReset, handleSoapNote } from 'src/featu
 import { GetClinicalAppointmentNotes, GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 // import { SpeechToText } from 'src/components/speech-to-text';
+import ReactQuill from 'react-quill';
+import styled from "styled-components";
 
 const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
+  const reactQuillRef = useRef(null);  
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const {
@@ -73,7 +76,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
       </Grid>
 
       <Grid item xs={12}>
-        <MuiTextField
+        {/* <MuiTextField
           disabled={disabledStatus}
           name="title"
           label={t('Note')}
@@ -84,7 +87,23 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'title');
           }}
           handleOnFocus={(e) => setSectionType('title')}
+        /> */}
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Note')}:</Typography>
+        <StyledQuillWrapper>
+        <ReactQuill
+          name="title"
+          ref={reactQuillRef}
+          style={{ width: "100%" }}
+          id={`Subjective-1`}
+          value={title}
+          onChange={(val) => {
+            handleChange(val, 'title');
+          }}
+          sx={{
+            direction: "ltr",
+          }}
         />
+        </StyledQuillWrapper>
       </Grid>
     </Grid>
   );
@@ -93,3 +112,18 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
 };
 
 export default NoteForms;
+
+const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+    .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    }
+`;

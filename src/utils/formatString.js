@@ -170,3 +170,41 @@ export function findInsCompanyName(mainString) {
   }
   return null; // Returns null if no match is found
 }
+
+export const parseHTML  = (html, styles) => {
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = html;
+  const nodes = tempDiv.childNodes;
+  
+  const parseNode = (node, index) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+          return <Text key={index} style={styles.text}>{node.textContent}</Text>;
+      }
+      
+      if (node.nodeType === Node.ELEMENT_NODE) {
+          switch (node.tagName.toLowerCase()) {
+              case "strong":
+                  return <Text key={index} style={styles.bold}>{node.textContent}</Text>;
+              case "em":
+                  return <Text key={index} style={styles.italic}>{node.textContent}</Text>;
+              case "ul":
+                  return <View key={index} style={styles.list}>{Array.from(node.childNodes).map(parseNode)}</View>;
+              case "li":
+                  return (
+                      <View key={index} style={styles.listItem}>
+                          <Text style={styles.bullet}>•</Text>
+                          <Text style={styles.listText}>{node.textContent}</Text>
+                      </View>
+                  );
+              case "p":
+                  return <Text key={index} style={styles.paragraph}>{node.textContent}</Text>;
+              default:
+                  return <Text key={index}>{node.textContent}</Text>;
+          }
+      }
+      
+      return null;
+  };
+
+  return Array.from(nodes).map(parseNode);
+};

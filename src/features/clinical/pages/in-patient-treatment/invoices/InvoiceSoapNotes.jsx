@@ -4,6 +4,7 @@ import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper'
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import InvoiceCommonHeader from './InvoiceCommonHeader';
+import { parseHTML } from 'src/utils/formatString';
 // utils
 
 const styles = StyleSheet.create({
@@ -166,6 +167,41 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, marginBottom: 10, paddingLeft: 5 },
+  text: {
+    color: '#69788f',
+    fontSize: 8,
+  },
+  bold: {
+      fontSize: 8,
+      fontWeight: "bold",
+      color: "#000",
+  },
+  italic: {
+      fontSize: 8,
+      fontStyle: "italic",
+      color: "#000",
+  },
+  paragraph: {
+      fontSize: 8,
+      marginBottom: 2,
+      color: "#000",
+  },
+  list: {
+      marginVertical: 5,
+  },
+  listItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginLeft: 8,
+      marginVertical: 2,
+  },
+  bullet: {
+      fontSize: 8,
+      marginRight: 8,
+  },
+  listText: {
+      fontSize: 8,
+  },
 });
 
 // ----------------------------------------------------------------------
@@ -179,7 +215,7 @@ export default function InvoiceSoapNotes({
   show_only_added_clinical_notes,
 }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
+  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);  
   const PrintView = (
     <>
       {!data?.plan_soap &&
@@ -211,7 +247,7 @@ export default function InvoiceSoapNotes({
                     minHeight: '20rem',
                   }}
                 >
-                  <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
+                  {parseHTML(data?.subjective_soap, styles )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -237,7 +273,8 @@ export default function InvoiceSoapNotes({
                     marginBottom: 10,
                   }}
                 >
-                  <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.objective_soap}</Text> */}
+                  {parseHTML(data?.objective_soap, styles )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -263,7 +300,8 @@ export default function InvoiceSoapNotes({
                     marginBottom: 10,
                   }}
                 >
-                  <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text> */}
+                  {parseHTML(data?.assessment_soap, styles )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -289,7 +327,8 @@ export default function InvoiceSoapNotes({
                     marginBottom: 10,
                   }}
                 >
-                  <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.plan_soap}</Text> */}
+                  {parseHTML(data?.plan_soap, styles )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>

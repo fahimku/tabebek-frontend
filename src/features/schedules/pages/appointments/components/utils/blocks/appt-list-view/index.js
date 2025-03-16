@@ -357,7 +357,7 @@ const ApptListView = () => {
     );
   };
 
-  // console.log(searchApptFilterObj?.appt_status);\\
+  console.log(searchApptFilterObj,"appointment");
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
@@ -401,7 +401,7 @@ const ApptListView = () => {
         <Autocomplete
           id="sp_id"
           size="small"
-          disableClearable
+          // disableClearable
           disablePortal
           disabled={searchApptFilterObj?.staff_id?.length === 0}
           options={calendarSpList}

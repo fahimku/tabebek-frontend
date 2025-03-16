@@ -4,7 +4,7 @@ import { Page, Svg, Rect, View, Polygon, Text, Font, Image, Document, StyleSheet
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 
-import { extractContent, getAlphaLabel, htmlToPdfComponents } from 'src/utils/formatString';
+import { extractContent, getAlphaLabel, htmlToPdfComponents, parseHTML } from 'src/utils/formatString';
 
 const styles = StyleSheet.create({
   paragraph: {
@@ -284,6 +284,49 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
+  tempTitle: { 
+    backgroundColor: '#222', 
+    paddingTop: 8, 
+    marginBottom: 8, 
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 600
+  },
+  text: {
+    color: '#69788f',
+    fontSize: 8,
+  },
+  bold: {
+      fontSize: 8,
+      fontWeight: "bold",
+      color: "#000",
+  },
+  italic: {
+      fontSize: 8,
+      fontStyle: "italic",
+      color: "#000",
+  },
+  paragraph: {
+      fontSize: 8,
+      marginBottom: 2,
+      color: "#000",
+  },
+  list: {
+      marginVertical: 5,
+  },
+  listItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginLeft: 8,
+      marginVertical: 2,
+  },
+  bullet: {
+      fontSize: 8,
+      marginRight: 8,
+  },
+  listText: {
+      fontSize: 8,
+  },
 });
 
 TreatmentNoteInvoicePDF.propTypes = {
@@ -332,7 +375,7 @@ export default function TreatmentNoteInvoicePDF({
 }) {
   const isShowNotes = isVisitSummary
     ? !show_only_added_clinical_notes
-    : invoice?.template_informaion?.print_added_notes;
+    : invoice?.template_information?.print_added_notes;
 
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
@@ -396,9 +439,9 @@ export default function TreatmentNoteInvoicePDF({
             questItem?.matrixRowsArr?.length > 0 &&
             questItem?.matrixRowsArr.map((item, i) => {
               return (
-                <View style={[styles.tableRow, { padding: '0px !important' }]} index={i}>
+                <View style={[styles.tableRow]} index={i}>
                   <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
-                    <Text style={[styles.subtitle2, { margin: '12px 0px 0px 10px' }]}>{item?.name || ''}</Text>
+                    <Text style={[styles.subtitle2]}>{item?.name || ''}</Text>
                   </View>
                   {item &&
                     item?.columns &&
@@ -473,28 +516,40 @@ export default function TreatmentNoteInvoicePDF({
 
   const RenderQuestion = ({ length, questItem, qestIndex }) => {
     const getAnswer = (que) => {
-      const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
+      // const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
+      // const answer = questItem.qType === 'Signature' ? que?.questionAns : que?.questionAns;
       if (questItem.qType === 'Drop Down') {
-        if (answer?.subDropDownContent && answer?.subDropDownContent.length > 0) {
-          return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
-        } else {
-          return answer?.value || 'N/A';
+        // if (answer?.subDropDownContent && answer?.subDropDownContent.length > 0) {
+        //   return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
+        // } else {
+        //   return answer?.value || 'N/A';
+        // }
+        return que?.questionAns || 'N/A';
+      } if (questItem.qType === 'Long Text') {
+        if (que?.longText === "<p><br></p>") {
+          return 'N/A';
         }
-      } else if (questItem.qType === 'signature') {
-        if (answer) {
-          return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
-        } else {
-          return answer?.value || 'N/A';
+        else {
+          return que?.longText;
         }
-      } else {
-        return answer ? answer : 'N/A';
+        
+      } 
+      // else if (questItem.qType === 'signature') {
+      //   if (answer) {
+      //     return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
+      //   } else {
+      //     return answer?.value || 'N/A';
+      //   }
+      // } 
+      else {
+        return que?.questionAns ? que?.questionAns : 'N/A';
       }
     };
 
     const showAns = getAnswer(questItem);
     const isSkipSection = getAnswer(questItem) === 'N/A' && !isShowNotes;
 
-    const checkedArr = questItem?.qType === 'Checkboxes' && getAnswer(questItem?.questionAns)?.split(',');
+    // const checkedArr = questItem?.qType === 'Checkboxes' && getAnswer(questItem?.questionAns)?.split(',');
 
     return (
       <>
@@ -503,8 +558,103 @@ export default function TreatmentNoteInvoicePDF({
         ) : (
           <View style={styles.table}>
             <>
-              {(showAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
-                (questItem?.qType === 'Radio Button' ? (
+              {/* {(showAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') && */}
+              {(
+                  questItem?.qType === 'Long Text' ? (
+                  <View
+                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                  key={questItem?.id}
+                >
+                  <View>
+                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>
+                        {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
+                      </Text>
+                    )}
+                  </View>
+                  <View
+                      // style={{
+                      //   // padding: '0px 0',
+                      //   // flexDirection: 'row',
+                      // }}
+                      style={{
+                        border: '1px dashed #cccccc !important',
+                        padding: 10,
+                        marginBottom: 10,
+                      }}
+                  >
+                    {/* <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}></Text> */}
+                    {parseHTML(questItem?.longText, styles)}
+                  </View>
+                </View>
+                ) : questItem?.qType === 'Short Text' ? (
+                  <View
+                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                  key={questItem?.id}
+                >
+                  <View>
+                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>
+                        {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
+                      </Text>
+                    )}
+                  </View>
+                  <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                  >
+                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{questItem?.questionAns}</Text>
+                  </View>
+                </View>
+                ) : questItem?.qType === 'Date' ? (
+                  <View
+                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                  key={questItem?.id}
+                >
+                  <View>
+                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>
+                        {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
+                      </Text>
+                    )}
+                  </View>
+                  <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                  >
+                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{getDateFormate(new Date(questItem?.questionAns))}</Text>
+                  </View>
+                </View>
+                ) : questItem?.qType === 'Drop Down' ? (
+                  <View
+                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                  key={questItem?.id}
+                >
+                  <View>
+                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>
+                        {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
+                      </Text>
+                    )}
+                  </View>
+                  <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                  >
+                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{questItem?.questionAns}</Text>
+                  </View>
+                </View>
+                ) : questItem?.qType === 'Radio Button' ? (
                   <>
                     <View
                       style={{
@@ -634,7 +784,7 @@ export default function TreatmentNoteInvoicePDF({
                   <>
                     <View
                       style={{
-                        padding: '0px 0',
+                        // padding: '0px 0',
                         flexDirection: 'row',
                       }}
                     >
@@ -643,7 +793,7 @@ export default function TreatmentNoteInvoicePDF({
                       <View
                         style={[
                           styles.checkBoxButton,
-                          { margin: '0 5px 5px 0 !important' },
+                          
                           Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
                         ]}
                       />
@@ -656,7 +806,7 @@ export default function TreatmentNoteInvoicePDF({
                     </View>
                     <View
                       style={{
-                        padding: '0px 0',
+                        // padding: '0px 0',
                         flexDirection: 'row',
                       }}
                       key={questItem?.id}
@@ -670,7 +820,7 @@ export default function TreatmentNoteInvoicePDF({
                   </>
                 ) : questItem?.qType === 'Select Matrix' ? (
                   <MatrixTableCols qestIndex={qestIndex} questItem={questItem} />
-                ) : questItem?.qType === 'Signature' && questItem.signatureType === 'Draw' ? (
+                ) : questItem?.qType === 'Signature'? (
                   <View
                     style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
                     key={questItem?.id}
@@ -678,7 +828,7 @@ export default function TreatmentNoteInvoicePDF({
                     {' '}
                     <View
                       style={{
-                        padding: '0px 0',
+                        // padding: '0px 0',
                         flexDirection: 'row',
                       }}
                     >
@@ -690,8 +840,8 @@ export default function TreatmentNoteInvoicePDF({
                       )}
                     </View>
                     <View>
-                      {questItem?.signature && (
-                        <Image source={questItem.signature || '-'} style={{ height: 100, width: 150 }} />
+                      {questItem?.questionAns && (
+                        <Image source={questItem.questionAns || '-'} style={{ height: 100, width: 150 }} />
                       )}
                     </View>
                   </View>
@@ -708,7 +858,7 @@ export default function TreatmentNoteInvoicePDF({
                         </Text>
                       )}
                     </View>
-                    {questItem?.qType === 'Long Text' ? (
+                    {/* {questItem?.qType === 'Long Text' ? (
                       <View
                         style={{
                           padding: '0px 0',
@@ -717,22 +867,22 @@ export default function TreatmentNoteInvoicePDF({
                       >
                         <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{htmlToPdfComponents(showAns)}</Text>
                       </View>
-                    ) : (
+                    ) : ( */}
                       <View
                         style={{
-                          padding: '0px 0',
+                          // padding: '0px 0',
                           flexDirection: 'row',
                         }}
                       >
-                        <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{showAns}</Text>
+                        <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{questItem.questionAns}</Text>
                       </View>
-                    )}
+                    {/* )} */}
                     {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                   </View>
                 ))}
             </>
           </View>
-        )}
+        )} 
       </>
     );
   };
@@ -839,11 +989,16 @@ export default function TreatmentNoteInvoicePDF({
     );
   };
 
+  const invoiceData = invoice?.content?.sections ? invoice?.content?.sections : invoice?.content
+
   return (
     <>
       {isVisitSummary ? (
-        <View style={[styles.boxingView, { paddingBottom: 20 }]}>
-          {invoice?.content?.sections?.map((secItem, sIndex) => {
+        <View style={[styles.boxingView, { paddingBottom: 20 }]}>  
+          <Text style={[styles.tempTitle]}>
+            {invoice?.template_information?.name || '-'}
+          </Text>
+          {invoiceData?.map((secItem, sIndex) => {
             function isAnswerValid(questionsContent) {
               return questionsContent.map((question) => {
                 const {
@@ -854,22 +1009,25 @@ export default function TreatmentNoteInvoicePDF({
                   checkBoxContent,
                   dropDownContent,
                   signature,
+                  longText,
                 } = question;
 
                 switch (qType) {
                   case 'Short Text':
+                  case 'Drop Down': return !!questionAns;
+                  case 'Date': return !!questionAns;
                   case 'Long Text':
-                    return !!questionAns; // Check if the answer exists
+                    return !!longText; // Check if the answer exists
 
                   case 'Signature':
-                    return !!signature; // Check if the answer exists
+                    return !!questionAns; // Check if the answer exists
 
-                  case 'Drop Down':
-                    return dropDownContent.some(
-                      (item) =>
-                        item?.value &&
-                        (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
-                    );
+                  // case 'Drop Down':
+                  //   return dropDownContent.some(
+                  //     (item) =>
+                  //       item?.value &&
+                  //       (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
+                  //   );
 
                   case 'Select Matrix':
                     return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
@@ -898,7 +1056,7 @@ export default function TreatmentNoteInvoicePDF({
 
             const isFound = secItem?.questionsContent?.some((element) => {
               return isSectionValid(element).includes(true) && isShowNotes;
-            });
+            });            
 
             return (
               <View key={secItem?.id}>
@@ -1003,7 +1161,7 @@ export default function TreatmentNoteInvoicePDF({
               <View style={[{ backgroundColor: '#f7f7f7', paddingTop: 20, marginBottom: '10px' }, styles.boxingView]}>
                 <View style={[styles.gridContainer, styles.mb40]}>
                   <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-                    <Text style={styles.h3}>{invoice?.template_informaion?.name || '-'}</Text>
+                    <Text style={styles.h3}>{invoice?.template_information?.name || '-'}</Text>
                   </View>
                   {/* <Image source={logoname} style={{ height: 32 }} /> */}
                   <Image source={invoice?.business_unit_information?.image || '-'} style={{ height: 40 }} />
@@ -1105,7 +1263,7 @@ export default function TreatmentNoteInvoicePDF({
             )}
 
             <View style={[styles.boxingView, { paddingBottom: 20 }]}>
-              {invoice?.content?.sections?.map((secItem, sIndex) => {
+              {invoiceData?.map((secItem, sIndex) => {
                 function isAnswerValid(questionsContent) {
                   return questionsContent.map((question) => {
                     const {

@@ -20,10 +20,7 @@ export default function ClinicalPInfoCard() {
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
   const prvApptObj = SingleAptClinicObj?.next_previous_appointment?.previous_appt || null;
-  const nxtApptObj = SingleAptClinicObj?.next_previous_appointment?.next_appt || null;
-
-  console.log(SingleAptClinicObj,"SingleAptClinicObj");
-  
+  const nxtApptObj = SingleAptClinicObj?.next_previous_appointment?.next_appt || null;  
 
   return (
     <Box
