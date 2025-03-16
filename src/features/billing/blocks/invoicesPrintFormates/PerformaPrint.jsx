@@ -9,6 +9,48 @@ import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 // ----------------------------------------------------------------------
+const statusColor = (invoice) => {
+  const invoiceStatus = invoice?.invoice_status;
+  const paidStatus = invoice?.paid_status;
+
+  if (invoiceStatus === 'Approved') {
+    switch (paidStatus) {
+      case 'Unpaid':
+        return {
+          color: 'rgb(193 176 60)',
+          bgColor: 'rgb(255 242 0 / 31%)'
+        };
+      case 'Partially Paid':
+        return {
+          color: 'rgb(183, 110, 0)',
+          bgColor: 'rgba(255, 171, 0, 0.16)'
+        };
+      case 'Paid':
+        return {
+          color: 'rgb(17, 141, 87)',
+          bgColor: 'rgba(34, 197, 94, 0.16)'
+        };
+      default:
+        return {
+          color: 'rgb(183, 29, 24)',
+          bgColor: 'rgba(255, 86, 48, 0.16)'
+        };
+    }
+  }
+
+  if (invoiceStatus === 'Cancelled') {
+    return {
+      color: 'rgb(183, 29, 24)',
+      bgColor: 'rgba(255, 86, 48, 0.16)'
+    };
+  }
+
+  // Default colors for other statuses
+  return {
+    color: 'rgb(99, 115, 129)',
+    bgColor: 'rgba(145, 158, 171, 0.16)'
+  };
+};
 
 export default function PerformaPrint({ invoice, printedName }) {
   console.log({ invoice });
@@ -73,12 +115,38 @@ export default function PerformaPrint({ invoice, printedName }) {
     <Document>
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
-          <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Proforma Invoice</Text>
-            <Text style={printstyles.headArabic}>فاتورة الأولية</Text>
+          <View style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+              <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Proforma Invoice</Text>
+              {invoice?.invoice_status && (
+                <View style={[
+                  {
+                    backgroundColor: statusColor(invoice).bgColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    marginTop: 2
+                  }
+                ]}>
+                  <Text style={{
+                    color: statusColor(invoice).color,
+                    fontSize: 10,
+                    fontWeight: 'bold'
+                  }}>
+                    {invoice?.invoice_status === 'Approved'
+                      ? (invoice?.paid_status || 'Overdue')
+                      : invoice?.invoice_status}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View>
+              <Text style={printstyles.headArabic}>فاتورة الأولية</Text>                      </View>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
         </View>
+
+
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
             <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
@@ -198,10 +266,12 @@ export default function PerformaPrint({ invoice, printedName }) {
             <Text style={printstyles.titleEng}>Total due. /</Text>
             <Text style={printstyles.titleArabic1}> رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
             <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-              <Image src={symbolSAR} width={20} height={20} />
-              {isInsurance === 'Insurance'
+              <Image source={symbolSAR} style={{ height: 15, width: 15 }} />
+              <Text>{isInsurance === 'Insurance'
                 ? fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0)
-                : fNumber(invoice?.credit_invoice_information?.net_credit_receivable || 0) || 0}
+                : fNumber(invoice?.credit_invoice_information?.net_credit_receivable || 0) || 0}</Text>
+
+
             </Text>
 
             {/* </View> */}

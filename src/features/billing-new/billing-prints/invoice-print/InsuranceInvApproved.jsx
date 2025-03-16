@@ -129,9 +129,9 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
 
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Draft No. / <Text style={printstyles.titleArabic1}>رقم المسودة</Text>
+                Invoice No. / <Text style={printstyles.titleArabic1}>رقم الفاتورة</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.draft_number || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${invoice?.invoice_number || '-'}`}</Text>
             </View>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
