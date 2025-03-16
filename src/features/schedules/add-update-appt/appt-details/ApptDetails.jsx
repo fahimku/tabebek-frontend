@@ -162,15 +162,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
 
-          dispatch(
-            handleStaffRosterBreak({
-              type: 'breakArr',
-              obj: data?.roster_info,
-            })
-          );
-          const newObj = {
-            id: singleApptData?.id,
-          };
+          // dispatch(
+          //   handleStaffRosterBreak({
+          //     type: 'breakArr',
+          //     obj: data?.roster_info,
+          //   })
+          // );
+          // const newObj = {
+          //   id: singleApptData?.id,
+          // };
           if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
             // dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
             // dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));

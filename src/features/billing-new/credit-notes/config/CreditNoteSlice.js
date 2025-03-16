@@ -99,7 +99,15 @@ const CreditNoteSlice = createSlice({
       if (payload?.status === 200) {
         var dataObj = payload?.data?.data;
         state.creditNoteData = dataObj;
-        var list = dataObj?.services;
+        var list = dataObj?.services?.map((e) => {
+          let discAmt = parseFloat(e?.discount_amount || 0);
+          let itemDiscamt = (discAmt / e?.quantity || 0).toFixed(6);
+          return {
+            ...e,
+            quantity: e?.quantity,
+            item_disc_amt: itemDiscamt,
+          };
+        });
         state.selectedCNServices = list;
         state.allCNServices = list;
       }

@@ -29,8 +29,10 @@ const CreditNoteDetails = () => {
   const navigate = useNavigate();
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { state } = useLocation();
+  const location = useLocation();
+  const { state } = location;
   const viewOnly = state?.isView;
+  console.log({ location });
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
       business_unit_id: '',
