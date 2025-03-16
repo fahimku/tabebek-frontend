@@ -5,6 +5,8 @@ import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import InvoiceCommonHeader from './InvoiceCommonHeader';
 import { useSelector } from 'react-redux';
+import { parseHTML } from 'src/utils/formatString';
+
 // utils
 
 const styles = StyleSheet.create({
@@ -167,6 +169,41 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
+  text: {
+    color: '#69788f',
+    fontSize: 8,
+  },
+  bold: {
+      fontSize: 8,
+      fontWeight: "bold",
+      color: "#000",
+  },
+  italic: {
+      fontSize: 8,
+      fontStyle: "italic",
+      color: "#000",
+  },
+  paragraph: {
+      fontSize: 8,
+      marginBottom: 2,
+      color: "#000",
+  },
+  list: {
+      marginVertical: 5,
+  },
+  listItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginLeft: 8,
+      marginVertical: 2,
+  },
+  bullet: {
+      fontSize: 8,
+      marginRight: 8,
+  },
+  listText: {
+      fontSize: 8,
+  },
 });
 
 // ----------------------------------------------------------------------
@@ -205,7 +242,8 @@ export default function InvoiceMedicalHistory({
               )}
               {data?.past_medical_history ? (
                 <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-                  <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
+                  {/* <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text> */}
+                  {parseHTML(data?.past_medical_history, styles )}
                 </View>
               ) : (
                 <>
@@ -228,7 +266,8 @@ export default function InvoiceMedicalHistory({
               )}
               {data?.past_surgical_history ? (
                 <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-                  <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text> */}
+                  {parseHTML(data?.past_surgical_history, styles )}
                 </View>
               ) : (
                 <>
@@ -251,7 +290,8 @@ export default function InvoiceMedicalHistory({
               )}
               {data?.birth_history ? (
                 <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-                  <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.birth_history}</Text> */}
+                  {parseHTML(data?.birth_history, styles )}
                 </View>
               ) : (
                 <>
@@ -274,7 +314,8 @@ export default function InvoiceMedicalHistory({
               )}
               {data?.vaccination_history ? (
                 <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-                  <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text> */}
+                  {parseHTML(data?.vaccination_history, styles )}
                 </View>
               ) : (
                 <>
@@ -297,7 +338,8 @@ export default function InvoiceMedicalHistory({
               )}
               {data?.past_dental_history ? (
                 <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-                  <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
+                  {/* <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text> */}
+                  {parseHTML(data?.past_dental_history, styles )}
                 </View>
               ) : (
                 <>

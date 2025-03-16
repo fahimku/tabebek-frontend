@@ -66,3 +66,16 @@ export const ApproveDraftCreditNote = createAsyncThunk('creditNote/ApproveDraftC
 
   return result;
 });
+
+export const ViewApprovedCreditNote = createAsyncThunk('creditNote/ViewApprovedCreditNote', async (id) => {
+  let result = await apiInstance
+    .get(`/view-invoice/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

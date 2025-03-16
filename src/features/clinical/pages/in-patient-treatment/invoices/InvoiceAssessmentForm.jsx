@@ -185,6 +185,8 @@ export default function InvoiceAssessmentForm({
   printedName,
   show_only_added_clinical_notes,
 }) {
+  console.log(data,"datadata");
+  
   const updatedData = data?.map((item) => {
     const obj = { ...item };
     // obj.content = JSON.parse(item.content);
@@ -342,22 +344,41 @@ export default function InvoiceAssessmentForm({
 
   return isPrintAll ? (
     <>
-      {!updatedData?.length === 0 && !show_only_added_clinical_notes && (
-        <View style={{ marginTop: 10 }}>
+      {/* {!updatedData?.length === 0 && !show_only_added_clinical_notes && ( */}
+        {/* <View style={{ marginTop: 10 }}>
           <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Assessment Forms</Text>
-        </View>
+        </View> */}
+      {/* )} */}
+      
+      {updatedData && updatedData.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
+      ) : (
+        <>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} Assessment Forms
+            </Text>
+          </View>
+
+          {updatedData && updatedData.length === 0 ? (
+            <View style={{ marginLeft: 10, marginTop: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            updatedData?.map((v) => {
+              return (
+                <TreatmentNoteInvoicePDF
+                  show_only_added_clinical_notes={show_only_added_clinical_notes}
+                  key={v.id}
+                  invoice={v}
+                  printedName={printedName}
+                  isVisitSummary={true}
+                />
+              );
+            })
+          )}
+        </>
       )}
-      {updatedData?.map((v) => {
-        return (
-          <TreatmentNoteInvoicePDF
-            show_only_added_clinical_notes={show_only_added_clinical_notes}
-            key={v.id}
-            invoice={v}
-            printedName={printedName}
-            isVisitSummary={true}
-          />
-        );
-      })}
     </>
   ) : (
     <InvoiceCommonHeader

@@ -681,10 +681,12 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
+
                               {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
                                 } ` || ''}
                               {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
                                 } ` || ''}
+
                               <br />
                               <Typography
                                 component="span"
