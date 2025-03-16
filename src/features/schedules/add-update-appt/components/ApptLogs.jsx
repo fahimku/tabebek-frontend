@@ -55,7 +55,7 @@ const ApptLogs = () => {
           {singleApptLogs?.map((item) => {
             var userName = `${item?.created_information?.name || ''}: ` || '';
             var msg = item?.message ? `${item?.message}: ` : '';
-            var logDate = moment(item?.action_date).format('DD-MM-YYYY') + " " + "," + " " ;
+            var logDate = moment(item?.action_date).format('DD-MM-YYYY') + " " + "," + " ";
             var logTime = `${moment(item?.action_date).format('h:mm A')}.`;
             var logString = ``;
 
@@ -64,9 +64,9 @@ const ApptLogs = () => {
             }
 
             if (item?.message === 'Invoice Created') {
-              var invString = item?.draft_number
-                ? `Draft No.: ${item?.draft_number}`
-                : `Receipt No.: ${item?.performa_number || item?.invoice_number}`;
+              var invString = item?.invoice_number || item?.performa_number
+                ? `Receipt No.: ${item?.performa_number || item?.invoice_number}`
+                : `Draft No.: ${item?.draft_number}`
               logString = `${userName} ${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}  `;
             }
 
@@ -87,15 +87,35 @@ const ApptLogs = () => {
               Object.entries(item?.properties?.old).forEach(([key1, value1]) => {
                 Object.entries(item?.properties?.attributes).forEach(([key2, value2]) => {
                   if (key1 === key2) {
-                    newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')} :  ${
-                      value2 || '" "  , '
-                    }   ,  `;
+                    newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')} :  ${value2 || '" "  , '
+                      }   ,  `;
                   }
                 });
               });
 
-              logString = userName + " " +  msg + " " + newString + " " +  logDate +   logTime ;
+
+
+              logString = userName + " " + msg + " " + newString + " " + logDate + logTime;
             }
+            if (item?.message === "Repeat Appointment Created") {
+              logString = userName + " " + "Create Repeat Appointment , " + " " + logDate + logTime;
+            }
+
+            if (item?.message === 'Note Activity Log' && item?.properties) {
+              const newNote = item?.properties?.attributes?.note;
+              const oldNote = item?.properties?.old?.note;
+
+              // Determine if we're dealing with an update or create
+              const isUpdate = typeof oldNote !== 'undefined';
+
+              // Construct the appropriate message
+              const action = isUpdate
+                ? `Updated the note from "${oldNote}" to "${newNote}"`
+                : `Created a "${newNote}" Note`;
+
+              logString = `${userName} ${action} , ${logDate} ${logTime}`;
+            }
+
             return (
               <TimelineItem key={item?.id}>
                 <TimelineSeparator>

@@ -30,12 +30,16 @@ const SOInvConn = () => {
       invStr = `DRAFT - ${item?.draft_number}`;
     }
     const handleInvMove = () => {
-      navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
-        state: {
-          isView: true,
-          section: item?.performa_number ? 'Proforma' : 'Insurance',
-        },
-      });
+      if (item?.invoice_status === "Draft") {
+        navigate(`/billing/invoices/update-invoice/${item?.brach_invoice_id}`);
+      } else {
+        navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
+          state: {
+            isView: true,
+            section: item?.performa_number ? 'Proforma' : 'Insurance',
+          },
+        });
+      }
     };
 
     return (

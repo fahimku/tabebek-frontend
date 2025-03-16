@@ -170,7 +170,7 @@ const PatientAptSlice = createSlice({
     },
     ['patient/UpdateTempPatient/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data.message);
+        // toast.success(data.message);
       }
     },
     ['patient/DeletePatient/fulfilled']: (_, { payload: { data, status } }) => {

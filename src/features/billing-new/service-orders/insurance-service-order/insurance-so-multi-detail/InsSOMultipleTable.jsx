@@ -535,8 +535,9 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.nphies_code || row?.other_code || ''} />,
-      selector: (row) => row?.nphies_code || row?.other_code || '',
+      cell: (row) => <CustomTableCell value={row?.bill_type === "Insurance" ? row?.nphies_code || row?.other_code : `SER - ${row?.code}`} />,
+      selector: (row) => row?.bill_type === "Insurance" ? row?.nphies_code || row?.other_code : `SER - ${row?.code}`
+
     },
     {
       name: 'Desc.',

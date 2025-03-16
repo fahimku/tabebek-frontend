@@ -22,6 +22,7 @@ const PatientFinInfo = () => {
       start_date: '',
       end_date: '',
       business_unit_id: null,
+      paid_status: ''
     },
   });
 
@@ -32,6 +33,7 @@ const PatientFinInfo = () => {
     business_unit_id: '',
     start_date: '',
     end_date: '',
+    paid_status: ''
   };
 
   const fetchList = (body) => {

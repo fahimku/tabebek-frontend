@@ -568,7 +568,7 @@ const ClinicalMain = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={6} lg={3} xl={2}>
+          {/* <Grid item xs={12} md={6} lg={3} xl={2}>
             <Autocomplete
               id="appointment_status"
               size="small"
@@ -593,7 +593,7 @@ const ClinicalMain = () => {
                 />
               )}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <CustomDatePicker
               label={t('Start Date')}
@@ -681,9 +681,12 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
-                                item?.patient_information?.family_name || ''
-                              } ` || ''}
+
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
+                                } ` || ''}
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
+                                } ` || ''}
+
                               <br />
                               <Typography
                                 component="span"

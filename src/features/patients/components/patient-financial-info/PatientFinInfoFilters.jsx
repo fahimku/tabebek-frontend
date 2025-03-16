@@ -1,6 +1,6 @@
-import { Grid } from '@mui/material';
+import { Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -8,12 +8,17 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import { GetBUInPatient } from '../../config/PatientApi';
 import { useDispatch } from 'react-redux';
+import MuiSelect from 'src/components/form/MuiSelect';
 import moment from 'moment';
 
 const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+
+  useEffect(() => {
+    setValue("paid_status", "All")
+  }, [])
 
   const handleBU = (newValue) => {
     setValue("business_unit_id", newValue)
@@ -29,10 +34,15 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
 
   };
 
+  const handlePaidStatus = newValue => {
+    setValue("paid_status", newValue)
+  }
+
   const handleFilter = () => {
     body.business_unit_id = watch("business_unit_id")?.id || ""
     body.start_date = watch("start_date") ? moment(watch("start_date")).format("DD-MM-YYYY") : ""
     body.end_date = watch("end_date") ? moment(watch("end_date")).format("DD-MM-YYYY") : ""
+    body.paid_status = watch("paid_status") === "All" ? "" : watch("paid_status") || ''
     fetchList(body);
   }
 
@@ -55,6 +65,22 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
           }}
         />
       </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="paid_status"
+          label={t('Paid Status')}
+          value={watch("paid_status")}
+          changeHandler={(newValue) => handlePaidStatus(newValue)}
+        // handleKeyDown={handleKeyPress}
+        >
+          {invoiceTypeList.map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CustomDatePicker
           name="start_date"
@@ -89,3 +115,4 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
 };
 
 export default PatientFinInfoFilters;
+const invoiceTypeList = ['All', 'Paid', 'Unpaid', 'Partially Paid'];
