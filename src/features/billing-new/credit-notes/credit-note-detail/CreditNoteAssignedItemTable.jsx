@@ -125,11 +125,11 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
     {
       name: t('Qty.'),
       sortable: false,
-      omit: false,
+      omit: viewOnly,
       selector: (row) => row?.remaining_qty || 0,
     },
     {
-      name: t('Refund Qty.'),
+      name: viewOnly ? t('Qty.') : t('Refund Qty.'),
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || 0,
@@ -198,36 +198,36 @@ const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       selector: (row) => row?.status || 0,
     },
-    {
-      name: (
-        <>
-          <IconButton
-            onClick={() => {
-              setOpen(!open);
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </>
-      ),
-      omit: viewOnly,
-      cell: (row, index) => (
-        <IconButton
-          disabled={viewOnly || !invoice_service_qty?.add}
-          onClick={() => {
-            setActionId({
-              index,
-              row,
-            });
-            setOpenDelete(true);
-          }}
-        >
-          <DeleteIcon />
-        </IconButton>
-      ),
-      allowOverflow: true,
-      button: true,
-    },
+    // {
+    //   name: (
+    //     <>
+    //       <IconButton
+    //         onClick={() => {
+    //           setOpen(!open);
+    //         }}
+    //       >
+    //         <SettingsIcon />
+    //       </IconButton>
+    //     </>
+    //   ),
+    //   omit: viewOnly,
+    //   cell: (row, index) => (
+    //     <IconButton
+    //       disabled={viewOnly || !invoice_service_qty?.add}
+    //       onClick={() => {
+    //         setActionId({
+    //           index,
+    //           row,
+    //         });
+    //         setOpenDelete(true);
+    //       }}
+    //     >
+    //       <DeleteIcon />
+    //     </IconButton>
+    //   ),
+    //   allowOverflow: true,
+    //   button: true,
+    // },
   ];
 
   const handleCheckboxChange = (columnName) => {
