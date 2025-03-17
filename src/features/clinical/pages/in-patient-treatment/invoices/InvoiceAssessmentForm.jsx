@@ -340,7 +340,7 @@ export default function InvoiceAssessmentForm({
   //   </>
   // );
 
-  const P1rintView = <TreatmentNoteInvoicePDF invoice={invoice} printedName={printedName} isVisitSummary={true} />;
+  // const P1rintView = <TreatmentNoteInvoicePDF invoice={invoice} printedName={printedName} isVisitSummary={true} />;
 
   return isPrintAll ? (
     <>

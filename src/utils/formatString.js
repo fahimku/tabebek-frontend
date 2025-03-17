@@ -171,40 +171,122 @@ export function findInsCompanyName(mainString) {
   return null; // Returns null if no match is found
 }
 
-export const parseHTML  = (html, styles) => {
+// export const parseHTML = (html, styles) => {
+//   const tempDiv = document.createElement("div");
+//   tempDiv.innerHTML = html;
+//   const nodes = tempDiv.childNodes;
+
+//   const parseNode = (node, index, parentTag) => {
+//     if (node.nodeType === Node.TEXT_NODE) {
+//       return <Text key={index} style={styles.text}>{node.textContent}</Text>;
+//     }
+
+//     if (node.nodeType === Node.ELEMENT_NODE) {
+//       switch (node.tagName.toLowerCase()) {
+//         case "strong":
+//           return <Text key={index} style={styles.bold}>{node.textContent}</Text>;
+//         case "em":
+//           return <Text key={index} style={styles.italic}>{node.textContent}</Text>;
+//         case "u":
+//             return <Text key={index} style={styles.underline}>{node.textContent}</Text>;
+//         case "ul":
+//           return <View key={index} style={styles.list}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i, "ul"))}</View>;
+//         case "ol":
+//           return <View key={index} style={styles.list}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i, "ol"))}</View>;
+//         case "li":
+//           return (
+//             <View key={index} style={styles.listItem}>
+//               {parentTag === "ol" ? (
+//                 <Text style={styles.number}>{index + 1}. </Text>
+//               ) : (
+//                 <Text style={styles.bullet}>• </Text>
+//               )}
+//               <Text style={styles.listText}>{node.textContent}</Text>
+//             </View>
+//           );
+//         case "p":
+//           return <Text key={index} style={styles.paragraph}>{node.textContent}</Text>;
+//         default:
+//           return <Text key={index}>{node.textContent}</Text>;
+//       }
+//     }
+
+//     return null;
+//   };
+
+//   return Array.from(nodes).map((node, index) => parseNode(node, index, null));
+// };
+
+export const parseHTML = (html) => {
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = html;
   const nodes = tempDiv.childNodes;
-  
-  const parseNode = (node, index) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-          return <Text key={index} style={styles.text}>{node.textContent}</Text>;
+
+  const parseNode = (node, index, parentTag) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return <Text key={index} style={styles.text}>{node.textContent}</Text>;
+    }
+
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      switch (node.tagName.toLowerCase()) {
+        case "h1":
+          return <Text key={index} style={styles.h1}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>;
+        case "h2":
+          return <Text key={index} style={styles.h2}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>;
+        case "h3":
+          return <Text key={index} style={styles.h3}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>;
+        case "strong":
+          return <Text key={index} style={styles.bold}>{node.textContent}</Text>;
+        case "em":
+          return <Text key={index} style={styles.italic}>{node.textContent}</Text>;
+        case "u":
+          return <Text key={index} style={styles.underline}>{node.textContent}</Text>;
+        case "ul":
+          return <View key={index} style={styles.list}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i, "ul"))}</View>;
+        case "ol":
+          return <View key={index} style={styles.list}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i, "ol"))}</View>;
+        case "li":
+          return (
+            <View key={index} style={styles.listItem}>
+              {parentTag === "ol" ? (
+                <Text style={styles.number}>
+                  {index + 1}.{" "}
+                  <Text style={styles.listText}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>
+                </Text>
+              ) : (
+                <>
+                  <Text style={styles.bullet}>• </Text>
+                  <Text style={styles.listText}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>
+                </>
+              )}
+            </View>
+          );
+        case "p":
+          return <Text key={index} style={styles.paragraph}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>;
+        default:
+          return <Text key={index}>{Array.from(node.childNodes).map((child, i) => parseNode(child, i))}</Text>;
       }
-      
-      if (node.nodeType === Node.ELEMENT_NODE) {
-          switch (node.tagName.toLowerCase()) {
-              case "strong":
-                  return <Text key={index} style={styles.bold}>{node.textContent}</Text>;
-              case "em":
-                  return <Text key={index} style={styles.italic}>{node.textContent}</Text>;
-              case "ul":
-                  return <View key={index} style={styles.list}>{Array.from(node.childNodes).map(parseNode)}</View>;
-              case "li":
-                  return (
-                      <View key={index} style={styles.listItem}>
-                          <Text style={styles.bullet}>•</Text>
-                          <Text style={styles.listText}>{node.textContent}</Text>
-                      </View>
-                  );
-              case "p":
-                  return <Text key={index} style={styles.paragraph}>{node.textContent}</Text>;
-              default:
-                  return <Text key={index}>{node.textContent}</Text>;
-          }
-      }
-      
-      return null;
+    }
+
+    return null;
   };
 
-  return Array.from(nodes).map(parseNode);
+  return Array.from(nodes).map((node, index) => parseNode(node, index, null));
+};
+
+
+const styles = {
+  text: { fontSize: 8, color: "#69788f" },
+  h1: { fontWeight: "bold",fontSize: 20, color: "#000" },
+  h2: { fontWeight: "bold", color: "#000", fontSize: 18, },
+  h3: { fontWeight: "bold", fontSize: 16, color: "#000" },
+  bold: { fontWeight: "bold", color: "#000", fontSize: 10 },
+  italic: { fontStyle: "italic", fontSize: 8 },
+  underline: { textDecoration: "underline", fontSize: 8 },
+  paragraph: { fontSize: 8, marginBottom: 2, color: "#000" },
+  list: { marginVertical: 5 },
+  listItem: { flexDirection: "row", alignItems: "center", marginLeft: 8, marginVertical: 2 },
+  bullet: { fontSize: 8, marginRight: 8, color: "#69788f" },
+  number: { fontSize: 8, fontWeight: "bold", marginRight: 5, color: "#69788f" },
+  listText: { fontSize: 8 },
 };

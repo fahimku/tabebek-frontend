@@ -70,6 +70,7 @@ import {
   handleCalSlot,
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import InvoiceAssessmentForm from './invoices/InvoiceAssessmentForm';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -106,6 +107,10 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
 
+  const {
+      selectedTemplateForm
+    } = useSelector((state) => state.ApptFormsSlice);    
+
   const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
     SingleAptClinicObj?.patient_file_credential_status,
     SingleAptClinicObj?.user_patient_file_access
@@ -120,7 +125,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
-  } = roleHasPermissionList;
+  } = roleHasPermissionList;  
 
   const { watch, setValue, control, reset } = useForm({
     defaultValues: {
@@ -751,7 +756,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       setHasAccess(false);
       dispatch(handleOpenMedicalRecord(true));
     }
-  }, [hasAccess]);
+  }, [hasAccess]);  
 
   const patientTreatmentList = [
     {
@@ -821,7 +826,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       ),
     },
     {
-      title: 'Bill Items',
+      title: 'Bill Items', 
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
@@ -860,7 +865,24 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       title: 'Assessment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
-      print: <></>,
+      print: (
+        <InvoiceToolbar handleOpen={() => { }}>
+          {/* <InvoiceDiagnosis
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            tableData={final_diagnosis}
+            printedName={userData?.name}
+          /> */}
+          <InvoiceAssessmentForm
+            invoice={SingleAptClinicObj}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={selectedTemplateForm || []}
+            // isPrintAll={true}
+            printedName={userData?.name}
+          />
+        </InvoiceToolbar>
+      ),
+      
     },
     {
       title: 'Treatment Plans',
