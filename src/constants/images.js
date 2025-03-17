@@ -26,3 +26,5 @@ export const ahsaaStamp = require('../assets/stamps/ahsaa.png');
 export const paidStatus = require('../assets/stamps/paid_status.png');
 export const symbolSAR = require('../assets/stamps/images.png');
 export const whatsAppLogo = require('../assets/icons/WhatsApp.svg.png');
+export const DoctorImg = require('../assets/dashboard/welcome-doctor.png');
+export const totalpatientImg = require('../assets/dashboard/patients.png');

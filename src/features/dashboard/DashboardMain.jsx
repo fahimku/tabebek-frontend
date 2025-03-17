@@ -43,6 +43,7 @@ import AnalyticsTotalPayment from './components/dashboard-main/AnalyticsTotalPay
 import AnalyticsAppointmentBySpeciality from './components/dashboard-main/AnalyticsAppointmentBySpeciality';
 import AnalyticsTotalSession from './components/dashboard-main/AnalyticsTotalSession';
 import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
+import { useNavigate } from 'react-router-dom';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
@@ -60,7 +61,7 @@ const DashboardMain = () => {
     start_date: '05-11-2024',
     end_date: '05-11-2024',
     start_point: 0,
-    limit:500
+    limit: 500
 
   });
 
@@ -95,7 +96,7 @@ const DashboardMain = () => {
   //                   ? 'Legal Guardian'
 
   //                   : i?.sign_relation;
-              
+
   //             const content = {
   //               sections: [
   //                 {
@@ -635,7 +636,7 @@ const DashboardMain = () => {
   //               ],
   //             };
 
-              
+
 
   //             atts.push({
   //               appointment_id: i?.appointment_id,
@@ -1250,7 +1251,7 @@ const DashboardMain = () => {
   //       });
   //     });
   // };
-
+  const navigate = useNavigate()
   return (
     <>
       {/* TO MANAGE PREVIOUS ATTENDANCES  */}
@@ -1261,6 +1262,8 @@ const DashboardMain = () => {
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}
       {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
+
+      <button onClick={() => navigate("/doctor-dashboard")} >doctor dashboard</button>
       <Box sx={boxWrapper}>
         <Box
           sx={{
@@ -1293,7 +1296,7 @@ const DashboardMain = () => {
         </Box>
         {loading ? (
           <Grid container spacing={2}>
-            {[1, 2, 3, 4,5,6]?.map((item) => (
+            {[1, 2, 3, 4, 5, 6]?.map((item) => (
               <Grid item xs={12} sm={6} md={4} lg={2} key={item}>
                 <Skeleton
                   variant="rectangular"
@@ -1308,7 +1311,7 @@ const DashboardMain = () => {
         ) : (
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6} lg={3} xl={2}>
-                <AnalyticstotalInvoice dataObj={dashboardOverviewList?.invoice_summary} />
+              <AnalyticstotalInvoice dataObj={dashboardOverviewList?.invoice_summary} />
             </Grid>
             <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
@@ -1323,65 +1326,65 @@ const DashboardMain = () => {
               <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
             </Grid>
             <Grid item xs={12} sm={6} lg={3} xl={2}>
-                <AnalyticsTotalPayment dataObj={dashboardOverviewList?.payment} />
+              <AnalyticsTotalPayment dataObj={dashboardOverviewList?.payment} />
             </Grid>
 
-              <Grid item xs={12} md={12} lg={8}>
-                {/* <AnalyticsConversionRates /> */}
-                <AnalyticsAppointmentBySpeciality />
-              </Grid>
+            <Grid item xs={12} md={12} lg={8}>
+              {/* <AnalyticsConversionRates /> */}
+              <AnalyticsAppointmentBySpeciality />
+            </Grid>
 
-              <Grid item xs={12} md={6} lg={4}>
-                <AnalyticsSchedualeHours />
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsSchedualeHours />
 
-              </Grid>
-              
-              {/* <Grid item xs={12} lg={6} xl={4}>
+            </Grid>
+
+            {/* <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsRevenueServiceType />
               </Grid>
               <Grid item xs={12} lg={6} xl={4}>
                 <AnalyticsConversionRates />
               </Grid> */}
 
-              <Grid item xs={12} md={6} lg={4}>
-                <AnalyticsCurrentVisits />
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentVisits />
 
-              </Grid>
-
-              
-              <Grid item xs={12} md={12} lg={8}>
-                <AnalyticsRevenueSpeciality />
-
-              </Grid>
-              <Grid item xs={12} md={6} lg={4}> 
-                <AnalyticsTotalSession />
-
-              </Grid>
+            </Grid>
 
 
-              
-              {/* <Grid item xs={12} md={8} lg={4}>
+            <Grid item xs={12} md={12} lg={8}>
+              <AnalyticsRevenueSpeciality />
+
+            </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsTotalSession />
+
+            </Grid>
+
+
+
+            {/* <Grid item xs={12} md={8} lg={4}>
                 <AnalyticsRevenueDoctors />
               </Grid>
               <Grid item xs={12} md={8} lg={4}>
                 <AnalyticsAppointmentsServiceType />
 
               </Grid> */}
-              <Grid item xs={12} md={6} lg={4}>
-                <AnalyticsClinicalNotes />
-              </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsClinicalNotes />
+            </Grid>
 
 
-              {/* <Grid item xs={12} md={8} lg={8}>
+            {/* <Grid item xs={12} md={8} lg={8}>
               <AnalyticsNewsUpdate />
 
               </Grid> */}
-              <Grid item xs={12} md={6} lg={4}>
-                <AnalyticsPatientFileCompletetion />
-              </Grid>
-              
-              
-            
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsPatientFileCompletetion />
+            </Grid>
+
+
+
             {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsPatientsGender />
               </Grid> */}
@@ -1392,18 +1395,18 @@ const DashboardMain = () => {
                 <AnalyticsPatientServiceOrders />
             </Grid> */}
 
-              
-              {/* <Grid item xs={12} md={6} lg={4}>
+
+            {/* <Grid item xs={12} md={6} lg={4}>
                 {/* <AnalyticsCurrentVisits /> 
                 <AnalyticsAppointmentStatus />
 
 
               </Grid> */}
-              
-              {/* <Grid item xs={12} md={6} lg={4}>
+
+            {/* <Grid item xs={12} md={6} lg={4}>
                 <AnalyticspatientsBillType />
               </Grid> */}
-              
+
             {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsOrderTimeline />
             </Grid>
@@ -1411,7 +1414,7 @@ const DashboardMain = () => {
             <Grid item xs={12} md={6} lg={4}>
               <AnalyticsTrafficBySite />
             </Grid> */}
-           
+
 
             {/* <Grid item xs={12} md={6} lg={8}>
           <AnalyticsTasks />
