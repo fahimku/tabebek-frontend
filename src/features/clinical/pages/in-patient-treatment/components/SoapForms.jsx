@@ -96,6 +96,16 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
       });
   };
 
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }], // Heading
+      ["bold", "italic", "underline"], // Formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      [{ align: [] }], // Alignment (Left, Center, Right, Justify)
+      ["clean"], // Remove formatting
+    ],
+  };
+
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">
@@ -132,6 +142,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             onChange={(val) => {
               handleChange(val, 'subjective_soap');
             }}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -162,6 +173,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             onChange={(val) => {
               handleChange(val, 'objective_soap');
             }}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -192,6 +204,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             onChange={(val) => {
               handleChange(val, 'assessment_soap');
             }}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -222,6 +235,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             onChange={(val) => {
               handleChange(val, 'plan_soap');
             }}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}

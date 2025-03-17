@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Quill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-const TextSelectionQuillEditor = ({ value, onChange, customString, height }) => {
+const TextSelectionQuillEditor = ({ value, onChange, customString, height, modules }) => {
   const quillRef = useRef(null);
 
   useEffect(() => {
@@ -42,9 +42,21 @@ const TextSelectionQuillEditor = ({ value, onChange, customString, height }) => 
     }
   }, [customString]);
 
+  // **Define Quill modules with alignment options**
+  const quillModules = {
+    toolbar: [
+      [{ header: [1, 2, false] }], // Headings
+      ["bold", "italic", "underline", "strike"], // Text Formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      [{ align: [] }], // Text Alignment (Left, Center, Right, Justify)
+      ["link"], // Links
+      ["clean"], // Remove formatting
+    ],
+  };
+
   return (
     <div>
-      <Quill style={{ height: "100%" }} ref={quillRef} value={value} onChange={onChange} />
+      <Quill style={{ height: "100%" }} ref={quillRef} value={value} onChange={onChange} modules={modules || quillModules} />
       {/* <button onClick={handleAddCustomSpan}>Add Custom Span</button> */}
     </div>
   );

@@ -206,6 +206,10 @@ const styles = StyleSheet.create({
   listText: {
       fontSize: 8,
   },
+  underline: {
+    textDecorationLine: 'underline',
+    fontSize: 8,
+  },
 });
 
 // ----------------------------------------------------------------------
