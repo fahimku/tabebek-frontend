@@ -415,7 +415,7 @@ import InvoiceSummaryReportList from 'src/features/reports/components/billing-re
 import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
 import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
-
+import DoctorDasboardMain from "src/features/clinical/doctor-dashboard/DoctorDasboardMain"
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -461,6 +461,7 @@ const MainRoutes = () => {
 
         <Route path="/" element={<Authentication />} />
         <Route path="/password" element={<AdminPassword />} />
+
 
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />
@@ -530,7 +531,10 @@ const MainRoutes = () => {
         </Route>
 
         {/* Profile route */}
+        <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
+          <Route path="/doctor-dashboard" element={<DoctorDasboardMain />} />
 
+        </Route>
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="profile" element={<PublicProfile />} />
           <Route path="user-dashboard" element={<UserDashboard />} />
