@@ -60,6 +60,16 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
     // }
   };
 
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }], // Heading
+      ["bold", "italic", "underline"], // Formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      [{ align: [] }], // Alignment (Left, Center, Right, Justify)
+      ["clean"], // Remove formatting
+    ],
+  };
+
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">
@@ -99,6 +109,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
             onChange={(val) => {
               handleChange(val, 'title');
             }}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}

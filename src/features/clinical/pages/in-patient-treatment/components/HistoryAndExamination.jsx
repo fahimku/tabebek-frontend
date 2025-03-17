@@ -56,6 +56,16 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
     );
   };
 
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }], // Heading
+      ["bold", "italic", "underline"], // Formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      [{ align: [] }], // Alignment (Left, Center, Right, Justify)
+      ["clean"], // Remove formatting
+    ],
+  };
+
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} display={'flex'}>
@@ -89,6 +99,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
               handleChange(val, 'past_medical_history');
             }}
             readOnly={disabledStatus}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -119,6 +130,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
               handleChange(val, 'past_surgical_history');
             }}
             readOnly={disabledStatus}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -149,6 +161,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
               handleChange(val, 'birth_history');
             }}
             readOnly={disabledStatus}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -179,6 +192,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
               handleChange(val, 'vaccination_history');
             }}
             readOnly={disabledStatus}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
@@ -209,6 +223,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
               handleChange(val, 'past_dental_history');
             }}
             readOnly={disabledStatus}
+            modules={modules}
             sx={{
               direction: "ltr",
             }}
