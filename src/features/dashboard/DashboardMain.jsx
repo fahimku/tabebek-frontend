@@ -1263,7 +1263,7 @@ const DashboardMain = () => {
       {/* <AdapterJalali /> */}
       {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
 
-      <button onClick={() => navigate("/doctor-dashboard")} >doctor dashboard</button>
+      {/* <button onClick={() => navigate("/doctor-dashboard")} >doctor dashboard</button> */}
       <Box sx={boxWrapper}>
         <Box
           sx={{
