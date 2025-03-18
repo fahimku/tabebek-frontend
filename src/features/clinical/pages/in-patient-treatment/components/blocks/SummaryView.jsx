@@ -306,9 +306,6 @@ const SummaryView = ({ apptId }) => {
             invoice={SingleAptClinicObj} 
             data={soapNoteObjPrintView} 
             printedName={userData?.name} 
-            // show_only_added_clinical_notes={
-            //   !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
-            // }
           />
         </InvoiceToolbar>
       ),
