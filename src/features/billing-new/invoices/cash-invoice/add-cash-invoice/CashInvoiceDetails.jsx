@@ -879,8 +879,6 @@ const CashInvoiceDetails = () => {
       }
 
       var pShare = Number(SOInvData?.coinsurance_patient_share || 0);
-      var pMaxAmt =
-        Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);
 
       var staffSpIDs = [];
       var staffObjArr = [];
@@ -935,7 +933,7 @@ const CashInvoiceDetails = () => {
             co_insurance: pType === 'Cash' ? invFooterObj?.before_vat || 0 : invFooterObj?.co_insurance || 0,
             vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.vat || 0 : invFooterObj?.vat_on_co_insurance || 0,
             coInsurance: pShare || 0, //patient share (%) applicable
-            coInsuranceMax: pMaxAmt || 0, //patient share (amount) applicable
+            coInsuranceMax: invFooterObj?.co_insurance || 0, //patient share (amount) applicable
             insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || 0,
             vat_on_insurance_credit_receivable: invFooterObj?.vat_on_insurance_credit_receivable || 0,
             citizen_vat_exemption_insurance_credit_receivable:

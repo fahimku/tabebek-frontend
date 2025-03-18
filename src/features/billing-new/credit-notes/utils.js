@@ -92,3 +92,116 @@ export const cnCashItemsCalc = (mainArr, type) => {
 
   return { newArr, footerObj: grandTotals };
 };
+
+export const cnInsItemsCalc = (mainArr, coInsPatientShare, coInsMax, type) => {
+  let grandTotals = {
+    quantity: 0,
+    gross_amount: 0,
+    discount_amount: 0,
+    before_vat: 0,
+    vat_amount: 0,
+    patient_share: 0,
+    patient_vat_amount: 0,
+    citizen_vat_exemption: 0,
+    ins_receiveable: 0,
+    ins_vat_amount: 0,
+    insurance_vat_exempt: 0,
+  };
+
+  const newArr = mainArr?.map((item) => {
+    const isExempt = type === 'ID';
+    let {
+      price = 0,
+      quantity = 0,
+      discount = 0,
+      discount_amount = 0,
+      item_disc_amt = 0,
+      discount_type,
+      vat, // percentage of vat
+      service_type,
+    } = item;
+
+    price = parseFloat(price);
+    quantity = parseFloat(quantity);
+    discount = parseFloat(discount);
+    discount_amount = parseFloat(item_disc_amt);
+    const taxRate = parseFloat(vat || 0);
+
+    var grossAmount = getGrossAmount(quantity, price);
+    var discountAmt = 0;
+    if (discount_type === 'AMT') {
+      discountAmt = toFixedNumber(discount_amount * quantity || 0);
+    } else {
+      discountAmt = toFixedNumber(grossAmount * (discount / 100));
+    }
+    var singlePriceBeforeVat = toFixedNumber(grossAmount - discountAmt);
+    var patientExtraValue = 0;
+    var vatExmpt = 0;
+    var netAmount = 0;
+    var vatAmount = 0;
+    var insReceivable = 0;
+    var spatientVat = 0;
+    var netPatientShare = 0;
+    var sInsReceivableVat = 0;
+    var netInsReceivable = 0;
+
+    // patient share one by one and total
+    var spatientShare = toFixedNumber((singlePriceBeforeVat * coInsPatientShare) / 100);
+    if (coInsMax > spatientShare) {
+      coInsMax -= spatientShare;
+    } else {
+      patientExtraValue = toFixedNumber(spatientShare - coInsMax);
+      spatientShare = coInsMax;
+      coInsMax = 0;
+    }
+
+    spatientVat = toFixedNumber((spatientShare / 100) * taxRate);
+    vatExmpt = isExempt ? spatientVat : 0;
+    grandTotals.patient_share += spatientShare;
+    grandTotals.patient_vat_amount += spatientVat;
+    // end patient share
+
+    // insurance receivable one by one in table and total
+    var sInsShare = 100 - coInsPatientShare;
+    insReceivable = toFixedNumber((singlePriceBeforeVat * sInsShare) / 100) + patientExtraValue;
+
+    sInsReceivableVat = toFixedNumber((insReceivable / 100) * taxRate);
+
+    grandTotals.ins_receiveable += insReceivable;
+    grandTotals.ins_vat_amount += sInsReceivableVat;
+    // end insurance receivable
+
+    vatAmount = spatientVat + sInsReceivableVat;
+    netPatientShare = spatientShare + spatientVat - vatExmpt;
+    netInsReceivable = insReceivable + sInsReceivableVat;
+    netAmount = netPatientShare + netInsReceivable;
+
+    grandTotals.quantity += quantity;
+    grandTotals.gross_amount += grossAmount;
+    grandTotals.discount_amount += discountAmt;
+    grandTotals.before_vat += singlePriceBeforeVat;
+    grandTotals.vat_amount += vatAmount;
+    grandTotals.citizen_vat_exemption += vatExmpt;
+    grandTotals.insurance_vat_exempt += 0;
+
+    return {
+      ...item,
+      gross_amount: grossAmount,
+      discount_amount: discountAmt,
+      vat: taxRate,
+      vat_amount: vatAmount,
+      patient_vat_amount: spatientVat,
+      net_patient_share: netPatientShare,
+      ins_credit_vat_amount: sInsReceivableVat,
+      net_ins_credit_share: netInsReceivable,
+      net_amount: netAmount,
+      credit_insurance_share: insReceivable,
+      patient_share: spatientShare,
+      vat_exemption: vatExmpt,
+      ins_credit_vat_exempt: 0,
+      before_vat: singlePriceBeforeVat,
+    };
+  });
+
+  return { newArr, footerObj: grandTotals };
+};

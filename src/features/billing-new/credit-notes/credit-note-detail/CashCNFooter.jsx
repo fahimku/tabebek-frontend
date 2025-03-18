@@ -7,7 +7,6 @@ import { t } from 'i18next';
 
 const CashCNFooter = () => {
   const { cnFooterObj, creditNoteData } = useSelector((state) => state.CreditNoteSlice);
-  console.log({ cnFooterObj });
 
   return (
     <>

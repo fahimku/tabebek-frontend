@@ -13,14 +13,14 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleCNPkgServices, handleCNStatus } from '../config/CreditNoteSlice';
 
-const CreditNoteAssignedItemTable = ({ setValue, watch }) => {
+const CreditNoteAssignedItemTable = ({ setValue, watch, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
-  const viewOnly = state?.isView;
   const { creditNoteData, selectedCNServices } = useSelector((state) => state.CreditNoteSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
+  console.log({ selectedCNServices });
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
