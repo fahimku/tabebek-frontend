@@ -101,14 +101,10 @@ const MedicalRecords = ({ close }) => {
         appointment_id: searchApptFilterObj?.appointment_id || '',
         speciality_id: searchApptFilterObj?.sp_id,
       },
-  });  
-
-  console.log(searchApptFilterObj,"searchApptFilterObj");
-  
+  });    
 
   const [startPoint, setStartPoint] = useState(0);
   
-
   const [page, setPage] = useState(0);
   // const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(null);

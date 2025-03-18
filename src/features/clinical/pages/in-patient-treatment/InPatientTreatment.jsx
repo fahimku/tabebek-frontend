@@ -125,6 +125,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
+    clinical_soap_notes,
+    clinical_notes,
+    clinical_medicines,
+    clinical_documents,
+    clinical_comments,
+    clinical_consent_forms
   } = roleHasPermissionList;  
 
   const { watch, setValue, control, reset } = useForm({
@@ -893,7 +899,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'SOAP Notes',
       to: 'soap-notes',
-      role: clinical_treatment_forms_module?.view,
+      role: clinical_soap_notes?.view,
       print: (
         <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceSoapNotes
@@ -908,7 +914,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'Notes',
       to: 'notes',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_notes?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceNotes
@@ -931,13 +937,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'Documents',
       to: 'documents',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_documents?.view, // change the permission
       print: <></>,
     },
     {
       title: 'Comments',
       to: 'comments',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_comments?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceComments
@@ -953,7 +959,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'Consent Forms',
       to: 'consent-forms',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: clinical_consent_forms?.view, // change the permission
       print: <></>,
     },
   ];

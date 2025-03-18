@@ -216,6 +216,7 @@ export default function InvoiceSoapNotes({
 }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);  
+  
   const PrintView = (
     <>
       {!data?.plan_soap &&
@@ -247,7 +248,7 @@ export default function InvoiceSoapNotes({
                     minHeight: '20rem',
                   }}
                 >
-                  {parseHTML(data?.subjective_soap, styles )}
+                  {parseHTML(data?.subjective_soap )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -274,7 +275,7 @@ export default function InvoiceSoapNotes({
                   }}
                 >
                   {/* <Text style={styles.titleArabic1}>{data?.objective_soap}</Text> */}
-                  {parseHTML(data?.objective_soap, styles )}
+                  {parseHTML(data?.objective_soap )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -301,7 +302,7 @@ export default function InvoiceSoapNotes({
                   }}
                 >
                   {/* <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text> */}
-                  {parseHTML(data?.assessment_soap, styles )}
+                  {parseHTML(data?.assessment_soap )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>
@@ -328,7 +329,7 @@ export default function InvoiceSoapNotes({
                   }}
                 >
                   {/* <Text style={styles.titleArabic1}>{data?.plan_soap}</Text> */}
-                  {parseHTML(data?.plan_soap, styles )}
+                  {parseHTML(data?.plan_soap )}
                 </View>
               ) : (
                 <View style={{ marginLeft: 10 }}>

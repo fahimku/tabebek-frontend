@@ -77,7 +77,13 @@ const SummaryView = ({ apptId }) => {
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
-  } = roleHasPermissionList;
+    clinical_soap_notes,
+    clinical_notes,
+    clinical_medicines,
+    clinical_documents,
+    clinical_comments,
+    clinical_consent_forms
+  } = roleHasPermissionList; 
 
   const [active, setActive] = useState();
   const [vitalSignsList, setVitalSignsList] = useState();
@@ -289,21 +295,25 @@ const SummaryView = ({ apptId }) => {
     {
       title: 'SOAP Notes',
       to: 'soap-notes',
-      hasAccess: clinical_treatment_forms_module?.view,
+      hasAccess: clinical_soap_notes?.view,
       print: (
         <InvoiceToolbar
           handleOpen={() => {
             dispatch(GetClinicalSoapNoteHistoryPrintView(apptId));
           }}
         >
-          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObjPrintView} printedName={userData?.name} />
+          <InvoiceSoapNotes 
+            invoice={SingleAptClinicObj} 
+            data={soapNoteObjPrintView} 
+            printedName={userData?.name} 
+          />
         </InvoiceToolbar>
       ),
     },
     {
       title: 'Notes',
       to: 'notes',
-      hasAccess: clinical_treatment_forms_module?.view,
+      hasAccess: clinical_notes?.view,
       print: (
         <InvoiceToolbar
           handleOpen={() => {
@@ -323,12 +333,12 @@ const SummaryView = ({ apptId }) => {
     {
       title: 'Documents',
       to: 'documents',
-      hasAccess: clinical_treatment_forms_module?.view,
+      hasAccess: clinical_documents?.view,
     },
     {
       title: 'Comments',
       to: 'comments',
-      hasAccess: clinical_treatment_forms_module?.view, // change the permission
+      hasAccess: clinical_comments?.view, // change the permission
       print: (
         <InvoiceToolbar
           handleOpen={() => {
@@ -415,17 +425,17 @@ const SummaryView = ({ apptId }) => {
               <TreatmentForms apptId={apptId} />
             </Box>
           )}
-          {clinical_treatment_forms_module?.view && active === 'soap-notes' && (
+          {clinical_soap_notes?.view && active === 'soap-notes' && (
             <Box sx={ListDisplay}>
               <SoapFormsView apptId={apptId} />
             </Box>
           )}
-          {clinical_treatment_forms_module?.view && active === 'notes' && (
+          {clinical_notes?.view && active === 'notes' && (
             <Box sx={ListDisplay}>
               <NoteFormView apptId={apptId} />
             </Box>
           )}
-          {clinical_treatment_forms_module?.view && active === 'documents' && (
+          {clinical_documents?.view && active === 'documents' && (
             <Box sx={ListDisplay}>
               <DocumentView apptId={apptId} />
             </Box>
@@ -435,7 +445,7 @@ const SummaryView = ({ apptId }) => {
               <ReferralView apptId={apptId} />
             </Box>
           )}
-          {clinical_treatment_forms_module?.view && active === 'comments' && (
+          {clinical_comments?.view && active === 'comments' && (
             <Box sx={ListDisplay}>
               <CommentTableView apptId={apptId} />
             </Box>
