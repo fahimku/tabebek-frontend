@@ -8,15 +8,15 @@ const AppointmentInformations = () => {
         <Box>
 
             <Grid container spacing={2}  >
-                <Grid item xs={12} lg={4}>
+                <Grid item xs={12} xl={4}>
                     <AppointmentsOverview />
                 </Grid>
-                <Grid item lg={8}>
+                <Grid item xs={12} xl={8}>
                     <ScheduledCard />
                     {/* <AppointmentsOverview /> */}
                 </Grid>
             </Grid>
-        </Box>
+        </Box >
     )
 }
 

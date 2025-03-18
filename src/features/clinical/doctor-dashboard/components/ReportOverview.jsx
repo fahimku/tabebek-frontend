@@ -99,13 +99,13 @@ const staticOverviewData = [
     {
         id: 1,
         number: 23,
-        title: "Draft Notes Count",
+        title: "Draft Notes ",
         imgSrc: totalpatientImg
     },
     {
         id: 1,
         number: 25,
-        title: "Approved Notes Count",
+        title: "Approved Notes ",
         imgSrc: totalpatientImg
     }
 ]

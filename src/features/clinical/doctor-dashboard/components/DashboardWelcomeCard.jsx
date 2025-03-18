@@ -50,7 +50,7 @@ const cardWrapper = {
 
 const imageContainer = {
     position: 'absolute',
-    right: { xs: "0", lg: "10%" },
+    right: { xs: "0", xl: "10%" },
     top: { xs: '-30px', sm: '-50px', md: '-30px' },
     height: { xs: '150px', sm: '200px', md: '250px' },
     width: { xs: '150px', sm: '200px', md: '250px' },

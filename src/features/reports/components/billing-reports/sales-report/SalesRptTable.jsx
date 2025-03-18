@@ -17,7 +17,6 @@ import { t } from 'i18next';
 import moment from 'moment';
 
 export const getCompName = (row) => {
-  console.log(row);
   const creditInfo = row?.invoice_information?.credit_info
     ? JSON.parse(row?.invoice_information?.credit_info || '')
     : null;

@@ -7,7 +7,6 @@ const AppointmentsOverview = () => {
     const chartData = [20, 14, 15, 8]; // Example data - replace with your actual numbers
     const chartLabels = ['Scheduled', 'Completed', 'Arrived', 'Cancelled'];
     const chartColors = ['#2196f3', '#4caf50', '#ff9800', '#f44336'];
-
     const chartOptions = {
         ...BaseOptionChart(),
         labels: chartLabels,
@@ -15,7 +14,6 @@ const AppointmentsOverview = () => {
         plotOptions: {
             pie: {
                 donut: {
-                    size: '65%',
                     labels: {
                         show: true,
                         total: {
@@ -23,7 +21,7 @@ const AppointmentsOverview = () => {
                             label: 'Total',
                             color: '#637381',
                             fontSize: '20px',
-                            fontWight: "bolder",
+                            fontWeight: "bolder",
                             formatter: (w) => w.globals.seriesTotals.reduce((a, b) => a + b, 0)
                         }
                     }
@@ -31,37 +29,99 @@ const AppointmentsOverview = () => {
             }
         },
         legend: {
-            position: 'right',
-            horizontalAlign: 'right',
-            itemMargin: {
-                horizontal: 10,
-                vertical: 5
-            }
+            position: 'bottom',
+            horizontalAlign: 'center', // Center align for bottom position
         },
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                chart: {
-                    width: 200
-                },
-                legend: {
-                    position: 'right'
+        responsive: [
+            {
+                breakpoint: 480,
+                options: {
+                    chart: {
+                        width: 200
+                    },
+                    legend: {
+                        position: 'bottom',
+                        itemMargin: {
+                            horizontal: 4
+                        }
+                    }
+                }
+            },
+            {
+                breakpoint: 1500,
+                options: {
+                    chart: {
+                        width: 250,
+                        height: 250,
+                    },
+                    legend: {
+                        position: 'bottom',
+                        itemMargin: {
+                            horizontal: 4
+                        }
+                    }
+                }
+            },
+            {
+                breakpoint: 2200,
+                options: {
+                    chart: {
+                        width: 250,
+                        height: 250
+                    },
+                    legend: {
+                        position: 'bottom',
+                        itemMargin: {
+                            horizontal: 4
+                        }
+                    }
+                }
+            },
+            {
+                breakpoint: 2500,
+                options: {
+                    chart: {
+                        width: 500,
+                        height: 250,
+                    },
+                    legend: {
+                        position: "bottom",
+                        itemMargin: {
+                            horizontal: 10,
+                        }
+                    }
+                }
+            },
+            // Adjusted breakpoint for 10000 to show legend on the right
+            {
+                breakpoint: 10000,
+                options: {
+                    chart: {
+                        width: 500,
+                        height: 250,
+                    },
+                    legend: {
+                        position: "right",
+                        horizontalAlign: "center",
+                        itemMargin: {
+                            horizontal: 10,
+                        }
+                    }
                 }
             }
-        }]
+        ]
     };
 
     return (
         <Box sx={apptOverviewWrapper}>
-            <Typography variant="h5" sx={{ color: t => t.palette.grey[700], fontWeight: 500 }}>
+            <Typography variant="h5" sx={{ color: t => t.palette.grey[700], fontWeight: 500, fontSize: { xl: "16px", lg: "14px", md: "18px", sm: "28px", xs: "32px" } }}>
                 Appointments Overview
             </Typography>
-            <Box sx={{ height: 350 }}>
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
                 <ReactApexChart
                     type="donut"
                     series={chartData}
                     options={chartOptions}
-                    height="100%"
                 />
             </Box>
         </Box>
@@ -77,6 +137,6 @@ const apptOverviewWrapper = {
     backgroundColor: '#fff',
     display: "flex",
     flexDirection: "column",
+    height: "350px",
     gap: 2,
-    height: "350px"
 };
