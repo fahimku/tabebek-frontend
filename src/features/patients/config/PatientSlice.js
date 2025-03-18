@@ -54,6 +54,7 @@ const PatientSlice = createSlice({
     credentialpatients: [],
     isCredential: '',
     fileAccess: null,
+    patientAdvanceList: [],
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -244,8 +245,11 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        var tableLastAmt = data?.data[data?.data?.length - 1];
-        state.patientTransferAmt = tableLastAmt?.test_balance || 0;
+        // Commented by bagicha sir
+        // var tableLastAmt = data?.data[data?.data?.length - 1];
+        // state.patientTransferAmt = tableLastAmt?.test_balance || 0;
+        state.patientTransferAmt = data?.patient_information?.advance_amount || 0; // new value said by bagicha sir
+        console.log({ data });
         var arr = [];
         var cTotal = 0;
         data?.data?.forEach((item) => {
@@ -455,6 +459,24 @@ const PatientSlice = createSlice({
     ['patient/GetGlobalSpes/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.globalSpesList = data?.data;
+      }
+    },
+    ['patient/GetPatientAdvance/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        let arr1 = [];
+        let arr2 = [];
+
+        data?.data.forEach((obj) => {
+          if (obj.section === 'Unallocated Amount') {
+            arr1.push(obj);
+          } else {
+            arr2.push(obj);
+          }
+        });
+        let sortedArray = arr1.concat(arr2);
+
+        state.patientAdvanceList = sortedArray;
+        state.patientTransferAmt = sortedArray?.reduce((a, o) => a + Number(o?.unallocated_amount || 0), 0);
       }
     },
   },

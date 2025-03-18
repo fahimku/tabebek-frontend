@@ -743,3 +743,15 @@ export const MergePatientFile = createAsyncThunk('patient/MergePatientFile', asy
 
   return result;
 });
+
+export const GetPatientAdvance = createAsyncThunk('patient/GetPatientAdvance', async (body) => {
+  let result = await AsyncInstance.post(`unallocate-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

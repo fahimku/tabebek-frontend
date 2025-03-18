@@ -13,7 +13,7 @@ import { LoadingButton } from '@mui/lab';
 const OTPModal = ({ open, close, sPatientID, sAmount, closeParent, fetchList }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { singlePatientView, patientAdvanceList } = useSelector((state) => state.PatientSlice);
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       otpInput: '',
@@ -26,20 +26,43 @@ const OTPModal = ({ open, close, sPatientID, sAmount, closeParent, fetchList }) 
   // console.log(singlePatientView);
 
   const handleVerify = (data) => {
-    console.log(data);
     setVLoading(true);
+    const newArr = [];
+    var allowedAmt = sAmount;
+    patientAdvanceList?.map((i) => {
+      if (allowedAmt > 0) {
+        if (allowedAmt > i?.unallocated_amount) {
+          allowedAmt = allowedAmt - i?.unallocated_amount;
+          newArr.push({
+            id: i?.id,
+            branch_receipt_id: i?.branch_receipt_id,
+            allocate_amount: i?.unallocated_amount,
+            section: i?.section,
+          });
+        } else {
+          newArr.push({
+            id: i?.id,
+            branch_receipt_id: i?.branch_receipt_id,
+            allocate_amount: allowedAmt,
+            section: i?.section,
+          });
+          allowedAmt = 0;
+        }
+      }
+    });
     const body = {
       from_patient_id: id,
       to_patient_id: sPatientID,
       amount: sAmount,
       otp: data?.otpInput,
+      advance_use: newArr,
     };
     dispatch(PatientVerifyOtpBalanceTransfer(body))
       .unwrap()
       .then((data) => {
         setVLoading(false);
         if (data?.data?.success) {
-          fetchList();
+          // fetchList();
           closeParent();
           close();
         }

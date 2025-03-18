@@ -226,6 +226,7 @@ import SalesOrderMain from 'src/features/sales/pages/sales-order';
 import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
 import SalesInvoiceMain from 'src/features/sales/pages/sales-invoice';
 import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/add-update-sales-invoice/AddUpdateSalesInvoice';
+import AddUpdateSalesCreditNote from 'src/features/sales/pages/sales-invoice/sales-credit-note/add-update-sales-credit-note/index';
 import BlanketOrderMain from 'src/features/sales/pages/blanket-order/BlanketOrderMain';
 import AddUpdateBlanketOrder from 'src/features/sales/pages/blanket-order/components/AddUpdateBlanketOrder';
 import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartnerMain';
@@ -415,7 +416,7 @@ import InvoiceSummaryReportList from 'src/features/reports/components/billing-re
 import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-notes-my-templates';
 import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
-import DoctorDasboardMain from "src/features/clinical/doctor-dashboard/DoctorDasboardMain"
+import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -461,7 +462,6 @@ const MainRoutes = () => {
 
         <Route path="/" element={<Authentication />} />
         <Route path="/password" element={<AdminPassword />} />
-
 
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />
@@ -533,7 +533,6 @@ const MainRoutes = () => {
         {/* Profile route */}
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="/doctor-dashboard" element={<DoctorDasboardMain />} />
-
         </Route>
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="profile" element={<PublicProfile />} />
@@ -696,6 +695,9 @@ const MainRoutes = () => {
           <Route path="sales/sales-invoices" element={<SalesInvoiceMain />} />
           <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice />} />
           <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice />} />
+
+          <Route path="sales/sales-credit-note/add" element={<AddUpdateSalesCreditNote />} />
+          <Route path="sales/sales-credit-note/update/:id" element={<AddUpdateSalesCreditNote />} />
 
           <Route path="sales/sales-return" element={<SalesReturnMain />} />
           <Route path="sales/sales-return/add" element={<AddUpdateSalesReturn />} />

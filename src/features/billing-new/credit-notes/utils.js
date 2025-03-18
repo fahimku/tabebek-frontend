@@ -93,7 +93,7 @@ export const cnCashItemsCalc = (mainArr, type) => {
   return { newArr, footerObj: grandTotals };
 };
 
-export const cnInsItemsCalc = (mainArr, coInsPatientShare, coInsMax, type) => {
+export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, type) => {
   let grandTotals = {
     quantity: 0,
     gross_amount: 0,
