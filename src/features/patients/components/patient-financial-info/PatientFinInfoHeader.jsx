@@ -1,16 +1,6 @@
-import {
-  Box,
-  Grid,
-  IconButton,
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-  TableCell,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { Grid, IconButton, MenuItem } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
@@ -24,8 +14,12 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { fNumber } from 'src/utils/formatNumber';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
+import { GetPatientAdvance } from '../../config/PatientApi';
+import { useParams } from 'react-router-dom';
 
 const PatientFinInfoHeader = ({ fetchList, watch }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
@@ -38,6 +32,13 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
 
   const handleTransferBalance = () => {
+    dispatch(
+      GetPatientAdvance({
+        patient_id: id,
+        branch_receipt_id: '',
+        service_order_id: [],
+      })
+    );
     setShow(true);
     setMenu(null);
   };
@@ -52,10 +53,9 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
     return truncateToSixDecimals(num).toFixed(2); // Ensures display format
   };
 
-  console.log(patientFinantialInfoList, "patientFinantialInfoList");
-  console.log(singlePatientView, "singlePatientView");
-  console.log(printableObj, "printableObj");
-
+  console.log(patientFinantialInfoList, 'patientFinantialInfoList');
+  console.log(singlePatientView, 'singlePatientView');
+  console.log(printableObj, 'printableObj');
 
   const downloadExcel = async () => {
     let totalDebit = 0;
@@ -81,7 +81,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
           row?.transaction_type || '',
           fNumber(debitTotal) || '',
           fNumber(creditTotal) || '',
-          balanceValue < 0 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})` : getFixedAmountBalance(balanceValue)
+          balanceValue < 0 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})` : getFixedAmountBalance(balanceValue),
         ]);
 
         return result;
@@ -93,7 +93,9 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
       'Total', // Label for totals
       fNumber(totalDebit), // Total Debit
       fNumber(totalCredit), // Total Credit
-      totalBalance > 0 ? `(${Math.abs(getFixedAmountBalance(totalBalance))})` : Math.abs(getFixedAmountBalance(totalBalance)) // Total Balance
+      totalBalance > 0
+        ? `(${Math.abs(getFixedAmountBalance(totalBalance))})`
+        : Math.abs(getFixedAmountBalance(totalBalance)), // Total Balance
     ]);
 
     await handleDownloadXLSX(
@@ -105,7 +107,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
         [
           'Patient Name',
           `${singlePatientView?.first_name || ''} ${singlePatientView?.middle_name || ''} ${singlePatientView?.family_name || ''}` ||
-          '',
+            '',
         ],
         ['Patient MRN', `${singlePatientView?.patient_mrn || ''}`],
         ['Nationality', `${singlePatientView?.country_id?.label || ''}`],
@@ -148,8 +150,9 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
             onClick={() => {
               setOpenPrint(true);
               setPrintableObj({
-                ...singlePatientView, tableData: patientFinantialInfoList?.data || [],
-                businessUnitInfo: patientFinantialInfoList?.business_unit_info || ""
+                ...singlePatientView,
+                tableData: patientFinantialInfoList?.data || [],
+                businessUnitInfo: patientFinantialInfoList?.business_unit_info || '',
               });
             }}
           >

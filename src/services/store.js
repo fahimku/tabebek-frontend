@@ -96,6 +96,7 @@ import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/
 import JournalLedgerSlice from 'src/features/accounts/pages/journal-ledger/config/JournalLedgeSlice';
 import MaterialRequestSlice from 'src/features/purchases/pages/purchase-orders/material-request/config/MaterialRequestSlice';
 import CreditNoteSlice from 'src/features/billing-new/credit-notes/config/CreditNoteSlice';
+import SalesCNSlice from 'src/features/sales/pages/sales-invoice/sales-credit-note/config/SalesCNSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -188,6 +189,7 @@ const reducers = combineReducers({
   JournalLedgerSlice,
   MaterialRequestSlice,
   CreditNoteSlice,
+  SalesCNSlice,
 });
 
 const persistConfig = {
