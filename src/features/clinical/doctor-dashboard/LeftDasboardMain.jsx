@@ -3,6 +3,8 @@ import React from 'react'
 import DashboardWelcomeCard from './components/DashboardWelcomeCard'
 import ReportOverview from './components/ReportOverview'
 import AppointmentInformations from './components/AppointmentInformations'
+import BookedAppointment from './components/BookedAppointment'
+import MoreDetailsInformations from './components/MoreDetailsInformations'
 
 const LeftDasboardMain = () => {
     return (
@@ -10,6 +12,8 @@ const LeftDasboardMain = () => {
             <DashboardWelcomeCard />
             <ReportOverview />
             <AppointmentInformations />
+            <BookedAppointment />
+            <MoreDetailsInformations />
         </Stack>
     )
 }

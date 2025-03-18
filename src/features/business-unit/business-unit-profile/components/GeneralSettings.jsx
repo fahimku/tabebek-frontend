@@ -41,7 +41,8 @@ const GeneralSettings = () => {
       duplicate_approval_number: false,
       duplicate_payment_reference_number: false,
       bulk_primary_doctor: false,
-      patient_nationality_required: false,
+      create_invoice_from_appointment: false,
+      create_invoice_from_service_order: false,
 
     },
   });
@@ -75,7 +76,8 @@ const GeneralSettings = () => {
           setValue('duplicate_approval_number', data?.duplicate_approval_number);
           setValue('duplicate_payment_reference_number', data?.duplicate_payment_reference_number);
           setValue('bulk_primary_doctor', data?.bulk_primary_doctor);
-          setValue('patient_nationality_required', data?.patient_nationality_required);
+          setValue('create_invoice_from_appointment', data?.create_invoice_from_appointment);
+          setValue('create_invoice_from_service_order', data?.create_invoice_from_service_order);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
           setValue('allow_bulk_without_payment', data?.allow_bulk_without_payment);
           setValue('so_by_multiple', data?.so_by_multiple);
@@ -465,12 +467,28 @@ const GeneralSettings = () => {
               <Box sx={pStyle} >
                 <UlDot width="5px" height="5px" />
                 <Typography variant="body">
-                  {t('Patient Nationality')}
+                  {t('Create Invoice From Service Order')}
                 </Typography>
               </Box>
 
               <MuiSwitch
-                name="patient_nationality_required"
+                name="create_invoice_from_service_order"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}  >
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Create Invoice From Appointment')}
+                </Typography>
+              </Box>
+
+              <MuiSwitch
+                name="create_invoice_from_appointment"
                 control={control}
                 rules={{
                   required: false,

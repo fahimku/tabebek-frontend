@@ -38,6 +38,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const apptPrints = roleHasPermissionList?.appointment_print || null;
   const apptSendWhatsapp = roleHasPermissionList?.appointment_send_whatsapp || null;
   const apptInvoices = roleHasPermissionList?.appointment_invoice || null;
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const setting = logedinBusinessunitList[0]?.setting;
+
+  console.log({ setting })
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -311,30 +315,57 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {/* invoice icon */}
 
         {selectedItem?.services?.length > 0 ? (
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                {isShowCreateInv > 0 ? t('create_invoice') : t(paidStatus)}
-              </Typography>
-            }
-          >
-            <IconButton
-              onClick={() => {
-                // isShowCreateInv--> need to check when credit note complete [need to manage form my side]
-                handleCreateInv();
-                if (isShowCreateInv) {
-                }
-              }}
-              sx={paidStatusStyle}
+          setting?.create_invoice_from_appointment ? (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  {isShowCreateInv > 0 ? t('create_invoice') : t(paidStatus)}
+                </Typography>
+              }
             >
-              <AttachMoneyIcon />
-            </IconButton>
-          </HtmlTooltip>
+              <IconButton
+                onClick={() => {
+                  // Handle invoice creation
+                  handleCreateInv();
+                }}
+                sx={paidStatusStyle}
+              >
+                <AttachMoneyIcon />
+              </IconButton>
+            </HtmlTooltip>
+          ) : !isShowCreateInv ? (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  {isShowCreateInv > 0 ? t('create_invoice') : t(paidStatus)}
+                </Typography>
+              }
+            >
+              <IconButton
+                onClick={() => {
+                  // Handle invoice creation
+                  handleCreateInv();
+                }}
+                sx={paidStatusStyle}
+              >
+                <AttachMoneyIcon />
+              </IconButton>
+            </HtmlTooltip>
+          ) : (
+            <Tooltip title="This permission is closed by admin">
+              <span>
+                <IconButton disabled>
+                  <AttachMoneyIcon />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )
         ) : (
           <IconButton disabled>
             <AttachMoneyIcon />
           </IconButton>
         )}
+
 
         {/* credit note icon */}
         {selectedItem?.credit_note_qty > 0 && (

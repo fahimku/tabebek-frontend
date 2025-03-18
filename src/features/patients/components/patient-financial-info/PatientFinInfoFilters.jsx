@@ -22,6 +22,7 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
 
   const handleBU = (newValue) => {
     setValue("business_unit_id", newValue)
+    console.log(newValue)
   };
 
   const handleStartDate = (newValue) => {
@@ -38,8 +39,9 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
     setValue("paid_status", newValue)
   }
 
+
   const handleFilter = () => {
-    body.business_unit_id = watch("business_unit_id")?.id || ""
+    body.business_unit_id = [watch("business_unit_id")?.id] || ""
     body.start_date = watch("start_date") ? moment(watch("start_date")).format("DD-MM-YYYY") : ""
     body.end_date = watch("end_date") ? moment(watch("end_date")).format("DD-MM-YYYY") : ""
     body.paid_status = watch("paid_status") === "All" ? "" : watch("paid_status") || ''
@@ -54,7 +56,7 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
           label={t('Business Unit')}
           list={buInPatientList}
           isOptionEqualToValue={(option, value) => option.id === value.id}
-          getOptionLabel={(option) => option?.name || buInPatientList[0]?.name || ''}
+          getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleBU(newValue)}
           onOpen={() => {
             if (buInPatientList?.length === 0) dispatch(GetBUInPatient(userData?.id));

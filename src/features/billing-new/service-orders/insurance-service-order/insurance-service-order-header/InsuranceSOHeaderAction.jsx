@@ -1,6 +1,6 @@
 import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Box, IconButton, MenuItem, Stack } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack, Tooltip } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
@@ -21,6 +21,8 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
   const { state } = useLocation();
   const { insSOObj, insDocsWithItems, insSOFooterObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const setting = logedinBusinessunitList[0]?.setting;
   const {
     billing_service_order,
     service_order_invoice,
@@ -158,7 +160,11 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
-          {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {isInvCreate && setting?.create_invoice_from_service_order ? <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem> : <Tooltip title="This permission is closed by admin" >
+            <span>
+              <MenuItem disabled={true} >Create Invoice</MenuItem>
+            </span>
+          </Tooltip>}
           {isCancelSO && (
             <InsuranceSOCancelModal
               selectedId={insSOObj?.id}

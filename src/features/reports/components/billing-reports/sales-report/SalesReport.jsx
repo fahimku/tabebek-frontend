@@ -60,6 +60,7 @@ const SalesReport = () => {
   const [doctors, setDoctors] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [selectedServiceType, setSelectedServiceType] = useState([]);
+  const [data, setData] = useState(null);
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
@@ -101,7 +102,7 @@ const SalesReport = () => {
     dispatch(GetApptServiceType());
 
 
-    
+
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -165,10 +166,12 @@ const SalesReport = () => {
     }
   };
 
-  const downloadExcel = () => {
+  const downloadExcel = async () => {
+    let allData = [];
     const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
-    const body = {
+    const totalPages = Math.ceil(totalRows / 1000); // Ensure we fetch all pages
+    const bodyTemplate = {
       business_unit_id: watch('business_unit_id')?.id || '',
       credit_company_id: watch('credit_company_id')?.id || '',
       staff_id: watch('staff_id') || '',
@@ -179,136 +182,159 @@ const SalesReport = () => {
       end_date: eDate,
       status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
       service_type: watch('service_type') || '',
-      start_point: 0, // Adjust this according to your API
-      limit: totalRows,
     };
 
-    dispatch(GetExcelSalesReport(body))
-      .unwrap()
-      .then(async ({ data }) => {
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            // Add speciality to the result array
+    // Fetch all pages sequentially
+    for (let i = 0; i < totalPages; i++) {
+      console.log({ allData: allData?.length })
+      const body = { ...bodyTemplate, start_point: i, limit: 1000 }; // Adjust start point for pagination
 
-            var crdtSum = 0;
-            row?.credit_note_information?.map((i) => {
-              crdtSum += i?.cash_credit_invoice_information?.net_amount || 0;
-            });
+      try {
+        const { data } = await dispatch(GetExcelSalesReport(body)).unwrap(); // Await API response
+        setData(data)
+        if (data?.success && data?.data?.length) {
+          allData = allData.concat(data.data); // Collect data properly
+        }
+      } catch (error) {
+        console.error(`Error fetching page ${i + 1}:`, error);
+      }
+    }
 
-            const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
-            result.push([
-              row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
-              row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
-              row?.patient_information?.patient_mrn || '',
-              `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
-              row?.patient_information?.iqama_id_no,
-              row?.patient_information?.country_name,
-              buInfo(row)?.name || '',
-              row?.staff_information?.map((i) => i?.staff_information?.name)?.toString(),
-              row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
-              isInvoiceType(row?.invoice_type),
-              getCompName(row),
-              row?.invoice_number ? row?.invoice_number : row?.performa_number,
-              fNumber(row?.gross_amount),
-              fNumber(row?.discount_amount),
-              row?.net_before_vat,
-              getFixedAmount(calcTotalTax(row)),
-              getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
-              getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
-              crdtSum || 0,
-              row?.invoice_status,
-              getPaymentMethod(row)?.methodStr,
-              getPaymentMethod(row)?.refStr,
-              row?.invoice_information?.created_by,
-            ]);
+    console.log({ alldata: allData.length, totalRows });
 
-            return result;
-          }, []);
+    // Process the collected data into an Excel file
+    if (allData.length >= totalRows) {
+      // console.log(allData?.length); // Function to handle the XLSX processing
+      processExcel(allData);
+    }
+  };
 
-        const {
-          totalGrossAmt,
-          totalDiscAmt,
-          totalBeforeAmt,
-          totalVatAmt,
-          totalVatExmptAmt,
-          totalNetAmt,
-          totalCancelledAmt,
-          totalCreditNetAmt,
-          totalAmt,
-        } = invSalesRptFooterCalc(data);
-        const newObj = {
-          'Gross Amount': fNumber(totalGrossAmt),
-          'Discount Amount': fNumber(totalDiscAmt),
-          'Net Before VAT': fNumber(totalBeforeAmt),
-          'Vat Amount': fNumber(totalVatAmt),
-          'Vat Exemption Amount': fNumber(totalVatExmptAmt),
-          'Net Amount': fNumber(totalNetAmt),
-          'Cancelled Amount': fNumber(totalCancelledAmt),
-          'Credit Net Amount': fNumber(totalCreditNetAmt),
-          'Total Amount': fNumber(totalAmt),
-        };
-        Object.entries(newObj).map(([key, value]) => {
-          flattenedArray?.push([
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            '',
-            key,
-            value,
-          ]);
+  const processExcel = async (allData) => {
+    const flattenedArray =
+      allData &&
+      allData?.length > 0 &&
+      allData?.reduce((result, row) => {
+        // Add speciality to the result array
+
+        var crdtSum = 0;
+        row?.credit_note_information?.map((i) => {
+          crdtSum += i?.cash_credit_invoice_information?.net_amount || 0;
         });
 
-        await handleDownloadXLSX(
-          [
-            [
-              'Date',
-              'Appt. ID',
-              'Patient MRN',
-              'Patient Name',
-              'Patient ID',
-              'Nationality',
-              'Branch',
-              'Practitioner',
-              'Service Type',
-              'Invoice Type',
-              'Cash/Insurance/Creditor',
-              'Invoice No.',
-              'Gross Amt.',
-              'Discount Amt.',
-              'Net Before VAT',
-              'Vat',
-              'Vat Exemption',
-              'Net Amt.',
-              'Credit Note Amt.',
-              'Status',
-              'Payment Method',
-              'Payment Reference Number',
-              'Invoice Created By',
-            ],
-            ...(flattenedArray || []),
-          ],
-          'SalesSummary'
-        );
-      });
-  };
+        const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
+        result.push([
+          row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
+          row?.appointment_information?.map((i) => i?.appointment_id)?.toString() || '-',
+          row?.patient_information?.patient_mrn || '',
+          `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
+          row?.patient_information?.iqama_id_no,
+          row?.patient_information?.country_name,
+          buInfo(row)?.name || '',
+          row?.staff_information?.map((i) => i?.staff_information?.name)?.toString(),
+          row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
+          isInvoiceType(row?.invoice_type),
+          getCompName(row),
+          row?.invoice_number ? row?.invoice_number : row?.performa_number,
+          fNumber(row?.gross_amount),
+          fNumber(row?.discount_amount),
+          row?.net_before_vat,
+          getFixedAmount(calcTotalTax(row)),
+          getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
+          getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
+          crdtSum || 0,
+          row?.invoice_status,
+          getPaymentMethod(row)?.methodStr,
+          getPaymentMethod(row)?.refStr,
+          row?.invoice_information?.created_by,
+        ]);
+
+        return result;
+      }, []);
+
+
+    console.log(data)
+    const {
+      totalGrossAmt,
+      totalDiscAmt,
+      totalBeforeAmt,
+      totalVatAmt,
+      totalVatExmptAmt,
+      totalNetAmt,
+      totalCancelledAmt,
+      totalCreditNetAmt,
+      totalAmt,
+    } = invSalesRptFooterCalc(data);
+    const newObj = {
+      'Gross Amount': fNumber(totalGrossAmt),
+      'Discount Amount': fNumber(totalDiscAmt),
+      'Net Before VAT': fNumber(totalBeforeAmt),
+      'Vat Amount': fNumber(totalVatAmt),
+      'Vat Exemption Amount': fNumber(totalVatExmptAmt),
+      'Net Amount': fNumber(totalNetAmt),
+      'Cancelled Amount': fNumber(totalCancelledAmt),
+      'Credit Net Amount': fNumber(totalCreditNetAmt),
+      'Total Amount': fNumber(totalAmt),
+    };
+    Object.entries(newObj).map(([key, value]) => {
+      flattenedArray?.push([
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        key,
+        value,
+      ]);
+    });
+
+    await handleDownloadXLSX(
+      [
+        [
+          'Date',
+          'Appt. ID',
+          'Patient MRN',
+          'Patient Name',
+          'Patient ID',
+          'Nationality',
+          'Branch',
+          'Practitioner',
+          'Service Type',
+          'Invoice Type',
+          'Cash/Insurance/Creditor',
+          'Invoice No.',
+          'Gross Amt.',
+          'Discount Amt.',
+          'Net Before VAT',
+          'Vat',
+          'Vat Exemption',
+          'Net Amt.',
+          'Credit Note Amt.',
+          'Status',
+          'Payment Method',
+          'Payment Reference Number',
+          'Invoice Created By',
+        ],
+        ...(flattenedArray || []),
+      ],
+      'SalesSummary'
+    );
+  }
+
 
   const filters = (
     <Grid
@@ -461,7 +487,7 @@ const SalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        
+
         <MultiSelectDropDown
           name="service_type"
           label={t('Service Type')}
