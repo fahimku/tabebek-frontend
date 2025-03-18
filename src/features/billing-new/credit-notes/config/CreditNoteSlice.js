@@ -1,6 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cnCashItemsCalc } from '../utils';
+import { cnCashItemsCalc, cnInsItemsCalc } from '../utils';
 import { roundToTwo } from 'src/utils/formatNumber';
 
 const CreditNoteSlice = createSlice({
@@ -33,6 +33,11 @@ const CreditNoteSlice = createSlice({
         var arr = [...state?.selectedCNServices];
         if (payload?.billType === 'Cash') {
           const { newArr, footerObj } = cnCashItemsCalc(arr, payload?.type);
+          state.selectedCNServices = newArr;
+          state.cnFooterObj = footerObj;
+        } else if (payload?.billType === 'Insurance') {
+          const { newArr, footerObj } = cnInsItemsCalc(arr, payload?.type);
+          console.log({ newArr });
           state.selectedCNServices = newArr;
           state.cnFooterObj = footerObj;
         }
@@ -99,17 +104,26 @@ const CreditNoteSlice = createSlice({
       if (payload?.status === 200) {
         var dataObj = payload?.data?.data;
         state.creditNoteData = dataObj;
-        var list = dataObj?.services?.map((e) => {
-          let discAmt = parseFloat(e?.discount_amount || 0);
-          let itemDiscamt = (discAmt / e?.quantity || 0).toFixed(6);
-          return {
-            ...e,
-            quantity: e?.quantity,
-            item_disc_amt: itemDiscamt,
-          };
-        });
-        state.selectedCNServices = list;
-        state.allCNServices = list;
+        // var list = dataObj?.services?.map((e) => {
+        //   let discAmt = parseFloat(e?.discount_amount || 0);
+        //   let itemDiscamt = (discAmt / e?.quantity || 0).toFixed(6);
+        //   return {
+        //     ...e,
+        //     quantity: e?.quantity,
+        //     item_disc_amt: itemDiscamt,
+        //   };
+        // });
+        state.selectedCNServices = dataObj?.services;
+        state.allCNServices = dataObj?.services;
+
+        state.cnFooterObj = {
+          gross_amount: dataObj?.gross_amount,
+          discount_amount: dataObj?.discount_amount,
+          before_vat: dataObj?.net_before_vat,
+          vat: dataObj?.tax,
+          citizen_vat_exemption: dataObj?.cash_invoice_information?.citizen_vat_exemption,
+          net_amount: dataObj?.cash_invoice_information?.net_amount,
+        };
       }
     },
   },

@@ -11,10 +11,9 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
 import { handleCNStatus, handleCNPkgServices } from '../config/CreditNoteSlice';
 
-const CNCustomer = ({ control, watch }) => {
+const CNCustomer = ({ control, watch, viewOnly }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const viewOnly = state?.isView;
   const { cnCustomers, allCNServices, creditNoteData } = useSelector((state) => state.CreditNoteSlice);
 
   // console.log(creditNoteData);

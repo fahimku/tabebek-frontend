@@ -5,7 +5,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
 import { LoadingButton } from '@mui/lab';
 import { t } from 'i18next';
 import CNCustomer from './CNCustomer';
@@ -19,10 +18,10 @@ import {
   ViewApprovedCreditNote,
   ViewSingleCreditNote,
 } from '../config/CreditNoteApi';
-import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
 import CreditNoteAssignedItemTable from './CreditNoteAssignedItemTable';
 import CashCNFooter from './CashCNFooter';
 import CNActivityLogs from './CNActivityLogs';
+import CNInsuranceFooter from './CNInsuranceFooter';
 
 const CreditNoteDetails = () => {
   const dispatch = useDispatch();
@@ -31,8 +30,7 @@ const CreditNoteDetails = () => {
   const { id } = useParams();
   const location = useLocation();
   const { state } = location;
-  const viewOnly = state?.isView;
-  console.log({ location });
+  const viewOnly = location.pathname.includes('view-credit-note');
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
       business_unit_id: '',
@@ -233,14 +231,14 @@ const CreditNoteDetails = () => {
 
           if (newObj?.actual_type === 'Cash') {
             setValue('customer_id', newObj?.cusotmers[0]);
-            dispatch(
-              handleCNPkgServices({
-                check: 'calc',
-                billType: 'Cash',
-                type: pInfo?.id_type,
-                billType: newObj?.actual_type,
-              })
-            );
+            // dispatch(
+            //   handleCNPkgServices({
+            //     check: 'calc',
+            //     billType: 'Cash',
+            //     type: pInfo?.id_type,
+            //     billType: newObj?.actual_type,
+            //   })
+            // );
           } else if (newObj?.actual_type === 'Credit') {
             setValue('customer_id', newObj?.cusotmers[0]);
             // dispatch(
@@ -582,10 +580,10 @@ const CreditNoteDetails = () => {
           <CNPatient control={control} watch={watch} />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <CNCustomer control={control} watch={watch} />
+          <CNCustomer control={control} watch={watch} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12}>
-          <CreditNoteAssignedItemTable setValue={setValue} watch={watch} />
+          <CreditNoteAssignedItemTable setValue={setValue} watch={watch} viewOnly={viewOnly} />
         </Grid>
         {watch('customer_id')?.actual_type === 'Cash' && <CashCNFooter />}
         {/* Need to ask bagicha sir about type */}
@@ -597,9 +595,7 @@ const CreditNoteDetails = () => {
             handleAdded={handleAdded}
           />
         )}*/}
-        {/* {watch('customer_id')?.actual_type === 'Insurance' && (
-          <InsuranceInvFooter control={control} watch={watch} setValue={setValue} handleAdded={handleAdded} />
-        )} */}
+        {watch('customer_id')?.actual_type === 'Insurance' && <CNInsuranceFooter />}
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {/* {!cnStatus && approve_invoice?.add ? ( */}
