@@ -11,7 +11,6 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useLocation, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleSaleCNStatus, handleSalesCNTableData } from '../../config/SalesCNSlice';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getFixedAmount } from '../../../../../../../constants/helper';
 import MuiSelect from 'src/components/form/MuiSelect';
 
@@ -45,7 +44,7 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
     //   coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
     // }
     // dispatch(
-    //   handleInvPkgServices({
+    //   handleSalesCNTableData({
     //     check: 'calc',
     //     c_id: SOInvData?.patient_information?.country_id,
     //     billType: watch('customer_id')?.bill_type,
@@ -53,6 +52,17 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
     //     co_ins_patient_share: coInsPshare,
     //   })
     // );
+  };
+
+  const handleCode = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
+    dispatch(
+      handleSalesCNTableData({
+        check: 'code',
+        value: newValue,
+        index,
+      })
+    );
   };
 
   const handleDesc = (newValue, index) => {
@@ -90,66 +100,47 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
     // calcFunc();
   };
 
-  const handleDiscount = (newValue, row, index) => {
-    if (newValue < 0) return;
-    var itemMaxDisc = parseFloat(row?.actual_discount) || 0;
-    var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+  const handleDiscount = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit is ${totalDisc}%.`);
-    else {
-      dispatch(handleCashInvoiceStatus(true));
-      setValue('receipt_amount', 0);
-
-      dispatch(
-        handleInvPkgServices({
-          check: 'discPercent',
-          value: newValue > 100 ? 100 : newValue,
-          index,
-        })
-      );
-      calcFunc();
-    }
+    dispatch(
+      handleSalesCNTableData({
+        check: 'discPercent',
+        value: newValue > 100 ? 100 : newValue,
+        index,
+      })
+    );
+    calcFunc();
   };
 
-  const handleDiscAmount = (newValue, row, index) => {
-    if (newValue < 0) return;
-    var itemMaxDiscAmt = parseFloat(row?.actual_discount_amount) || 0;
-    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
-
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
-    else {
-      dispatch(handleCashInvoiceStatus(true));
-      setValue('receipt_amount', 0);
-
-      dispatch(
-        handleInvPkgServices({
-          check: 'discAmt',
-          value: newValue,
-          index,
-        })
-      );
-      calcFunc();
-    }
+  const handleDiscAmount = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
+    dispatch(
+      handleSalesCNTableData({
+        check: 'discAmt',
+        value: newValue,
+        index,
+      })
+    );
+    calcFunc();
   };
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
       // console.log('%');
-      handleDiscount(newValue, row, index);
+      handleDiscount(newValue, index);
     } else if (row?.discount_type === 'AMT') {
       // console.log('AMT');
-      handleDiscAmount(newValue, row, index);
+      handleDiscAmount(newValue, index);
     } else {
       console.log(t('something_went_wrong'));
     }
   };
 
   const handleDiscType = (newValue, index) => {
-    dispatch(handleCashInvoiceStatus(true));
+    dispatch(handleSaleCNStatus(true));
     dispatch(
-      handleInvPkgServices({
+      handleSalesCNTableData({
         check: 'discType',
         value: newValue,
         index,
@@ -189,7 +180,7 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.code
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.code} changehandler={(newValue) => handleDesc(newValue, index)} />
+            <MuiTextField inputValue={row?.code} changehandler={(newValue) => handleCode(newValue, index)} />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -238,7 +229,11 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.price
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.price} changehandler={(newValue) => handlePrice(newValue, index)} />
+            <MuiTextField
+              type="number"
+              inputValue={row?.price}
+              changehandler={(newValue) => handlePrice(newValue, index)}
+            />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -261,7 +256,11 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.quantity
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.quantity} changehandler={(newValue) => handleQty(newValue, index)} />
+            <MuiTextField
+              type="number"
+              inputValue={row?.quantity}
+              changehandler={(newValue) => handleQty(newValue, index)}
+            />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -298,25 +297,22 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={row?.type === 'Package'}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
-            {row?.type !== 'Package' && (
-              <Box className="discDropDown">
-                <MuiSelect
-                  label=""
-                  name="discountType"
-                  value={row?.discount_type || '%'}
-                  changeHandler={(newValue) => handleDiscType(newValue, index)}
-                >
-                  {['%', 'AMT'].map((option) => (
-                    <MenuItem key={option} value={option}>
-                      {option}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Box>
-            )}
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
           </TableInputWrapper>
         ),
       selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
