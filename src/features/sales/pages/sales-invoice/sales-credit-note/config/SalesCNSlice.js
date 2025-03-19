@@ -45,30 +45,26 @@ const SalesCNSlice = createSlice({
     },
     handleSalesCNTableData: (state, { payload }) => {
       if (payload.check === 'add') {
-        state.selectedCNList = [...state.selectedCNList, payload?.newobj];
-
         var arr = [...state?.selectedCNList];
-        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
+        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.newobj?.code);
         //&& item?.type === 'Service'
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
-            ...payload?.item,
+            ...payload?.newobj,
             quantity: 1,
-            actual_quantity: 1,
             type: 'Service',
-            discount_type: '%',
           });
         }
         state.selectedCNList = arr;
+      } else if (payload.check === 'code') {
+        state.selectedCNList[payload.index].code = payload.value || '';
       } else if (payload.check === 'desc') {
         state.selectedCNList[payload.index].english_description = payload.value || '';
       } else if (payload.check === 'price') {
         state.selectedCNList[payload.index].price = payload.value || '';
       } else if (payload.check === 'qty') {
         state.selectedCNList[payload.index].quantity = payload.value || '';
-      } else if (payload.check === 'grossAmt') {
-        state.selectedCNList[payload.index].gross_amount = payload.value || '';
       } else if (payload?.check === 'discType') {
         state.selectedCNList[payload.index].discount_type = payload.value || '';
       } else if (payload?.check === 'discPercent') {
