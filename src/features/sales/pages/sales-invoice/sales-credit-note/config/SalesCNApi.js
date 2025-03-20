@@ -4,9 +4,9 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // invoice Apis
 
-export const DraftTaxInvoice = createAsyncThunk('salesCreditNote/DraftTaxInvoice', async (body) => {
+export const DraftTaxCreditNote = createAsyncThunk('salesCreditNote/DraftTaxCreditNote', async (body) => {
   let result = await apiInstance
-    .post(`draft-tax-invoice`, body)
+    .post(`draft-tax-credit-note`, body)
     .then((response) => {
       return response;
     })
@@ -17,9 +17,9 @@ export const DraftTaxInvoice = createAsyncThunk('salesCreditNote/DraftTaxInvoice
   return result;
 });
 
-export const ViewTaxInvoice = createAsyncThunk('salesCreditNote/ViewTaxInvoice', async (id) => {
+export const ViewTaxCreditNote = createAsyncThunk('salesCreditNote/ViewTaxCreditNote', async (id) => {
   let result = await apiInstance
-    .get(`view-draft-tax-invoice/${id}`)
+    .get(`show-tax-credit-note/${id}`)
     .then((response) => {
       return response;
     })
@@ -30,9 +30,9 @@ export const ViewTaxInvoice = createAsyncThunk('salesCreditNote/ViewTaxInvoice',
   return result;
 });
 
-export const UpdateTaxInvoice = createAsyncThunk('salesCreditNote/UpdateTaxInvoice', async (body) => {
+export const UpdateTaxCreditNote = createAsyncThunk('salesCreditNote/UpdateTaxCreditNote', async (body) => {
   let result = await apiInstance
-    .post(`update-tax-invoice/${body?.id}`, body?.obj)
+    .post(`update-tax-credit-note/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -43,9 +43,9 @@ export const UpdateTaxInvoice = createAsyncThunk('salesCreditNote/UpdateTaxInvoi
   return result;
 });
 
-export const ApproveTaxInvoice = createAsyncThunk('salesCreditNote/ApproveTaxInvoice', async (body) => {
+export const ApproveTaxCreditNote = createAsyncThunk('salesCreditNote/ApproveTaxCreditNote', async (body) => {
   let result = await apiInstance
-    .post(`approve-tax-invoice/${body?.id}`, body?.obj)
+    .post(`approve-tax-credit-note/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -56,9 +56,9 @@ export const ApproveTaxInvoice = createAsyncThunk('salesCreditNote/ApproveTaxInv
   return result;
 });
 
-export const ViewApprovedTaxInvoice = createAsyncThunk('salesCreditNote/ViewApprovedTaxInvoice', async (id) => {
+export const ViewApprovedTaxCreditNote = createAsyncThunk('salesCreditNote/ViewApprovedTaxCreditNote', async (id) => {
   let result = await apiInstance
-    .get(`view-approve-tax-invoice/${id}`)
+    .get(`view-tax-credit-note/${id}`)
     .then((response) => {
       return response;
     })
@@ -72,6 +72,18 @@ export const ViewApprovedTaxInvoice = createAsyncThunk('salesCreditNote/ViewAppr
 export const GetBUInsServices = createAsyncThunk('salesCreditNote/GetBUInsServices', async (body) => {
   let result = await apiInstance
     .post(`branch-insuarnce-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBUTax = createAsyncThunk('salesCreditNote/GetBUTax', async () => {
+  let result = await AsyncInstance.get(`business-unit-tax`)
     .then((response) => {
       return response;
     })

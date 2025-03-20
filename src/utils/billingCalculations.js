@@ -309,7 +309,7 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
   };
 };
 
-export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax, type) => {
+export const invoiceInsuranceItemsCalc = (arr, coInsPatientShare, coInsMax, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
