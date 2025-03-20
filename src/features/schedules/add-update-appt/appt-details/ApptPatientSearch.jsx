@@ -51,7 +51,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
       appointment_id: singleApptData?.id || '',
       appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
       patient_id: pId,
-      staff_id: watch("staff_id")?.id || ""
+      staff_id: watch('staff_id')?.id || '',
     };
     if (watch('date') && watch('start_time') && pId) {
       dispatch(PatientApptCheck(body));

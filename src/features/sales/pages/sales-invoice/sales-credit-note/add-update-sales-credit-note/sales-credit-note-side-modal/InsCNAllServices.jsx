@@ -68,15 +68,12 @@ const InsCNAllServices = ({ pWatch }) => {
         newobj: item,
       })
     );
-    // dispatch(
-    //   handleInsSOItemsWithDocs({
-    //     check: 'INS_MULTI_CALC',
-    //     c_id: soPatient?.patient_id?.country_id,
-    //     coInsMax: selectedPatientInsurance?.coinsurance_maximum,
-    //     coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-    //     type: soPatient?.patient_id?.id_type,
-    //   })
-    // );
+    dispatch(
+      handleSalesCNTableData({
+        check: 'calc',
+        billType: pWatch('customer_id')?.company_type,
+      })
+    );
   };
 
   const tableColums = [

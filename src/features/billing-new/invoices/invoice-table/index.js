@@ -198,14 +198,26 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const handleNavigate = (row) => {
     if (row?.section === 'Credit Note') {
-      if (row?.invoice_status !== 'Draft') {
-        navigate(`/billing/credit-note/view-credit-note/${row?.id}`, {
-          state: {
-            isView: true,
-          },
-        });
+      if (row?.patient_id) {
+        if (row?.invoice_status !== 'Draft') {
+          navigate(`/billing/credit-note/view-credit-note/${row?.id}`, {
+            state: {
+              isView: true,
+            },
+          });
+        } else {
+          navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
+        }
       } else {
-        navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
+        if (row?.invoice_status !== 'Draft') {
+          navigate(`/sales/sales-credit-note/view/${row?.id}`, {
+            state: {
+              isView: true,
+            },
+          });
+        } else {
+          navigate(`/sales/sales-credit-note/update/${row?.id}`);
+        }
       }
     } else {
       dispatch(handleCIAdvance());
