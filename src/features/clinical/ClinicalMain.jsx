@@ -165,7 +165,9 @@ const ClinicalMain = () => {
     appointment_status: filterObj?.appointment_status?.id || '',
     start_point: 0,
     limit: rowsPerPage1,
-  };
+  };  
+
+  console.log(filterObj,"filterObj");
 
   useEffect(() => {
     if (isNotify) {
@@ -182,18 +184,30 @@ const ClinicalMain = () => {
         .then(({ data }) => {
           if (data?.success) {
             const findOne = data?.data?.find((i) => i?.id === userData?.id);
-            body.staff_id = findOne?.id || null;
-            handleFilter({
-              value: findOne,
-              check: 'staff_id',
-            });
-            dispatch(GetAptClinic(body));
+            console.log(findOne,"findOne");
+            if(findOne) {
+              body.staff_id = findOne?.id || null;
+              handleFilter({
+                value: findOne,
+                check: 'staff_id',
+              });
+              dispatch(GetAptClinic(body));
+            }
           }
         });
     } else {
-      dispatch(GetAptClinic(body));
+      // dispatch(GetAptClinic(body));
     }
   }, [isNotify]);
+
+  useEffect(() => {
+    return () => {
+      console.log("Component Unmounted");
+      // dispatch(handleClinicalReset());
+      // handleReferesh();
+
+    };
+  }, []);
 
   const handleFilter = (args) => {
     dispatch(handleFilterObj(args));
@@ -286,6 +300,7 @@ const ClinicalMain = () => {
       start_point: 0,
       limit: 10,
     };
+    // dispatch(handleClinicalReset());
     dispatch(GetAptClinic(body1));
   };
 
@@ -463,6 +478,9 @@ const ClinicalMain = () => {
     });
   };
 
+  console.log(aptClinicList,"aptClinicList");
+  
+
   return (
     <>
       <Grid container spacing={2}>
@@ -528,7 +546,7 @@ const ClinicalMain = () => {
             <Autocomplete
               size="small"
               id="staff_id"
-              // disableClearable
+              disableClearable
               options={calendarStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -625,13 +643,17 @@ const ClinicalMain = () => {
               alignItems: 'center',
             }}
           >
-            <MuiSubmitBtn text={t('filters')} onClick={() => handleClinicalFilter()} />
-            <IconButton onClick={() => handleReferesh()}>
+            <MuiSubmitBtn 
+              disabled={filterObj.staff_id?.id ? false : true}
+              text={t('filters')} 
+              onClick={() => handleClinicalFilter()}
+             />
+            {/* <IconButton onClick={() => handleReferesh()}>
               <RefreshIcon />
-            </IconButton>
+            </IconButton> */}
           </Grid>
           <Grid item xs={12} md={12}>
-            {aptClinicList?.total_rows !== 0 ? (
+            {aptClinicList?.data ? (
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
@@ -774,6 +796,7 @@ const ClinicalMain = () => {
                     );
                   })}
                 </MuiTable>
+                {aptClinicList?.data &&
                 <MuiPagination
                   page={page1}
                   rowsPerPage={rowsPerPage1}
@@ -781,9 +804,13 @@ const ClinicalMain = () => {
                   setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
                   count={aptClinicList?.total_rows}
                 />
+                }
               </>
             ) : (
-              <NoData value={t('Appointments')} />
+              // <NoData value={t('no_record_display')} />
+              <Box sx={{ width: '100%', mt: 2 }}>
+                <Typography align="center">{t('no_record_display')}</Typography>
+              </Box>
             )}
           </Grid>
         </Grid>

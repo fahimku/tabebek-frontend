@@ -24,10 +24,6 @@ export default function ClinicalPInfoCard() {
 
   const nxtApptObj = SingleAptClinicObj?.next_previous_appointment?.next_appt || null;
 
-  console.log(SingleAptClinicObj, "SingleAptClinicObj");
-
-
-
   return (
     <Box
       sx={{
