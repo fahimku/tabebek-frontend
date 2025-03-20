@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux';
 import InvoiceNotes from './InvoiceNotes';
 import InvoiceComments from './InvoiceComments';
 import InvoiceAssessmentForm from './InvoiceAssessmentForm';
+import InvoiceCommonHeaderNew from './InvoiceCommonHeaderNew';
 // utils
 
 const styles = StyleSheet.create({
@@ -194,9 +195,16 @@ export default function InvoiceVisitSummary({
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
+    clinical_soap_notes,
+    clinical_notes,
+    clinical_medicines,
+    clinical_documents,
+    clinical_comments,
+    clinical_consent_forms,
   } = roleHasPermissionList;
 
-  // console.log({ printData });  
+  console.log(printData,"printData");
+  
 
   const arrCmpnt = [
     {
@@ -242,38 +250,38 @@ export default function InvoiceVisitSummary({
       ),
       hasAccess: clinical_medical_history_module.view,
     },
-    {
-      component: (
-        <InvoiceCCHPI
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          isPrintAll={true}
-          {...{
-            hpi_remarks: printData?.hpi_remarks,
-            present_illness: printData?.body_site_present_illness?.present_illness,
-            body_sites: printData?.body_site_present_illness?.body_sites,
-            provisional_diagnosis: printData?.provisional_diagnosis,
-            provisional_diagnosis: printData?.provisional_diagnosis,
-            chief_complaints: printData?.presenting_complaint,
-          }}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: clinical_cchpi_module.view,
-    },
-    {
-      component: (
-        <InvoiceInvestigation
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          SingleAptClinicObj={invoice}
-          isPrintAll={true}
-          tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: clinical_investigation_module.view,
-    },
+    // {
+    //   component: (
+    //     <InvoiceCCHPI
+    //       invoice={invoice}
+    //       show_only_added_clinical_notes={show_only_added_clinical_notes}
+    //       isPrintAll={true}
+    //       {...{
+    //         hpi_remarks: printData?.hpi_remarks,
+    //         present_illness: printData?.body_site_present_illness?.present_illness,
+    //         body_sites: printData?.body_site_present_illness?.body_sites,
+    //         provisional_diagnosis: printData?.provisional_diagnosis,
+    //         provisional_diagnosis: printData?.provisional_diagnosis,
+    //         chief_complaints: printData?.presenting_complaint,
+    //       }}
+    //       printedName={printedName}
+    //     />
+    //   ),
+    //   hasAccess: clinical_cchpi_module.view,
+    // },
+    // {
+    //   component: (
+    //     <InvoiceInvestigation
+    //       invoice={invoice}
+    //       show_only_added_clinical_notes={show_only_added_clinical_notes}
+    //       SingleAptClinicObj={invoice}
+    //       isPrintAll={true}
+    //       tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
+    //       printedName={printedName}
+    //     />
+    //   ),
+    //   hasAccess: clinical_investigation_module.view,
+    // },
     {
       component: (
         <InvoiceDiagnosis
@@ -286,18 +294,18 @@ export default function InvoiceVisitSummary({
       ),
       hasAccess: clinical_prescription_medicine_module.view,
     },
-    {
-      component: (
-        <InvoiceAssessmentForm
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          data={printData?.template_form || []}
-          isPrintAll={true}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: true,
-    },
+    // {
+    //   component: (
+    //     <InvoiceAssessmentForm
+    //       invoice={invoice}
+    //       show_only_added_clinical_notes={show_only_added_clinical_notes}
+    //       data={printData?.template_form || []}
+    //       isPrintAll={true}
+    //       printedName={printedName}
+    //     />
+    //   ),
+    //   hasAccess: true,
+    // },
     {
       component: (
         <InvoiceSoapNotes
@@ -313,7 +321,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_final_diagnosis_module.view,
+      hasAccess: clinical_soap_notes.view,
     },
     {
       component: (
@@ -327,22 +335,22 @@ export default function InvoiceVisitSummary({
       ),
       hasAccess: clinical_treatment_forms_module.view,
     },
-    {
-      component: (
-        <InvoiceComments
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          data={printData?.comments || []}
-          isPrintAll={true}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: clinical_treatment_forms_module.view,
-    },
+    // {
+    //   component: (
+    //     <InvoiceComments
+    //       invoice={invoice}
+    //       show_only_added_clinical_notes={show_only_added_clinical_notes}
+    //       data={printData?.comments || []}
+    //       isPrintAll={true}
+    //       printedName={printedName}
+    //     />
+    //   ),
+    //   hasAccess: clinical_treatment_forms_module.view,
+    // },
   ];
 
   return (
-    <InvoiceCommonHeader
+    <InvoiceCommonHeaderNew
       invoice={invoice}
       show_only_added_clinical_notes={show_only_added_clinical_notes}
       titleArab={''}

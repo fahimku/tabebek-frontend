@@ -1,216 +1,221 @@
 import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import React, { useRef } from 'react';
+// import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
-import InvoiceCommonHeader from './InvoiceCommonHeader';
-import { parseHTML } from 'src/utils/formatString';
+// import InvoiceCommonHeader from './InvoiceCommonHeader';
+import { Box, Typography } from '@mui/material';
+import ReactQuill from 'react-quill';
+import styled from "styled-components";
+import { t } from 'i18next';
+import InvoiceCommonHeaderNew from './InvoiceCommonHeaderNew';
 
 // utils
 
-const styles = StyleSheet.create({
-  col3: { width: '33%' },
-  col4: { width: '25%' },
-  col8: { width: '100%' },
-  col6: { width: '50%' },
-  mb8: { marginBottom: 8 },
-  mb40: { marginBottom: 30 },
-  mtb3: { marginBottom: 2, marginTop: 2 },
-  headEng: {
-    color: '#354058',
-    fontSize: 20,
-    fontWeight: 700,
-  },
-  headArabic: {
-    color: '#354058',
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  titleEng: {
-    color: '#354058',
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  titleEng1: {
-    color: '#354058',
-    fontSize: 10,
-    fontWeight: 500,
-    lineHeight: 1,
-    marginBottom: 3,
-  },
-  titleArabic1: {
-    color: '#69788f',
-    fontSize: 8,
-  },
-  subTitle: {
-    color: '#354058',
-    fontSize: 10,
-    fontFamily: 'Abel',
-  },
-  lowerTitle: {
-    color: '#354058',
-    fontSize: 10,
-    fontWeight: 500,
-    lineHeight: 1,
-  },
-  sectionTitle: {
-    width: '100%',
-    fontSize: 8,
-    marginBottom: 8,
-    padding: 5,
-    fontWeight: 700,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    backgroundColor: 'gray',
-    color: '#fff',
-  },
-  overline: {
-    fontSize: 8,
-    marginBottom: 8,
-    fontWeight: 700,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  h3: { fontSize: 16, fontWeight: 700 },
-  h4: { fontSize: 13, fontWeight: 700 },
-  body1: { fontSize: 10 },
-  subtitle2: { fontSize: 9, fontWeight: 700 },
-  alignRight: { textAlign: 'right' },
-  alignCenter: { textAlign: 'center' },
-  page: {
-    paddingTop: 20,
-    paddingBottom: 30,
-    paddingHorizontal: 25,
-    fontSize: 9,
-    lineHeight: 1.6,
-    fontFamily: 'Tajawal',
-    backgroundColor: '#fff',
-    textTransform: 'capitalize',
-  },
-  footer: {
-    left: 0,
-    right: 0,
-    bottom: 0,
-    padding: 24,
-    margin: 'auto',
-    borderTopWidth: 1,
-    borderStyle: 'solid',
-    position: 'absolute',
-    borderColor: '#DFE3E8',
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  table: { display: 'flex', width: 'auto', marginBottom: 10 },
-  tableHeader: {
-    backgroundColor: '#EBEAEA',
-    padding: 1,
-  },
-  tableBody: {},
-  tableRow: {
-    flexDirection: 'row',
-  },
-  tableRow1: {
-    padding: '1px 0',
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '#DFE3E8',
-  },
-  tableInnerRow: {
-    flexDirection: 'row',
-    marginRight: '5px',
-  },
-  noBorder: { paddingTop: 8, paddingBottom: 0, borderBottomWidth: 0 },
-  tableCell_1: { width: '40%' },
-  tableCell_2: { width: '30%' },
-  tableCell_3: { width: '50%' },
-  tableCell_4: { width: '20%' },
-  tableCell_5: { width: '90%' },
-  tableCell_6: { width: '25%' },
-  tableBorder: {
-    borderTopWidth: '.3px',
-    borderBottomWidth: '.3px',
-    borderLeftWidth: '.3px',
-    borderRightWidth: '.3px',
-    padding: '5px',
-    borderColor: '#DFE3E8',
-  },
-  padding_r: {
-    paddingRight: 10,
-  },
-  checkboxStyle: {
-    marginRight: '5px',
-    marginTop: '2.5px',
-    width: '10px',
-    height: '10px',
-  },
-  pageNumber: {
-    position: 'absolute',
-    fontSize: 8,
-    bottom: 5,
-    right: 10,
-    textAlign: 'right',
-    color: '#354058',
-  },
-  createdBy: {
-    position: 'absolute',
-    fontSize: 8,
-    bottom: 5,
-    left: 10,
-    textAlign: 'left',
-    color: '#354058',
-  },
-  textWrap: {
-    flexWrap: 'wrap',
-  },
-  titleNA: {
-    color: '#69788f',
-    fontSize: 10,
-    fontWeight: 500,
-  },
-  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
-  text: {
-    color: '#69788f',
-    fontSize: 8,
-  },
-  bold: {
-      fontSize: 8,
-      fontWeight: "bold",
-      color: "#000",
-  },
-  italic: {
-      fontSize: 8,
-      fontStyle: "italic",
-      color: "#000",
-  },
-  paragraph: {
-      fontSize: 8,
-      marginBottom: 2,
-      color: "#000",
-  },
-  list: {
-      marginVertical: 5,
-  },
-  listItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginLeft: 8,
-      marginVertical: 2,
-  },
-  bullet: {
-      fontSize: 8,
-      marginRight: 8,
-  },
-  listText: {
-      fontSize: 8,
-  },
-  underline: {
-    textDecorationLine: 'underline',
-    fontSize: 8,
-  },
-});
+// const styles = StyleSheet.create({
+//   col3: { width: '33%' },
+//   col4: { width: '25%' },
+//   col8: { width: '100%' },
+//   col6: { width: '50%' },
+//   mb8: { marginBottom: 8 },
+//   mb40: { marginBottom: 30 },
+//   mtb3: { marginBottom: 2, marginTop: 2 },
+//   headEng: {
+//     color: '#354058',
+//     fontSize: 20,
+//     fontWeight: 700,
+//   },
+//   headArabic: {
+//     color: '#354058',
+//     fontSize: 12,
+//     fontWeight: 600,
+//   },
+//   titleEng: {
+//     color: '#354058',
+//     fontSize: 12,
+//     fontWeight: 600,
+//   },
+//   titleEng1: {
+//     color: '#354058',
+//     fontSize: 10,
+//     fontWeight: 500,
+//     lineHeight: 1,
+//     marginBottom: 3,
+//   },
+//   titleArabic1: {
+//     color: '#69788f',
+//     fontSize: 8,
+//   },
+//   subTitle: {
+//     color: '#354058',
+//     fontSize: 10,
+//     fontFamily: 'Abel',
+//   },
+//   lowerTitle: {
+//     color: '#354058',
+//     fontSize: 10,
+//     fontWeight: 500,
+//     lineHeight: 1,
+//   },
+//   sectionTitle: {
+//     width: '100%',
+//     fontSize: 8,
+//     marginBottom: 8,
+//     padding: 5,
+//     fontWeight: 700,
+//     letterSpacing: 1.2,
+//     textTransform: 'uppercase',
+//     backgroundColor: 'gray',
+//     color: '#fff',
+//   },
+//   overline: {
+//     fontSize: 8,
+//     marginBottom: 8,
+//     fontWeight: 700,
+//     letterSpacing: 1.2,
+//     textTransform: 'uppercase',
+//   },
+//   h3: { fontSize: 16, fontWeight: 700 },
+//   h4: { fontSize: 13, fontWeight: 700 },
+//   body1: { fontSize: 10 },
+//   subtitle2: { fontSize: 9, fontWeight: 700 },
+//   alignRight: { textAlign: 'right' },
+//   alignCenter: { textAlign: 'center' },
+//   page: {
+//     paddingTop: 20,
+//     paddingBottom: 30,
+//     paddingHorizontal: 25,
+//     fontSize: 9,
+//     lineHeight: 1.6,
+//     fontFamily: 'Tajawal',
+//     backgroundColor: '#fff',
+//     textTransform: 'capitalize',
+//   },
+//   footer: {
+//     left: 0,
+//     right: 0,
+//     bottom: 0,
+//     padding: 24,
+//     margin: 'auto',
+//     borderTopWidth: 1,
+//     borderStyle: 'solid',
+//     position: 'absolute',
+//     borderColor: '#DFE3E8',
+//   },
+//   gridContainer: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//   },
+//   table: { display: 'flex', width: 'auto', marginBottom: 10 },
+//   tableHeader: {
+//     backgroundColor: '#EBEAEA',
+//     padding: 1,
+//   },
+//   tableBody: {},
+//   tableRow: {
+//     flexDirection: 'row',
+//   },
+//   tableRow1: {
+//     padding: '1px 0',
+//     flexDirection: 'row',
+//     borderBottomWidth: 1,
+//     borderStyle: 'solid',
+//     borderColor: '#DFE3E8',
+//   },
+//   tableInnerRow: {
+//     flexDirection: 'row',
+//     marginRight: '5px',
+//   },
+//   noBorder: { paddingTop: 8, paddingBottom: 0, borderBottomWidth: 0 },
+//   tableCell_1: { width: '40%' },
+//   tableCell_2: { width: '30%' },
+//   tableCell_3: { width: '50%' },
+//   tableCell_4: { width: '20%' },
+//   tableCell_5: { width: '90%' },
+//   tableCell_6: { width: '25%' },
+//   tableBorder: {
+//     borderTopWidth: '.3px',
+//     borderBottomWidth: '.3px',
+//     borderLeftWidth: '.3px',
+//     borderRightWidth: '.3px',
+//     padding: '5px',
+//     borderColor: '#DFE3E8',
+//   },
+//   padding_r: {
+//     paddingRight: 10,
+//   },
+//   checkboxStyle: {
+//     marginRight: '5px',
+//     marginTop: '2.5px',
+//     width: '10px',
+//     height: '10px',
+//   },
+//   pageNumber: {
+//     position: 'absolute',
+//     fontSize: 8,
+//     bottom: 5,
+//     right: 10,
+//     textAlign: 'right',
+//     color: '#354058',
+//   },
+//   createdBy: {
+//     position: 'absolute',
+//     fontSize: 8,
+//     bottom: 5,
+//     left: 10,
+//     textAlign: 'left',
+//     color: '#354058',
+//   },
+//   textWrap: {
+//     flexWrap: 'wrap',
+//   },
+//   titleNA: {
+//     color: '#69788f',
+//     fontSize: 10,
+//     fontWeight: 500,
+//   },
+//   bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
+//   text: {
+//     color: '#69788f',
+//     fontSize: 8,
+//   },
+//   bold: {
+//       fontSize: 8,
+//       fontWeight: "bold",
+//       color: "#000",
+//   },
+//   italic: {
+//       fontSize: 8,
+//       fontStyle: "italic",
+//       color: "#000",
+//   },
+//   paragraph: {
+//       fontSize: 8,
+//       marginBottom: 2,
+//       color: "#000",
+//   },
+//   list: {
+//       marginVertical: 5,
+//   },
+//   listItem: {
+//       flexDirection: "row",
+//       alignItems: "center",
+//       marginLeft: 8,
+//       marginVertical: 2,
+//   },
+//   bullet: {
+//       fontSize: 8,
+//       marginRight: 8,
+//   },
+//   listText: {
+//       fontSize: 8,
+//   },
+//   underline: {
+//     textDecorationLine: 'underline',
+//     fontSize: 8,
+//   },
+// });
 
 // ----------------------------------------------------------------------
 
@@ -222,46 +227,106 @@ export default function InvoiceNotes({
   printedName,
   show_only_added_clinical_notes,
 }) {
-  // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-
+  const reactQuillRef = useRef(null);
+  console.log(data,"data");
+  
   const PrintView = (
     <>
+      <>
       {!data?.title && !show_only_added_clinical_notes ? (
         <></>
       ) : (
         <>
-          <View style={{ marginTop: 10, marginBottom: 10 }}>
-            <Text style={[styles.titleEng, styles.bgTitle]}>
-              {isPrintAll && `${index}-`} NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
-            </Text>
-          </View>
-
-          {data?.title ? (
-            <View
-              style={{
-                border: '1px dashed #cccccc !important',
-                padding: 10,
-                marginBottom: 10,
-                minHeight: '20rem',
+          {/* Header Section */}
+          <Box sx={{ mt: 2, mb: 2 }}>
+            <Typography
+              sx={{
+                fontSize: 17,
+                fontWeight: '500',
+                backgroundColor: '#f0f0f0',
+                padding: '7px',
               }}
             >
-              {/* <Text style={[styles.titleArabic1]}>{data?.title}</Text> */}
-              {parseHTML(data?.title, styles )}
-            </View>
+              {isPrintAll && `${index}-`} NOTE / <span style={{ color: '#69788f' }}>مذكرة</span>
+            </Typography>
+          </Box>
+
+          {/* Content Section */}
+          {data?.title && (data?.title !== "<p><br></p>" && data?.title !== "<p class=\"ql-align-right\"><br></p>") ? (
+            <Box
+              sx={{
+                mb: 2,
+              }}
+            >
+              <StyledQuillWrapper>
+                <ReactQuill
+                  name="title"
+                  ref={reactQuillRef}
+                  style={{ width: "100%" }}
+                  id={`note-title`}
+                  value={data?.title}
+                  readOnly={true}
+                  modules={{ toolbar: false }} 
+                  sx={{
+                    direction: "ltr",
+                  }}
+                />
+              </StyledQuillWrapper>
+          
+            </Box>
           ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
-            </View>
+            <Box
+                  sx={{
+                    border: '1px dashed #cccccc',
+                    padding: "10px",
+                    marginBottom: "10px",
+                  }}
+                >
+              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
+            </Box>
           )}
         </>
       )}
     </>
-  );
+    </>
+  )
+  // const PrintView = (
+  //   <>
+  //     {!data?.title && !show_only_added_clinical_notes ? (
+  //       <></>
+  //     ) : (
+  //       <>
+  //         <View style={{ marginTop: 10, marginBottom: 10 }}>
+  //           <Text style={[styles.titleEng, styles.bgTitle]}>
+  //             {isPrintAll && `${index}-`} NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
+  //           </Text>
+  //         </View>
+
+  //         {data?.title ? (
+  //           <View
+  //             style={{
+  //               border: '1px dashed #cccccc !important',
+  //               padding: 10,
+  //               marginBottom: 10,
+  //               minHeight: '20rem',
+  //             }}
+  //           >
+  //             <Text style={[styles.titleArabic1]}>{data?.title}</Text>
+  //             {/* {parseHTML(data?.title, styles )} */}
+  //           </View>
+  //         ) : (
+  //           <View style={{ marginLeft: 10 }}>
+  //             <Text style={[styles.titleNA]}>N/A</Text>
+  //           </View>
+  //         )}
+  //       </>
+  //     )}
+  //   </>
+  // );
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader
+    <InvoiceCommonHeaderNew
       invoice={invoice}
       titleArab={''}
       titleEng={'NOTE'}
@@ -275,19 +340,19 @@ InvoiceNotes.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
+// Font.register({
+//   family: 'Abel',
+//   src: pdfAbelFont,
+// });
 
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});
-{
-  /* <Image source={invoice?.barcode} style={{ height: 100 }} /> */
-}
+// // Register Font
+// Font.register({
+//   family: 'Tajawal',
+//   src: pdfTajawalMediumFont,
+// });
+// {
+//   /* <Image source={invoice?.barcode} style={{ height: 100 }} /> */
+// }
 
 {
   /* <View
@@ -305,3 +370,33 @@ Font.register({
           </Text>
         </View> */
 }
+
+const StyledQuillWrapper = styled.div`
+  .ql-toolbar {
+    background-color: #F4F6F8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+    .quill {
+    transition: box-shadow 0.3s ease;
+    border: 1px dashed #cccccc;
+    border-radius: 5px;
+    }
+    .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border: none;
+    }
+
+    & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+  .ql-container, .ql-editor {
+    min-height: auto !important;
+  }
+
+`;

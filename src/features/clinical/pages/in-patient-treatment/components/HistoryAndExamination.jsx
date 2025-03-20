@@ -62,6 +62,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
       ["bold", "italic", "underline"], // Formatting
       [{ list: "ordered" }, { list: "bullet" }], // Lists
       [{ align: [] }], // Alignment (Left, Center, Right, Justify)
+      ["image"],
       ["clean"], // Remove formatting
     ],
   };

@@ -71,6 +71,10 @@ import {
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import InvoiceAssessmentForm from './invoices/InvoiceAssessmentForm';
+import { useReactToPrint } from "react-to-print";
+import { Stack } from '@material-ui/core';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -764,20 +768,141 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     }
   }, [hasAccess]);  
 
+  // const printRef = useRef();
+  const [isReadyToPrint, setIsReadyToPrint] = useState(false);
+
+  const handleOpen = (row) => {
+    setIsReadyToPrint(true);
+    // dispatch(ViewPatientIDTemplate(row?.id))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setInvoiceData(data.data);
+    //       
+    //     }
+    //   });
+  };
+
+  useEffect(() => {
+    if (isReadyToPrint) {
+      // handlePrint();
+    }
+  }, [isReadyToPrint]);
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+    documentTitle: userData?.name,
+    pageStyle: `
+          @page {
+            margin-top: 0; /* Removes the default header margin */
+            margin-bottom: 20mm; /* Keeps space for the footer */
+            margin-left: 20mm; /* Optional: Adjust as needed */
+            margin-right: 20mm; /* Optional: Adjust as needed */
+          }
+          body {
+            margin: 0; /* Ensure body has no margin */
+            -webkit-print-color-adjust: exact; /* Preserve colors in print */
+          }
+        `,
+    onAfterPrint: () => {
+      // Reset isReadyToPrint to false after the print dialog is closed
+      setIsReadyToPrint(false);
+    },
+  });
+
+  const PrintForm = React.forwardRef((props, ref) => {
+    const templateData = props?.invoice;
+    const printedName = props?.printedName;
+    const data = props?.data;
+
+    useEffect(() => {
+      const style = document.createElement("style");
+      style.type = "text/css";
+      style.textContent = `
+            @media print {
+              body {
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                font-size: 12px;
+                line-height: 1.6;
+              }
+      
+              .print-container {
+                padding: 20px;
+                margin: 0 auto;
+                width: 90%;
+                position: relative;
+              }
+      
+              button,
+              .MuiIconButton-root,
+              .MuiModal-root {
+                
+              }
+      
+              .page-break {
+                page-break-before: always;
+                margin-top: 20px;
+                margin-bottom: 20px;
+              }
+      
+              @page {
+                margin-top: 0mm; /* Removes the default header */
+                margin-bottom: 20mm; /* Leaves space for footer */
+                margin-left: 0mm;
+                margin-right: 0mm;
+                padding-top: 20mm;
+              }
+      
+              @page:first {
+                margin-top: 0mm; /* Remove top margin on the first page */
+                padding-top: 0mm;
+              }
+                
+            }
+          `;
+      document.head.appendChild(style);
+
+      return () => {
+        document.head.removeChild(style);
+      };
+    }, []);
+
+    return (
+      <div ref={ref} className="print-container">
+        {/* <TemplatePDFPrint templateData={templateData} printedName={printedName} /> */}
+        <h3>Notes</h3>
+        <Box
+          className="longtext-box"
+            dangerouslySetInnerHTML={{
+              __html: data?.title // Ensure it's a string
+                .replace(/\n\n\n\n/g, '<br><br><br><br>')
+                .replace(/\n\n\n/g, '<br><br><br>')
+                .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                .replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                .replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
+            }}
+          />
+      </div>
+    );
+  });
+
   const patientTreatmentList = [
     {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <VitalSignsPrint
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={vitalSignsList}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -785,14 +910,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'allergies',
       role: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceAllergies
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={allergies}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -800,14 +926,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceMedicalHistory
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={medicalHistory}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -857,14 +984,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={final_diagnosis}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -901,29 +1029,58 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'soap-notes',
       role: clinical_soap_notes?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceSoapNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={soapNoteObj}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
       title: 'Notes',
       to: 'notes',
       role: clinical_notes?.view, // change the permission
-      print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+      print: (<>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        {/* <PrintForm ref={printRef} data={clinic_comment} printedName={userData?.name} /> */}
+          {/* <InvoiceNotes
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            data={clinic_comment}
+            printedName={userData?.name}
+          /> */}
           <InvoiceNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={clinic_comment}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
+        </>
+        // <>
+        // <Stack direction="row" justifyContent="center" spacing={1.5}>
+        //   <IconButton
+        //     onClick={handlePrint}
+        //     sx={{
+        //       ':hover': {
+        //         color: (t) => t.palette.primary.main,
+        //       },
+        //     }}
+        //   >
+        //     <LocalPrintshopTwoToneIcon />
+        //   </IconButton>
+        // </Stack>
+        // <div style={{ display: "none" }}>
+        // <PrintForm ref={printRef} data={clinic_comment} printedName={userData?.name} />
+        // </div>
+        // {/* <div ref={componentRef}>
+        //   <PrintableComponent data={clinic_comment} />
+        // </div> */}
+        // </>
       ),
     },
     {
@@ -998,6 +1155,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       })
     );
   };
+
   return (
     <>
       <Grid container spacing={1} marginTop={0}>
@@ -1098,24 +1256,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   }}
                 >
                   Visit summary
-                  {printData && (
-                    <PrintComponent
-                      text={'Visit summary'}
-                      onPrintOpen={() => setPrintData(null)}
-                      child={
-                        <InvoiceVisitSummary
-                          roleHasPermissionList={roleHasPermissionList}
-                          invoice={SingleAptClinicObj}
-                          printData={printData}
-                          servicesData={servicesData}
-                          printedName={userData?.name}
-                          show_only_added_clinical_notes={
-                            !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
-                          }
-                        />
-                      }
-                    />
-                  )}
                 </MenuItem>
                 <MenuItem
                   onClick={() => {
@@ -1269,6 +1409,40 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
         showPasswordModal={showPasswordModal}
         closePasswordModal={closePasswordModal}
       />
+      {printData && (
+                    // <PrintComponent
+                    //   text={'Visit summary'}
+                    //   onPrintOpen={() => setPrintData(null)}
+                    //   child={
+                    //     <InvoiceVisitSummary
+                    //       roleHasPermissionList={roleHasPermissionList}
+                    //       invoice={SingleAptClinicObj}
+                    //       printData={printData}
+                    //       servicesData={servicesData}
+                    //       printedName={userData?.name}
+                    //       show_only_added_clinical_notes={
+                    //         !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+                    //       }
+                    //     />
+                    //   }
+                    // />
+                    <>
+                    <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }} isOpen={true}
+                      onPrintOpen={() => setPrintData(null)}
+                      >
+                        <InvoiceVisitSummary
+                          roleHasPermissionList={roleHasPermissionList}
+                          invoice={SingleAptClinicObj}
+                          printData={printData}
+                          servicesData={servicesData}
+                          printedName={userData?.name}
+                          show_only_added_clinical_notes={
+                            !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+                          }
+                        />
+                    </InvoiceNewToolbar>
+                    </>
+      )}
     </>
   );
 };
