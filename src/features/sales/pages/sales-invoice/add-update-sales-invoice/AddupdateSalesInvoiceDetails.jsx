@@ -52,7 +52,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
       invoice_time: currentTime(),
       invoice_date: getToday(),
       comment: '',
-      supply_date: getToday()
+      supply_date: getToday(),
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -64,7 +64,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
-  console.log(watch("supply_date"))
+  console.log(watch('supply_date'));
 
   const [open, setOpen] = useState(false);
 
@@ -76,8 +76,8 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
-          setValue("supply_date", viewObj?.month_supply_date)
-          setValue("invoice_date", viewObj?.create_date)
+          setValue('supply_date', viewObj?.month_supply_date);
+          setValue('invoice_date', viewObj?.create_date);
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {
@@ -121,9 +121,9 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
           setValue('business_unit_id', viewObj?.business_unit_information);
-          setValue("invoice_date", viewObj?.approved_date)
-          setValue("supply_date", viewObj?.month_supply_date)
-          console.log({ viewObj })
+          setValue('invoice_date', viewObj?.approved_date);
+          setValue('supply_date', viewObj?.month_supply_date);
+          console.log({ viewObj });
           dispatch(GetBuUsers(viewObj?.business_unit_id))
             .unwrap()
             .then(({ data }) => {
@@ -292,7 +292,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
       net_before_vat: salesFooterObj?.net_before_vat,
       tax: salesFooterObj?.tax,
       co_insurance: salesFooterObj?.co_insurance,
-      supply_date: watch("supply_date") ? moment(watch("supply_date")).format("DD-MM-YYYY") : getToday(),
+      supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
       supply_time: moment().format('h:mm A'),
       vat_on_co_insurance: salesFooterObj?.vat_on_co_insurance,
       citizen_vat_exemption: salesFooterObj?.vat_exemption_co_insurance,
@@ -308,13 +308,13 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
     const body = {
       id,
       obj: {
-        invoice_date: watch("invoice_date") ? moment(watch("invoice_date")).format("DD-MM-YYYY") : getToday(),
+        invoice_date: watch('invoice_date') ? moment(watch('invoice_date')).format('DD-MM-YYYY') : getToday(),
         invoice_time: watch('invoice_time'),
         business_unit_id: watch('business_unit_id')?.id,
         invoice_type: 'Insurance',
         invoice_ids: saleInvIds,
         comment: watch('comment') || '',
-        supply_date: watch("supply_date") ? moment(watch("supply_date")).format("DD-MM-YYYY") : getToday(),
+        supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
         supply_time: moment().format('h:mm'),
         activity_log: '',
         invoice_service: invArr,
@@ -335,7 +335,12 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
                   check: 'reset',
                 })
               );
-              navigate(`/sales/sales-invoices`)
+              handleApproveViewProformaInv(data?.data?.id)
+              navigate(`/sales/sales-invoices/${data?.data?.id}`, {
+                state: {
+                  isView: true
+                }
+              });
             }
           });
       }
@@ -353,7 +358,8 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
                 })
               );
               handleDraftViewProformaInv(data?.data?.id);
-              navigate(`/sales/sales-invoices`)
+              navigate(`/sales/sales-invoices/${data?.data?.id}`);
+              dispatch(handleSaleInvStatus(false));
             }
           });
       }
@@ -371,7 +377,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
               })
             );
             handleDraftViewProformaInv(data?.data?.id);
-            navigate(`/sales/sales-invoices`)
+            navigate(`/sales/sales-invoices/${data?.data?.id}`);
             dispatch(handleSaleInvStatus(false));
           }
         });
@@ -380,7 +386,7 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
 
   return (
     <>
-      <Grid container spacing={2} noValidate>
+      <Grid container spacing={2} marginTop noValidate>
         <Grid item xs={12} lg={6}>
           <Grid container spacing={2}>
             <Grid item xs={6} md={6}>
@@ -421,10 +427,41 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
                 placeholder={t('choose')}
               />
             </Grid>
+            <Grid item xs={6} md={6}>
+              <MuiTextField
+                label={t('advance_amt')}
+                disabled={true}
+                inputValue={0}
+                sx={{
+                  '& .MuiOutlinedInput-input.Mui-disabled': {
+                    color: 'green',
+                    WebkitTextFillColor: 'green',
+                  },
+                }}
+              />
+            </Grid>
+            <Grid item xs={6} md={6}>
+              <MuiTextField
+                label={t('due_amt')}
+                disabled={true}
+                inputValue={0}
+                sx={{
+                  '& .MuiOutlinedInput-input.Mui-disabled': {
+                    color: 'red',
+                    WebkitTextFillColor: 'red',
+                  },
+                }}
+              />
+            </Grid>
+
+          </Grid>
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <Grid container spacing={2}>
             <Grid item xs={12} marginBottom="6px">
               <MuiCheckBox
                 name="show_time_date"
-                // disabled={viewOnly}
+                disabled={viewOnly}
                 label={t('edit_date_and_time')}
                 control={control}
                 rules={{
@@ -468,24 +505,21 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
             <Grid item xs={12} lg={6}>
               <CustomDatePickerFrmHok
                 name="supply_date"
-                label={t("Supply Date")}
+                label={t('Supply Date')}
                 disabled={viewOnly}
-                selected={watch("supply_date")}
-                onChange={newValue => {
+                selected={watch('supply_date')}
+                onChange={(newValue) => {
                   dispatch(handleSaleInvStatus(true));
                 }}
                 errors={errors}
                 isRequired={true}
                 control={control}
                 rules={{
-                  required: true
+                  required: true,
                 }}
               />
             </Grid>
           </Grid>
-        </Grid>
-        <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}></Grid>
         </Grid>
         <Grid item xs={12}>
           <SalesSelectedItemsTable tableData={selectedInvsList} />

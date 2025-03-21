@@ -150,7 +150,7 @@ const QuotationMain = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to={'/buying'} />
+        <GoBack to={'/sales'} />
         <HeadTitle>{t('Quotation')}</HeadTitle>
         <Wrapper>
           {customers?.add && (

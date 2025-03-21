@@ -10,6 +10,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { handleDeleteRow, handleMtReqActivityLogs } from '../config/MaterialRequestSlice';
 import moment from 'moment';
+import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
 
 const AddItemsMaterialRequest = ({
   control,
@@ -33,8 +34,8 @@ const AddItemsMaterialRequest = ({
       name: '#',
       sortable: false,
       omit: false,
-      selector: (row, index) => `${index + 1}` || '-',
-      width: '5rem',
+      selector: (row, index) => `PRDT - ${row?.product_code || row?.reference_information?.product_code}` || "-",
+      width: '6rem',
     },
     {
       name: 'Item',
@@ -45,20 +46,21 @@ const AddItemsMaterialRequest = ({
         '-',
     },
     {
-      name: 'Req. By',
+      name: 'Required Date',
       sortable: false,
       width: '12.5rem',
       omit: false,
       cell: (row, index) => (
         <Box>
-          <CustomDatePicker
+          <CustomDatePickerFrmHok
             isTable={true}
+            label=""
             disabled={isViewOnly}
             readonly={isViewOnly}
             control={control}
-            name={`items[${index}].required_by`}
+            name={`items.${index}.required_by`}
             isRequired={false}
-            selected={watch(`items[${index}].required_by`)}
+            selected={watch(`items.${index}.required_by`)}
             onChange={(newValue) => {
               if (id && !row.newAdded) {
                 const item = singleMtReq?.items?.find((v) => v.id === row.id);
@@ -156,13 +158,13 @@ const AddItemsMaterialRequest = ({
                   border: 'none',
                 },
               }}
-              name={`items[${index}].target_warehouse`}
+              name={`items.${index}.target_warehouse`}
               list={warehouseList}
               getOptionLabel={(option) => option?.name || ''}
               isRequired={false}
               disabled={isViewOnly}
               isOptionEqualToValue={(option, value) => option.name === value?.name}
-              value={watch('set_target_warehouse')}
+              value={`items.${index}.target_warehouse`}
               changehandler={(newValue) => {
                 console.log('newValue?.name', newValue?.name);
                 if (id && !row.newAdded) {

@@ -49,6 +49,7 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
       type: 'Appointment', //Class/Appointment
       // class_id: '', // getting class_id
       class_recurring_id: '', // normal id
+      activity_log: ''
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -84,8 +85,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
     type: WaitingAppointmentFilters.type || '',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: WaitingAppointmentFilters.start_date || getDateFormate(getToday()),
-    end_date: WaitingAppointmentFilters.end_date || getDateFormate(getToday()),
+    start_date: WaitingAppointmentFilters.start_date || '',
+    end_date: WaitingAppointmentFilters.end_date || '',
     class_recurring_id: '',
   };
 
@@ -111,8 +112,8 @@ const WaitingAppointmentMain = ({ isModal = false }) => {
       '';
     body.patient_id = WaitingAppointmentFilters.patient_id ? WaitingAppointmentFilters.patient_id?.id : '';
     body.type = WaitingAppointmentFilters.type;
-    body.start_date = WaitingAppointmentFilters.start_date || getDateFormate(getToday()) || '';
-    body.end_date = WaitingAppointmentFilters.end_date || getDateFormate(getToday()) || '';
+    body.start_date = WaitingAppointmentFilters.start_date || '';
+    body.end_date = WaitingAppointmentFilters.end_date || '';
 
     dispatch(apptWaitingList(body))
       .unwrap()

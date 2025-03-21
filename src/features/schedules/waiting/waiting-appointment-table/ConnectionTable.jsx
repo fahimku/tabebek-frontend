@@ -13,7 +13,7 @@ const SidebarItem = styled(Box)(({ theme, borderLClr, bgClr }) => ({
     borderLeft: `4px solid ${borderLClr}`, // Left blue border
     color: borderLClr, // Blue icon and text color
     cursor: 'pointer',
-    marginTop: '10rem',
+    marginTop: '4rem',
     marginBottom: '5px',
     //   '&:hover': {
     //     backgroundColor: hoverBgClr,

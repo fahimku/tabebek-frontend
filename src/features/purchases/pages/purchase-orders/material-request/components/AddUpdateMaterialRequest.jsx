@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { t } from 'i18next';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Box, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, Tab, Tabs } from '@mui/material';
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
@@ -42,6 +42,8 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
   const { id } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { singleMtReq } = useSelector((state) => state.MaterialRequestSlice);
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
@@ -80,6 +82,14 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
     setValueTab(newValue);
   };
 
+  const createRFQ = () => {
+    navigate("/buying/request-for-quotation/add", {
+      state: {
+        material_id: singleMtReq?.id
+      }
+    })
+  }
+
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -96,16 +106,23 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
         </IconButton>
 
         {/* three dot dropdown */}
-        <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+        {singleMtReq?.id && <DropDown ddlist={[]} control={show} setcontrol={setShow}>
           {/* <MenuItem>Links</MenuItem> */}
           <MenuItem onClick={() => handlePrint()}>
-            <ListItemIcon>
+            {/* <ListItemIcon>
               <PrintIcon fontSize="small" />
-            </ListItemIcon>
+            </ListItemIcon> */}
             <ListItemText>{t('print')}</ListItemText>
           </MenuItem>
+          {singleMtReq?.status !== "Draft" && (
+            <MenuItem onClick={createRFQ}>
+              <ListItemText>
+                Create RFQ
+              </ListItemText>
+            </MenuItem>
+          )}
           {/* <MenuItem>Print</MenuItem> */}
-        </DropDown>
+        </DropDown>}
       </Box>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>

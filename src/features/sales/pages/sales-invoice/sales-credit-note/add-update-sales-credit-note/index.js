@@ -16,17 +16,17 @@ const AddUpdateSalesCreditNote = () => {
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
-  const { taxInvObj } = useSelector((state) => state.SalesInvoiceSlice);
+  const { salesCNObj } = useSelector((state) => state.SalesCNSlice);
 
-  const viewOnly = id && taxInvObj?.invoice_status === 'Approved';
+  const viewOnly = id && salesCNObj?.invoice_status === 'Approved';
 
   var invTitle = '';
   if (!id) {
     invTitle = 'Sales Credit Note';
-  } else if (id && taxInvObj?.invoice_status === 'Draft') {
-    invTitle = `Sales Credit Note - ${taxInvObj?.id}`;
-  } else if (id && taxInvObj?.invoice_status === 'Approved') {
-    invTitle = `Sales Credit Note - ${taxInvObj?.id}`;
+  } else if (id && salesCNObj?.invoice_status === 'Draft') {
+    invTitle = `Sales Credit Note - ${salesCNObj?.id}`;
+  } else if (id && salesCNObj?.invoice_status === 'Approved') {
+    invTitle = `Sales Credit Note - ${salesCNObj?.id}`;
   }
 
   const tabs = [
@@ -34,22 +34,22 @@ const AddUpdateSalesCreditNote = () => {
       Tab: <Tab label="Details" value={0} />,
       TabPanel: <SalesCreditNoteDetails />,
     },
-    // {
-    //   Tab: <Tab label="Payments" value={1} />,
-    //   TabPanel: <Payments />,
-    // },
-    // {
-    //   Tab: <Tab label="Contact & Address" value={2} />,
-    //   TabPanel: <AddressAndContacts />,
-    // },
-    // {
-    //   Tab: <Tab label="Terms" value={3} />,
-    //   TabPanel: <Terms />,
-    // },
-    // {
-    //   Tab: <Tab label="More Info" value={4} />,
-    //   TabPanel: <MoreInfo />,
-    // },
+    {
+      Tab: <Tab label="Payments" value={1} />,
+      TabPanel: <>Coming Soon...</>,
+    },
+    {
+      Tab: <Tab label="Contact & Address" value={2} />,
+      TabPanel: <>Coming Soon...</>,
+    },
+    {
+      Tab: <Tab label="Terms" value={3} />,
+      TabPanel: <>Coming Soon...</>,
+    },
+    {
+      Tab: <Tab label="More Info" value={4} />,
+      TabPanel: <>Coming Soon...</>,
+    },
   ];
 
   const handleChange = (_, newValue) => {
@@ -63,7 +63,7 @@ const AddUpdateSalesCreditNote = () => {
           <HeadTitle>
             <GoBack to="/sales/sales-invoices" />
             <Box marginRight={1}>{invTitle}</Box>
-            {id || viewOnly ? taxInvObj?.id && <StatusChip row={taxInvObj} sales /> : <MuiChip label={t('new')} />}
+            {id || viewOnly ? salesCNObj?.id && <StatusChip row={salesCNObj} sales /> : <MuiChip label={t('new')} />}
             {/* {SOInvData?.zatca_status_info ? <ZStatus status={SOInvData?.zatca_status_info} /> : ''} */}
           </HeadTitle>
         </TitleWrapper>

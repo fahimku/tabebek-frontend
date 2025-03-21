@@ -10,7 +10,7 @@ const RequestQuotationSlice = createSlice({
     productsMaterialAdded: [],
     materialList: [],
     activityLogs: [],
-    addUpdateItem:[],
+    addUpdateItem: [],
     singleRequestQuotation: null,
     filtersRequestQuotation: {
       business_unit_id: '',
@@ -27,6 +27,24 @@ const RequestQuotationSlice = createSlice({
       } else if (payload?.check === 'REPLACE_OBJ') {
         state.filtersRequestQuotation = payload?.value;
       }
+    },
+    handleCreateRFQFromMR: (state, { payload }) => {
+      state.singleRequestQuotation = payload;
+
+      state.productsMaterialAdded = payload?.items.map((item) => ({
+        ...item,
+        product_id: item?.product_id,
+        product_name:
+          item?.reference_section === 'Product'
+            ? item.reference_information?.product_name
+            : item?.reference_information?.items?.reference_information?.product_name,
+        product_variation: item?.reference_information?.product_variation,
+        type: item?.reference_section,
+        product_variation:
+          item?.reference_section === 'Product'
+            ? item.reference_information?.product_variation
+            : item?.reference_information?.items?.reference_information?.product_variation,
+      }));
     },
     handleAddSupplierItem: (state, { payload }) => {
       const existingItem = state.suppliersAdded.find((item) => item.id === payload.id);
@@ -60,16 +78,14 @@ const RequestQuotationSlice = createSlice({
       }
     },
     handleAddQuantity: (state, { payload }) => {
-      
-        const arr = [...state.productsMaterialAdded];
-        const existingIndex = arr.findIndex((item) => item?.id === payload?.value?.id);
+      const arr = [...state.productsMaterialAdded];
+      const existingIndex = arr.findIndex((item) => item?.id === payload?.value?.id);
       if (payload?.check === 'qty') {
         if (existingIndex !== -1) {
-          arr[existingIndex].quantity = payload?.qty; 
+          arr[existingIndex].quantity = payload?.qty;
           if (payload?.qty < 1) {
             arr[existingIndex].quantity = 1;
           }
-          
         }
       } else if (payload?.check === 'price') {
         const newPrice = payload?.price;
@@ -77,7 +93,6 @@ const RequestQuotationSlice = createSlice({
       }
       state.productsMaterialAdded = arr;
     },
-    
   },
   extraReducers: {
     ['requestQuotation/GetRequsetQuotation/fulfilled']: (state, { payload: { data, status } }) => {
@@ -112,7 +127,14 @@ const RequestQuotationSlice = createSlice({
         } else {
           state.productsMaterialAdded = [
             ...state.productsMaterialAdded,
-            { ...data.data, quantity: 1, type: 'Product', product_id :data?.data?.id , material_request_id:"",material_request_item_id:""},
+            {
+              ...data.data,
+              quantity: 1,
+              type: 'Product',
+              product_id: data?.data?.id,
+              material_request_id: '',
+              material_request_item_id: '',
+            },
           ];
         }
       }
@@ -128,7 +150,8 @@ const RequestQuotationSlice = createSlice({
 
           if (existingItemIndex !== -1) {
             // If the item exists, increment its quantity by 1
-            state.productsMaterialAdded[existingItemIndex].quantity = +state.productsMaterialAdded[existingItemIndex].quantity + 1;
+            state.productsMaterialAdded[existingItemIndex].quantity =
+              +state.productsMaterialAdded[existingItemIndex].quantity + 1;
           } else {
             // If the item doesn't exist, add it with its existing quantity or default to 1
             state.productsMaterialAdded = [
@@ -136,7 +159,7 @@ const RequestQuotationSlice = createSlice({
               {
                 ...newItem,
                 quantity: 1, // Default quantity is 1
-                product_name:  newItem?.reference_information?.product_name,
+                product_name: newItem?.reference_information?.product_name,
                 type: 'Material Request Product', // Assign the type explicitly,
               },
             ];
@@ -158,7 +181,7 @@ const RequestQuotationSlice = createSlice({
 
         state.productsMaterialAdded = data?.data?.items.map((item) => ({
           ...item,
-          product_id:item?.product_id,
+          product_id: item?.product_id,
           product_name:
             item?.reference_section === 'Product'
               ? item.product_information?.product_name
@@ -178,10 +201,10 @@ const RequestQuotationSlice = createSlice({
       }
     },
     ['requestQuotation/DeleteRequestQoutation/fulfilled']: (_, { payload: { data, status } }) => {
-      if(status === 200) {
+      if (status === 200) {
         toast.success(data?.message);
       }
-     }
+    },
   },
 });
 
@@ -193,6 +216,7 @@ export const {
   handleClearAdded,
   handleRequestQuotationActivityLogs,
   handleAddQuantity,
-} = RequestQuotationSlice.actions; 
+  handleCreateRFQFromMR,
+} = RequestQuotationSlice.actions;
 
 export default RequestQuotationSlice.reducer;

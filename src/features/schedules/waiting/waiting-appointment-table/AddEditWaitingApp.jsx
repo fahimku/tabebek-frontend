@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Autocomplete, Box, CircularProgress, Grid, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
 
 import MuiDialog from 'src/components/form/MuiDialog';
 import ConnectionTable from './ConnectionTable';
@@ -22,6 +22,10 @@ import { addApptWaiting, filterClassRecurringAppt, updateApptWaiting } from '../
 import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { handleWaitingListApptActivityLogs } from '../configs/WaitingAppointmentSlice';
+import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
+import { ExpandMore } from '@mui/icons-material';
+import WaitingListLogs from "./WaitingListLogs"
 
 const AddEditWaitingApp = ({
   setShow,
@@ -45,15 +49,30 @@ const AddEditWaitingApp = ({
   const { calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+  const { activityLogs } = useSelector(state => state.WaitingAppointmentSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
 
   useEffect(() => {
     dispatch(CalendarStaff());
   }, []);
-
+  const [staffId, setStaffId] = useState(null);
+  const [speciality, setSpeciality] = useState(null);
   const [patientName, setPatientName] = useState('');
+  const [patient, setPatient] = useState(null)
+  const [patientMrn, setPatientMrn] = useState(null);
+  const [phone, setPhone] = useState(null);
+  const [priority, setPriority] = useState(null);
+  const [sequence, setSequence] = useState(null);
+  const [type, setType] = useState(null);
+  const [apptDate, setApptDate] = useState(null);
+  const [note, setNote] = useState(null);
+  const [logs, setLogs] = useState(null)
+
   const [loading, setLoading] = useState(false);
   const patientRef = useRef('');
 
+  console.log({ logs })
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
@@ -126,6 +145,7 @@ const AddEditWaitingApp = ({
 
   const handlePatientChange = (newValue) => {
     setValue('patient_id', newValue);
+
   };
 
   const handleSubmitDataApi = (data) => {
@@ -163,6 +183,7 @@ const AddEditWaitingApp = ({
         data?.speciality_id?.sub_specialities &&
         data?.speciality_id?.sub_specialities.length > 0 &&
         data?.speciality_id?.sub_specialities[0]?.id,
+      ...(mode !== "add" && { activity_log: activityLogs ?? "" }),
 
       staff_id: data?.staff_id?.id,
       priority: data?.priority,
@@ -190,6 +211,17 @@ const AddEditWaitingApp = ({
 
   useEffect(() => {
     if (mode !== 'add') {
+      setStaffId(watch("staff_id"));
+      setSpeciality(watch("speciality_id"))
+      setPatient(watch("patient_id"))
+      setPatientMrn(watch("patient_id")?.patient_mrn)
+      setPhone(watch("patient_id")?.phone)
+      setPriority(watch("priority"));
+      setSequence(watch("sequence"));
+      setType(watch("type"));
+      setApptDate(watch("appointment_date"))
+      setNote(watch("note"))
+      setLogs(watch("activity_log"));
       dispatch(
         CalendarSpStaff({
           date: moment().format('DD-MM-YYYY'),
@@ -230,6 +262,15 @@ const AddEditWaitingApp = ({
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Practitioner",
+                  newLog: newValue?.name,
+                  updatedBy: userData?.name,
+                  prevValue: staffId
+                }))
+              }
               dispatch(
                 CalendarSpStaff({
                   date: moment().format('DD-MM-YYYY'),
@@ -263,7 +304,17 @@ const AddEditWaitingApp = ({
             })}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
-            changehandler={(newValue) => { }}
+            changehandler={(newValue) => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Speciality",
+                  newLog: newValue?.speciality_name,
+                  updatedBy: userData?.name,
+                  prevValue: speciality
+                }))
+              }
+            }}
             control={control}
             rules={{
               required: true,
@@ -282,7 +333,19 @@ const AddEditWaitingApp = ({
             getOptionLabel={(option) => pName(option) || ''}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             value={watch('patient_id') || ''}
-            onChange={(_, data) => handlePatientChange(data)}
+            onChange={(_, data) => {
+              handlePatientChange(data)
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "patient",
+                  newLog: `${data?.first_name || ''} ${data?.middle_name || ''} ${data?.last_name || ""}`,
+                  updatedBy: userData?.name,
+                  prevValue: `${patient?.first_name || ''} ${patient?.middle_name || ''} ${patient?.last_name || ""}`
+                }))
+              }
+            }
+            }
             inputValue={patientName}
             onInputChange={(_, value) => {
               patientRef.current = value;
@@ -317,6 +380,17 @@ const AddEditWaitingApp = ({
             name="patient_mrn"
             inputValue={watch('patient_id')?.patient_mrn || ''}
             disabled={true}
+            changehandler={newValue => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Patient Mrn",
+                  newLog: newValue?.patient_mrn,
+                  updatedBy: userData?.name,
+                  prevValue: patientMrn
+                }))
+              }
+            }}
             label={t('Patient MRN No')}
             control={control}
             rules={{
@@ -330,6 +404,17 @@ const AddEditWaitingApp = ({
             name="Phone"
             label={t('Phone')}
             disabled={true}
+            changehandler={newValue => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Phone",
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: phone
+                }))
+              }
+            }}
             inputValue={watch('patient_id')?.phone || ''}
             control={control}
             rules={{
@@ -347,7 +432,17 @@ const AddEditWaitingApp = ({
             list={['VIP', 'High', 'Medium', 'Low']}
             inputValue={watch()}
             getOptionLabel={(option) => option || ''}
-            changehandler={(newValue) => { }}
+            changehandler={(newValue) => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Priority",
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: priority
+                }))
+              }
+            }}
             control={control}
             rules={{
               required: true,
@@ -361,6 +456,18 @@ const AddEditWaitingApp = ({
             type="number"
             label={t('Sequence')}
             disabled={viewMode}
+            changehandler={newValue => {
+              setValue("sequence", newValue)
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Squence",
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: sequence
+                }))
+              }
+            }}
             control={control}
             rules={{
               required: true,
@@ -373,6 +480,17 @@ const AddEditWaitingApp = ({
             name="type"
             label={t('Type')}
             disabled={viewMode || !watch('staff_id') || !watch('speciality_id') ? true : false}
+            changehandler={newValue => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "type",
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: type
+                }))
+              }
+            }}
             control={control}
             rules={{
               required: true,
@@ -392,6 +510,15 @@ const AddEditWaitingApp = ({
             onChange={(date) => {
               setValue('appointment_date', date);
               setValue('class_recurring_id', '');
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Appointment date",
+                  newLog: date,
+                  updatedBy: userData?.name,
+                  prevValue: apptDate
+                }))
+              }
             }}
           />
         </Grid>
@@ -422,6 +549,17 @@ const AddEditWaitingApp = ({
             name="note"
             label={t('Note')}
             disabled={viewMode}
+            changehandler={newValue => {
+              if (mode !== "add") {
+                dispatch(handleWaitingListApptActivityLogs({
+                  check: "addUpdate",
+                  id: "Note",
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: note
+                }))
+              }
+            }}
             rows={3}
             multiline={true}
             control={control}
@@ -436,6 +574,20 @@ const AddEditWaitingApp = ({
         <Grid item xs={12} >
           <ConnectionTable connection={connection} />
         </Grid>
+        {mode !== "add" && logs && logs?.length > 0 && (
+          <Grid item xs={12} >
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Logs</HeadTitle>
+
+
+              </AccordionSummary>
+              <AccordionDetails>
+                <WaitingListLogs logs={logs} />
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+        )}
       </Grid>
 
     </MuiDialog>

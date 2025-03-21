@@ -11,7 +11,7 @@ import moment from "moment";
 import { AddSingleRequestForQoutationPurchaseOrder, GetRequestForQoutationPurchaseOrder } from "../config/PurchaseOrderApi";
 import { handleAddItemsPurchaseOrder } from "../config/PurchaseOrderSlice";
 
-const AddRequestQoutationPurchaseOrder = ({ watch , setIsDraft }) => {
+const AddRequestQoutationPurchaseOrder = ({ watch, setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -81,7 +81,7 @@ const AddRequestQoutationPurchaseOrder = ({ watch , setIsDraft }) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `RFQ-${index + 1 || "-"}` || "-",
+            selector: (row) => `RFQ-${row?.code}` || "-",
             width: "6rem"
         },
         {

@@ -11,15 +11,16 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useLocation, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleSaleCNStatus, handleSalesCNTableData } from '../../config/SalesCNSlice';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getFixedAmount } from '../../../../../../../constants/helper';
 import MuiSelect from 'src/components/form/MuiSelect';
+import MuiAutoComplete from '../../../../../../../components/form/MuiAutoComplete';
 
-const SalesCNSelectedItemsTable = ({ tableData }) => {
+const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { buTaxArr } = useSelector((state) => state.SalesCNSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
 
@@ -27,32 +28,26 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
-  const [omittedColumns, setOmittedColumns] = useState([t('Insurance Vat Amt.'), t('Insurance Vat Exempt.')]);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   const calcFunc = () => {
-    // var coInsMax = 0;
-    // var coInsPshare = 0;
-    // if (watch('customer_id')?.bill_type === 'Cash') {
-    //   coInsMax = 0;
-    //   coInsPshare = 0;
-    // }
-    // if (watch('customer_id')?.bill_type === 'Credit') {
-    //   coInsMax = watch('customer_id')?.patient_credit_information?.maximum_payable;
-    //   coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share;
-    // }
-    // if (watch('customer_id')?.bill_type === 'Insurance') {
-    //   coInsMax = Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);
-    //   coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
-    // }
-    // dispatch(
-    //   handleInvPkgServices({
-    //     check: 'calc',
-    //     c_id: SOInvData?.patient_information?.country_id,
-    //     billType: watch('customer_id')?.bill_type,
-    //     co_ins_max: coInsMax,
-    //     co_ins_patient_share: coInsPshare,
-    //   })
-    // );
+    dispatch(
+      handleSalesCNTableData({
+        check: 'calc',
+        billType: watch('customer_id')?.company_type || watch('customer_id')?.actual_type,
+      })
+    );
+  };
+
+  const handleCode = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
+    dispatch(
+      handleSalesCNTableData({
+        check: 'code',
+        value: newValue,
+        index,
+      })
+    );
   };
 
   const handleDesc = (newValue, index) => {
@@ -75,6 +70,7 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
         index,
       })
     );
+    calcFunc();
   };
 
   const handleQty = (newValue, index) => {
@@ -87,75 +83,67 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
         index,
       })
     );
-    // calcFunc();
+    calcFunc();
   };
 
-  const handleDiscount = (newValue, row, index) => {
-    if (newValue < 0) return;
-    var itemMaxDisc = parseFloat(row?.actual_discount) || 0;
-    var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+  const handleDiscount = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit is ${totalDisc}%.`);
-    else {
-      dispatch(handleCashInvoiceStatus(true));
-      setValue('receipt_amount', 0);
-
-      dispatch(
-        handleInvPkgServices({
-          check: 'discPercent',
-          value: newValue > 100 ? 100 : newValue,
-          index,
-        })
-      );
-      calcFunc();
-    }
+    dispatch(
+      handleSalesCNTableData({
+        check: 'discPercent',
+        value: newValue > 100 ? 100 : newValue,
+        index,
+      })
+    );
+    calcFunc();
   };
 
-  const handleDiscAmount = (newValue, row, index) => {
-    if (newValue < 0) return;
-    var itemMaxDiscAmt = parseFloat(row?.actual_discount_amount) || 0;
-    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
-
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
-    else {
-      dispatch(handleCashInvoiceStatus(true));
-      setValue('receipt_amount', 0);
-
-      dispatch(
-        handleInvPkgServices({
-          check: 'discAmt',
-          value: newValue,
-          index,
-        })
-      );
-      calcFunc();
-    }
+  const handleDiscAmount = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
+    dispatch(
+      handleSalesCNTableData({
+        check: 'discAmt',
+        value: newValue,
+        index,
+      })
+    );
+    calcFunc();
   };
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
       // console.log('%');
-      handleDiscount(newValue, row, index);
+      handleDiscount(newValue, index);
     } else if (row?.discount_type === 'AMT') {
       // console.log('AMT');
-      handleDiscAmount(newValue, row, index);
+      handleDiscAmount(newValue, index);
     } else {
       console.log(t('something_went_wrong'));
     }
   };
 
   const handleDiscType = (newValue, index) => {
-    dispatch(handleCashInvoiceStatus(true));
+    dispatch(handleSaleCNStatus(true));
     dispatch(
-      handleInvPkgServices({
+      handleSalesCNTableData({
         check: 'discType',
         value: newValue,
         index,
       })
     );
+    calcFunc();
+  };
 
+  const handleVat = (newValue, index) => {
+    dispatch(handleSaleCNStatus(true));
+    dispatch(
+      handleSalesCNTableData({
+        check: 'vat',
+        value: newValue,
+        index,
+      })
+    );
     calcFunc();
   };
 
@@ -189,7 +177,7 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.code
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.code} changehandler={(newValue) => handleDesc(newValue, index)} />
+            <MuiTextField inputValue={row?.nphies_code} changehandler={(newValue) => handleCode(newValue, index)} />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -238,7 +226,11 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.price
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.price} changehandler={(newValue) => handlePrice(newValue, index)} />
+            <MuiTextField
+              type="number"
+              inputValue={row?.price}
+              changehandler={(newValue) => handlePrice(newValue, index)}
+            />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -261,7 +253,11 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
           row?.quantity
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.quantity} changehandler={(newValue) => handleQty(newValue, index)} />
+            <MuiTextField
+              type="number"
+              inputValue={row?.quantity}
+              changehandler={(newValue) => handleQty(newValue, index)}
+            />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -272,13 +268,16 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
       //     },
       //   },
       // ],
-      selector: (row) => row?.price || '',
+      selector: (row) => row?.quantity || '',
     },
     {
       name: t('gross_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
+      cell: (row) => fNumber(row?.gross_amount) || 0,
+      selector: (row) => {
+        return fNumber(row?.gross_amount) || 0;
+      },
     },
     {
       name: t('discount'),
@@ -298,25 +297,22 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={row?.type === 'Package'}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
-            {row?.type !== 'Package' && (
-              <Box className="discDropDown">
-                <MuiSelect
-                  label=""
-                  name="discountType"
-                  value={row?.discount_type || '%'}
-                  changeHandler={(newValue) => handleDiscType(newValue, index)}
-                >
-                  {['%', 'AMT'].map((option) => (
-                    <MenuItem key={option} value={option}>
-                      {option}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Box>
-            )}
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
           </TableInputWrapper>
         ),
       selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
@@ -341,25 +337,58 @@ const SalesCNSelectedItemsTable = ({ tableData }) => {
       name: t('Before Vat Amt.'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.net_before_vat) || 0,
+      selector: (row) => fNumber(row?.before_vat) || 0,
     },
     {
-      name: t('Insurance Share'),
+      name: t('vat_tax'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.insurance_credit_receivable) || 0,
+      width: '10rem',
+      cell: (row, index) => {
+        return viewOnly ? (
+          row?.vat
+        ) : (
+          <TableInputWrapper isStyle={false}>
+            <MuiAutoComplete
+              name="tax_id"
+              label=""
+              disableClearable={true}
+              list={buTaxArr}
+              getOptionLabel={(option) => option?.description || 0}
+              inputValue={row?.vat?.description}
+              value={row?.vat}
+              changehandler={(newValue) => handleVat(newValue, index)}
+            />
+          </TableInputWrapper>
+        );
+      },
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.price && !viewOnly,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
+      selector: (row) => row?.price || '',
     },
     {
-      name: t('Insurance Vat Amt.'),
+      name: t('Vat Amt.'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_on_insurance_credit_receivable) || 0,
+      selector: (row) => fNumber(row?.vat_amount) || 0,
     },
     {
-      name: t('Insurance Vat Exempt.'),
+      name: t('Ins. Share'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption_insurance_credit_receivable || 0) || 0,
+      selector: (row) => fNumber(row?.credit_insurance_share) || 0,
+    },
+    {
+      name: t('Ins. Vat Amt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.ins_credit_vat_amount) || 0,
     },
     {
       name: t('Net Amt.'),

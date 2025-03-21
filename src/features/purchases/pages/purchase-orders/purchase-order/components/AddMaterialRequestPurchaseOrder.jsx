@@ -81,7 +81,7 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `MR-${index + 1 || "-"}` || "-",
+            selector: row => `MR-${row?.code}` || "-",
             width: "6rem"
         },
         {

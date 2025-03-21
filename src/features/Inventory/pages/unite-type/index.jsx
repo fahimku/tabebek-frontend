@@ -110,7 +110,7 @@ const UniteTypeMain = () => {
             <MenuItem
               onClick={() => {
                 dispatch(editSingleInventoryUnitTypes(row));
-                setMenu(null);
+                // setMenu(null);
                 setMode('Edit');
                 setShow(true);
               }}
@@ -123,8 +123,8 @@ const UniteTypeMain = () => {
             <MenuItem
               onClick={() => {
                 setOpenDelete(true);
-                dispatch(editSingleInventoryUnitTypes(row));
-                setMenu(null);
+                // dispatch(editSingleInventoryUnitTypes(row));
+                // setMenu(null);
               }}
             >
               <ListItemIcon>
@@ -198,7 +198,7 @@ const UniteTypeMain = () => {
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Box display={isShowFilter ? 'block' : 'none'}>
+        <Box display={isShowFilter ? 'block' : 'none'} mt={1}>
           <SearchBar
             onSearch={(q) => fetchList(q)}
             clearQuery={clearedQuery}

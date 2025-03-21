@@ -22,7 +22,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteRequestQoutation(selectedItem?.main_id))
+      dispatch(DeleteRequestQoutation(selectedItem?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -72,13 +72,13 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
             <ListItemIcon>
               <Edit fontSize='small' />
             </ListItemIcon>
-              <ListItemText>Edit</ListItemText>
+            <ListItemText>Edit</ListItemText>
           </MenuItem>}
           {selectedItem?.status !== "Draft" && <MenuItem onClick={() => handleView()}>
             <ListItemIcon>
               <Visibility fontSize='small' />
             </ListItemIcon>
-              <ListItemText>View</ListItemText>
+            <ListItemText>View</ListItemText>
           </MenuItem>}
           {selectedItem?.status === "Draft" && <MenuItem onClick={() => handleDelete()}>
             <ListItemIcon>

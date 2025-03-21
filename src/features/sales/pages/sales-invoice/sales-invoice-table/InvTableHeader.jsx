@@ -31,8 +31,8 @@ const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
   };
 
   const handleCreateCN = () => {
-    toast.info('Under development');
-    // navigate(`/sales/sales-credit-note/add`);
+    // toast.info('Under development');
+    navigate(`/sales/sales-credit-note/add`);
     setOpen(false);
   };
 

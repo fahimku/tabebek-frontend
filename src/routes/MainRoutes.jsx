@@ -381,7 +381,7 @@ import {
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
 import NotificationOutlet from 'src/outlet/NotificationOutlet';
 import Notifications from 'src/pages/Notifications';
-// import AutoLogout from 'src/features/authentication/AutoLogout';
+import AutoLogout from 'src/features/authentication/AutoLogout';
 import OffersOutlet from 'src/outlet/OffersOutlet';
 import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
 import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
@@ -698,6 +698,7 @@ const MainRoutes = () => {
 
           <Route path="sales/sales-credit-note/add" element={<AddUpdateSalesCreditNote />} />
           <Route path="sales/sales-credit-note/update/:id" element={<AddUpdateSalesCreditNote />} />
+          <Route path="sales/sales-credit-note/view/:id" element={<AddUpdateSalesCreditNote />} />
 
           <Route path="sales/sales-return" element={<SalesReturnMain />} />
           <Route path="sales/sales-return/add" element={<AddUpdateSalesReturn />} />
@@ -1224,7 +1225,7 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
-      {/* <AutoLogout /> */}
+      <AutoLogout />
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>

@@ -12,11 +12,11 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMaterialModal }) => {
 
     const dispatch = useDispatch();
-    
+
 
     const { productsList } = useSelector(state => state.RequestQuotationSlice)
 
-    const [rowsPerPage, setRowsPerPage] = useState(10); 
+    const [rowsPerPage, setRowsPerPage] = useState(10);
     const [page1, setPage1] = useState(0);
     const [loading, setLoading] = useState(false);
 
@@ -33,29 +33,29 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
                 if (data?.success) {
                     setLoading(false);
                 }
-            })    
+            })
     }
 
     useEffect(() => {
         setLoading(true);
         fetchList();
     }, [page1, rowsPerPage])
-    
 
 
-     const handlePageChange = useCallback((page) => {
+
+    const handlePageChange = useCallback((page) => {
         body.start_point = page - 1;
         fetchList();
-      }, []);
-    
-      const handlePerRowsChange = useCallback((newPerPage, page) => {
+    }, []);
+
+    const handlePerRowsChange = useCallback((newPerPage, page) => {
         page = 0;
         body.start_point = 0;
         body.limit = newPerPage;
         setRowsPerPage(newPerPage);
         fetchList();
-      }, []);
-    
+    }, []);
+
 
     const handleAddProductsMaterial = (row) => {
         console.log(row);
@@ -64,15 +64,15 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
         setOpenProductMaterialModal(false);
     }
 
-    
-    
+
+
     const tableColumns = [
         {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 ?? "-"}` || "-",
-            width:"6rem"
+            selector: (row) => `PRDT - ${row?.product_code}` || "-",
+            width: "6rem"
         },
         {
             name: "Product Name",
@@ -96,18 +96,18 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             name: "Actions",
             button: true,
             cell: row => (
-                <IconButton onClick={()=> handleAddProductsMaterial(row)}>
+                <IconButton onClick={() => handleAddProductsMaterial(row)}>
                     <AddBox />
                 </IconButton>
             )
         }
     ]
-  return (
-      
-          <DataTable
-              title={" "}
-              data={productsList?.data}
-              columns={tableColumns}
+    return (
+
+        <DataTable
+            title={" "}
+            data={productsList?.data}
+            columns={tableColumns}
             pagination
             progressPending={loading}
             paginationComponent={DataTablePagination}
@@ -125,9 +125,9 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             highlightOnHover
             pointerOnHover
             customStyles={customStyles}
-          />
-      
-  )
+        />
+
+    )
 }
 
 export default AddNewProductTable

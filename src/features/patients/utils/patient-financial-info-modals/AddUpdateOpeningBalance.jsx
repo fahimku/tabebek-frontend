@@ -10,9 +10,10 @@ import MuiSelect from '../../../../components/form/MuiSelect';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { getToday } from '../../../../constants/helper';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { PatientFinantialInfo, PatientOpeningBalance } from '../../config/PatientApi';
 
-const OpeningBalanceModal = ({ open, close, fetchList }) => {
+const OpeningBalanceModal = ({ open, close, fetchList, body }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
 
@@ -22,18 +23,18 @@ const OpeningBalanceModal = ({ open, close, fetchList }) => {
   const [opening_balance_type, setOpening_balance_type] = useState(null);
 
   const handleOpeningBalance = () => {
-    const body = {
+    const balanceBody = {
       patient_id: id,
       opening_balance_date,
       opening_balance_description,
       opening_balance_amount,
       opening_balance_type,
     };
-    dispatch(PatientOpeningBalance(body))
+    dispatch(PatientOpeningBalance(balanceBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          fetchList(body);
           close();
           setOpening_balance_date(getToday());
           setOpening_balance_description('');
@@ -47,11 +48,17 @@ const OpeningBalanceModal = ({ open, close, fetchList }) => {
       <MuiDialog open={open} close={close} title={t('opening balance')} size="sm">
         <Grid container spacing={2} marginTop={0}>
           <Grid item xs={12} md={6}>
-            <MuiDatePicker
+            {/* <MuiDatePicker
               label={t('date')}
               inputFormat="dd-MM-yyyy"
               isRequired={false}
               value={opening_balance_date}
+              handleChange={(newValue) => setOpening_balance_date(newValue)}
+            /> */}
+            <CustomDatePicker
+              name="date"
+              selected={opening_balance_date}
+              isRequired={false}
               handleChange={(newValue) => setOpening_balance_date(newValue)}
             />
           </Grid>

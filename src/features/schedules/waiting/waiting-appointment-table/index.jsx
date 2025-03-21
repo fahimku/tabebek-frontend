@@ -60,6 +60,7 @@ const WaitingAppointmentTable = ({
       setValue('note', row.note || '');
       setValue('type', row.type);
       setValue('class_recurring_id', row.class_recurring_information || '');
+      setValue("activity_log", row?.activity_log);
     };
     return (
       <CustomTableCell

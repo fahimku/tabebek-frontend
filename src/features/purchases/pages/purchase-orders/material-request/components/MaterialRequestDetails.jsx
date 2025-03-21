@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import DragableTable from './DragableTable';
 import LogsComponent from './LogsComponent';
@@ -30,6 +30,7 @@ import {
   UpdateMaterialRequest,
 } from '../config/MaterialRequestApi';
 import { handleMtReqActivityLogs, handleResetAllMtReq } from '../config/MaterialRequestSlice';
+import { getToday } from 'src/constants/helper';
 
 const MaterialRequestDetails = ({ isViewOnly }) => {
   const [isDraft, setIsDraft] = useState(false);
@@ -58,7 +59,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
   } = useForm({
     defaultValues: {
       code: 'code',
-      transaction_date: '',
+      transaction_date: getToday(),
       purpose: '',
       required_by: '',
       user_id: '',
@@ -101,7 +102,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setValue('transaction_date', data?.data?.transaction_date ? new Date(data?.data?.transaction_date) : '');
+          setValue('transaction_date', data?.data?.transaction_date ? new Date(data?.data?.transaction_date) : getToday());
           setValue('purpose', data?.data?.purpose);
           setValue('required_by', data?.data?.required_by ? new Date(data?.data?.required_by) : '');
           setValue('user_id', data?.data?.user_information || '');
@@ -116,8 +117,8 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setValue(`items[${index}].id`, item.id);
                 setValue(`items[${index}].reference_id`, item.reference_id);
                 setValue(`items[${index}].quantity`, item.quantity);
-                setValue(`items[${index}].required_by`, item.required_by ? new Date(item.required_by) : '');
-                setValue(`items[${index}].target_warehouse`, item.target_warehouse_information);
+                setValue(`items.${index}.required_by`, item.required_by ? new Date(item.required_by) : '');
+                setValue(`items.${index}.target_warehouse`, item.target_warehouse_information);
                 setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
                 setValue(`items[${index}].rate`, item.price);
               });
@@ -132,6 +133,24 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       viewApiCall();
     }
   }, []);
+
+
+  useEffect(() => {
+    if (!id) {
+      const items = watch("items");
+      if (watch("required_by")) {
+        items.forEach((_, index) => {
+          setValue(`items.${index}.required_by`, watch("required_by"))
+        })
+      }
+
+      if (watch("set_target_warehouse")) {
+        items.forEach((_, index) => {
+          setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
+        })
+      }
+    }
+  }, [watch("required_by"), watch("set_target_warehouse")])
 
   const handleTransactionDate = (newValue) => {
     if (id) {
@@ -202,13 +221,12 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
 
         if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
           console.log('error');
-          toast.error(
-            `Error in item ${i + 1}: ${
-              !item.quantity
-                ? 'Quantity is required.'
-                : !item.UOM
-                  ? 'Unit of Measure is required.'
-                  : 'Required by date is required.'
+          toast.warn(
+            `Error in item ${i + 1}: ${!item.quantity
+              ? 'Quantity is required.'
+              : !item.UOM
+                ? 'Unit of Measure is required.'
+                : 'Required by date is required.'
             }`
           );
           return true; // Indicate that errors exist
@@ -429,7 +447,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             name="purpose"
             label={t('Purpose')}
             disabled={isViewOnly}
-            list={['purchase', 'Material Transfer', 'Material Issue', 'Manufacture', 'Customer Provided']}
+            list={['Purchase', 'Material Transfer', 'Material Issue', 'Manufacture', 'Customer Provided']}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option || ''}
             value={watch('purpose') || ''}
@@ -458,7 +476,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         <Grid item xs={6} md={3}>
           <CustomDatePicker
             name="required_by"
-            label={t('Required By')}
+            label={t('Required Date')}
             disabled={isViewOnly}
             readonly={isViewOnly}
             selected={watch('required_by')}
@@ -554,22 +572,23 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
 
-        {!isViewOnly && (
-          <Grid item xs={12}>
-            <Button
-              type="button"
-              variant="outlined"
-              color="primary"
-              onClick={() => {
-                setOpenModal(true);
-              }}
-              size="small"
-              startIcon={<Add sx={{ fontSize: '1.25rem' }} />}
-            >
-              Item
-            </Button>
-          </Grid>
-        )}
+
+        <Grid item xs={12}>
+          <MuiSubmitBtn
+            text="Item"
+            variant="text"
+            disabled={isViewOnly}
+            type="button"
+            width="7rem"
+            height="2.3rem"
+            startIcon={<Add />}
+            onClick={() => {
+              setOpenModal(true);
+            }}
+          />
+
+        </Grid>
+
         {!isViewOnly && (
           <Grid item xs={12} textAlign="right">
             <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
@@ -578,32 +597,31 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           </Grid>
         )}
 
-        {id && (
-          <Grid item xs={12}>
-            <AccordionStyle>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <HeadTitle>Comments & Logs</HeadTitle>
-              </AccordionSummary>
-              <AccordionDetails>
-                {!isViewOnly && (
-                  <MuiTextField
-                    name="comment"
-                    label={t('Comment')}
-                    rows={3}
-                    disabled={isViewOnly}
-                    changehandler={() => setIsDraft(true)}
-                    multiline={true}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                )}
-                <LogsComponent logsData={singleMtReq?.log || []} />
-              </AccordionDetails>
-            </AccordionStyle>
-          </Grid>
-        )}
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>Comments & Logs</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              {!isViewOnly && (
+                <MuiTextField
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  disabled={isViewOnly}
+                  changehandler={() => setIsDraft(true)}
+                  multiline={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              )}
+              {id && <LogsComponent logsData={singleMtReq?.log || []} />}
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+
       </Grid>
       {openModal && (
         <AddNewRowMaterialRequest openModal={openModal} setIsDraft={setIsDraft} setOpenModal={setOpenModal} />

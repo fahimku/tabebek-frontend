@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux"
-import {  AddProductMaterialRequestQuotation, GetMaterialRequestRequstQuotation } from "../config/RequestQuotationApi";
+import { AddProductMaterialRequestQuotation, GetMaterialRequestRequstQuotation } from "../config/RequestQuotationApi";
 import { IconButton } from "@mui/material";
 import { AddBox } from "@mui/icons-material";
 import DataTable from "react-data-table-component";
@@ -16,12 +16,12 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
 
     const { materialList } = useSelector(state => state.RequestQuotationSlice);
 
-    const [rowsPerPage, setRowsPerPage] = useState(10); 
-        const [page1, setPage1] = useState(0);
-        const [loading, setLoading] = useState(false);
-    
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [page1, setPage1] = useState(0);
+    const [loading, setLoading] = useState(false);
+
     const body = {
-        "start_point":page1,
+        "start_point": page1,
         "limit": rowsPerPage,
         "code": "",
         "target_warehouse_id": "",
@@ -31,53 +31,53 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
         "transaction_date": "",
         "user_id": ""
     }
-    
-        const fetchList = () => {
-            dispatch(GetMaterialRequestRequstQuotation(body))
-                .unwrap()
-                .then(({ data }) => {
-                    if (data?.success) {
-                        setLoading(false);
-                    }
-                })    
-        }
-    
-        useEffect(() => {
-            setLoading(true);
-            fetchList();
-        }, [page1, rowsPerPage])
-        
-    
-    
-         const handlePageChange = useCallback((page) => {
-            body.start_point = page - 1;
-            fetchList();
-          }, []);
-        
-          const handlePerRowsChange = useCallback((newPerPage, page) => {
-            page = 0;
-            body.start_point = 0;
-            body.limit = newPerPage;
-            setRowsPerPage(newPerPage);
-            fetchList();
-          }, []);
-        
-    
-       
-   
+
+    const fetchList = () => {
+        dispatch(GetMaterialRequestRequstQuotation(body))
+            .unwrap()
+            .then(({ data }) => {
+                if (data?.success) {
+                    setLoading(false);
+                }
+            })
+    }
+
+    useEffect(() => {
+        setLoading(true);
+        fetchList();
+    }, [page1, rowsPerPage])
+
+
+
+    const handlePageChange = useCallback((page) => {
+        body.start_point = page - 1;
+        fetchList();
+    }, []);
+
+    const handlePerRowsChange = useCallback((newPerPage, page) => {
+        page = 0;
+        body.start_point = 0;
+        body.limit = newPerPage;
+        setRowsPerPage(newPerPage);
+        fetchList();
+    }, []);
+
+
+
+
     const handleAddMaterialRequest = (row) => {
         dispatch(AddProductMaterialRequestQuotation(row?.id))
         setIsDraft(true)
         setOpenProductMaterialModal(false)
     }
-    
+
     const tableColumns = [
         {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 || "-"}` || "-",
-            width:"6rem"
+            selector: (row) => `MR - ${row?.code}` || "-",
+            width: "6rem"
         },
         {
             name: "Purpose",
@@ -108,30 +108,30 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
         }
     ]
 
-  return (
-      <DataTable
-          title={" "}
-          data={materialList?.data}
-          columns={tableColumns}
-          pagination
-          progressPending={loading}
-          paginationComponent={DataTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={materialList?.total_rows}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          fixedHeaderScrollHeight="75vh"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-      />
-  )
+    return (
+        <DataTable
+            title={" "}
+            data={materialList?.data}
+            columns={tableColumns}
+            pagination
+            progressPending={loading}
+            paginationComponent={DataTablePagination}
+            progressComponent={<LinearIndeterminate />}
+            paginationServer
+            paginationTotalRows={materialList?.total_rows}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+        />
+    )
 }
 
 export default AddNewMaterialTable

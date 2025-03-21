@@ -23,6 +23,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       status: false,
       is_allow_colour: false,
       is_blink: false,
+      is_consultation: false
     },
   });
 
@@ -32,6 +33,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('status', !updateData.status);
       setValue('color', updateData.colour);
       setValue('is_allow_colour', updateData.is_allow_colour || false);
+      setValue('is_consultation', updateData.is_consultation || false);
       setValue('is_blink', updateData?.is_blink || false);
       setValue('font_colour', updateData.font_colour || '');
     }
@@ -49,6 +51,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       module: '',
       section: 'Service Type',
       is_allow_colour: data?.is_allow_colour || false,
+      is_consultation: data?.is_consultation || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
       is_consumed: "",
@@ -132,6 +135,18 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             <MuiCheckBox
               name="is_allow_colour"
               label={t('Allow Color?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
+        </Grid>
+        <Grid item xs={12}>
+          <FormGroup>
+            <MuiCheckBox
+              name="is_consultation"
+              label={t('Is Consultation')}
               control={control}
               rules={{
                 required: false,
