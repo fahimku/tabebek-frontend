@@ -768,126 +768,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     }
   }, [hasAccess]);  
 
-  // const printRef = useRef();
-  const [isReadyToPrint, setIsReadyToPrint] = useState(false);
-
-  const handleOpen = (row) => {
-    setIsReadyToPrint(true);
-    // dispatch(ViewPatientIDTemplate(row?.id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //       setInvoiceData(data.data);
-    //       
-    //     }
-    //   });
-  };
-
-  useEffect(() => {
-    if (isReadyToPrint) {
-      // handlePrint();
-    }
-  }, [isReadyToPrint]);
-
-  const handlePrint = useReactToPrint({
-    content: () => printRef.current,
-    documentTitle: userData?.name,
-    pageStyle: `
-          @page {
-            margin-top: 0; /* Removes the default header margin */
-            margin-bottom: 20mm; /* Keeps space for the footer */
-            margin-left: 20mm; /* Optional: Adjust as needed */
-            margin-right: 20mm; /* Optional: Adjust as needed */
-          }
-          body {
-            margin: 0; /* Ensure body has no margin */
-            -webkit-print-color-adjust: exact; /* Preserve colors in print */
-          }
-        `,
-    onAfterPrint: () => {
-      // Reset isReadyToPrint to false after the print dialog is closed
-      setIsReadyToPrint(false);
-    },
-  });
-
-  const PrintForm = React.forwardRef((props, ref) => {
-    const templateData = props?.invoice;
-    const printedName = props?.printedName;
-    const data = props?.data;
-
-    useEffect(() => {
-      const style = document.createElement("style");
-      style.type = "text/css";
-      style.textContent = `
-            @media print {
-              body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                font-size: 12px;
-                line-height: 1.6;
-              }
-      
-              .print-container {
-                padding: 20px;
-                margin: 0 auto;
-                width: 90%;
-                position: relative;
-              }
-      
-              button,
-              .MuiIconButton-root,
-              .MuiModal-root {
-                
-              }
-      
-              .page-break {
-                page-break-before: always;
-                margin-top: 20px;
-                margin-bottom: 20px;
-              }
-      
-              @page {
-                margin-top: 0mm; /* Removes the default header */
-                margin-bottom: 20mm; /* Leaves space for footer */
-                margin-left: 0mm;
-                margin-right: 0mm;
-                padding-top: 20mm;
-              }
-      
-              @page:first {
-                margin-top: 0mm; /* Remove top margin on the first page */
-                padding-top: 0mm;
-              }
-                
-            }
-          `;
-      document.head.appendChild(style);
-
-      return () => {
-        document.head.removeChild(style);
-      };
-    }, []);
-
-    return (
-      <div ref={ref} className="print-container">
-        {/* <TemplatePDFPrint templateData={templateData} printedName={printedName} /> */}
-        <h3>Notes</h3>
-        <Box
-          className="longtext-box"
-            dangerouslySetInnerHTML={{
-              __html: data?.title // Ensure it's a string
-                .replace(/\n\n\n\n/g, '<br><br><br><br>')
-                .replace(/\n\n\n/g, '<br><br><br>')
-                .replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                .replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                .replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
-            }}
-          />
-      </div>
-    );
-  });
-
   const patientTreatmentList = [
     {
       title: 'Vital Signs',
@@ -942,7 +822,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'complaint',
       role: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceCCHPI
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -955,7 +836,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             }}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -963,7 +844,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceInvestigation
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
@@ -971,14 +853,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             printedName={userData?.name}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
-    // {
-    //   title: 'Prescription Medicine',
-    //   to: 'presc-medic',
-    //   role: clinical_prescription_medicine_module?.view,
-    // },
     {
       title: 'Final Diagnosis',
       to: 'diagnosis',
@@ -1000,7 +877,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           {/* <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -1011,10 +889,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             invoice={SingleAptClinicObj}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             data={selectedTemplateForm || []}
-            // isPrintAll={true}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
       
     },
@@ -1090,7 +967,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
-
     {
       title: 'Documents',
       to: 'documents',
@@ -1102,23 +978,28 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'comments',
       role: clinical_comments?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceComments
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={doctor_clinic_comments}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
-
     {
       title: 'Consent Forms',
       to: 'consent-forms',
       role: clinical_consent_forms?.view, // change the permission
       print: <></>,
     },
+    // {
+    //   title: 'Prescription Medicine',
+    //   to: 'presc-medic',
+    //   role: clinical_prescription_medicine_module?.view,
+    // },
   ];
 
   const toggleSidebar = () => {
