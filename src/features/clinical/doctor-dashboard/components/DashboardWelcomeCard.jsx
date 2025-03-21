@@ -1,7 +1,14 @@
 import { Box, Typography } from '@mui/material';
 import React from 'react';
 import ProgressBarAppt from './ProgressBarAppt';
-import { DoctorImg } from "src/constants/images.js"
+import { DoctorImg } from "src/constants/images.js";
+
+const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+};
 
 const DashboardWelcomeCard = () => {
     return (
@@ -11,7 +18,7 @@ const DashboardWelcomeCard = () => {
                 <Box sx={welcomeStyle}>
                     <Box>
                         <Typography variant="h6" sx={{ fontWeight: 500 }}>
-                            Good Morning,
+                            {getGreeting()},
                         </Typography>
                         <Typography variant="h5" sx={{ typography: { xs: 'h6', sm: 'h5' } }}>
                             Dr. Tabebek admin
@@ -19,7 +26,7 @@ const DashboardWelcomeCard = () => {
                     </Box>
                     <Box sx={{ mt: { xs: 1, sm: 2 } }}>
                         <Typography variant="subtitle1" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-                            You have 6 Appointment today
+                            You have 6 Appointments today
                         </Typography>
                         <ProgressBarAppt progressValue={40} />
                     </Box>
@@ -46,7 +53,7 @@ const cardWrapper = {
     justifyContent: "space-between",
     flexDirection: { xs: "column", md: "row" },
     overflow: 'visible'
-}
+};
 
 const imageContainer = {
     position: 'absolute',
@@ -56,14 +63,14 @@ const imageContainer = {
     width: { xs: '150px', sm: '200px', md: '250px' },
     zIndex: 1,
     mx: 'auto'
-}
+};
 
 const imageStyle = {
     height: '100%',
     width: '100%',
     objectFit: 'contain',
     maxWidth: '100%'
-}
+};
 
 const dispalyFlex = {
     display: 'flex',
@@ -72,7 +79,7 @@ const dispalyFlex = {
     ml: { xs: 2, md: 4 },
     width: { xs: '100%', md: "60%" },
     pr: { xs: 2, md: 0 }
-}
+};
 
 const welcomeStyle = {
     display: 'flex',

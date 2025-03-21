@@ -71,7 +71,7 @@ const inReferrlView = (
     >
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Typography variant="h6">02</Typography>
-            <Typography variant="subtitle1">In Referral</Typography>
+            <Typography variant="subtitle1">Referrals</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, cursor: 'pointer' }}>
                 <Typography variant="body1" sx={{ color: (t) => t.palette.grey[600], fontSize: 12, fontWeight: 600 }}>
                     View Details

@@ -87,7 +87,7 @@ const staticOverviewData = [
     {
         id: 1,
         number: 63,
-        title: "Total Consulations",
+        title: "Total consultations",
         imgSrc: totalpatientImg
     },
     {

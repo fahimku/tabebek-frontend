@@ -161,14 +161,14 @@ const CashInvoice = () => {
   var invNumber = SOInvData?.performa_number || SOInvData?.invoice_number || SOInvData?.draft_number || '';
   if (invType === 'Insurance') {
     var title = state?.section === 'Proforma' ? 'Proforma' : 'Insurance';
-    invTitle = `${title}${t(' Invoice')} - ${invNumber}`;
+    invTitle = `${id ? `${title}${t(' Invoice')} - ${invNumber}` : `${title}${t(' Invoice')}`}`;
   } else if (invType === 'Credit') {
     invTitle = t(
       viewOnly
         ? `${t('Credit Invoice')} - ${invNumber}`
         : id
           ? `${t('Credit Invoice')} - ${invNumber}`
-          : `${t('Credit Invoice')} - ${invNumber}`
+          : `${t('Credit Invoice')}`
     );
   } else if (invType === 'Cash') {
     invTitle = t(
@@ -176,7 +176,7 @@ const CashInvoice = () => {
         ? `${t('cash_invoice')} - ${invNumber}`
         : id
           ? `${t('cash_invoice')} - ${invNumber}`
-          : `${t('cash_invoice')} - ${invNumber}`
+          : `${t('cash_invoice')}`
     );
   } else {
     invTitle = t(viewOnly ? '' : id ? '' : `${t('cash_invoice')} - ${invNumber}`);
@@ -210,19 +210,26 @@ const CashInvoice = () => {
             ))}
           </Tabs>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <IconButton size="small" color="primary">
-              <HtmlTooltip
-                title={
-                  <Typography variant="caption" color="textSecondary">
-                    This verification is an internal verification of invoices before reporting it to ZATCA
-                  </Typography>
-                }
-              >
-                <Info fontSize="small" />
-              </HtmlTooltip>
-            </IconButton>
-            {SOInvData?.verify_status && <ZatcaStatus zatca_status={'Verified'} status="Success" />}
-            {!SOInvData?.verify_status && <ZatcaStatus zatca_status={'Not Verified'} status="" />}
+            {' '}
+            {SOInvData?.invoice_status === 'Approved' && (
+              <IconButton size="small" color="primary">
+                <HtmlTooltip
+                  title={
+                    <Typography variant="caption" color="textSecondary">
+                      This verification is an internal verification of invoices before reporting it to ZATCA
+                    </Typography>
+                  }
+                >
+                  <Info fontSize="small" />
+                </HtmlTooltip>
+              </IconButton>
+            )}
+            {SOInvData?.verify_status && SOInvData?.invoice_status === 'approved' && (
+              <ZatcaStatus zatca_status={'Verified'} status="Success" />
+            )}
+            {!SOInvData?.verify_status && SOInvData?.invoice_status === 'approved' && (
+              <ZatcaStatus zatca_status={'Not Verified'} status="" />
+            )}
             {SOInvData?.invoice_status === 'Approved' && !SOInvData?.verify_status && (
               <Tooltip title=" Mark  as verify">
                 <MIconButton color="primary" onClick={handleVerify}>

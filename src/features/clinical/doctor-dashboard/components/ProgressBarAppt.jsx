@@ -11,7 +11,7 @@ const ProgressBarAppt = () => {
                 value={progressValue}
                 variant="determinate"
                 sx={{
-                    height: 15,
+                    height: 20,
                     borderRadius: 3,
                     width: "400px",
                     mt: 1,
@@ -35,13 +35,13 @@ const ProgressBarAppt = () => {
                 alignItems="center"
                 sx={{ transform: "translate(-50%, -50%)", px: 1 }}
             >
-                <Typography variant="caption" color="white" sx={{ fontSize: "10px", textAlign: "center", ml: `${progressValue / 2.5}%` }}>
+                <Typography variant="caption" color="white" sx={{ fontSize: "12px", textAlign: "center", ml: `${progressValue / 2.5}%` }}>
                     {progressValue}%
                 </Typography>
 
                 {/* Unfilled Percentage (Right) */}
                 {remainingValue > 11 && (
-                    <Typography variant="caption" color="secondary" sx={{ fontSize: "10px", textAlign: "center", mr: `${remainingValue / 2.5}%` }} >
+                    <Typography variant="caption" color="secondary" sx={{ fontSize: "12px", textAlign: "center", mr: `${remainingValue / 2.5}%` }} >
                         {remainingValue}%
                     </Typography>
                 )}

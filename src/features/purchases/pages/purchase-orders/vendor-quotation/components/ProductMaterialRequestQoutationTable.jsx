@@ -9,13 +9,13 @@ import { getFixedAmount } from "src/constants/helper";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table"
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from "src/services/shared/sharedStyle";
 import { fNumber } from "src/utils/formatNumber";
-import {  handleAddProductVendorQoutation, RemoveItems } from "../config/VendorQoutationSlice";
+import { handleAddProductVendorQoutation, RemoveItems } from "../config/VendorQoutationSlice";
 
-const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
+const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly }) => {
     const dispatch = useDispatch();
     const { productMaterialRequestQoutationVendor } = useSelector(state => state.VendorQoutationSlice);
     const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-      const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
+    const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
     console.log(userData?.user_settings);
     const handleQty = (index, newValue) => {
         dispatch(handleAddProductVendorQoutation({
@@ -32,13 +32,13 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             check: "PRICE", newValue, index
         }));
         setIsDraft(true);
-    } 
+    }
 
     const handleDiscAmount = (index, newValue) => {
         if (newValue < 0) return;
 
         dispatch(handleAddProductVendorQoutation({
-            check: "DISC_AMT", index, newValue,userMaxDisc,
+            check: "DISC_AMT", index, newValue, userMaxDisc,
         }));
         setIsDraft(true);
     }
@@ -60,7 +60,7 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             name: "Code",
             sortable: false,
             omit: false,
-            selector:(row) => row?.code || "-"
+            selector: (_, index) => `Item - ${index + 1}` || "-"
         },
         {
             name: "Type",
@@ -72,7 +72,7 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             name: "Desc.",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.product_name ?? "-"} ` ||"-"
+            selector: (row) => `${row?.product_name ?? "-"} ` || "-"
         },
         {
             name: "Price",
@@ -101,36 +101,36 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             ],
         },
         {
-              name: 'Qty',
-              sortable: false,
-              omit: false,
-              selector: (row) => row?.quantity || 1,
+            name: 'Qty',
+            sortable: false,
+            omit: false,
+            selector: (row) => row?.quantity || 1,
             cell: (row, index) => {
                 return (
-                  <TableInputWrapper>
-                    <MuiTextField
-                      inputValue={Math.round(row?.quantity)}
+                    <TableInputWrapper>
+                        <MuiTextField
+                            inputValue={Math.round(row?.quantity)}
                             type="number"
                             disabled={isViewOnly}
-                      changehandler={(newValue) => handleQty(index, newValue)}
-                    />
-                  </TableInputWrapper>
+                            changehandler={(newValue) => handleQty(index, newValue)}
+                        />
+                    </TableInputWrapper>
                 )
-              },
-              conditionalCellStyles: [
+            },
+            conditionalCellStyles: [
                 {
-                  when: (row) => row?.quantity,
-                  style: {
-                    padding: '0',
-                  },
+                    when: (row) => row?.quantity,
+                    style: {
+                        padding: '0',
+                    },
                 },
-              ],
-            },
+            ],
+        },
         {
-              name: 'Gross',
-              sortable: false,
-              selector: (row) => fNumber(row?.gross_amount) || 0,
-            },
+            name: 'Gross',
+            sortable: false,
+            selector: (row) => fNumber(row?.gross_amount) || 0,
+        },
         {
             name: 'Discount',
             sortable: false,
@@ -176,20 +176,20 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             ],
         },
         {
-              name: 'VAT %',
-              sortable: false,
-              selector: (row) => fNumber(row?.vat) || 0,
-            },
-            {
-              name: 'VAT Amt.',
-              sortable: false,
-              selector: (row) => fNumber(row?.vat_amount) || 0,
-            },
+            name: 'VAT %',
+            sortable: false,
+            selector: (row) => fNumber(row?.vat) || 0,
+        },
         {
-              name: 'Net Amt.',
-              sortable: false,
-              selector: (row) => fNumber(row?.net_amount) || 0,
-            },
+            name: 'VAT Amt.',
+            sortable: false,
+            selector: (row) => fNumber(row?.vat_amount) || 0,
+        },
+        {
+            name: 'Net Amt.',
+            sortable: false,
+            selector: (row) => fNumber(row?.net_amount) || 0,
+        },
         {
             name: <IconButton disabled={isViewOnly}>
                 <Settings />
@@ -202,15 +202,15 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             )
         }
     ]
-  return (
-      <Box sx={tableInputStyle}>
-          <StyledDataTable
-              title={""}
-              data={productMaterialRequestQoutationVendor}
-              columns={tableColumns}
-          />
-      </Box>
-  )
+    return (
+        <Box sx={tableInputStyle}>
+            <StyledDataTable
+                title={""}
+                data={productMaterialRequestQoutationVendor}
+                columns={tableColumns}
+            />
+        </Box>
+    )
 }
 
 export default ProductMaterialRequestQoutationTable

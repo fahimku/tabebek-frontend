@@ -170,7 +170,7 @@ const PurchaseOrderFilters = ({ isShowFilters, control, watch, handleSubmit, han
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <CustomDatePicker
             name="required_by"
-            label={t('Required By')}
+            label={t('Required Date')}
             selected={filtersPurchaseOrder.required_by}
             onChange={(newValue) => handleRequiredBy(newValue)}
           />

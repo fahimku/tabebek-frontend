@@ -56,7 +56,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       receipt_amount: 0,
       paid_amount: 0,
       account_date: '',
-      comment:"",
+      comment: "",
       due_date: '',
     },
   });
@@ -130,8 +130,18 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/buying/purchase-bill');
           dispatch(clearItems());
+          if (isDraft) {
+            navigate(`/buying/purchase-bill/${data?.id}`);
+            dispatch(ViewPurchaseBill(data?.id)).unwrap().then(({ data }) => {
+              if (data?.success) {
+                setIsDraft(false)
+              }
+            })
+          } else {
+            navigate(`/buying/purchase-view-bill/${data?.id}`);
+            dispatch(ViewPurchaseBill(data?.id))
+          }
         }
       });
   };

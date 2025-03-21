@@ -6,7 +6,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { printstyles } from 'src/assets/printStyles';
 
-export default function PatientFinanceInfoPrint({ printObj, printedName }) {
+export default function PatientFinanceInfoPrint({ printObj, printedName, endDate, startDate, patientBalanceForward, businessUnitName }) {
   let debitTotal = 0;
   let creditTotal = 0;
   let balanceTotal = 0;
@@ -25,7 +25,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
   const totalDebitPdf = printObj?.tableData?.length > 0 ? printObj?.tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0) : 0;
   const totalCreditPdf = printObj?.tableData?.length > 0 ? printObj?.tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0) : 0;
   const totalBalancePdf = totalCreditPdf - totalDebitPdf; // Or use your balance calculation logic
-
+  const totalbalanceForward = patientBalanceForward?.due_balance - patientBalanceForward?.advance_balance;
 
   return (
     <Document>
@@ -79,6 +79,24 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             <Text style={printstyles.titleEng}>{printObj?.business_unit_information?.name}</Text>
           </View>
         </View>
+        <View style={[printstyles.gridContainer, { marginTop: 0 }]}>
+          <View style={printstyles.col3}>
+            <View style={printstyles.mtb3}>
+              <Text style={printstyles.titleEng1}>
+                From Date / <Text style={printstyles.titleArabic1}>من تاريخ  </Text>
+              </Text>
+              <Text style={printstyles.titleArabic1}>{startDate || "-"}</Text>
+            </View>
+          </View>
+          <View style={printstyles.col3}>
+            <View style={printstyles.mtb3}>
+              <Text style={printstyles.titleEng1}>
+                to Date / <Text style={printstyles.titleArabic1}>إلي تاريخ  </Text>
+              </Text>
+              <Text style={printstyles.titleArabic1}>{endDate || "-"}</Text>
+            </View>
+          </View>
+        </View>
 
         <View style={printstyles.table}>
           <View style={printstyles.tableHeader}>
@@ -115,6 +133,34 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             </View>
           </View>
           <View style={printstyles.tableBody}>
+            {patientBalanceForward && (
+              <View style={printstyles.tableRow}>
+                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{1}</Text>
+                </View>
+                <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{businessUnitName || '-'}</Text>
+                </View>
+                <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{patientBalanceForward?.create_date ? moment(patientBalanceForward?.create_date).format('DD-MM-YYYY') : "-"}</Text>
+                </View>
+                <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>
+                    Balance Forward
+                  </Text>
+
+                </View>
+                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{fNumber(patientBalanceForward?.due_balance)}</Text>
+                </View>
+                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{fNumber(patientBalanceForward?.advance_balance)}</Text>
+                </View>
+                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <Text style={printstyles.titleArabic1}>{totalbalanceForward < 0 ? `(${Math.abs(getFixedAmountBalance(totalbalanceForward))})` : getFixedAmountBalance(totalbalanceForward)}</Text>
+                </View>
+              </View>
+            )}
             {printObj?.tableData?.map((item, index) => {
               // debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
               // balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
@@ -126,7 +172,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
                 <>
                   <View style={printstyles.tableRow} key={item?.id}>
                     <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{index + 1}</Text>
+                      <Text style={printstyles.titleArabic1}>{patientBalanceForward ? index + 2 : index + 1}</Text>
                     </View>
                     <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
                       <Text style={printstyles.titleArabic1}>{item?.business_unit_information?.name || '-'}</Text>

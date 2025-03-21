@@ -223,7 +223,7 @@ const InventoryCategoryMain = () => {
             {level === 0
               ? 'Parent'
               : node?.parent_category_information &&
-                node?.parent_category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']}
+              node?.parent_category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']}
           </TableCell>
           <TableCell align="center">
             <Actions row={node} />
@@ -333,7 +333,7 @@ const InventoryCategoryMain = () => {
                   <TableHead>
                     <TableRow>
                       <TableCell>Name</TableCell>
-                      <TableCell>Arabic Name</TableCell>
+                      <TableCell>Other Name</TableCell>
                       <TableCell>Parent Category</TableCell>
                       <TableCell align="center">Actions</TableCell>
                     </TableRow>

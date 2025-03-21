@@ -10,7 +10,7 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { AddSingleProductPurchaseOrder, GetProductsPurchaseOrder } from '../config/PurchaseOrderApi';
 import { handleAddItemsPurchaseOrder } from '../config/PurchaseOrderSlice';
 
-const AddProductPurchaseOrder = ({setIsDraft}) => {
+const AddProductPurchaseOrder = ({ setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -32,7 +32,7 @@ const AddProductPurchaseOrder = ({setIsDraft}) => {
             .then(({ data }) => {
                 if (data?.success) {
                     setLoading(false);
-                    
+
                 }
             })
     }
@@ -64,7 +64,7 @@ const AddProductPurchaseOrder = ({setIsDraft}) => {
             if (data?.success) {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_PRODUCT",
-                    newValue:data?.data,
+                    newValue: data?.data,
                     index
                 }))
                 setIsDraft(true);
@@ -79,7 +79,7 @@ const AddProductPurchaseOrder = ({setIsDraft}) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `PRDT-${index + 1 ?? "-"}` || "-",
+            selector: (row) => `PRDT-${row?.product_code}` || "-",
             width: "6rem"
         },
         {

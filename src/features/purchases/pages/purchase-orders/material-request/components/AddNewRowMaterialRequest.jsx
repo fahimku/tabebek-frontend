@@ -63,7 +63,7 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal, setIsDraft }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.sfda_code || '-'}`,
+      selector: (row) => `PRDT - ${row?.product_code}` || "-",
     },
     {
       name: t('product_name'),

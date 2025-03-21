@@ -10,12 +10,12 @@ import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/wareh
 import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
 
-const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , setIsDraft}) => {
+const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, setIsDraft }) => {
     const dispatch = useDispatch();
 
     const id = useParams()
 
-    
+
 
     const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -23,45 +23,45 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
     const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
 
 
-    
+
     useEffect(() => {
         if (watch("business_unit_id")) {
             dispatch(GetWarehouseWithBusinessUnit(watch("business_unit_id")?.id))
         }
     }, [watch("business_unit_id")])
-    
 
-   
-    const handleDeleteItem = (row,index) => {
+
+
+    const handleDeleteItem = (row, index) => {
         dispatch(handleDeleteProductMaterialItem(row));
         remove(index)
         setIsDraft(true)
-     }
+    }
     const tableColumns = [
         {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1} .` || "-",
-            width:"3rem"
+            selector: (_, index) => `Item - ${index + 1} ` || "-",
+            width: "6rem"
         },
+
         {
-            name: "Type",
-            sortable: false,
-            omit: false,
-            selector:(row) => `${row?.type}` || "-"
-        },
-        {
-            name: "Item Code",
+            name: "Description",
             sortable: false,
             omit: false,
             selector: (row, index) => {
                 return row?.product_name ?? `${row?.code} - ${row?.purpose}` ?? "-"
             }
         },
-        
         {
-            name: "Required By",
+            name: "Type",
+            sortable: false,
+            omit: false,
+            selector: (row) => `${row?.type}` || "-"
+        },
+        {
+            name: "Required Date",
             sortable: false,
             omit: false,
             cell: (row, index) => (
@@ -89,7 +89,7 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                     control={control}
                 />
             ),
-            width:"12rem"
+            width: "12rem"
         },
         {
             name: "Quantity",
@@ -103,7 +103,7 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                     value={row?.quantity}
                     type="number"
                     onChange={e => {
-                        dispatch(handleAddQuantity({ check:"qty",value:row , qty:e.target.value}))
+                        dispatch(handleAddQuantity({ check: "qty", value: row, qty: e.target.value }))
                         setIsDraft(true)
                         if (id) {
                             dispatch(
@@ -122,13 +122,13 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                         fieldset: {
                             border: 'none',
                         },
-                    
+
                     }}
                     InputLabelProps={{
                         shrink: true,
                     }}
                 />
-            ) 
+            )
         },
         {
             name: "Target Warehouse",
@@ -156,7 +156,7 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                                 )
                             }
                         }}
-                        
+
                         sx={{
                             fieldset: {
                                 border: 'none',
@@ -167,20 +167,20 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                     />
                 )
             },
-            width:"20rem"
+            width: "20rem"
         },
         {
             name: "UOM",
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                return(
+                return (
                     <MuiAutoComplete
                         isTable
                         disabled={isViewOnly}
                         name={`items[${index}].unit_of_measure_id`}
-                        list={ row?.product_variation || row?.reference_information?.product_variation || [] }
-                        getOptionLabel={(option) => option.unit_of_information?.unit_type  ||  option?.unit_type || ""}
+                        list={row?.product_variation || row?.reference_information?.product_variation || []}
+                        getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
                         changehandler={newValue => {
                             setIsDraft(true);
                             if (id) {
@@ -198,15 +198,16 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                         control={control}
 
                     />
-                
-            )},
-            width:"15rem",
+
+                )
+            },
+            width: "15rem",
         },
         {
             name: "Price",
             sortable: false,
             omit: false,
-            selector: (row,index) => (
+            selector: (row, index) => (
                 <TextField
                     name={`items[${index}].price`}
                     type="number"
@@ -246,8 +247,8 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
                 <Settings />
             </IconButton>,
             button: true,
-            selector: (row,index) => (
-                    
+            selector: (row, index) => (
+
                 isViewOnly ? "" : <IconButton IconButton onClick={() => handleDeleteItem(row, index)} >
                     <Delete />
                 </IconButton>
@@ -255,14 +256,14 @@ const ProductMaterialTable = ({control, setValue , watch,isViewOnly , remove , s
         }
     ]
 
-    
 
-  return (
-      <StyledDataTable
-          data={productsMaterialAdded}
-          columns={tableColumns}
-      />
-  )
+
+    return (
+        <StyledDataTable
+            data={productsMaterialAdded}
+            columns={tableColumns}
+        />
+    )
 }
 
 export default ProductMaterialTable

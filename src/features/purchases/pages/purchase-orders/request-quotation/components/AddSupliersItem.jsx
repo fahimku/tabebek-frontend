@@ -17,11 +17,11 @@ const AddSupliersItem = ({ open, close, title, setIsDraft, isViewOnly }) => {
     const dispatch = useDispatch();
 
     const { supliersList } = useSelector(state => state.RequestQuotationSlice)
-    
+
     useEffect(() => {
         const body = { search: "" }
         dispatch(GetSupliersRequestQuotation(body));
-    
+
     }, [])
 
     // console.log(supliersList);
@@ -32,12 +32,12 @@ const AddSupliersItem = ({ open, close, title, setIsDraft, isViewOnly }) => {
     }
 
     const tableColumns = [
-        
+
         {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.code}` || "",
+            selector: (row) => `VEND - ${row?.code}` || "",
         },
         {
             name: "Name",
@@ -60,35 +60,35 @@ const AddSupliersItem = ({ open, close, title, setIsDraft, isViewOnly }) => {
         {
             name: "Action",
             button: true,
-            selector:(row) => (
-                <IconButton onClick={()=>handleAddItem(row)} disabled={isViewOnly} >
+            selector: (row) => (
+                <IconButton onClick={() => handleAddItem(row)} disabled={isViewOnly} >
                     <AddBox />
                 </IconButton>
             )
         }
 
     ]
-  return (
-      <MuiSideModal open={open} title={title} close={close} >
-          <DataTable
-              data={supliersList?.data || []}
-              columns={tableColumns}
-              pagination 
-              paginationComponent={DataTablePagination}
-              paginationTotalRows={supliersList?.total_rows}
-              progressComponent={<LinearIndeterminate />}
-              direction="auto"
-              fixedHeaderScrollHeight="75vh"
-              responsive
-              subHeaderAlign="right"
-              subHeaderWrap
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-    </MuiSideModal>
-  )
+    return (
+        <MuiSideModal open={open} title={title} close={close} >
+            <DataTable
+                data={supliersList?.data || []}
+                columns={tableColumns}
+                pagination
+                paginationComponent={DataTablePagination}
+                paginationTotalRows={supliersList?.total_rows}
+                progressComponent={<LinearIndeterminate />}
+                direction="auto"
+                fixedHeaderScrollHeight="75vh"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+            />
+        </MuiSideModal>
+    )
 }
 
 export default AddSupliersItem

@@ -18,6 +18,7 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
 
   useEffect(() => {
     setValue("paid_status", "All")
+    setValue("transaction_type", "All")
   }, [])
 
   const handleBU = (newValue) => {
@@ -38,6 +39,9 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
   const handlePaidStatus = newValue => {
     setValue("paid_status", newValue)
   }
+  const handleTransactionType = newValue => {
+    setValue("transaction_type", newValue)
+  }
 
 
   const handleFilter = () => {
@@ -45,6 +49,7 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
     body.start_date = watch("start_date") ? moment(watch("start_date")).format("DD-MM-YYYY") : ""
     body.end_date = watch("end_date") ? moment(watch("end_date")).format("DD-MM-YYYY") : ""
     body.paid_status = watch("paid_status") === "All" ? "" : watch("paid_status") || ''
+    body.transaction_type = watch("transaction_type") === "All" ? "" : watch("transaction_type") || ''
     fetchList(body);
   }
 
@@ -76,6 +81,21 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
         // handleKeyDown={handleKeyPress}
         >
           {invoiceTypeList.map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="transaction_type"
+          label={t('Transaction Type')}
+          value={watch("transaction_type")}
+          changeHandler={(newValue) => handleTransactionType(newValue)}
+        // handleKeyDown={handleKeyPress}
+        >
+          {transactionTypeList.map((item) => (
             <MenuItem key={item} value={item}>
               {item}
             </MenuItem>
@@ -118,3 +138,4 @@ const PatientFinInfoFilters = ({ body, fetchList, control, setValue, watch }) =>
 
 export default PatientFinInfoFilters;
 const invoiceTypeList = ['All', 'Paid', 'Unpaid', 'Partially Paid'];
+const transactionTypeList = ['All', 'Receipt', 'Invoice', "Payment", "Credit Note", "Opening Balance", "Transfer Balance"];
