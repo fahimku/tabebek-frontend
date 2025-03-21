@@ -7,11 +7,11 @@ import DataTable from "react-data-table-component";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
 import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
-import {  AddSingleRequestForQoutationVendorQuotation, GetRequestForQoutationVendorQoutation } from "../config/VendorQoutationApi";
+import { AddSingleRequestForQoutationVendorQuotation, GetRequestForQoutationVendorQoutation } from "../config/VendorQoutationApi";
 import moment from "moment";
 import { handleAddProductVendorQoutation } from "../config/VendorQoutationSlice";
 
-const AddNewRequestForQoutationTable = ({watch , setIsDraft}) => {
+const AddNewRequestForQoutationTable = ({ watch, setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -68,7 +68,7 @@ const AddNewRequestForQoutationTable = ({watch , setIsDraft}) => {
             if (data?.success) {
                 dispatch(handleAddProductVendorQoutation({
                     check: "ADD_REQUEST_FOR_QOUTATION",
-                    newValue:data?.data,
+                    newValue: data?.data,
                     index
                 }))
                 setIsDraft(true);
@@ -81,7 +81,7 @@ const AddNewRequestForQoutationTable = ({watch , setIsDraft}) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 || "-"}` || "-",
+            selector: row => `RFQ - ${row?.code}` || "-",
             width: "6rem"
         },
         {
@@ -100,13 +100,13 @@ const AddNewRequestForQoutationTable = ({watch , setIsDraft}) => {
             name: "Required By",
             sortable: false,
             omit: false,
-            selector: row => moment(row?.required_by ).format("DD-MM-YYYY") || "-" || "-"
+            selector: row => moment(row?.required_by).format("DD-MM-YYYY") || "-" || "-"
         },
         {
             name: "Actions",
             button: true,
-            cell: (row,index) => ( 
-                <IconButton onClick={()=> handleAddRequest(row, index)} >
+            cell: (row, index) => (
+                <IconButton onClick={() => handleAddRequest(row, index)} >
                     <AddBox />
                 </IconButton>
             )

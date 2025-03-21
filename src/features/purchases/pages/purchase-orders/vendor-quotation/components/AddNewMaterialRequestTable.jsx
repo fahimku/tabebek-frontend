@@ -10,7 +10,7 @@ import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
 import { AddSingleMaterialRequestVendorQuotation, GetMaterialRequestVendorQuotation } from "../config/VendorQoutationApi";
 import { handleAddProductVendorQoutation } from "../config/VendorQoutationSlice";
 
-const AddNewMaterialRequestTable = ({setIsDraft}) => {
+const AddNewMaterialRequestTable = ({ setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -20,7 +20,7 @@ const AddNewMaterialRequestTable = ({setIsDraft}) => {
     const [page1, setPage1] = useState(0);
     const [loading, setLoading] = useState(false);
 
-    const body = {  
+    const body = {
         "start_point": page1,
         "limit": rowsPerPage,
         "code": "",
@@ -62,7 +62,7 @@ const AddNewMaterialRequestTable = ({setIsDraft}) => {
         fetchList();
     }, []);
 
-    const handleAddMaterialRequest = (row,index) => {
+    const handleAddMaterialRequest = (row, index) => {
         dispatch(AddSingleMaterialRequestVendorQuotation(row?.id)).unwrap().then(({ data }) => {
             console.log(data?.data)
             if (data?.success) {
@@ -82,7 +82,7 @@ const AddNewMaterialRequestTable = ({setIsDraft}) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 || "-"}` || "-",
+            selector: row => `MR - ${row?.code}` || "-",
             width: "6rem"
         },
         {
@@ -106,8 +106,8 @@ const AddNewMaterialRequestTable = ({setIsDraft}) => {
         {
             name: "Actions",
             button: true,
-            cell: (row,index) => (
-                <IconButton onClick={()=> handleAddMaterialRequest(row,index)}>
+            cell: (row, index) => (
+                <IconButton onClick={() => handleAddMaterialRequest(row, index)}>
                     <AddBox />
                 </IconButton>
             )

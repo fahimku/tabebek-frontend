@@ -1,10 +1,10 @@
-import React, { useEffect,  useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -14,24 +14,27 @@ import SupliersTable from './SupliersTable';
 import AddSupliersItem from './AddSupliersItem';
 import AddProductMaterialRequest from './AddProductMaterialRequest';
 import ProductMaterialTable from './ProductMaterialTable';
-import {  getToday } from 'src/constants/helper';
+import { getToday } from 'src/constants/helper';
 import moment from 'moment';
 import { CreateRequestquotation, UpdateRequestQuotation, ViewSingleDraftRequestQuotation } from '../config/RequestQuotationApi';
-import { handleClearAdded, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice';
+import { handleClearAdded, handleCreateRFQFromMR, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice';
 import { toast } from 'react-toastify';
 import RequestQoutationLogs from './LogsComponent';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { GetSingleMaterialRequest } from "../../material-request/config/MaterialRequestApi"
 
 
-
-const RequestQuotationDetails = ({isViewOnly}) => {
-
-
+const RequestQuotationDetails = ({ isViewOnly }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const { suppliersAdded, productsMaterialAdded, singleRequestQuotation, activityLogs } = useSelector(state => state.RequestQuotationSlice)
-  const { userData } = useSelector((state) => state.AuthSlice); 
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleMtReq } = useSelector((state) => state.MaterialRequestSlice);
+
+  const { state } = useLocation();
+
 
 
   const [isDraft, setIsDraft] = useState(false);
@@ -46,7 +49,7 @@ const RequestQuotationDetails = ({isViewOnly}) => {
 
   const { id } = useParams();
 
-  const { handleSubmit, control, formState : {errors}, setValue, reset, watch, register } = useForm({
+  const { handleSubmit, control, formState: { errors }, setValue, reset, watch, register } = useForm({
     defaultValues: {
       code: 'code',
       date: getToday(),
@@ -64,66 +67,88 @@ const RequestQuotationDetails = ({isViewOnly}) => {
       comment: '',
       vendors: [
         {
-          vendor_id:""
+          vendor_id: ""
         }
       ],
       items: [
         {
           id: "",
           product_id: "",
-          reference_section:"", 
+          reference_section: "",
           material_request_id: "",
-          material_request_item_id:"",
+          material_request_item_id: "",
           reference_section: "",
           required_by: "",
           quantity: 0,
           target_warehouse_id: "",
           unit_of_measure_id: "",
-          price:0
+          price: 0
         }
       ]
     },
   });
   const { remove } = useFieldArray({
-      control,
-      name: 'items',
-    });
+    control,
+    name: 'items',
+  });
 
   useEffect(() => {
     setOriginalData(productsMaterialAdded);
-    
-      if (id) {
-        dispatch(ViewSingleDraftRequestQuotation(id))
-          .unwrap()
-          .then(({ data : {success, data} }) => {
-            if (success) {
-              const vendors = data?.vendors.map(vendor => ({ vendor_id: vendor.vendor_id, id:vendor?.id }));
-              setValue("business_unit_id", data?.business_unit_information);
-              setValue("date", data?.request_date);
-              setValue("required_by", data?.required_by);
-              setValue("vendors", vendors);
-              data?.items.map((item, index) => {
-                setValue(`items[${index}].id`,item?.id)
-                setValue(`items[${index}].required_by`,item.required_by);
-                setValue(`items[${index}].quantity`, item.quantity);
-                setValue(`items[${index}].type`, item?.reference_section);
-                setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
-                setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
-                setValue(`items[${index}].product_id`, item?.product_id);
-                setValue(`items[${index}].material_request_id`, item?.material_request_id);
-                setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
-                setValue(`items[${index}].reference_section`, item?.reference_section);
-                setValue(`items[${index}].price`, item?.price);
-              })
-            }
-          })
-      } else {
 
-        reset();
-        dispatch(handleClearAdded())
-      }
-  }, []);
-  
+    if (id) {
+      dispatch(ViewSingleDraftRequestQuotation(id))
+        .unwrap()
+        .then(({ data: { success, data } }) => {
+          if (success) {
+            const vendors = data?.vendors.map(vendor => ({ vendor_id: vendor.vendor_id, id: vendor?.id }));
+            setValue("business_unit_id", data?.business_unit_information);
+            setValue("date", data?.request_date);
+            setValue("required_by", data?.required_by);
+            setValue("vendors", vendors);
+            data?.items.map((item, index) => {
+              setValue(`items[${index}].id`, item?.id)
+              setValue(`items[${index}].required_by`, item.required_by);
+              setValue(`items[${index}].quantity`, item.quantity);
+              setValue(`items[${index}].type`, item?.reference_section);
+              setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
+              setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
+              setValue(`items[${index}].product_id`, item?.product_id);
+              setValue(`items[${index}].material_request_id`, item?.material_request_id);
+              setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
+              setValue(`items[${index}].reference_section`, item?.reference_section);
+              setValue(`items[${index}].price`, item?.price);
+            })
+          }
+        })
+    } else if (state?.material_id) {
+      dispatch(GetSingleMaterialRequest(state?.material_id)).unwrap().then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleCreateRFQFromMR(data?.data));
+          setValue("business_unit_id", data?.data?.business_unit_information);
+          setValue("required_by", data?.data?.required_by || "")
+          data?.data?.items.map((item, index) => {
+            setValue(`items[${index}].id`, item?.id)
+            setValue(`items[${index}].required_by`, item.required_by);
+            setValue(`items[${index}].quantity`, item.quantity);
+            setValue(`items[${index}].type`, item?.reference_section);
+            setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
+            setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
+            setValue(`items[${index}].product_id`, item?.reference_information?.id);
+            setValue(`items[${index}].material_request_id`, '');
+            setValue(`items[${index}].material_request_item_id`, '')
+            setValue(`items[${index}].reference_section`, item?.reference_section);
+            setValue(`items[${index}].price`, item?.price);
+          })
+        }
+      })
+    } else {
+
+      reset();
+      dispatch(handleClearAdded())
+    }
+  }, [id]);
+
+  console.log(watch("items"))
 
   useEffect(() => {
     productsMaterialAdded?.map((item, index) => {
@@ -134,14 +159,18 @@ const RequestQuotationDetails = ({isViewOnly}) => {
         setValue(`items[${index}].price`, item?.type !== "Product" && item?.price !== null ? item.price : 0);
       }
     })
-  },[productsMaterialAdded?.length])
+  }, [productsMaterialAdded?.length])
 
- 
-  
+
+  console.log({
+    productsMaterialAdded
+  })
+
+
   const handleAddNewItems = () => {
     const businessUnitId = watch("business_unit_id"); // Get business unit ID
     const items = watch("items") || []; // Watch items array
-    const allFieldsFilled = items.every((item,index) => {
+    const allFieldsFilled = items.every((item, index) => {
       return (
         productsMaterialAdded[index]?.quantity > 0 &&
         item.target_warehouse_id &&
@@ -158,7 +187,7 @@ const RequestQuotationDetails = ({isViewOnly}) => {
       return;
     }
 
-    setOpenProductMaterialModal(true); 
+    setOpenProductMaterialModal(true);
   };
   const handleAddUpdate = (data) => {
     if (suppliersAdded.length === 0) {
@@ -212,22 +241,35 @@ const RequestQuotationDetails = ({isViewOnly}) => {
               : productsMaterialAdded[index]?.reference_information?.id),
           material_request_id: item?.material_request_id || productsMaterialAdded[index].material_id || "",
           material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
-          reference_section:item?.type || productsMaterialAdded[index].type, 
+          reference_section: item?.type || productsMaterialAdded[index].type,
           required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
           quantity: productsMaterialAdded[index].quantity || "",
           target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
-          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? item?.unit_of_measure_id?.id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.id ,
+          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? item?.unit_of_measure_id?.id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.id,
           price: productsMaterialAdded[index].price || ""
         }))
       },
+
     };
+
+
     dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           dispatch(handleClearAdded())
           handleStatus(isDraft ? "Draft" : "Approved")
-          navigate("/buying/request-for-quotation")
+          if (isDraft) {
+            navigate(`/buying/request-for-quotation/${data?.id}`);
+            dispatch(ViewSingleDraftRequestQuotation(data?.id)).unwrap().then(({ data }) => {
+              if (data?.success) {
+                setIsDraft(false)
+              }
+            })
+          } else {
+            navigate(`/buying/request-for-quotation-view/${data?.id}`);
+            dispatch(ViewSingleDraftRequestQuotation(data?.id))
+          }
         }
       })
   };
@@ -303,11 +345,11 @@ const RequestQuotationDetails = ({isViewOnly}) => {
             }}
           />
         </Grid>
-        
+
         <Grid item xs={6} md={3}>
           <CustomDatePickerFrmHok
             name="required_by"
-            label={t('Required By')}
+            label={t('Required Date')}
             disabled={isViewOnly}
             selected={watch("required_by")}
             onChange={newValue => {
@@ -338,20 +380,39 @@ const RequestQuotationDetails = ({isViewOnly}) => {
             <HeadTitle>{t('Vendors')}</HeadTitle>
           </TitleWrapper>
 
-          <SupliersTable isViewOnly={isViewOnly} setIsDraft={setIsDraft}  setValue={setValue} tableData={suppliersAdded} />
-          {!isViewOnly && <Button onClick={() => setOpenSuppliesModal(true)} size="small" sx={{ mt: 1 }} variant="outlined" startIcon={<Add />} >
+          <SupliersTable isViewOnly={isViewOnly} setIsDraft={setIsDraft} setValue={setValue} tableData={suppliersAdded} />
+          {!isViewOnly && <Box sx={{ mt: 2, ml: -1 }} >
+            <MuiSubmitBtn
+              text="Row"
+              variant="text"
+              type="button"
+              width="7rem"
+              height="2.3rem"
+              startIcon={<Add />}
+              onClick={() => setOpenSuppliesModal(true)}
+            /></Box>}
+          {/* {!isViewOnly && <Button onClick={() => setOpenSuppliesModal(true)} size="small" sx={{ mt: 1 }} variant="outlined" startIcon={<Add />} >
             Add Row
-          </Button>}
+          </Button>} */}
         </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
           <ProductMaterialTable isViewOnly={isViewOnly} setIsDraft={setIsDraft} remove={remove} errors={errors} setValue={setValue} register={register} control={control} watch={watch} />
-            
-          {!isViewOnly && <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
+          {!isViewOnly && <Box sx={{ mt: 2, ml: -1 }} >
+            <MuiSubmitBtn
+              text="Item"
+              variant="text"
+              type="button"
+              width="7rem"
+              height="2.3rem"
+              startIcon={<Add />}
+              onClick={handleAddNewItems}
+            /></Box>}
+          {/* {!isViewOnly && <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
             Add New
-          </Button>}
+          </Button>} */}
         </Grid>
         <AddProductMaterialRequest
           watch={watch}
@@ -409,8 +470,8 @@ const RequestQuotationDetails = ({isViewOnly}) => {
         </Grid>
       </Grid>
       <AddSupliersItem setIsDraft={setIsDraft} open={openSuppliesModal} isViewOnly={isViewOnly} close={() => setOpenSuppliesModal(false)} title="Vendors" />
-      
-      
+
+
     </>
   );
 };

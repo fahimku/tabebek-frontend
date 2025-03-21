@@ -5,6 +5,7 @@ const WaitingAppointmentSlice = createSlice({
   name: 'WaitingAppointment',
   initialState: {
     WaitingAppointmentsList: [],
+    activityLogs: [],
     WaitingAppointmentFilters: {
       start_date: '',
       end_date: '',
@@ -33,6 +34,15 @@ const WaitingAppointmentSlice = createSlice({
         type: '',
         class_recurring_id: '',
       };
+    },
+    handleWaitingListApptActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
     },
   },
   extraReducers: {
@@ -64,7 +74,10 @@ const WaitingAppointmentSlice = createSlice({
   },
 });
 
-export const { handleWaitingAppointmentsFilters, handleResetWaitingAppointmentsFilters } =
-  WaitingAppointmentSlice.actions;
+export const {
+  handleWaitingAppointmentsFilters,
+  handleResetWaitingAppointmentsFilters,
+  handleWaitingListApptActivityLogs,
+} = WaitingAppointmentSlice.actions;
 
 export default WaitingAppointmentSlice.reducer;

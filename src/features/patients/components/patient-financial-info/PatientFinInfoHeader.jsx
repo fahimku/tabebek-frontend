@@ -17,10 +17,10 @@ import moment from 'moment';
 import { GetPatientAdvance } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
 
-const PatientFinInfoHeader = ({ fetchList, watch }) => {
+const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
+  const { patientFinantialInfoList, buInPatientList, patientBalanceForward } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
   const [openPrint, setOpenPrint] = useState(false);
@@ -30,6 +30,10 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
   const [show, setShow] = useState(false);
   const [wrongSelection, setWrongSelection] = useState(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
+
+  const startDate = watch("start_date") ? moment(watch("start_date")).format("DD-MM-YYYY") : "";
+  const endDate = watch("end_date") ? moment(watch("end_date")).format("DD-MM-YYYY") : "";
+  const businessUnitName = watch("business_unit_id")?.name;
 
   const handleTransferBalance = () => {
     dispatch(
@@ -69,13 +73,22 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
         var debitTotal = row?.type === 'Debit' ? row?.amount || 0 : 0;
         var creditTotal = row?.type === 'Credit' ? row?.amount || 0 : 0;
         const balanceValue = creditTotal - debitTotal;
-
+        const totalBalanceForword = patientBalanceForward?.due_balance - patientBalanceForward?.advance_balance;
         // Accumulate total amounts
         totalDebit += parseFloat(debitTotal);
         totalCredit += parseFloat(creditTotal);
         totalBalance += parseFloat(balanceValue);
-        result.push([
+        patientBalanceForward && result.push([
           index + 1,
+          businessUnitName || "-",
+          patientBalanceForward?.create_date || "-",
+          "Balance Forword",
+          fNumber(patientBalanceForward?.due_balance),
+          fNumber(patientBalanceForward?.advance_balance),
+          totalBalanceForword < 0 ? `(${Math.abs(getFixedAmountBalance(totalBalanceForword))})` : getFixedAmountBalance(totalBalanceForword),
+        ])
+        result.push([
+          patientBalanceForward ? index + 2 : index + 1,
           row?.business_unit_information?.name || '',
           row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '',
           row?.transaction_type || '',
@@ -107,7 +120,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
         [
           'Patient Name',
           `${singlePatientView?.first_name || ''} ${singlePatientView?.middle_name || ''} ${singlePatientView?.family_name || ''}` ||
-            '',
+          '',
         ],
         ['Patient MRN', `${singlePatientView?.patient_mrn || ''}`],
         ['Nationality', `${singlePatientView?.country_id?.label || ''}`],
@@ -160,7 +173,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
           </MenuItem>
         </DropDown>
       )}
-      <OpeningBalanceModal open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} />
+      <OpeningBalanceModal open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} body={body} />
       {show && <TransferBalanceModal open={show} close={() => setShow(false)} fetchList={fetchList} />}
       {openPrint && (
         <PrintComponent
@@ -169,7 +182,7 @@ const PatientFinInfoHeader = ({ fetchList, watch }) => {
             setOpenPrint(false);
             setPrintableObj(null);
           }}
-          child={<PatientFinanceInfoPrint printObj={printableObj} printedName={userData?.name} />}
+          child={<PatientFinanceInfoPrint printObj={printableObj} printedName={userData?.name} startDate={startDate} endDate={endDate} patientBalanceForward={patientBalanceForward} businessUnitName={businessUnitName} />}
         />
       )}
     </>

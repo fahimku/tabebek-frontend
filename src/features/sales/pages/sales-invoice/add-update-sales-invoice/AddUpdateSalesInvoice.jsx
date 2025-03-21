@@ -28,39 +28,48 @@ const AddUpdateSalesInvoice = () => {
   const { taxInvObj } = useSelector(state => state.SalesInvoiceSlice);
 
   const viewOnly = id && taxInvObj?.invoice_status === "Approved";
-
+  const isDisabled = !id || taxInvObj?.invoice_status === "Draft";
 
 
   var invTitle = '';
   if (!id) {
     invTitle = "Add New Sales"
   } else if (id && taxInvObj?.invoice_status === "Draft") {
-    invTitle = `Sales Invoice - ${taxInvObj?.id}`
+    invTitle = `Sales Invoice - ${taxInvObj?.draft_number}`
   } else if (id && taxInvObj?.invoice_status === "Approved") {
-    invTitle = `Sales Invoice - ${taxInvObj?.id}`
+    invTitle = `Sales Invoice - ${taxInvObj?.invoice_number}`
   }
 
   const tabs = [
     {
-      Tab: <Tab label="Details" value={0} />,
+      label: t("details"),
+      isShow: true,
       TabPanel: <AddupdateSalesInvoiceDetails />,
     },
-    // {
-    //   Tab: <Tab label="Payments" value={1} />,
-    //   TabPanel: <Payments />,
-    // },
-    // {
-    //   Tab: <Tab label="Contact & Address" value={2} />,
-    //   TabPanel: <AddressAndContacts />,
-    // },
-    // {
-    //   Tab: <Tab label="Terms" value={3} />,
-    //   TabPanel: <Terms />,
-    // },
-    // {
-    //   Tab: <Tab label="More Info" value={4} />,
-    //   TabPanel: <MoreInfo />,
-    // },
+    {
+      label: "Payments",
+      disabled: isDisabled,
+      TabPanel: <Payments />,
+      isShow: true,
+    },
+    {
+      label: "Contact & Address",
+      TabPanel: <AddressAndContacts />,
+      disabled: isDisabled,
+      isShow: true
+    },
+    {
+      label: "Terms",
+      TabPanel: <Terms />,
+      disabled: isDisabled,
+      isShow: true
+    },
+    {
+      label: "More Info",
+      TabPanel: <MoreInfo />,
+      disabled: isDisabled,
+      isShow: true
+    },
   ];
 
   const handleChange = (_, newValue) => {
@@ -89,7 +98,38 @@ const AddUpdateSalesInvoice = () => {
           <MenuItem>Print</MenuItem>
         </DropDown> */}
       </Box>
-      <Box sx={boxWrapper}>
+
+
+      <Box sx={boxWrapper} >
+        <Box sx={tabBox} >
+          <Tabs value={valueTab} onChange={handleChange} aria-label='basic tabs example'>
+            {tabs?.map((v, i) => (
+              <Tab
+                label={v.label}
+                disabled={v.disabled}
+                sx={{
+                  display: v?.isShow ? 'block' : 'none',
+                }}
+                value={i}
+              />
+            ))}
+          </Tabs>
+        </Box>
+        {tabs?.map((v, i) => (
+          <TabPanel
+            sx={{
+              display: v?.isShow ? 'block' : 'none',
+            }}
+            value={valueTab}
+            index={i}
+          >
+            {v.TabPanel}
+          </TabPanel>
+        ))}
+      </Box>
+
+
+      {/* <Box sx={boxWrapper}>
         <Box sx={tabBox}>
           <Tabs value={valueTab} onChange={handleChange} aria-label="basic tabs example">
             {tabs.length > 0 && tabs?.map((v) => v.Tab)}
@@ -100,13 +140,19 @@ const AddUpdateSalesInvoice = () => {
           <Grid item xs={12}>
             {tabs?.length > 0 &&
               tabs?.map((v, i) => (
-                <TabPanel value={valueTab} index={i}>
-                  {v.TabPanel}
-                </TabPanel>
+
+                <Tab
+                  label={v?.label}
+                  disabled={true}
+                  sx={{
+                    display: v?.isShow ? 'block' : 'none',
+                  }}
+                  value={i}
+                />
               ))}
-          </Grid>
-        </Grid>
-      </Box>
+          </Grid> */}
+      {/* </Grid>
+      </Box> */}
     </>
   );
 };

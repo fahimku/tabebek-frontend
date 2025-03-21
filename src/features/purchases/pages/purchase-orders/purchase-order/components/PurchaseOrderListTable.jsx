@@ -13,11 +13,11 @@ import { t } from 'i18next';
 import moment from 'moment';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
-const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList, body}) => {
+const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList, body }) => {
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
-     const [omittedColumns, setOmittedColumns] = useState([]);
+    const [omittedColumns, setOmittedColumns] = useState([]);
     const tableColumns = [
         {
             name: "#",
@@ -35,7 +35,7 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             selector: (row) => moment(row?.date).format('DD-MM-YYYY') || '-',
         },
         {
-            name: t('Required By'),
+            name: t('Required Date'),
             sortable: false,
             selector: (row) => moment(row?.required_by).format("DD-MM-YYYY") || '-',
         },
@@ -50,7 +50,7 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             sortable: false,
             selector: (row) => handlePurchaseOrderStatus(row?.paid_status) || '-',
         },
-        { 
+        {
             name: t('status'),
             sortable: false,
             selector: (row) => handleStatus(row?.status) || '-',
@@ -81,39 +81,39 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
         );
     };
 
-  return (
-      <>
-          <DataTable
-            //   title={''}
-              columns={visibleColumns}
-              data={tableData}
-              pagination
-              paginationServer
-              paginationTotalRows={totalRows}
-              paginationComponent={CustomTablePagination}
-              progressPending={loading}
-              progressComponent={<LinearIndeterminate />}
-              onChangeRowsPerPage={handlePerRowsChange}
-              onChangePage={handlePageChange}
-              direction="auto"
-              responsive
-              subHeaderAlign="right"
-              subHeaderWrap
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-          <DataTableSettingModal
-              open={open}
-              close={() => setOpen(false)}
-              tableColums={tableColumns}
-              omittedColumns={omittedColumns}
-              preDisabled={['#', "Date", "Valid Till", "Status"]}
-              handleCheckboxChange={handleCheckboxChange}
-          />
-      </>
-  )
+    return (
+        <>
+            <DataTable
+                //   title={''}
+                columns={visibleColumns}
+                data={tableData}
+                pagination
+                paginationServer
+                paginationTotalRows={totalRows}
+                paginationComponent={CustomTablePagination}
+                progressPending={loading}
+                progressComponent={<LinearIndeterminate />}
+                onChangeRowsPerPage={handlePerRowsChange}
+                onChangePage={handlePageChange}
+                direction="auto"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+            />
+            <DataTableSettingModal
+                open={open}
+                close={() => setOpen(false)}
+                tableColums={tableColumns}
+                omittedColumns={omittedColumns}
+                preDisabled={['#', "Date", "Valid Till", "Status"]}
+                handleCheckboxChange={handleCheckboxChange}
+            />
+        </>
+    )
 }
 
 export default PurchaseOrderListTable

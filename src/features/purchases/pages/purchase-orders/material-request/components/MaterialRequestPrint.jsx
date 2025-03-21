@@ -171,14 +171,14 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const creditInfo = JSON.parse(invoice?.invoice_information?.credit_info || null);
   const creditCoInfo = JSON.parse(invoice?.invoice_information?.coinsurance_by_info || null);
-
+  console.log({ invoice })
   return (
     <Document>
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
             <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Material Request</Text>
-            <Text style={styles.headArabic}>فاتورة ضريبيةالمبسطة</Text>
+            <Text style={styles.headArabic}>طلب المواد</Text>
             <Text style={styles.headArabic}>
               MR - {invoice?.status === 'Approved' ? invoice?.code : invoice?.draft_number}
             </Text>
@@ -195,7 +195,7 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Transfer Date / <Text style={styles.titleArabic1}>رقم الملف </Text>
+                Transaction Date / <Text style={styles.titleArabic1}>تاريخ المعاملة </Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
@@ -204,7 +204,9 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Required By / <Text style={styles.titleArabic1}>الجنسية</Text>
+                Required Date / <Text style={styles.titleArabic1}>
+                  التاريخ المطلوب
+                </Text>
               </Text>
               <Text style={styles.titleArabic1}>
                 {invoice?.required_by ? moment(invoice?.required_by).format('DD-MM-YYYY') : '-'}
@@ -240,8 +242,8 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
                   <Text style={styles.titleArabic1}>الرمز</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Required By</Text>
-                  <Text style={styles.titleArabic1}>الرمز</Text>
+                  <Text style={styles.subtitle2}>Required Date</Text>
+                  <Text style={styles.titleArabic1}>التاريخ المطلوب</Text>
                 </View>
                 <View style={[styles.tableCell_5, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Desc.</Text>
@@ -253,11 +255,11 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Target Warehouse</Text>
-                  <Text style={styles.titleArabic1}> سعر الجلسة</Text>
+                  <Text style={styles.titleArabic1}>المستودع المطلوب</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>UOM</Text>
-                  <Text style={styles.titleArabic1}> اجمالي القيمة</Text>
+                  <Text style={styles.titleArabic1}>وحدة القياس</Text>
                 </View>
               </View>
             </View>
@@ -266,10 +268,10 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
               invoice?.items?.map((item, index) => (
                 <View style={styles.tableRow}>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{index + 1}</Text>
+                    <Text style={styles.titleArabic1}>{`Item - ${index + 1}`}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.description || '-'}</Text>
+                    <Text style={styles.titleArabic1}>{`PRDT - ${item?.product_code || item?.reference_information?.product_code}` || "-"}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>
@@ -277,7 +279,7 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
                     </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.description || '-'} </Text>
+                    <Text style={styles.titleArabic1}>{`${item?.product_sku || item?.reference_information?.product_sku} - ${item?.product_name || item?.reference_information?.product_name}` || '-'} </Text>
                   </View>
                   <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.quantity || '-'} </Text>

@@ -1,4 +1,4 @@
-import { Grid, IconButton, Typography } from '@mui/material';
+import { Box, Grid, IconButton, Typography } from '@mui/material';
 import React, { useCallback, useState } from 'react';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { HtmlTooltip, StyledDataTable } from 'src/services/shared/sharedStyle';
@@ -9,17 +9,25 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import moment from 'moment';
 import PatientFinInfoNestedTable from './PatientFinInfoNestedTable';
-import { getFixedAmount } from 'src/constants/helper';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 
-const PatientFinInfoTable = ({ tableData, loading }) => {
+const PatientFinInfoTable = ({ tableData, watch }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const { patientBalanceForward } = useSelector(state => state.PatientSlice);
+  console.log({ patientBalanceForward })
 
   const totalDebit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0) : 0;
   const totalCredit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0) : 0;
-  const totalBalance = totalCredit - totalDebit; // Or use your balance calculation logic
+  const totalBalance = totalCredit - totalDebit; // Or use your balance calculation logic.. 
+
 
   const FinancialTrnscText = ({ row }) => {
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
     var str = '';
     if (row?.transaction_type === 'Invoice') {
       str = `Invoice No. ${row?.code} `;
@@ -45,12 +53,62 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       str = `${row?.opening_balance_description ? row?.opening_balance_description : ''}`;
     } else if (row?.transaction_type === 'Credit Opening Balance') {
       str = `${row?.opening_balance_description ? row?.opening_balance_description : ''}`;
+    } else if (row?.transaction_type === "Credit Note") {
+      str = `Credit Note No. ${row?.code}`
+    } else if (row?.transaction_type === 'Balance Forward') {
+      str = "Balance Forward";
     }
+
+
+
+
+
+    const navigatesStyle = row?.transaction_type === "Credit Note" || row?.transaction_type === "Invoice" || row?.transaction_type === "Receipt";
+
+    const clickNavigate = () => {
+      if (navigatesStyle) {
+        if (row?.transaction_type === "Invoice") {
+          navigate(`/billing/invoices/view-invoice/${row?.main_id}`, {
+            state: {
+              isView: true,
+            }
+          })
+        } else if (row?.transaction_type === "Receipt") {
+          dispatch(handlePaymentReset());
+          if (row?.receipt_type === 'Receive' && row?.section === 'Service Order') {
+            navigate(`/billing/receipts/service-order-payment/${row?.main_id}`, {
+              state: {
+                isView: true,
+                section: row?.section,
+                type: row?.receipt_type,
+              },
+            });
+          } else {
+            navigate(`/billing/receipts/simple-payment/${row?.main_id}`, {
+              state: {
+                isView: true,
+                type: row?.receipt_type,
+                status: 'Approve',
+              },
+            });
+          }
+        } else if (row?.transaction_type === "Credit Note") {
+          navigate(`/billing/credit-note/view-credit-note/${row?.id}`, {
+            state: {
+              isView: true,
+            },
+          });
+        }
+      } else {
+        return;
+      }
+    }
+
     var fullStr = (
-      <>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }} >
         {/* <span>{row?.transaction_type}</span>
         <br /> */}
-        <span>{str}</span>
+        <Box className={navigatesStyle && 'styledLink'} onClick={clickNavigate} >{str}</Box>
         {row?.transaction_type === "Invoice" && <IconButton size="small" color="primary">
           <HtmlTooltip
             title={
@@ -66,17 +124,18 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
                   row?.paid_status === "Paid"
                     ? "rgb(17, 141, 87)"
                     : row?.paid_status === "Unpaid"
-                      ? "rgb(193, 176, 60)"
+                      ? "rgb(183, 29, 24)"
+
                       : row?.paid_status === "Partially Paid"
                         ? "rgb(183, 110, 0)"
-                        : "rgb(183, 29, 24)", // Default color for other statuses
+                        : "rgb(193, 176, 60)", // Default color for other statuses
 
               }}
             />
 
           </HtmlTooltip>
         </IconButton>}
-      </>
+      </Box>
     );
     return <CustomTableCell value={fullStr} />;
   };
@@ -95,7 +154,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
       sortable: false,
       omit: false,
       maxWidth: '80px',
-      selector: (row, index) => `${index + 1}. `,
+      selector: (row, index) => row?.isTotalRow ? '' : `${index + 1}. `,
     },
     {
       name: 'Business Unit',
@@ -130,6 +189,9 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
             </Typography>
           );
         }
+        if (row.isBalanceForward) {
+          return <Typography variant="caption" color="red">{fNumber(row.debit)}</Typography>;
+        }
         const debitTotal = row.type === "Debit" ? row.amount : 0;
         return (
           <Typography variant="caption" color="red">
@@ -149,6 +211,9 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
               {fNumber(row.credit)}
             </Typography>
           );
+        }
+        if (row.isBalanceForward) {
+          return <Typography variant="caption" sx={{ color: "#008000" }}>{fNumber(row.credit)}</Typography>;
         }
         const creditTotal = row.type === "Credit" ? row.amount : 0;
         return (
@@ -170,6 +235,16 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
               {balanceValue > 0
                 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
                 : Math.abs(getFixedAmountBalance(balanceValue))}
+            </Typography>
+          );
+        }
+        if (row.isBalanceForward) {
+          const balanceValue = truncateToSixDecimals(row.balance);
+          return (
+            <Typography variant="caption" sx={{ color: balanceValue < 0 ? "#008000" : "red" }}>
+              {balanceValue < 0
+                ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
+                : getFixedAmountBalance(balanceValue)}
             </Typography>
           );
         }
@@ -209,7 +284,13 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
-  const ExpandedComponent = useCallback(({ data }) => !data?.isTotalRow && <PatientFinInfoNestedTable selectedItem={data} />, []);
+
+
+  // Updated expandable rows configuration
+  const ExpandedComponent = useCallback(({ data }) =>
+    !data?.isTotalRow && !data?.isBalanceForward && <PatientFinInfoNestedTable selectedItem={data} />,
+    []
+  );
 
   const totalsRow = {
     id: "totals",
@@ -222,13 +303,37 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
     balance: totalBalance,
   };
 
-  const data = [...tableData || [], totalsRow];
 
+
+  const balanceForwardRow = {
+    id: "balance_forward",
+    isBalanceForward: true,
+    business_unit_information: { name: watch("business_unit_id")?.name || "-" },
+    create_date: patientBalanceForward?.create_date || "",
+    transaction_type: "Balance Forward",
+    debit: patientBalanceForward?.due_balance,
+    credit: patientBalanceForward?.advance_balance,
+    balance: patientBalanceForward?.advance_balance - patientBalanceForward?.due_balance,
+  };
+
+  let data = []
+
+  if (!patientBalanceForward && tableData?.length > 0) {
+    data = [...(tableData || []), totalsRow];
+  } else if (tableData?.length > 0 && patientBalanceForward) {
+    data.push(balanceForwardRow)
+    data = [...data, ...(tableData || []), totalsRow]
+  } else if (patientBalanceForward && tableData?.length === 0) {
+    data.push(balanceForwardRow)
+  } else {
+    data = []
+  }
+  console.log({ data })
   return (
     <>
       <Grid item xs={12}>
         <StyledDataTable
-          data={tableData?.length > 0 ? data : []}
+          data={data?.length > 0 ? data : []}
           columns={visibleColumns}
           // pagination
           // loading={loading}
@@ -243,6 +348,7 @@ const PatientFinInfoTable = ({ tableData, loading }) => {
           fixedHeader
           highlightOnHover
           pointerOnHover
+          expandableRowDisabled={row => row.isTotalRow || row.isBalanceForward}
           expandableRows
           expandableRowsComponent={ExpandedComponent}
           customStyles={customStyles}

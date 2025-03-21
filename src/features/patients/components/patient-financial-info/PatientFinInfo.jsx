@@ -22,7 +22,8 @@ const PatientFinInfo = () => {
       start_date: '',
       end_date: '',
       business_unit_id: null,
-      paid_status: ''
+      paid_status: '',
+      transaction_type: ""
     },
   });
 
@@ -33,7 +34,8 @@ const PatientFinInfo = () => {
     business_unit_id: '',
     start_date: '',
     end_date: '',
-    paid_status: ''
+    paid_status: '',
+    transaction_type: ''
   };
 
   const fetchList = (body) => {
@@ -70,7 +72,7 @@ const PatientFinInfo = () => {
     <>
       <Box sx={pWrapper}>
         <Grid container spacing={2} marginBottom>
-          <PatientFinInfoHeader fetchList={fetchList} watch={watch} />
+          <PatientFinInfoHeader fetchList={fetchList} watch={watch} body={body} />
           <PatientFinInfoFilters
             body={body}
             fetchList={fetchList}
@@ -78,7 +80,7 @@ const PatientFinInfo = () => {
             setValue={setValue}
             watch={watch}
           />
-          <PatientFinInfoTable tableData={patientFinantialInfoList?.data} loading={loading} />
+          <PatientFinInfoTable tableData={patientFinantialInfoList?.data} loading={loading} watch={watch} />
         </Grid>
       </Box>
     </>

@@ -7,11 +7,11 @@ import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import {  AddSingleVendorQoutationPurchaseOrder, GetVendorQoutationPurchaseOrder } from '../config/PurchaseOrderApi';
+import { AddSingleVendorQoutationPurchaseOrder, GetVendorQoutationPurchaseOrder } from '../config/PurchaseOrderApi';
 import moment from 'moment';
 import { handleAddItemsPurchaseOrder } from '../config/PurchaseOrderSlice';
 
-const AddVendorQoutationPurchaseOrder = ({setIsDraft}) => {
+const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -78,13 +78,13 @@ const AddVendorQoutationPurchaseOrder = ({setIsDraft}) => {
 
     }
 
- 
+
     const tableColumns = [
         {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `QUO-${index + 1 ?? "-"}` || "-",
+            selector: (row) => `QUO-${row?.code}` || "-",
             width: "6rem"
         },
         {

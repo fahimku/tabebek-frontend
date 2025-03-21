@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 const ScheduleAppointment = () => {
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [days, setDays] = useState([]);
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
     const calendarRef = useRef(null);
     const buttonRef = useRef(null);
 
@@ -71,7 +71,7 @@ const ScheduleAppointment = () => {
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
                 <Stack direction={"row"} alignItems={"center"}>
                     <Typography variant='h6'>
-                        Schedule Calendar
+                        Calendar
                     </Typography>
                     <Stack direction={"row"}>
                         <IconButton size="small" onClick={handlePreviousDay}>
@@ -188,6 +188,9 @@ const customDatepickerStyles = `
     border-radius: 8px !important;
     padding: 12px;
     background: white;
+    position:absolute;
+    top:100%;
+    left:-200%;
     
     .react-datepicker__header {
         background: transparent;

@@ -1,4 +1,4 @@
-import React, { useEffect,  useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -15,7 +15,7 @@ import { Add } from '@mui/icons-material';
 import ProductMaterialRequestVendorQoutationTable from './ProductMaterialRequestVendorQoutationTable';
 import AddProductMaterialRequestVendoeQoutation from './AddProductMaterialRequestVendoeQoutation';
 import { toast } from 'react-toastify';
-import { AddPurchaseOrder,GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
+import { AddPurchaseOrder, GetAllVendors, UpdatePurchaseOrder, ViewPurchaseOrder } from '../config/PurchaseOrderApi';
 import CalculationPurchaseOrderItems from './CalculationPurchaseOrderItems';
 import moment from 'moment';
 import { handlePurchaseOrderActivityLogs } from '../config/PurchaseOrderSlice';
@@ -24,14 +24,14 @@ import { handleVendorQoutationActivityLogs } from '../../vendor-quotation/config
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
-const PurchaseOrderDetails = ({isViewOnly}) => {
+const PurchaseOrderDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
 
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { allVendors, productMaterialRequestvendorQoutationData, updateItemData, activityLogs } = useSelector(state => state.PurchaseOrderSlice)
   const [isDraft, setIsDraft] = useState(false);
   const [openNewItemModal, setOpenNewItemModal] = useState(false);
-  const { userData } = useSelector((state) => state.AuthSlice); 
+  const { userData } = useSelector((state) => state.AuthSlice);
   console.log(logedinBusinessunitList)
 
   const navigate = useNavigate();
@@ -54,20 +54,20 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
       receipt_amount: 0,
       paid_amount: 0,
       paid_status: "Unpaid",
-      pending_amount:0,
+      pending_amount: 0,
       comment: '',
     },
   });
- 
+
   useEffect(() => {
-      if (watch("business_unit_id")?.id) {
-        const body = { search: '' }
-        dispatch(GetAllVendors(body));
-      }
-    }, [watch("business_unit_id")])
+    if (watch("business_unit_id")?.id) {
+      const body = { search: '' }
+      dispatch(GetAllVendors(body));
+    }
+  }, [watch("business_unit_id")])
 
 
-  useEffect(() => { 
+  useEffect(() => {
     if (id || updateItemData?.id) {
       dispatch(ViewPurchaseOrder(id || updateItemData?.id)).unwrap().then(({ data }) => {
         if (data?.success) {
@@ -89,9 +89,9 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
         }
       })
     }
-  },[])
+  }, [])
 
-  const handleAddUpdate = () => { 
+  const handleAddUpdate = () => {
     if (productMaterialRequestvendorQoutationData?.length === 0) {
       toast.warning("Please , add some items first")
       return;
@@ -99,7 +99,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
     const obj = {
       id: id ?? "",
       create_date: moment(watch("date")).format("DD-MM-YYYY") || "",
-      create_time: moment(new Date()).format("HH:mm") ||"",
+      create_time: moment(new Date()).format("HH:mm") || "",
       required_by: moment(watch("required_by")).format("DD-MM-YYYY") || "",
       business_unit_id: watch("business_unit_id")?.id || "",
       vendor_id: watch("vendor_id")?.id || "",
@@ -113,35 +113,46 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
       receipt_amount: watch("receipt_amount") || 0,
       paid_amount: watch("paid_amount") || 0,
       paid_status: "Unpaid",
-      pending_amount:watch("net_amount") || 0,
-      comment:watch("comment") || "",
+      pending_amount: watch("net_amount") || 0,
+      comment: watch("comment") || "",
       status: id ? (isDraft ? "Draft" : "Approved") : "Draft",
       ...(id && { activity_log: activityLogs ?? "" }),
       ...(!id && updateItemData?.id && { parent_order_id: updateItemData?.id ?? "" }),
       ...(!id && updateItemData?.id && { master_order_id: updateItemData?.amend_from_information?.master_order_id || updateItemData?.id }),
       items: id ? productMaterialRequestvendorQoutationData : productMaterialRequestvendorQoutationData?.map(item => ({
         ...item,
-        id:""
+        id: ""
       })),
     }
 
 
     dispatch(id ? UpdatePurchaseOrder(obj) : AddPurchaseOrder(obj)).unwrap().then(({ data }) => {
       if (data?.success) {
-        navigate(`/buying/purchase-orders`)
+        if (isDraft) {
+          navigate(`/buying/purchase-orders/${data?.id}`);
+          dispatch(ViewPurchaseOrder(data?.id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+              setIsDraft(false)
+            }
+          })
+
+        } else {
+          navigate(`/buying/purchase-orders-view/${data?.id}`);
+          dispatch(ViewPurchaseOrder(data?.id))
+        }
       }
-    }) 
-    
+    })
+
   };
   const handleAddNewItem = () => {
-      if (!watch("business_unit_id")) {
-        toast.warning("Please , select a Business unit first")
-      } else if (!watch("vendor_id")) {
-        toast.warning("Please , select the vendor first ")
-      } else {
-        setOpenNewItemModal(true)
-      }
+    if (!watch("business_unit_id")) {
+      toast.warning("Please , select a Business unit first")
+    } else if (!watch("vendor_id")) {
+      toast.warning("Please , select the vendor first ")
+    } else {
+      setOpenNewItemModal(true)
     }
+  }
 
   return (
     <>
@@ -247,7 +258,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
         <Grid item xs={12} sm={6} md={3}>
           <CustomDatePicker
             name="required_by"
-            label={t('Required By')}
+            label={t('Required Date')}
             inputFormat="dd-MM-yyyy"
             disabled={isViewOnly}
             selected={watch("required_by") || ""}
@@ -284,7 +295,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
             />
           </Grid>
         )}
-        
+
 
         <Grid item xs={12}>
           <TitleWrapper>
@@ -293,7 +304,7 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
           <ProductMaterialRequestVendorQoutationTable setIsDraft={setIsDraft} isViewOnly={isViewOnly} />
           {!isViewOnly && <Button sx={{ mt: 2 }} size='small' variant="outlined" startIcon={<Add />} onClick={handleAddNewItem} >Add Item</Button>}
         </Grid>
-        <CalculationPurchaseOrderItems watch={watch} setValue={setValue}  />
+        <CalculationPurchaseOrderItems watch={watch} setValue={setValue} />
         <AddProductMaterialRequestVendoeQoutation open={openNewItemModal} setOpenNewItemModal={setOpenNewItemModal} title="Add New Item" watch={watch} setIsDraft={setIsDraft} />
         {!isViewOnly && <Grid item xs={12} textAlign="right">
           <Button

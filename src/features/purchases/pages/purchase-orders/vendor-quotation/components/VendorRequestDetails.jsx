@@ -1,13 +1,13 @@
-import React, { useEffect,  useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
-import {  useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'; 
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import { CreateVendorQoutation, GetAllVendors, UpdateVendorQoutation, ViewVendorQoutation } from '../config/VendorQoutationApi';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
@@ -20,9 +20,9 @@ import moment from 'moment';
 import CalculationItems from './CalculationItems';
 import { ClearItems, handleVendorQoutationActivityLogs } from '../config/VendorQoutationSlice';
 import VendorQoutationLogs from './VendorQoutationLogs';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
-
-const VendorRequestDetails = ({isViewOnly}) => {
+const VendorRequestDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
   const { allVendors, productMaterialRequestQoutationVendor, updatedItem, activityLogs } = useSelector(state => state.VendorQoutationSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -34,10 +34,10 @@ const VendorRequestDetails = ({isViewOnly}) => {
 
   const { id } = useParams();
 
-  const { userData } = useSelector((state) => state.AuthSlice); 
+  const { userData } = useSelector((state) => state.AuthSlice);
 
 
-  const { handleSubmit, control, setValue, watch, formState:{errors} } = useForm({
+  const { handleSubmit, control, setValue, watch, formState: { errors } } = useForm({
     defaultValues: {
       code: 'code',
       date: getToday(),
@@ -49,7 +49,7 @@ const VendorRequestDetails = ({isViewOnly}) => {
       discount_amount: "",
       net_before_vat: "",
       vat_amount: "",
-      net_amount:"",
+      net_amount: "",
       comment: '',
     },
   });
@@ -77,16 +77,16 @@ const VendorRequestDetails = ({isViewOnly}) => {
           setValue("net_amount", data?.data?.net_amount);
         }
       })
-    } 
-  },[])
- 
-  const handleAddUpdate = () => { 
+    }
+  }, [])
+
+  const handleAddUpdate = () => {
     if (productMaterialRequestQoutationVendor?.length === 0) {
       toast.warning("Please , add some item first");
       return;
     }
-    const obj = { 
-      id:id || "",
+    const obj = {
+      id: id || "",
       create_date: moment(watch("date")).format("DD-MM-YYYY"),
       create_time: moment(new Date()).format("HH:mm"),
       valid_till: moment(watch("valid_till")).format("DD-MM-YYYY"),
@@ -98,19 +98,29 @@ const VendorRequestDetails = ({isViewOnly}) => {
       net_before_vat: watch("net_before_vat"),
       vat_amount: watch("vat_amount"),
       net_amount: watch("net_amount"),
-      comment:watch("comment"),
+      comment: watch("comment"),
       status: isDraft ? "Draft" : "Approved",
       ...(id && { activity_log: activityLogs ?? "" }),
       items: productMaterialRequestQoutationVendor
     }
-    dispatch(id ? UpdateVendorQoutation(obj) :CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
+    dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
       if (data?.success) {
         dispatch(ClearItems());
-        navigate("/buying/vendor-quotations");
+        if (isDraft) {
+          navigate(`/buying/vendor-quotations/${data?.id}`);
+          dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+              setIsDraft(false);
+            }
+          })
+        } else {
+          navigate(`/buying/vendor-quotations-view/${data?.id}`);
+          dispatch(ViewVendorQoutation(data?.id))
+        }
       }
     })
   };
-  
+
   const handleAddNewItem = () => {
     if (!watch("business_unit_id")) {
       toast.warning("Please , select a Business unit first")
@@ -167,8 +177,8 @@ const VendorRequestDetails = ({isViewOnly}) => {
             label={t("Vendors")}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
-            
-            list={allVendors ||[]}
+
+            list={allVendors || []}
             disabled={!watch("business_unit_id")?.id || isViewOnly}
             value={watch("vendor_id")?.id || ""}
             changehandler={newValue => {
@@ -190,9 +200,9 @@ const VendorRequestDetails = ({isViewOnly}) => {
             isRequired={true}
             control={control}
             rules={{
-                required:true
+              required: true
             }}
-        />
+          />
         </Grid>
         <Grid item xs={6} md={3}>
           <CustomDatePickerFrmHok
@@ -258,12 +268,24 @@ const VendorRequestDetails = ({isViewOnly}) => {
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
           <ProductMaterialRequestQoutationTable setIsDraft={setIsDraft} isViewOnly={isViewOnly} />
-          {!isViewOnly && <Button sx={{ mt: 2 }} size='small' variant="outlined" startIcon={<Add />} onClick={handleAddNewItem} >Add Item</Button>}
+          {!isViewOnly && <Box sx={{ mt: 2, ml: -1 }} >
+            <MuiSubmitBtn
+              text="Item"
+              variant="text"
+              type="button"
+              width="7rem"
+              marginLeft={0}
+              height="2.3rem"
+              startIcon={<Add />}
+              onClick={handleAddNewItem}
+            />
+          </Box>}
+
         </Grid>
 
         <CalculationItems watch={watch} setValue={setValue} isViewOnly={isViewOnly} />
-        <AddProductMaterialRequestQoutation open={openNewItemModal}  setIsDraft={setIsDraft} watch={watch} setOpenNewItemModal={setOpenNewItemModal} title="Add New Items" />
-        
+        <AddProductMaterialRequestQoutation open={openNewItemModal} setIsDraft={setIsDraft} watch={watch} setOpenNewItemModal={setOpenNewItemModal} title="Add New Items" />
+
         <Grid item xs={12} textAlign="right">
           {!isViewOnly && <Button
             type="submit"
@@ -272,7 +294,7 @@ const VendorRequestDetails = ({isViewOnly}) => {
           >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>}
-        </Grid> 
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">

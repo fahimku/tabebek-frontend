@@ -11,7 +11,7 @@ import { GetProductsRequstQuotation } from '../../request-quotation/config/Reque
 import { AddSingleProductVendorQoutation, GetProductsVendorQuotation } from '../config/VendorQoutationApi';
 import { handleAddProductVendorQoutation } from '../config/VendorQoutationSlice';
 
-const AddNewProductTable = ({setIsDraft}) => {
+const AddNewProductTable = ({ setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -70,7 +70,7 @@ const AddNewProductTable = ({setIsDraft}) => {
                 setIsDraft(true);
             }
         })
-        
+
     }
 
 
@@ -79,7 +79,7 @@ const AddNewProductTable = ({setIsDraft}) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 ?? "-"}` || "-",
+            selector: (row) => `PRDT - ${row?.product_code}` || '-',
             width: "6rem"
         },
         {
@@ -103,7 +103,7 @@ const AddNewProductTable = ({setIsDraft}) => {
         {
             name: "Actions",
             button: true,
-            cell: (row,index) => (
+            cell: (row, index) => (
                 <IconButton onClick={() => handleAddNewProduct(row, index)}>
                     <AddBox />
                 </IconButton>

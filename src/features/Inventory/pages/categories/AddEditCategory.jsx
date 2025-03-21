@@ -47,7 +47,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
         .unwrap()
         .then(({ data: { success } }) => {
           if (success) {
-            mode === 'Add' && fetchList();
+            fetchList();
             setShow(!show);
             formik.resetForm();
           }
@@ -187,7 +187,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
           <Grid item xs={12} sm={6}>
             <TextField
               size="small"
-              label="Arabic Description"
+              label="Other Description"
               variant="outlined"
               fullWidth
               focused

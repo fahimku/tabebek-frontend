@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Checkbox, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
+import { Box, Checkbox, IconButton, LinearProgress, ListItemIcon, ListItemText, MenuItem, Typography, useTheme } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -19,6 +19,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import Label from 'src/components/Label';
+import { sentenceCase } from 'change-case';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
@@ -27,8 +29,16 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
+  const theme = useTheme();
   const navigate = useNavigate();
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([
+    t("generic_name"),
+    t("sku"),
+    t("category_name"),
+    t("unit_type"),
+    t('product_type'),
+    t('valuation_method')
+  ]);
   useEffect(() => {
     if (isConfirm) {
       dispatch(deleteProduct({ id: deleteID, type: 0 })).then(({ payload: { status } }) => {
@@ -40,6 +50,27 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       });
     }
   }, [isConfirm]);
+
+  const StockQty = ({ row }) => {
+    return (
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }} >
+        <LinearProgress
+          value={row?.qty}
+          variant='determinate'
+          sx={{
+            height: 5,
+            borderRadius: 3,
+            width: "120px",
+            backgroundColor: row?.qty === 0 ? t => t.palette.error.light : row?.qty > 0 && row?.qty <= 20 ? t => t.palette.warning.light : t => t.palette.primary.main,
+
+          }}
+        />
+        <Typography variant='caption' >
+          {row?.qty === 0 ? "out of Stock" : row?.qty > 0 && row?.qty <= 20 ? `${row?.qty} low stock` : `${row?.qty} in stock`}
+        </Typography>
+      </Box>
+    )
+  }
 
   const Actions = ({ row }) => {
     const [menu, setMenu] = useState(false);
@@ -110,10 +141,10 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     );
   }
 
-  const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('ProductActiveTableColumns'));
-    return obj[val];
-  };
+  // const isShowColumn = (val) => {
+  //   const obj = JSON.parse(localStorage.getItem('ProductActiveTableColumns'));
+  //   return obj[val];
+  // };
 
   const hideShowTableColumns = (val) => {
     const obj = JSON.parse(localStorage.getItem('ProductActiveTableColumns'));
@@ -126,8 +157,8 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('code'),
       sortable: false,
-      minWidth: '100px',
-      omit: isShowColumn('name'),
+      // minWidth: '100px',
+      omit: false,
       selector: (row) => (row?.product_code ? 'PRDT - ' + row?.product_code : '-'),
       cell: (row) => (
         <CustomTableCell
@@ -142,24 +173,24 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('product_name'),
       sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('name'),
+      // minWidth: '200px',
+      omit: false,
       selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
       cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
     },
     {
       name: t('generic_name'),
       sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('genericName'),
+      // minWidth: '200px',
+      omit: false,
       selector: (row) => row['generic_name'] || '-',
       cell: (row) => <CustomTableCell value={row.generic_name || '-'} />,
     },
     {
       name: t('sku'),
       sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('productSKU'),
+      // minWidth: '200px',
+      omit: false,
       selector: (row) => row['product_sku'] || '-',
       cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
     },
@@ -167,21 +198,21 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('category_name'),
       sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('category'),
+      // minWidth: '200px',
+      omit: false,
       selector: (row) =>
         row?.category_information
           ? row?.category_information?.code +
-            ' - ' +
-            row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
+          ' - ' +
+          row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
           : '-',
       cell: (row) => (
         <CustomTableCell
           value={
             row?.category_information
               ? row?.category_information?.code +
-                ' - ' +
-                row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
+              ' - ' +
+              row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
               : '-'
           }
         />
@@ -190,8 +221,8 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('unit_type'),
       sortable: false,
-      omit: isShowColumn('unitType'),
-      minWidth: '200px',
+      omit: false,
+      // minWidth: '200px',
       selector: (row) => row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'] || '-',
       cell: (row) => (
         <CustomTableCell
@@ -202,7 +233,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('buying_price'),
       sortable: false,
-      omit: isShowColumn('buyingPrice'),
+      omit: false,
       selector: (row) => row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
       cell: (row) => (
         <CustomTableCell value={row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0'} />
@@ -211,7 +242,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('selling_price'),
       sortable: false,
-      omit: isShowColumn('sellingPrice'),
+      omit: false,
       selector: (row) => row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
       cell: (row) => (
         <CustomTableCell
@@ -222,32 +253,40 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('qty'),
       sortable: false,
-      omit: isShowColumn('qty'),
+      omit: false,
       selector: (row) => row['qty'] || '0',
     },
     {
-      name: t('minium_item_level'),
+      name: "Stock",
       sortable: false,
-      omit: isShowColumn('mininumItemLevel'),
+      omit: false,
+      selector: row => <StockQty row={row} />,
+      textAlign: "center"
+      // width: "8rem",
+    },
+    {
+      name: t('Mini. Item Level '),
+      sortable: false,
+      omit: false,
       selector: (row) => row['mininum_item_level'] || '0',
     },
     {
-      name: t('minium_order_level'),
+      name: t('Mini. Order Level'),
       sortable: false,
-      omit: isShowColumn('mininumOrderLevel'),
+      omit: false,
       selector: (row) => row['mininum_order_level'] || '0',
     },
     {
       name: t('valuation_method'),
       sortable: false,
-      omit: isShowColumn('valuationMethod'),
+      omit: false,
       selector: (row) => row['valuation_method'] || '-',
       cell: (row) => <CustomTableCell value={row['valuation_method'] || '-'} />,
     },
     {
       name: t('product_type'),
       sortable: false,
-      omit: isShowColumn('productType'),
+      omit: false,
       minWidth: '150px',
       selector: (row) => row['product_type'] || '-',
       cell: (row) => <CustomTableCell value={row['product_type'] || '-'} />,
