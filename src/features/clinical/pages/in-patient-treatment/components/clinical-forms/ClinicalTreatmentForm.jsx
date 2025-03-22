@@ -713,8 +713,6 @@ const ClinicalTreatmentForm = ({
     templateID = "";
   };
 
-  console.log(selectedTemplate, "selectedTemplate");
-
   return (
     <>
       <Grid container spacing={2}>

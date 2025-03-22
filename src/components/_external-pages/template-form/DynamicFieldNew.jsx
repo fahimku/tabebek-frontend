@@ -53,8 +53,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
   const language = templateData?.template_information?.language || templateData?.language || "english";
 
-  console.log({ view })
-
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
     //   content: content?.map((section) => ({
@@ -905,6 +903,17 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
   };
 
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }], // Heading
+      ["bold", "italic", "underline"], // Formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      [{ align: [] }], // Alignment (Left, Center, Right, Justify)
+      ["image"],
+      ["clean"], // Remove formatting
+    ],
+  };
+
   const renderSections = (sectionContent, language) => {
     const sections = sectionContent?.sections || sectionContent;
     return sections?.map((section, sectionIndex) => (
@@ -1381,7 +1390,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         direction: 'ltr',
                                       }}
                                     /> */}
-                          <StyledQuillWrapper>
+                          <StyledQuillWrapper> 
                             <ReactQuill
                               ref={reactQuillRef} // Correctly passing ref
                               style={{ width: "100%" }}
@@ -1391,6 +1400,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               onChange={(val) => {
                                 changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
                               }}
+                              modules={modules}
                               sx={{
                                 direction: "ltr",
                               }}
@@ -1479,6 +1489,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               onChange={(val) => {
                                 changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
                               }}
+                              modules={modules}
                               sx={{
                                 direction: 'rtl',
                                 textAlign: "right"

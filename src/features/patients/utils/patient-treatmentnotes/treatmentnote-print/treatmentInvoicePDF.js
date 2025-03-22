@@ -584,8 +584,8 @@ export default function TreatmentNoteInvoicePDF({
                         marginBottom: 10,
                       }}
                   >
-                    {/* <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}></Text> */}
-                    {parseHTML(questItem?.longText, styles)}
+                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{questItem?.longText}</Text>
+                    {/* {parseHTML(questItem?.longText, styles)} */}
                   </View>
                 </View>
                 ) : questItem?.qType === 'Short Text' ? (
