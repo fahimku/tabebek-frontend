@@ -770,6 +770,23 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
   const patientTreatmentList = [
     {
+      title: 'Bill Items', 
+      to: 'invest-proced',
+      role: clinical_investigation_module?.view,
+      print: (
+        // <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+          <InvoiceInvestigation
+            invoice={SingleAptClinicObj}
+            tableData={selectedServicesAndPackages}
+            SingleAptClinicObj={SingleAptClinicObj}
+            printedName={userData?.name}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+          />
+        </InvoiceNewToolbar>
+      ),
+    },
+    {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
@@ -840,23 +857,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       ),
     },
     {
-      title: 'Bill Items', 
-      to: 'invest-proced',
-      role: clinical_investigation_module?.view,
-      print: (
-        // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
-          <InvoiceInvestigation
-            invoice={SingleAptClinicObj}
-            tableData={selectedServicesAndPackages}
-            SingleAptClinicObj={SingleAptClinicObj}
-            printedName={userData?.name}
-            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
-          />
-        </InvoiceNewToolbar>
-      ),
-    },
-    {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
@@ -920,16 +920,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'Notes',
       to: 'notes',
-      role: clinical_notes?.view, // change the permission
+      role: clinical_notes?.view,
       print: (<>
         <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
-        {/* <PrintForm ref={printRef} data={clinic_comment} printedName={userData?.name} /> */}
-          {/* <InvoiceNotes
-            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
-            invoice={SingleAptClinicObj}
-            data={clinic_comment}
-            printedName={userData?.name}
-          /> */}
           <InvoiceNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -938,26 +931,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           />
         </InvoiceNewToolbar>
         </>
-        // <>
-        // <Stack direction="row" justifyContent="center" spacing={1.5}>
-        //   <IconButton
-        //     onClick={handlePrint}
-        //     sx={{
-        //       ':hover': {
-        //         color: (t) => t.palette.primary.main,
-        //       },
-        //     }}
-        //   >
-        //     <LocalPrintshopTwoToneIcon />
-        //   </IconButton>
-        // </Stack>
-        // <div style={{ display: "none" }}>
-        // <PrintForm ref={printRef} data={clinic_comment} printedName={userData?.name} />
-        // </div>
-        // {/* <div ref={componentRef}>
-        //   <PrintableComponent data={clinic_comment} />
-        // </div> */}
-        // </>
       ),
     },
     {

@@ -209,6 +209,19 @@ export default function InvoiceVisitSummary({
   const arrCmpnt = [
     {
       component: (
+        <InvoiceInvestigation
+          invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
+          SingleAptClinicObj={invoice}
+          isPrintAll={true}
+          tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
+          printedName={printedName}
+        />
+      ),
+      hasAccess: clinical_investigation_module.view,
+    },
+    {
+      component: (
         <VitalSignsPrint
           invoice={invoice}
           show_only_added_clinical_notes={show_only_added_clinical_notes}
@@ -271,19 +284,6 @@ export default function InvoiceVisitSummary({
     },
     {
       component: (
-        <InvoiceInvestigation
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          SingleAptClinicObj={invoice}
-          isPrintAll={true}
-          tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: clinical_investigation_module.view,
-    },
-    {
-      component: (
         <InvoiceDiagnosis
           invoice={invoice}
           show_only_added_clinical_notes={show_only_added_clinical_notes}
@@ -292,7 +292,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_prescription_medicine_module.view,
+      hasAccess: clinical_final_diagnosis_module.view,
     },
     {
       component: (
@@ -304,7 +304,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: true,
+      hasAccess: clinical_treatment_forms_module?.view,
     },
     {
       component: (
@@ -333,7 +333,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_treatment_forms_module.view,
+      hasAccess: clinical_notes.view,
     },
     {
       component: (
@@ -345,7 +345,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_treatment_forms_module.view,
+      hasAccess: clinical_comments.view,
     },
   ];
 
