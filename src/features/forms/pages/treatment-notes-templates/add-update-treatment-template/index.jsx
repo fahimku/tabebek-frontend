@@ -15,10 +15,7 @@ import TemplateActivityLogs from './template-activity-logs';
 
 const AddUpdateTreatmentFormMain = () => {
   const [value, setValue] = useState(0);
-  const { id } = useParams();  
-
-  console.log(value,"value"); 
-  
+  const { id } = useParams();    
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
