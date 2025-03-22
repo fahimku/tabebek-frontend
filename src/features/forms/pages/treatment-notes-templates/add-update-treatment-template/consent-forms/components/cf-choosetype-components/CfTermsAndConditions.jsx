@@ -14,10 +14,10 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards,language 
   };
   useEffect(() => {
     // Set initial bold and right alignment for Arabic editor
-    if (reactQuillRefArabic.current && reactQuillRefArabic.current.getEditor) {
-      const quill = reactQuillRefArabic.current.getEditor();
-      quill.format('align', 'right'); // Pre-select right alignment
-    }
+    // if (reactQuillRefArabic.current && reactQuillRefArabic.current.getEditor) {
+    //   const quill = reactQuillRefArabic.current.getEditor();
+    //   quill.format('align', 'right'); // Pre-select right alignment
+    // }
   }, []);
   return (
     <Box sx={{ width: '100%', display: 'flex' }}>
