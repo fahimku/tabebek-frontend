@@ -42,6 +42,32 @@ export const validate = (value) => {
   return matches?.length > 0 || 'Not a Number';
 };
 
+export function calculateTimeSlotMinutes(timeSlot) {
+  // Convert time strings to minutes since midnight
+  const start = timeSlot?.start_time.split(':').map(Number);
+  const end = timeSlot?.end_time.split(':').map(Number);
+
+  const startMinutes = start?.[0] * 60 + start?.[1];
+  const endMinutes = end?.[0] * 60 + end?.[1];
+
+  // Calculate difference (handles overnight slots)
+  let diff = endMinutes - startMinutes;
+  if (diff < 0) {
+    diff += 1440; // Add minutes in a day if end is next day
+  }
+
+  return diff;
+}
+
+export function calculateTimeMinutes(data) {
+  const minutes = data?.map((slot) => ({
+    ...slot,
+    duration: calculateTimeSlotMinutes(slot),
+  }));
+  const diff = minutes?.reduce((sum, slot) => sum + slot.duration, 0);
+  return diff;
+}
+
 export const getToday = () => new Date();
 
 export const getDateFormate = (date) => (date ? format(date, 'dd-MM-yyyy') : null);

@@ -1,22 +1,28 @@
 import { Box, Divider, LinearProgress, Typography } from '@mui/material'
 import React from 'react'
+import { useSelector } from 'react-redux';
 
 const DoctorPackages = () => {
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+
+    const packageDetail = doctorDashboardViewList?.package_detail;
+    const totalCount = packageDetail?.package_total_count || 0;
+
     const packagesData = [
         {
             id: 1,
             type: "Completed",
-            progressValue: 70
+            progressValue: doctorDashboardViewList?.pacakge_detail?.package_completed_count
         },
         {
             id: 2,
             type: "In-Progress",
-            progressValue: 20
+            progressValue: doctorDashboardViewList?.pacakge_detail?.package_InProcess_count
         },
         {
             id: 3,
             type: "Closed",
-            progressValue: 10
+            progressValue: doctorDashboardViewList?.pacakge_detail?.package_closed_count
         }
     ];
 
@@ -35,10 +41,10 @@ const DoctorPackages = () => {
             <Divider variant='fullWidth' orientation='horizontal' />
             <Box mt={4} sx={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: 3 }} >
                 <Typography variant="h6">
-                    Total Count = 100
+                    Total Count = {doctorDashboardViewList?.pacakge_detail?.package_total_count}
                 </Typography>
                 {packagesData.map(item => (
-                    <ProgressPackage key={item.id} progressValue={item.progressValue} type={item.type} />
+                    <ProgressPackage key={item.id} count={item.progressValue} type={item.type} total={totalCount} />
                 ))}
             </Box>
         </Box>
@@ -47,13 +53,18 @@ const DoctorPackages = () => {
 
 export default DoctorPackages
 
-const ProgressPackage = ({ progressValue, type }) => {
+const ProgressPackage = ({ count, type, total }) => {
+    const progressValue = total > 0 ? Math.round((count / total) * 100) : 0;
     return (
         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 2, width: "100%" }} >
             <Typography variant='caption' sx={{ fontWeight: 600, width: "100px" }}>
                 {type}
             </Typography>
-            <Box sx={{ position: "relative", width: "60%" }}>
+            <Box sx={{
+                position: "relative", width: "60%", "& .css-b7cs44-MuiLinearProgress-root": {
+                    left: "-2px !important"
+                }
+            }}>
                 {/* Progress Bar */}
                 <LinearProgress
                     value={progressValue}
@@ -64,10 +75,13 @@ const ProgressPackage = ({ progressValue, type }) => {
                         width: "100%",
                         backgroundColor: "#fff",
                         border: "1px solid #d4d4d4",
+                        left: "-2px",
                         "& .MuiLinearProgress-bar": {
                             backgroundColor: (theme) => theme.palette.primary.main,
                             transition: "width 0.5s ease-in-out",
                         },
+
+
                     }}
                 />
 
@@ -84,7 +98,7 @@ const ProgressPackage = ({ progressValue, type }) => {
                 >
                     <Typography
                         variant="caption"
-                        sx={{ fontSize: "10px", fontWeight: 600, color: t => t.palette.secondary.main, px: 0.5, borderRadius: 1 }}
+                        sx={{ fontSize: "10px", fontWeight: 600, color: t => t.palette.secondary.main, borderRadius: 1 }}
                     >
                         {progressValue}%
                     </Typography>

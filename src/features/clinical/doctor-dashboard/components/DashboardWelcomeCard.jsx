@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import React from 'react';
 import ProgressBarAppt from './ProgressBarAppt';
 import { DoctorImg } from "src/constants/images.js";
+import { useSelector } from 'react-redux';
 
 const getGreeting = () => {
     const hour = new Date().getHours();
@@ -11,6 +12,8 @@ const getGreeting = () => {
 };
 
 const DashboardWelcomeCard = () => {
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+    const { userData } = useSelector(state => state.AuthSlice);
     return (
         <Box sx={cardWrapper}>
             {/* Left Content */}
@@ -21,14 +24,14 @@ const DashboardWelcomeCard = () => {
                             {getGreeting()},
                         </Typography>
                         <Typography variant="h5" sx={{ typography: { xs: 'h6', sm: 'h5' } }}>
-                            Dr. Tabebek admin
+                            Dr. {userData?.name}
                         </Typography>
                     </Box>
                     <Box sx={{ mt: { xs: 1, sm: 2 } }}>
                         <Typography variant="subtitle1" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-                            You have 6 Appointments today
+                            You have {doctorDashboardViewList?.today_appointment_count} Appointments today
                         </Typography>
-                        <ProgressBarAppt progressValue={40} />
+                        <ProgressBarAppt />
                     </Box>
                 </Box>
             </Box>

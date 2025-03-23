@@ -528,12 +528,10 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="dashboard" element={<DashboardOutlet />}></Route>
-        </Route>
-
-        {/* Profile route */}
-        <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="/doctor-dashboard" element={<DoctorDasboardMain />} />
         </Route>
+
+
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="profile" element={<PublicProfile />} />
           <Route path="user-dashboard" element={<UserDashboard />} />

@@ -3,8 +3,11 @@ import { Box, Grid, IconButton, Menu, MenuItem, Typography } from '@mui/material
 import React, { useState } from 'react'
 import OverviewCard from './OverviewCard';
 import { totalpatientImg } from "src/constants/images.js"
+import { useSelector } from 'react-redux';
 
 const ReportOverview = () => {
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedValue, setSelectedValue] = useState("Present Day"); // Default value
 
@@ -16,6 +19,44 @@ const ReportOverview = () => {
         if (value) setSelectedValue(value); // Update selected value if clicked
         setAnchorEl(null);
     };
+    const staticOverviewData = [
+        {
+            id: 1,
+            number: doctorDashboardViewList?.patient_count || 0,
+            title: "Total Patients",
+            imgSrc: totalpatientImg
+        },
+        {
+            id: 12,
+            number: doctorDashboardViewList?.appointment_count || 0,
+            title: "Total Appointments",
+            imgSrc: totalpatientImg
+        },
+        {
+            id: 1,
+            number: doctorDashboardViewList?.consultation_count || 0,
+            title: "Total consultations",
+            imgSrc: totalpatientImg
+        },
+        {
+            id: 1,
+            number: doctorDashboardViewList?.waiting_count || 0,
+            title: "Total Waiting List",
+            imgSrc: totalpatientImg
+        },
+        {
+            id: 1,
+            number: doctorDashboardViewList?.template_count?.draft_count || 0,
+            title: "Draft Notes ",
+            imgSrc: totalpatientImg
+        },
+        {
+            id: 1,
+            number: doctorDashboardViewList?.template_count?.approved_count || 0,
+            title: "Approved Notes ",
+            imgSrc: totalpatientImg
+        }
+    ]
     return (
         <Box sx={reportOverviewWrapper} >
             <Box
@@ -71,41 +112,3 @@ const reportOverviewWrapper = {
 }
 
 
-const staticOverviewData = [
-    {
-        id: 1,
-        number: 42,
-        title: "Total Patients",
-        imgSrc: totalpatientImg
-    },
-    {
-        id: 12,
-        number: 17,
-        title: "Total Appointments",
-        imgSrc: totalpatientImg
-    },
-    {
-        id: 1,
-        number: 63,
-        title: "Total consultations",
-        imgSrc: totalpatientImg
-    },
-    {
-        id: 1,
-        number: 21,
-        title: "Total Waiting List",
-        imgSrc: totalpatientImg
-    },
-    {
-        id: 1,
-        number: 23,
-        title: "Draft Notes ",
-        imgSrc: totalpatientImg
-    },
-    {
-        id: 1,
-        number: 25,
-        title: "Approved Notes ",
-        imgSrc: totalpatientImg
-    }
-]

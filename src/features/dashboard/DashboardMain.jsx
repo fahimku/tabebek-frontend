@@ -65,6 +65,8 @@ const DashboardMain = () => {
 
   });
 
+  console.log({ userData })
+
   useEffect(() => {
     setLoading(true);
     if (fetchRef.current) return;
@@ -75,6 +77,12 @@ const DashboardMain = () => {
         setLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    if (userData?.user_settings?.is_practitioner) {
+      navigate("/doctor-dashboard")
+    }
+  }, [])
 
   // const handleClickd = () => {
   //   console.log('Updated mBody:', mBody);

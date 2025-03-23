@@ -1,9 +1,13 @@
 import { KeyboardArrowRight } from '@mui/icons-material'
 import { Box, Divider, Stack, Typography } from '@mui/material'
+import moment from 'moment'
 import React from 'react'
+import { useSelector } from 'react-redux'
 import { patientImg } from "src/constants/images.js"
 
 const UpcomingAppointments = () => {
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+    const upcomingAppointment = doctorDashboardViewList?.upcoming_appointment;
     const appointments = [
         {
             id: 1,
@@ -44,40 +48,61 @@ const UpcomingAppointments = () => {
                 </Box>
             </Box>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }} >
-                {appointments.map((appointment) => (
-                    <UpcomingAppointment
-                        key={appointment.id}
-                        name={appointment.name}
-                        service={appointment.service}
-                        time={appointment.time}
-                    />
-                ))}
+                {upcomingAppointment?.length > 0 ? (
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                        {upcomingAppointment.map((appointment) => (
+                            <UpcomingAppointment
+                                key={appointment.id}
+                                appointment={appointment}
+                            />
+                        ))}
+                    </Box>
+                ) : (
+                    <Box sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        height: 200,
+                        textAlign: 'center',
+                        p: 3
+                    }}>
+                        <Typography variant="body1" sx={{ color: 'text.secondary' }}>
+                            No Upcomming appointments found. Upcoming appointments will appear here when scheduled.
+                        </Typography>
+                    </Box>
+                )}
             </Box>
         </Box>
     )
 }
 
-const UpcomingAppointment = ({ name, service, time }) => {
+const UpcomingAppointment = ({ appointment }) => {
+    const patient_mrn = appointment?.patient_information?.patient_mrn;
+    const patientName = `${appointment?.patient_information?.first_name || ''} ${appointment?.patient_information?.family_name || ""}`;
+    const patient_id = appointment?.patient_information?.iqama_id_no;
+    const time = moment(appointment?.start_time, "HH:mm").format("h:mm A");
+
     return (
         <>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }} >
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }} >
-                    <img src={patientImg} alt="patient" style={{ width: 40, height: 40, borderRadius: '50%' }} />
-                    <Stack direction={"column"} textAlign={"center"}>
-                        <Typography variant="subtitle1" sx={{ color: t => t.palette.grey[600] }} >
-                            {name}
+                    <Typography variant="h6">{patient_mrn}</Typography>
+                    <Box sx={{ display: "flex", flexDirection: "column", textAlign: "center" }} >
+                        <Typography variant='subtitle2' sx={{ color: t => t.palette.grey[600] }} >
+                            {patientName}
                         </Typography>
-                        <Typography variant="body1" sx={{ color: t => t.palette.grey[600] }} >
-                            {service}
+                        <Typography variant="caption" sx={{ color: t => t.palette.grey[600] }}>
+                            {patient_id}
                         </Typography>
-                    </Stack>
+                    </Box>
                 </Box>
-                <Stack direction={"row"} alignItems={"center"} gap={1} >
-                    <Typography variant="subtitle1" sx={{ color: t => t.palette.grey[600], fontWeight: 500 }} >
+
+                <Box sx={{ display: "flex", textAlign: "center" }} >
+                    <Typography variant='body1' sx={{ color: t => t.palette.grey[600], fontWeight: 500 }} >
                         {time}
                     </Typography>
                     <KeyboardArrowRight sx={{ color: t => t.palette.grey[600] }} />
-                </Stack>
+                </Box>
             </Box>
             <Divider variant='fullWidth' orientation='horizontal' mt={1} mb={1} />
         </>

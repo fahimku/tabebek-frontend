@@ -1,12 +1,23 @@
 import { Box, Typography } from '@mui/material';
 import React from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { useSelector } from 'react-redux';
 import { BaseOptionChart } from 'src/features/dashboard/charts';
 
 const AppointmentsOverview = () => {
-    const chartData = [20, 14, 15, 8]; // Example data - replace with your actual numbers
-    const chartLabels = ['Scheduled', 'Completed', 'Arrived', 'Cancelled'];
-    const chartColors = ['#2196f3', '#4caf50', '#ff9800', '#f44336'];
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+
+    const data = doctorDashboardViewList?.appointment_status_count;
+    let chartData = [];
+    let chartLabels = [];
+    let chartColors = [];
+    console.log({ data })
+    if (data && data?.length > 0) {
+        chartData = data?.map(item => item?.count || 0);
+        chartLabels = data?.map(item => item?.name || '');
+        chartColors = data?.map(item => item?.colour || '#ccc');
+    }
+
     const chartOptions = {
         ...BaseOptionChart(),
         labels: chartLabels,
@@ -29,101 +40,100 @@ const AppointmentsOverview = () => {
             }
         },
         legend: {
+            show: true,
+            showForZeroSeries: true,
             position: 'bottom',
-            horizontalAlign: 'center', // Center align for bottom position
+            horizontalAlign: 'center',
+            fontSize: '12px',
+            markers: {
+                width: 12,
+                height: 12,
+            },
+            itemMargin: {
+                horizontal: 8,
+                vertical: 4,
+            },
         },
         responsive: [
             {
-                breakpoint: 480,
+                breakpoint: 1450,
                 options: {
                     chart: {
-                        width: 200
+                        width: '100%',
+                        height: 300
                     },
                     legend: {
                         position: 'bottom',
-                        itemMargin: {
-                            horizontal: 4
-                        }
+                        horizontalAlign: 'start',
+                        fontSize: '12px',
+
                     }
                 }
             },
             {
-                breakpoint: 1500,
+                breakpoint: 2304,
                 options: {
                     chart: {
-                        width: 250,
-                        height: 250,
+                        width: '100%',
+                        height: 300
                     },
                     legend: {
                         position: 'bottom',
-                        itemMargin: {
-                            horizontal: 4
-                        }
+                        horizontalAlign: 'top',
+                        fontSize: '12px',
+
                     }
                 }
             },
-            {
-                breakpoint: 2200,
-                options: {
-                    chart: {
-                        width: 250,
-                        height: 250
-                    },
-                    legend: {
-                        position: 'bottom',
-                        itemMargin: {
-                            horizontal: 4
-                        }
-                    }
-                }
-            },
-            {
-                breakpoint: 2500,
-                options: {
-                    chart: {
-                        width: 500,
-                        height: 250,
-                    },
-                    legend: {
-                        position: "bottom",
-                        itemMargin: {
-                            horizontal: 10,
-                        }
-                    }
-                }
-            },
-            // Adjusted breakpoint for 10000 to show legend on the right
             {
                 breakpoint: 10000,
                 options: {
                     chart: {
-                        width: 500,
-                        height: 250,
+                        width: '100%',
+                        height: 300
                     },
                     legend: {
-                        position: "right",
-                        horizontalAlign: "center",
-                        itemMargin: {
-                            horizontal: 10,
-                        }
+                        position: 'right',
+                        horizontalAlign: 'top',
+                        fontSize: '12px',
+
                     }
                 }
-            }
+            },
+            {
+                breakpoint: 700,
+                options: {
+                    chart: {
+                        width: '100%',
+                        height: 300
+                    },
+                    legend: {
+                        position: 'bottom',
+                        horizontalAlign: 'start',
+                        fontSize: '12px',
+
+                    }
+                }
+            },
         ]
     };
 
     return (
         <Box sx={apptOverviewWrapper}>
-            <Typography variant="h5" sx={{ color: t => t.palette.grey[700], fontWeight: 500, fontSize: { xl: "16px", lg: "14px", md: "18px", sm: "28px", xs: "32px" } }}>
+            <Typography variant="h5" sx={headerStyles}>
                 Appointments Overview
             </Typography>
-            <Box sx={{ display: "flex", justifyContent: "center" }}>
-                <ReactApexChart
-                    type="donut"
-                    series={chartData}
-                    options={chartOptions}
-                />
-            </Box>
+            {data && data?.length > 0 && (
+                <Box sx={chartContainerStyles}>
+                    <ReactApexChart
+                        type="donut"
+                        series={chartData}
+                        options={chartOptions}
+                        width="100%"
+                        height={450}
+                    />
+                </Box>
+            )}
         </Box>
     );
 };
@@ -137,6 +147,43 @@ const apptOverviewWrapper = {
     backgroundColor: '#fff',
     display: "flex",
     flexDirection: "column",
-    height: "350px",
+    width: '100%',
     gap: 2,
+    height: 'auto',
+    minHeight: '400px'
+};
+
+const headerStyles = {
+    color: theme => theme.palette.grey[700],
+    fontWeight: 500,
+    fontSize: { xs: "0.75rem", sm: "1rem" }
+};
+
+const chartContainerStyles = {
+    position: 'relative',
+    width: '100%',
+    '& .apexcharts-legend': {
+        maxHeight: '150px',
+        overflowY: 'auto',
+        paddingRight: '8px',
+        '&.apexcharts-legend-bottom': {
+            maxWidth: '100%',
+            overflowX: 'auto',
+            display: 'flex',
+            flexWrap: 'nowrap',
+            justifyContent: 'center',
+            '& > div': {
+                display: 'flex',
+                flexWrap: 'nowrap'
+            }
+        },
+        '&::-webkit-scrollbar': {
+            width: '6px',
+            height: '6px'
+        },
+        '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#888',
+            borderRadius: '3px',
+        }
+    }
 };
