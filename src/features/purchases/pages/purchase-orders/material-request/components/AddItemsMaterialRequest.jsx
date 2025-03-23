@@ -206,10 +206,7 @@ const AddItemsMaterialRequest = ({
               disabled={isViewOnly}
               fullWidth
               name={`items[${index}].UOM`}
-              isOptionEqualToValue={(option, value) =>
-                option.unit_of_information?.unit_type === value?.unit_of_information?.unit_type
-              }
-              getOptionLabel={(option) => option.unit_of_information?.unit_type || ''}
+              getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
               list={row?.product_variation || row?.reference_information?.product_variation || []}
               isRequired={false}
               control={control}

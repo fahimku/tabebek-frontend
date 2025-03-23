@@ -15,7 +15,9 @@ const ProgressBarAppt = () => {
     const totalSceduledMinutes = totalRosterMinutes - totalCustomBreakMinutes - totalBreakTimeMinutes;
     const totalBookedMinutes = totalBookingMinutesAppointment + totalClassBookingMinutes;
 
-    const progressValue = Math.ceil(totalBookedMinutes / totalSceduledMinutes) || 0;
+    console.log({ totalSceduledMinutes, totalBookedMinutes })
+
+    const progressValue = Math.ceil((totalBookedMinutes / totalSceduledMinutes) * 100) || 0;
     const remainingValue = 100 - progressValue;
     return (
         <Box position="relative" width="100%">

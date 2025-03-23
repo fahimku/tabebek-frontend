@@ -16,6 +16,7 @@ import moment from 'moment';
 import { handleServiceArr } from '../../pages/appointment-classes/add-update-appt-class';
 import { handlePatientJson } from '../../pages/appointment-classes/config/ApptClassSlice';
 import { GetApptStatus } from '../../add-update-appt/config/AddUpdateApptApi';
+import { CalendarApptsDayView } from '../../appt-calendar/config/ApptCalendarApi';
 
 const ClassApptDetails = ({ id, close }) => {
   const dispatch = useDispatch();
@@ -167,6 +168,13 @@ const ClassApptDetails = ({ id, close }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          dispatch(CalendarApptsDayView({
+            appointment_status: '',
+            date: moment(getToday()).format("DD-MM-YYYY"),
+            patient_id: '',
+            practitioner_id: [watch("staff_id")?.id],
+            sub_speciality_id: ''
+          }))
           dispatch(handleClsObj());
           close();
         }

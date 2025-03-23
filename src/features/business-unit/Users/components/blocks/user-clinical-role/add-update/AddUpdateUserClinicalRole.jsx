@@ -5,6 +5,7 @@ import {
   AddUserClinicalRole,
   BusinessUnitChildWarehouse,
   GetBusinessUnit,
+  GetSingleClinicalRole,
   GetSpecSubspeciality,
   GetUserPermissions,
   GetUserRoom,
@@ -41,6 +42,7 @@ const AddUpdateUserClinicalRole = () => {
   const { apptServiceTypeList, apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const [loading, setLoading] = useState(false);
 
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -89,9 +91,26 @@ const AddUpdateUserClinicalRole = () => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
+    setLoading(true);
+    dispatch(GetApptServiceType('Service Type')).unwrap().then(({ data }) => {
+      if (data?.success) {
+        setValue('allow_service_type', singleClinicalRole?.allow_service_type);
+        const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
+        const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
+        setSelectedServiceType(filteredItemServiceType);
+      }
+    })
+    dispatch(GetApptStatus('Appointment Listing in Patient')).unwrap().then(({ data }) => {
+      if (data?.success) {
+        setValue('allow_appointment_status', singleClinicalRole?.allow_appointment_status);
+        const idArraysStatus = watch('allow_appointment_status')?.split(',')?.map(Number);
+        const filteredItemsStatus = data?.data?.filter((item) => idArraysStatus?.includes(item.id));
+        setSelectedStatus(filteredItemsStatus);
+      }
+    })
     if (singleClinicalRole?.id) {
-      dispatch(GetApptServiceType('Service Type'));
-      dispatch(GetApptStatus('Appointment Listing in Patient'));
+      // dispatch(GetApptServiceType('Service Type'));
+      // dispatch(GetApptStatus('Appointment Listing in Patient'));
       dispatch(storeClinicalRoleOld(singleClinicalRole));
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
@@ -114,7 +133,7 @@ const AddUpdateUserClinicalRole = () => {
         singleClinicalRole?.speciality_information.filter(item => item?.checkbox_status)
           ?.flatMap(item => item?.sub_specialities)
       );
-      console.log(filteredItemsStatus, filteredItemsStatus);
+      console.log(apptStatusList, apptServiceTypeList);
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
       var arr1 = [];
@@ -178,7 +197,9 @@ const AddUpdateUserClinicalRole = () => {
         })
       );
     }
-  }, []);
+    setLoading(false);
+
+  }, [singleClinicalRole?.id]);
 
   const handleBU = (newValue) => {
     dispatch(
