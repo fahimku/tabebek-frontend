@@ -33,6 +33,7 @@ import BulkAppointmentSlice from '../features/schedules/pages/bulk-appointments/
 import ApprovalSlice from '../features/approvals/config/ApprovalSlice';
 import ReportsSlice from '../features/reports/config/ReportsSlice';
 import ClinicalSlice from '../features/clinical/config/ClinicalSlice';
+import DoctorDashboardSlice from '../features/clinical/doctor-dashboard/config/DoctorDashboardSlice';
 import TreatmentNotesTemplatesSlice from '../features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesSlice';
 import VendorSlice from '../features/purchases/pages/vendors/config/VendorSlice';
 import VendorsGroupsSlice from '../features/purchases/pages/vendor-groups/config/VendorsGroupsSlice';
@@ -124,6 +125,7 @@ const reducers = combineReducers({
   ApprovalSlice,
   ReportsSlice,
   ClinicalSlice,
+  DoctorDashboardSlice,
   TreatmentNotesTemplatesSlice,
   VendorSlice,
   VendorsGroupsSlice,

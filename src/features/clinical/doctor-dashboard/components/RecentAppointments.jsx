@@ -1,14 +1,12 @@
 import { KeyboardArrowRight } from '@mui/icons-material'
 import { Box, Divider, Typography } from '@mui/material'
+import moment from 'moment';
 import React from 'react'
+import { useSelector } from 'react-redux';
 
 const RecentAppointments = () => {
-    const appointments = [
-        { id: 1, date: '04', name: 'John Smith', service: 'General Checkup', patientId: '12965789', time: '09:00 AM' },
-        { id: 2, date: '05', name: 'Sarah John', service: 'Dental Consult.', patientId: '14567891', time: '10:15 AM' },
-        { id: 3, date: '06', name: 'Michl Brown', service: 'Eye Exam.', patientId: '28912345', time: '11:30 AM' },
-        { id: 4, date: '07', name: 'Emily Davis', service: 'Physiotherapy', patientId: '15432198', time: '02:45 PM' },
-    ];
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+    const recentAppointment = doctorDashboardViewList?.recent_appointment;
 
     return (
         <Box sx={{ p: t => t.spacing(2, 3.5), display: "flex", flexDirection: "column" }}>
@@ -22,45 +20,55 @@ const RecentAppointments = () => {
                     </Typography>
                 </Box>
             </Box>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }} >
-                {appointments.map((appointment) => (
-                    <RecentApptItem
-                        key={appointment.id}
-                        date={appointment.date}
-                        name={appointment.name}
-                        service={appointment.service}
-                        patientId={appointment.patientId}
-                        time={appointment.time}
-                    />
-                ))}
-            </Box>
+
+            {recentAppointment?.length > 0 ? (
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                    {recentAppointment.map((appointment) => (
+                        <RecentApptItem
+                            key={appointment.id}
+                            appointment={appointment}
+                        />
+                    ))}
+                </Box>
+            ) : (
+                <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 200,
+                    textAlign: 'center',
+                    p: 3
+                }}>
+                    <Typography variant="body1" sx={{ color: 'text.secondary' }}>
+                        No recent appointments found. Upcoming appointments will appear here when scheduled.
+                    </Typography>
+                </Box>
+            )}
         </Box>
     )
 }
 
-const RecentApptItem = ({ date, name, service, patientId, time }) => {
+const RecentApptItem = ({ appointment }) => {
+    const patient_mrn = appointment?.patient_information?.patient_mrn;
+    const patientName = `${appointment?.patient_information?.first_name || ''} ${appointment?.patient_information?.family_name || ""}`;
+    const patient_id = appointment?.patient_information?.iqama_id_no;
+    const time = moment(appointment?.start_time, "HH:mm").format("h:mm A");
+
     return (
         <>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }} >
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }} >
-                    <Typography variant="h4">{date}</Typography>
+                    <Typography variant="h6">{patient_mrn}</Typography>
                     <Box sx={{ display: "flex", flexDirection: "column", textAlign: "center" }} >
-                        <Typography variant='h6' sx={{ color: t => t.palette.grey[600] }} >
-                            {name}
+                        <Typography variant='subtitle2' sx={{ color: t => t.palette.grey[600] }} >
+                            {patientName}
                         </Typography>
                         <Typography variant="caption" sx={{ color: t => t.palette.grey[600] }}>
-                            {service}
+                            {patient_id}
                         </Typography>
                     </Box>
                 </Box>
-                <Box sx={{ display: "flex", flexDirection: "column", textAlign: "center" }} >
-                    <Typography variant='body1' sx={{ color: t => t.palette.grey[600], fontWeight: 500 }} >
-                        Patient ID
-                    </Typography>
-                    <Typography variant="subtitle1" sx={{ color: "#1782B3" }}>
-                        {patientId}
-                    </Typography>
-                </Box>
+
                 <Box sx={{ display: "flex", textAlign: "center" }} >
                     <Typography variant='body1' sx={{ color: t => t.palette.grey[600], fontWeight: 500 }} >
                         {time}

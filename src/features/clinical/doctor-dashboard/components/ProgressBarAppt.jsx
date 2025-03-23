@@ -1,9 +1,22 @@
 import { LinearProgress, Box, Typography } from "@mui/material";
+import { useSelector } from "react-redux";
+import { calculateTimeMinutes, calculateTimeSlotMinutes } from "src/constants/helper";
 
 const ProgressBarAppt = () => {
-    const progressValue = 80; // Filled percentage
-    const remainingValue = 100 - progressValue; // Unfilled percentage
+    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
 
+
+    const totalRosterMinutes = calculateTimeSlotMinutes(doctorDashboardViewList?.user_roster?.roster);
+    const totalBookingMinutesAppointment = calculateTimeMinutes(doctorDashboardViewList?.user_roster?.book_time);
+    const totalClassBookingMinutes = calculateTimeMinutes(doctorDashboardViewList?.user_roster?.class_time)
+    const totalBreakTimeMinutes = calculateTimeMinutes(doctorDashboardViewList?.user_roster?.temp_break);
+    const totalCustomBreakMinutes = calculateTimeMinutes(doctorDashboardViewList?.user_roster?.custom_break)
+
+    const totalSceduledMinutes = totalRosterMinutes - totalCustomBreakMinutes - totalBreakTimeMinutes;
+    const totalBookedMinutes = totalBookingMinutesAppointment + totalClassBookingMinutes;
+
+    const progressValue = Math.ceil(totalBookedMinutes / totalSceduledMinutes) || 0;
+    const remainingValue = 100 - progressValue;
     return (
         <Box position="relative" width="100%">
             {/* Progress Bar */}

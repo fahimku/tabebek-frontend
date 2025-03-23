@@ -33,3 +33,5 @@ export const referralPatientImg = require('../assets/dashboard/referral-img.png'
 export const winnerImg = require('../assets/dashboard/winner.png');
 export const patientImg = require('../assets/dashboard/patient.png');
 export const firstImg = require('../assets/dashboard/first.png');
+export const secondImg = require('../assets/dashboard/second.png');
+export const thirdImg = require('../assets/dashboard/third.png');
