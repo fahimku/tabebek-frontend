@@ -119,7 +119,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setValue(`items[${index}].quantity`, item.quantity);
                 setValue(`items.${index}.required_by`, item.required_by ? new Date(item.required_by) : '');
                 setValue(`items.${index}.target_warehouse`, item.target_warehouse_information);
-                setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
+                setValue(`items[${index}].UOM`, item.unit_of_measure_infromation);
                 setValue(`items[${index}].rate`, item.price);
               });
           }
@@ -271,7 +271,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
         quantity: item.quantity || '',
         target_warehouse_id: item?.target_warehouse?.id || '',
-        unit_of_measure_id: item.UOM.unit_of_id || '',
+        unit_of_measure_id: item.UOM.unit_of_id || item?.UOM?.id || '',
         price: item.rate || '',
       })),
       activity_log: id ? activityLogs : '',

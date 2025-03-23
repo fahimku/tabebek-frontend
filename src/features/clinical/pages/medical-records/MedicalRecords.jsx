@@ -7,7 +7,7 @@ import {
   MenuItem,
   TableCell,
   TableRow,
-  Typography,Grid, Autocomplete, FormControlLabel, TextField, Checkbox, Chip
+  Typography, Grid, Autocomplete, FormControlLabel, TextField, Checkbox, Chip
 } from '@mui/material';
 import { t } from 'i18next';
 import React, { useCallback, useState } from 'react';
@@ -52,6 +52,7 @@ import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import { handleSearchApptFilters } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { id } from 'date-fns/locale';
+import InvoiceNewToolbar from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 
 export const PatientApptStatus = ({ row }) => {
   return (
@@ -82,29 +83,29 @@ const MedicalRecords = ({ close }) => {
 
   const apptListRef = useRef(null);
   const listApptRef = useRef(null);
-  
+
   const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
   const { aptPatientsList, searchAppointmentList, searchApptFilterObj, calendarSpList } = useSelector(
     (state) => state.AppointmentSlice
   );
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
-  
+
   const { control, watch, reset, setValue } = useForm({
-      defaultValues: {
-        // start_date: searchApptFilterObj?.start_date,
-        // end_date: searchApptFilterObj?.end_date || '',
-        start_date: null,
-        end_date: null,
-        appointment_status: searchApptFilterObj?.appt_status?.id || '',
-        patient_id: searchApptFilterObj?.patient_id,
-        staff_id: searchApptFilterObj?.staff_id,
-        appointment_id: searchApptFilterObj?.appointment_id || '',
-        speciality_id: searchApptFilterObj?.sp_id,
-      },
-  });    
+    defaultValues: {
+      // start_date: searchApptFilterObj?.start_date,
+      // end_date: searchApptFilterObj?.end_date || '',
+      start_date: null,
+      end_date: null,
+      appointment_status: searchApptFilterObj?.appt_status?.id || '',
+      patient_id: searchApptFilterObj?.patient_id,
+      staff_id: searchApptFilterObj?.staff_id,
+      appointment_id: searchApptFilterObj?.appointment_id || '',
+      speciality_id: searchApptFilterObj?.sp_id,
+    },
+  });
 
   const [startPoint, setStartPoint] = useState(0);
-  
+
   const [page, setPage] = useState(0);
   // const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(null);
@@ -134,11 +135,11 @@ const MedicalRecords = ({ close }) => {
     sub_speciality_id: searchApptFilterObj?.sp_id?.id ? searchApptFilterObj?.sub_sp_id : '',
     appointment_status: searchApptFilterObj?.appt_status?.id || watch('appt_status')?.id || '',
     appointment_number: watch('appointment_id') || '',
-    added_note : watch('added_note')?.id || '',
+    added_note: watch('added_note')?.id || '',
     start_date: getDateFormate(watch('start_date')) || '',
     end_date: getDateFormate(watch('end_date')) || '',
   };
-  
+
   const fetchList = () => {
     setLoading(true);
     dispatch(GetCaseSummary(body)).then((res) => {
@@ -154,24 +155,24 @@ const MedicalRecords = ({ close }) => {
 
   useEffect(() => {
     if (calendarStaffList?.length === 0) {
-          dispatch(CalendarStaff())
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                const findOne = data?.data?.find((i) => i?.id === userData?.id);
-                if (findOne?.id) {
-                  handleDoctorChange([findOne]);
-                  dispatch(
-                    handleSearchApptFilters({
-                      check: 'staff_id',
-                      value: findOne,
-                    })
-                  );
-                }
-              }
-            });
-        }
-      dispatch(GetApptStatus('Appointment Calendar Filter'));
+      dispatch(CalendarStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const findOne = data?.data?.find((i) => i?.id === userData?.id);
+            if (findOne?.id) {
+              handleDoctorChange([findOne]);
+              dispatch(
+                handleSearchApptFilters({
+                  check: 'staff_id',
+                  value: findOne,
+                })
+              );
+            }
+          }
+        });
+    }
+    dispatch(GetApptStatus('Appointment Calendar Filter'));
   }, []);
 
   useEffect(() => {
@@ -183,7 +184,7 @@ const MedicalRecords = ({ close }) => {
           check: 'reset',
         })
       );
-      };
+    };
   }, []);
 
   const handlePreviousVisitPrint = (item) => {
@@ -255,7 +256,7 @@ const MedicalRecords = ({ close }) => {
       omit: false,
       cell: (row) => (
         <Box sx={docStrStyle}>
-          <p style={{marginRight:"4px"}}>{row?.appointment_id}</p>
+          <p style={{ marginRight: "4px" }}>{row?.appointment_id}</p>
           {row?.clincal_icon && (
             <HtmlTooltip
               title={
@@ -303,7 +304,7 @@ const MedicalRecords = ({ close }) => {
       selector: (row) => row?.appt_status_information?.name || '-',
       cell: (row) => <PatientApptStatus row={row} />,
     },
-    
+
     // {
     //   name: 'Specialist / Doctor Name',
     //   sortable: false,
@@ -378,9 +379,9 @@ const MedicalRecords = ({ close }) => {
         </>
       ),
       cell: (row, index) => {
-              return (
-                <>
-                  {/* {printData && (
+        return (
+          <>
+            {/* {printData && (
                     <PrintComponent
                       text={'Visit summary'}
                       onPrintOpen={() => setPrintData(null)}
@@ -394,48 +395,48 @@ const MedicalRecords = ({ close }) => {
                       }
                     />
                   )} */}
-                  <InvoiceToolbar
-                    handleOpen={() => {
-                      setShow(null);
-                      dispatch(getPrintMedicalRecord(row.id))
-                        .unwrap()
-                        .then(({ data }) => {
-                          if (data.success) {
-                            setPrintData(data?.data);
-                            // dispatch(
-                            //   GetRecordSingleServiceOrderAppointment({
-                            //     appointment_id: row.id || '',
-                            //     patient_id: patientId,
-                            //     business_unit_id: logedinBusinessunitList[0]?.id,
-                            //     gender: singlePatientView.gender,
-                            //     bill_type: singlePatientView.bill_type,
-                            //     type: row?.class_relation_id ? 'Class' : 'Appointment',
-                            //     practitioner_id: row?.staff_id,
-                            //   })
-                            // )
-                            //   .unwrap()
-                            //   .then(({ data }) => {
-                            //     if (data.success) {
-                            //       setServicesData(data?.data);
-                            //     }
-                            //   });
-                          }
-                        });
-                    }}
-                  >
-                    {printData && (
-                      <InvoiceVisitSummary
-                        roleHasPermissionList={roleHasPermissionList}
-                        invoice={printData}
-                        printData={printData}
-                        servicesData={servicesData}
-                        printedName={userData?.name}
-                      />
-                    )}
-                  </InvoiceToolbar>
-                </>
-              );
-            },
+            <InvoiceNewToolbar
+              handleOpen={() => {
+                setShow(null);
+                dispatch(getPrintMedicalRecord(row.id))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data.success) {
+                      setPrintData(data?.data);
+                      // dispatch(
+                      //   GetRecordSingleServiceOrderAppointment({
+                      //     appointment_id: row.id || '',
+                      //     patient_id: patientId,
+                      //     business_unit_id: logedinBusinessunitList[0]?.id,
+                      //     gender: singlePatientView.gender,
+                      //     bill_type: singlePatientView.bill_type,
+                      //     type: row?.class_relation_id ? 'Class' : 'Appointment',
+                      //     practitioner_id: row?.staff_id,
+                      //   })
+                      // )
+                      //   .unwrap()
+                      //   .then(({ data }) => {
+                      //     if (data.success) {
+                      //       setServicesData(data?.data);
+                      //     }
+                      //   });
+                    }
+                  });
+              }}
+            >
+              {printData && (
+                <InvoiceVisitSummary
+                  roleHasPermissionList={roleHasPermissionList}
+                  invoice={printData}
+                  printData={printData}
+                  servicesData={servicesData}
+                  printedName={userData?.name}
+                />
+              )}
+            </InvoiceNewToolbar>
+          </>
+        );
+      },
       // cell: (row) => {
       //   return (
       //     <>
@@ -497,12 +498,12 @@ const MedicalRecords = ({ close }) => {
       patient_id: patientId,
       start_point: page - 1,
       limit: 10,
-      staff_id:  watch('staff_id').map((item) => item?.id) || [],
-      specialty_id:  watch('sp_id')?.id || '',
+      staff_id: watch('staff_id').map((item) => item?.id) || [],
+      specialty_id: watch('sp_id')?.id || '',
       sub_speciality_id: watch('sp_id')?.id ? searchApptFilterObj?.sub_sp_id : '',
       appointment_status: watch('appt_status')?.id || '',
       appointment_number: watch('appointment_id') || '',
-      added_note : watch('added_note')?.id || '',
+      added_note: watch('added_note')?.id || '',
       start_date: getDateFormate(watch('start_date')) || '',
       end_date: getDateFormate(watch('end_date')) || '',
     };
@@ -524,12 +525,12 @@ const MedicalRecords = ({ close }) => {
       patient_id: patientId,
       start_point: 0,
       limit: newPerPage,
-      staff_id:  watch('staff_id').map((item) => item?.id) || [],
-      specialty_id:  watch('sp_id')?.id || '',
+      staff_id: watch('staff_id').map((item) => item?.id) || [],
+      specialty_id: watch('sp_id')?.id || '',
       sub_speciality_id: watch('sp_id')?.id ? searchApptFilterObj?.sub_sp_id : '',
       appointment_status: watch('appt_status')?.id || '',
       appointment_number: watch('appointment_id') || '',
-      added_note : watch('added_note')?.id || '',
+      added_note: watch('added_note')?.id || '',
       start_date: getDateFormate(watch('start_date')) || '',
       end_date: getDateFormate(watch('end_date')) || '',
     };
@@ -538,36 +539,36 @@ const MedicalRecords = ({ close }) => {
       setTotalRows(res?.payload?.data?.total_rows);
     });
   }, []);
-    
+
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   const clearFilters = () => {
-      reset();
-      dispatch(
-        handleSearchApptFilters({
-          check: 'reset',
-        })
-      );
-      setStartPoint(0);
-      setPage(0);
-      setLoading(true);
-      var body = {
-        appointment_id: aptId,
-        patient_id: patientId,
-        start_point: 0,
-        limit: rowsPerPage,
-        start_date: "",
-        end_date: "",
-        staff_id: [],
-        sub_speciality_id: '',
-        appointment_status: '',
-        appointment_number: '',
-        added_note : ""
-      };
-      dispatch(GetCaseSummary(body)).then((res) => {
-        setLoading(false);
-        setTotalRows(res?.payload?.data?.total_rows);
-      });
+    reset();
+    dispatch(
+      handleSearchApptFilters({
+        check: 'reset',
+      })
+    );
+    setStartPoint(0);
+    setPage(0);
+    setLoading(true);
+    var body = {
+      appointment_id: aptId,
+      patient_id: patientId,
+      start_point: 0,
+      limit: rowsPerPage,
+      start_date: "",
+      end_date: "",
+      staff_id: [],
+      sub_speciality_id: '',
+      appointment_status: '',
+      appointment_number: '',
+      added_note: ""
+    };
+    dispatch(GetCaseSummary(body)).then((res) => {
+      setLoading(false);
+      setTotalRows(res?.payload?.data?.total_rows);
+    });
   };
 
   const handleApptStatus = (newValue) => {
@@ -648,32 +649,32 @@ const MedicalRecords = ({ close }) => {
   };
 
   const handleSp = (newValue) => {
-      var subSpValue = null;
-      if (newValue?.id !== -1) {
-        const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
-        subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
-      } else {
-        subSpValue = '';
-      }
-      dispatch(
-        handleSearchApptFilters({
-          check: 'sp',
-          newValue,
-          subSpValue,
-        })
-      );
-    };
+    var subSpValue = null;
+    if (newValue?.id !== -1) {
+      const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
+      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+    } else {
+      subSpValue = '';
+    }
+    dispatch(
+      handleSearchApptFilters({
+        check: 'sp',
+        newValue,
+        subSpValue,
+      })
+    );
+  };
 
   const handleStartDate = (newValue) => {
-      // console.log('newValue', newValue);
-      dispatch(
-        handleSearchApptFilters({
-          check: 'start_date',
-          newValue,
-        })
-      );
+    // console.log('newValue', newValue);
+    dispatch(
+      handleSearchApptFilters({
+        check: 'start_date',
+        newValue,
+      })
+    );
   };
-  
+
   const handleEndDate = (newValue) => {
     dispatch(
       handleSearchApptFilters({
@@ -684,19 +685,19 @@ const MedicalRecords = ({ close }) => {
   };
 
   const handleAppointmentId = (newValue) => {
-      dispatch(
-        handleSearchApptFilters({
-          check: 'appointment_id',
-          newValue,
-        })
-      );
-    };
+    dispatch(
+      handleSearchApptFilters({
+        check: 'appointment_id',
+        newValue,
+      })
+    );
+  };
 
   const addedNoteList = [
-    {id:"Yes", name:"Yes"},
-    {id:"No", name:"No"}
+    { id: "Yes", name: "Yes" },
+    { id: "No", name: "No" }
   ]
-  
+
   const filters = (
     <Grid
       container
@@ -705,8 +706,8 @@ const MedicalRecords = ({ close }) => {
       marginBottom
       component="form"
       ref={listApptRef}
-      // noValidate
-      // onSubmit={handleSubmit((data) => handleFilter(data))}
+    // noValidate
+    // onSubmit={handleSubmit((data) => handleFilter(data))}
     >
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
@@ -717,7 +718,7 @@ const MedicalRecords = ({ close }) => {
           options={calendarStaffList || []}
           disableCloseOnSelect
           value={searchApptFilterObj?.staff_id}
-          onChange={(_, data) => {handleDoctorChange(data); setValue('staff_id', data)}}
+          onChange={(_, data) => { handleDoctorChange(data); setValue('staff_id', data) }}
           renderTags={Tags}
           getOptionLabel={(option) => option?.name}
           renderOption={CustomOptions}
@@ -725,7 +726,7 @@ const MedicalRecords = ({ close }) => {
           handleKeyDown={handleKeyDown}
         />
       </Grid>
-       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           id="sp_id"
           size="small"
@@ -753,7 +754,7 @@ const MedicalRecords = ({ close }) => {
           )}
         />
       </Grid>
-      
+
       {/* <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiTextField
           name="appointment_id"
@@ -869,7 +870,7 @@ const MedicalRecords = ({ close }) => {
           // }}
           onChange={(date) => setValue('end_date', date)}
         />
-      </Grid> 
+      </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSubmitBtn
           type="button"
@@ -880,13 +881,13 @@ const MedicalRecords = ({ close }) => {
           onClick={() => handleFilter()}
         />
         <MuiSubmitBtn
-            type="button"
-            marginLeft="5px"
-            // width="5rem"
-            // height="2rem"
-            text={t('Clear')}
-            onClick={() => clearFilters()}
-          />
+          type="button"
+          marginLeft="5px"
+          // width="5rem"
+          // height="2rem"
+          text={t('Clear')}
+          onClick={() => clearFilters()}
+        />
       </Grid>
     </Grid>
   );
@@ -911,10 +912,10 @@ const MedicalRecords = ({ close }) => {
                           background: '#EBFFEB',
                         },
                       }}
-                      // onClick={() => {
-                      //   setOpen(item?.id);
-                      //   setToggle(!toggle);
-                      // }}
+                    // onClick={() => {
+                    //   setOpen(item?.id);
+                    //   setToggle(!toggle);
+                    // }}
                     >
                       <TableCell
                         sx={{

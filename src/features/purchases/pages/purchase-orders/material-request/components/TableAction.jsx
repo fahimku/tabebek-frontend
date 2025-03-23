@@ -125,7 +125,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
               <ListItemText> Print</ListItemText>
             </MenuItem>
           )}
-          {customers?.delete && (
+          {selectedItem?.status !== "Approved" && (
             <MenuItem onClick={() => handleDelete()}>
               <ListItemIcon>
                 <DeleteIcon fontSize="small" />

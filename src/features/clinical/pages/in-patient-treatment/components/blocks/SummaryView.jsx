@@ -40,6 +40,7 @@ import RefreelView from '../../../medical-records/view-blocks/ReferralView.jsx';
 import ReferralView from '../../../medical-records/view-blocks/ReferralView.jsx';
 import CommentTableView from '../../../medical-records/view-blocks/CommentTableView.jsx';
 import InvoiceComments from '../../invoices/InvoiceComments.jsx';
+import InvoiceNewToolbar from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar.js';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ const SummaryView = ({ apptId }) => {
     clinical_documents,
     clinical_comments,
     clinical_consent_forms
-  } = roleHasPermissionList; 
+  } = roleHasPermissionList;
 
   const [active, setActive] = useState();
   const [vitalSignsList, setVitalSignsList] = useState();
@@ -104,7 +105,7 @@ const SummaryView = ({ apptId }) => {
       to: 'vital-signs',
       hasAccess: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(SingleAptClinicVitalSignsViewPrint(apptId));
           }}
@@ -114,7 +115,7 @@ const SummaryView = ({ apptId }) => {
             tableData={vitalSignsListViewPrint}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -122,13 +123,13 @@ const SummaryView = ({ apptId }) => {
       to: 'allergies',
       hasAccess: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(GetClinicalAllergiesViewPrint(apptId));
           }}
         >
           <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergiesViewPrint} printedName={userData?.name} />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {
@@ -136,7 +137,7 @@ const SummaryView = ({ apptId }) => {
       to: 'history-and-examination',
       hasAccess: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(GetClinicalMedicalhistoryViewPrint(apptId));
           }}
@@ -146,7 +147,7 @@ const SummaryView = ({ apptId }) => {
             data={medicalHistoryViewPrint}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
 
@@ -155,7 +156,7 @@ const SummaryView = ({ apptId }) => {
       to: 'complaint',
       hasAccess: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(GetClinicalPresentComplaintPrintView(apptId));
           }}
@@ -171,7 +172,7 @@ const SummaryView = ({ apptId }) => {
             }}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
 
@@ -188,7 +189,7 @@ const SummaryView = ({ apptId }) => {
       to: 'invest-proced',
       hasAccess: clinical_investigation_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(
               GetSingleServiceOrderAppointmentViewPrint({
@@ -209,7 +210,7 @@ const SummaryView = ({ apptId }) => {
             SingleAptClinicObj={SingleAptClinicObj}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     // {
@@ -242,13 +243,13 @@ const SummaryView = ({ apptId }) => {
       to: 'diagnosis',
       hasAccess: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(GetClinicalFinalDiagosisViewPrint(apptId));
           }}
         >
           <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     // {
@@ -297,17 +298,17 @@ const SummaryView = ({ apptId }) => {
       to: 'soap-notes',
       hasAccess: clinical_soap_notes?.view,
       print: (
-        <InvoiceToolbar
+        <InvoiceNewToolbar
           handleOpen={() => {
             dispatch(GetClinicalSoapNoteHistoryPrintView(apptId));
           }}
         >
-          <InvoiceSoapNotes 
-            invoice={SingleAptClinicObj} 
-            data={soapNoteObjPrintView} 
-            printedName={userData?.name} 
+          <InvoiceSoapNotes
+            invoice={SingleAptClinicObj}
+            data={soapNoteObjPrintView}
+            printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceNewToolbar>
       ),
     },
     {

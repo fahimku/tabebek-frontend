@@ -5,8 +5,9 @@ import { useSelector } from 'react-redux';
 const DoctorPackages = () => {
     const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
 
-    const packageDetail = doctorDashboardViewList?.package_detail;
-    const totalCount = packageDetail?.package_total_count || 0;
+    const totalCount = doctorDashboardViewList?.pacakge_detail?.package_total_count;
+
+    console.log({ totalCount })
 
     const packagesData = [
         {
@@ -54,7 +55,7 @@ const DoctorPackages = () => {
 export default DoctorPackages
 
 const ProgressPackage = ({ count, type, total }) => {
-    const progressValue = total > 0 ? Math.round((count / total) * 100) : 0;
+    const progressValue = total > 0 ? Math.ceil((count / total) * 100) : 0;
     return (
         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 2, width: "100%" }} >
             <Typography variant='caption' sx={{ fontWeight: 600, width: "100px" }}>
@@ -105,7 +106,7 @@ const ProgressPackage = ({ count, type, total }) => {
                 </Box>
             </Box>
             <Typography variant='caption' sx={{ fontWeight: 600 }}>
-                {progressValue}
+                {count}
             </Typography>
         </Box>
     )
