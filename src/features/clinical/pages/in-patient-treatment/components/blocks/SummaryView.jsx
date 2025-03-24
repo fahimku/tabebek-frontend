@@ -42,14 +42,14 @@ import CommentTableView from '../../../medical-records/view-blocks/CommentTableV
 import InvoiceComments from '../../invoices/InvoiceComments.jsx';
 import InvoiceNewToolbar from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar.js';
 
-const SummaryView = ({ apptId }) => {
+const SummaryView = ({ apptId, item }) => {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
   const dispatch = useDispatch();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);  
 
   const {
     vital_sign,
@@ -423,7 +423,7 @@ const SummaryView = ({ apptId }) => {
           )}
           {clinical_treatment_forms_module?.view && active === 'treatment-forms' && (
             <Box sx={ListDisplay}>
-              <TreatmentForms apptId={apptId} />
+              <TreatmentForms apptId={apptId} item={item}/>
             </Box>
           )}
           {clinical_soap_notes?.view && active === 'soap-notes' && (

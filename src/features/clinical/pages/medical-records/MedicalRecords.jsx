@@ -479,7 +479,7 @@ const MedicalRecords = ({ close }) => {
     },
   ];
 
-  const ExpandedComponent = useCallback(({ data }) => <SummaryView apptId={data?.id || ''} />, []);
+  const ExpandedComponent = useCallback(({ data }) => <SummaryView apptId={data?.id || ''} item={data} />, []);
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -997,7 +997,7 @@ const MedicalRecords = ({ close }) => {
                           }}
                         >
                           <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
-                            <SummaryView apptId={item?.id} />
+                            <SummaryView apptId={item?.id} item={item} />
                           </Collapse>
                         </TableCell>
                       </TableRow>
