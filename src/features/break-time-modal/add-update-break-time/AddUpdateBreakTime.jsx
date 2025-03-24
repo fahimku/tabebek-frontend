@@ -83,8 +83,6 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const [show, setShow] = useState(false);
   const [ApptSlotData, setApptSlotData] = useState([]);
-  const [avaliblityBreakTime, setAvailabiltyBreakTime] = useState(false);
-  const [data, setData] = useState([]);
 
   useEffect(() => {
     if (singleBreakData?.id) {
@@ -94,11 +92,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       setValue('start_date', singleBreakData.start_date);
       setValue('repeat_event', singleBreakData.repeat_event);
       setValue('staff_id', singleBreakData.staff_information);
-      changeBreakTime();
     }
   }, [singleBreakData]);
-
-  console.log({ slots });
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -145,24 +140,19 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleStartDate = (date) => {
     setValue('start_date', date);
-    const isSingleDay = moment(date).isSame(moment(watch('end_date')));
-
-    if (isSingleDay) {
-      // Force include the selected date's day
-      const startDay = moment(date).format('dddd');
-      const updatedDays = weekArr.map((day) => ({
-        ...day,
-        status: day.day === startDay,
-      }));
-      dispatch(handleDays({ check: 'updateAll', daysArr: updatedDays }));
-      handleRepeatBreakAvailability(updatedDays, date);
-    } else {
-      const eDate = moment(watch('end_date'));
-      if (moment(date).isAfter(eDate)) {
-        setValue('end_date', date);
-      }
-      handleRepeatBreakAvailability(weekArr, watch('end_date'));
+    var sDate = moment(date);
+    var eDate = moment(watch('end_date'));
+    if (sDate.isAfter(eDate)) {
+      setValue('end_date', date);
     }
+    dispatch(
+      handleBreakRecurring({
+        check: 'RECURRTABLE',
+        startDate: date,
+        endDate: sDate.isAfter(eDate) ? date : watch('end_date'),
+        daysArr: weekArr,
+      })
+    );
   };
 
   const handleAddMore = () => {
@@ -174,133 +164,51 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           end_time: '00:15 AM',
           duration: 15,
           reason: '',
-          color: '#000',
+          color: '#ff4d4dad',
         },
       })
     );
-
-    // Get current end date or use today's date
-    const endDate = watch('end_date') || new Date();
-    const dayName = moment(endDate).format('dddd');
-
-    // Find and select the corresponding day in weekArr
-    const dayIndex = weekArr.findIndex((dayObj) => dayObj.day === dayName);
-
-    setAvailabiltyBreakTime(true);
-    handleTillDate(endDate);
-    // handleBreakDays(dayName, dayIndex)
-    changeBreakTime();
-  };
-
-  const changeBreakTime = () => {
-    const endDate = watch('repeat_event') ? watch('end_date') : watch('start_date') || new Date();
-    const dayName = moment(endDate).format('dddd');
-
-    // Find and select the corresponding day in weekArr
-    const dayIndex = weekArr.findIndex((dayObj) => dayObj.day === dayName);
-
-    setAvailabiltyBreakTime(true);
-    handleTillDate(endDate);
-    // handleBreakDays(dayName, dayIndex)
-    const findObj = weekArr[dayIndex];
-    Object.freeze(findObj);
-    var fObj = { ...findObj };
-    fObj.status = dayName;
-    var arr = [...weekArr];
-    arr[dayIndex] = fObj;
-    handleRepeatBreakAvailability(arr, watch('end_date'));
-  };
-
-  const mergeUniqueBreakDates = (existing = [], newData = []) => {
-    const dateMap = new Map();
-
-    // Add existing day_event items first
-    existing.forEach((item) => {
-      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
-      dateMap.set(dateKey, {
-        ...item,
-        break_date: moment(item.break_date).toDate(),
-      });
-    });
-
-    // Override with new recurring data
-    newData.forEach((item) => {
-      const dateKey = moment(item.break_date).format('YYYY-MM-DD');
-      dateMap.set(dateKey, {
-        ...item,
-        break_date: moment(item.break_date).toDate(),
-      });
-    });
-
-    return Array.from(dateMap.values());
-  };
-
-  const handleBreakDays = (newValue, index) => {
-    dispatch(handleDays({ check: 'add', newValue, index }));
-
-    // Get current state
-    const updatedDays = weekArr.map((day, i) => (i === index ? { ...day, status: newValue } : day));
-
-    // Always include start date's day
-    const startDay = moment(watch('start_date')).format('dddd');
-    const finalDays = updatedDays.map((day) => (day.day === startDay ? { ...day, status: true } : day));
-
-    handleRepeatBreakAvailability(finalDays, watch('end_date'));
+    // dispatch(
+    //   handleBreakRecurring({
+    //     check: 'RECURRTABLE',
+    //     startDate: watch('start_date'),
+    //     endDate: watch('end_date'),
+    //     daysArr: weekArr,
+    //   })
+    // );
   };
 
   const handleRepeatBreakAvailability = (daysArr, endDate) => {
-    const startDay = moment(watch('start_date')).format('dddd');
-
-    // Force include start date's day and merge with user selections
-    const updatedDaysArr = daysArr.map((day) => ({
-      ...day,
-      status: day.day === startDay ? true : day.status,
-    }));
-
-    // Check if only the start day is selected
-    const selectedDays = updatedDaysArr.filter((day) => day.status);
-    const isOnlyStartDaySelected = selectedDays.length === 1 && selectedDays[0].day === startDay;
-
-    console.log({ isOnlyStartDaySelected });
-    console.log({ daysArr: !weekArr?.some((day) => day?.status === true) });
-    console.log({ weekArr });
-
     dispatch(
       handleBreakRecurring({
         check: 'RECURRTABLE',
         startDate: watch('start_date'),
-        endDate: isOnlyStartDaySelected ? watch('start_date') : watch('end_date'),
-        daysArr: updatedDaysArr,
+        endDate: endDate,
+        daysArr,
       })
     );
   };
 
-  const handleDefaultDaySelection = () => {
-    const targetDate = watch('start_date');
-
-    const dayName = moment(targetDate).format('dddd');
-
-    return weekArr.map((day) => ({
-      ...day,
-      status: day.day === dayName ? true : day.status,
-    }));
+  const handleBreakDays = (newValue, index) => {
+    dispatch(
+      handleDays({
+        check: 'add',
+        newValue,
+        index,
+      })
+    );
+    const findObj = weekArr[index];
+    Object.freeze(findObj);
+    var fObj = { ...findObj };
+    fObj.status = newValue;
+    var arr = [...weekArr];
+    arr[index] = fObj;
+    handleRepeatBreakAvailability(arr, watch('end_date'));
   };
 
   const handleTillDate = (date) => {
     setValue('end_date', date);
-    const isSingleDay = moment(watch('start_date')).isSame(moment(date));
-
-    if (isSingleDay) {
-      // Force include the selected date's day
-      const startDay = moment(watch('start_date')).format('dddd');
-      const updatedDays = weekArr.map((day) => ({
-        ...day,
-        status: day.day === startDay,
-      }));
-      handleRepeatBreakAvailability(updatedDays, date);
-    } else {
-      handleRepeatBreakAvailability(weekArr, date);
-    }
+    handleRepeatBreakAvailability(weekArr, date);
   };
 
   const handleBreakRecurrArr = (arr, apptData) => {
@@ -330,11 +238,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         date_break_time: innerArr,
       });
     });
-
     return { newArr, blockArr };
   };
-
-  console.log({ selectedBreakTime });
 
   const handleSaveBreak = (data) => {
     if (slots.length === 0) {
@@ -464,14 +369,16 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                 days: wekArr?.length > 0 ? wekArr : [moment(sDate).format('dddd')],
                 repeat_event: repeatEvent ? 1 : 0,
                 day_event: spDays?.newArr || [],
+                // day_event: repeatEvent ? spDays?.newArr : [],
               },
             };
+            // console.log({ body });
 
             dispatch(singleBreakData?.id ? updateUserBreaks(body) : addUserBreaks(body?.obj))
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
-                  handleGoBack();
+                  handleReset();
                 }
               });
           }
@@ -553,6 +460,17 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           <MuiCheckBox
             name="repeat_event"
             label={t('Repeat Event')}
+            disabled={watch('staff_id')?.length === 0 || !watch('start_date')}
+            changehandler={() => {
+              dispatch(
+                handleBreakRecurring({
+                  check: 'RECURRTABLE',
+                  startDate: watch('start_date'),
+                  endDate: watch('end_date'),
+                  daysArr: weekArr,
+                })
+              );
+            }}
             control={control}
             rules={{
               required: false,
@@ -561,12 +479,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <AddUpdateBreakTable
-            data={selectedBreakTime}
-            docId={watch('staff_id')?.id}
-            control={control}
-            changeBreakTime={changeBreakTime}
-          />
+          <AddUpdateBreakTable data={selectedBreakTime} docId={watch('staff_id')?.id} control={control} />
         </Grid>
         <Grid item xs={12}>
           <MuiSubmitBtn
@@ -575,6 +488,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             width="7rem"
             height="2.2rem"
             marginLeft="0px"
+            disabled={watch('staff_id')?.length === 0 || !watch('start_date')}
             text={t('Add More')}
             startIcon={<AddIcon />}
             onClick={() => handleAddMore()}
@@ -640,7 +554,7 @@ export default AddUpdateBreakTime;
 //     setValue('break_date', docBreakTimeObj?.break_date);
 //     const body = {
 //       user_id: userData?.id,
-//
+//       business_unit_id: userData?.default_login_business_unit_id,
 //     };
 //     dispatch(GetClassSpeciality(body))
 //       .unwrap()

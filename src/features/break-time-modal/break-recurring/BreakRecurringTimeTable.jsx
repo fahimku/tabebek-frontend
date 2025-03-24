@@ -51,6 +51,7 @@ const BreakDuration = ({ row, index, selectedDate }) => {
   const dispatch = useDispatch();
 
   const handleDurationChange = (newValue) => {
+    if (newValue <= 0) return;
     dispatch(
       handleBreakRecurring({
         check: 'EDIT',
@@ -82,6 +83,10 @@ const BreakDuration = ({ row, index, selectedDate }) => {
         type="number"
         inputValue={row?.duration}
         changehandler={(newValue) => handleDurationChange(newValue)}
+        handleBlur={(newValue) => {
+          var dValue = newValue % 5 === 0 ? newValue : Math.ceil(newValue / 5) * 5;
+          handleDurationChange(dValue);
+        }}
       />
     </>
   );

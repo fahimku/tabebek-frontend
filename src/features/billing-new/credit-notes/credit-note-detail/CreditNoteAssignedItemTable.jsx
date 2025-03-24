@@ -18,7 +18,7 @@ const CreditNoteAssignedItemTable = ({ setValue, watch, viewOnly }) => {
   const { creditNoteData, selectedCNServices } = useSelector((state) => state.CreditNoteSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
-  console.log({ selectedCNServices });
+  // console.log({ selectedCNServices });
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);

@@ -11,7 +11,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 
-const BreakStartTime = ({ row, index, changeBreakTime }) => {
+const BreakStartTime = ({ row, index }) => {
   const dispatch = useDispatch();
 
   const handleBreakStartTime = (newValue) => {
@@ -35,7 +35,6 @@ const BreakStartTime = ({ row, index, changeBreakTime }) => {
         target: 'end_time',
       })
     );
-    changeBreakTime()
   };
 
   return (
@@ -47,12 +46,12 @@ const BreakStartTime = ({ row, index, changeBreakTime }) => {
   );
 };
 
-const BreakDuration = ({ row, index, changeBreakTime }) => {
+const BreakDuration = ({ row, index }) => {
   const dispatch = useDispatch();
 
   const handleDurationChange = (newValue) => {
-    // var dValue = newValue % 5 === 0 ? newValue : Math.ceil(newValue / 5) * 5;
-    // console.log({ dValue, newValue });
+    // var dValue = newValue <= 5 ? 5 : newValue;
+    if (newValue <= 0) return;
     dispatch(
       handleSlots({
         check: 'EDIT',
@@ -73,7 +72,6 @@ const BreakDuration = ({ row, index, changeBreakTime }) => {
         target: 'end_time',
       })
     );
-    changeBreakTime()
   };
 
   return (
@@ -98,21 +96,21 @@ const BreakEndTime = ({ row, index }) => {
       label={t('')}
       timeValue={row.end_time}
       disabled={true}
-    // getValue={(newValue) => {
-    //   dispatch(
-    //     handleSlots({
-    //       check: 'EDIT',
-    //       value: newValue,
-    //       index,
-    //       target: 'end_time',
-    //     })
-    //   );
-    // }}
+      // getValue={(newValue) => {
+      //   dispatch(
+      //     handleSlots({
+      //       check: 'EDIT',
+      //       value: newValue,
+      //       index,
+      //       target: 'end_time',
+      //     })
+      //   );
+      // }}
     />
   );
 };
 
-const BreakTimeAction = ({ index, setAvailabiltyBreakTime }) => {
+const BreakTimeAction = ({ index }) => {
   const dispatch = useDispatch();
   const handleDeleteBreakTime = () => {
     dispatch(
@@ -121,7 +119,6 @@ const BreakTimeAction = ({ index, setAvailabiltyBreakTime }) => {
         index,
       })
     );
-    setAvailabiltyBreakTime(false)
   };
   return (
     <>
@@ -132,20 +129,20 @@ const BreakTimeAction = ({ index, setAvailabiltyBreakTime }) => {
   );
 };
 
-const AddUpdateBreakTable = ({ changeBreakTime, setAvailabiltyBreakTime }) => {
+const AddUpdateBreakTable = () => {
   const { slots } = useSelector((s) => s.BreakTimeSlice);
   const dispatch = useDispatch();
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      cell: (row, index) => <BreakStartTime row={row} index={index} changeBreakTime={changeBreakTime} />,
+      cell: (row, index) => <BreakStartTime row={row} index={index} />,
       selector: (row) => row?.start_time || '-',
     },
     {
       name: 'Duration',
       sortable: false,
-      cell: (row, index) => <BreakDuration row={row} index={index} changeBreakTime={changeBreakTime} />,
+      cell: (row, index) => <BreakDuration row={row} index={index} />,
       selector: (row) => row?.end_time || '-',
     },
     {
@@ -206,7 +203,7 @@ const AddUpdateBreakTable = ({ changeBreakTime, setAvailabiltyBreakTime }) => {
     {
       name: 'Action',
       minWidth: '3.5rem',
-      cell: (_, index) => <BreakTimeAction index={index} setAvailabiltyBreakTime={setAvailabiltyBreakTime} />,
+      cell: (_, index) => <BreakTimeAction index={index} />,
       allowOverflow: true,
       button: true,
     },
