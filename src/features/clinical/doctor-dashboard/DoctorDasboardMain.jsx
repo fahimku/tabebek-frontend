@@ -21,19 +21,16 @@ const DoctorDasboardMain = () => {
 
 
     useEffect(() => {
-        dispatch(GetLogedinBusinessUnits(userData?.id)).unwrap().then(({ data }) => {
-            if (data?.success) {
-                const buId = data?.data[0]?.id;
-                const body = {
-                    filter_date: moment().format("DD-MM-YYYY") || "",
-                    user_id: userData?.id || "",
-                    business_unit_id: buId
-                }
-                dispatch(GetDoctorDashboardOverview(body));
+        if (logedinBusinessunitList?.length > 0) {
+            const body = {
+                filter_date: moment().format("DD-MM-YYYY") || "",
+                user_id: userData?.id || "",
+                business_unit_id: buId
             }
-        })
+            dispatch(GetDoctorDashboardOverview(body));
+        }
 
-    }, [])
+    }, [logedinBusinessunitList])
 
 
     return (

@@ -5,9 +5,9 @@ import { useSelector } from 'react-redux';
 import { BaseOptionChart } from 'src/features/dashboard/charts';
 
 const AppointmentsOverview = () => {
-    const { doctorDashboardViewList } = useSelector(state => state.DoctorDashboardSlice);
+    const { doctorDashboardAppt } = useSelector(state => state.DoctorDashboardSlice);
 
-    const data = doctorDashboardViewList?.appointment_status_count;
+    const data = doctorDashboardAppt?.appointment_status_count;
     let chartData = [];
     let chartLabels = [];
     let chartColors = [];
