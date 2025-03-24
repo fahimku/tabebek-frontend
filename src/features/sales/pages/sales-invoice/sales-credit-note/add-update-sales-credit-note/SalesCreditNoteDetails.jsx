@@ -33,7 +33,7 @@ import {
   ViewApprovedTaxCreditNote,
   ViewTaxCreditNote,
 } from '../config/SalesCNApi';
-import CNActivityLogs from 'src/features/billing-new/credit-notes/credit-note-detail/CNActivityLogs';
+import SalesCNActivityLogs from './SalesCNActivityLogs';
 
 const SalesCreditNoteDetails = () => {
   const dispatch = useDispatch();
@@ -165,22 +165,22 @@ const SalesCreditNoteDetails = () => {
             var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
 
-            dispatch(
-              handleSalesCNTableData({
-                check: 'calc',
-                billType: 'Credit',
-              })
-            );
+            // dispatch(
+            //   handleSalesCNTableData({
+            //     check: 'calc',
+            //     billType: 'Credit',
+            //   })
+            // );
           } else if (newObj?.actual_type === 'Insurance') {
             var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
 
-            dispatch(
-              handleSalesCNTableData({
-                check: 'calc',
-                billType: 'Insurance',
-              })
-            );
+            // dispatch(
+            //   handleSalesCNTableData({
+            //     check: 'calc',
+            //     billType: 'Insurance',
+            //   })
+            // );
           }
 
           dispatch(setSaleCNLoading(false));
@@ -620,7 +620,7 @@ const SalesCreditNoteDetails = () => {
           </Grid>
         )}
         <Grid item xs={12}>
-          <CNActivityLogs control={control} viewOnly={viewOnly} />
+          <SalesCNActivityLogs control={control} viewOnly={viewOnly} />
         </Grid>
       </Grid>
       <SalesCNSideModal open={open} close={() => setOpen(false)} watch={watch} />

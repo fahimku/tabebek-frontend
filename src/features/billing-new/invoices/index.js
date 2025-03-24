@@ -51,7 +51,8 @@ const Invoices = () => {
       // business_unit_id: invFilterObj.business_unit_id?.id ? [invFilterObj.business_unit_id?.id] : [],
       business_unit_id: logedInBUObj?.id ? [logedInBUObj?.id] : [],
       customer_id: '',
-      section: ['Invoice', 'So Return', 'Credit Note'],
+      section: invFilterObj?.section ? [invFilterObj?.section] : [],
+      // section: ['Invoice', 'So Return', 'Credit Note'],
     };
 
     dispatch(GetNewInvoices(body))

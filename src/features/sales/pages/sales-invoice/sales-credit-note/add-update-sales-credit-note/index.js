@@ -61,7 +61,7 @@ const AddUpdateSalesCreditNote = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/sales/sales-invoices" />
+            <GoBack to="/billing/invoices" />
             <Box marginRight={1}>{invTitle}</Box>
             {id || viewOnly ? salesCNObj?.id && <StatusChip row={salesCNObj} sales /> : <MuiChip label={t('new')} />}
             {/* {SOInvData?.zatca_status_info ? <ZStatus status={SOInvData?.zatca_status_info} /> : ''} */}

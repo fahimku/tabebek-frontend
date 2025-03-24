@@ -15,10 +15,11 @@ import { AccordionStyle, HeadTitle, StyledActivityComment, StyledTimeLine } from
 import { handleSaleCNStatus } from '../config/SalesCNSlice';
 
 const CreditNoteLogs = () => {
-  const { creditNoteData } = useSelector((state) => state.CreditNoteSlice);
+  const { salesCNObj } = useSelector((state) => state.SalesCNSlice);
+  console.log(salesCNObj?.invoice_log);
   return (
     <StyledTimeLine>
-      {creditNoteData?.invoice_log?.map((item) => {
+      {salesCNObj?.invoice_log?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';

@@ -109,11 +109,10 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
         if (payload?.billType === 'Cash') {
-          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id, payload?.type);
+          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.type);
           state.selectedInvServices = newArr;
           state.invFooterObj = footerObj;
         } else if (payload?.billType === 'Credit') {
-          var c_id = payload?.c_id || '';
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
           var coInsWithVat = 0;
@@ -132,7 +131,7 @@ const CashInvoiceSlice = createSlice({
             totalCreditVatExmpt,
             totalCreditReceivableVat,
             totalPatientVat,
-          } = invoiceCreditItemsCalc(arr, c_id, coInsPatientShare, coInsMax, payload?.type);
+          } = invoiceCreditItemsCalc(arr, coInsPatientShare, coInsMax, payload?.type);
 
           coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
@@ -163,7 +162,6 @@ const CashInvoiceSlice = createSlice({
             net_insurance_credit_receivable: net_credit_receivable,
           };
         } else if (payload?.billType === 'Insurance') {
-          var c_id = payload?.c_id || '';
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
           var coInsWithVat = 0;
@@ -181,7 +179,7 @@ const CashInvoiceSlice = createSlice({
             totalPatientVat,
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
-          } = invoiceInsuranceItemsCalc(arr, c_id, coInsPatientShare, coInsMax, payload?.type);
+          } = invoiceInsuranceItemsCalc(arr, coInsPatientShare, coInsMax, payload?.type);
           // console.log({arr,
           //   totalGrossAmount,
           //   totalDiscountAmount,
@@ -199,11 +197,11 @@ const CashInvoiceSlice = createSlice({
           coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
           state.selectedInvServices = newArr;
-          console.log({
-            totalPatientShare,
-            totalPatientVat,
-            totalVatExmpt,
-          });
+          // console.log({
+          //   totalPatientShare,
+          //   totalPatientVat,
+          //   totalVatExmpt,
+          // });
           state.invFooterObj = {
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,

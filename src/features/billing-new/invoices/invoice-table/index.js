@@ -332,9 +332,9 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       cell: (row) => {
         const iValue = (
           <Box
-            className="styledLink"
+            className={row?.patient_id ? 'styledLink' : ''}
             onClick={() => {
-              navigate(`/patient/update/${row?.patient_id}`);
+              if (row?.patient_id) navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
             {pName(row)}

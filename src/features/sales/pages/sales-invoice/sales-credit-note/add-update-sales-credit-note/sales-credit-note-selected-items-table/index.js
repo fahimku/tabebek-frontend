@@ -62,6 +62,7 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
   };
 
   const handlePrice = (newValue, index) => {
+    console.log({ newValue });
     dispatch(handleSaleCNStatus(true));
     dispatch(
       handleSalesCNTableData({
@@ -177,7 +178,10 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
           row?.code
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField inputValue={row?.nphies_code} changehandler={(newValue) => handleCode(newValue, index)} />
+            <MuiTextField
+              inputValue={row?.nphies_code || row?.other_code}
+              changehandler={(newValue) => handleCode(newValue, index)}
+            />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [
@@ -345,8 +349,9 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
       omit: false,
       width: '10rem',
       cell: (row, index) => {
+        console.log({ row: row?.vat });
         return viewOnly ? (
-          row?.vat
+          row?.vat?.precentage || row?.vat
         ) : (
           <TableInputWrapper isStyle={false}>
             <MuiAutoComplete

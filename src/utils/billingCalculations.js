@@ -1,6 +1,6 @@
-import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { getGrossAmount } from 'src/constants/helper';
 
-export const cashItemsCalculation = (mainArr, c_id, type) => {
+export const cashItemsCalculation = (mainArr, type) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -11,9 +11,6 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
   var grandNetAmt = 0;
   var footerObj = null;
   mainArr?.map((i) => {
-    // const isExempt = i?.vat_exemption
-    //   ? i?.vat_exemption > 0
-    //   : i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
     const isExempt = type === 'ID';
     var servicePkgObj = { ...i };
     var iPrice = parseFloat(i?.price || 0);
@@ -76,9 +73,7 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
       var pkgVatAmt = 0;
       var pkgServices = [];
       i?.services?.map((sI) => {
-        const isExempt = sI?.vat_exemption
-          ? sI?.vat_exemption > 0
-          : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        const isExempt = type === 'ID';
         var sIPrice = parseFloat(sI?.price || 0);
         var sIQty = parseFloat(sI?.actual_quantity || 0);
         var sIDisc = parseFloat(sI?.discount || 0);
@@ -163,7 +158,7 @@ export const cashItemsCalculation = (mainArr, c_id, type) => {
   return { newArr, footerObj };
 };
 
-export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum, type) => {
+export const invoiceCreditItemsCalc = (arr, coinsurancePatientShare, coinsuranceMaximum, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
@@ -183,9 +178,6 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
     arr?.forEach((item, index) => {
       var servicePkgObj = { ...item };
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        // const isExempt = item?.vat_exemption
-        //   ? item?.vat_exemption > 0
-        //   : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         const isExempt = type === 'ID';
         var iDisc = parseFloat(item?.discount || 0);
         const iDiscAmt = item?.discount_amount;
@@ -250,17 +242,17 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
 
         netAmount = netPatientShare + netCrdtReceivable;
 
-        console.log({
-          netAmount,
-          singlePriceBeforeVat,
-          vatAmount,
-          vatExmpt,
-          creditVatExmpt,
-          patientVat,
-          allPatientShare,
-          patientExtraValue,
-          patientShare,
-        });
+        // console.log({
+        //   netAmount,
+        //   singlePriceBeforeVat,
+        //   vatAmount,
+        //   vatExmpt,
+        //   creditVatExmpt,
+        //   patientVat,
+        //   allPatientShare,
+        //   patientExtraValue,
+        //   patientShare,
+        // });
 
         servicePkgObj = {
           ...item,
@@ -329,9 +321,6 @@ export const invoiceInsuranceItemsCalc = (arr, coInsPatientShare, coInsMax, type
       var servicePkgObj = { ...item };
 
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        // const isExempt = item?.vat_exemption
-        //   ? item?.vat_exemption > 0
-        //   : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         const isExempt = type === 'ID';
         var iDiscAmt = parseFloat(item?.discount_amount || 0);
         var iPrice = parseFloat(item?.price || 0);
@@ -436,9 +425,6 @@ export const invoiceInsuranceItemsCalc = (arr, coInsPatientShare, coInsMax, type
         var pkgPatientShare = 0;
         item?.services?.map((sI) => {
           var iQty = parseFloat(item?.quantity || 0);
-          // const isExempt = sI?.vat_exemption
-          //   ? sI?.vat_exemption > 0
-          //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
           const isExempt = type === 'ID';
           var sIPrice = parseFloat(sI?.price || 0);
           var sIQty = parseFloat(sI?.actual_quantity || 0);
