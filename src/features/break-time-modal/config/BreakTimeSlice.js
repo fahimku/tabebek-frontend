@@ -9,17 +9,29 @@ export const createRecurringBreak = (sDate, eDate, daysArr, slots) => {
   const start = moment(moment(sDate).format('YYYY-MM-DD'));
   const end = moment(moment(eDate).format('YYYY-MM-DD'));
   const specificDays = [];
-  for (let date = start.clone(); date <= end; date.add(1, 'day')) {
-    var findDay = daysArr?.find((i) => i?.day === date?.format('dddd') && i?.status);
+
+  // Ensure sDate is always included
+  // const sDateExists = daysArr?.some((i) => i?.day === start.format('dddd'));
+  specificDays.push({
+    break_date: start.clone(),
+    day: start.format('dddd'),
+    status: true,
+    // status: sDateExists ? daysArr.find((i) => i?.day === start.format('dddd'))?.status : false,
+    date_break_time: slots,
+  });
+
+  for (let date = start.clone().add(1, 'day'); date <= end; date.add(1, 'day')) {
+    const findDay = daysArr?.find((i) => i?.day === date.format('dddd') && i?.status);
     if (findDay?.status) {
       specificDays.push({
         break_date: date.clone(),
-        day: moment(date).format('dddd'),
+        day: date.format('dddd'),
         status: true,
         date_break_time: slots,
       });
     }
   }
+
   return specificDays;
 };
 
@@ -155,7 +167,7 @@ const BreakTimeSlice = createSlice({
     handleDays: (state, { payload }) => {
       var arr = [...state.weekArr];
       if (payload.check === 'add') {
-        arr[payload?.index].status = Boolean(payload?.newValue);
+        arr[payload?.index].status = payload?.newValue;
         state.weekArr = arr;
       } else if (payload.check === 'list') {
         arr?.map((item) => {
