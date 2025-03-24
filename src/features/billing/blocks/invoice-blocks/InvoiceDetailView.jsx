@@ -16,7 +16,7 @@ import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 
 const InvoiceDetailView = ({ selectedItem, isStatus }) => {
-  console.log(selectedItem)
+  console.log(selectedItem);
   const dispatch = useDispatch();
   // const specialityInfo = JSON.parse(selectedItem?.invoice_information?.speciality_info || null);
   const insInfo = JSON.parse(selectedItem?.invoice_information?.insurance_info || null);
@@ -116,6 +116,12 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
       });
   };
 
+  var info = selectedItem?.credit_note_invoice_informaton?.invoice_information;
+  var invNum = info?.performa_number || info?.invoice_number || info?.draft_number;
+  var invDate = `${info?.create_date ? getDateFormate(new Date(info?.create_date)) : ''}, `;
+  var invTime = `${info?.create_date ? new Date(info?.create_date).toLocaleTimeString() : ''}.`;
+  var invString = `INV - ${invNum}, ${selectedItem?.credit_note_invoice_informaton?.status || ''}, ${invDate} ${invTime}`;
+
   return (
     <>
       <Grid
@@ -178,8 +184,9 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
             <CollapseStyle>
               <Typography className="title">{t('name')}:</Typography>
               <Typography className="content">
-                {`${selectedItem?.patient_information?.patient_mrn || ''} - ${selectedItem?.patient_information?.first_name || ''
-                  } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
+                {`${selectedItem?.patient_information?.patient_mrn || ''} - ${
+                  selectedItem?.patient_information?.first_name || ''
+                } ${selectedItem?.patient_information?.family_name || ''} ` || '-'}
               </Typography>
             </CollapseStyle>
             <CollapseStyle>
@@ -188,7 +195,9 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('nationality')}:</Typography>
-              <Typography className="content">{selectedItem?.patient_information?.country_information?.name || '-'}</Typography>
+              <Typography className="content">
+                {selectedItem?.patient_information?.country_information?.name || '-'}
+              </Typography>
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('bill_type')}:</Typography>
@@ -213,11 +222,15 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
               <>
                 <CollapseStyle>
                   <Typography className="title">{t('created_by')}:</Typography>
-                  <Typography className="content">{`${selectedItem?.invoice_information?.created_by} ${selectedItem?.create_date}` || '-'}</Typography>
+                  <Typography className="content">
+                    {`${selectedItem?.invoice_information?.created_by} ${selectedItem?.create_date}` || '-'}
+                  </Typography>
                 </CollapseStyle>
                 <CollapseStyle>
                   <Typography className="title">{t('approved_by')}:</Typography>
-                  <Typography className="content">{`${selectedItem?.invoice_information?.approved_by} ${selectedItem?.approved_date}` || '-'}</Typography>
+                  <Typography className="content">
+                    {`${selectedItem?.invoice_information?.approved_by} ${selectedItem?.approved_date}` || '-'}
+                  </Typography>
                 </CollapseStyle>
               </>
             )}
@@ -289,6 +302,30 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
                   ? selectedItem?.credit_company_information?.name
                   : creditInfo?.name || '-'}
               </Typography>
+            </CollapseStyle>
+          </Grid>
+        )}
+        {selectedItem?.invoice_credit_not_informaton?.length > 0 &&
+          selectedItem?.invoice_credit_not_informaton?.map((item) => {
+            var info = item?.credit_note_information;
+            var cnNum = info?.performa_number || info?.invoice_number || info?.draft_number;
+            var cnDate = `${info?.create_date ? getDateFormate(new Date(info?.create_date)) : ''}, `;
+            var cnTime = `${info?.create_date ? new Date(info?.create_date).toLocaleTimeString() : ''}.`;
+            var cnString = `CN - ${cnNum}, ${item?.status || ''}, ${cnDate} ${cnTime}`;
+            return (
+              <Grid item xs={12} md={6} xl={3}>
+                <CollapseStyle>
+                  <Typography className="title">{t('Credit Note')}:</Typography>
+                  <Typography className="content">{cnString}</Typography>
+                </CollapseStyle>
+              </Grid>
+            );
+          })}
+        {selectedItem?.credit_note_invoice_informaton && (
+          <Grid item xs={12} md={6} xl={3}>
+            <CollapseStyle>
+              <Typography className="title">{t('Invoice')}:</Typography>
+              <Typography className="content">{invString}</Typography>
             </CollapseStyle>
           </Grid>
         )}

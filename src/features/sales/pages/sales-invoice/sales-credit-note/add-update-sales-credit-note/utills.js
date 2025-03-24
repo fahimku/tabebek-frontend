@@ -1,4 +1,3 @@
-import { getGrossAmount } from 'src/constants/helper';
 import { toFixedNumber } from 'src/utils/formatNumber';
 
 export const salesCNItemsCalc = (mainArr) => {

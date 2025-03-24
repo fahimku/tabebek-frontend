@@ -134,7 +134,8 @@ const MuiTextField = (props) => {
             changehandler(e.target.value);
           } else if (changehandler) {
             // changehandler(e.target.value);
-            changehandler(Number(getFixedAmount(e.target.value)).toString());
+            // changehandler(Number(getFixedAmount(e.target.value)).toString());
+            changehandler(e.target.value);
           }
         }}
         onBlur={(e) => {

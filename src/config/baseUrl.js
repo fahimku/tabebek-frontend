@@ -1,8 +1,8 @@
 // const localWorking = 'http://212.227.240.195/tabebek';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
 // const portal = 'https://eradah.tabebek.net';
-// const portal = 'https://portal.tabebek.com';
-const portal = 'https://demopanel.tabebek.info';
+const portal = 'https://portal.tabebek.com';
+// const portal = 'https://demopanel.tabebek.info';
 // const portal = 'http://212.227.240.195/tabebek';
 
 const eradah = 'https://app.tabebek.com';

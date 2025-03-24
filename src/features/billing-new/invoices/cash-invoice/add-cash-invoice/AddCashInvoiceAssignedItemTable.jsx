@@ -27,7 +27,6 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
 
   // console.log(selectedInvServices)
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-  // console.log(SOInvData)
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
@@ -52,7 +51,6 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
     dispatch(
       handleInvPkgServices({
         check: 'calc',
-        c_id: SOInvData?.patient_information?.country_id,
         billType: watch('customer_id')?.bill_type,
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,

@@ -130,7 +130,6 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 billType: 'Cash',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: pInfo?.bill_type,
               })
@@ -141,7 +140,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
@@ -156,7 +154,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax || 0,
@@ -201,7 +198,6 @@ const CashInvoiceDetails = () => {
                     newArr.push(item);
                   }
                 });
-                console.log({ newArr });
 
                 dispatch(
                   handleCIAdvance({
@@ -259,7 +255,6 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 billType: 'Cash',
-                c_id: pInfo?.country_id,
                 billType: newObj?.bill_type,
                 type: pInfo?.id_type,
               })
@@ -270,7 +265,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 billType: 'Credit',
                 type: pInfo?.id_type,
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
@@ -285,7 +279,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax || 0,
@@ -389,7 +382,6 @@ const CashInvoiceDetails = () => {
               handleInvPkgServices({
                 check: 'calc',
                 billType: 'Cash',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: newObj?.actual_type,
               })
@@ -400,7 +392,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
@@ -415,7 +406,6 @@ const CashInvoiceDetails = () => {
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
-                c_id: pInfo?.country_id,
                 type: pInfo?.id_type,
                 billType: 'Insurance',
                 co_ins_max: coInsMax,
@@ -460,7 +450,6 @@ const CashInvoiceDetails = () => {
                 var newArr = [];
                 data?.data?.map((i) => {
                   const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id && j?.from_section == i?.section);
-                  console.log({ fItem });
                   if (fItem) {
                     newArr.push({
                       ...i,
@@ -471,7 +460,6 @@ const CashInvoiceDetails = () => {
                     newArr.push(i);
                   }
                 });
-                console.log({ newArr });
 
                 dispatch(
                   handleCIAdvance({

@@ -28,13 +28,26 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         newList: list,
       })
     );
+    var coInsMax = 0;
+    var coInsPshare = 0;
+    if (newValue?.bill_type === 'Cash') {
+      coInsMax = 0;
+      coInsPshare = 0;
+    }
+    if (newValue?.bill_type === 'Credit') {
+      coInsMax = SOInvData?.credit_customer_information?.maximum_payable || 0;
+      coInsPshare = SOInvData?.credit_customer_information?.patient_share || 0;
+    }
+    if (newValue?.bill_type === 'Insurance') {
+      coInsMax = Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);
+      coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
+    }
     dispatch(
       handleInvPkgServices({
         check: 'calc',
-        c_id: SOInvData?.patient_information?.country_id,
         billType: newValue?.bill_type,
-        co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-        co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
+        co_ins_max: coInsMax,
+        co_ins_patient_share: coInsPshare,
         type: SOInvData?.patient_information?.id_type,
       })
     );
@@ -93,9 +106,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-
-            disabled={SOInvData?.zatca_status_info !== "Not Reported" && SOInvData?.zatca_status_info}
-
+            disabled={SOInvData?.zatca_status_info !== 'Not Reported' && SOInvData?.zatca_status_info}
             label={t('edit_date_and_time')}
             control={control}
             rules={{
