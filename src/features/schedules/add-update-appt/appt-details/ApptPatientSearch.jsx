@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { Box, CircularProgress, Dialog, Divider, IconButton, Snackbar, Typography } from '@mui/material';
+import { CircularProgress, Divider, Typography } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
@@ -13,16 +13,19 @@ import { toast } from 'react-toastify';
 import { GetPatientComments, PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
 import StyledDialog from './StyledDialog';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import ShowBtnComment from './ShowBtnComment';
 
-const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }) => {
+const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
   const { selectedPatientInsurance, patientCommentsList } = useSelector((state) => state.PatientSlice);
-  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData } = useSelector(
+  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData, apptStatusList } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_information } = roleHasPermissionList;
+  const statusObj = apptStatusList?.find((i) => i?.id == singleApptData?.appointment_status);
+  let isapptEdit = !appointment_information?.edit || statusObj?.no_edit;
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);

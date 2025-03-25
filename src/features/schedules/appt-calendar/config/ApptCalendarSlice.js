@@ -209,12 +209,13 @@ const ApptCalendarSlice = createSlice({
             roster_info: data?.roster_info || null,
           },
         ];
+        const uArr = removeDuplicates(newDocArr);
         state.staffRosterObj = {
-          practitioner: newDocArr,
+          practitioner: uArr,
         };
         const newBlockObj = computeBlockedSlots(
           {
-            practitioner: newDocArr,
+            practitioner: uArr,
           },
           state.apptFilterObj?.appt_date
         );
@@ -237,6 +238,7 @@ const ApptCalendarSlice = createSlice({
       const { result, body } = payload;
       if (result?.status === 200) {
         const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
+        console.log({ arr1, arr3 });
         state.CalendarApptList = [...result?.data?.data, ...result?.data?.class_appointment, ...arr1, ...arr3];
         state.apptCount = groupEventsByUser(result?.data?.data);
         state.apptBlockTimeList = arr4;
@@ -251,12 +253,13 @@ const ApptCalendarSlice = createSlice({
             roster_info: result?.data?.roster_info || null,
           },
         ];
+        const uArr = removeDuplicates(newDocArr);
         state.staffRosterObj = {
-          practitioner: newDocArr,
+          practitioner: uArr,
         };
         const newBlockObj = computeBlockedSlots(
           {
-            practitioner: newDocArr,
+            practitioner: uArr,
           },
           dateFormate(body?.date)
         );
@@ -408,44 +411,41 @@ const groupEventsByUser = (events) => {
     return acc;
   }, {});
 };
-
 export const computeBlockedSlots = (SRObj, sDate) => {
   const blockedSlots = new Map();
+
   SRObj?.practitioner?.forEach((practitioner) => {
-    // console.log({ practitioner });
     const rosterInfo = practitioner?.roster_info;
-    // console.log(rosterInfo?.roster?.available_status);
-    // if (!rosterInfo?.roster?.available_status) {
-    //   // Block all day slots if the status is false
-    //   let currentTime = new Date(new Date().setHours(0, 0, 0, 0)); // Start of day
-    //   const endOfDay = new Date(new Date().setHours(23, 59, 59, 999)); // End of day
-    //   while (currentTime <= endOfDay) {
-    //     blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Unavailable - Inactive Status');
-    //     currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
-    //   }
-    //   console.log({ blockedSlots });
-    //   return; // Skip further processing for this practitioner
-    // }
 
-    const startTime = new Date(new Date(sDate).toDateString() + ' ' + rosterInfo?.roster?.start_time);
-    const endTime = new Date(new Date(sDate).toDateString() + ' ' + rosterInfo?.roster?.end_time);
-
-    // Start of day to the available start time
-    let currentTime = new Date(new Date(sDate).setHours(0, 0, 0, 0)); // 00:00
-    while (currentTime < startTime) {
-      blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Out of Schedule');
-      currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+    if (!rosterInfo?.roster?.available_status) {
+      // Block the entire day if unavailable
+      let currentTime = new Date(new Date(sDate).setHours(0, 0, 0, 0)); // 00:00
+      const endOfDay = new Date(new Date(sDate).setHours(23, 59, 59, 999)); // 23:59
+      while (currentTime <= endOfDay) {
+        blockedSlots.set(`${currentTime.toISOString()}_${practitioner.id}`, 'Unavailable - Inactive Status');
+        currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
+      }
+      return;
     }
 
-    // From the available end time to the end of the day
+    const startTime = new Date(`${sDate} ${rosterInfo?.roster?.start_time}`);
+    const endTime = new Date(`${sDate} ${rosterInfo?.roster?.end_time}`);
+
+    // Block before available start time
+    let currentTime = new Date(new Date(sDate).setHours(0, 0, 0, 0));
+    while (currentTime < startTime) {
+      blockedSlots.set(`${currentTime.toISOString()}_${practitioner.id}`, 'Out of Schedule');
+      currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000);
+    }
+
+    // Block after available end time
     currentTime = endTime;
     while (currentTime < new Date(new Date(sDate).setHours(23, 59, 59, 999))) {
-      blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Out of Schedule');
-      currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+      blockedSlots.set(`${currentTime.toISOString()}_${practitioner.id}`, 'Out of Schedule');
+      currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000);
     }
 
-    // Add blocked slots based on breaks or events
-    // console.log({ rosterInfo });
+    // **Handle custom breaks and events**
     const breaksOrEvents =
       [
         ...(rosterInfo?.book_time || []),
@@ -455,20 +455,56 @@ export const computeBlockedSlots = (SRObj, sDate) => {
       ] || [];
 
     breaksOrEvents?.forEach((event) => {
-      const breakSTime = new Date(new Date(sDate).toDateString() + ' ' + event?.start_time);
-      const breakETime = new Date(new Date(sDate).toDateString() + ' ' + event?.end_time);
+      const breakSTime = new Date(`${sDate} ${event?.start_time}`);
+      const breakETime = new Date(`${sDate} ${event?.end_time}`);
 
       let currentTime = breakSTime;
       while (currentTime < breakETime) {
-        blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, event?.reason || 'Booked Slot'); // Use practitioner.id as the unique identifier
-        currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+        const nextSlotTime = new Date(Math.min(currentTime.getTime() + (breakETime - breakSTime), breakETime));
+        blockedSlots.set(`${currentTime.toISOString()}_${practitioner.id}`, event?.reason || 'Booked Slot');
+        currentTime = nextSlotTime; // Move forward by the exact break duration
+        // currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
       }
     });
   });
+
   return blockedSlots;
 };
 
+// export const isRangeBlocked = (start, end, resourceId, bSlots) => {
+//   let currentTime = new Date(start);
+//   let endTime = new Date(end);
+
+//   while (currentTime < endTime) {
+//     const slotKey = `${currentTime.toISOString()}_${resourceId}`;
+
+//     if (bSlots?.has(slotKey)) {
+//       const reason = bSlots?.get(slotKey);
+
+//       // Find the next blocked slot time if available
+//       let nextBlockedTime = new Date(currentTime.getTime() + 15 * 60 * 1000); // Default step
+
+//       for (let [key, value] of bSlots.entries()) {
+//         if (key.includes(`_${resourceId}`)) {
+//           let blockedTime = new Date(key.split("_")[0]); // Extract time from key
+//           if (blockedTime > currentTime && blockedTime < nextBlockedTime) {
+//             nextBlockedTime = blockedTime; // Adjust to the nearest blocked time
+//           }
+//         }
+//       }
+
+//       return { status: true, reason }; // Slot is blocked
+//     }
+
+//     // Move to the next nearest time (dynamic adjustment)
+//     currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000);
+//   }
+
+//   return false; // All slots are valid
+// };
+
 export const isRangeBlocked = (start, end, resourceId, bSlots) => {
+  console.log({ start, end, resourceId, bSlots });
   let currentTime = new Date(start),
     endTime = new Date(end);
 

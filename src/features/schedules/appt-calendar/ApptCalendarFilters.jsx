@@ -4,13 +4,9 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
-  FormControl,
   FormControlLabel,
   Grid,
   InputAdornment,
-  InputLabel,
-  MenuItem,
-  Select,
   TextField,
 } from '@mui/material';
 import { t } from 'i18next';
