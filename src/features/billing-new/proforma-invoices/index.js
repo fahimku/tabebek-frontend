@@ -131,7 +131,7 @@ const Proformas = () => {
   };
   return (
     <>
-      <ProformaTableHeader isShow={isShow} setIsShow={setIsShow} handleRefresh={handleRefresh} />
+      <ProformaTableHeader isShow={isShow} setIsShow={setIsShow} handleRefresh={handleRefresh} totalRows={totalRows} />
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop={0}>
           {isShow && (

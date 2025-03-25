@@ -46,7 +46,7 @@ import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDa
 import PatientCreditModal from './PatientCreditModal';
 import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import PatientProfileMergeModal from './PatientProfileMergeModal';
-
+import { SearchReferral } from "src/features/tabebek-settings/appointment-referrals/referrals/config/ReferralSettingApi"
 const PatientProfile = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
@@ -107,6 +107,7 @@ const PatientProfile = () => {
     buUserList,
     // randomCode,
   } = useSelector((state) => state.SharedSlice);
+  const { SearchReferralData } = useSelector(state => state.ReferralSettingSlice)
   const { patientInsuranceObj, singlePatientView, creditCompanyList, activityLogs, fRequestObj } = useSelector(
     (state) => state.PatientSlice
   );
@@ -174,7 +175,7 @@ const PatientProfile = () => {
             setValue('marital_status', data?.marital_status || '');
             setValue('location', data?.location || '');
             setValue('patient_source', data?.patient_source || '');
-            setValue('referred_by', data?.referred_by || '');
+            setValue('referred_by', data?.referral_information || '');
             setValue('blood_group', data?.blood_group || '');
             setValue('patient_categorie', data?.patient_categorie || '');
             setValue('emergency_contact_person', data?.emergency_contact_person || '');
@@ -367,6 +368,7 @@ const PatientProfile = () => {
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
+    data.referred_by = watch("referred_by")?.id || "";
     data.activity_logs = id && activityLogs?.length > 0 ? activityLogs : null;
     if (fRequestObj?.id) data.file_request_id = fRequestObj?.id;
 
@@ -1001,7 +1003,7 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiTextField
+                {/* <MuiTextField
                   label={t('referred_by')}
                   name="referred_by"
                   isRequired={false}
@@ -1019,6 +1021,21 @@ const PatientProfile = () => {
                   control={control}
                   rules={{
                     required: false,
+                  }}
+                /> */}
+                <MuiAutoComplete
+                  name="referred_by"
+                  label={t('referred_by')}
+                  ClearIcon={true}
+                  list={SearchReferralData}
+                  getOptionLabel={option => option?.name || ""}
+                  isRequired={false}
+                  onOpen={() => {
+                    dispatch(SearchReferral())
+                  }}
+                  control={control}
+                  rules={{
+                    required: false
                   }}
                 />
               </Grid>

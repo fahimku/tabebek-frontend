@@ -562,6 +562,46 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
     minWidth: '5rem',
   },
 }));
+export const InputDiscount = styled(Box)(({ isStyle, theme }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+  height: '100%',
+  backgroundColor: isStyle ? '#f3f3f3' : '',
+  border: '1px solid #c5c5c5',
+  borderRadius: '8px',
+  // paddingLeft: '1rem',
+  // paddingRight: '1rem',
+
+  '.MuiOutlinedInput-root': {
+    paddingRight: '0px',
+  },
+  '.MuiAutocomplete-root': {
+    width: '100%',
+  },
+  // input: {
+  //   width: '100%',
+  //   height: '100%',
+  //   border: 'none',
+  //   outline: 'none',
+  // },
+
+  fieldset: {
+    border: 'none',
+  },
+  '.discDropDown': {
+    '.MuiOutlinedInput-notchedOutline': {
+      borderRadius: '0 4px 4px 0 !important',
+    },
+    background: '#eeeeee',
+    height: '100%',
+    display: 'flex',
+    justifycontent: 'center',
+    alignItems: 'center',
+    minWidth: '5rem',
+  },
+}));
 
 export const InputWithDropDownWrapper = styled(Box)(({ isStyle, theme }) => ({
   display: 'flex',

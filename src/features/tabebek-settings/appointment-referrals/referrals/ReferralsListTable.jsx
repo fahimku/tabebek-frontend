@@ -1,65 +1,78 @@
 import { MoreVert, Settings } from '@mui/icons-material';
-import { IconButton } from '@mui/material';
-import React, { useState } from 'react'
-import DataTable from 'react-data-table-component'
+import { Box, Grid, IconButton } from '@mui/material';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
+import DataTable from 'react-data-table-component';
+import { useSelector } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import CustomTablePagination from './../../../billing-new/invoices/invoice-table/CustomTablePagination';
+import AddUpdateModel from './AddUpdateModel';
+import ReferralListTableAction from './ReferralListTableAction';
 
-const ReferralsListTable = () => {
+const ReferralsListTable = ({ fetchList, referralSettingsList }) => {
     const [omittedColumns, setOmittedColumns] = useState([]);
-    const [open, setOpen] = useState(false)
-    
+    const [open, setOpen] = useState(false);
+    const [show, setShow] = useState(false);
+    const [id, setId] = useState(null)
+
+
+
+    const handleReferralUpdate = (row) => {
+        setId(row?.id);
+        setShow(true)
+    }
 
     const tableColumns = [
         {
-            name: "No.",
+            name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `REF-${index + 1}`
+            selector: (row) => <Box className="styledLink" onClick={() => handleReferralUpdate(row)} >
+                {`REF-${row?.code}`}
+            </Box>
         },
         {
             name: "Name",
             sortable: false,
             omit: false,
-            selector: (row) => row?.name || ""
+            selector: (row) => row?.name || "-"
         },
         {
             name: "Other Name",
             sortable: false,
             omit: false,
-            selector: (row) => row?.other_name || ""
+            selector: (row) => row?.other_name || "-"
         },
         {
             name: "Type",
             sortable: false,
             omit: false,
-            selector: (row) => row?.type || ""
+            selector: (row) => row?.type || "-"
         },
         {
-            name: "Active Date",
+            name: "Start Date",
             sortable: false,
             omit: false,
-            selector: (row) => row?.active_date || ""
+            selector: (row) => moment(row?.start_date).format("DD-MM-YYYY") || "-"
         },
         {
-            name: "Inactive Date",
+            name: "End Date",
             sortable: false,
             omit: false,
-            selector: (row) => row?.inactive_date || ""
+            selector: (row) => moment(row?.end_date).format("DD-MM-YYYY") || "-"
         },
-        {
-            name: "City",
-            sortable: false,
-            omit: false,
-            selector: (row) => row?.city || ""
-        },
+        // {
+        //     name: "City",
+        //     sortable: false,
+        //     omit: false,
+        //     selector: (row) => row?.city || ""
+        // },
         {
             name: "Compression",
             sortable: false,
             omit: false,
-            selector: (row) => row?.compression + "%" || ""
+            selector: (row) => `${row?.commission || 0} ${row?.commission_type || "%"}` || ""
         },
         {
             name: "Status",
@@ -69,61 +82,56 @@ const ReferralsListTable = () => {
         },
         {
             name: (
-                <IconButton>
+                <IconButton onClick={() => {
+                    setOpen(!open);
+                }}>
                     <Settings />
                 </IconButton>
             ),
             button: true,
             allowOverflow: true,
-            cell: <IconButton onClick={() => {
-                setOpen(!open);
-            }}>
-                <MoreVert />
-            </IconButton>
+            selector: row => <ReferralListTableAction row={row} fetchList={fetchList} />
 
         }
     ]
-    const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
-    const handleCheckboxChange = (columnName) => {
-        // Toggle the visibility of the column
-        setOmittedColumns((prevColumns) =>
-            prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    const visibleColumns = tableColumns.filter(column => !omittedColumns?.includes(column?.name));
+
+    const handleCheckboxChange = columnName => {
+        setOmittedColumns(prevColumns =>
+            prevColumns.includes(columnName)
+                ? prevColumns.filter(col => col !== columnName)
+                : [...prevColumns, columnName]
         );
     };
 
-  return (
-      <>
-          <DataTable
-              columns={visibleColumns}
-              data={[]}
-              pagination
-              paginationServer
-              paginationTotalRows={0}
-              paginationComponent={CustomTablePagination}
-            //   progressPending={loading}
-              progressComponent={<LinearIndeterminate />}
-            //   onChangeRowsPerPage={handlePerRowsChange}
-            //   onChangePage={handlePageChange}
-              direction="auto"
-              responsive
-              subHeaderAlign="right"
-              subHeaderWrap
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-          />
-          <DataTableSettingModal
-              open={open}
-              close={() => setOpen(false)}
-              tableColums={tableColumns}
-              omittedColumns={omittedColumns}
-              preDisabled={['No.', "Name", "Type", "Status"]}
-              handleCheckboxChange={handleCheckboxChange}
-          />
-      
-    </>
-  )
-}
+    return (
+        <>
+            <Grid mt={2}>
+                <DataTable
+                    columns={visibleColumns}
+                    data={referralSettingsList}
+                    pagination
+                    paginationPerPage={10}
+                    paginationRowsPerPageOptions={[10, 25, 50, 100]}
+                    paginationComponent={CustomTablePagination}
+                    customStyles={customStyles}
+                    highlightOnHover
+                    pointerOnHover
+                    responsive
+                />
 
-export default ReferralsListTable
+                <DataTableSettingModal
+                    open={open}
+                    close={() => setOpen(false)}
+                    tableColums={tableColumns}
+                    omittedColumns={omittedColumns}
+                    preDisabled={['No.', "Name", "Type", "Status"]}
+                    handleCheckboxChange={handleCheckboxChange}
+                />
+            </Grid>
+            {show && <AddUpdateModel open={show} setOpen={setShow} updateData={true} id={id} fetchList={fetchList} />}
+        </>
+    );
+};
+
+export default ReferralsListTable;

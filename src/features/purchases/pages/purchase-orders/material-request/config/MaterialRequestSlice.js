@@ -34,6 +34,25 @@ const MaterialRequestSlice = createSlice({
       state.rowsListAdded = [];
     },
 
+    handleQtyItem: (state, { payload }) => {
+      if (payload?.check === 'QTY') {
+        var arr = [...state.rowsListAdded];
+        const sIndex = arr.findIndex(
+          (item) =>
+            item?.product_name === payload?.newValue?.product_name ||
+            item?.reference_information?.product_name === payload?.newValue?.product_name
+        );
+        console.log({ sIndex });
+        if (sIndex > -1) {
+          arr[sIndex].quantity += 1;
+        } else {
+          arr.push(payload?.newValue);
+        }
+      }
+
+      state.rowsListAdded = arr;
+    },
+
     handleMtReqActivityLogs: (state, { payload }) => {
       const arr = [...state.activityLogs];
       if (payload?.check === 'addUpdate') {
@@ -87,15 +106,23 @@ const MaterialRequestSlice = createSlice({
     },
     ['materialRequest/GetSingleProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // const alreadyAdded = state.rowsListAdded.some((val) => val.id === data?.data?.id);
-        state.rowsListAdded.push({ newAdded: true, ...data?.data });
-        // if (alreadyAdded) {
-        //   toast.warn('Item already added.');
-        // } else {
-        //   state.rowsListAdded.push(data?.data);
-        // }
+        let arr = [...state.rowsListAdded];
+
+        const sIndex = arr.findIndex((item) => item?.id === data?.data?.id || item?.reference_id === data?.data?.id);
+        console.log({ sIndex });
+        if (sIndex > -1) {
+          arr[sIndex].quantity += 1;
+        } else {
+          arr.push({
+            ...data?.data,
+            quantity: 1,
+          });
+        }
+
+        state.rowsListAdded = arr;
       }
     },
+
     ['materialRequest/GetSingleMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.rowsListAdded = data?.data?.items || [];
@@ -126,6 +153,7 @@ export const {
   handleMtReqActivityLogs,
   resetMaterialRequestFilters,
   resetMaterialRequestRow,
+  handleQtyItem,
   handleResetAllMtReq,
 } = MaterialRequestSlice.actions;
 

@@ -81,7 +81,8 @@ export const AddPerformaInvoice = createAsyncThunk('proformainvoices/AddPerforma
 // performa invoice
 
 export const GetPerformaInvoices = createAsyncThunk('proformainvoices/GetPerformaInvoices', async (body) => {
-  let result = await AsyncInstance.post(`performa-invoices`, body)
+  let result = await apiInstance
+    .post(`performa-invoices`, body)
     .then((response) => {
       return response;
     })

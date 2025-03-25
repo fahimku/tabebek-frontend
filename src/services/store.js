@@ -81,6 +81,7 @@ import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/cre
 import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
 import LaboratorySettingSliceSlice from 'src/features/laboratory/config/LaboratorySettingSliceSlice';
 // import PatientSettingSlice from 'src/features/tabebek-settings/patient-settings/config/PatitentSettingSlice';
+import ReferralSettingSlice from 'src/features/tabebek-settings/appointment-referrals/referrals/config/ReferralSettingSlice';
 import RescheduleApptSlice from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
 import ChatSlice from 'src/features/chat/config/ChatSlice';
@@ -176,6 +177,7 @@ const reducers = combineReducers({
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,
   ChatSlice,
+  ReferralSettingSlice,
   SalesOrderSlice,
   SalesInvoiceSlice,
   SalesReturnsSlice,

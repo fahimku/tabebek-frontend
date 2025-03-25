@@ -73,7 +73,7 @@ const AddItemsMaterialRequest = ({
                       ` - Required Date`,
                     newLog: newValue ? moment(newValue).format('DD-MM-YYYY') : 'N/A',
                     updatedBy: userData?.name,
-                    prevValue: item.required_by ? moment(item?.required_by).format('DD-MM-YYYY') : 'N/A',
+                    prevValue: item?.required_by ? moment(item?.required_by).format('DD-MM-YYYY') : 'N/A',
                   })
                 );
               }
@@ -109,7 +109,7 @@ const AddItemsMaterialRequest = ({
             InputLabelProps={{
               shrink: true,
             }}
-            value={watch(`items[${index}].quantity`)}
+            value={row?.quantity}
             onChange={(e) => {
               const value = e.target.value;
 
@@ -131,7 +131,7 @@ const AddItemsMaterialRequest = ({
                       ` - Quantity`,
                     newLog: value || 'N/A',
                     updatedBy: userData?.name,
-                    prevValue: item.quantity || 'N/A',
+                    prevValue: item?.quantity || 'N/A',
                   })
                 );
               }
@@ -178,7 +178,7 @@ const AddItemsMaterialRequest = ({
                         ` - Target Warehouse`,
                       newLog: newValue?.name || 'N/A',
                       updatedBy: userData?.name,
-                      prevValue: item.target_warehouse_information?.name || 'N/A',
+                      prevValue: item?.target_warehouse_information?.name || 'N/A',
                     })
                   );
                 }
@@ -222,7 +222,7 @@ const AddItemsMaterialRequest = ({
                         ` - UOM`,
                       newLog: newValue?.unit_of_information?.unit_type || 'N/A',
                       updatedBy: userData?.name,
-                      prevValue: item.unit_of_measure_infromation?.unit_type || 'N/A',
+                      prevValue: item?.unit_of_measure_infromation?.unit_type || 'N/A',
                     })
                   );
                 }
@@ -282,7 +282,7 @@ const AddItemsMaterialRequest = ({
                       ` - Rate`,
                     newLog: value || 'N/A',
                     updatedBy: userData?.name,
-                    prevValue: item.price || 'N/A',
+                    prevValue: item?.price || 'N/A',
                   })
                 );
               }

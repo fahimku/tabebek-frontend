@@ -8,8 +8,9 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import GoBack from 'src/components/ui/GoBack';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import PerformaInvoiceHeader from './PerformaInvoiceHeader';
 
-const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
+const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh, totalRows }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -45,7 +46,7 @@ const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
             // }
             />
           </PermissionsGate>
-          {/* <SOImportDropdown /> */}
+          <PerformaInvoiceHeader totalRows={totalRows} />
         </Wrapper>
       </TitleWrapper>
     </>
