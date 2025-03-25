@@ -182,3 +182,16 @@ export const PerformaCalcApi = createAsyncThunk('proformainvoices/PerformaCalcAp
 
   return result;
 });
+
+export const PerformaExport = createAsyncThunk('proformainvoices/PerformaExport', async (body) => {
+  let result = await apiInstance
+    .post(`performa-export`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

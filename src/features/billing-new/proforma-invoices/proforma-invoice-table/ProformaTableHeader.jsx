@@ -10,7 +10,7 @@ import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import PerformaInvoiceHeader from './PerformaInvoiceHeader';
 
-const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh, totalRows }) => {
+const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh, totalRows, watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
