@@ -49,6 +49,7 @@ function DynamicFieldPreview({ templateData, content}) {
     content?.sections ? content?.sections : content || []
     : JSON.parse(content?.sections ? content?.sections : content || [])
   );
+  const [selectedSubOptions, setSelectedSubOptions] = useState({});
   const language = templateData?.template_information?.language || templateData?.language || "english";
 
   const { control, handleSubmit, setValue } = useForm({
@@ -470,6 +471,61 @@ function DynamicFieldPreview({ templateData, content}) {
     });
   };
 
+  const handleSubDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
+  
+      const questionPath = subSectionIndex !== null
+        ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex]
+        : sections[sectionIndex].questionsContent[questionIndex];
+  
+      // Get selectedOption from currently selected main dropDownContent
+      const selectedMain = questionPath?.dropDownContent?.find(
+        (mainOpt) => mainOpt?.value === questionPath?.questionAns
+      );
+  
+      const subOptions = selectedMain?.subDropDownContent || [];
+  
+      const selectedSub = subOptions.find(
+        (opt) => opt?.value === value || opt?.valueArabic === value
+      );
+  
+      const subEnglishValue = selectedSub?.value || "";
+      const subArabicValue = selectedSub?.valueArabic || "";
+  
+      const updatedValues = {
+        subQuestionAns: subEnglishValue,
+        subQuestionAnsArabic: subArabicValue,
+      };
+  
+      if (subSectionIndex !== null) {
+        return update(sections, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    $merge: updatedValues,
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        return update(sections, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                $merge: updatedValues,
+              },
+            },
+          },
+        });
+      }
+    });
+  };
+
   const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
@@ -773,7 +829,7 @@ function DynamicFieldPreview({ templateData, content}) {
         )}
       </React.Fragment>
     ));
-  };
+  };  
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
     const alignment = question?.alignmentRdoOrChbx;
@@ -1578,6 +1634,15 @@ function DynamicFieldPreview({ templateData, content}) {
                               value={question?.questionAns || ""}
                               onChange={(e) => {
                                 const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                                // Get sub options from dropDownContent
+                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                                const subOptions = selectedOption?.subDropDownContent || [];
+
+                                // Set sub options state by question id
+                                setSelectedSubOptions(prev => ({
+                                  ...prev,
+                                  [question.id]: subOptions
+                                }));
                                 handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                               }}
                             >
@@ -1595,6 +1660,30 @@ function DynamicFieldPreview({ templateData, content}) {
                               )}
                               
                             </Select>
+                            {selectedSubOptions[question.id] && selectedSubOptions[question.id].length > 0 && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAns || ''} // You might want to store this separately
+                                onChange={(e) => {
+                                  // Update sub value
+                                  const newSubValue = e.target.value;
+                                  handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                {selectedSubOptions[question.id].map((subOption) => (
+                                  <MenuItem key={subOption.id} value={subOption.value}>
+                                    {subOption.value}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </Box>
+                            )}
                       </>
                     </Grid>
                     )}
@@ -1643,7 +1732,17 @@ function DynamicFieldPreview({ templateData, content}) {
                               fullWidth
                               value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
                               onChange={(e) => {
-                                  const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
+                                  // const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
+                                  const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                                // Get sub options from dropDownContent
+                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                                const subOptions = selectedOption?.subDropDownContent || [];
+
+                                // Set sub options state by question id
+                                setSelectedSubOptions(prev => ({
+                                  ...prev,
+                                  [question.id]: subOptions
+                                }));
                                   handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
                               }}
                               sx={{
@@ -1670,7 +1769,30 @@ function DynamicFieldPreview({ templateData, content}) {
                                   </MenuItem>
                               ))}
                           </Select>
-
+                          {selectedSubOptions[question.id] && selectedSubOptions[question.id].length > 0 && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAnsArabic || ''} // You might want to store this separately
+                                onChange={(e) => {
+                                  // Update sub value
+                                  const newSubValue = e.target.value;
+                                  handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                {selectedSubOptions[question.id].map((subOption) => (
+                                  <MenuItem key={subOption.id} value={subOption.valueArabic}>
+                                    {subOption.valueArabic}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </Box>
+                            )}
                             
                         </>
                     </Grid>
@@ -3117,8 +3239,8 @@ function DynamicFieldPreview({ templateData, content}) {
     },
   });
 
+ console.log(sectionContent,"sectionContent");
  
-
   return (
     <Box component="form" sx={formStyle}>
       {sectionContent && renderSections(sectionContent, language)}

@@ -22,9 +22,7 @@ const TemplatePDFPreview = () => {
 
   const [templateData, setTemplateData] = useState(null);
   const [loading, setLoading] = useState(true);
-  console.log(token,"token");
   
-
   useEffect(() => {
       if (token) {
         if(id) {

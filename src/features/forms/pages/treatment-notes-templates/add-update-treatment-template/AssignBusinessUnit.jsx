@@ -373,7 +373,7 @@ const AssignBusinessUnit = ({ setValue }) => {
         ),
       },
       {
-        name: 'Doctors',
+        name: 'Users',
         sortable: false,
         omit: false,
         width: '40%',
