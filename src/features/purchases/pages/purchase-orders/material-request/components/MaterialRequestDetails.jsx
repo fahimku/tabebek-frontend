@@ -48,7 +48,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleMtReq, activityLogs, rowsListAdded } = useSelector((state) => state.MaterialRequestSlice);
-
+  console.log(rowsListAdded)
   const {
     handleSubmit,
     control,
@@ -269,7 +269,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             : '',
         reference_section: 'Product',
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
-        quantity: item.quantity || '',
+        quantity: rowsListAdded[index]?.quantity || 1,
         target_warehouse_id: item?.target_warehouse?.id || '',
         unit_of_measure_id: item.UOM.unit_of_id || item?.UOM?.id || '',
         price: item.rate || '',
