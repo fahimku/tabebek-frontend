@@ -11,7 +11,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 
-const BreakStartTime = ({ row, index }) => {
+const BreakStartTime = ({ row, index, changeBreakTime }) => {
   const dispatch = useDispatch();
 
   const handleBreakStartTime = (newValue) => {
@@ -35,6 +35,7 @@ const BreakStartTime = ({ row, index }) => {
         target: 'end_time',
       })
     );
+    changeBreakTime();
   };
 
   return (
@@ -46,11 +47,12 @@ const BreakStartTime = ({ row, index }) => {
   );
 };
 
-const BreakDuration = ({ row, index }) => {
+const BreakDuration = ({ row, index, changeBreakTime }) => {
   const dispatch = useDispatch();
 
   const handleDurationChange = (newValue) => {
-    // var dValue = newValue <= 5 ? 5 : newValue;
+    // var dValue = newValue % 5 === 0 ? newValue : Math.ceil(newValue / 5) * 5;
+    // console.log({ dValue, newValue });
     if (newValue <= 0) return;
     dispatch(
       handleSlots({
@@ -72,6 +74,7 @@ const BreakDuration = ({ row, index }) => {
         target: 'end_time',
       })
     );
+    changeBreakTime();
   };
 
   return (
@@ -129,20 +132,20 @@ const BreakTimeAction = ({ index }) => {
   );
 };
 
-const AddUpdateBreakTable = () => {
+const AddUpdateBreakTable = ({ changeBreakTime }) => {
   const { slots } = useSelector((s) => s.BreakTimeSlice);
   const dispatch = useDispatch();
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      cell: (row, index) => <BreakStartTime row={row} index={index} />,
+      cell: (row, index) => <BreakStartTime row={row} index={index} changeBreakTime={changeBreakTime} />,
       selector: (row) => row?.start_time || '-',
     },
     {
       name: 'Duration',
       sortable: false,
-      cell: (row, index) => <BreakDuration row={row} index={index} />,
+      cell: (row, index) => <BreakDuration row={row} index={index} changeBreakTime={changeBreakTime} />,
       selector: (row) => row?.end_time || '-',
     },
     {

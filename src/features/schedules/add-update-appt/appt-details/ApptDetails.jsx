@@ -334,15 +334,37 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     const todayDate = moment(watch('date')).format('YYYY-MM-DD');
     const fullDateTime = `${todayDate} ${timeString}`;
     const dateWithTime = moment(fullDateTime, 'YYYY-MM-DD hh:mmA');
+    // console.log({ fullDateTime, dateWithTime });
     return dateWithTime;
   };
+
+  // const convertTimeToISO = (timeString) => {
+  //   const todayDate = moment(watch('date')).format('YYYY-MM-DD');
+  //   const fullDateTime = `${todayDate} ${timeString}`;
+  //   const dateWithTime = moment(fullDateTime, 'YYYY-MM-DD HH:mm'); // Use HH for 24-hour format
+  //   console.log({ fullDateTime, dateWithTime: dateWithTime.toISOString() });
+  //   return dateWithTime.toISOString(); // Ensure consistent ISO format
+  // };
+  // const convertTimeToISO = (timeString) => {
+  //   const todayDate = moment(watch('date')).format('YYYY-MM-DD');
+  //   const fullDateTime = `${todayDate} ${timeString}`;
+  //   const dateWithTime = moment(fullDateTime, 'YYYY-MM-DD hh:mm A').local(); // Ensures local time
+  //   console.log({ fullDateTime, dateWithTime: dateWithTime.format() }); // Check local time
+  //   return dateWithTime.toISOString(); // Convert without shifting
+  // };
 
   const handleAppointment = (data) => {
     if (!apptStaffRoster?.roster?.available_status) {
       toast.warn('Practitioner not available.');
       return;
     }
-
+    // console.log(
+    //   convertTimeToISO(watch('start_time')),
+    //   convertTimeToISO(watch('end_time')),
+    //   data?.staff_id?.id,
+    //   singleBlockSlots
+    // );
+    // return;
     const isBlocked = isRangeBlocked(
       convertTimeToISO(watch('start_time')),
       convertTimeToISO(watch('end_time')),
@@ -663,13 +685,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         <Box className="section1">
           <Grid container spacing={2}>
             <Grid item xs={12} md={8}>
-              <ApptPatientSearch
-                tempPatient={tempPatient}
-                control={control}
-                setValue={setValue}
-                watch={watch}
-                isapptEdit={viewOnly}
-              />
+              <ApptPatientSearch tempPatient={tempPatient} control={control} setValue={setValue} watch={watch} />
             </Grid>
             <Grid item xs={12} md={4} sx={apptPatientStyle}>
               {watch('patient_id')?.id ? (

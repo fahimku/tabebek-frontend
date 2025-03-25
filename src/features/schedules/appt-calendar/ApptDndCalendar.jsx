@@ -118,6 +118,7 @@ const ApptDndCalendar = () => {
 
   const handleSelectSlot = useCallback(
     (selected) => {
+      console.log({ selected });
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         const isBlocked = isRangeBlocked(selected?.start, selected?.end, selected?.resourceId, blockList);
         if (isBlocked?.status) {
@@ -222,6 +223,7 @@ const ApptDndCalendar = () => {
         }
 
         // Check if the slot is blocked
+        // console.log(start, endTime.toDate(), event?.resourceId, blockList, 'dnd');
         const isBlocked = isRangeBlocked(start, endTime.toDate(), event?.resourceId, blockList);
         if (isBlocked?.status) {
           toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
