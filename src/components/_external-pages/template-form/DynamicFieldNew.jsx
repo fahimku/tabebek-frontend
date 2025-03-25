@@ -51,6 +51,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
+  const [selectedSubOptions, setSelectedSubOptions] = useState({});
   const language = templateData?.template_information?.language || templateData?.language || "english";
 
   const { control, handleSubmit, setValue } = useForm({
@@ -734,6 +735,61 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         });
       }
     });
+  };
+
+  const handleSubDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+      setSectionContent((prevContent) => {
+        const sections = prevContent?.sections || prevContent;
+    
+        const questionPath = subSectionIndex !== null
+          ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex]
+          : sections[sectionIndex].questionsContent[questionIndex];
+    
+        // Get selectedOption from currently selected main dropDownContent
+        const selectedMain = questionPath?.dropDownContent?.find(
+          (mainOpt) => mainOpt?.value === questionPath?.questionAns
+        );
+    
+        const subOptions = selectedMain?.subDropDownContent || [];
+    
+        const selectedSub = subOptions.find(
+          (opt) => opt?.value === value || opt?.valueArabic === value
+        );
+    
+        const subEnglishValue = selectedSub?.value || "";
+        const subArabicValue = selectedSub?.valueArabic || "";
+    
+        const updatedValues = {
+          subQuestionAns: subEnglishValue,
+          subQuestionAnsArabic: subArabicValue,
+        };
+    
+        if (subSectionIndex !== null) {
+          return update(sections, {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: {
+                      $merge: updatedValues,
+                    },
+                  },
+                },
+              },
+            },
+          });
+        } else {
+          return update(sections, {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: {
+                  $merge: updatedValues,
+                },
+              },
+            },
+          });
+        }
+      });
   };
 
   const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
@@ -1866,8 +1922,17 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                             fullWidth
                             value={question?.questionAns || ""}
                             onChange={(e) => {
+                              // const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                              // handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                               const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                              handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                                const subOptions = selectedOption?.subDropDownContent || [];
+
+                                setSelectedSubOptions(prev => ({
+                                  ...prev,
+                                  [question.id]: subOptions
+                                }));
+                                handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                             }}
                           >
                             {/* Placeholder */}
@@ -1884,86 +1949,142 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                             )}
 
                           </Select>
+                          {selectedSubOptions[question.id] && selectedSubOptions[question.id].length > 0 && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAns || ''}
+                                onChange={(e) => {
+                                  // Update sub value
+                                  const newSubValue = e.target.value;
+                                  handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                {selectedSubOptions[question.id].map((subOption) => (
+                                  <MenuItem key={subOption.id} value={subOption.value}>
+                                    {subOption.value}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </Box>
+                            )}
                         </>
                       </Grid>
                     )}
-                    {(language === 'arabic' || language === 'both') && (
-                      <Grid item xs={language === 'both' ? 6 : 12}
+                   {(language === 'arabic' || language === 'both') && (
+                    <Grid item xs={language === 'both' ? 6 : 12} 
                         sx={{
-                          textAlign: 'right',
-                          direction: 'rtl',
-                        }}
-                      >
-                        <>
-                          {/* Arabic Title */}
-                          <Typography
-                            variant="p"
-                            sx={{
-                              fontWeight: '500',
-                              fontSize: '12px',
                               textAlign: 'right',
                               direction: 'rtl',
-                            }}
-                          >
-                            {question?.questionTitleArabic || <span>&nbsp;</span>}
-                            {question?.isRequired && (
-                              <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
-                                *
-                              </Typography>
-                            )}
-                            {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
-                              <Typography
-                                variant="body1"
-                                fontStyle="italic"
-                                mb={1}
+                          }}
+                      >
+                        <>
+                            {/* Arabic Title */}                                 
+                            <Typography
+                                variant="p"
                                 sx={{
-                                  textAlign: 'right',
-                                  fontSize: '10px',
+                                    fontWeight: '500',
+                                    fontSize: '12px',
+                                    textAlign: 'right',
+                                    direction: 'rtl',
                                 }}
-                              >
-                                {question?.questionDescriptionArabic}
-                              </Typography>
-                            )}
-                          </Typography>
-                          <Select
-                            size="small"
-                            id={question.id}
-                            displayEmpty // Ensures the placeholder is visible when no value is selected
-                            fullWidth
-                            disabled={view}
-                            value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
-                            onChange={(e) => {
-                              const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                              handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                            }}
-                            sx={{
-                              direction: 'rtl', // Ensures options are displayed in RTL
-                              textAlign: 'right', // Aligns placeholder and selected value to the right
-                            }}
-                          >
-                            {/* Placeholder */}
-                            <MenuItem value="" disabled>
-                              اختر
-                            </MenuItem>
+                            >
+                                {question?.questionTitleArabic || <span>&nbsp;</span>}
+                                {question?.isRequired && (
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                        *
+                                    </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                    <Typography
+                                      variant="body1"
+                                      fontStyle="italic"
+                                      mb={1}
+                                      sx={{
+                                        textAlign: 'right',
+                                        fontSize: '10px',
+                                      }}
+                                    >
+                                      {question?.questionDescriptionArabic}
+                                    </Typography>
+                                  )}
+                            </Typography>
+                            <Select
+                              size="small"
+                              id={question.id}
+                              displayEmpty // Ensures the placeholder is visible when no value is selected
+                              fullWidth
+                              value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
+                              onChange={(e) => {
+                                  // const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
+                                  const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                                // Get sub options from dropDownContent
+                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                                const subOptions = selectedOption?.subDropDownContent || [];
 
-                            {/* Dropdown Options */}
-                            {question?.dropDownContent?.map((dropDown, dropDownIndex) => (
-                              <MenuItem
-                                key={dropDown.id}
-                                value={dropDown.valueArabic}
-                                sx={{
-                                  direction: 'rtl',
-                                  textAlign: 'right',
-                                }}
-                              >
-                                {dropDown.valueArabic}
+                                // Set sub options state by question id
+                                setSelectedSubOptions(prev => ({
+                                  ...prev,
+                                  [question.id]: subOptions
+                                }));
+                                  handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                              }}
+                              sx={{
+                                  direction: 'rtl', // Ensures options are displayed in RTL
+                                  textAlign: 'right', // Aligns placeholder and selected value to the right
+                              }}
+                          >
+                              {/* Placeholder */}
+                              <MenuItem value="" disabled>
+                                  اختر
                               </MenuItem>
-                            ))}
+
+                              {/* Dropdown Options */}
+                              {question?.dropDownContent?.map((dropDown, dropDownIndex) => (
+                                  <MenuItem
+                                      key={dropDown.id}
+                                      value={dropDown.valueArabic}
+                                      sx={{
+                                          direction: 'rtl',
+                                          textAlign: 'right',
+                                      }}
+                                  >
+                                      {dropDown.valueArabic}
+                                  </MenuItem>
+                              ))}
                           </Select>
-
-
+                          {selectedSubOptions[question.id] && selectedSubOptions[question.id].length > 0 && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAnsArabic || ''} // You might want to store this separately
+                                onChange={(e) => {
+                                  // Update sub value
+                                  const newSubValue = e.target.value;
+                                  handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                {selectedSubOptions[question.id].map((subOption) => (
+                                  <MenuItem key={subOption.id} value={subOption.valueArabic}>
+                                    {subOption.valueArabic}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </Box>
+                            )}
+                            
                         </>
-                      </Grid>
+                    </Grid>
                     )}
                   </Box>
                 </Grid>

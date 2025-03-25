@@ -1084,6 +1084,28 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               // )
                             )}
                           </Select>
+                          {question?.subQuestionAns && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAns || ''}
+                                // onChange={(e) => {
+                                //   // Update sub value
+                                //   const newSubValue = e.target.value;
+                                //   handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                // }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                <MenuItem key={question.id} value={question?.subQuestionAns}>
+                                    {question?.subQuestionAns}
+                                  </MenuItem>
+                              </Select>
+                            </Box>
+                          )}
                         </>
                       </Grid>
                     )}
@@ -1162,6 +1184,28 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               </MenuItem>
                             ))}
                           </Select>
+                          {question?.subQuestionAnsArabic && (
+                            <Box mt={1}>
+                              <Select
+                                size="small"
+                                fullWidth
+                                displayEmpty
+                                value={question?.subQuestionAnsArabic || ''}
+                                // onChange={(e) => {
+                                //   // Update sub value
+                                //   const newSubValue = e.target.value;
+                                //   handleSubDropDownChange(newSubValue, sectionIndex, subSectionIndex, questionIndex);
+                                // }}
+                              >
+                                <MenuItem value="" disabled>
+                                  Choose sub-option
+                                </MenuItem>
+                                <MenuItem key={question.id} value={question?.subQuestionAnsArabic}>
+                                    {question?.subQuestionAnsArabic}
+                                  </MenuItem>
+                              </Select>
+                            </Box>
+                            )}
                         </>
                       </Grid>
                     )}
@@ -1172,7 +1216,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                     <Grid item xs={12}>
                       <Box mt="1rem">
                         <TextField
-                          value={question?.details || ' '}
+                          value={question?.details || '-'}
                           size="small"
                           label={'Details'}
                           InputProps={{
