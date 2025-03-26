@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import { t } from 'i18next';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle } from '../../../../../services/shared/sharedStyle';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
@@ -18,15 +18,10 @@ import {
   UpdatePolicy,
   ViewSinglePolicy,
 } from '../config/PolicyApi';
-import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
-import GoBack from '../../../../../components/ui/GoBack';
-import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import PolicyLogsComponent from './PolicyLogsComponent';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getToday } from 'src/constants/helper';
 
-let today = new Date().toLocaleDateString();
-console.log(today)
 const AddUpdatePolicyDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -34,7 +29,7 @@ const AddUpdatePolicyDetail = () => {
   const [insuranceList, setInsuranceList] = useState([]);
 
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -59,7 +54,6 @@ const AddUpdatePolicyDetail = () => {
     },
   });
   const { insuranceCompaniesList, creditorCompaniesList, singlePolicy } = useSelector((state) => state.PolicySlice);
-  //   console.log(creditorCompaniesList);
 
   const [companyOption, setCompanyOption] = useState(watch('company_type'));
 

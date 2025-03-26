@@ -531,7 +531,6 @@ const MainRoutes = () => {
           <Route path="/doctor-dashboard" element={<DoctorDasboardMain />} />
         </Route>
 
-
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="profile" element={<PublicProfile />} />
           <Route path="user-dashboard" element={<UserDashboard />} />
@@ -1223,7 +1222,7 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
-      <AutoLogout />
+      {/* <AutoLogout /> */}
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>
