@@ -35,6 +35,7 @@ const checkBreakTime = (start, end, breakDate, apptArr) => {
   var e1 = moment(end, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');
   const endTime = moment(e1, 'HH:mm');
+  // console.log({ apptArr });
 
   const isBlock = apptArr?.find((i) => {
     var date1 = moment(breakDate).format('YYYY-MM-DD');
@@ -46,6 +47,7 @@ const checkBreakTime = (start, end, breakDate, apptArr) => {
     const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
     const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
     const compDate = date1 === date2;
+    // console.log({ isStart, isEnd, isStart1, isEnd1, compDate });
     return (isStart || isEnd || isStart1 || isEnd1) && compDate;
   });
   return isBlock;
@@ -97,7 +99,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     }
   }, [singleBreakData]);
 
-  console.log({ slots });
+  // console.log({ slots });
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -307,7 +309,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       var innerArr = i?.date_break_time?.map((j) => {
         const getBlock = checkBreakTime(j?.start_time, j?.end_time, i?.break_date, apptData);
 
-        if (getBlock?.id) {
+        if (getBlock?.start_time) {
           blockArr.push({
             ...j,
             break_date: i?.break_date,
@@ -433,6 +435,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       .then(({ data }) => {
         if (data?.success) {
           var apptData = data?.data;
+          var mergedArr = [...apptData?.book_time, ...apptData?.temp_break];
           if (moment(sDate).isSame(moment(eDate))) {
             const newWeekArr = [
               {
@@ -441,10 +444,10 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               },
             ];
             var newArr = createRecurringBreak(sDate, eDate, newWeekArr, slots);
-            spDays = handleBreakRecurrArr(newArr, apptData);
+            spDays = handleBreakRecurrArr(newArr, mergedArr);
             // console.log(spDays, 'spDays');
           } else {
-            spDays = handleBreakRecurrArr(recurringBreakData, apptData);
+            spDays = handleBreakRecurrArr(recurringBreakData, mergedArr);
           }
           if (spDays?.blockArr?.length > 0) {
             setApptSlotData(spDays?.blockArr);

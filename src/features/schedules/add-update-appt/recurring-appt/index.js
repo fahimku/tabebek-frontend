@@ -40,7 +40,7 @@ const RecurringAppt = ({ control, watch }) => {
     }
   }, []);
 
-  console.log({ aptRecurringweek });
+  // console.log({ aptRecurringweek });
 
   const checkApptAvailability = (dArr) => {
     const isTrue = watch('staff_id')?.id && watch('speciality_id')?.id;

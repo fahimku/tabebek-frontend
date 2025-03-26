@@ -8,7 +8,7 @@ import { fTimeString } from 'src/utils/formatTime';
 const ApptsBookedModal = ({ open, close, tableData }) => {
   return (
     <>
-      <MuiDialog open={open} title="You have Booked slots:" size="xs">
+      <MuiDialog open={open} title="Slots not available:" size="xs">
         <Grid container>
           <Grid item xs={12}>
             <List sx={checkListStyle}>
@@ -16,8 +16,12 @@ const ApptsBookedModal = ({ open, close, tableData }) => {
                 var date = moment(item?.break_date).format('DD-MM-YYYY');
                 var sTime = fTimeString(item?.start_time);
                 var eTime = fTimeString(item?.end_time);
-                var tString = `${date}, ${sTime} - ${eTime}.`;
-                return <ListItem key={index + 1}>- {tString}</ListItem>;
+                var tString = `${date}, ${sTime} - ${eTime}, Reason: ${item?.reason || 'Booked'}.`;
+                return (
+                  <ListItem key={index + 1}>
+                    {'->'} {tString}
+                  </ListItem>
+                );
               })}
             </List>
           </Grid>

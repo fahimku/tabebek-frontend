@@ -504,7 +504,7 @@ export const computeBlockedSlots = (SRObj, sDate) => {
 // };
 
 export const isRangeBlocked = (start, end, resourceId, bSlots) => {
-  console.log({ start, end, resourceId, bSlots });
+  // console.log({ start, end, resourceId, bSlots });
   let currentTime = new Date(start),
     endTime = new Date(end);
 
