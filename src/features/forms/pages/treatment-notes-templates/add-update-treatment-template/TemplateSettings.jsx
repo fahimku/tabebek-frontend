@@ -29,10 +29,15 @@ const TemplateSettings = ({ data }) => {
       print_added_notes: treatmentNoteObj?.print_added_notes || false,
       print_doctor_first_and_last_name: treatmentNoteObj?.print_doctor_first_and_last_name || false,
       default_appointment_form: treatmentNoteObj?.default_appointment_form || false,
-
+      default_bulk_appointment_form : treatmentNoteObj?.default_bulk_appointment_form || false,
+      business_unit_stamp_print: treatmentNoteObj?.business_unit_stamp_print || false,
+      user_stamp_print: treatmentNoteObj?.user_stamp_print || false,
+      bg_colour: treatmentNoteObj?.bg_colour || false,
+      box_border_color: treatmentNoteObj?.box_border_color || false,
+      user_ids: ""
     },
   });
-  const handleSaveData = (data) => {
+  const handleSaveData = (data) => {    
     dispatch(TemplateNoteSettingUpdate({ id, ...data }))
       .unwrap()
       .then(({ data }) => {});
