@@ -1,21 +1,22 @@
 // const localWorking = 'http://212.227.240.195/tabebek';
-const localWorking = 'http://localhost/tabebek-workingdirectory';
-// const portal = 'https://eradah.tabebek.net';
-const portal = 'https://portal.tabebek.com';
-// const portal = 'https://demopanel.tabebek.info';
-// const portal = 'http://212.227.240.195/tabebek';
+const localWorking = 'http://localhost/tabebek-workingdirectory/public/apiV1/';
+// const portal = 'https://eradah.tabebek.net/public/apiV1/';
+// const portal = 'https://portal.tabebek.com/public/apiV1/';
+const portalNewServer = 'https://demopanel.tabebek.info/apiV1/';
+// const portal = 'https://demopanel.tabebek.info/public/apiV1/';
+// const portal = 'http://212.227.240.195/tabebek/public/apiV1/';
 
-const eradah = 'https://app.tabebek.com';
-const childsparkpanel = 'https://childsparkpanel.tabebek.com';
-const myopanel = 'https://myopanel.tabebek.com';
-const movepanel = 'https://movepanel.tabebek.com';
-const aocpanel = 'https://aocpanel.tabebek.com';
-const bhcfmspanel = 'https://bhcfmspanel.tabebek.com';
-const bellapanel = 'https://bellapanel.tabebek.com';
-const earthypanel = 'https://earthypanel.tabebek.com';
-const sowtpanel = 'https://sowtpanel.tabebek.com';
+const eradah = 'https://app.tabebek.com/public/apiV1/';
+const childsparkpanel = 'https://childsparkpanel.tabebek.com/public/apiV1/';
+const myopanel = 'https://myopanel.tabebek.com/public/apiV1/';
+const movepanel = 'https://movepanel.tabebek.com/public/apiV1/';
+const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
+const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
+const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
+const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
+const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = portal;
+const workingdirectory = portalNewServer;
 
 const getSideImage = () => {
   var development = '';
@@ -40,7 +41,7 @@ const getSideImage = () => {
   } else if (location === 'https://eradah.tabebek.com') {
     development = eradah;
   } else if (location === 'https://demo.tabebek.com') {
-    development = portal;
+    development = portalNewServer;
   } else {
     development = workingdirectory;
   }
@@ -52,7 +53,7 @@ const getSideImage = () => {
 export const downloadFileBaseUrl = `${getSideImage()?.development}/public/invoice_xml/`;
 export const respondIOUrl = `https://api.respond.io/v2`;
 
-export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+export const baseUrl = `${getSideImage()?.development}/`;
 export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
 
 // export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';

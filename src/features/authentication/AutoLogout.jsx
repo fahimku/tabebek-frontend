@@ -14,6 +14,7 @@ const AutoLogout = () => {
     timeInSec = Number(logedInBU?.setting?.auto_logout_time?.split(' ')[0] || 0) * 60;
   }
   const buSeconds = timeInSec > 0 ? timeInSec : null;
+  // const buSeconds = 1;  
 
   const handleIdleTimeout = () => {
     if (localStorage.getItem('bearerToken') && logedInBU?.id && buSeconds) {
