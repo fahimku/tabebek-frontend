@@ -1172,7 +1172,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                           ref={reactQuillRef} // Correctly passing ref
                                           style={{ width: "100%" }}
                                           id={`longText${question.id}_${questionIndex}_`}
-                                          placeholder="Enter English text..."
+                                          placeholder=""
                                           value={question?.longText || question?.questionAns || ""}
                                           onChange={(val) => {
                                             changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
@@ -1260,7 +1260,7 @@ function DynamicFieldPreview({ templateData, content}) {
                                       ref={reactQuillRef} // Correctly passing ref
                                       style={{ width: "100%", textAlign: "right" }}
                                       id={`longText${question.id}_${questionIndex}_`}
-                                      placeholder="أدخل النص العربي..."
+                                      placeholder=""
                                       value={question?.longTextArabic || ""}
                                       onChange={(val) => {
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
