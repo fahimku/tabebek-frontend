@@ -3,13 +3,16 @@ import { useEffect, useRef } from 'react';
 const useIdleTimer = (timeout = 30, onTimeout) => {
   const timerRef = useRef(null);
   const isPaused = useRef(false);
+  // console.log({ timeout, onTimeout });
 
   const resetTimer = () => {
     if (!isPaused.current) {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
-      timerRef.current = setTimeout(onTimeout, timeout * 1000);
+      if (typeof timeout === 'number' && timeout > 0) {
+        timerRef.current = setTimeout(onTimeout, timeout * 1000);
+      }
     }
   };
 
