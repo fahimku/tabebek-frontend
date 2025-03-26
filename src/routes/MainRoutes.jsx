@@ -454,8 +454,10 @@ const MainRoutes = () => {
 
   return (
     <>
+      {/* Prevent AutoLogout on login route */}
+      {(pathname !== '/' || pathname !== '/password') && <AutoLogout />}
       <Routes>
-        {/* home */}
+        {/* home */}  
         {/* <Route path="/" element={<LandingPage />} /> */}
         {/* <Route path="/" element={<LandingPageOutlet />}>
         </Route> */}
@@ -1222,7 +1224,6 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
-      {/* <AutoLogout /> */}
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>
