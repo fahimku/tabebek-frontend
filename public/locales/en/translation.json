@@ -1140,5 +1140,10 @@
   "selling_price_includes_vat": "Selling Price Includes Vat",
   "barcode": "Barcode",
   "Arabic": "Arabic",
-  "print_doctor_first_and_last_name": "Print doctor first and lastname"
+  "print_doctor_first_and_last_name": "Print doctor first and lastname",
+  "default_bulk_appointment_form": "Default bulk appointment form",
+  "business_unit_stamp_print": "Business unit stamp print",
+  "user_stamp_print": "User stamp print",
+  "bg_colour": "Background color",
+  "box_border_color": "Box border color"
 }

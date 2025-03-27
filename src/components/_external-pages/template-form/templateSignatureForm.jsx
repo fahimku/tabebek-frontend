@@ -65,7 +65,7 @@ const SuccessBox = ({ isSubmitted }) => {
   );
 };
 
-const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, view }) => {
+const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, view, form }) => {
   const dispatch = useDispatch();
   const { hash } = useLocation();
 
@@ -334,6 +334,7 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
               editTemplate={editTemplate}
               onUpdateTemplate={onUpdateTemplate}
               view={view}
+              form={form}
             />
           </Box>
         </>
