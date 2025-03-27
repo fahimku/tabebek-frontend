@@ -205,7 +205,6 @@ export default function InvoiceVisitSummary({
 
   console.log(printData,"printData");
   
-
   const arrCmpnt = [
     {
       component: (

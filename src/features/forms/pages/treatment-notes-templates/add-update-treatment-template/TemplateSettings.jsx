@@ -1,19 +1,27 @@
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
-import { TemplateNoteSettingUpdate } from '../config/TreatmentNotesTemplatesApi';
+import { TemplateNoteSettingUpdate, TemplatePermissionUsers, ViewSingleTreatmentNote } from '../config/TreatmentNotesTemplatesApi';
 import { useSelector } from 'react-redux';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Autocomplete, TextField, Checkbox } from '@mui/material';
 
 const TemplateSettings = ({ data }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const isFirstRender = useRef(true);
+
   const { treatmentNoteObj } = useSelector((s) => s.TreatmentNotesTemplatesSlice);
+
+  const [openModal, setOpenModal] = useState(false);
+  const [usersList, setUsersList] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState([]);
+  // const [bulkFormSaved, setBulkFormSaved] = useState(false);
 
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
@@ -34,16 +42,95 @@ const TemplateSettings = ({ data }) => {
       user_stamp_print: treatmentNoteObj?.user_stamp_print || false,
       bg_colour: treatmentNoteObj?.bg_colour || false,
       box_border_color: treatmentNoteObj?.box_border_color || false,
-      user_ids: ""
+      user_ids: treatmentNoteObj?.user_ids || []
     },
   });
+  const defaultBulkWatch = watch('default_bulk_appointment_form');
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+  
+    if (defaultBulkWatch) {
+      setOpenModal(true);
+      dispatch(TemplatePermissionUsers(id))
+        .unwrap()
+        .then((res) => {
+          setUsersList(res?.data?.data || []);
+        });
+    }
+  }, [defaultBulkWatch]);
+
+  
   const handleSaveData = (data) => {    
     dispatch(TemplateNoteSettingUpdate({ id, ...data }))
       .unwrap()
-      .then(({ data }) => {});
+      .then(({ data }) => {
+        if (data.success) {
+        dispatch(ViewSingleTreatmentNote(id))
+        .unwrap()
+        .then(({ data }) => {
+          // if (data.success) {
+          //   setLogs(data?.data.log
+          //   );
+          // }
+        });
+        }
+      });
+  };
+  console.log(selectedUsers,"selectedUsers");
+  console.log(watch(),"watch");
+  console.log(treatmentNoteObj,"treatmentNoteObj");
+
+  // const handleClose = (save) => {
+  //   if (save) {
+  //     // Optional: Set selected user IDs to form
+  //     setValue('user_ids', selectedUsers.map(user => user.id));
+  //     setValue('default_bulk_appointment_form', true);
+  //     // setBulkFormSaved(true); 
+  //     setOpenModal(false);
+  //   } else {
+  //     // Uncheck the checkbox if canceled
+  //     setValue('default_bulk_appointment_form', false);
+  //     setSelectedUsers([]);
+  //   }
+  //   setOpenModal(false);
+  // };
+
+  const handleClose = (save) => {
+    if (save) {
+      setValue('user_ids', selectedUsers.map(user => user.id));
+      setValue('default_bulk_appointment_form', true);
+    } else {
+      if (!treatmentNoteObj?.user_ids || treatmentNoteObj?.user_ids?.length === 0) {
+        setValue('default_bulk_appointment_form', false);
+        setSelectedUsers([]);
+      }
+      // If there are default users, keep the field checked
+    }
+    setOpenModal(false);
+  };
+
+  // Add this derived list that includes "Select All"
+  const enhancedUsersList = [{ id: 'all', name: 'Select All' }, ...usersList];
+
+  const handleUserChange = (event, value) => {
+    if (value.some(v => v.id === 'all')) {
+      // If "Select All" is selected, select all (excluding "Select All" from the selection)
+      if (selectedUsers.length !== usersList.length) {
+        setSelectedUsers(usersList); 
+      } else {
+        setSelectedUsers([]);
+      }
+    } else {
+      setSelectedUsers(value);
+    }
   };
 
   return (
+    <>
     <Grid container component="form" noValidate onSubmit={handleSubmit(handleSaveData)}>
       <Grid item xs={12}>
         <HeadTitle>{t('Printing settings')}</HeadTitle>
@@ -69,7 +156,6 @@ const TemplateSettings = ({ data }) => {
           }}
         />
       </Grid>
-
       <Grid item xs={12}>
         <MuiCheckBox
           name="show_specialist_profession"
@@ -100,6 +186,48 @@ const TemplateSettings = ({ data }) => {
           }}
         />
       </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="business_unit_stamp_print"
+          label={t('business_unit_stamp_print')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="user_stamp_print"
+          label={t('user_stamp_print')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="bg_colour"
+          label={t('bg_colour')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="box_border_color"
+          label={t('box_border_color')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+
+      {/* form_settings */}
       <Grid item xs={12}>
         <HeadTitle>{t('form_settings')}</HeadTitle>
       </Grid>
@@ -136,18 +264,91 @@ const TemplateSettings = ({ data }) => {
       <Grid item xs={12}>
         <MuiCheckBox
           name="default_appointment_form"
-          label={t('Default Appointment form')}
+          label={t('Default appointment form')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="default_bulk_appointment_form"
+          label={t('default_bulk_appointment_form')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+        {/* {selectedUsers?.length !== 0 && ( */}
+        {watch('default_bulk_appointment_form') && (
+          <Button
+            size="small"
+            variant="outlined"
+            sx={{ ml: 2 }}
+            onClick={() => setOpenModal(true)}
+          >
+            {t('View Users')}
+          </Button>
+        )}
+      </Grid>
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <MuiSubmitBtn variant="contained" text={t('save')} />
       </Grid>
     </Grid>
+    <Dialog open={openModal} onClose={() => handleClose(false)} fullWidth maxWidth="sm">
+      <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
+      <DialogContent>
+      <Autocomplete
+        multiple
+        size="small"
+        sx={userStyle}
+        options={enhancedUsersList}
+        getOptionLabel={(option) => option?.name || ''}
+        onChange={handleUserChange}
+        value={selectedUsers}
+        disableCloseOnSelect
+        getOptionDisabled={(option) => option.id === 'all' && usersList.length === 0}
+        renderOption={(props, option, { selected }) => (
+          <li {...props} style={{ alignItems: 'center', display: 'flex' }}>
+            <Checkbox
+              style={{ marginRight: 8 }}
+              checked={
+                option.id === 'all'
+                  ? selectedUsers.length === usersList.length && usersList.length > 0
+                  : selected
+              }
+            />
+            <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
+              {option.name}
+            </span>
+          </li>
+        )}
+        renderInput={(params) => (
+          <TextField {...params} label='Users' placeholder="Choose"/>
+        )}
+      />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => handleClose(false)}>{t('Cancel')}</Button>
+        <Button variant="contained" onClick={() => handleClose(true)}>{t('Save')}</Button>
+      </DialogActions>
+    </Dialog>
+    </>
   );
 };
 
 export default TemplateSettings;
+
+const userStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};

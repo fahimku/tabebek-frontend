@@ -208,3 +208,15 @@ export const TempNotePermissionView = createAsyncThunk('treatmentNotesTemplates/
 
   return result;
 });
+
+export const TemplatePermissionUsers = createAsyncThunk('treatmentNotesTemplates/TemplatePermissionUsers', async (id) => {
+  let result = await AsyncInstance.get(`template-permission-users/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
