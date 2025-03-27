@@ -43,7 +43,7 @@ import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 
-function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate, preview, view }) {
+function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate, preview, view, form }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
@@ -287,16 +287,36 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
     if (editTemplate) {
       if (templateData?.share_status === "Draft") {
-        try {
-          const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
-          if (response?.data?.success) {
-            onUpdateTemplate()
+        if(form === "clinical"){
+          try {
+            const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
+            console.log(response, "response");
+            if (response?.data?.success) {
+              onUpdateTemplate()
+  
+  
+            }
+          } catch (error) {
+            console.log(error, "error");
+            toast.error('An error occurred while updating the form.');
           }
-        } catch (error) {
-          toast.error('An error occurred while submitting the form.');
-        } finally {
-          setIsSubmitting(false); // Reset loading state after API call
+          finally {
+            setIsSubmitting(false);
+          }
         }
+        else {
+          try {
+            const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+            if (response?.data?.success) {
+              onUpdateTemplate()
+            }
+          } catch (error) {
+            toast.error('An error occurred while submitting the form.');
+          } finally {
+            setIsSubmitting(false); // Reset loading state after API call
+          }
+        }
+        
       }
       else {
         try {

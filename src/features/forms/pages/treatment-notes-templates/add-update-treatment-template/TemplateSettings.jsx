@@ -325,7 +325,7 @@ const TemplateSettings = ({ data }) => {
           </li>
         )}
         renderInput={(params) => (
-          <TextField {...params} label='Users' placeholder="Choose"/>
+          <TextField {...params} placeholder="Choose"/>
         )}
       />
       </DialogContent>

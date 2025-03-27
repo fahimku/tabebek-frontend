@@ -421,17 +421,6 @@ const ClinicalTreatmentForm = ({
             onAddNewTemplate={onAddNewTemplate}
           />
         </Box>
-        // <AddPatientTreatmentNote
-        //   key={card?.id}
-        //   index={index}
-        //   sectionCard={card}
-        //   setLoading={setLoading}
-        //   sectionContent={selectedTemplate}
-        //   setSectionContent={setSelectedTemplate}
-        //   prevNote={prevNote}
-        //   handleCopyPrevious={handleCopyPrevious}
-        //   control={control}
-        // />
       );
     },
     [selectedTemplate]
@@ -708,6 +697,7 @@ const ClinicalTreatmentForm = ({
     handleRefresh();
     setView(false)
   };
+
   const handleEditClose = () => {
     setShowEdit(false);
     templateID = "";
@@ -759,7 +749,7 @@ const ClinicalTreatmentForm = ({
                   <Grid item xs={12} marginBottom={2}>
                     <MuiAutoComplete
                       innerRef={tempSearchRef}
-                      disabled={disabledStatus}
+                      disabled={disabledStatus || loading}
                       name="search_template"
                       label="Select Template"
                       placeholder="Choose"
@@ -805,7 +795,7 @@ const ClinicalTreatmentForm = ({
                 }}
               >
                 {templateID ?
-                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate} view={view} />
+                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate} view={view} form="clinical" />
                   :
 
                   // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
