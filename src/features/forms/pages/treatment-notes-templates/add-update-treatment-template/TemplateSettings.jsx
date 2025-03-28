@@ -324,7 +324,17 @@ const TemplateSettings = ({ data }) => {
         <MuiSubmitBtn variant="contained" text={t('save')} />
       </Grid>
     </Grid>
-    <Dialog open={openModal} onClose={() => handleClose(false)} fullWidth maxWidth="sm">
+    <Dialog 
+      open={openModal} 
+      // onClose={() => handleClose(false)} 
+      onClose={(event, reason) => {
+        if (reason !== 'backdropClick') {
+          handleClose(false);
+        }
+      }}
+      fullWidth 
+      maxWidth="sm"
+    >
       <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
       <DialogContent>
         <Autocomplete
