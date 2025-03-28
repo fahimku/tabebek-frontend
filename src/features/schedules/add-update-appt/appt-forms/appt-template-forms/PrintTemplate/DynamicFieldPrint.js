@@ -28,6 +28,8 @@ import { TitleWrapper } from 'src/services/shared/sharedStyle';
 function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const [sectionContent, setSectionContent] = useState(content?.sections ? content?.sections : content || []);
   const language = templateData?.template_information?.language;
+  const bgColour = templateData?.template_information?.bg_colour;
+  const boxBorderColor = templateData?.template_information?.box_border_color;
 
   const tableStyles = {
     borderCollapse: 'collapse',
@@ -389,7 +391,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           <Box
                             sx={{
                               flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                              background: question?.questionAns && '#f9f9f9',
+                              // background: bgColour ? question?.questionAns && '#f9f9f9' : "#ffffff",
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               padding: '8px',
@@ -600,7 +602,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Box
                         sx={{
                           flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: '#f9f9f9',
+                          background: bgColour ? '#f9f9f9' : "#ffffff",
                           border: '1px solid #ddd',
                           borderRadius: '4px',
                           padding: '8px',
@@ -648,7 +650,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Box
                         sx={{
                           flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: '#f9f9f9',
+                          background: bgColour ? '#f9f9f9' : "#ffffff",
                           border: '1px solid #ddd',
                           borderRadius: '4px',
                           padding: '8px',
@@ -2083,7 +2085,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               marginTop: '8px',
-                              background: '#f9f9f9',
+                              background: bgColour ? '#f9f9f9' : "#ffffff",
                               overflow: 'auto', // Scroll if content overflows
                             }}
                           >
@@ -2189,7 +2191,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               marginTop: '8px',
-                              background: '#f9f9f9',
+                              background: bgColour ? '#f9f9f9' : "#ffffff",
                               overflow: 'auto', // Scroll if content overflows
                             }}
                           >
@@ -2423,7 +2425,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Box
                         sx={{
                           flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: '#f9f9f9',
+                          background: bgColour ? '#f9f9f9' : '#ffffff',
                           border: '1px solid #ddd',
                           borderRadius: '4px',
                           padding: '8px',
@@ -2598,6 +2600,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   // });
 
   console.log(sectionContent, 'section');
+  console.log(templateData, 'templateData');
 
   return (
     <Box component="form" sx={formStyle}>

@@ -293,11 +293,13 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           </Typography>
         </Box>
       )}
-      {templateData?.business_unit_information?.stamp && (
+      {templateData.template_information.business_unit_stamp_print ?
+        templateData?.business_unit_information?.stamp && (
         <Box sx={{ margin: '0 auto', width: '100%', textAlign: 'center', width: '100px', height: '100px', position: "relative", top: "15px" }}>
           <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
         </Box>
-      )}
+      )
+    : null}
     </Box>
   );
 };
