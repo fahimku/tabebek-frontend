@@ -46,7 +46,7 @@ const TemplateSettings = ({ data }) => {
       user_ids: treatmentNoteObj?.user_ids || []
     },
   });
-  const defaultBulkWatch = watch('default_bulk_appointment_form');
+  const defaultUserIDWatch = watch('user_stamp_print');
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -54,7 +54,7 @@ const TemplateSettings = ({ data }) => {
       return;
     }
   
-    if (defaultBulkWatch) {
+    if (defaultUserIDWatch) {
       setOpenModal(true);
       dispatch(TemplatePermissionUsers(id))
         .unwrap()
@@ -62,17 +62,24 @@ const TemplateSettings = ({ data }) => {
           setUsersList(res?.data?.data || []);
         });
     }
-  }, [defaultBulkWatch]);
+  }, [defaultUserIDWatch]);
 
   useEffect(() => {
     if (treatmentNoteObj?.user_ids?.length && usersList.length) {
-      const matched = usersList.filter(u => treatmentNoteObj.user_ids.includes(u.id));
+      const treatmentUserIds = treatmentNoteObj.user_ids.map(u => u.id);
+      const matched = usersList.filter(u => treatmentUserIds.includes(u.id));
       setSelectedUsers(matched);
     }
   }, [usersList, treatmentNoteObj?.user_ids]);
   
-  const handleSaveData = (data) => {    
-    dispatch(TemplateNoteSettingUpdate({ id, ...data }))
+  const handleSaveData = (data) => {  
+    console.log(data,"data");
+    const updatedData = {
+      ...data,
+      user_ids: data?.user_ids?.length ? data?.user_ids?.join(',') : [],
+  };
+      
+    dispatch(TemplateNoteSettingUpdate({ id, ...updatedData }))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -87,36 +94,15 @@ const TemplateSettings = ({ data }) => {
         }
       });
   };
-  console.log(usersList,"usersList");
-  console.log(watch(),"watch");
-  console.log(treatmentNoteObj,"treatmentNoteObj");
 
-  // const handleClose = (save) => {
-  //   if (save) {
-  //     setValue('user_ids', selectedUsers.map(user => user.id));
-  //     setValue('default_bulk_appointment_form', true);
-  //   } else {
-  //     if (!treatmentNoteObj?.user_ids || treatmentNoteObj?.user_ids?.length === 0) {
-  //       setValue('default_bulk_appointment_form', false);
-  //       setValue('user_ids', []);
-  //       setSelectedUsers([]);
-  //       setUsersList([]);
-  //     }
-  //     // If there are default users, keep the field checked
-  //   }
-  //   setOpenModal(false);
-  // };
-
-  // Add this derived list that includes "Select All"
-  
   const handleClose = (save) => {
     if (save) {
       setValue('user_ids', selectedUsers.map(user => user.id));
-      setValue('default_bulk_appointment_form', true);
+      setValue('user_stamp_print', true);
     } else {
       const currentUserIds = selectedUsers.map(user => user.id);
       if (currentUserIds.length === 0) {
-        setValue('default_bulk_appointment_form', false);
+        setValue('user_stamp_print', false);
         setValue('user_ids', []);
       }
     }
@@ -214,6 +200,36 @@ const TemplateSettings = ({ data }) => {
             required: false,
           }}
         />
+        {watch('user_stamp_print') && (
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={loading}
+            loading={loading}
+            sx={{ ml: 2 }}
+            onClick={() => {
+              setLoading(true);
+              
+              dispatch(TemplatePermissionUsers(id))
+              .unwrap()
+              .then((res) => {
+                setLoading(false);
+                const fetchedUsers = res?.data?.data || [];
+                setUsersList(fetchedUsers);
+
+                const selected = (watch('user_ids') || []).map(id =>
+                  fetchedUsers.find(user => user.id === id)
+                ).filter(Boolean);
+                setOpenModal(true);
+                setSelectedUsers(selected);
+                
+              })
+            }
+            }
+          >
+            {t('View Users')}
+          </Button>
+        )}
       </Grid>
       <Grid item xs={12}>
         <MuiCheckBox
@@ -289,36 +305,7 @@ const TemplateSettings = ({ data }) => {
             required: false,
           }}
         />
-        {watch('default_bulk_appointment_form') && (
-          <Button
-            size="small"
-            variant="outlined"
-            disabled={loading}
-            loading={loading}
-            sx={{ ml: 2 }}
-            onClick={() => {
-              setLoading(true);
-              
-              dispatch(TemplatePermissionUsers(id))
-              .unwrap()
-              .then((res) => {
-                setLoading(false);
-                const fetchedUsers = res?.data?.data || [];
-                setUsersList(fetchedUsers);
-
-                const selected = (watch('user_ids') || []).map(id =>
-                  fetchedUsers.find(user => user.id === id)
-                ).filter(Boolean);
-                setOpenModal(true);
-                setSelectedUsers(selected);
-                
-              })
-            }
-            }
-          >
-            {t('View Users')}
-          </Button>
-        )}
+        
       </Grid>
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <MuiSubmitBtn variant="contained" text={t('save')} />
