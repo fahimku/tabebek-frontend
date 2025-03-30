@@ -30,8 +30,8 @@ const BupaReport = () => {
       limit: 10,
       start_date: getToday(),
       end_date: getToday(),
-      patient_id: "",
-      performa_number:""
+      patient_id: '',
+      performa_number: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -52,8 +52,8 @@ const BupaReport = () => {
     business_unit_id: watch('business_unit_id')?.id || null,
     start_date: getDateFormate(filtersBupa?.start_date),
     end_date: getDateFormate(filtersBupa?.end_date),
-    patient_id: watch("patient_id")?.id || "",
-    performa_number: filtersBupa?.performa_number || ""
+    patient_id: filtersBupa?.patient_id?.id || '',
+    performa_number: filtersBupa?.performa_number || '',
   };
 
   const fetchList = () => {
@@ -61,8 +61,8 @@ const BupaReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
     body.start_date = getDateFormate(filtersBupa?.start_date);
     body.end_date = getDateFormate(filtersBupa?.end_date);
-    body.patient_id = watch("patient_id")?.id || "";
-    body.performa_number = filtersBupa?.performa_number || ""
+    body.patient_id = filtersBupa?.patient_id?.id || '';
+    body.performa_number = filtersBupa?.performa_number || '';
     dispatch(GetBupaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -84,8 +84,8 @@ const BupaReport = () => {
             limit: 10,
             start_date: getDateFormate(filtersBupa?.start_date),
             end_date: getDateFormate(filtersBupa?.end_date),
-            patient_id: watch("patient_id")?.id || "",
-            performa_number:filtersBupa?.performa_number ||""
+            patient_id: filtersBupa?.patient_id?.id || '',
+            performa_number: filtersBupa?.performa_number || '',
           };
           dispatch(GetBupaSummary(body))
             .unwrap()
@@ -101,45 +101,45 @@ const BupaReport = () => {
     fetchList();
   };
 
- const handleStartDate = (newValue) => {
-         dispatch(
-             handleFiltersBubaReport({
-                 check: "changeValue",
-                 name: "start_date",
-                 value:newValue
-             })
-         )
-     }
- 
-     const handleEndDate = newValue => {
-         dispatch(
-             handleFiltersBubaReport({
-                 check: "changeValue",
-                 name: "end_date",
-                 value: newValue
-             })
-         )
-     };
- 
-     const handlePerformaNumber = newValue => {
-         dispatch(
-             handleFiltersBubaReport({
-                 check: "changeValue",
-                 name: "performa_number",
-                 value: newValue
-             })
-         )
-     }
- 
-  const handlePatientChange = newValue => {
+  const handleStartDate = (newValue) => {
     dispatch(
       handleFiltersBubaReport({
-        check: "changeValue",
-        name: "patient_id",
-        value: newValue
+        check: 'changeValue',
+        name: 'start_date',
+        value: newValue,
       })
-    )
-    }
+    );
+  };
+
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleFiltersBubaReport({
+        check: 'changeValue',
+        name: 'end_date',
+        value: newValue,
+      })
+    );
+  };
+
+  const handlePerformaNumber = (newValue) => {
+    dispatch(
+      handleFiltersBubaReport({
+        check: 'changeValue',
+        name: 'performa_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handlePatientChange = (newValue) => {
+    dispatch(
+      handleFiltersBubaReport({
+        check: 'changeValue',
+        name: 'patient_id',
+        value: newValue,
+      })
+    );
+  };
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -156,13 +156,14 @@ const BupaReport = () => {
   const downloadExcel = async () => {
     const body = {
       business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      start_date: '',
-      end_date: '',
+      start_date: getDateFormate(filtersBupa?.start_date),
+      end_date: getDateFormate(filtersBupa?.end_date),
       start_point: 0,
       limit: totalRows,
-      patient_id: "",
-      performa_number:""
+      patient_id: filtersBupa?.patient_id?.id || '',
+      performa_number: filtersBupa?.performa_number || '',
     };
+
     dispatch(GetBupaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -214,7 +215,7 @@ const BupaReport = () => {
               policyInfo(row)?.policy_number || '-',
               row?.patient_information?.patient_mrn || '-',
               `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name ?? ''} ${patientInfo(row)?.family_name || ''}`,
-              row?.patient_information?.id,
+              row?.patient_information?.iqama_id_no,
               row?.patient_information?.country_information?.name,
               row?.performa_number,
               formatDatePuba(row?.invoice_date) || '-',
@@ -223,11 +224,10 @@ const BupaReport = () => {
               row?.approval_information?.approval_number || '-',
               row?.chief_complaints[0]?.chief_complaint || '',
               diagnosisCodeString,
-              '',
-              'OUTPATIENT',
+              'o',
               row?.service_code,
               row?.service_description_english || '-',
-              '',
+              // '',
               formatDatePuba(row?.invoice_date),
               row?.quantity || 0,
               row?.gross_amt,
@@ -295,11 +295,10 @@ const BupaReport = () => {
               'PREAUTH',
               'Clinical_Data',
               'ICD10_Code',
-              'ICD10_Code1',
               'Claim_Type',
               'Service_Code',
               'Service_Description',
-              'Tooth_No',
+              // 'Tooth_No',
               'Service_date',
               'Qty',
               'Gross_Amount',
@@ -360,9 +359,9 @@ const BupaReport = () => {
     dispatch(clearFiltersBupareport());
     body.start_date = '';
     body.end_date = '';
-    body.performa_number = "";
-    body.patient_id = "";
-    dispatch(handleFiltersBubaReport({ check: "replaceObj", value: body }));
+    body.performa_number = '';
+    body.patient_id = '';
+    dispatch(handleFiltersBubaReport({ check: 'replaceObj', value: body }));
     setClearPatientId(true);
     dispatch(GetBupaSummary(body))
       .unwrap()
@@ -398,42 +397,39 @@ const BupaReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <SearchPatientForFilter
-          pObj={filtersBupa?.patient_id}
-          onObjChange={handlePatientChange}
-        />
+        <SearchPatientForFilter pObj={filtersBupa?.patient_id} onObjChange={handlePatientChange} />
       </Grid>
       <Grid item xs={12} md={3}>
         <CustomDatePicker
           name="start_date"
-          label={t("start_date")}
+          label={t('start_date')}
           selected={filtersBupa?.start_date}
-          onChange={date => handleStartDate(date)}
+          onChange={(date) => handleStartDate(date)}
         />
       </Grid>
       <Grid item xs={12} md={3}>
         <CustomDatePicker
           name="end_date"
-          label={t("end_date")}
+          label={t('end_date')}
           selected={filtersBupa?.end_date}
-          onChange={date => handleEndDate(date)}
-
+          onChange={(date) => handleEndDate(date)}
         />
       </Grid>
       <Grid item xs={12} md={3}>
         <MuiTextField
           name="performa_number"
-          label={t("Perform Number")}
+          label={t('Perform Number')}
+          type="number"
           inputValue={filtersBupa?.performa_number}
           placeholder="123456"
-          changehandler={newValue => handlePerformaNumber(newValue)}
+          changehandler={(newValue) => handlePerformaNumber(newValue)}
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <MuiSubmitBtn text={t("filter")} />
+        <MuiSubmitBtn text={t('filter')} />
       </Grid>
     </Grid>
-  )   
+  );
 
   return (
     <>

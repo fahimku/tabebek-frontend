@@ -92,9 +92,9 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData &&
     SOInvData?.invoice_status &&
     SOInvData?.invoice_status !== 'Draft' &&
-    SOInvData?.invoice_status !== 'Cancelled';
-  // SOInvData?.actual_type !== 'Credit' &&
-  // SOInvData?.actual_type !== 'Insurance';
+    SOInvData?.invoice_status !== 'Cancelled' &&
+    SOInvData?.actual_type !== 'Credit' &&
+    SOInvData?.actual_type !== 'Insurance';
 
   //  Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add; // need to discuss with bagicha sir for now i commented.
   const isCancelInv =

@@ -24,8 +24,9 @@ const CompletedApproval = () => {
   const { completedAprlFilter, approvalDoctors, aprlInsuranceList, completedAprList } = useSelector(
     (state) => state.ApprovalSlice
   );
-  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const logedInBUObj = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0] : null;
   const completeApprovalRef = useRef(null);
+  console.log({ logedinBusinessunitList });
 
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
@@ -36,6 +37,7 @@ const CompletedApproval = () => {
     business_unit_id: logedInBUObj?.id || '',
     patient_id: completedAprlFilter?.patient_id?.id || '',
     staff_id: completedAprlFilter?.staff_id?.id || '',
+    draft_number: completedAprlFilter?.draft_number || '',
     order_number: completedAprlFilter?.order_number || '',
     approval_number: completedAprlFilter?.approval_number || '',
     performa_number: completedAprlFilter?.performa_number || '',
@@ -57,6 +59,7 @@ const CompletedApproval = () => {
     body.patient_id = completedAprlFilter?.patient_id?.id || '';
     body.staff_id = completedAprlFilter?.staff_id?.id || '';
     body.insurance_company_id = completedAprlFilter?.insurance_company_id?.id || '';
+    body.draft_number = completedAprlFilter?.draft_number || '';
     body.order_number = completedAprlFilter?.order_number || '';
     body.approval_number = completedAprlFilter?.approval_number || '';
     body.performa_number = completedAprlFilter?.performa_number || '';
@@ -72,10 +75,11 @@ const CompletedApproval = () => {
   };
 
   useEffect(() => {
-    if (fetchRef.current) return;
+    if (fetchRef.current && !logedInBUObj?.id) return;
     fetchRef.current = true;
-    fetchList();
-  }, []);
+    console.log({ logedInBUObj });
+    if (logedInBUObj?.id) fetchList();
+  }, [logedinBusinessunitList]);
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
@@ -130,6 +134,16 @@ const CompletedApproval = () => {
       handleCompletedFilters({
         check: 'changeValue',
         name: 'insurance_company_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDraftNoChange = (newValue) => {
+    dispatch(
+      handleCompletedFilters({
+        check: 'changeValue',
+        name: 'draft_number',
         value: newValue,
       })
     );
@@ -292,6 +306,16 @@ const CompletedApproval = () => {
           onChange={(e, newValue) => handleInsurance(newValue)}
           onOpen={() => handleInsOpen()}
           renderInput={(params) => <TextField focused {...params} label="Insurance" placeholder="Choose" />}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft Number')}
+          placeholder="123456"
+          required={false}
+          inputValue={completedAprlFilter?.draft_number}
+          changehandler={(newValue) => handleDraftNoChange(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

@@ -36,6 +36,7 @@ const RejectedApproval = () => {
     business_unit_id: logedInBUObj?.id || '',
     patient_id: rejectedAprlFilter?.patient_id?.id || '',
     staff_id: rejectedAprlFilter?.staff_id?.id || '',
+    draft_number: rejectedAprlFilter?.draft_number || '',
     order_number: rejectedAprlFilter?.order_number || '',
     approval_number: rejectedAprlFilter?.approval_number || '',
     service_order_id: '',
@@ -56,6 +57,7 @@ const RejectedApproval = () => {
     body.patient_id = rejectedAprlFilter?.patient_id?.id || '';
     body.staff_id = rejectedAprlFilter?.staff_id?.id || '';
     body.insurance_company_id = rejectedAprlFilter?.insurance_company_id?.id || '';
+    body.draft_number = rejectedAprlFilter?.draft_number || '';
     body.order_number = rejectedAprlFilter?.order_number || '';
     body.approval_number = rejectedAprlFilter?.approval_number || '';
 
@@ -128,6 +130,16 @@ const RejectedApproval = () => {
       handleRejectedFilters({
         check: 'changeValue',
         name: 'insurance_company_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDraftNoChange = (newValue) => {
+    dispatch(
+      handleRejectedFilters({
+        check: 'changeValue',
+        name: 'draft_number',
         value: newValue,
       })
     );
@@ -281,6 +293,16 @@ const RejectedApproval = () => {
           onChange={(e, newValue) => handleInsurance(newValue)}
           onOpen={() => handleInsOpen()}
           renderInput={(params) => <TextField focused {...params} label="Insurance" placeholder="Choose" />}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft Number')}
+          placeholder="123456"
+          required={false}
+          inputValue={rejectedAprlFilter?.draft_number}
+          changehandler={(newValue) => handleDraftNoChange(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

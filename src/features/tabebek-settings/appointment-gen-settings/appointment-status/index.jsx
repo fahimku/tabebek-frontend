@@ -223,8 +223,12 @@ const AppointmentStatusMain = () => {
                 <TableRow>
                   <TableCell>{t('No')}</TableCell>
                   {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('name')}</TableCell>}
-                  {isShowColumn('color') && <TableCell style={{ width: '6.25rem', padding: '0' }}>{t('color')}</TableCell>}
-                  {isShowColumn('status') && <TableCell style={{ width: '8.75rem', padding: '0' }}>{t('status')}</TableCell>}
+                  {isShowColumn('color') && (
+                    <TableCell style={{ width: '6.25rem', padding: '0' }}>{t('color')}</TableCell>
+                  )}
+                  {isShowColumn('status') && (
+                    <TableCell style={{ width: '8.75rem', padding: '0' }}>{t('status')}</TableCell>
+                  )}
 
                   <TableCell align="center" width={20}>
                     <IconButton

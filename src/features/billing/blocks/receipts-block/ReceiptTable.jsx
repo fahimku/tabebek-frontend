@@ -73,7 +73,7 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
       omit: false,
       cell: (row) => {
         var title = '';
-        if (row?.type === 'Pay' && row?.receipt_status !== "Draft") {
+        if (row?.type === 'Pay' && row?.receipt_status !== 'Draft') {
           title = `Pay - ${row?.receipt_number || ''}`;
         } else if (row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled') {
           title = `REC - ${row?.receipt_number || ''}`;
@@ -86,7 +86,7 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
             enterDelay={500}
             leaveDelay={200}
             title={title}
-          //You don't have permission
+            //You don't have permission
           >
             <Box className="styledLink" onClick={() => handleNavigate(row)}>
               {title}
@@ -119,8 +119,9 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''
-              } `}
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
           </Box>
         );
         return (
@@ -132,12 +133,14 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
       selector: (row) => (
         <Tooltip
           placement="left"
-          title={`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''
-            } `}
+          title={`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.family_name || ''
+          } `}
         >
           <span>
-            {`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${row?.patient_information?.family_name || ''
-              } `}
+            {`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${
+              row?.patient_information?.family_name || ''
+            } `}
           </span>
         </Tooltip>
       ),

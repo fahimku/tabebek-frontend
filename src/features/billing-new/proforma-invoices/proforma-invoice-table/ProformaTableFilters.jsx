@@ -10,10 +10,12 @@ import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
 import SearchCreatedByForFilter from 'src/components/ui/SearchCreatedByForFilter';
 import { handleProformaFilters } from '../config/ProformaInvoiceSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { creditCompanyInPerforma, insCompanyInPerforma } from '../config/ProformaInvoiceApi';
 
 const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const dispatch = useDispatch();
-  const { proformaFilterObj } = useSelector((state) => state.ProformaInvoiceSlice);
+  const { proformaFilterObj, performaCreditList, performaInsList } = useSelector((state) => state.ProformaInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
@@ -92,7 +94,40 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
       })
     );
   };
+
   const handleBillType = (newValue) => {
+    if (newValue === 'Insurance') {
+      dispatch(
+        handleProformaFilters({
+          check: 'changeValue',
+          name: 'credit_id',
+          value: null,
+        })
+      );
+    } else if (newValue === 'Credit') {
+      dispatch(
+        handleProformaFilters({
+          check: 'changeValue',
+          name: 'insurance_id',
+          value: null,
+        })
+      );
+    } else {
+      dispatch(
+        handleProformaFilters({
+          check: 'changeValue',
+          name: 'credit_id',
+          value: null,
+        })
+      );
+      dispatch(
+        handleProformaFilters({
+          check: 'changeValue',
+          name: 'insurance_id',
+          value: null,
+        })
+      );
+    }
     dispatch(
       handleProformaFilters({
         check: 'changeValue',
@@ -101,6 +136,27 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
       })
     );
   };
+
+  const handleInsuranceId = (newValue) => {
+    dispatch(
+      handleProformaFilters({
+        check: 'changeValue',
+        name: 'insurance_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleCreditId = (newValue) => {
+    dispatch(
+      handleProformaFilters({
+        check: 'changeValue',
+        name: 'credit_id',
+        value: newValue,
+      })
+    );
+  };
+
   const handleStatus = (newValue) => {
     dispatch(
       handleProformaFilters({
@@ -178,7 +234,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             pObj={proformaFilterObj?.patient_id}
             onObjChange={handlePatientChange}
             isClear={isClear}
-          // handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -195,7 +251,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             renderInput={(params) => (
               <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
             )}
-          // onKeyDown={handleKeyPress}
+            // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -217,7 +273,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={proformaFilterObj?.invoice_number}
             changehandler={(newValue) => handleInvId(newValue)}
-          // handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -228,7 +284,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={proformaFilterObj?.appointment_number}
             changehandler={(newValue) => handleAptId(newValue)}
-          // handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
           />
         </Grid>
         {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -251,10 +307,10 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Zatca Status')}
             value={proformaFilterObj?.zatca_status}
             changeHandler={(newValue) => handleZatcaStatus(newValue)}
-          // handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
-            {["Not Reported", "Reported"].map((item) => (
+            {['Not Reported', 'Reported'].map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
           </MuiSelect>
@@ -265,7 +321,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('bill_type')}
             value={proformaFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
-          // handleKeyDown={handleKeyPress}
+            // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
             {billTypeList.map((item) => (
@@ -273,6 +329,52 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             ))}
           </MuiSelect>
         </Grid>
+        {proformaFilterObj?.bill_type === 'Insurance' && (
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Autocomplete
+              name="insurance_id"
+              size="small"
+              fullWidth
+              // sx={insuranceStyle}
+              options={performaInsList}
+              getOptionLabel={(option) => option?.name || ''}
+              value={proformaFilterObj?.insurance_id}
+              onChange={(e, newValue) => handleInsuranceId(newValue)}
+              onOpen={() => {
+                if (performaInsList?.length === 0) {
+                  dispatch(insCompanyInPerforma());
+                }
+              }}
+              renderInput={(params) => (
+                <TextField focused {...params} label={t('Insurance Company')} placeholder={t('choose')} />
+              )}
+              // onKeyDown={handleKeyPress}
+            />
+          </Grid>
+        )}
+        {proformaFilterObj?.bill_type === 'Credit' && (
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Autocomplete
+              name="credit_id"
+              size="small"
+              fullWidth
+              // sx={insuranceStyle}
+              options={performaCreditList}
+              getOptionLabel={(option) => option?.name || ''}
+              value={proformaFilterObj?.credit_id}
+              onChange={(e, newValue) => handleCreditId(newValue)}
+              onOpen={() => {
+                if (performaCreditList?.length === 0) {
+                  dispatch(creditCompanyInPerforma());
+                }
+              }}
+              renderInput={(params) => (
+                <TextField focused {...params} label={t('Credit Company')} placeholder={t('choose')} />
+              )}
+              // onKeyDown={handleKeyPress}
+            />
+          </Grid>
+        )}
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchCreatedByForFilter
             modName="service order"
@@ -287,7 +389,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('start_date')}
             selected={proformaFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
-          // onKeyDown={handleKeyPress}
+            // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -295,7 +397,7 @@ const ProformaTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('end_date')}
             selected={proformaFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
-          // onKeyDown={handleKeyPress}
+            // onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

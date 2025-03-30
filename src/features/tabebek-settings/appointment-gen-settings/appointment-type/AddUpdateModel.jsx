@@ -22,6 +22,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       status: false,
       is_allow_colour: false,
       is_blink: false,
+      is_consultation: false,
     },
   });
 
@@ -33,6 +34,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('is_allow_colour', updateData.is_allow_colour || false);
       setValue('is_blink', updateData?.is_blink || false);
       setValue('font_colour', updateData.font_colour || '');
+      setValue('is_consultation', updateData?.is_consultation || false);
     }
   }, [updateData]);
 
@@ -50,9 +52,10 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
-      is_consumed: "",
+      is_consumed: '',
       view_list: '',
-      show_signature: data?.show_signature || false
+      show_signature: data?.show_signature || false,
+      is_consultation: data?.is_consultation || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))

@@ -21,6 +21,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import Label from 'src/components/Label';
+import { fNumber } from 'src/utils/formatNumber';
 
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -125,7 +126,6 @@ const SOPatientDetail = ({ setValue }) => {
               })
             );
           }
-
         }
       });
   };
@@ -144,9 +144,7 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-
     } else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no) {
-
       setEmptyPatientId(newValue?.id);
       setShow2(true);
     } else {
@@ -173,7 +171,6 @@ const SOPatientDetail = ({ setValue }) => {
       handleCashMultiStaffServices({
         check: 'EMPTY',
         type: soPatient?.patient_id?.id_type,
-
       })
     );
     // insurance
@@ -224,7 +221,6 @@ const SOPatientDetail = ({ setValue }) => {
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
-
       })
     );
     dispatch(
@@ -253,7 +249,6 @@ const SOPatientDetail = ({ setValue }) => {
       handleCashMultiStaffServices({
         check: 'EMPTY',
         type: soPatient?.patient_id?.id_type,
-
       })
     );
     // insurance
@@ -363,7 +358,7 @@ const SOPatientDetail = ({ setValue }) => {
           <MuiTextField
             label={t('advance_amt')}
             disabled={true}
-            inputValue={soPatient?.patient_id?.advance_amount || 0}
+            inputValue={fNumber(soPatient?.patient_id?.advance_amount || 0)}
             sx={{
               '& .MuiOutlinedInput-input.Mui-disabled': {
                 color: 'green',
@@ -373,12 +368,17 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('due_amt')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} sx={{
-            '& .MuiOutlinedInput-input.Mui-disabled': {
-              color: 'red',
-              WebkitTextFillColor: 'red',
-            },
-          }} />
+          <MuiTextField
+            label={t('due_amt')}
+            disabled={true}
+            inputValue={fNumber(soPatient?.patient_id?.due_amount || 0)}
+            sx={{
+              '& .MuiOutlinedInput-input.Mui-disabled': {
+                color: 'red',
+                WebkitTextFillColor: 'red',
+              },
+            }}
+          />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField

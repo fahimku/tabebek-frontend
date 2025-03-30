@@ -37,6 +37,7 @@ const ProformaInvoiceSlice = createSlice({
     PerformaInvoiceTotal: [],
     performaCustomersList: [],
     performaCreditList: [],
+    performaInsList: [],
     performaStatus: false,
   },
   reducers: {
@@ -110,6 +111,16 @@ const ProformaInvoiceSlice = createSlice({
     ['proformainvoices/GetPerformaInvoicesOrServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.PerformaInvoicesOrServicesList = data?.data;
+      }
+    },
+    ['proformainvoices/creditCompanyInPerforma/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.performaCreditList = data?.data;
+      }
+    },
+    ['proformainvoices/insCompanyInPerforma/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.performaInsList = data?.data;
       }
     },
     ['proformainvoices/CreatePerformaTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
