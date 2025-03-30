@@ -177,8 +177,7 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
     } else dAmt = dPercentAmt;
   }
 
-  console.log({ primaryDoctor })
-
+  console.log({ primaryDoctor });
 
   return (
     <Document>
@@ -199,8 +198,9 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
               </Text>
               <Text
                 style={styles.subTitle}
-              >{`${bulkData?.patient_information?.first_name || ''} ${bulkData?.patient_information?.middle_name || ''} ${bulkData?.patient_information?.family_name || ''
-                } `}</Text>
+              >{`${bulkData?.patient_information?.first_name || ''} ${bulkData?.patient_information?.middle_name || ''} ${
+                bulkData?.patient_information?.family_name || ''
+              } `}</Text>
             </View>
 
             <View style={styles.mtb3}>
@@ -254,7 +254,9 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
                 Primary Specialist / Doctor Name /{' '}
                 <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور الأساسي</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${primaryDoctor ? bulkData?.primary_staff_information?.name || "" : bulkData?.staff_information?.name || '-'}`}</Text>
+              <Text
+                style={styles.subTitle}
+              >{`${primaryDoctor ? bulkData?.primary_staff_information?.name || '' : bulkData?.staff_information?.name || '-'}`}</Text>
             </View>
 
             {/* <View style={styles.mtb3}>
@@ -288,7 +290,6 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
           <View style={styles.col3}>
             <View style={styles.mtb3}>
               {bulkData?.invoice?.map((item) => {
-
                 return item?.performa_number ? (
                   <Text style={styles.titleEng1}>
                     Proforma No. :<Text style={styles.subTitle}>{`  ${item?.performa_number}`}</Text>
@@ -433,7 +434,7 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
 
           <View style={styles.tableBody}>
             {bulkData?.bulkApppoinent?.map((item, index) => {
-              console.log({ item })
+              console.log({ item });
               var sign = null;
               item?.attendance_template?.content?.sections?.map((i) => {
                 i?.questionsContent?.map((j) => {
@@ -450,7 +451,9 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
                     <Text style={styles.subtitle2}>{index + 1}.</Text>
                   </View>
                   <View style={[styles.tableCell_6, styles.tableBorder]}>
-                    <Text>{primaryDoctor ? bulkData?.primary_staff_information?.name : item?.staff_information?.name || ''}</Text>
+                    <Text>
+                      {primaryDoctor ? bulkData?.primary_staff_information?.name : item?.staff_information?.name || ''}
+                    </Text>
                   </View>
                   <View style={[styles.tableCell_4, styles.tableBorder]}>
                     <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>
@@ -465,7 +468,11 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
                     <Text>{item?.bulk_status_information?.name}</Text>
                   </View>
                   <View style={[styles.tableCell_4, styles.tableBorder]}>
-                    {sign ? <Image source={sign} style={{ height: 40 }} alt="attendance certificate" /> : ''}
+                    {sign && item?.bulk_status_information?.show_signature ? (
+                      <Image source={sign} style={{ height: 40 }} alt="attendance certificate" />
+                    ) : (
+                      ''
+                    )}
                   </View>
                 </View>
               );

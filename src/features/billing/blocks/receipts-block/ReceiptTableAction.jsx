@@ -14,6 +14,7 @@ import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
+import { ViewApprovePayReceipt } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
@@ -28,16 +29,30 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   const [menu, setMenu] = useState(null);
 
   const handleOpenPreview = () => {
-    dispatch(PrintReceipt(row?.id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-          setTimeout(() => {
-            setOpenPrint(true);
-          }, 500);
-        }
-      });
+    console.log({ row });
+    if (row?.section === 'Pay') {
+      dispatch(ViewApprovePayReceipt(row?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setPrintAbleInvoice(data?.data);
+            setTimeout(() => {
+              setOpenPrint(true);
+            }, 500);
+          }
+        });
+    } else {
+      dispatch(PrintReceipt(row?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setPrintAbleInvoice(data?.data);
+            setTimeout(() => {
+              setOpenPrint(true);
+            }, 500);
+          }
+        });
+    }
   };
 
   const handleMenu = (event) => {
@@ -172,7 +187,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
                 <ListItemIcon>
                   <PrintIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> Print</ListItemText>
+                <ListItemText>Print</ListItemText>
               </MenuItem>
             </PermissionsGate>
 
@@ -180,7 +195,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
               <ListItemIcon>
                 <RemoveRedEyeIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> View</ListItemText>
+              <ListItemText>View</ListItemText>
             </MenuItem>
             {row?.receipt_status !== 'Draft' && (
               <MenuItem onClick={() => handleWhatsappLink()}>

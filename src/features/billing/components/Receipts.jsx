@@ -42,6 +42,7 @@ const Receipts = () => {
       receipt_number: '',
       insurance_credit_id: '',
       status: '',
+      receipt_type: '',
       created_by_id: '',
       approved_by_id: '',
       business_unit_id: '',
@@ -69,13 +70,22 @@ const Receipts = () => {
     receipt_number: watch('receipt_number'),
     insurance_credit_id: '',
     status: '',
+    receipt_type: '',
     created_by_id: watch('created_by_id'),
     approved_by_id: watch('approved_by_id'),
     business_unit_id: '',
     customer_id: '',
+    receipt_type: '',
   };
 
   const fetchData = () => {
+    var rectpType = '';
+    if (watch('receipt_type') === 'Receipt') {
+      rectpType = 'Receive';
+    }
+    if (watch('receipt_type') === 'Payment') {
+      rectpType = 'Pay';
+    }
     setLoading(true);
     body.receipt_number = watch('receipt_number') || '';
     body.patient_id = watch('patient_id') || '';
@@ -89,6 +99,7 @@ const Receipts = () => {
     body.approved_by_id = watch('approved_by_id') || '';
     body.business_unit_id = watch('business_unit_id') || '';
     body.customer_id = watch('customer_id') || '';
+    body.receipt_type = rectpType || '';
 
     dispatch(GetReceipts(body))
       .unwrap()
@@ -115,6 +126,10 @@ const Receipts = () => {
 
   const handleRcptStatus = (newValue) => {
     body.status = newValue;
+  };
+
+  const handleRcptType = (newValue) => {
+    body.receipt_type = newValue;
   };
 
   const handleDraftNo = (newValue) => {
@@ -193,7 +208,6 @@ const Receipts = () => {
     };
   }, []);
 
-
   const filters = (
     <Grid container spacing={2} marginTop={0} ref={paymentRef}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -247,7 +261,25 @@ const Receipts = () => {
           }}
         />
       </Grid>
-
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="receipt_type"
+          label="Receipt Type"
+          changeHandler={(newValue) => handleRcptType(newValue)}
+          // handleKeyDown={handleKeyPress}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {['Receipt', 'Payment'].map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSelect
           name="status"
@@ -278,7 +310,6 @@ const Receipts = () => {
           label={t('Start Date')}
           selected={watch('start_date')}
           onChange={(newValue) => handleStartDate(newValue)}
-
         />
       </Grid>
 
@@ -287,7 +318,6 @@ const Receipts = () => {
           label={t('End Date')}
           selected={watch('end_date')}
           onChange={(newValue) => handleEndDate(newValue)}
-
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

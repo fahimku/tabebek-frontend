@@ -37,13 +37,13 @@ const ProformaTableHeader = ({ isShow, setIsShow, handleRefresh, totalRows, watc
               height="2rem"
               textSize="16px"
               startIcon={<AddIcon />}
-            // onClick={() =>
-            //   navigate(`/performa/create-simple-invoice`, {
-            //     state: {
-            //       invoiceType: 'Customer',
-            //     },
-            //   })
-            // }
+              // onClick={() =>
+              //   navigate(`/performa/create-simple-invoice`, {
+              //     state: {
+              //       invoiceType: 'Customer',
+              //     },
+              //   })
+              // }
             />
           </PermissionsGate>
           <PerformaInvoiceHeader totalRows={totalRows} />

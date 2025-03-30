@@ -30,8 +30,8 @@ const TawuniyaReport = () => {
       limit: 10,
       start_date: getToday(),
       end_date: getToday(),
-      performa_number: "",
-      patient_id:"",
+      performa_number: '',
+      patient_id: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -53,8 +53,8 @@ const TawuniyaReport = () => {
     business_unit_id: watch('business_unit_id')?.id || null,
     start_date: getDateFormate(filtersTawuniya?.start_date),
     end_date: getDateFormate(filtersTawuniya?.end_date),
-    performa_number: filtersTawuniya?.performa_number ||"",
-    patient_id:watch("patient_id")?.id ||""
+    performa_number: filtersTawuniya?.performa_number || '',
+    patient_id: filtersTawuniya?.patient_id?.id || '',
   };
 
   const fetchList = () => {
@@ -62,8 +62,8 @@ const TawuniyaReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
     body.start_date = getDateFormate(filtersTawuniya?.start_date);
     body.end_date = getDateFormate(filtersTawuniya?.end_date);
-    body.patient_id = watch("patient_id")?.id ||"";
-      body.performa_number = filtersTawuniya?.performa_number||"";
+    body.patient_id = filtersTawuniya?.patient_id?.id || '';
+    body.performa_number = filtersTawuniya?.performa_number || '';
     dispatch(GetTawniyaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -78,15 +78,15 @@ const TawuniyaReport = () => {
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setValue('business_unit_id', data[0]);
+          setValue('business_unit_id', data[0] || null);
           const body = {
             business_unit_id: data[0]?.id,
             start_point: 0,
             limit: 10,
             start_date: getDateFormate(filtersTawuniya?.start_date),
             end_date: getDateFormate(filtersTawuniya?.end_date),
-            patient_id: watch("patient_id")?.id ||"",
-            performa_number:filtersTawuniya?.performa_number ||""
+            patient_id: filtersTawuniya?.patient_id?.id || '',
+            performa_number: filtersTawuniya?.performa_number || '',
           };
           dispatch(GetTawniyaSummary(body))
             .unwrap()
@@ -102,48 +102,45 @@ const TawuniyaReport = () => {
     fetchList();
   };
 
- 
-
   const handlePatientChange = (newValue) => {
     dispatch(
       handleFiltersTawuniyaReport({
-        check: "changeValue",
-        name: "patient_id",
-        value: newValue
+        check: 'changeValue',
+        name: 'patient_id',
+        value: newValue,
       })
-    )
-  }
+    );
+  };
 
   const handleStartDate = (newValue) => {
-          dispatch(
-              handleFiltersTawuniyaReport({
-                  check: "changeValue",
-                  name: "start_date",
-                  value:newValue
-              })
-          )
-      }
-  
-      const handleEndDate = newValue => {
-          dispatch(
-              handleFiltersTawuniyaReport({
-                  check: "changeValue",
-                  name: "end_date",
-                  value: newValue
-              })
-          )
+    dispatch(
+      handleFiltersTawuniyaReport({
+        check: 'changeValue',
+        name: 'start_date',
+        value: newValue,
+      })
+    );
   };
-  
+
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleFiltersTawuniyaReport({
+        check: 'changeValue',
+        name: 'end_date',
+        value: newValue,
+      })
+    );
+  };
+
   const handlePerformaNumber = (newValue) => {
     dispatch(
       handleFiltersTawuniyaReport({
-        check: "changeValue",
-        name: "performa_number",
-        value: newValue
+        check: 'changeValue',
+        name: 'performa_number',
+        value: newValue,
       })
-    )
-  }
-  
+    );
+  };
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -161,17 +158,19 @@ const TawuniyaReport = () => {
     // put 0 where number is not available
     const body = {
       business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      start_date: '',
-      end_date: '',
+      start_date: getDateFormate(filtersTawuniya?.start_date),
+      end_date: getDateFormate(filtersTawuniya?.end_date),
       start_point: 0,
       limit: totalRows,
-      patient_id: "",
-      performa_number:""
+      patient_id: filtersTawuniya?.patient_id?.id || '',
+      performa_number: filtersTawuniya?.performa_number || '',
     };
+
     dispatch(GetTawniyaSummary(body))
-    .unwrap()
-    .then(({ data }) => {
+      .unwrap()
+      .then(({ data }) => {
         if (data?.success) {
+          var firstDoc = (row) => (row?.practitioners?.length > 0 ? row?.practitioners[0] : null);
           const flattenedArray =
             data?.data &&
             data?.data?.length > 0 &&
@@ -203,12 +202,12 @@ const TawuniyaReport = () => {
                 'Year' || '-',
                 row?.patient_information?.gender || '-',
                 row?.patient_information?.country_information?.name || '-',
-                row?.practitioners[0]?.staff_information?.id || '-',
-                row?.invoice_information?.practitioner_info || '-',
+                firstDoc(row)?.staff_information?.id || '-',
+                firstDoc(row)?.staff_information?.name || '-',
                 'SPECIALIST',
                 '69',
                 'NEW',
-                row?.approval_information?.approval_date,
+                new Date(row?.approval_information?.approval_date)?.toLocaleDateString(),
                 'OUTPATIENT',
                 '',
                 row?.approval_information?.approval_number,
@@ -234,8 +233,8 @@ const TawuniyaReport = () => {
                 diagnosisCodeString,
                 descriptionCodeString,
                 row?.performa_number || row?.invoice_number || row?.draft_number || 0,
-                row?.service_diagnosis[0]?.icd_code,
-                row?.approval_information?.approval_date,
+                row?.service_code || '-',
+                new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-',
                 row?.service_description_english || '-',
                 row?.unit_price,
                 'N/A',
@@ -333,16 +332,15 @@ const TawuniyaReport = () => {
           );
         }
       });
-    
   };
 
   const handleRefresh = () => {
     setLoading(true);
     body.start_date = '';
     body.end_date = '';
-    body.patient_id = "";
-    body.performa_number = "";
-    dispatch(handleFiltersTawuniyaReport({ check: "replaceObj", value: body }));
+    body.patient_id = '';
+    body.performa_number = '';
+    dispatch(handleFiltersTawuniyaReport({ check: 'replaceObj', value: body }));
     setClearPatientId(true);
     dispatch(GetTawniyaSummary(body))
       .unwrap()
@@ -370,7 +368,7 @@ const TawuniyaReport = () => {
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
           control={control}
           rules={{
             required: false,
@@ -378,10 +376,7 @@ const TawuniyaReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <SearchPatientForFilter
-          pObj={filtersTawuniya?.patient_id}
-          onObjChange={handlePatientChange}
-        />
+        <SearchPatientForFilter pObj={filtersTawuniya?.patient_id} onObjChange={handlePatientChange} />
       </Grid>
       <Grid item xs={6} md={3}>
         <CustomDatePicker
@@ -396,17 +391,18 @@ const TawuniyaReport = () => {
           name="end_date"
           label={t('end_date')}
           selected={filtersTawuniya?.end_date}
-          onChange={(newValue) =>handleEndDate(newValue)}
+          onChange={(newValue) => handleEndDate(newValue)}
         />
       </Grid>
       <Grid item xs={12} md={3}>
-          <MuiTextField
-              name="performa_number"
-              label={t("Perform Number")}
-              inputValue={filtersTawuniya?.performa_number}
-              placeholder="123456"
-              changehandler={newValue => handlePerformaNumber(newValue)}
-          />
+        <MuiTextField
+          name="performa_number"
+          label={t('Perform Number')}
+          type="number"
+          inputValue={filtersTawuniya?.performa_number}
+          placeholder="123456"
+          changehandler={(newValue) => handlePerformaNumber(newValue)}
+        />
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} />

@@ -15,20 +15,29 @@ export const PerformaCustomers = createAsyncThunk('proformainvoices/PerformaCust
   return result;
 });
 
-export const creditCompaniesInPerforma = createAsyncThunk(
-  'proformainvoices/creditCompaniesInPerforma',
-  async (type) => {
-    let result = await AsyncInstance.get(`search-insuarnce-company/Creditor`)
-      .then(function (response) {
-        return response;
-      })
-      .catch(function (error) {
-        return error.response;
-      });
+export const creditCompanyInPerforma = createAsyncThunk('proformainvoices/creditCompanyInPerforma', async (type) => {
+  let result = await AsyncInstance.get(`search-insuarnce-company/Creditor`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
 
-    return result;
-  }
-);
+  return result;
+});
+
+export const insCompanyInPerforma = createAsyncThunk('proformainvoices/insCompanyInPerforma', async (buId) => {
+  let result = await AsyncInstance.get(`find-insuarnce/${buId}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetCreatePerformaTable = createAsyncThunk('proformainvoices/GetCreatePerformaTable', async (body) => {
   let result = await AsyncInstance.post(`insurance-company-performa-list`, body)
