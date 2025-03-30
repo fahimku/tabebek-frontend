@@ -278,3 +278,15 @@ export const BulkNumber = createAsyncThunk('bulkApt/BulkNumber', async (body) =>
 
   return result;
 });
+
+export const BulkApptTemplate = createAsyncThunk('bulkApt/BulkApptTemplate', async (body) => {
+  let result = await AsyncInstance.post(`bulk-appt-template`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

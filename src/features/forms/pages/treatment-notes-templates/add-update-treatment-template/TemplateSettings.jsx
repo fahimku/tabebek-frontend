@@ -18,6 +18,7 @@ const TemplateSettings = ({ data }) => {
 
   const { treatmentNoteObj } = useSelector((s) => s.TreatmentNotesTemplatesSlice);
 
+  const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [usersList, setUsersList] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -45,7 +46,7 @@ const TemplateSettings = ({ data }) => {
       user_ids: treatmentNoteObj?.user_ids || []
     },
   });
-  const defaultBulkWatch = watch('default_bulk_appointment_form');
+  const defaultUserIDWatch = watch('user_stamp_print');
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -53,7 +54,7 @@ const TemplateSettings = ({ data }) => {
       return;
     }
   
-    if (defaultBulkWatch) {
+    if (defaultUserIDWatch) {
       setOpenModal(true);
       dispatch(TemplatePermissionUsers(id))
         .unwrap()
@@ -61,11 +62,24 @@ const TemplateSettings = ({ data }) => {
           setUsersList(res?.data?.data || []);
         });
     }
-  }, [defaultBulkWatch]);
+  }, [defaultUserIDWatch]);
 
+  useEffect(() => {
+    if (treatmentNoteObj?.user_ids?.length && usersList.length) {
+      const treatmentUserIds = treatmentNoteObj.user_ids.map(u => u.id);
+      const matched = usersList.filter(u => treatmentUserIds.includes(u.id));
+      setSelectedUsers(matched);
+    }
+  }, [usersList, treatmentNoteObj?.user_ids]);
   
-  const handleSaveData = (data) => {    
-    dispatch(TemplateNoteSettingUpdate({ id, ...data }))
+  const handleSaveData = (data) => {  
+    console.log(data,"data");
+    const updatedData = {
+      ...data,
+      user_ids: data?.user_ids?.length ? data?.user_ids?.join(',') : [],
+  };
+      
+    dispatch(TemplateNoteSettingUpdate({ id, ...updatedData }))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -80,40 +94,21 @@ const TemplateSettings = ({ data }) => {
         }
       });
   };
-  console.log(selectedUsers,"selectedUsers");
-  console.log(watch(),"watch");
-  console.log(treatmentNoteObj,"treatmentNoteObj");
-
-  // const handleClose = (save) => {
-  //   if (save) {
-  //     // Optional: Set selected user IDs to form
-  //     setValue('user_ids', selectedUsers.map(user => user.id));
-  //     setValue('default_bulk_appointment_form', true);
-  //     // setBulkFormSaved(true); 
-  //     setOpenModal(false);
-  //   } else {
-  //     // Uncheck the checkbox if canceled
-  //     setValue('default_bulk_appointment_form', false);
-  //     setSelectedUsers([]);
-  //   }
-  //   setOpenModal(false);
-  // };
 
   const handleClose = (save) => {
     if (save) {
       setValue('user_ids', selectedUsers.map(user => user.id));
-      setValue('default_bulk_appointment_form', true);
+      setValue('user_stamp_print', true);
     } else {
-      if (!treatmentNoteObj?.user_ids || treatmentNoteObj?.user_ids?.length === 0) {
-        setValue('default_bulk_appointment_form', false);
-        setSelectedUsers([]);
+      const currentUserIds = selectedUsers.map(user => user.id);
+      if (currentUserIds.length === 0) {
+        setValue('user_stamp_print', false);
+        setValue('user_ids', []);
       }
-      // If there are default users, keep the field checked
     }
     setOpenModal(false);
   };
 
-  // Add this derived list that includes "Select All"
   const enhancedUsersList = [{ id: 'all', name: 'Select All' }, ...usersList];
 
   const handleUserChange = (event, value) => {
@@ -205,6 +200,36 @@ const TemplateSettings = ({ data }) => {
             required: false,
           }}
         />
+        {watch('user_stamp_print') && (
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={loading}
+            loading={loading}
+            sx={{ ml: 2 }}
+            onClick={() => {
+              setLoading(true);
+              
+              dispatch(TemplatePermissionUsers(id))
+              .unwrap()
+              .then((res) => {
+                setLoading(false);
+                const fetchedUsers = res?.data?.data || [];
+                setUsersList(fetchedUsers);
+
+                const selected = (watch('user_ids') || []).map(id =>
+                  fetchedUsers.find(user => user.id === id)
+                ).filter(Boolean);
+                setOpenModal(true);
+                setSelectedUsers(selected);
+                
+              })
+            }
+            }
+          >
+            {t('View Users')}
+          </Button>
+        )}
       </Grid>
       <Grid item xs={12}>
         <MuiCheckBox
@@ -280,54 +305,54 @@ const TemplateSettings = ({ data }) => {
             required: false,
           }}
         />
-        {/* {selectedUsers?.length !== 0 && ( */}
-        {watch('default_bulk_appointment_form') && (
-          <Button
-            size="small"
-            variant="outlined"
-            sx={{ ml: 2 }}
-            onClick={() => setOpenModal(true)}
-          >
-            {t('View Users')}
-          </Button>
-        )}
+        
       </Grid>
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <MuiSubmitBtn variant="contained" text={t('save')} />
       </Grid>
     </Grid>
-    <Dialog open={openModal} onClose={() => handleClose(false)} fullWidth maxWidth="sm">
+    <Dialog 
+      open={openModal} 
+      // onClose={() => handleClose(false)} 
+      onClose={(event, reason) => {
+        if (reason !== 'backdropClick') {
+          handleClose(false);
+        }
+      }}
+      fullWidth 
+      maxWidth="sm"
+    >
       <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
       <DialogContent>
-      <Autocomplete
-        multiple
-        size="small"
-        sx={userStyle}
-        options={enhancedUsersList}
-        getOptionLabel={(option) => option?.name || ''}
-        onChange={handleUserChange}
-        value={selectedUsers}
-        disableCloseOnSelect
-        getOptionDisabled={(option) => option.id === 'all' && usersList.length === 0}
-        renderOption={(props, option, { selected }) => (
-          <li {...props} style={{ alignItems: 'center', display: 'flex' }}>
-            <Checkbox
-              style={{ marginRight: 8 }}
-              checked={
-                option.id === 'all'
-                  ? selectedUsers.length === usersList.length && usersList.length > 0
-                  : selected
-              }
-            />
-            <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
-              {option.name}
-            </span>
-          </li>
-        )}
-        renderInput={(params) => (
-          <TextField {...params} placeholder="Choose"/>
-        )}
-      />
+        <Autocomplete
+          multiple
+          size="small"
+          sx={userStyle}
+          options={enhancedUsersList}
+          getOptionLabel={(option) => option?.name || ''}
+          onChange={handleUserChange}
+          value={selectedUsers}
+          disableCloseOnSelect
+          getOptionDisabled={(option) => option.id === 'all' && usersList.length === 0}
+          renderOption={(props, option, { selected }) => (
+            <li {...props} style={{ alignItems: 'center', display: 'flex' }}>
+              <Checkbox
+                style={{ marginRight: 8 }}
+                checked={
+                  option.id === 'all'
+                    ? selectedUsers.length === usersList.length && usersList.length > 0
+                    : selected
+                }
+              />
+              <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
+                {option.name}
+              </span>
+            </li>
+          )}
+          renderInput={(params) => (
+            <TextField {...params} placeholder="Choose"/>
+          )}
+        />
       </DialogContent>
       <DialogActions>
         <Button onClick={() => handleClose(false)}>{t('Cancel')}</Button>

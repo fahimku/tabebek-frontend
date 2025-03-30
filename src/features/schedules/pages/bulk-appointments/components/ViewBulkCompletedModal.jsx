@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   GetApptStatusBulk,
-  ViewBulkAppointment,
+  ViewBulkAppointment, BulkApptTemplate
 } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
@@ -27,7 +27,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
-  const allowFuture = logedinBusinessunitList[0]?.setting?.allow_future_appt_attendance || false;
+  const allowFuture = logedinBusinessunitList[0]?.setting?.allow_future_appt_attendance || false;  
 
   const [status, setStatus] = useState('');
 
@@ -164,8 +164,35 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   ];
 
   const handleRowSelected = useCallback((state) => {
+    console.log(state.selectedRows,"state");
+    
     setSelectedRows(state.selectedRows);
-    setSignLink('');
+    // setSignLink('');
+
+    if(state?.selectedRows?.length) {
+      dispatch(BulkApptTemplate({
+        "business_unit_id": logedinBusinessunitList[0]?.id
+      }))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if(data?.data) {
+              console.log(data,"data");
+              var send_link = `${window.location.origin}/bulk-attendance-certificate#${data?.data?.hashId}/`;
+              state.selectedRows?.map((item, index) => {
+                if (index < state.selectedRows?.length - 1) send_link += `${item?.hashId}/`;
+                else send_link += `${item?.hashId}`;
+              });
+              setSignLink(send_link);
+            }
+          }
+        });
+    }
+    else {
+      setSignLink('');
+    }
+
+    
   }, []);
 
   const handleGenerateLink = (formID) => {
