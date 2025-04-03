@@ -69,6 +69,9 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
 
+  const buStamp = templateData?.business_unit_information;
+  const staffInfo = templateData?.practitioner_information;
+
   if (!templateData) {
     return '';
   }
@@ -283,6 +286,14 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
         </Grid>
       </Grid>
       <DynamicFieldPrint templateData={templateData} content={templateData?.content} isShowNotes={isShowNotes} />
+
+      {/* Stamps & Signatures */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-evenly', mt: 4, pt: 2, borderTop: '1px solid #ddd' }}>
+        {templateData?.template_information?.business_unit_stamp_print ? buStamp?.stamp && <img src={buStamp.stamp} alt="Stamp" style={{ height: 70, width: 80 }} /> : null}
+        {/* {staffInfo?.signature && <img src={staffInfo.signature} alt="Signature" style={{ height: 70, width: 80 }} />} */}
+        {templateData?.template_information?.user_stamp_print ? staffInfo?.stamp && <img src={staffInfo.stamp} alt="Staff Stamp" style={{ height: 70, width: "auto" }} /> : null} 
+      </Box>
+
       {created_by && (
         <Box mt={1} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 400, fontSize: 12 }}>
@@ -293,13 +304,13 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           </Typography>
         </Box>
       )}
-      {templateData.template_information.business_unit_stamp_print ?
+      {/* {templateData.template_information.business_unit_stamp_print ?
         templateData?.business_unit_information?.stamp && (
         <Box sx={{ margin: '0 auto', width: '100%', textAlign: 'center', width: '100px', height: '100px', position: "relative", top: "15px" }}>
           <img src={templateData?.business_unit_information?.stamp} alt="stamp" width="100%" height="100%" />
         </Box>
       )
-    : null}
+    : null} */}
     </Box>
   );
 };
