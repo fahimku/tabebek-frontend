@@ -30,7 +30,7 @@ const ReferralLogs = ({ logs }) => {
 
 
                 if (item?.description === 'updated' && item?.properties) {
-                    var newString = ` Changed  `;
+                    var newString = ` Change  `;
 
                     Object.entries(item?.properties?.old).forEach(([key1, value1]) => {
                         Object.entries(item?.properties?.attributes).forEach(([key2, value2]) => {
