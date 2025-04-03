@@ -11,12 +11,13 @@ import ReferralsListTable from './ReferralsListTable'
 import AddUpdateModel from './AddUpdateModel'
 import { useDispatch } from 'react-redux'
 import { GetReferralSettings } from './config/ReferralSettingApi'
+import { handleAddUpdateReferral } from './config/ReferralSettingSlice'
 import { useSelector } from 'react-redux'
 
 const ReferralsMain = () => {
 
     const dispatch = useDispatch()
-    const { referralSettingsList } = useSelector(state => state.ReferralSettingSlice);
+    const { referralSettingsList, addReferral } = useSelector(state => state.ReferralSettingSlice);
 
     const { control, setValue, handleSubmit, watch } = useForm({
         defaultValues: {
@@ -35,8 +36,9 @@ const ReferralsMain = () => {
         dispatch(GetReferralSettings())
     }
     useEffect(() => {
+        dispatch(handleAddUpdateReferral(false))
         fetchList()
-    }, [])
+    }, [addReferral])
     useEffect(() => {
         // Initialize filtered data with full list
         setFilteredData(referralSettingsList)
@@ -130,7 +132,8 @@ const ReferralsMain = () => {
                             textSize="16px"
                             startIcon={<Add />}
                             onClick={() => {
-                                setOpen(true);
+                                // setOpen(true);
+                                dispatch(handleAddUpdateReferral(true))
                             }}
                         />
                     </Wrapper>

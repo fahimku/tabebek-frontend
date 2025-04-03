@@ -9,8 +9,13 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import CustomTablePagination from './../../../billing-new/invoices/invoice-table/CustomTablePagination';
 import AddUpdateModel from './AddUpdateModel';
 import ReferralListTableAction from './ReferralListTableAction';
+import { useDispatch } from 'react-redux';
+import { handleAddUpdateReferral, handleEditData } from './config/ReferralSettingSlice';
 
 const ReferralsListTable = ({ fetchList, referralSettingsList }) => {
+
+    const dispatch = useDispatch();
+
     const [omittedColumns, setOmittedColumns] = useState([]);
     const [open, setOpen] = useState(false);
     const [show, setShow] = useState(false);
@@ -19,8 +24,10 @@ const ReferralsListTable = ({ fetchList, referralSettingsList }) => {
 
 
     const handleReferralUpdate = (row) => {
-        setId(row?.id);
-        setShow(true)
+        dispatch(handleAddUpdateReferral(true))
+        dispatch(handleEditData({
+            newValue: row
+        }))
     }
 
     const tableColumns = [

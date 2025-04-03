@@ -428,8 +428,11 @@ export const computeBlockedSlots = (SRObj, sDate) => {
       return;
     }
 
-    const startTime = new Date(`${sDate} ${rosterInfo?.roster?.start_time}`);
-    const endTime = new Date(`${sDate} ${rosterInfo?.roster?.end_time}`);
+    // const startTime = new Date(`${sDate} ${rosterInfo?.roster?.start_time}`);
+    // const endTime = new Date(`${sDate} ${rosterInfo?.roster?.end_time}`);
+
+    const startTime = new Date(new Date(sDate).toDateString() + ' ' + rosterInfo?.roster?.start_time);
+    const endTime = new Date(new Date(sDate).toDateString() + ' ' + rosterInfo?.roster?.end_time);
 
     // Block before available start time
     let currentTime = new Date(new Date(sDate).setHours(0, 0, 0, 0));

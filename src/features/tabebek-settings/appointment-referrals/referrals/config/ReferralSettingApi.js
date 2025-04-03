@@ -72,3 +72,39 @@ export const SearchReferral = createAsyncThunk('referralSetting/SearchReferral',
     });
   return result;
 });
+
+export const GetAllServices = createAsyncThunk('referralSetting/GetAllServices', async (body) => {
+  let result = await apiInstance
+    .post(`global-services`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetAllPackages = createAsyncThunk('referralSetting/GetAllPackages', async (body) => {
+  let result = await apiInstance
+    .post(`global-package`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const AddPackage = createAsyncThunk('referralSetting/AddPackage', async (id) => {
+  let result = await apiInstance
+    .get(`view-global-package/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});

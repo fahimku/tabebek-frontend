@@ -7,11 +7,11 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import ReferralsTypesMain from './referrals-types/ReferralsTypesMain';
-import ReferralsMain from './referrals/ReferralsMain';
+import AddUpdateReferralSettingMain from './referrals/index';
 
 const AppointmentReferrals = () => {
     const MQ900 = useMediaQuery('(max-width:900px)');
-    
+
     const [tabIndex, setTabIndex] = useState(0);
     const tabs = [
         {
@@ -23,7 +23,7 @@ const AppointmentReferrals = () => {
         },
         {
             label: t('Referrals'),
-            content: <ReferralsMain />,
+            content: <AddUpdateReferralSettingMain />,
             handleTabChange: (e, index) => {
                 setTabIndex(index);
             },
@@ -36,18 +36,18 @@ const AppointmentReferrals = () => {
         //     },
         // },
     ];
-  return (
-      <>
-          <TitleWrapper>
-              <HeadTitle>
-                  <GoBack to="/tabebek-settings" />
-                  {t('Appointment Referrals Settings')}
-                  <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
-              </HeadTitle>
-          </TitleWrapper>
-          <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
-      </>
-  )
+    return (
+        <>
+            <TitleWrapper>
+                <HeadTitle>
+                    <GoBack to="/tabebek-settings" />
+                    {t('Appointment Referrals Settings')}
+                    <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
+                </HeadTitle>
+            </TitleWrapper>
+            <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
+        </>
+    )
 }
 
 export default AppointmentReferrals
