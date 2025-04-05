@@ -119,6 +119,12 @@ export const newConFrmTempQstObj = () => ({
       valueAns: false,
     },
   ],
+  scaleRating: {
+    lowestText: "Worst", 
+    highestText: "Best",
+    min: 1,
+    max: 10,
+  }
 });
 export const newTempQstObj = () => ({
   id: uuidv4(),
@@ -207,6 +213,12 @@ export const newTempQstObj = () => ({
       subDropDownContent: [],
     },
   ],
+  scaleRating: {
+    lowestText: "Worst", 
+    highestText: "Best",
+    min: 1,
+    max: 10,
+  }
 });
 
 export const newConFrmTempObj = () => {
@@ -471,6 +483,9 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       });
     });
   };
+
+  console.log(sectionContent,"sectionContent");
+  
 
   const handleSubmitForm = (data) => {
     var qCount = 0;

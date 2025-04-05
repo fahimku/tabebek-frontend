@@ -153,6 +153,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
       signature: questionCard?.signature,
       detailsArabic: questionCard?.detailsArabic,
       details: questionCard?.details,
+      scaleRating: questionCard?.scaleRating,
       isShowDetail: false,
     };
 

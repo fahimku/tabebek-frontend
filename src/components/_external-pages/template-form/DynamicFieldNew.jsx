@@ -125,7 +125,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
           // Validate Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
           if (
-            ["Short Text", "Date", "Drop Down", "Star Rating"].includes(
+            ["Short Text", "Date", "Drop Down", "Star Rating", "Scale Rating"].includes(
               question.qType
             )
           ) {
@@ -979,6 +979,42 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
   };
 
+  const handleScaleRatingChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    $merge: language === "english"
+                      ? { questionAns: value }
+                      : { questionAnsArabic: value },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                $merge: language === "english"
+                  ? { questionAns: value }
+                  : { questionAnsArabic: value },
+              },
+            },
+          },
+        });
+      }
+    });
+  };
+
   const modules = {
     toolbar: [
       [{ header: [1, 2, false] }], // Heading
@@ -1131,6 +1167,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
+    const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -3543,6 +3580,132 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               <Box sx={sectionStyle}></Box>
             </>
             )}
+             {question.qType === 'Scale Rating' && (<>
+              <Grid container marginTop marginBottom spacing={1}>
+                <Grid item xs={12}>
+                  <Box
+                    sx={{
+                      mb: 1,
+                      display: 'flex',
+                      justifyContent: 'space-between', // English left, Arabic right
+                      alignItems: 'center',
+                    }}
+                  >
+                    {(language === 'english' || language === 'both') && (
+                      <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                        {/* Question Titles */}
+                        {language !== 'arabic' && (
+                          <>
+                            {/* English Title */}
+                            <Typography
+                              variant="p"
+                              sx={{
+                                fontWeight: '500',
+                                fontSize: '12px',
+                                textAlign: 'left',
+                                direction: 'ltr',
+                              }}
+                            >
+                              {question?.questionTitle}
+                              {question?.isRequired && (
+                                <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                  *
+                                </Typography>
+                              )}
+                              {question?.isShowQuestionDesc && question?.questionDescription && (
+                                <Typography
+                                  variant="body1"
+                                  fontStyle="italic"
+                                  mb={1}
+                                  sx={{
+                                    textAlign: 'left',
+                                    fontSize: '10px',
+                                  }}
+                                >
+                                  {question?.questionDescription}
+                                </Typography>
+                              )}
+                            </Typography>
+                          </>
+                        )}
+                      </Grid>
+                    )}
+                    {(language === 'arabic' || language === 'both') && (
+                      <Grid item xs={language === 'both' ? 6 : 12}
+                        sx={{
+                          textAlign: 'right',
+                          direction: 'rtl',
+                        }}
+                      >
+                        {language !== 'english' && (
+                          <>
+                            {/* Arabic Title */}
+                            <Typography
+                              variant="p"
+                              sx={{
+                                fontWeight: '500',
+                                fontSize: '12px',
+                                textAlign: 'right',
+                                direction: 'rtl',
+                              }}
+                            >
+                              {question?.questionTitleArabic}
+                              {question?.isRequired && (
+                                <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                  *
+                                </Typography>
+                              )}
+                              {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                <Typography
+                                  variant="body1"
+                                  fontStyle="italic"
+                                  mb={1}
+                                  sx={{
+                                    textAlign: 'right',
+                                    fontSize: '10px',
+                                  }}
+                                >
+                                  {question?.questionDescriptionArabic}
+                                </Typography>
+                              )}
+                            </Typography>
+
+
+                          </>
+                        )}
+                      </Grid>
+                    )}
+                  </Box>
+                </Grid>
+                <Grid item xs={12} display="flex" justifyContent="center">
+                  <Box display="flex" alignItems="center" justifyContent="center" mb={2} flexWrap="wrap">
+                          <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
+                            {question?.scaleRating?.lowestText}
+                          </Typography>
+                  
+                          {range.map((value) => (
+                            <CircleButton
+                              key={value}
+                              selected={question.questionAns === value}
+                              onClick={() => {
+                                const newValue = value === question.questionAns ? '' : value;
+                                handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                              }}
+                            >
+                              {value}
+                            </CircleButton>
+                          ))}
+                  
+                          <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
+                            {question?.scaleRating?.highestText}
+                          </Typography>
+                        </Box>
+                </Grid>
+
+              </Grid>
+              <Box sx={sectionStyle}></Box>
+            </>
+            )}
           </>
         )}
       </React.Fragment>
@@ -3610,3 +3773,20 @@ const StyledQuillWrapper = styled.div`
     border-bottom-right-radius: 5px;
     }
 `;
+
+const CircleButton = styled(Button)(({ selected }) => ({
+  minWidth: 40,
+  height: 40,
+  borderRadius: '50%',
+  margin: '0 5px',
+  backgroundColor: selected ? '#4fb6bb' : '#fff',
+  color: selected ? '#fff' : '#000',
+  border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
+  boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
+  transition: 'all 0.3s ease',
+  '&:hover': {
+    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
+    borderColor: '#4fb6bb',
+    color: '#fff',
+  },
+}));
