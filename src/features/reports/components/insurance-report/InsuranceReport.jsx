@@ -312,7 +312,7 @@ const InsuranceReport = () => {
           mainObj?.length > 0 &&
           mainObj?.reduce((result, row, index) => {
             var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-            const seq = isInvIdSame ? index : index + 1;
+            const seq = index + 1;
             const pVatAmt = (row?.deductible_co_insurance_amount / 100) * row?.vat;
             const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
             const netVatAmt = (row?.deductible_credit_insurance_amount / 100) * row?.vat;
