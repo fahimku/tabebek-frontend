@@ -74,7 +74,7 @@ const ReferralSettingSlice = createSlice({
 
         item.price = payload?.newValue;
 
-        item.gross_amount = getGrossAmount(payload?.newValue, item.quantity);
+        item.gross_amount = getGrossAmount(payload?.newValue, 1);
         net_before_vat =
           item?.discount_type === '%'
             ? item.discount === 0 || item?.discount_amount === 0
@@ -83,31 +83,6 @@ const ReferralSettingSlice = createSlice({
             : getFixedAmount(item.gross_amount - item.discount_amount);
         // item.vat_amount = getFixedAmount((net_before_vat * item.tax_information?.precentage) / 100);
         item.net_amount = getFixedAmount(net_before_vat);
-      } else if (payload?.check === 'ADD_QTY') {
-        var net_before_vat = 0;
-        if (Number(payload?.newValue) < 1) {
-          item.quantity = 1;
-          item.gross_amount = getGrossAmount(1, item.price);
-          net_before_vat =
-            item?.discount_type === '%'
-              ? item.discount === 0 || item?.discount_amount === 0
-                ? item.gross_amount
-                : getFixedAmount((item.gross_amount * item.discount || 1) / 100)
-              : getFixedAmount(item.gross_amount - item.discount_amount);
-          // item.vat_amount = getFixedAmount((net_before_vat * item.tax_information?.precentage) / 100);
-          item.net_amount = getFixedAmount(net_before_vat);
-        } else {
-          item.quantity = payload?.newValue;
-          item.gross_amount = getGrossAmount(payload?.newValue, item.price);
-          net_before_vat =
-            item?.discount_type === '%'
-              ? item.discount === 0 || item?.discount_amount === 0
-                ? item.gross_amount
-                : getFixedAmount((item.gross_amount * item.discount || 1) / 100)
-              : getFixedAmount(item.gross_amount - item.discount_amount);
-          // item.vat_amount = getFixedAmount((net_before_vat * item.tax_information?.precentage) / 100);
-          item.net_amount = getFixedAmount(net_before_vat);
-        }
       } else if (payload?.check === 'DISC_TYPE') {
         item.discount_type = payload?.newValue;
       } else if (payload?.check === 'DISC_AMT') {
@@ -158,14 +133,26 @@ const ReferralSettingSlice = createSlice({
         const item = arr[payload?.index];
         item.price = payload?.newValue;
         item.gross_amount = getGrossAmount(+payload?.newValue, +item.quantity);
-
-        // Calculate net amount based on discount type
-        if (item?.discount_type === '%') {
-          const discountAmount = (item.gross_amount * (item.discount || 0)) / 100;
-          item.net_amount = getFixedAmount(item.gross_amount - discountAmount);
+        // Validate discount does not exceed gross_amount
+        if (item.discount_amount > item.gross_amount) {
+          // Cap discount to 100% and zero out amounts
+          item.discount_amount = item.gross_amount;
+          item.discount = 100;
+          item.net_before_vat = 0;
+          item.net_amount = 0;
         } else {
-          item.net_amount = getFixedAmount(item.gross_amount - (item.discount_amount || 0));
+          // Calculate net amounts normally if discount is valid
+          if (item?.discount_type === '%') {
+            const discountAmount = (item.gross_amount * (item.discount || 0)) / 100;
+            item.net_amount = getFixedAmount(item.gross_amount - discountAmount);
+            item.net_before_vat = item.net_amount; // Adjust if VAT logic exists
+          } else {
+            item.net_amount = getFixedAmount(item.gross_amount - (item.discount_amount || 0));
+            item.net_before_vat = item.net_amount; // Adjust if VAT logic exists
+          }
         }
+
+        // Update package totals
         pkg[payload?.rowIndex].price = arr.reduce((total, service) => total + service?.net_amount, 0);
         pkg[payload?.rowIndex].services = arr;
         state.selectedpackages = pkg;

@@ -40,6 +40,8 @@ const PatientActivityLogs = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  console.log({ logs });
+
   const handleScroll = () => {
     const scrollPosition = window.scrollY;
     const maxScroll = document.body.scrollHeight - window.innerHeight;
@@ -119,7 +121,8 @@ const PatientActivityLogs = () => {
 
               try {
                 // Safely parse activity_logs
-                activityLogJson = item?.activity_logs ? JSON.parse(item.activity_logs) : null;
+                activityLogJson =
+                  item?.activity_logs !== 'null' && item?.activity_logs ? JSON.parse(item.activity_logs) : null;
               } catch (error) {
                 console.error('Invalid JSON in activity_logs:', item?.activity_logs, error);
               }
@@ -137,7 +140,7 @@ const PatientActivityLogs = () => {
                   {Array.isArray(activityLogJson) &&
                     activityLogJson.map((activityItem, subIndex) => {
                       if (!activityItem || typeof activityItem !== 'object') return null;
-
+                      console.log(activityItem);
                       return (
                         <TimelineItem key={`${item.id}-${subIndex}`}>
                           <TimelineSeparator>
@@ -150,7 +153,12 @@ const PatientActivityLogs = () => {
                             from
                             <b> {activityItem?.prevValue || 'N/A'} </b>
                             to
-                            <b> {activityItem?.newLog || 'N/A'} </b>
+                            <b>
+                              {' '}
+                              {activityItem?.newLog?.id
+                                ? activityItem?.newLog?.name
+                                : activityItem?.newLog || 'N/A'}{' '}
+                            </b>
                             on
                             <b> {logDate} </b> at <b> {logTime} </b>.
                           </TimelineContent>

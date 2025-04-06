@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import UserRoleServicesSideModal from './UserRoleServicesSideModal';
 import SelectedServicesTable from './SelectedServicesTable';
 
-const   UserServicePermissionForm = () => {
+const UserServicePermissionForm = () => {
   const { selectedRoleServices, selectedBU } = useSelector((state) => state.UsersSlice);
 
   return (

@@ -96,7 +96,7 @@ const ImportExportDropdown = () => {
       created_by_id: invFilterObj?.created_by_id?.id || '',
       approved_by_id: invFilterObj?.approved_by_id?.id || '',
       invoice_status: invFilterObj?.invoice_status || '',
-      section: invFilterObj?.section || ""
+      section: invFilterObj?.section ? [invFilterObj?.section] : []
     };
     dispatch(invoiceExport(body))
       .unwrap()
@@ -107,88 +107,32 @@ const ImportExportDropdown = () => {
           data?.data &&
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
-            const insuranceValue = (row) => {
-              var newValue = '';
-              var totalNet = 0;
-              var totalDue = 0;
-
-              switch (row?.invoice_type) {
-                case 'Insurance':
-                  newValue = row?.insurance_company_information?.name;
-                  totalNet = row?.performa_invoice_information?.net_insurance_receivable;
-                  totalDue = row?.performa_invoice_information?.net_insurance_receivable;
-                  break;
-                case 'Credit':
-                  newValue = row?.credit_company_information?.name;
-                  totalNet = row?.credit_invoice_information?.net_credit_receivable;
-                  totalDue = row?.credit_invoice_information?.net_credit_receivable;
-                  break;
-                case 'Cash Credit':
-                  newValue = row?.credit_company_information?.name;
-                  totalNet =
-                    row?.invoice_status === 'Draft'
-                      ? row?.cash_invoice_information?.net_amount + row?.credit_invoice_information?.net_credit_receivable
-                      : row?.cash_invoice_information?.net_amount;
-                  totalDue =
-                    row?.invoice_status === 'Draft'
-                      ? row?.cash_invoice_information?.pending_amount + row?.credit_invoice_information?.net_credit_receivable
-                      : row?.cash_invoice_information?.pending_amount;
-                  break;
-                case 'Cash Insurance':
-                  newValue = row?.insurance_company_information?.name;
-                  totalNet =
-                    row?.invoice_status === 'Draft'
-                      ? row?.cash_invoice_information?.net_amount + row?.performa_invoice_information?.net_insurance_receivable
-                      : row?.cash_invoice_information?.net_amount;
-                  totalDue =
-                    row?.invoice_status === 'Draft'
-                      ? row?.cash_invoice_information?.pending_amount + row?.performa_invoice_information?.net_insurance_receivable
-                      : row?.cash_invoice_information?.pending_amount;
-                  break;
-                case 'Credit Insurance':
-                  newValue = row?.insurance_company_information?.name;
-                  totalNet =
-                    row?.invoice_status === 'Draft'
-                      ? row?.performa_invoice_information?.net_insurance_receivable +
-                      row?.credit_invoice_information?.net_credit_receivable
-                      : row?.performa_invoice_information?.net_insurance_receivable;
-                  totalDue =
-                    row?.invoice_status === 'Draft'
-                      ? row?.performa_invoice_information?.net_insurance_receivable +
-                      row?.credit_invoice_information?.net_credit_receivable
-                      : row?.performa_invoice_information?.net_insurance_receivable;
-                  break;
-                default:
-                  newValue = row?.coinsurance_by_information?.id ? row?.coinsurance_by_information?.name : 'Cash';
-                  totalNet = row?.cash_invoice_information?.net_amount;
-                  totalDue = row?.cash_invoice_information?.pending_amount;
-              }
-              return { newValue, totalNet, totalDue };
-            };
+            const insCredit = row?.actual_type === "Insurance" || row?.actual_type === "Credit";
             result.push([
-              row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-',
-              row?.create_date ? moment(row?.create_date).format("DD-MM-YYYY") : '',
-              `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
-              `${row?.practitioners[0]?.name || '-'} `,
-              `${row?.practitioners[0]?.speciality?.name || '-'} `,
-              insuranceValue(row)?.newValue || '-',
-              checkInvoiceType(row) || "-",
-              fNumber(insuranceValue(row)?.totalNet) || 0,
-              fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) || 0,
-              row?.invoice_status !== 'Draft'
-                ? fNumber(row?.cash_invoice_information?.pending_amount)
-                : fNumber(insuranceValue(row)?.totalDue) || 0,
-              row?.zatca_information || "-",
-              row?.verify_status ? 'Verified' : 'Unverified',
-              row?.invoice_status || "-"
-              // row.actual_type, // bad me chang kr ne kaa he
-              // 'Cash', // bad me chang kr ne kaa he
-              // fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) ||
-              // 0,
-              // row?.invoice_status !== 'Draft'
-              //   ? fNumber(row?.cash_invoice_information?.pending_amount)
-              //   : fNumber(insuranceValue(row)?.totalDue) || 0,
-              // row?.invoice_status,
+              row?.invoice_number ? `INV - ${row?.invoice_number}` : `DRFT - ${row?.draft_number}`,
+              row?.business_unit_information?.name || "",
+              row?.create_date ? moment(row?.create_date).format("DD-MM-YYYY") : "-",
+              row?.patient_information?.patient_mrn || "-",
+              `${row?.patient_information?.first_name || ""} ${row?.patient_information?.middle_name || ""} ${row?.patient_information?.family_name ||
+              ""
+              } `,
+              row?.patient_information?.iqama_id_no || "-",
+              row?.patient_information?.country_information?.name || "",
+              row?.practitioners?.map(item => item?.name) || '',
+              row?.practitioners?.map(item => item?.speciality?.name) || "",
+              "Cash",
+              insCredit ? row?.cash_invoice_information?.co_insurance : row?.gross_amount,
+              insCredit ? 0 : row?.discount_amount,
+              insCredit ? row?.cash_invoice_information?.co_insurance : row?.net_before_vat,
+              insCredit ? row?.cash_invoice_information?.vat_on_co_insurance : row?.tax,
+              row?.cash_invoice_information?.citizen_vat_exemption,
+              row?.cash_invoice_information?.net_amount,
+              row?.cash_invoice_information?.credit_applied + row?.cash_invoice_information?.receipt_amount,
+              row?.cash_invoice_information?.pending_amount,
+              row?.zatca_status_info,
+              row?.invoice_status,
+              row?.created_by_information?.name,
+              row?.approved_by_information?.name
             ]);
 
             return result;
@@ -198,18 +142,27 @@ const ImportExportDropdown = () => {
           [
             [
               'No',
+              "Branch",
               'Date',
-              'Patient',
+              'Patient Mrn',
+              'Patient Name',
+              'Patient ID',
+              'Nationality',
               'Practitioner',
               'Speciality',
               'Customer',
-              'Bill Type',
+              'Gross Amount',
+              'Discount Amount',
+              'Before Vat',
+              'Vat',
+              'Vat Exemption',
               'Net Amount',
               'Receipt Amount',
               'Due Amt.',
               'Zatca status',
-              'Verified status',
               'Status',
+              "Created By",
+              'Approved By'
             ],
             ...(flattenedArray || []),
           ],

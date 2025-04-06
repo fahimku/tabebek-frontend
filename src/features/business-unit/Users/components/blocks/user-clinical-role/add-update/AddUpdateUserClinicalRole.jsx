@@ -87,6 +87,13 @@ const AddUpdateUserClinicalRole = () => {
   }, []);
 
 
+  useEffect(() => {
+    dispatch(handleClinicalRole({
+      check: "usersp",
+      value: selectedSpeciality
+    }))
+  }, [selectedSpeciality])
+
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -200,6 +207,8 @@ const AddUpdateUserClinicalRole = () => {
     setLoading(false);
 
   }, [singleClinicalRole?.id]);
+
+  console.log({ selectedSpeciality, selectedSubSpeciality })
 
   const handleBU = (newValue) => {
     dispatch(
@@ -366,6 +375,10 @@ const AddUpdateUserClinicalRole = () => {
       },
     };
 
+    console.log({ body });
+    return;
+
+
     dispatch(AddUserClinicalRole(body.clinicObj))
       .unwrap()
       .then(({ data }) => {
@@ -474,7 +487,12 @@ const AddUpdateUserClinicalRole = () => {
         user_id: singleUserData?.id || id,
         default_status: watch('default_status'),
         business_unit_id: watch('business_unit_id'),
-        speciality_list: watch("speciality_id"),
+        speciality_list: selectedUserSpecialities
+          // .filter((appt) => watch()?.includes(appt.speciality_name)) // Filter matching specialities
+          .map((appt) => ({
+            speciality_id: appt.id, // Set speciality_id
+            sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
+          })),
         permission_id: watch('permission_id') || {},
         room_id: watch('room_id') || {},
         allow_service: watch('allow_service'),
@@ -488,6 +506,8 @@ const AddUpdateUserClinicalRole = () => {
       },
     };
 
+    // console.log({ body });
+    // return;
     dispatch(UpdateUserClinicalRole(body))
       .unwrap()
       .then(({ data }) => {
@@ -573,7 +593,14 @@ const AddUpdateUserClinicalRole = () => {
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option || ''}
             control={control}
+
             setSelected={(value) => {
+
+              dispatch(handleClinicalRole({
+                check: "usersp",
+                value: selectedSpeciality
+              }))
+
               const updateStatus = userSpecialitiesList
                 .filter((appt) => value?.includes(appt.speciality_name)) // Filter matching specialities
                 .map((appt) => ({
@@ -587,7 +614,6 @@ const AddUpdateUserClinicalRole = () => {
                 .filter((appt) => value?.includes(appt.speciality_name))
                 ?.flatMap(item => item?.sub_specialities))
               setValue("speciality_id", updateStatus);
-
             }}
             optionLabel={'Specilaity Name'}
             rules={{

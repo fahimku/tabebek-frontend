@@ -33,7 +33,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const buID = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0]?.id : '';
-  // console.log();
+  console.log({ soPatient: soPatient?.patient_id });
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -47,6 +47,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       sub_classification_id: '',
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       unique_id: '',
+      referred_by: soPatient?.patient_id?.referred_by
     },
   };
 
