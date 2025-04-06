@@ -31,6 +31,8 @@ import YesNoToggle from 'src/components/ui/YesNoToggle';
 import { t } from 'i18next';
 import CfLongText from '../consent-forms/components/cf-choosetype-components/CfLongText';
 import CfTermsAndConditions from '../consent-forms/components/cf-choosetype-components/CfTermsAndConditions';
+import ScaleRating from '../ScaleRating';
+import GridColumn from '../GridColumn';
 
 const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard, language }) => {
   const ref = useRef(null);
@@ -221,6 +223,8 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     'Star Rating',
     'Select Matrix',
     'Terms and Conditions',
+    'Grid',
+    'Scale Rating',
     !isSubSection && 'Signature',
   ];
   // console.log(language,"language");
@@ -407,7 +411,24 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCard={questionCard}
               language={language}
             />
-          ) : (
+          ) : questionCard?.qType === 'Scale Rating' ? (
+            <ScaleRating
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+              language={language}
+            />
+          ) : questionCard?.qType === 'Grid' ? (
+            <GridColumn
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+              language={language}
+            />
+          ) :
+          (
             ''
           )}
         </AccordionDetails>
@@ -470,6 +491,8 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCard?.qType === 'Radio Button' ||
               questionCard?.qType === 'Drop Down' ||
               questionCard?.qType === 'Signature' ||
+              questionCard?.qType === 'Grid' ||
+              questionCard?.qType === 'Scale Rating' ||
               questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
                 type="button"
