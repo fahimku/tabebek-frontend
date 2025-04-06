@@ -134,31 +134,31 @@ const AssignServices = () => {
         },
       ],
     },
-    {
-      name: "Quantity",
-      sortable: false,
-      omit: false,
-      selector: row => row?.quantity || 1,
-      cell: (row, index) => {
-        return (
-          <TableInputWrapper>
-            <MuiTextField
-              inputValue={Math.round(row?.quantity)}
-              type="number"
-              changehandler={(newValue) => handleQty(index, newValue)}
-            />
-          </TableInputWrapper>
-        )
-      },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-    },
+    // {
+    //   name: "Quantity",
+    //   sortable: false,
+    //   omit: false,
+    //   selector: row => row?.quantity || 1,
+    //   cell: (row, index) => {
+    //     return (
+    //       <TableInputWrapper>
+    //         <MuiTextField
+    //           inputValue={Math.round(row?.quantity)}
+    //           type="number"
+    //           changehandler={(newValue) => handleQty(index, newValue)}
+    //         />
+    //       </TableInputWrapper>
+    //     )
+    //   },
+    //   conditionalCellStyles: [
+    //     {
+    //       when: (row) => row?.quantity,
+    //       style: {
+    //         padding: '0',
+    //       },
+    //     },
+    //   ],
+    // },
     // {
     //   name: "Gross",
     //   sortable: false,

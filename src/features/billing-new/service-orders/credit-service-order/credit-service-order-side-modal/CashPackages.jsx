@@ -42,7 +42,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId:logedinBusinessunitList[0]?.id ,
+    buId: logedinBusinessunitList[0]?.id,
     obj: {
       search: '',
       classification_id: '',
@@ -50,6 +50,8 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       gender: soPatient?.patient_id?.gender || '',
       unique_id: '',
+      referred_by: soPatient?.patient_id?.referred_by
+
     },
   };
 
@@ -97,7 +99,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
     );
   };
 
-  const isGroupSO = () => {};
+  const isGroupSO = () => { };
 
   const isMultipleSO = (newValue, packageServices) => {
     // dispatch(
@@ -121,6 +123,8 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
     const body = {
       practitioner_id: '',
       package_id: item.id,
+      referred_by: soPatient?.patient_id?.referred_by
+
     };
     dispatch(SingleBillingPackageServices(body))
       .unwrap()
@@ -180,16 +184,16 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-              ?.toString()
-              ?.toLowerCase()
-              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+            ?.toString()
+            ?.toLowerCase()
+            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {

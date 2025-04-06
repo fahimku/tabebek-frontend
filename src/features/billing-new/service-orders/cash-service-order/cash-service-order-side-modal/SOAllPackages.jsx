@@ -48,6 +48,8 @@ const AllPackages = ({ doctorList, mainArrIndex = 0 }) => {
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       gender: soPatient?.patient_id?.gender || '',
       unique_id: '',
+      referred_by: soPatient?.patient_id?.referred_by
+
     },
   };
 
@@ -97,6 +99,8 @@ const AllPackages = ({ doctorList, mainArrIndex = 0 }) => {
     const body = {
       practitioner_id: '',
       package_id: item.id,
+      referred_by: soPatient?.patient_id?.referred_by
+
     };
     dispatch(SingleBillingPackageServices(body))
       .unwrap()

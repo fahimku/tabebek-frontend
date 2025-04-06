@@ -39,8 +39,8 @@ const AddUpdateReferralSettings = () => {
                     setValue("name", data?.data?.name);
                     setValue("other_name", data?.data?.other_name);
                     setValue("type", data?.data?.type);
-                    setValue("start_date", moment(data?.data?.start_date).format('YYYY-MM-DD'));
-                    setValue("end_date", moment(data?.data?.end_date).format('YYYY-MM-DD'));
+                    setValue("start_date", data?.data?.start_date ? moment(data?.data?.start_date).format('YYYY-MM-DD') : '');
+                    setValue("end_date", data?.data?.emd_date ? moment(data?.data?.end_date).format('YYYY-MM-DD') : '');
                     setValue("city", data?.data?.city);
                     setValue("commission", data?.data?.commission);
                     setValue("discount_type", data?.data?.discount_type);
@@ -96,8 +96,8 @@ const AddUpdateReferralSettings = () => {
                 name: data?.name || '',
                 other_name: data?.other_name || '',
                 type: data?.type || '',
-                start_date: moment(data?.start_date).format("DD-MM-YYYY") || '',
-                end_date: moment(data?.end_date).format("DD-MM-YYYY") || '',
+                start_date: watch("start_date") ? moment(data?.start_date).format("DD-MM-YYYY") : '',
+                end_date: watch("end_date") ? moment(data?.end_date).format("DD-MM-YYYY") : '',
                 city: data?.city || '',
                 commission: data?.commission || '',
                 commission_type: data?.discount_type || "%",

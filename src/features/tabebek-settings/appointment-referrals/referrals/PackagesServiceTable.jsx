@@ -54,14 +54,6 @@ const PackagesServiceTable = ({ selectedItem, rowIndex }) => {
             selector: (row) => row?.english_description || row?.service_information?.english_description || '-',
         },
         {
-            name: 'Qty',
-            sortable: false,
-            omit: false,
-            selector: (row) => {
-                return row?.quantity * (selectedItem?.quantity || 1) || '';
-            },
-        },
-        {
             name: "Price",
             sortable: false,
             omit: false,
@@ -86,6 +78,15 @@ const PackagesServiceTable = ({ selectedItem, rowIndex }) => {
                 },
             ],
         },
+        {
+            name: 'Qty',
+            sortable: false,
+            omit: false,
+            selector: (row) => {
+                return row?.quantity * (selectedItem?.quantity || 1) || '';
+            },
+        },
+
         {
             name: "Disc.",
             sortable: false,
@@ -118,6 +119,7 @@ const PackagesServiceTable = ({ selectedItem, rowIndex }) => {
                     </TableInputWrapper>
                 );
             },
+            width: "12rem"
         },
         {
             name: "Net Amount",

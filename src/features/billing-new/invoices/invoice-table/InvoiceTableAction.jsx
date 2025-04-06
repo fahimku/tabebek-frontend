@@ -15,6 +15,7 @@ import CashInsurancePrint from 'src/features/billing/blocks/invoicesPrintFormate
 import CashCreditPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashCreditPrint';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
 import CashDraft from '../../billing-prints/invoice-print/CashDraft';
+import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 
 const InvoiceTableAction = () => {
   const dispatch = useDispatch();
@@ -119,7 +120,7 @@ const InvoiceTableAction = () => {
         )} */}
         {userData?.id === 22050 && <CreditCompanyModal selectedId={SOInvData?.id} />}
         {SOInvData?.invoice_status !== 'Draft' && isEdit ? (
-          <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
+          <InvoiceNewToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
             {SOInvData?.invoice_type === 'Insurance' ? (
               <InsurancePrint invoice={printAbleInvoice} type="no" />
             ) : SOInvData?.invoice_type === 'Credit' ? (
@@ -131,11 +132,11 @@ const InvoiceTableAction = () => {
             ) : (
               <CashPrint invoice={printAbleInvoice} />
             )}
-          </InvoiceToolbar>
+          </InvoiceNewToolbar>
         ) : SOInvData?.invoice_type !== 'Insurance' && SOInvData?.invoice_type !== 'Credit' ? (
-          <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
+          <InvoiceNewToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
             <CashDraft invoice={printAbleInvoice} />
-          </InvoiceToolbar>
+          </InvoiceNewToolbar>
         ) : (
           <Box padding="1rem"></Box>
         )}

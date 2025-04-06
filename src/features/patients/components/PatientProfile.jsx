@@ -131,7 +131,6 @@ const PatientProfile = () => {
   const [showMegreModal, setShowMergeModal] = useState(false);
 
 
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -1030,6 +1029,17 @@ const PatientProfile = () => {
                   list={SearchReferralData}
                   getOptionLabel={option => option?.name || ""}
                   isRequired={false}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Refferred By`,
+                        newLog: newValue?.name,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.referral_information?.name,
+                      })
+                    );
+                  }}
                   onOpen={() => {
                     dispatch(SearchReferral())
                   }}

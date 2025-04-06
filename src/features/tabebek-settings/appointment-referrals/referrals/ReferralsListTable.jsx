@@ -61,13 +61,13 @@ const ReferralsListTable = ({ fetchList, referralSettingsList }) => {
             name: "Start Date",
             sortable: false,
             omit: false,
-            selector: (row) => moment(row?.start_date).format("DD-MM-YYYY") || "-"
+            selector: (row) => row?.start_date ? moment(row?.start_date).format("DD-MM-YYYY") : "-"
         },
         {
             name: "End Date",
             sortable: false,
             omit: false,
-            selector: (row) => moment(row?.end_date).format("DD-MM-YYYY") || "-"
+            selector: (row) => row?.end_date ? moment(row?.end_date).format("DD-MM-YYYY") : "-"
         },
         // {
         //     name: "City",
@@ -85,7 +85,7 @@ const ReferralsListTable = ({ fetchList, referralSettingsList }) => {
             name: "Status",
             sortable: false,
             omit: false,
-            selector: (row) => row?.status || ""
+            selector: (row) => row?.status || "-"
         },
         {
             name: (

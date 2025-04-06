@@ -38,7 +38,7 @@ const UserRoleServicesSideModal = () => {
       search: '',
     },
   });
-  // console.log(selectedBU);
+  console.log({ userClassificationList });
 
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
