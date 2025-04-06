@@ -29,6 +29,7 @@ const AddUpdateReferralSettings = () => {
 
     const { userData } = useSelector((state) => state.AuthSlice);
 
+    console.log({ selectedServices })
 
     const updateData = editData?.id || false;
 
