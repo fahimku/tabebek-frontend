@@ -546,9 +546,9 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={6} textAlign={"right"}>
-                <Button variant='contained' onClick={() => setShowMergeModal(true)} >
+                {id && <Button variant='contained' onClick={() => setShowMergeModal(true)} >
                   Merge File
-                </Button>
+                </Button>}
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiTextField

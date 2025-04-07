@@ -91,10 +91,22 @@ const PolicyMain = () => {
     limit: rowsPerPage1,
     type: policyType,
   };
+  const pBody = {
+    status: policyFilters?.status || '',
+    search: policyFilters?.search || '',
+    code: policyFilters?.code || '',
+    type: policyFilters?.type || '',
+    insruance_id: policyFilters?.insruance_id?.id || '',
+    business_unit_id: loginBusinessUnit || '',
+    sort_column: policyFilters?.sort_column || '',
+    sort_type: policyFilters?.sort_type || '',
 
-  // useEffect(() => {
-  //   dispatch(GetPolicies(body));
-  // }, [page1, rowsPerPage1, policyType]);
+    limit: rowsPerPage1,
+    start_point: page1,
+  };
+  useEffect(() => {
+    dispatch(GetPolicies(pBody));
+  }, [page1, rowsPerPage1, policyType]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -104,7 +116,7 @@ const PolicyMain = () => {
           type: policyType === 'Active' ? 'delete' : 'forceDelete',
         })
       ).then(() => {
-        dispatch(GetPolicies(body));
+        dispatch(GetPolicies(pBody));
         setIsConfirm(false);
         setOpenDelete(false);
       });
@@ -339,13 +351,16 @@ const PolicyMain = () => {
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList(loginBusinessUnit);
+    pBody.start_point = page - 1;
+    fetchList(loginBusinessUnit, pBody);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
+    pBody.start_point = 0;
+    pBody.limit = newPerPage;
     setRowsPerPage1(newPerPage);
     fetchList(loginBusinessUnit);
   }, []);
@@ -353,21 +368,8 @@ const PolicyMain = () => {
   const fetchList = (BuID) => {
     setLoading(true);
 
-    const body = {
-      status: policyFilters?.status || '',
-      search: policyFilters?.search || '',
-      code: policyFilters?.code || '',
-      type: policyFilters?.type || '',
-      insruance_id: policyFilters?.insruance_id?.id || '',
-      business_unit_id: BuID || '',
-      sort_column: policyFilters?.sort_column || '',
-      sort_type: policyFilters?.sort_type || '',
 
-      limit: rowsPerPage1,
-      start_point: page1,
-    };
-
-    dispatch(GetPolicies(body))
+    dispatch(GetPolicies(pBody))
       .unwrap()
       .then(({ data }) => {
         setTotalRows(data?.total_rows);
