@@ -215,176 +215,196 @@ const InsuranceReport = () => {
     dispatch(GetInsuranceReport(body))
       .unwrap()
       .then(async ({ data }) => {
-        const mainObj = data?.data;
-        const fArr1 =
-          mainObj?.length > 0 &&
-          mainObj?.reduce((result, row, index) => {
-            console.log({ row });
-            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-            const seq = isInvIdSame ? index : index + 1;
-            const policyInfo = JSON.parse(row?.invoice_information?.policy_info || null);
-            const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
-            const pName = `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
-            const pIdType =
-              row?.id_type === 'Iqama'
-                ? '1'
-                : row?.id_type === 'NationalID' || row?.id_type === 'ID'
-                  ? '3'
-                  : row?.id_type === 'Passport Number'
-                    ? '2'
-                    : row?.id_type === 'Visa'
-                      ? '4'
-                      : '';
-            const fEpisode = `${moment(new Date()).format('MM/DD/YYYY')}-${seq}`;
-            const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
-            const fDOB = moment(row?.date_of_birth).format('MM/DD/YYYY');
-            const visitType =
-              row?.visit_type === 'Standard'
-                ? '1'
-                : row?.visit_type === 'Followup'
+        const mainObj = data?.data ? [...data.data] : [];
+
+        // 1. Track first occurrence order
+        const firstOccurrenceMap = {};
+        const occurrenceOrder = [];
+        mainObj.forEach((item, index) => {
+          if (item.performa_number && !firstOccurrenceMap[item.performa_number]) {
+            firstOccurrenceMap[item.performa_number] = index;
+            occurrenceOrder.push(item.performa_number);
+          }
+        });
+
+        // 2. Sort data based on first occurrence order
+        const sortedData = mainObj.sort((a, b) => {
+          const aFirstIndex = firstOccurrenceMap[a.performa_number] || Infinity;
+          const bFirstIndex = firstOccurrenceMap[b.performa_number] || Infinity;
+          return aFirstIndex - bFirstIndex;
+        });
+
+        // 3. Assign sequential numbers to sorted groups
+        let currentSeq = 1;
+        let lastPerforma = null;
+        const finalSortedData = sortedData.map(item => {
+          if (item.performa_number && item.performa_number !== lastPerforma) {
+            lastPerforma = item.performa_number;
+            currentSeq++;
+          }
+          return {
+            ...item,
+            seq: item.performa_number ? currentSeq - 1 : '' // Start sequence from 1
+          };
+        });
+
+        // 4. Process Excel sheets with sorted data
+        const processMainSheet = (row) => {
+          const policyInfo = JSON.parse(row?.invoice_information?.policy_info || null);
+          const spInfo = JSON.parse(row?.invoice_information?.speciality_info || null);
+          const pName = `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
+          const pIdType =
+            row?.id_type === 'Iqama'
+              ? '1'
+              : row?.id_type === 'NationalID' || row?.id_type === 'ID'
+                ? '3'
+                : row?.id_type === 'Passport Number'
                   ? '2'
-                  : row?.visit_type === 'Referral'
-                    ? '5'
+                  : row?.id_type === 'Visa'
+                    ? '4'
                     : '';
-            result.push([
-              seq || '',
-              row?.invoice_information?.member_id || '',
-              row?.patient_mrn || '',
-              pName || '',
-              policyInfo?.policy_number || '',
-              pIdType || '',
-              row?.iqama_id_no || '',
-              row?.invoice_information?.class_info || '',
-              row?.gender === 'Female' ? 'F' : 'M' || '',
-              fDOB || '',
-              row?.country_name || '',
-              fInvDate || '',
-              fEpisode || '',
-              row?.performa_number || '',
-              fInvDate || '',
-              row?.practitioners?.map(item => item?.license_no) || '',
-              row?.practitioners[0]?.name || '',
-              row?.practitioners[0]?.speciality?.name || '',
-              row?.chief_complaints[0]?.chief_complaint || '',
-              'O' || '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              policyInfo?.policy_holder_name || '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '1',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              row?.profession || '',
-              row?.religion || '',
-              row?.marital_status || '',
-              row?.medicalHistory?.treatment_plan || '',
-              row?.medicalHistory?.patient_history || '',
-              row?.medicalHistory?.physical_examination || '',
-              row?.medicalHistory?.present_illness || '',
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
-            ]);
+          const fEpisode = `${moment(new Date()).format('MM/DD/YYYY')}-${row?.seq}`;
+          const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
+          const fDOB = moment(row?.date_of_birth).format('MM/DD/YYYY');
+          const visitType =
+            row?.visit_type === 'Standard'
+              ? '1'
+              : row?.visit_type === 'Followup'
+                ? '2'
+                : row?.visit_type === 'Referral'
+                  ? '5'
+                  : '';
 
-            return result;
-          }, []);
-        const fArr2 =
-          mainObj?.length > 0 &&
-          mainObj?.reduce((result, row, index) => {
-            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-            const seq = index + 1;
-            const pVatAmt = (row?.deductible_co_insurance_amount / 100) * row?.vat;
-            const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
-            const netVatAmt = (row?.deductible_credit_insurance_amount / 100) * row?.vat;
-            const discAmt = parseInt((row?.gross_amt / 100) * row?.discount);
-            const netAfterDisc = row?.gross_amt - discAmt;
-            result.push([
-              seq || '',
-              row?.performa_number || '',
-              row?.service_code || '',
-              row?.attendance_count,
-              row?.service_description_english || '',
-              '',
-              fInvDate || '',
-              row?.quantity || '',
-              row?.unit_price || 0,
-              row?.gross_amt || 0,
-              // `${row?.discount}%` || '',
-              // discAmt || '',
-              row?.discount || 0,
-              netAfterDisc || 0,
-              row?.deductible_co_insurance_amount || 0,
-              row?.deductible_credit_insurance_amount || 0,
-              row?.vat || '',
-              pVatAmt || 0,
-              netVatAmt || 0,
-              '1',
-              row?.approval_information?.approval_number || '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              'Service Management',
-              "",
-              "",
-              ""
-            ]);
+          return [
+            row.seq,
+            row?.invoice_information?.member_id || '',
+            row?.patient_mrn || '',
+            pName || '',
+            policyInfo?.policy_number || '',
+            pIdType || '',
+            row?.iqama_id_no || '',
+            row?.invoice_information?.class_info || '',
+            row?.gender === 'Female' ? 'F' : 'M' || '',
+            fDOB || '',
+            row?.country_name || '',
+            fInvDate || '',
+            fEpisode || '',
+            row?.performa_number || '',
+            fInvDate || '',
+            row?.practitioners?.map(item => item?.license_no) || '',
+            row?.practitioners[0]?.name || '',
+            row?.practitioners[0]?.speciality?.name || '',
+            row?.chief_complaints[0]?.chief_complaint || '',
+            'O' || '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            policyInfo?.policy_holder_name || '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '1',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            row?.profession || '',
+            row?.religion || '',
+            row?.marital_status || '',
+            row?.medicalHistory?.treatment_plan || '',
+            row?.medicalHistory?.patient_history || '',
+            row?.medicalHistory?.physical_examination || '',
+            row?.medicalHistory?.present_illness || '',
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ];
+        };
 
-            return result;
-          }, []);
-        const fArr3 =
-          mainObj?.length > 0 &&
-          mainObj?.reduce((result, row, index) => {
-            var isInvIdSame = index !== 0 && mainObj[index]?.performa_number === mainObj[index - 1]?.performa_number;
-            const seq = isInvIdSame ? index : index + 1;
-            result.push([seq || '', row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '', ""]);
-            return result;
-          }, []);
+        const processServiceSheet = (row) => {
+          const pVatAmt = (row?.deductible_co_insurance_amount / 100) * row?.vat;
+          const fInvDate = moment(row?.invoice_date).format('MM/DD/YYYY');
+          const netVatAmt = (row?.deductible_credit_insurance_amount / 100) * row?.vat;
+          const discAmt = parseInt((row?.gross_amt / 100) * row?.discount);
+          const netAfterDisc = row?.gross_amt - discAmt;
 
-        // fArr1?.sort((a, b) => {
-        //   const nameA = a[3].toUpperCase();
-        //   const nameB = b[3].toUpperCase();
-        //   if (nameA < nameB) return -1;
-        //   if (nameA > nameB) return 1;
-        //   return 0;
-        // });
+          return [
+            row.seq,
+            row?.performa_number || '',
+            row?.service_code || '',
+            row?.attendance_count,
+            row?.service_description_english || '',
+            '',
+            fInvDate || '',
+            row?.quantity || '',
+            row?.unit_price || 0,
+            row?.gross_amt || 0,
+            // `${row?.discount}%` || '',
+            // discAmt || '',
+            row?.discount || 0,
+            netAfterDisc || 0,
+            row?.deductible_co_insurance_amount || 0,
+            row?.deductible_credit_insurance_amount || 0,
+            row?.vat || '',
+            pVatAmt || 0,
+            netVatAmt || 0,
+            '1',
+            row?.approval_information?.approval_number || '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            'Service Management',
+            "",
+            "",
+          ];
+        };
 
+        const processDiagnosisSheet = (row) => [
+          row.seq,
+          row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '', ""
+        ];
+
+        // Generate sorted arrays
+        const fArr1 = finalSortedData.map(processMainSheet);
+        const fArr2 = finalSortedData.map(processServiceSheet);
+        const fArr3 = finalSortedData.map(processDiagnosisSheet);
+
+        // Create Excel Workbook
         const wb = XLSX.utils.book_new();
 
-        // Convert arrays to worksheets
         const ws1 = XLSX.utils.aoa_to_sheet([tArr1, ...fArr1]);
         const ws2 = XLSX.utils.aoa_to_sheet([tArr2, ...fArr2]);
         const ws3 = XLSX.utils.aoa_to_sheet([tArr3, ...fArr3]);
 
-        // Add worksheets to the workbook
         XLSX.utils.book_append_sheet(wb, ws1, 'Main');
         XLSX.utils.book_append_sheet(wb, ws2, 'Services');
         XLSX.utils.book_append_sheet(wb, ws3, 'Diagnosis');
 
-        // Write the workbook to a file and trigger download
         XLSX.writeFile(wb, 'Insurance-Summary.xlsx');
+      })
+      .catch(error => {
+        console.error('Excel Generation Error:', error);
+        // Add error handling UI/UX here
       });
+
+    // Reset parameters
     body.start_date = 0;
     body.limit = 10;
   };
