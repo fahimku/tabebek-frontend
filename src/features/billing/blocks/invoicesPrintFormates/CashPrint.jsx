@@ -59,7 +59,7 @@ export default function CashPrint({ invoice, printedName }) {
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
 
-
+  console.log({ invoice })
 
 
   return (
@@ -95,7 +95,7 @@ export default function CashPrint({ invoice, printedName }) {
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
             </View>
           </View>
-          <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
+          {invoice?.business_unit_image && <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />}
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>

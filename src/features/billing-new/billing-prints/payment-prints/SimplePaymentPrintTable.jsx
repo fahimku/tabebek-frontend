@@ -42,7 +42,7 @@ const SimplePaymentPrintTable = ({ invoice }) => {
               return (
                 <View style={printstyles?.tableRow} key={item.id}>
                   <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{`${item?.invoice_number}`}</Text>
+                    <Text style={printstyles?.titleArabic1}>{`${item?.invoice_information?.invoice_number}`}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
                     <Text style={printstyles?.titleArabic1}>{fNumber(item?.net_amount)}</Text>

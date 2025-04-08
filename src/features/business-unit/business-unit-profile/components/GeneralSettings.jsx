@@ -12,7 +12,7 @@ import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import { UlDot } from 'src/services/shared/sharedStyle';
-
+import BadgeCom from 'src/components/shared/BadgeCom';
 const GeneralSettings = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -198,13 +198,12 @@ const GeneralSettings = () => {
           </Grid>
           <Grid item xs={12} container>
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>1</BadgeCom>
                 <Typography variant="body" >
                   {t('display_business_online')}
                 </Typography>
               </Box>
-
               <MuiSwitch
                 name="dispaly_in_online_booking"
                 control={control}
@@ -215,8 +214,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle} >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>2</BadgeCom>
                 <Typography variant="body" >
                   {t('display_address_online')}
                 </Typography>
@@ -231,8 +230,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>3</BadgeCom>
                 <Typography variant="body" >
                   {t('appointment_reminder')}
                 </Typography>
@@ -248,8 +247,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>4</BadgeCom>
                 <Typography variant="body" >
                   {t('Allow Auto Bulk')}
                 </Typography>
@@ -266,8 +265,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>5</BadgeCom>
                 <Typography variant="body" >
                   {t('Bulk Allowed With Invoice')}
                 </Typography>
@@ -283,8 +282,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>6</BadgeCom>
                 <Typography variant="body">
                   {t('Bulk Allowed With Payment')}
                 </Typography>
@@ -301,8 +300,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>7</BadgeCom>
                 <Typography item xs={12} md={6} sx={itemStyle}>
                   {t('Allow service order by multiple')}
                 </Typography>
@@ -318,8 +317,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>8</BadgeCom>
                 <Typography variant="body" >
                   {t('Allow service order by group')}
                 </Typography>
@@ -335,8 +334,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>9</BadgeCom>
                 <Typography variant="body" >
                   {t('Allow Tele-Health Appointments')}
                 </Typography>
@@ -352,8 +351,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>10</BadgeCom>
                 <Typography variant="body" >
                   {t('Show Added Clinical Notes Only')}
                 </Typography>
@@ -368,8 +367,8 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>11</BadgeCom>
                 <Typography variant="body">
                   {t('Edit Finilized Clinical Notes')}
                 </Typography>
@@ -384,8 +383,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>12</BadgeCom>
                 <Typography variant="body">
                   {t('Allow Future Appt. Attendance')}
                 </Typography>
@@ -400,8 +399,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>13</BadgeCom>
                 <Typography variant="body">
                   {t('Bulk Print Primary Doctor')}
                 </Typography>
@@ -416,8 +415,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>14</BadgeCom>
                 <Typography variant="body">
                   {t('Duplicate Approval Number')}
                 </Typography>
@@ -432,8 +431,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>15</BadgeCom>
                 <Typography variant="body">
                   {t('Duplicate Payment Reference Number')}
                 </Typography>
@@ -448,8 +447,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>16</BadgeCom>
                 <Typography variant="body">
                   {t('Bulk appt. primary doctor')}
                 </Typography>
@@ -464,8 +463,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>17</BadgeCom>
                 <Typography variant="body">
                   {t('Create Invoice From Service Order')}
                 </Typography>
@@ -480,8 +479,8 @@ const GeneralSettings = () => {
               />
             </Grid>
             <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={pStyle} >
-                <UlDot width="5px" height="5px" />
+              <Box sx={childStyle} >
+                <BadgeCom>18</BadgeCom>
                 <Typography variant="body">
                   {t('Create Invoice From Appointment')}
                 </Typography>
@@ -513,10 +512,11 @@ const GeneralSettings = () => {
 };
 
 export default GeneralSettings;
+
+
 const itemStyle = {
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
 };
-
-const pStyle = { display: "flex", alignItems: "center" }
+const childStyle = { display: "flex", alignItems: "center", gap: 1 }

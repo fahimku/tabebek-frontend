@@ -185,6 +185,36 @@ const CreditMain = () => {
     dispatch(handleCreditFilters(data));
   };
 
+  const handleReset = () => {
+    dispatch(handleResetFilters({
+      filters: {
+        customer_id: '',
+        tpa_id: '',
+        code: '',
+        status: '',
+        company_type: '',
+      }
+    }));
+    setLoading(true);
+    dispatch(
+      GetCreditCompany({
+        ...body,
+        ...{
+          status: '',
+          code: '',
+          customer_id: '',
+        },
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.data?.total_rows);
+        }
+      });
+  }
+
   return (
     <>
       <TitleWrapper>
@@ -202,7 +232,7 @@ const CreditMain = () => {
           >
             <FilterAltIcon />
           </IconButton>
-          <IconButton onClick={() => dispatch(handleResetFilters())}>
+          <IconButton onClick={handleReset}>
             <FilterAltOffIcon />
           </IconButton>
 

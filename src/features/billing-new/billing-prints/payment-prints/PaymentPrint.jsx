@@ -31,7 +31,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
             </Text>
             <Text style={printstyles?.headArabic}> {invoice?.pay_receipts?.length > 0 ? 'سند الدفع' : 'سند قبض'} </Text>
           </View>
-          <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business Unit Image" />
+          {invoice?.business_unit_information && <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business Unit Image" />}
         </View>
         <View style={[printstyles?.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles?.col3}>
@@ -41,9 +41,8 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
               </Text>
               <Text
                 style={printstyles?.titleArabic1}
-              >{`${invoice?.patient_informations?.first_name || ''} ${invoice?.patient_informations?.middle_name || ''} ${
-                invoice?.patient_informations?.family_name || ''
-              } `}</Text>
+              >{`${invoice?.patient_informations?.first_name || ''} ${invoice?.patient_informations?.middle_name || ''} ${invoice?.patient_informations?.family_name || ''
+                } `}</Text>
             </View>
 
             <View style={printstyles?.mtb3}>
@@ -93,9 +92,8 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
               <Text style={printstyles?.titleEng1}>
                 {paymentType} Type / <Text style={printstyles?.titleArabic1}>نوع الدفع</Text>
               </Text>
-              <Text style={printstyles?.titleArabic1}>{`${
-                invoice?.create_advance_receipt ? 'Advance Receipt' : 'Receipt'
-              }`}</Text>
+              <Text style={printstyles?.titleArabic1}>{`${invoice?.create_advance_receipt ? 'Advance Receipt' : 'Receipt'
+                }`}</Text>
             </View>
           </View>
           <View style={printstyles?.col3}>
