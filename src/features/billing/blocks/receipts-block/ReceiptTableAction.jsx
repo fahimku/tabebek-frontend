@@ -15,6 +15,8 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
 import { ViewApprovePayReceipt } from 'src/features/billing-new/payments/config/BillsPaymentApi';
+import Loading from 'src/components/Loading';
+import { t } from 'i18next';
 SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
@@ -26,9 +28,11 @@ const ReceiptTableAction = ({ row, fetchList }) => {
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [openPrint, setOpenPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(null);
 
   const handleOpenPreview = () => {
+    setLoading(true);
     console.log({ row });
     if (row?.section === 'Pay') {
       dispatch(ViewApprovePayReceipt(row?.id))
@@ -38,7 +42,10 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             setPrintAbleInvoice(data?.data);
             setTimeout(() => {
               setOpenPrint(true);
-            }, 500);
+              setLoading(false)
+            }, 1000);
+          } else {
+            setLoading(false)
           }
         });
     } else {
@@ -49,7 +56,10 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             setPrintAbleInvoice(data?.data);
             setTimeout(() => {
               setOpenPrint(true);
-            }, 500);
+              setLoading(false)
+            }, 1000);
+          } else {
+            setLoading(false)
           }
         });
     }
@@ -178,6 +188,14 @@ const ReceiptTableAction = ({ row, fetchList }) => {
 
             {/* {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />} */}
 
+
+
+            <MenuItem onClick={() => handleView()}>
+              <ListItemIcon>
+                <RemoveRedEyeIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>View</ListItemText>
+            </MenuItem>
             <PermissionsGate access={printPermission}>
               <MenuItem
                 onClick={() => {
@@ -187,16 +205,9 @@ const ReceiptTableAction = ({ row, fetchList }) => {
                 <ListItemIcon>
                   <PrintIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText>Print</ListItemText>
+                <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
               </MenuItem>
             </PermissionsGate>
-
-            <MenuItem onClick={() => handleView()}>
-              <ListItemIcon>
-                <RemoveRedEyeIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>View</ListItemText>
-            </MenuItem>
             {row?.receipt_status !== 'Draft' && (
               <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
