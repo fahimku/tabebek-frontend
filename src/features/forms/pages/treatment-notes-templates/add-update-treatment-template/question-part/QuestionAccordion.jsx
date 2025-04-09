@@ -34,7 +34,15 @@ import CfTermsAndConditions from '../consent-forms/components/cf-choosetype-comp
 import ScaleRating from '../ScaleRating';
 import GridColumn from '../GridColumn';
 
-const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard, language }) => {
+const QuestionAccordion = ({
+  isSubSection,
+  index,
+  moveCard,
+  questionCards,
+  setQuestionCards,
+  questionCard,
+  language,
+}) => {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -134,7 +142,6 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     setQuestionCards((prevCards) => {
       // return update(prevCards, { [index]: { $merge: { questionTitle: value } } });
       return update(prevCards, { [index]: { $merge: { [key]: value } } });
-
     });
   };
   const handleQstDes = (e, key) => {
@@ -228,7 +235,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     !isSubSection && 'Signature',
   ];
   // console.log(language,"language");
-  
+
   return (
     <>
       <Accordion key={questionCard?.id} sx={style} expanded={expand}>
@@ -246,26 +253,26 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
             </IconButton>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-            <Box sx={{ width: '100%', display: 'flex', justifyContent: language === "arabic" && "right" }}>
-              {language !== "arabic" &&
-                <input
-                  placeholder={t('enter_your_question_here')}
-                  className="secTitleStyle"
-                  value={questionCard?.questionTitle}
-                  onChange={(e) => handleQstTitle(e, "questionTitle")}
-                />
-              }
-              {language !== "english" &&
-              <input
-                  placeholder="أدخل سؤالك بالعربية هنا"
-                  className="secTitleStyle"
-                  style={{
-                    direction: 'rtl',
-                  }}
-                  value={questionCard?.questionTitleArabic}
-                  onChange={(e) => handleQstTitle(e, 'questionTitleArabic')}
-                />
-                }
+              <Box sx={{ width: '100%', display: 'flex', justifyContent: language === 'arabic' && 'right' }}>
+                {language !== 'arabic' && (
+                  <input
+                    placeholder={t('enter_your_question_here')}
+                    className="secTitleStyle"
+                    value={questionCard?.questionTitle}
+                    onChange={(e) => handleQstTitle(e, 'questionTitle')}
+                  />
+                )}
+                {language !== 'english' && (
+                  <input
+                    placeholder="أدخل سؤالك بالعربية هنا"
+                    className="secTitleStyle"
+                    style={{
+                      direction: 'rtl',
+                    }}
+                    value={questionCard?.questionTitleArabic}
+                    onChange={(e) => handleQstTitle(e, 'questionTitleArabic')}
+                  />
+                )}
               </Box>
               <Typography
                 variant="overline"
@@ -287,29 +294,29 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
                 changehandler={handleQstDes}
                 placeholder={t('what_is_question_description')}
               /> */}
-              {language !== "arabic" &&
-              <TextField
-                size="small"
-                fullWidth
-                sx={{ mr: 1 }}
-                placeholder={t('what_is_question_description')}
-                value={questionCard?.questionDescription}
-                onChange={(e) => handleQstDes(e, 'questionDescription')}
-              />
-              }
-              {language !== "english" &&
-              <TextField
-                size="small"
-                sx={{ ml: 1 }}
-                fullWidth
-                placeholder="ما هو وصف السؤال؟"
-                style={{
-                  direction: 'rtl',
-                }}
-                value={questionCard?.questionDescriptionArabic}
-                onChange={(e) => handleQstDes(e, 'questionDescriptionArabic')}
-              />
-              }
+              {language !== 'arabic' && (
+                <TextField
+                  size="small"
+                  fullWidth
+                  sx={{ mr: 1 }}
+                  placeholder={t('what_is_question_description')}
+                  value={questionCard?.questionDescription}
+                  onChange={(e) => handleQstDes(e, 'questionDescription')}
+                />
+              )}
+              {language !== 'english' && (
+                <TextField
+                  size="small"
+                  sx={{ ml: 1 }}
+                  fullWidth
+                  placeholder="ما هو وصف السؤال؟"
+                  style={{
+                    direction: 'rtl',
+                  }}
+                  value={questionCard?.questionDescriptionArabic}
+                  onChange={(e) => handleQstDes(e, 'questionDescriptionArabic')}
+                />
+              )}
             </Box>
           )}
           {questionCard?.qType === 'Short Text' ? (
@@ -427,8 +434,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCard={questionCard}
               language={language}
             />
-          ) :
-          (
+          ) : (
             ''
           )}
         </AccordionDetails>
@@ -453,22 +459,25 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               }}
             >
               {typeList?.map((item) => (
-                <MenuItem 
-                key={item} 
-                value={item}
-                sx={{
-                  backgroundColor: questionCard?.qType === item ? '#4fb6bb' : 'inherit',
-                  borderLeft: questionCard?.qType === item ? '4px solid #4fb6bb' : 'none', 
-                  paddingLeft: '12px',
-                  '&:hover': {
-                    backgroundColor: '#4fb6bb',
-                  },
-                }}
+                <MenuItem
+                  key={item}
+                  value={item}
+                  sx={{
+                    backgroundColor: questionCard?.qType === item ? '#4fb6bb' : 'inherit',
+                    borderLeft: questionCard?.qType === item ? '4px solid #4fb6bb' : 'none',
+                    paddingLeft: '12px',
+                    '&:hover': {
+                      backgroundColor: '#4fb6bb',
+                    },
+                  }}
                 >
-                  {item === "Select Matrix" ? "Matrix" : 
-                    item === "Radio Button" ? "Single Choice" :
-                    item === "Checkboxes" ? "Multiple Choice" :
-                  item }
+                  {item === 'Select Matrix'
+                    ? 'Matrix'
+                    : item === 'Radio Button'
+                      ? 'Single Choice'
+                      : item === 'Checkboxes'
+                        ? 'Multiple Choice'
+                        : item}
                 </MenuItem>
               ))}
             </Select>
