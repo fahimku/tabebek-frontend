@@ -96,6 +96,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id || '',
     appointment_status: watch('appointment_status')?.id,
+    staff_id: watch('staff_id')?.id || '',
   };
 
   const isSelectedDay = aptRecurringweek?.some((item) => item.status === true);

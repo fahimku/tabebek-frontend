@@ -93,7 +93,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
     }
@@ -131,7 +130,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
   };
@@ -337,7 +335,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
     }
@@ -362,7 +359,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
   };
@@ -386,7 +382,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
   };
@@ -394,7 +389,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   const handleDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemDiscount = 0;
-    if (row?.discount_type === "%") {
+    if (row?.discount_type === '%') {
       itemDiscount = row?.max_discount;
     } else {
       itemDiscount = getDiscountAmount(row?.max_discount, row?.quantity, row?.price);
@@ -423,7 +418,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
     }
@@ -432,17 +426,17 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   const handleDiscAmount = (newValue, row, index) => {
     var itemDiscount = 0;
     if (newValue < 0) return;
-    if (row?.discount_type === "%") {
+    if (row?.discount_type === '%') {
       itemDiscount = (row?.max_discount * (row?.price * row?.quantity)) / 100;
     } else {
-      itemDiscount = getDiscountAmount(row?.max_discount, row?.price, row?.quantity)
+      itemDiscount = getDiscountAmount(row?.max_discount, row?.price, row?.quantity);
     }
     // parseFloat(row?.max_discount_amount) || 0;
     var maxDiscountUser = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
 
     if (itemDiscount < maxDiscountUser) maxDiscountUser = itemDiscount;
 
-    if (newValue > itemDiscount) toast.warn(`Maximum discount Amount limit on this Item is ${itemDiscount}.`)
+    if (newValue > itemDiscount) toast.warn(`Maximum discount Amount limit on this Item is ${itemDiscount}.`);
     else if (newValue > maxDiscountUser) toast.warn(`Maximum allowed Discount is ${maxDiscountUser} for user .`);
     else {
       dispatch(handleServiceOrderStatus(true));
@@ -462,7 +456,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
     }
@@ -498,7 +491,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
   };
@@ -535,9 +527,13 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.bill_type === "Insurance" ? row?.nphies_code || row?.other_code : `SER - ${row?.code}`} />,
-      selector: (row) => row?.bill_type === "Insurance" ? row?.nphies_code || row?.other_code : `SER - ${row?.code}`
-
+      cell: (row) => (
+        <CustomTableCell
+          value={row?.bill_type === 'Insurance' ? row?.other_code || row?.nphies_code : `SER - ${row?.code || ''}`}
+        />
+      ),
+      selector: (row) =>
+        row?.bill_type === 'Insurance' ? row?.other_code || row?.nphies_code : `SER - ${row?.code || ''}`,
     },
     {
       name: 'Desc.',
@@ -859,7 +855,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
   };
   const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
-  console.log(tableData, "tableData");
+  console.log(tableData, 'tableData');
 
   return (
     <>

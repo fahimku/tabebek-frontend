@@ -20,7 +20,9 @@ import { useParams } from 'react-router-dom';
 const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { patientFinantialInfoList, buInPatientList, patientBalanceForward } = useSelector((state) => state.PatientSlice);
+  const { patientFinantialInfoList, buInPatientList, patientBalanceForward } = useSelector(
+    (state) => state.PatientSlice
+  );
   const { userData } = useSelector((state) => state.AuthSlice);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
   const [openPrint, setOpenPrint] = useState(false);
@@ -31,9 +33,9 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
   const [wrongSelection, setWrongSelection] = useState(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
 
-  const startDate = watch("start_date") ? moment(watch("start_date")).format("DD-MM-YYYY") : "";
-  const endDate = watch("end_date") ? moment(watch("end_date")).format("DD-MM-YYYY") : "";
-  const businessUnitName = watch("business_unit_id")?.name;
+  const startDate = watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : '';
+  const endDate = watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : '';
+  const businessUnitName = watch('business_unit_id')?.name;
 
   const handleTransferBalance = () => {
     dispatch(
@@ -57,9 +59,9 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
     return truncateToSixDecimals(num).toFixed(2); // Ensures display format
   };
 
-  console.log(patientFinantialInfoList, 'patientFinantialInfoList');
-  console.log(singlePatientView, 'singlePatientView');
-  console.log(printableObj, 'printableObj');
+  // console.log(patientFinantialInfoList, 'patientFinantialInfoList');
+  // console.log(singlePatientView, 'singlePatientView');
+  // console.log(printableObj, 'printableObj');
 
   const downloadExcel = async () => {
     let totalDebit = 0;
@@ -78,15 +80,18 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
         totalDebit += parseFloat(debitTotal);
         totalCredit += parseFloat(creditTotal);
         totalBalance += parseFloat(balanceValue);
-        patientBalanceForward && result.push([
-          index + 1,
-          businessUnitName || "-",
-          patientBalanceForward?.create_date || "-",
-          "Balance Forword",
-          fNumber(patientBalanceForward?.due_balance),
-          fNumber(patientBalanceForward?.advance_balance),
-          totalBalanceForword < 0 ? `(${Math.abs(getFixedAmountBalance(totalBalanceForword))})` : getFixedAmountBalance(totalBalanceForword),
-        ])
+        patientBalanceForward &&
+          result.push([
+            index + 1,
+            businessUnitName || '-',
+            patientBalanceForward?.create_date || '-',
+            'Balance Forword',
+            fNumber(patientBalanceForward?.due_balance),
+            fNumber(patientBalanceForward?.advance_balance),
+            totalBalanceForword < 0
+              ? `(${Math.abs(getFixedAmountBalance(totalBalanceForword))})`
+              : getFixedAmountBalance(totalBalanceForword),
+          ]);
         result.push([
           patientBalanceForward ? index + 2 : index + 1,
           row?.business_unit_information?.name || '',
@@ -120,7 +125,7 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
         [
           'Patient Name',
           `${singlePatientView?.first_name || ''} ${singlePatientView?.middle_name || ''} ${singlePatientView?.family_name || ''}` ||
-          '',
+            '',
         ],
         ['Patient MRN', `${singlePatientView?.patient_mrn || ''}`],
         ['Nationality', `${singlePatientView?.country_id?.label || ''}`],
@@ -173,7 +178,12 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
           </MenuItem>
         </DropDown>
       )}
-      <OpeningBalanceModal open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} body={body} />
+      <OpeningBalanceModal
+        open={showOpeningPopup}
+        close={() => setShowOpeningPopup(false)}
+        fetchList={fetchList}
+        body={body}
+      />
       {show && <TransferBalanceModal open={show} close={() => setShow(false)} fetchList={fetchList} />}
       {openPrint && (
         <PrintComponent
@@ -182,7 +192,16 @@ const PatientFinInfoHeader = ({ fetchList, watch, body }) => {
             setOpenPrint(false);
             setPrintableObj(null);
           }}
-          child={<PatientFinanceInfoPrint printObj={printableObj} printedName={userData?.name} startDate={startDate} endDate={endDate} patientBalanceForward={patientBalanceForward} businessUnitName={businessUnitName} />}
+          child={
+            <PatientFinanceInfoPrint
+              printObj={printableObj}
+              printedName={userData?.name}
+              startDate={startDate}
+              endDate={endDate}
+              patientBalanceForward={patientBalanceForward}
+              businessUnitName={businessUnitName}
+            />
+          }
         />
       )}
     </>

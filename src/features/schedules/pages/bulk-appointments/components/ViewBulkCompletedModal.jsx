@@ -4,7 +4,8 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   GetApptStatusBulk,
-  ViewBulkAppointment, BulkApptTemplate
+  ViewBulkAppointment,
+  BulkApptTemplate,
 } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
@@ -27,7 +28,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
-  const allowFuture = logedinBusinessunitList[0]?.setting?.allow_future_appt_attendance || false;  
+  const allowFuture = logedinBusinessunitList[0]?.setting?.allow_future_appt_attendance || false;
 
   const [status, setStatus] = useState('');
 
@@ -44,8 +45,6 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
     setList(singleCompletedBulk?.bulkApppoinent);
   }, [singleCompletedBulk?.bulkApppoinent]);
 
-
-
   const tNoteObj = {
     business_unit_id: singleCompletedBulk?.business_unit_id || '',
     staff_id: singleCompletedBulk?.staff_id || '',
@@ -55,7 +54,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   useEffect(() => {
     dispatch(GetApptStatusBulk('Bulk Appointment'))
       ?.unwrap()
-      .then(({ data: sData }) => { });
+      .then(({ data: sData }) => {});
     const handleCopy = () => {
       setIsCopy(false);
     };
@@ -80,7 +79,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
   const tableColums = [
     {
-      name: 'SR.',
+      name: '#',
       sortable: false,
       omit: false,
       selector: (_, index) => `${index + 1}.`,
@@ -90,15 +89,23 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log(row)
-        return (<Tooltip placement="left" title={`${row?.staff_information?.name} `}>
-          <span>{`${row?.staff_information?.name || ''} `}</span>
-        </Tooltip>)
+        console.log(row);
+        return (
+          <Tooltip placement="left" title={`${row?.staff_information?.name} `}>
+            <span>{`${row?.staff_information?.name || ''} `}</span>
+          </Tooltip>
+        );
       },
       fixed: true,
     },
     {
-      name: 'Appointment Date',
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.appointment_id ? `${row?.appointment_id || ''}` : ''),
+    },
+    {
+      name: 'Appt. Date',
       sortable: false,
       omit: false,
       selector: (row) => (row?.date ? moment(row?.date).format('DD-MM-YYYY') : '-'),
@@ -144,7 +151,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
             }
           });
         });
-        return (sign && row?.bulk_status_information?.show_signature) ? (
+        return sign && row?.bulk_status_information?.show_signature ? (
           <img
             src={sign}
             alt="attendance_certificate"
@@ -164,20 +171,22 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   ];
 
   const handleRowSelected = useCallback((state) => {
-    console.log(state.selectedRows,"state");
-    
+    console.log(state.selectedRows, 'state');
+
     setSelectedRows(state.selectedRows);
     // setSignLink('');
 
-    if(state?.selectedRows?.length) {
-      dispatch(BulkApptTemplate({
-        "business_unit_id": logedinBusinessunitList[0]?.id
-      }))
+    if (state?.selectedRows?.length) {
+      dispatch(
+        BulkApptTemplate({
+          business_unit_id: logedinBusinessunitList[0]?.id,
+        })
+      )
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            if(data?.data) {
-              console.log(data,"data");
+            if (data?.data) {
+              console.log(data, 'data');
               var send_link = `${window.location.origin}/bulk-attendance-certificate#${data?.data?.hashId}/`;
               state.selectedRows?.map((item, index) => {
                 if (index < state.selectedRows?.length - 1) send_link += `${item?.hashId}/`;
@@ -187,12 +196,9 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
             }
           }
         });
-    }
-    else {
+    } else {
       setSignLink('');
     }
-
-    
   }, []);
 
   const handleGenerateLink = (formID) => {
@@ -239,9 +245,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
     // Check for signature
     row?.attendance_template?.content?.sections?.forEach((section) => {
       section?.questionsContent?.forEach((question) => {
-        if (question?.qType === 'Signature' &&
-          question?.signatureType === 'Draw' &&
-          question?.questionAns) {
+        if (question?.qType === 'Signature' && question?.signatureType === 'Draw' && question?.questionAns) {
           hasSignature = true;
         }
       });

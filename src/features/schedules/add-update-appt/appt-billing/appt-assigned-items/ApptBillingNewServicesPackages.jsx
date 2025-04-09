@@ -17,7 +17,14 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
       name: 'Code',
       sortable: false,
       grow: '0',
-      selector: (row) => `SER - ${row?.code}` || '-',
+      selector: (row) => {
+        // var code = '';
+        // if (billType === 'Insurance') {
+        //   code = row?.code;
+        // } else if (row?.type === 'Service') {
+        // }
+        return `SER - ${row?.code}` || '-';
+      },
     },
     {
       name: 'Desc.',
@@ -111,7 +118,12 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       name: t('code'),
       sortable: false,
       grow: 0,
-      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+      selector: (row) =>
+        row?.bill_type === 'Insurance'
+          ? row?.code
+          : row?.type === 'Service'
+            ? `SER - ${row?.code}`
+            : `PKG - ${row?.code}` || '',
     },
     {
       name: t('desc'),

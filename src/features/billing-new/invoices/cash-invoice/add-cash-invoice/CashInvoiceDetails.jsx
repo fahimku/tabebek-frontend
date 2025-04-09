@@ -178,7 +178,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id, pInfo?.id_type); //ACC. TO BILL_TYPE
+                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.id_type); //ACC. TO BILL_TYPE
                 var netAmt = parseFloat(footerObj?.net_amount) || 0;
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);
@@ -303,7 +303,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.country_id, pInfo?.id_type);
+                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.id_type);
                 var netAmt = parseFloat(footerObj?.net_amount) || 0;
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);

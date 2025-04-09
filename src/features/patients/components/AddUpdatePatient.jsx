@@ -187,7 +187,7 @@ const AddUpdatePatient = () => {
       isShow: patient_medical_records?.view,
     },
     {
-      label: "Medical History",
+      label: 'Medical History',
       disabled: tabDisabled,
       TabPanel: <PatientMedicalHistory />,
       isShow: patient_medical_records?.view,
@@ -216,7 +216,7 @@ const AddUpdatePatient = () => {
       </TitleWrapper>
 
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="s_p" className={"overflowAutoClass"}>
+        <Tabs value={value} onChange={handleChange} aria-label="s_p" className={'overflowAutoClass'}>
           {tabs
             ?.filter((j) => j?.isShow)
             ?.map((v, i) => (

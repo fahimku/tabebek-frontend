@@ -46,7 +46,7 @@ import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDa
 import PatientCreditModal from './PatientCreditModal';
 import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import PatientProfileMergeModal from './PatientProfileMergeModal';
-import { SearchReferral } from "src/features/tabebek-settings/appointment-referrals/referrals/config/ReferralSettingApi"
+import { SearchReferral } from 'src/features/tabebek-settings/appointment-referrals/referrals/config/ReferralSettingApi';
 const PatientProfile = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
@@ -107,7 +107,7 @@ const PatientProfile = () => {
     buUserList,
     // randomCode,
   } = useSelector((state) => state.SharedSlice);
-  const { SearchReferralData } = useSelector(state => state.ReferralSettingSlice)
+  const { SearchReferralData } = useSelector((state) => state.ReferralSettingSlice);
   const { patientInsuranceObj, singlePatientView, creditCompanyList, activityLogs, fRequestObj } = useSelector(
     (state) => state.PatientSlice
   );
@@ -115,10 +115,9 @@ const PatientProfile = () => {
   const { patient_basic_Information } = roleHasPermissionList;
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-  const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   var hijriInput = document.getElementById('calender');
   const settings = logedinBusinessunitList[0]?.setting;
-
 
   // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
@@ -130,13 +129,14 @@ const PatientProfile = () => {
   const [updatePatientData, setUpdatePatientData] = useState();
   const [showMegreModal, setShowMergeModal] = useState(false);
 
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetPatientSettings({
-      "keyword": "required_field"
-    }))
+    dispatch(
+      GetPatientSettings({
+        keyword: 'required_field',
+      })
+    );
     dispatch(handleResetInsCredit());
     if (id) {
       dispatch(ViewPatient(id))
@@ -158,7 +158,11 @@ const PatientProfile = () => {
             setValue('iqama_id_no', data?.iqama_id_no || '');
             setValue('family_name', data?.family_name || '' || '');
             setValue('date_of_birth', data?.date_of_birth || '');
-            setValue('age', data?.age || '');
+            // setValue('age', data?.age || '');
+
+            const { age, ageInHijri } = ageCalculator(data?.date_of_birth);
+            setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
+
             // setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
             var hijriInput1 = document.getElementById('calender');
             if (hijriInput1) hijriInput1.value = data?.hijri_date_of_birth;
@@ -367,7 +371,7 @@ const PatientProfile = () => {
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
-    data.referred_by = watch("referred_by")?.id || "";
+    data.referred_by = watch('referred_by')?.id || '';
     data.activity_logs = id && activityLogs?.length > 0 ? activityLogs : null;
     if (fRequestObj?.id) data.file_request_id = fRequestObj?.id;
 
@@ -545,10 +549,12 @@ const PatientProfile = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={6} textAlign={"right"}>
-                {id && <Button variant='contained' onClick={() => setShowMergeModal(true)} >
-                  Merge File
-                </Button>}
+              <Grid item xs={6} textAlign={'right'}>
+                {id && (
+                  <Button variant="contained" onClick={() => setShowMergeModal(true)}>
+                    Merge File
+                  </Button>
+                )}
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiTextField
@@ -851,7 +857,6 @@ const PatientProfile = () => {
                     />
                   </FormControl>
                   <datepicker-hijri
-
                     placeholder="dd-mm-yyyy"
                     reference="calender"
                     placement="bottom"
@@ -1027,7 +1032,7 @@ const PatientProfile = () => {
                   label={t('referred_by')}
                   ClearIcon={true}
                   list={SearchReferralData}
-                  getOptionLabel={option => option?.name || ""}
+                  getOptionLabel={(option) => option?.name || ''}
                   isRequired={false}
                   changehandler={(newValue) => {
                     dispatch(
@@ -1041,11 +1046,11 @@ const PatientProfile = () => {
                     );
                   }}
                   onOpen={() => {
-                    dispatch(SearchReferral())
+                    dispatch(SearchReferral());
                   }}
                   control={control}
                   rules={{
-                    required: false
+                    required: false,
                   }}
                 />
               </Grid>
@@ -1519,7 +1524,13 @@ const PatientProfile = () => {
       </Grid>
       {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
       {showCredit && <PatientCreditModal open={showCredit} close={() => setShowCredit(false)} type={type} />}
-      {showMegreModal && < PatientProfileMergeModal open={showMegreModal} close={() => setShowMergeModal(false)} singlePatientView={singlePatientView} />}
+      {showMegreModal && (
+        <PatientProfileMergeModal
+          open={showMegreModal}
+          close={() => setShowMergeModal(false)}
+          singlePatientView={singlePatientView}
+        />
+      )}
     </>
   );
 };
