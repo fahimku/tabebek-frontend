@@ -375,9 +375,6 @@ const AddUpdateUserClinicalRole = () => {
       },
     };
 
-    console.log({ body });
-    return;
-
 
     dispatch(AddUserClinicalRole(body.clinicObj))
       .unwrap()
