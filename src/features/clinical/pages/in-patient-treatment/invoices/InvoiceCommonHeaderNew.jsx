@@ -128,8 +128,8 @@ export default function InvoiceCommonHeaderNew({ invoice, titleEng, titleArab, c
 
   const buStamp = printData?.business_unit_information || invoice?.business_unit_information;
   const staffInfo = printData?.staff_basic_information || invoice?.staff_basic_information;
-  console.log(invoice,"invoice");
-  
+  console.log(invoice, "invoice");
+
   return (
     <Paper sx={styles.page}>
       {/* Header */}
@@ -144,48 +144,48 @@ export default function InvoiceCommonHeaderNew({ invoice, titleEng, titleArab, c
             </Grid>
           )}
         </Grid>
-      
 
-      {/* Details Section */}
-      <Grid container spacing={2}>
-        <Grid item xs={4}>
-          <Typography sx={styles.titleEng1}>Name / <span style={styles.titleArabic1}>اسم </span></Typography>
-          <Typography sx={styles.titleArabic1}>
-            {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?._name || ''} ${invoice?.name || ''}`}
-          </Typography>
 
-          <Typography sx={styles.titleEng1}>MRN / <span style={styles.titleArabic1}>رقم الملف </span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.patient_mrn || printData?.patient_information?.patient_mrn || '-'}</Typography>
+        {/* Details Section */}
+        <Grid container spacing={2}>
+          <Grid item xs={4}>
+            <Typography sx={styles.titleEng1}>Name / <span style={styles.titleArabic1}>اسم </span></Typography>
+            <Typography sx={styles.titleArabic1}>
+              {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?._name || ''} ${invoice?.name || ''}`}
+            </Typography>
 
-          <Typography sx={styles.titleEng1}>Nationality / <span style={styles.titleArabic1}>الجنسية </span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.country_name || printData?.patient_information?.country_information?.name || '-'}</Typography>
+            <Typography sx={styles.titleEng1}>MRN / <span style={styles.titleArabic1}>رقم الملف </span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.patient_mrn || printData?.patient_information?.patient_mrn || '-'}</Typography>
 
-          <Typography sx={styles.titleEng1}>Identification No / <span style={styles.titleArabic1}>الاقامة</span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.iqama_id_no || printData?.patient_information?.iqama_id_no || '-'}</Typography>
+            <Typography sx={styles.titleEng1}>Nationality / <span style={styles.titleArabic1}>الجنسية </span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.country_name || printData?.patient_information?.country_information?.name || '-'}</Typography>
+
+            <Typography sx={styles.titleEng1}>Identification No / <span style={styles.titleArabic1}>الاقامة</span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.iqama_id_no || printData?.patient_information?.iqama_id_no || '-'}</Typography>
+          </Grid>
+
+          <Grid item xs={4}>
+            <Typography sx={styles.titleEng1}>Doctor Name / <span style={styles.titleArabic1}>اسم الأخصائي / الدكتور</span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.staff_information?.name || '-'}</Typography>
+
+            <Typography sx={styles.titleEng1}>Date / <span style={styles.titleArabic1}>تاريخ </span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Typography>
+
+            <Typography sx={styles.titleEng1}>Specialty / <span style={styles.titleArabic1}>التخصص</span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Typography>
+
+            <Typography sx={styles.titleEng1}>Visit No / <span style={styles.titleArabic1}>رقم الزيارة</span></Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.visit_id || '-'}</Typography>
+
+            <Typography sx={styles.titleEng1}>Created By</Typography>
+            <Typography sx={styles.titleArabic1}>{createdByName}</Typography>
+          </Grid>
+
+          <Grid item xs={4}>
+            <Typography sx={styles.titleEng1}>Business Unit:</Typography>
+            <Typography sx={styles.titleArabic1}>{invoice?.business_unit_information?.name || '-'}</Typography>
+          </Grid>
         </Grid>
-
-        <Grid item xs={4}>
-          <Typography sx={styles.titleEng1}>Doctor Name / <span style={styles.titleArabic1}>اسم الأخصائي / الدكتور</span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.staff_information?.name || '-'}</Typography>
-
-          <Typography sx={styles.titleEng1}>Date / <span style={styles.titleArabic1}>تاريخ </span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Typography>
-
-          <Typography sx={styles.titleEng1}>Specialty / <span style={styles.titleArabic1}>التخصص</span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Typography>
-
-          <Typography sx={styles.titleEng1}>Visit No / <span style={styles.titleArabic1}>رقم الزيارة</span></Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.visit_id || '-'}</Typography>
-
-          <Typography sx={styles.titleEng1}>Created By</Typography>
-          <Typography sx={styles.titleArabic1}>{createdByName}</Typography>
-        </Grid>
-
-        <Grid item xs={4}>
-          <Typography sx={styles.titleEng1}>Business Unit:</Typography>
-          <Typography sx={styles.titleArabic1}>{invoice?.business_unit_information?.name || '-'}</Typography>
-        </Grid>
-      </Grid>
       </Box>
 
       {/* Additional Content */}
