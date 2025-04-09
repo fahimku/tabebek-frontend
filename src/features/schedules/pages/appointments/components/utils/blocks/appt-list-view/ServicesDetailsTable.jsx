@@ -36,13 +36,19 @@ const ServicesDetailsTable = ({ selectedItem }) => {
         }
         return <CustomTableCell value={`${code}`} />;
       },
-      // selector: (row) => {
-      //   var code = '-';
-      //   if(row?.code) {
-      //   (row?.type === 'Service' ? `${t('ser')} - ${row?.code}` : `${t('pkg')} - ${row?.code}` || '-')
-      //   return code
-
-      // },
+      selector: (row) => {
+        var code = '-';
+        if (row?.bill_type === 'Insurance') {
+          code = row?.code;
+        } else {
+          if (row?.type === 'Service') {
+            code = `${t('ser')} - ${row?.code}`;
+          } else {
+            code = `${t('pkg')} - ${row?.code}`;
+          }
+        }
+        return <CustomTableCell value={`${code}`} />;
+      },
     },
     {
       name: t('desc'),

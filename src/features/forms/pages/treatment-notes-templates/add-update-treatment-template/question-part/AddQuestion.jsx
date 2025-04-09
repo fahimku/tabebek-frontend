@@ -16,7 +16,7 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards, language }
       });
     });
   }, []);
-  
+
   const renderCard = useCallback(
     (card, index, language) => {
       return card?.type !== 'section' ? (
@@ -38,7 +38,7 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards, language }
             sectionContent: questionCards,
             setSectionContent: setQuestionCards,
             moveCard,
-            language: language
+            language: language,
           }}
         />
       );
