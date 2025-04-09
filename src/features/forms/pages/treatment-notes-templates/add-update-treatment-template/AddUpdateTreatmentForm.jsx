@@ -2,7 +2,7 @@ import React from 'react';
 import { useState, useCallback } from 'react';
 import update from 'immutability-helper';
 
-import { Grid, MenuItem, Fab, Zoom, Button, Skeleton, Dialog, Typography, Box} from '@mui/material';
+import { Grid, MenuItem, Fab, Zoom, Button, Skeleton, Dialog, Typography, Box } from '@mui/material';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -120,11 +120,11 @@ export const newConFrmTempQstObj = () => ({
     },
   ],
   scaleRating: {
-    lowestText: "Worst", 
-    highestText: "Best",
+    lowestText: 'Worst',
+    highestText: 'Best',
     min: 1,
     max: 10,
-  }
+  },
 });
 export const newTempQstObj = () => ({
   id: uuidv4(),
@@ -142,6 +142,8 @@ export const newTempQstObj = () => ({
   bodyCharts: [],
   matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
+  gridColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
+  gridRowsArr: [{ id: 1, columns: Array(1), name: '' }],
   signatureType: 'Type',
   signature: '',
   alignmentRdoOrChbx: 'horizontal',
@@ -214,11 +216,11 @@ export const newTempQstObj = () => ({
     },
   ],
   scaleRating: {
-    lowestText: "Worst", 
-    highestText: "Best",
+    lowestText: 'Worst',
+    highestText: 'Best',
     min: 1,
     max: 10,
-  }
+  },
 });
 
 export const newConFrmTempObj = () => {
@@ -267,10 +269,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
 
   const [isVisible, setIsVisible] = useState(false);
   const [isBottomVisible, setIsBottomVisible] = useState(true); // State to control Scroll to Bottom button visibility
-  const [openPreview , setOpenPreview] = useState(false);
-  const [templateData, setTemplateData] = useState(); 
-  const [selectedTemplate, setSelectedTemplate] = useState(); 
-  const [loading, setLoading] = useState(false); 
+  const [openPreview, setOpenPreview] = useState(false);
+  const [templateData, setTemplateData] = useState();
+  const [selectedTemplate, setSelectedTemplate] = useState();
+  const [loading, setLoading] = useState(false);
 
   // const handleOpenPreview = (e) => {
   //     e.preventDefault();
@@ -288,47 +290,47 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   //     //     setTemplateData(data);
   //     //   }
   //     // }
-  //     //   setLoading(false);     
+  //     //   setLoading(false);
   //     // });
   //   };
 
-    // const handleClosePreview = () => {
-    //   setOpenPreview(false);
-    //   // setSelectedTemplate();
-    //   // setTemplateData();
-    // };
-    // const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
-    //   <Grid item xs={12} key={item}>
-    //     <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-    //   </Grid>
-    // ));
+  // const handleClosePreview = () => {
+  //   setOpenPreview(false);
+  //   // setSelectedTemplate();
+  //   // setTemplateData();
+  // };
+  // const skeletonView = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((item) => (
+  //   <Grid item xs={12} key={item}>
+  //     <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
+  //   </Grid>
+  // ));
 
-    // const renderSection = useCallback(
-    //   (card, index) => {
-    //     return (
-    //       <Box
-    //           sx={{
-    //             backgroundColor: '#fff',
-    //             padding: 2,
-    //             borderRadius: 2,
-    //             minWidth: "70%",
-    //             maxWidth: { xs: '100%', md: '80%', lg: '60%' },
-    //             margin: '1rem auto',
-    //             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
-    //           }}
-    //         >
-    //         <DynamicFieldNew
-    //           templateData={templateData}
-    //           content={selectedTemplate}
-    //           preview={true}
-    //           // newTemplate={true}
-    //           // onAddNewTemplate={true}
-    //         />
-    //         </Box>
-    //     );
-    //   },
-    //   [selectedTemplate]
-    // );
+  // const renderSection = useCallback(
+  //   (card, index) => {
+  //     return (
+  //       <Box
+  //           sx={{
+  //             backgroundColor: '#fff',
+  //             padding: 2,
+  //             borderRadius: 2,
+  //             minWidth: "70%",
+  //             maxWidth: { xs: '100%', md: '80%', lg: '60%' },
+  //             margin: '1rem auto',
+  //             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  //           }}
+  //         >
+  //         <DynamicFieldNew
+  //           templateData={templateData}
+  //           content={selectedTemplate}
+  //           preview={true}
+  //           // newTemplate={true}
+  //           // onAddNewTemplate={true}
+  //         />
+  //         </Box>
+  //     );
+  //   },
+  //   [selectedTemplate]
+  // );
   // Extended toggleVisibility function
   const toggleVisibilityTop = () => {
     const scrolled = window.pageYOffset; // Current scroll position
@@ -484,8 +486,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
     });
   };
 
-  console.log(sectionContent,"sectionContent");
-  
+  console.log(sectionContent, 'sectionContent');
 
   const handleSubmitForm = (data) => {
     var qCount = 0;
@@ -588,7 +589,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={2}>     
+        <Grid item xs={12} md={2}>
           <Button
             variant="contained"
             color="primary"

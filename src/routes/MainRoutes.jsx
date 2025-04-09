@@ -455,9 +455,9 @@ const MainRoutes = () => {
   return (
     <>
       {/* Prevent AutoLogout on login route */}
-      {(pathname !== '/' || pathname !== '/password') && <AutoLogout />}
+      {/* {(pathname !== '/' || pathname !== '/password') && <AutoLogout />} */}
       <Routes>
-        {/* home */}  
+        {/* home */}
         {/* <Route path="/" element={<LandingPage />} /> */}
         {/* <Route path="/" element={<LandingPageOutlet />}>
         </Route> */}
