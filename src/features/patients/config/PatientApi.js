@@ -745,7 +745,7 @@ export const MergePatientFile = createAsyncThunk('patient/MergePatientFile', asy
 });
 
 export const GetPatientAdvance = createAsyncThunk('patient/GetPatientAdvance', async (body) => {
-  let result = await AsyncInstance.post(`unallocate-receipt`, body)
+  let result = await AsyncInstance.post(`patient-advance-receipt`, body) //unallocate-receipt -> changed acc. to bagicha sir for patient transfer balance
     .then((response) => {
       return response;
     })

@@ -32,7 +32,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: t('code'),
       sortable: false,
-      selector: (row) => `SER - ${row?.code}` || '',
+      selector: (row) => (row?.bill_type === 'Insurance' ? row?.code || '' : `SER - ${row?.code || ''}` || ''),
     },
     {
       name: t('qty'),

@@ -23,7 +23,7 @@ const PatientFinInfo = () => {
       end_date: '',
       business_unit_id: null,
       paid_status: '',
-      transaction_type: ""
+      transaction_type: '',
     },
   });
 
@@ -35,7 +35,7 @@ const PatientFinInfo = () => {
     start_date: '',
     end_date: '',
     paid_status: '',
-    transaction_type: ''
+    transaction_type: '',
   };
 
   const fetchList = (body) => {
@@ -44,11 +44,11 @@ const PatientFinInfo = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setValue('business_unit_id', watch("business_unit_id") || data?.data[0]);
+          setValue('business_unit_id', watch('business_unit_id') || data?.data[0]);
           dispatch(
             PatientFinantialInfo({
               ...body,
-              business_unit_id: watch("business_unit_id") ? [watch("business_unit_id")?.id] : [data?.data[0]?.id] || [],
+              business_unit_id: watch('business_unit_id') ? [watch('business_unit_id')?.id] : [data?.data[0]?.id] || [],
             })
           )
             .unwrap()
@@ -64,7 +64,7 @@ const PatientFinInfo = () => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    setValue("business_unit_id", buInPatientList[0])
+    setValue('business_unit_id', buInPatientList[0]);
     fetchList(body);
   }, []);
 

@@ -65,7 +65,9 @@ const ApptBillingBulkServices = ({ billType }) => {
       sortable: false,
       grow: '0',
       selector: (row) => {
-        return `SER - ${row?.code || row?.service_information?.code}`;
+        return row?.bill_type === 'Insurance'
+          ? row?.code || row?.service_information?.code || ''
+          : `SER - ${row?.code || row?.service_information?.code || ''}`;
       },
     },
     {

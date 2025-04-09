@@ -222,9 +222,7 @@ const TableApptType = ({ row }) => {
             </Typography>
           }
         >
-          <IconButton size="small">
-            ®
-          </IconButton>
+          <IconButton size="small">®</IconButton>
         </HtmlTooltip>
       )}
       <HtmlTooltip
@@ -472,8 +470,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           navigate(`/patient/update/${row?.patient_id}`);
         }}
       >
-        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
-          } ${row?.patient_information?.family_name || ''}`}
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.middle_name || ''
+        } ${row?.patient_information?.family_name || ''}`}
       </Box>
     );
 
@@ -633,7 +632,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       omit: false,
       cell: (row) => <TableApptType row={row} />,
       selector: (row) => row?.appointment_id,
-      minWidth: "8rem"
+      minWidth: '8rem',
     },
     {
       name: t('service'),
@@ -650,7 +649,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       grow: 4,
       cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.middle_name || ''
         } ${row?.patient_information?.family_name || ''}`,
     },
     {

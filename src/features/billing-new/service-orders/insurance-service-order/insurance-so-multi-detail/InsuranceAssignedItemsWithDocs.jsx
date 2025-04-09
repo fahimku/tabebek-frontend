@@ -103,8 +103,8 @@ const InsStaff = ({ row, index }) => {
     );
   };
 
-  const isDisabled = !soPatient?.patient_id?.assign || soPatient?.patient_id?.expired
-  console.log({isDisabled , soPatient})
+  const isDisabled = !soPatient?.patient_id?.assign || soPatient?.patient_id?.expired;
+  console.log({ isDisabled, soPatient });
 
   return (
     <Box>
@@ -258,7 +258,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-          type: soPatient?.patient_id?.id_type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -288,7 +288,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
     setOpenDelete(true);
     setActionId(index);
   };
-  
+
   return (
     <>
       <Grid container spacing={2}>
@@ -329,7 +329,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
                         type="button"
                         width="7rem"
                         height="2.3rem"
-                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id }
+                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
                         startIcon={<AddIcon />}
                         onClick={() => handleAddserviceBtn(row, index)}
                       />

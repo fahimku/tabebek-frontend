@@ -82,7 +82,8 @@ const PerformaInvoiceHeader = ({ totalRows }) => {
             row?.business_unit_information?.name || '',
             row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
             `${row?.patient_information?.patient_mrn || ''} `,
-            ` ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+            ` ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.middle_name || ''
             } ${row?.patient_information?.family_name || ''} `,
             row?.patient_information?.iqama_id_no || '-',
             row?.patient_information?.country_information?.name,
@@ -96,16 +97,16 @@ const PerformaInvoiceHeader = ({ totalRows }) => {
             row?.net_before_vat || 0,
             row?.cash_invoice_information?.co_insurance || 0,
             row?.cash_invoice_information?.vat_on_co_insurance - row?.cash_invoice_information?.citizen_vat_exemption ||
-            0,
+              0,
             row?.cash_invoice_information?.net_amount || 0,
             row?.actual_type === 'Insurance'
               ? row?.performa_invoice_information?.insurance_receivable
               : row?.credit_invoice_information?.credit_receivable,
             row?.actual_type === 'Insurance'
               ? row?.performa_invoice_information?.vat_on_insurance_receivable -
-              row?.performa_invoice_information?.vat_exemption_insurance_receivable
+                row?.performa_invoice_information?.vat_exemption_insurance_receivable
               : row?.credit_invoice_information?.vat_on_credit_receivable ||
-              0 - row?.credit_invoice_information?.vat_exemption_credit_receivable,
+                0 - row?.credit_invoice_information?.vat_exemption_credit_receivable,
             row?.actual_type === 'Insurance'
               ? row?.performa_invoice_information?.net_insurance_receivable
               : row?.credit_invoice_information
@@ -122,7 +123,7 @@ const PerformaInvoiceHeader = ({ totalRows }) => {
         [
           [
             'No.',
-            "Branch",
+            'Branch',
             'Date',
             'Patient Mrn',
             'Patient Name',
@@ -177,7 +178,8 @@ const PerformaInvoiceHeader = ({ totalRows }) => {
           row?.performa_number ? `PRO - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-',
           row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
           `${row?.patient_information?.patient_mrn || ''} `,
-          ` ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+          ` ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.middle_name || ''
           } ${row?.patient_information?.family_name || ''} `,
           row?.practitioners?.map((i) => i?.staff_information?.name)?.toString(),
           row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-',
@@ -186,7 +188,7 @@ const PerformaInvoiceHeader = ({ totalRows }) => {
           getInvoiceType(row?.invoice_type) === 'Credit'
             ? row?.credit_invoice_information?.credit_receivable
             : // : row?.performa_invoice_information?.insurance_receivable, waheed sir said to change
-            row?.performa_invoice_information?.net_insurance_receivable,
+              row?.performa_invoice_information?.net_insurance_receivable,
           handlePerformaVat(row)?.newVat || '-',
           row?.invoice_status,
         ]);

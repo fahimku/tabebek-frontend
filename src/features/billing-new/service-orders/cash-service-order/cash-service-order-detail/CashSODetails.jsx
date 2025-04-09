@@ -21,10 +21,13 @@ import {
   EmptyLogs,
   handleCashMultiStaffServices,
   handleCashSOReset,
-  handleSOSelectedItems,
   setSOLoading,
 } from '../config/CashServiceOrderSlice';
-import { GetApprovedServiceOrderView, GetRefrralServiceOrder, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
+import {
+  GetApprovedServiceOrderView,
+  GetRefrralServiceOrder,
+  GetSingleServiceOrder,
+} from '../config/CashServiceOrderApi';
 import CashSOMultiDetails from '../cash-so-multi-detail';
 import { toast } from 'react-toastify';
 import { provider_types } from 'src/services/shared/SharedObjects';
@@ -48,7 +51,7 @@ const CashSODetails = () => {
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
-      referral_id: "",
+      referral_id: '',
       cost_center_id: '',
     },
   });
@@ -68,7 +71,7 @@ const CashSODetails = () => {
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || null);
           setValue('expiry_date', newObj?.expiry_date || null);
-          setValue('create_time', ctime || "");
+          setValue('create_time', ctime || '');
           setValue('customer_id', newObj?.cusotmers[0]?.customer_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
@@ -84,7 +87,7 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
-                    type: newObj?.patient_information?.id_type
+                    type: newObj?.patient_information?.id_type,
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -100,11 +103,10 @@ const CashSODetails = () => {
             };
             const billArr = [];
             newObj?.bill_services?.forEach((i) => {
-              if (i?.type === "Package" && i?.staff_id?.length > 0) {
+              if (i?.type === 'Package' && i?.staff_id?.length > 0) {
                 billArr.push(i);
-              } else if (i?.type === "Service" && i?.staff_id == docItem?.staff_id) {
+              } else if (i?.type === 'Service' && i?.staff_id == docItem?.staff_id) {
                 billArr.push(i);
-
               }
             });
             var obj = {
@@ -141,7 +143,6 @@ const CashSODetails = () => {
   };
 
   const handleReferralApi = (rId) => {
-
     dispatch(GetRefrralServiceOrder(rId))
       .unwrap()
       .then(({ data }) => {
@@ -181,13 +182,11 @@ const CashSODetails = () => {
             vat: totalVat,
             vat_exemption: totalVatExemption,
             tax: 15,
-            net_amount: totalBeforeVat + totalVat
+            net_amount: totalBeforeVat + totalVat,
           };
-
 
           // Dispatch the updated object
           dispatch(handlePrintObjectServiceOrderView(newObj));
-
 
           var cdate = newObj?.referral_date?.split(' ')[0];
           var ctime = newObj?.referral_date?.split(' ')[1];
@@ -200,7 +199,7 @@ const CashSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('comment', '');
-          newObj?.referral_id && setValue("referral_id", newObj?.referral_id || "")
+          newObj?.referral_id && setValue('referral_id', newObj?.referral_id || '');
 
           dispatch(
             handleSOPatient({
@@ -211,8 +210,7 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
-                    type: newObj?.patient_information?.id_type
-
+                    type: newObj?.patient_information?.id_type,
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -222,7 +220,7 @@ const CashSODetails = () => {
           const findSp = {
             ...newObj?.speciality_information,
             speciality_name: newObj?.speciality_information?.name,
-          }
+          };
           const billArr = [];
           newObj?.services?.forEach((service) => {
             const gross_amount = service.price * service.quantity;
@@ -238,28 +236,26 @@ const CashSODetails = () => {
               vat: vat,
               vat_exemption: isVatExempt ? vat : 0, // Full VAT exemption if ID type matches
               tax: 15, // Static value as per requirement
-              bill_type: "Cash", // Static value as per requirement
-              net_amount: isVatExempt ? before_vat : before_vat + vat
+              bill_type: 'Cash', // Static value as per requirement
+              net_amount: isVatExempt ? before_vat : before_vat + vat,
             };
 
             billArr.push(modifiedService);
           });
-
 
           // console.log(billArr);
           var obj = {
             staff_id: newObj?.to_staff_information || '',
             staff_type: {
               id: 1,
-              title: "Primary provider",
-              value: "primary"
+              title: 'Primary provider',
+              value: 'primary',
             },
             specialty_id: findSp,
             sub_specialty_id: newObj?.sub_speciality_information,
             spList: [],
             srAndPkgList: billArr,
           };
-
 
           finalList = [...finalList, obj];
           var fValue = {
@@ -281,7 +277,7 @@ const CashSODetails = () => {
             })
           );
           handleIsMultipleData(newObj);
-        };
+        }
         // console.log(newObj);
         dispatch(setSOLoading(false));
       });
@@ -363,7 +359,7 @@ const CashSODetails = () => {
                     handleCashMultiStaffServices({
                       check: 'CASH_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
-                      type: newObj?.patient_information?.id_type
+                      type: newObj?.patient_information?.id_type,
                     })
                   );
                   dispatch(setSOLoading(false));
@@ -373,14 +369,11 @@ const CashSODetails = () => {
               });
           });
           if (state?.isAmendSO) dispatch(EmptyLogs());
-
         } else {
           dispatch(setSOLoading(false));
-
         }
       });
   };
-
 
   const handleSODraft = (dId) => {
     dispatch(GetSingleServiceOrder(dId))
@@ -389,7 +382,7 @@ const CashSODetails = () => {
         if (data?.success) {
           const newObj = data?.data;
 
-          console.log({ newObj })
+          console.log({ newObj });
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
@@ -411,8 +404,7 @@ const CashSODetails = () => {
                     ...newObj?.patient_information,
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
-                    type: newObj?.patient_information?.id_type
-
+                    type: newObj?.patient_information?.id_type,
                   } || '',
                 so_type: newObj?.so_section,
               },
@@ -426,8 +418,6 @@ const CashSODetails = () => {
         }
       });
   };
-
-
 
   useEffect(() => {
     reset();

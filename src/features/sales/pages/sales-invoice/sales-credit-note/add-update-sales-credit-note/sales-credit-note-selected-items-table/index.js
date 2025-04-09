@@ -383,18 +383,18 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
       omit: false,
       selector: (row) => fNumber(row?.vat_amount) || 0,
     },
-    {
-      name: t('Ins. Share'),
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.credit_insurance_share) || 0,
-    },
-    {
-      name: t('Ins. Vat Amt.'),
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.ins_credit_vat_amount) || 0,
-    },
+    // {
+    //   name: t('Ins. Share'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => fNumber(row?.credit_insurance_share) || 0,
+    // },
+    // {
+    //   name: t('Ins. Vat Amt.'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => fNumber(row?.ins_credit_vat_amount) || 0,
+    // },
     {
       name: t('Net Amt.'),
       sortable: false,

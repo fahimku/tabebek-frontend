@@ -246,12 +246,11 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // Commented by bagicha sir
+        // Commented acc. to bagicha sir
         // var tableLastAmt = data?.data[data?.data?.length - 1];
         // state.patientTransferAmt = tableLastAmt?.test_balance || 0;
         state.patientTransferAmt = data?.patient_information?.advance_amount || 0; // new value said by bagicha sir
         state.patientBalanceForward = data?.balance_forward;
-        console.log({ data });
         var arr = [];
         var cTotal = 0;
         data?.data?.forEach((item) => {
