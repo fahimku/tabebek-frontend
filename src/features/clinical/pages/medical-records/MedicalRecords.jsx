@@ -188,6 +188,7 @@ const MedicalRecords = ({ close }) => {
   }, []);
 
   const handlePreviousVisitPrint = (item) => {
+    setPrintData(null)
     setOpen(item?.id);
     setShow(null);
     // dispatch(getPrintClinicalNote(item?.id))
@@ -397,6 +398,7 @@ const MedicalRecords = ({ close }) => {
                   )} */}
             <InvoiceNewToolbar
               handleOpen={() => {
+                setPrintData(null)
                 setShow(null);
                 dispatch(getPrintMedicalRecord(row.id))
                   .unwrap()
