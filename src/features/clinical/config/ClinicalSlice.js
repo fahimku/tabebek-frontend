@@ -401,12 +401,17 @@ const ClinicalSlice = createSlice({
       if (type === 'add') {
         state.allergies = [...state.allergies, item];
       } else if (type === 'remove') {
-        const newArr = state.allergies?.filter((item) => item?.title !== title);
+        const newArr = state.allergies?.filter((_, index) => index !== payload?.index);
         state.allergies = newArr;
+      } else if (type === 'update') {
+        state.allergies[payload?.index] = payload?.item;
       }
     },
     handleFilterObj: (state, { payload }) => {
       state.filterObj[payload.check] = payload.value;
+    },
+    handleResetFilter: (state, { payload }) => {
+      state.filterObj = payload?.filters;
     },
     handleMedicalHistory: (state, { payload }) => {
       const { name, newValue, type } = payload;
@@ -1299,6 +1304,7 @@ export const {
   handleChangeDocument,
   handleReferralServicesAndPackages,
   handleReferralObject,
+  handleResetFilter,
   handleFilterObj,
 } = ClinicalSlice.actions;
 

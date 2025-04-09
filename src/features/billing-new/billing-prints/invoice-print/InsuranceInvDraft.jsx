@@ -59,7 +59,7 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                 {/* Draft Invoice - {invoice?.draft_number || ''} */}
                 Simplified Tax Invoice
               </Text>
-              {invoice?.invoice_status && (
+              {/* {invoice?.invoice_status && (
                 <View style={[
                   {
                     backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
@@ -77,7 +77,7 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
                     {invoice?.invoice_status}
                   </Text>
                 </View>
-              )}
+              )} */}
             </View>
             <View>
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>

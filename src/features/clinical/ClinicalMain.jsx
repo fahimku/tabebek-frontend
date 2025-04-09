@@ -35,7 +35,7 @@ import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
-import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
+import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj, handleResetFilter } from './config/ClinicalSlice';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -64,6 +64,7 @@ import Person2Icon from '@mui/icons-material/Person2';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleSearchApptFilters } from '../schedules/pages/appointments/config/AppointmentSlice';
 import { debounceFunc } from 'src/constants/helper';
+import ClinicalHeader from "./ClinicalHeader"
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -130,6 +131,7 @@ const ClinicalMain = () => {
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const [showFilters, setShowFilters] = useState(true)
 
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
@@ -281,7 +283,7 @@ const ClinicalMain = () => {
       value: '',
     });
     handleFilter({
-      value: '',
+      value: 'Total Patients',
       check: 'appointment_status',
     });
     handleFilter({
@@ -485,9 +487,11 @@ const ClinicalMain = () => {
   console.log(aptClinicList, "aptClinicList");
 
 
+
   return (
     <>
-      <Grid container spacing={2}>
+      <ClinicalHeader handleRefresh={handleReferesh} setShowFilters={setShowFilters} showFilters={showFilters} />
+      {showFilters && <Grid container spacing={2}>
         {aptClinicList?.count?.map((item) => {
           return (
             <Grid
@@ -517,7 +521,7 @@ const ClinicalMain = () => {
             </Grid>
           );
         })}
-      </Grid>
+      </Grid>}
       <Box sx={boxWrapper}>
         {/* <Button
           onClick={() => {
@@ -546,51 +550,52 @@ const ClinicalMain = () => {
         </Grid>
 
         <Grid container spacing={2} marginTop ref={clinicalRef}>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <Autocomplete
-              size="small"
-              id="staff_id"
-              disableClearable
-              options={calendarStaffList}
-              getOptionLabel={(option) => option?.name || ''}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              value={filterObj?.staff_id || ''}
-              onChange={(_, data) => handleDoctorChange(data)}
-              inputValue={staff}
-              onInputChange={(_, value) => setStaff(value)}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  id="staff_id"
-                  label={t('practitioner')}
-                  placeholder={t('choose')}
-                  focused
-                  variant="outlined"
-                />
-              )}
-            />
-          </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            {/* <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} /> */}
-            <MuiAutoComplete
-              name="patient_id"
-              label={t('patient_name')}
-              placeholder={t('search_patient_by_placeholder')}
-              list={aptPatientsList}
-              inputValue={searchApptFilterObj?.patient_id}
-              getOptionLabel={(option) => option?.name || ''}
-              onInputChange={(newValue) => handlePatientSearch(newValue)}
-              handleKeyDown={handleKeyDown}
-              changehandler={(newValue) => handlePatient(newValue)}
-              //   handleKeyDown={(e) => handleSearchKeyDown(e)}
-              endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          {/* <Grid item xs={12} md={6} lg={3} xl={2}>
+          {showFilters && <>
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+              <Autocomplete
+                size="small"
+                id="staff_id"
+                disableClearable
+                options={calendarStaffList}
+                getOptionLabel={(option) => option?.name || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                value={filterObj?.staff_id || ''}
+                onChange={(_, data) => handleDoctorChange(data)}
+                inputValue={staff}
+                onInputChange={(_, value) => setStaff(value)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    id="staff_id"
+                    label={t('practitioner')}
+                    placeholder={t('choose')}
+                    focused
+                    variant="outlined"
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+              {/* <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} /> */}
+              <MuiAutoComplete
+                name="patient_id"
+                label={t('patient_name')}
+                placeholder={t('search_patient_by_placeholder')}
+                list={aptPatientsList}
+                inputValue={searchApptFilterObj?.patient_id}
+                getOptionLabel={(option) => option?.name || ''}
+                onInputChange={(newValue) => handlePatientSearch(newValue)}
+                handleKeyDown={handleKeyDown}
+                changehandler={(newValue) => handlePatient(newValue)}
+                //   handleKeyDown={(e) => handleSearchKeyDown(e)}
+                endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            {/* <Grid item xs={12} md={6} lg={3} xl={2}>
             <Autocomplete
               id="appointment_status"
               size="small"
@@ -616,46 +621,48 @@ const ClinicalMain = () => {
               )}
             />
           </Grid> */}
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <CustomDatePicker
-              label={t('Start Date')}
-              selected={filterObj?.start_date}
-              onChange={(date) => {
-                handleStartDate(date);
-              }}
-            />
-          </Grid>
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+              <CustomDatePicker
+                label={t('Start Date')}
+                selected={filterObj?.start_date}
+                onChange={(date) => {
+                  handleStartDate(date);
+                }}
+              />
+            </Grid>
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <CustomDatePicker
-              label={t('End Date')}
-              selected={filterObj?.end_date}
-              // minDate={filterObj?.start_date}
-              onChange={(date) => {
-                handleEndDate(date);
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+              <CustomDatePicker
+                label={t('End Date')}
+                selected={filterObj?.end_date}
+                // minDate={filterObj?.start_date}
+                onChange={(date) => {
+                  handleEndDate(date);
+                }}
+              />
+            </Grid>
+            <Grid
+              item
+              xs={12}
+              md={4}
+              lg={3}
+              xl={2}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
               }}
-            />
-          </Grid>
-          <Grid
-            item
-            xs={12}
-            md={4}
-            lg={3}
-            xl={2}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <MuiSubmitBtn
-              disabled={filterObj.staff_id?.id ? false : true}
-              text={t('filters')}
-              onClick={() => handleClinicalFilter()}
-            />
-            {/* <IconButton onClick={() => handleReferesh()}>
+            >
+              <MuiSubmitBtn
+                disabled={filterObj.staff_id?.id ? false : true}
+                text={t('filters')}
+                onClick={() => handleClinicalFilter()}
+              />
+              {/* <IconButton onClick={() => handleReferesh()}>
               <RefreshIcon />
             </IconButton> */}
-          </Grid>
+            </Grid>
+          </>}
+
           <Grid item xs={12} md={12}>
             {aptClinicList?.data ? (
               <>
