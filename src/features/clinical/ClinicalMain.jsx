@@ -165,9 +165,9 @@ const ClinicalMain = () => {
     appointment_status: filterObj?.appointment_status?.id || '',
     start_point: 0,
     limit: rowsPerPage1,
-  };  
+  };
 
-  console.log(filterObj,"filterObj");
+  console.log(filterObj, "filterObj");
 
   useEffect(() => {
     if (isNotify) {
@@ -184,8 +184,8 @@ const ClinicalMain = () => {
         .then(({ data }) => {
           if (data?.success) {
             const findOne = data?.data?.find((i) => i?.id === userData?.id);
-            console.log(findOne,"findOne");
-            if(findOne) {
+            console.log(findOne, "findOne");
+            if (findOne) {
               body.staff_id = findOne?.id || null;
               handleFilter({
                 value: findOne,
@@ -387,6 +387,10 @@ const ClinicalMain = () => {
     };
   }, []);
 
+  useEffect(() => {
+    handleClinicalFilter()
+  }, [])
+
   const TableApptType = ({ row }) => {
     const dispatch = useDispatch();
     const handleViewAppt = () => {
@@ -478,8 +482,8 @@ const ClinicalMain = () => {
     });
   };
 
-  console.log(aptClinicList,"aptClinicList");
-  
+  console.log(aptClinicList, "aptClinicList");
+
 
   return (
     <>
@@ -643,11 +647,11 @@ const ClinicalMain = () => {
               alignItems: 'center',
             }}
           >
-            <MuiSubmitBtn 
+            <MuiSubmitBtn
               disabled={filterObj.staff_id?.id ? false : true}
-              text={t('filters')} 
+              text={t('filters')}
               onClick={() => handleClinicalFilter()}
-             />
+            />
             {/* <IconButton onClick={() => handleReferesh()}>
               <RefreshIcon />
             </IconButton> */}
@@ -797,13 +801,13 @@ const ClinicalMain = () => {
                   })}
                 </MuiTable>
                 {aptClinicList?.data &&
-                <MuiPagination
-                  page={page1}
-                  rowsPerPage={rowsPerPage1}
-                  setPage={(newValue) => handlePage1(newValue)}
-                  setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
-                  count={aptClinicList?.total_rows}
-                />
+                  <MuiPagination
+                    page={page1}
+                    rowsPerPage={rowsPerPage1}
+                    setPage={(newValue) => handlePage1(newValue)}
+                    setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
+                    count={aptClinicList?.total_rows}
+                  />
                 }
               </>
             ) : (

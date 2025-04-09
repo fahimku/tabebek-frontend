@@ -127,38 +127,37 @@ const CreditSOHeaderAction = () => {
 
   return (
     <Box display="flex" alignItems="center">
-      {isDraftPrint && (
-        <>
-          <Stack direction="row" justifyContent="center" spacing={1.5}>
-            <IconButton
-              onClick={() => handleSOPreview()}
-              sx={{
-                ':hover': {
-                  color: (t) => t.palette.primary.main,
-                },
-              }}
-            >
-              <LocalPrintshopTwoToneIcon />
-            </IconButton>
-          </Stack>
-          {printableObj && openPrint && (
-            <PrintComponent
-              text={'Credit Service Order'}
-              onPrintOpen={() => {
-                setOpenPrint(false);
-                setPrintableObj(null);
-              }}
-              child={
-                <CreditSODraftPrint
-                  printObj={printableObj}
-                  footerTotalObj={creditSOFooterObj}
-                  printedName={userData?.name}
-                />
-              }
-            />
-          )}
-        </>
-      )}
+      <>
+        <Stack direction="row" justifyContent="center" spacing={1.5}>
+          <IconButton
+            onClick={() => handleSOPreview()}
+            sx={{
+              ':hover': {
+                color: (t) => t.palette.primary.main,
+              },
+            }}
+          >
+            <LocalPrintshopTwoToneIcon />
+          </IconButton>
+        </Stack>
+        {printableObj && openPrint && (
+          <PrintComponent
+            text={'Credit Service Order'}
+            onPrintOpen={() => {
+              setOpenPrint(false);
+              setPrintableObj(null);
+            }}
+            child={
+              <CreditSODraftPrint
+                printObj={printableObj}
+                footerTotalObj={creditSOFooterObj}
+                printedName={userData?.name}
+              />
+            }
+          />
+        )}
+      </>
+
       {/* {isApprovePrint && (
         <>
           <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -197,13 +196,12 @@ const CreditSOHeaderAction = () => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
-          {isInvCreate && (
-            setting?.create_invoice_from_service_order ? <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem> : <Tooltip title="This permission is closed by admin" >
-              <span>
-                <MenuItem disabled={true} >{t('create_invoice')}</MenuItem>
-              </span>
-            </Tooltip>
-          )}
+          {isInvCreate && setting?.create_invoice_from_service_order && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {isInvCreate && !setting?.create_invoice_from_service_order && <Tooltip title="This permission is closed by admin" >
+            <span>
+              <MenuItem disabled={true} >Create Invoice</MenuItem>
+            </span>
+          </Tooltip>}
           {isCancelSO && (
             <CreditSOCancelModal
               selectedId={singleCreditSOObj?.id}

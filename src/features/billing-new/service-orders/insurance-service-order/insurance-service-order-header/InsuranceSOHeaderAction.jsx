@@ -160,7 +160,13 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
-          {isInvCreate && setting?.create_invoice_from_service_order ? <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem> : <Tooltip title="This permission is closed by admin" >
+          {/* {isInvCreate && setting?.create_invoice_from_service_order ? <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem> : <Tooltip title="This permission is closed by admin" >
+            <span>
+              <MenuItem disabled={true} >Create Invoice</MenuItem>
+            </span>
+          </Tooltip>} */}
+          {isInvCreate && setting?.create_invoice_from_service_order && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {isInvCreate && !setting?.create_invoice_from_service_order && <Tooltip title="This permission is closed by admin" >
             <span>
               <MenuItem disabled={true} >Create Invoice</MenuItem>
             </span>

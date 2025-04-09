@@ -238,9 +238,10 @@ const CashSOHeaderAction = ({ setValue, currentTab }) => {
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
-          {isInvCreate && setting?.create_invoice_from_service_order ? <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem> : <Tooltip title="This permission is closed by admin" >
+          {isInvCreate && setting?.create_invoice_from_service_order && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {isInvCreate && !setting?.create_invoice_from_service_order && <Tooltip title="This permission is closed by admin" >
             <span>
-              <MenuItem disabled={true} >{t('create_invoice')}</MenuItem>
+              <MenuItem disabled={true} >Create Invoice</MenuItem>
             </span>
           </Tooltip>}
           {isReturnSO && <MenuItem onClick={() => ReturnSO()}>{t('Return')}</MenuItem>}

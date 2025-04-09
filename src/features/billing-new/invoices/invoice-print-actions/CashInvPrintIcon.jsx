@@ -9,16 +9,18 @@ import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPri
 import { AppearDraftInv, ApproveInvPdf } from '../cash-invoice/config/CashInvoiceApi';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { t } from 'i18next';
+import Loading from 'src/components/Loading';
 
 const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-
+  const [loading, setLoading] = useState(false);
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
   const [openPrint, setOpenPrint] = useState(false);
 
   const handleDraftPreview = () => {
+    setLoading(true);
     dispatch(AppearDraftInv(id))
       .unwrap()
       .then(({ data }) => {
@@ -34,20 +36,27 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               fObj: footerObj,
             });
             setOpenPrint(true);
+            setLoading(false);
           }, 1000); // 1 second delay
+        } else {
+          setLoading(false)
         }
       });
   };
 
   const handleApprovePreview = () => {
+    setLoading(true);
     dispatch(ApproveInvPdf(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setTimeout(() => {
             setPrintAbleInvoice(data?.data);
+            setLoading(false);
             setOpenPrint(true);
           }, 1000); // 1 second delay
+        } else {
+          setLoading(false)
         }
       });
   };
@@ -63,7 +72,7 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -98,7 +107,7 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>

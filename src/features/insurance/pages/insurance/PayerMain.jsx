@@ -17,17 +17,35 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import InsuranceArchivedTab from './insurance-archived-table';
 import { handleResetFilters } from './config/InsuranceSlice';
+import { GetInsuranceCompanies } from './config/InsuranceApi';
 
 const PayerMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { insuranceCompaniesList } = useSelector((state) => state.InsuranceSlice);
+  const { insuranceCompaniesList, payersFilters } = useSelector((state) => state.InsuranceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies, insurance_policies } = roleHasPermissionList;
 
   const [show1, setShow1] = useState(false);
   const [isShow, setIsShow] = useState(true);
   const [menu1, setMenu1] = useState(null);
+
+  const handleReset = () => {
+    console.log("text")
+    dispatch(handleResetFilters());
+    dispatch(GetInsuranceCompanies({
+      start_point: 0,
+      limit: 10,
+      company_type:
+        payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
+      status: payersFilters?.status || '',
+      code: payersFilters?.code || '',
+      customer_type: '',
+      tpa_id: payersFilters?.tpa_id?.insurance_information?.id || '',
+      customer_id: payersFilters?.customer_id?.id || '',
+    }))
+
+  }
 
   return (
     <>
@@ -47,7 +65,7 @@ const PayerMain = () => {
           >
             <FilterAltIcon />
           </IconButton>
-          <IconButton onClick={() => dispatch(handleResetFilters())}>
+          <IconButton onClick={handleReset}>
             <FilterAltOffIcon />
           </IconButton>
           {insurance_companies?.add && (

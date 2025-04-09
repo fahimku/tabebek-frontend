@@ -220,11 +220,14 @@ export default function InvoiceSoapNotes({
   printedName,
   show_only_added_clinical_notes,
 }) {
-    const reactQuillRef = useRef(null);
+  const reactQuillRef = useRef(null);
 
-    console.log(data,"data");
-    
-  
+  console.log(data, "data");
+  // Helper function to check valid content
+  const isValidSOAP = (html) =>
+    html && html !== "<p><br></p>" && html !== "<p class=\"ql-align-right\"><br></p>";
+
+
   // const PrintView = (
   //   <>
   //     {!data?.plan_soap &&
@@ -354,188 +357,142 @@ export default function InvoiceSoapNotes({
   const PrintView = (
     <>
       <>
-      {!data?.plan_soap &&
-      !data?.subjective_soap &&
-      !data?.objective_soap &&
-      !data?.assessment_soap &&
-      !show_only_added_clinical_notes ? (
-        <></>
-      ) : (
-        <>
-          {/* Header Section */}
-          <Box sx={{ mt: 2, mb: 2 }}>
-            <Typography
-             sx={{
-              fontSize: 17,
-              fontWeight: '500',
-              backgroundColor: '#f0f0f0',
-              padding: '7px',
-            }}
-            >
-              {isPrintAll && `${index}-`} SOAP NOTES
-            </Typography>
-          </Box>
-
-          {/* Content Section */}
-          {data?.subjective_soap && 
-          (data?.subjective_soap !== "<p><br></p>" && data?.subjective_soap !== "<p class=\"ql-align-right\"><br></p>") && 
+        {!data?.plan_soap &&
+          !data?.subjective_soap &&
+          !data?.objective_soap &&
+          !data?.assessment_soap &&
           !show_only_added_clinical_notes ? (
-            <Box
-              sx={{
-                mb: 2,
-              }}
-            >
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Subjective / <span style={{ color: '#69788f' }}>ملاحظة ذاتية</span></Typography>
-              <StyledQuillWrapper>
-                <ReactQuill
-                  name="title"
-                  ref={reactQuillRef}
-                  style={{ width: "100%" }}
-                  id={`Subjective-title`}
-                  value={data?.subjective_soap}
-                  readOnly={true}
-                  modules={{ toolbar: false }} 
-                  sx={{
-                    direction: "ltr",
-                  }}
-                />
-              </StyledQuillWrapper>
-          
-            </Box>
-          ) : (
+          <></>
+        ) : (
           <>
-            <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Subjective / <span style={{ color: '#69788f' }}>ملاحظة ذاتية</span></Typography>
-              <Box
-                  sx={{
-                    border: '1px dashed #cccccc',
-                    padding: "10px",
-                    marginBottom: "10px",
-                  }}
-                >
-              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
+            {/* Header Section */}
+            <Box sx={{ mt: 2, mb: 2 }}>
+              <Typography
+                sx={{
+                  fontSize: 17,
+                  fontWeight: '500',
+                  backgroundColor: '#f0f0f0',
+                  padding: '7px',
+                }}
+              >
+                {isPrintAll && `${index}-`} SOAP NOTES
+              </Typography>
             </Box>
-          </>
-          )}
 
-          {data?.objective_soap && 
-          (data?.objective_soap !== "<p><br></p>" && data?.objective_soap !== "<p class=\"ql-align-right\"><br></p>") && 
-          !show_only_added_clinical_notes ? (
-            <Box
-              sx={{
-                mb: 2,
-              }}
-            >
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Objective / <span style={{ color: '#69788f' }}>ملاحظة موضوعية</span></Typography>
-              <StyledQuillWrapper>
-                <ReactQuill
-                  name="title"
-                  ref={reactQuillRef}
-                  style={{ width: "100%" }}
-                  id={`objective_soap-title`}
-                  value={data?.objective_soap}
-                  readOnly={true}
-                  modules={{ toolbar: false }} 
-                  sx={{
-                    direction: "ltr",
-                  }}
-                />
-              </StyledQuillWrapper>
-            </Box>
-          ) : (
-          <>
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Objective / <span style={{ color: '#69788f' }}>ملاحظة موضوعية</span></Typography>
-              <Box
-                  sx={{
-                    border: '1px dashed #cccccc',
-                    padding: "10px",
-                    marginBottom: "10px",
-                  }}
-                >
-              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
-            </Box>
-          </>
-          )}
+            Content Section
 
-          {data?.assessment_soap && 
-          (data?.assessment_soap !== "<p><br></p>" && data?.assessment_soap !== "<p class=\"ql-align-right\"><br></p>") && 
-          !show_only_added_clinical_notes ? (
-            <Box
-              sx={{
-                mb: 2,
-              }}
-            >
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Assessment / <span style={{ color: '#69788f' }}>ملاحظة التقييم</span></Typography>
-              <StyledQuillWrapper>
-                <ReactQuill
-                  name="title"
-                  ref={reactQuillRef}
-                  style={{ width: "100%" }}
-                  id={`assessment_soap-title`}
-                  value={data?.assessment_soap}
-                  readOnly={true}
-                  modules={{ toolbar: false }} 
-                  sx={{
-                    direction: "ltr",
-                  }}
-                />
-              </StyledQuillWrapper>
-            </Box>
-          ) : (
-          <>
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Assessment / <span style={{ color: '#69788f' }}>ملاحظة التقييم</span></Typography>
-              <Box
-                  sx={{
-                    border: '1px dashed #cccccc',
-                    padding: "10px",
-                    marginBottom: "10px",
-                  }}
-                >
-              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
-            </Box>
-          </>
-          )}
 
-          {data?.plan_soap && 
-          (data?.plan_soap !== "<p><br></p>" && data?.plan_soap !== "<p class=\"ql-align-right\"><br></p>") && 
-          !show_only_added_clinical_notes ? (
-            <Box
-              sx={{
-                mb: 2,
-              }}
-            >
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Plan / <span style={{ color: '#69788f' }}>ملاحظة الخطة</span></Typography>
-              <StyledQuillWrapper>
-                <ReactQuill
-                  name="title"
-                  ref={reactQuillRef}
-                  style={{ width: "100%" }}
-                  id={`plan_soap-title`}
-                  value={data?.plan_soap}
-                  readOnly={true}
-                  modules={{ toolbar: false }} 
-                  sx={{
-                    direction: "ltr",
-                  }}
-                />
-              </StyledQuillWrapper>
-            </Box>
-          ) : (
-          <>
-              <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Plan / <span style={{ color: '#69788f' }}>ملاحظة الخطة</span></Typography>
-              <Box
-                  sx={{
-                    border: '1px dashed #cccccc',
-                    padding: "10px",
-                    marginBottom: "10px",
-                  }}
-                >
-              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
-            </Box>
+            {(!show_only_added_clinical_notes ? isValidSOAP(data?.subjective_soap) : true) && (
+              <Box sx={{ mb: 2 }}>
+                <Typography style={{ fontWeight: '500', fontSize: "14px" }}>
+                  Subjective / <span style={{ color: '#69788f' }}>ملاحظة ذاتية</span>
+                </Typography>
+                {isValidSOAP(data?.subjective_soap) ? (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={data?.subjective_soap || ""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                ) : (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                )}
+              </Box>
+            )}
+
+            {(!show_only_added_clinical_notes ? isValidSOAP(data?.objective_soap) : true) && (
+              <Box sx={{ mb: 2 }}>
+                <Typography style={{ fontWeight: '500', fontSize: "14px" }}>
+                  Objective / <span style={{ color: '#69788f' }}>ملاحظة موضوعية</span>
+                </Typography>
+                {isValidSOAP(data?.objective_soap) ? (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={data?.objective_soap || ""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                ) : (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                )}
+              </Box>
+            )}
+
+
+            {(!show_only_added_clinical_notes ? isValidSOAP(data?.assessment_soap) : true) && (
+              <Box sx={{ mb: 2 }}>
+                <Typography style={{ fontWeight: '500', fontSize: "14px" }}>
+                  Assessment / <span style={{ color: '#69788f' }}>ملاحظة التقييم</span>
+                </Typography>
+                {isValidSOAP(data?.assessment_soap) ? (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={data?.assessment_soap || ""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                ) : (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                )}
+              </Box>
+            )}
+
+            {(!show_only_added_clinical_notes ? isValidSOAP(data?.plan_soap) : true) && (
+              <Box sx={{ mb: 2 }}>
+                <Typography style={{ fontWeight: '500', fontSize: "14px" }}>
+                  Plan / <span style={{ color: '#69788f' }}>ملاحظة الخطة</span>
+                </Typography>
+                {isValidSOAP(data?.plan_soap) ? (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={data?.plan_soap || ""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                ) : (
+                  <StyledQuillWrapper>
+                    <ReactQuill
+                      value={""}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      style={{ width: "100%", direction: "ltr" }}
+                    />
+                  </StyledQuillWrapper>
+                )}
+              </Box>
+            )}
           </>
-          )}
-        </>
-      )}
-    </>
+        )}
+      </>
     </>
   )
   return isPrintAll ? (

@@ -365,6 +365,8 @@ const PolicyMain = () => {
     fetchList(loginBusinessUnit);
   }, []);
 
+
+
   const fetchList = (BuID) => {
     setLoading(true);
 
@@ -376,6 +378,32 @@ const PolicyMain = () => {
         setLoading(false);
       });
   };
+
+  const handleReset = () => {
+    const filter = {
+      status: '',
+      search: '',
+      code: '',
+      type: '',
+      insruance_id: '',
+      business_unit_id: loginBusinessUnit,
+      sort_column: 'code', // static
+      sort_type: 'asc', // static
+    };
+    dispatch(resetPolicyFilters({
+      filter
+    }));
+    pBody.code = filter?.code;
+    pBody.insruance_id = filter?.insruance_id;
+    pBody.limit = 10;
+    pBody.start_point = 0;
+    pBody.search = filter?.search;
+    pBody.sort_column = filter?.sort_column;
+    pBody.sort_type = filter?.sort_type;
+    pBody.status = filter?.status;
+    pBody.type = filter?.type;
+    fetchList()
+  }
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -448,7 +476,7 @@ const PolicyMain = () => {
               </Typography>
             }
           >
-            <IconButton onClick={() => dispatch(resetPolicyFilters())}>
+            <IconButton onClick={handleReset}>
               <FilterAltOffIcon />
             </IconButton>
           </HtmlTooltip>

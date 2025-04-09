@@ -78,7 +78,7 @@ export default function CashDraft({ invoice, printedName }) {
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
             </View>
           </View>
-          <Image source={buInfo?.image} style={{ height: 70 }} alt="sdfsdg" />
+          {buInfo && < Image source={buInfo?.image} style={{ height: 70 }} alt="sdfsdg" />}
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>

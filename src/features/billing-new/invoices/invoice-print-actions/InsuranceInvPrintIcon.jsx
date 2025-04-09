@@ -9,6 +9,7 @@ import { invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
 import InsuranceInvDraft from '../../billing-prints/invoice-print/InsuranceInvDraft';
 import InsuranceInvApproved from '../../billing-prints/invoice-print/InsuranceInvApproved';
 import { t } from 'i18next';
+import Loading from 'src/components/Loading';
 
 const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   const dispatch = useDispatch();
@@ -16,8 +17,10 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
   const [openPrint, setOpenPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleDraftPreview = () => {
+    setLoading(true);
     dispatch(AppearDraftInv(id))
       .unwrap()
       .then(({ data }) => {
@@ -75,12 +78,16 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               fObj: footerObj,
             });
             setOpenPrint(true);
+            setLoading(false);
           }, 1000); // 1 second delay
+        } else {
+          setLoading(false)
         }
       });
   };
 
   const handleApprovePreview = () => {
+    setLoading(true)
     dispatch(ApproveInvPdf(id))
       .unwrap()
       .then(({ data }) => {
@@ -88,7 +95,10 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
           setTimeout(() => {
             setPrintAbleInvoice(data?.data);
             setOpenPrint(true);
+            setLoading(false);
           }, 1000); // 1 second delay
+        } else {
+          setLoading(false);
         }
       });
   };
@@ -102,7 +112,7 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -137,7 +147,7 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>

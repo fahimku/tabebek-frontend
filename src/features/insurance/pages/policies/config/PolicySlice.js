@@ -1,6 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
+const filter = {
+  status: '',
+  search: '',
+  code: '',
+  type: '',
+  insruance_id: '',
+  business_unit_id: '',
+  sort_column: 'code', // static
+  sort_type: 'asc', // static
+};
+
 const PolicySlice = createSlice({
   name: 'policy',
   initialState: {
@@ -14,16 +25,7 @@ const PolicySlice = createSlice({
     selectedPolicyPackagesList: [],
     policyClassList: [],
     singlePolicyClass: {},
-    policyFilters: {
-      status: '',
-      search: '',
-      code: '',
-      type: '',
-      insruance_id: '',
-      business_unit_id: '',
-      sort_column: 'code', // static
-      sort_type: 'asc', // static
-    },
+    policyFilters: filter,
   },
   reducers: {
     handlePolicyFilters: (state, { payload }) => {
@@ -31,16 +33,7 @@ const PolicySlice = createSlice({
     },
 
     resetPolicyFilters: (state, { payload }) => {
-      state.policyFilters = {
-        status: '',
-        search: '',
-        code: '',
-        type: '',
-        insruance_id: '',
-        business_unit_id: '',
-        sort_column: 'code', // static
-        sort_type: 'asc', // static
-      };
+      state.policyFilters = payload?.filter;
     },
 
     HandlePolicyServices: (state, { payload }) => {
