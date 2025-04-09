@@ -1,4 +1,4 @@
-import { Grid, IconButton, MenuItem } from '@mui/material';
+import { Grid, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import MuiSelect from '../../../../../../components/form/MuiSelect';
 import { useForm } from 'react-hook-form';
@@ -13,7 +13,9 @@ import DataTable from 'react-data-table-component';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { Delete, Edit, MoreVert } from '@mui/icons-material';
+import DropDown from 'src/components/ui/DropDown';
 const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
@@ -21,14 +23,17 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   const aptId = pathname?.split('/')[3];
   const { allergies, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const [mOpen, setMOpen] = useState(false);
+  const [edit, setEdit] = useState('')
   const [omittedColumns, setOmittedColumns] = useState([]);
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: {
       allergy_type: '',
       allergen: '',
       reaction: '',
     },
   });
+
+  console.log(edit)
 
   useEffect(() => {
     if (allergies.length > 0) {
@@ -49,13 +54,24 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
 
   const handleAdd = (data) => {
     setIsDraft(true);
-    dispatch(
-      handleAllergies({
-        item: data,
-        type: 'add',
-      })
-    );
+    if (edit === '') {
+      dispatch(
+        handleAllergies({
+          item: data,
+          type: 'add',
+        })
+      );
+    } else {
+      dispatch(
+        handleAllergies({
+          type: "update",
+          index: edit,
+          item: data
+        })
+      )
+    }
     reset();
+    setEdit('')
   };
 
   const tableColumns = [
@@ -67,13 +83,13 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
       cell: (_, index) => <CustomTableCell value={index + 1 || '-'} />,
     },
 
-    {
-      name: 'Allergen',
-      sortable: false,
-      selector: (row) => row?.allergy_type || '-',
+    // {
+    //   name: 'Allerge',
+    //   sortable: false,
+    //   selector: (row) => row?.allergy_type || '-',
 
-      cell: (row) => <CustomTableCell value={row?.allergy_type || '-'} />,
-    },
+    //   cell: (row) => <CustomTableCell value={row?.allergy_type || '-'} />,
+    // },
     {
       name: 'Reaction',
       sortable: false,
@@ -101,6 +117,11 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
           </IconButton>
         </>
       ),
+      allowOverflow: true,
+      button: true,
+      cell: (row, index) => (
+        <TableAction row={row} setValue={setValue} setEdit={setEdit} index={index} />
+      )
     },
   ];
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
@@ -114,7 +135,19 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
     <>
       <Grid container spacing={2} marginTop marginBottom component="form" noValidate onSubmit={handleSubmit(handleAdd)}>
         <Grid item xs={12} md={3}>
-          <MuiSelect
+          <MuiAutoComplete
+            name='allergy_type'
+            label={t('Allergy Type')}
+            getOptionLabel={option => option || ""}
+            disableClearable={false}
+            isOptionEqualToValue={(option, value) => option === value}
+            list={allergytypeList}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          {/* <MuiSelect
             disabled={disabledStatus}
             name="allergy_type"
             label={t('Allergy Type')}
@@ -128,12 +161,23 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
             {allergytypeList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
-          </MuiSelect>
+          </MuiSelect> */}
         </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiSelect
-            name="allergen"
+        {/* <Grid item xs={12} md={3}>
+          <MuiAutoComplete
+            name='allergen'
             label={t('Allergen')}
+            getOptionLabel={option => option || ""}
+            disableClearable={false}
+            isOptionEqualToValue={(option, value) => option === value}
+            list={allergenList}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          {/* <MuiSelect
+            name="allergen"
             disabled={disabledStatus}
             required={true}
             placeholder="Choose..."
@@ -142,13 +186,26 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
               required: false,
             }}
           >
+
             {allergenList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
-          </MuiSelect>
-        </Grid>
+          </MuiSelect> 
+      </Grid> */}
         <Grid item xs={6} sm={4} md={3}>
-          <MuiSelect
+          <MuiAutoComplete
+            name='reaction'
+            label={t('Reaction')}
+            getOptionLabel={option => option || ""}
+            disableClearable={false}
+            isOptionEqualToValue={(option, value) => option === value}
+            list={reactList}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          {/* <MuiSelect
             disabled={disabledStatus}
             name="reaction"
             label={t('Reaction')}
@@ -162,10 +219,10 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
             {reactList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
-          </MuiSelect>
+          </MuiSelect> */}
         </Grid>
         <Grid item xs={6} sm={4} md={3}>
-          <MuiSubmitBtn text="Add" disabled={disabledStatus} />
+          <MuiSubmitBtn text={edit !== '' ? "Update" : "Add"} disabled={disabledStatus} />
         </Grid>
 
         <Grid item xs={12}>
@@ -184,7 +241,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
             customStyles={customStyles}
           />
         </Grid>
-      </Grid>
+      </Grid >
 
       <DataTableSettingModal
         open={mOpen}
@@ -200,7 +257,50 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
 
 export default AddUpdateAllergies;
 
-const allergytypeList = ['drug Allergy', 'dust Allergy', 'food Allergy', 'skin Allergy'];
+
+const TableAction = ({ row, setValue, setEdit, index }) => {
+  const dispatch = useDispatch();
+  const [anchorEl, setAnchorEl] = useState(null);
+  console.log(row)
+  const handleEdit = () => {
+    setValue("allergy_type", row?.allergy_type);
+    setValue("allergen", row?.allergen);
+    setValue("reaction", row?.reaction);
+    setEdit(index);
+  }
+
+  const handleDelete = () => {
+    dispatch(handleAllergies({
+      type: "remove",
+      index
+    }))
+  }
+  return (
+    <>
+      <IconButton onClick={(event) => setAnchorEl(event.currentTarget)} >
+        <MoreVert />
+      </IconButton>
+      {anchorEl && (
+        <DropDown ddlist={[]} ddWidth="6rem" control={anchorEl} setcontrol={setAnchorEl}>
+          <MenuItem onClick={handleEdit}>
+            <ListItemIcon >
+              <Edit fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Edit</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleDelete}>
+            <ListItemIcon>
+              <Delete fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Delete</ListItemText>
+          </MenuItem>
+        </DropDown>
+      )}
+    </>
+  )
+}
+
+const allergytypeList = ['Drug Allergy', 'Dust Allergy', 'Food Allergy', 'Skin Allergy'];
 
 const allergenList = [];
-const reactList = ['miled', 'fatal', 'severe'];
+const reactList = ['Miled', 'Fatal', 'Severe'];

@@ -209,13 +209,13 @@ const SelectedServicesTable = ({ tableData }) => {
           ? row?.service_information?.arabic_description || row?.arabic_description
           : row?.service_information?.english_description || row?.english_description,
     },
-    // {
-    //   name: 'Classification',
-    //   sortable: false,
-    //   omit: false,
-    //   width: '10%',
-    //   selector: (row) => row?.classification_information?.name || '-',
-    // },
+    {
+      name: 'Classification',
+      sortable: false,
+      omit: false,
+      width: '10%',
+      selector: (row) => row?.classification_information?.name || '-',
+    },
     // {
     //   name: 'Sub Classification',
     //   sortable: false,

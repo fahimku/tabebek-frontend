@@ -66,7 +66,7 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
 
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-              {invoice?.invoice_status && (
+              {/* {invoice?.invoice_status && (
                 <View style={[
                   {
                     backgroundColor: statusColor(invoice).bgColor,
@@ -86,7 +86,7 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
                       : invoice?.invoice_status}
                   </Text>
                 </View>
-              )}
+              )} */}
             </View>
             <Text style={printstyles.headArabic}>فاتورة ضريبية مبسطة</Text>
           </View>

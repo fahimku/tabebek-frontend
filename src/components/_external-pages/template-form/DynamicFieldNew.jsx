@@ -50,9 +50,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const reactQuillRef = useRef(null);
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
   const [selectedSubOptions, setSelectedSubOptions] = useState({});
   const language = templateData?.template_information?.language || templateData?.language || "english";
+
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -65,6 +67,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     //   })),
     // },
   });
+  console.log({ templateData })
+
+  useEffect(() => {
+    setSubmitting(false);
+  }, [])
 
   const tableStyles = {
     borderCollapse: 'collapse',
@@ -91,8 +98,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
+  let errorFound = false; // Track if an error is found
 
   const onSubmit = async () => {
+    setSubmitting(true);
     setIsSubmitting((prevSubmitting) => {
       if (prevSubmitting) {
         return true; // Prevent further execution if already submitting
@@ -104,7 +113,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       return;
     }
 
-    let errorFound = false; // Track if an error is found
 
     // Recursive function to validate questions and sub-sections
     const validateQuestions = (questions) => {
@@ -196,19 +204,24 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
           // Check for Long Text
           if (question.qType === 'Long Text') {
-            console.log({ question, language })
+            console.log({ question });
             if (language === "arabic") {
-              if (question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' || question.longTextArabic === "<p><br></p>") {
-                // toast.warn(`${questionTitle} is required. Please fill it.`, {
-                //   toastId: 'form-error',
-                //   autoClose: 3000,
-                // });
-                console.log("Error")
+              // Check if longTextArabic is missing or equals empty HTML strings
+              if (
+                typeof question.longTextArabic === 'undefined' ||
+                question.longTextArabic === '<p class="ql-align-right"><br></p>' ||
+                question.longTextArabic === "<p><br></p>"
+              ) {
+                console.log("Error");
                 errorFound = true;
-                return true; // Exit loop as soon as the first error is found
+                return true;
               }
             } else {
-              if (question?.longText && question.longText === '<p><br></p>') {
+              // Check if longText is missing or equals empty HTML string
+              if (
+                typeof question.longText === 'undefined' ||
+                question.longText === '<p><br></p>'
+              ) {
                 errorFound = true;
                 return true;
               }
@@ -347,7 +360,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           setIsSubmitting(false);
         }
       }
-
+      setSubmitting(false)
     }
     else {
       if (newTemplate) {
@@ -1180,6 +1193,24 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
     const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
+    const errorLongText =
+      // Only show error if:
+      submitting && // 1. Form is submitting
+      question?.isRequired && // 2. Question is required
+      (
+        (language === 'arabic'
+          ? typeof question.longTextArabic === 'undefined' ||
+          question.longTextArabic === '<p class="ql-align-right"><br></p>' ||
+          question.longTextArabic === "<p><br></p>"
+          : typeof question.longText === 'undefined' ||
+          question.longText === '<p><br></p>'
+        )
+      );
+
+    // const errorCheckBox = !question?.questionAns && submitting;
+
+    const errorInput = !question?.questionAns && submitting && question?.isRequired;
+
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -1290,6 +1321,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                       textAlign: 'right',
                       flex: 1,
                       marginRight: '10px',
+                      color: errorInput ? "red" : "#000"
                     }}
                   >
                     {question?.sectionTitleArabic}
@@ -1351,6 +1383,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -1477,6 +1510,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorLongText ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -1515,6 +1549,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         direction: 'ltr',
                                       }}
                                     /> */}
+                          {/* <StyledQuillWrapper error={question?.isRequired && errorFound}> */}
                           <StyledQuillWrapper>
                             <ReactQuill
                               ref={reactQuillRef} // Correctly passing ref
@@ -1655,6 +1690,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -1776,6 +1812,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -1960,6 +1997,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -2214,6 +2252,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -2432,6 +2471,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -2665,6 +2705,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -2787,6 +2828,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -2998,7 +3040,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 />
                               }
                               label={
-                                <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary" sx={{ marginTop: "6px" }}>
+                                <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary" sx={{ marginTop: "6px", color: errorInput ? "red" : "#000" }}>
                                   {question?.questionTitle}
                                   {question?.isRequired && (
                                     <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -3162,6 +3204,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 fontSize: '12px',
                                 textAlign: 'left',
                                 direction: 'ltr',
+                                color: errorInput ? "red" : "#000"
                               }}
                             >
                               {question?.questionTitle}
@@ -3309,6 +3352,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -3431,6 +3475,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               fontSize: '12px',
                               textAlign: 'left',
                               direction: 'ltr',
+                              color: errorInput ? "red" : "#000"
                             }}
                           >
                             {question?.questionTitle}
@@ -3616,6 +3661,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 fontSize: '12px',
                                 textAlign: 'left',
                                 direction: 'ltr',
+                                color: errorInput ? "red" : "#000"
                               }}
                             >
                               {question?.questionTitle}
@@ -3773,17 +3819,28 @@ const sectionStyle = {
 
 const StyledQuillWrapper = styled.div`
   .ql-toolbar {
-    background-color: #F4F6F8 !important;
+    background-color: #f4f6f8 !important;
     padding-top: 2px;
     padding-bottom: 2px;
-    border-bottom: none;
+    border: ${(props) =>
+    props.error ? '1px solid #d32f2f !important' : 'none !important'};
+    border-bottom: none !important;
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
   }
-    .ql-container.ql-snow {
+
+  .ql-container.ql-snow {
+    border: ${(props) =>
+    props.error ? '1px solid #d32f2f !important' : '1px solid #ccc !important'};
+    border-top: none !important;
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
-    }
+  }
+
+  .ql-snow.ql-toolbar button:hover,
+  .ql-snow.ql-toolbar button:focus {
+    border-color: transparent !important;
+  }
 `;
 
 const CircleButton = styled(Button)(({ selected }) => ({

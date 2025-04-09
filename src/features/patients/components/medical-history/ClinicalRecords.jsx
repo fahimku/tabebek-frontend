@@ -66,6 +66,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import InvoiceNewToolbar from '../../utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 
 export const PatientApptStatus = ({ row }) => {
   return (
@@ -127,7 +128,7 @@ const ClinicalRecords = () => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [totalRows, setTotalRows] = useState(10);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [page, setPage] = useState(0);  
+  const [page, setPage] = useState(0);
   const [openM, setOpenM] = useState(false);
 
   const {
@@ -180,7 +181,7 @@ const ClinicalRecords = () => {
     sub_speciality_id: "",
     appointment_status: "",
     appointment_number: "",
-    added_note : ""
+    added_note: ""
   };
 
   const fetchList = () => {
@@ -233,34 +234,34 @@ const ClinicalRecords = () => {
   };
 
   const handlePreviousVisitPrint = (item) => {
-      setOpen(item?.id);
-      setShow(null);
-      dispatch(getPrintMedicalRecord(item?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data.success) {
-            setPrintData(data?.data);
-            // console.log('item', item);
-            // dispatch(
-            //   GetRecordSingleServiceOrderAppointment({
-            //     appointment_id: item?.id,
-            //     business_unit_id: logedinBusinessunitList[0]?.id,
-            //     bill_type: item?.patient_type || 'Cash',
-            //     practitioner_id: item?.staff_id,
-            //     patient_id: item?.patient_id,
-            //     gender: item?.gender,
-            //     type: item?.class_relation_id ? 'Service Order' : 'Appointment',
-            //   })
-            // )
-            //   .unwrap()
-            //   .then(({ data }) => {
-            //     if (data.success) {
-            //       setServicesData(data?.data);
-            //     }
-            //   });
-          }
-        });
-    };
+    setOpen(item?.id);
+    setShow(null);
+    dispatch(getPrintMedicalRecord(item?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setPrintData(data?.data);
+          // console.log('item', item);
+          // dispatch(
+          //   GetRecordSingleServiceOrderAppointment({
+          //     appointment_id: item?.id,
+          //     business_unit_id: logedinBusinessunitList[0]?.id,
+          //     bill_type: item?.patient_type || 'Cash',
+          //     practitioner_id: item?.staff_id,
+          //     patient_id: item?.patient_id,
+          //     gender: item?.gender,
+          //     type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+          //   })
+          // )
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data.success) {
+          //       setServicesData(data?.data);
+          //     }
+          //   });
+        }
+      });
+  };
 
   const tableColums = [
     {
@@ -278,7 +279,7 @@ const ClinicalRecords = () => {
       omit: false,
       cell: (row) => (
         <Box sx={docStrStyle}>
-          <p style={{marginRight:"4px"}}>{row?.appointment_id}</p>
+          <p style={{ marginRight: "4px" }}>{row?.appointment_id}</p>
           {row?.clincal_icon && (
             <HtmlTooltip
               title={
@@ -341,7 +342,7 @@ const ClinicalRecords = () => {
       cell: (row, index) => {
         return (
           <>
-            <InvoiceToolbar
+            <InvoiceNewToolbar
               handleOpen={() => {
                 setShow(null);
                 dispatch(getPrintMedicalRecord(row.id))
@@ -379,7 +380,7 @@ const ClinicalRecords = () => {
                   printedName={userData?.name}
                 />
               )}
-            </InvoiceToolbar>
+            </InvoiceNewToolbar>
           </>
         );
       },
@@ -531,7 +532,7 @@ const ClinicalRecords = () => {
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <VitalSignsPrint
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -546,7 +547,7 @@ const ClinicalRecords = () => {
       to: 'allergies',
       role: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceAllergies
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -561,7 +562,7 @@ const ClinicalRecords = () => {
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceMedicalHistory
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -576,7 +577,7 @@ const ClinicalRecords = () => {
       to: 'complaint',
       role: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceCCHPI
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -598,7 +599,7 @@ const ClinicalRecords = () => {
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceDiagnosis
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -619,7 +620,7 @@ const ClinicalRecords = () => {
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceSoapNotes
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -634,7 +635,7 @@ const ClinicalRecords = () => {
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceNotes
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -662,7 +663,7 @@ const ClinicalRecords = () => {
       to: 'comments',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceComments
             invoice={appointmentData}
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
@@ -680,31 +681,31 @@ const ClinicalRecords = () => {
     <>
       <Box sx={pWrapper}>
         {/* {!isShowDetails ? ( */}
-          <DataTable
-            title={''}
-            columns={visibleColumns}
-            data={caseSummaryList?.data}
-            pagination
-            paginationServer
-            paginationTotalRows={totalRows}
-            // paginationComponent={CustomTablePagination}
-            progressPending={loading}
-            progressComponent={<LinearIndeterminate />}
-            onChangeRowsPerPage={handlePerRowsChange}
-            onChangePage={handlePageChange}
-            // expandableRowsComponent={ExpandedComponent}
-            paginationComponent={DataTablePagination}
-            // expandableRows
-            direction="auto"
-            fixedHeaderScrollHeight="75vh"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            customStyles={customStyles}
-          />
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={caseSummaryList?.data}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows}
+          // paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          // expandableRowsComponent={ExpandedComponent}
+          paginationComponent={DataTablePagination}
+          // expandableRows
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
         {/* ) : (
           <Grid container spacing={2}>
             <Grid item xs={12}>
@@ -819,7 +820,7 @@ const ClinicalRecords = () => {
                         }}
                       >
                         {/* {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />} */}
-                        {/* {item?.appointment_date}
+        {/* {item?.appointment_date}
                       </TableCell>
                       <TableCell>{item?.doctor_name}</TableCell>
                       <TableCell>{item?.chief_complaint}</TableCell>
@@ -874,8 +875,8 @@ const ClinicalRecords = () => {
                           }
                         />
                       )} */}
-                      {/* </TableCell> */} 
-                      {/* <TableCell
+        {/* </TableCell> */}
+        {/* <TableCell
                       align="center"
                       sx={{
                         cursor: 'pointer',
@@ -886,7 +887,7 @@ const ClinicalRecords = () => {
                     >
                       view
                     </TableCell> */}
-                    {/* </TableRow>
+        {/* </TableRow>
                     {open === item?.id && toggle && (
                       <TableRow sx={{ backgroundColor: '#fff !important' }}>
                         <TableCell
@@ -904,7 +905,7 @@ const ClinicalRecords = () => {
                   </>
                 ))}
               </MuiTable> */}
-              {/* <MuiPagination
+        {/* <MuiPagination
                 page={page1}
                 rowsPerPage={rowsPerPage1}
                 setPage={setPage1}
@@ -912,7 +913,7 @@ const ClinicalRecords = () => {
                 label={t('Medical Records Per Page')}
                 count={caseSummaryList?.data?.length}
               /> */}
-            {/* </> */}
+        {/* </> */}
         {/* //   ) : (
         //     <NoData value={t('case summary')} />
         //   )}

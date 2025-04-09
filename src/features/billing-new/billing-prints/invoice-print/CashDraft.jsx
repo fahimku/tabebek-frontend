@@ -54,7 +54,7 @@ export default function CashDraft({ invoice, printedName }) {
           <View style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-              {invoice?.invoice_status && (
+              {/* {invoice?.invoice_status && (
                 <View style={[
                   {
                     backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
@@ -72,7 +72,7 @@ export default function CashDraft({ invoice, printedName }) {
                     {invoice?.invoice_status}
                   </Text>
                 </View>
-              )}
+              )} */}
             </View>
             <View>
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
