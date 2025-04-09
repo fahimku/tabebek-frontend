@@ -135,10 +135,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                 : question.questionAns;
 
             if (!answer || (typeof answer === "string" && answer.trim() === "")) {
-              toast.warn(`${questionTitle} is required. Please fill it.`, {
-                toastId: "form-error",
-                autoClose: 3000,
-              });
+              // toast.warn(`${questionTitle} is required. Please fill it.`, {
+              //   toastId: "form-error",
+              //   autoClose: 3000,
+              // });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
@@ -150,13 +150,13 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               (checkbox) => checkbox.valueAns || checkbox.valueAnsArabic
             );
             if (!isAnyChecked) {
-              toast.warn(
-                `${questionTitle} requires at least one checkbox to be selected.`,
-                {
-                  toastId: "form-error",
-                  autoClose: 3000,
-                }
-              );
+              // toast.warn(
+              //   `${questionTitle} requires at least one checkbox to be selected.`,
+              //   {
+              //     toastId: "form-error",
+              //     autoClose: 3000,
+              //   }
+              // );
               errorFound = true;
               return true;
             }
@@ -165,10 +165,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           // Check for Radio Button
           if (question.qType === 'Radio Button') {
             if (!question.questionAns || question.questionAns === null) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+              // toast.warn(`${questionTitle} is required. Please select an option.`, {
+              //   toastId: 'form-error',
+              //   autoClose: 3000,
+              // });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
@@ -181,37 +181,47 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             );
 
             if (!isAnyChecked) {
-              toast.warn(
-                `${questionTitle} requires at least one selection in the matrix.`,
-                {
-                  toastId: "form-error",
-                  autoClose: 3000,
-                }
-              );
+              // toast.warn(
+              //   `${questionTitle} requires at least one selection in the matrix.`,
+              //   {
+              //     toastId: "form-error",
+              //     autoClose: 3000,
+              //   }
+              // );
               errorFound = true;
               return true;
             }
           }
 
+
           // Check for Long Text
           if (question.qType === 'Long Text') {
-            if (language === 'arabic' ? question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' : question.longText === '<p><br></p>') {
-              toast.warn(`${questionTitle} is required. Please fill it.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
+            console.log({ question, language })
+            if (language === "arabic") {
+              if (question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' || question.longTextArabic === "<p><br></p>") {
+                // toast.warn(`${questionTitle} is required. Please fill it.`, {
+                //   toastId: 'form-error',
+                //   autoClose: 3000,
+                // });
+                console.log("Error")
+                errorFound = true;
+                return true; // Exit loop as soon as the first error is found
+              }
+            } else {
+              if (question?.longText && question.longText === '<p><br></p>') {
+                errorFound = true;
+                return true;
+              }
             }
           }
 
           // Check for Terms and Conditions
           if (question.qType === 'Terms and Conditions') {
             if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+              // toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
+              //   toastId: 'form-error',
+              //   autoClose: 3000,
+              // });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
@@ -220,10 +230,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           // Check for Terms and Conditions
           if (question.qType === "Yes/No") {
             if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+              // toast.warn(`${questionTitle} is required. Please select an option.`, {
+              //   toastId: 'form-error',
+              //   autoClose: 3000,
+              // });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
@@ -232,10 +242,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           // Check for Terms and Conditions
           if (question.qType === "Signature") {
             if (!question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+              // toast.warn(`${questionTitle} is required. Please select an option.`, {
+              //   toastId: 'form-error',
+              //   autoClose: 3000,
+              // });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
@@ -253,6 +263,8 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
 
     if (errorFound) {
+      console.log("Testing")
+      toast.warn("Please , fill all fields");
       setIsSubmitting(false); // Reset the submitting state if validation fails
       return;
     }
@@ -287,14 +299,14 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
     if (editTemplate) {
       if (templateData?.share_status === "Draft") {
-        if(form === "clinical"){
+        if (form === "clinical") {
           try {
             const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
             console.log(response, "response");
             if (response?.data?.success) {
               onUpdateTemplate()
-  
-  
+
+
             }
           } catch (error) {
             console.log(error, "error");
@@ -316,7 +328,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             setIsSubmitting(false); // Reset loading state after API call
           }
         }
-        
+
       }
       else {
         try {
@@ -758,58 +770,58 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleSubDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
-      setSectionContent((prevContent) => {
-        const sections = prevContent?.sections || prevContent;
-    
-        const questionPath = subSectionIndex !== null
-          ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex]
-          : sections[sectionIndex].questionsContent[questionIndex];
-    
-        // Get selectedOption from currently selected main dropDownContent
-        const selectedMain = questionPath?.dropDownContent?.find(
-          (mainOpt) => mainOpt?.value === questionPath?.questionAns
-        );
-    
-        const subOptions = selectedMain?.subDropDownContent || [];
-    
-        const selectedSub = subOptions.find(
-          (opt) => opt?.value === value || opt?.valueArabic === value
-        );
-    
-        const subEnglishValue = selectedSub?.value || "";
-        const subArabicValue = selectedSub?.valueArabic || "";
-    
-        const updatedValues = {
-          subQuestionAns: subEnglishValue,
-          subQuestionAnsArabic: subArabicValue,
-        };
-    
-        if (subSectionIndex !== null) {
-          return update(sections, {
-            [sectionIndex]: {
-              questionsContent: {
-                [subSectionIndex]: {
-                  questionsContent: {
-                    [questionIndex]: {
-                      $merge: updatedValues,
-                    },
+    setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
+
+      const questionPath = subSectionIndex !== null
+        ? sections[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex]
+        : sections[sectionIndex].questionsContent[questionIndex];
+
+      // Get selectedOption from currently selected main dropDownContent
+      const selectedMain = questionPath?.dropDownContent?.find(
+        (mainOpt) => mainOpt?.value === questionPath?.questionAns
+      );
+
+      const subOptions = selectedMain?.subDropDownContent || [];
+
+      const selectedSub = subOptions.find(
+        (opt) => opt?.value === value || opt?.valueArabic === value
+      );
+
+      const subEnglishValue = selectedSub?.value || "";
+      const subArabicValue = selectedSub?.valueArabic || "";
+
+      const updatedValues = {
+        subQuestionAns: subEnglishValue,
+        subQuestionAnsArabic: subArabicValue,
+      };
+
+      if (subSectionIndex !== null) {
+        return update(sections, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    $merge: updatedValues,
                   },
                 },
               },
             },
-          });
-        } else {
-          return update(sections, {
-            [sectionIndex]: {
-              questionsContent: {
-                [questionIndex]: {
-                  $merge: updatedValues,
-                },
+          },
+        });
+      } else {
+        return update(sections, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                $merge: updatedValues,
               },
             },
-          });
-        }
-      });
+          },
+        });
+      }
+    });
   };
 
   const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
@@ -1503,7 +1515,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                         direction: 'ltr',
                                       }}
                                     /> */}
-                          <StyledQuillWrapper> 
+                          <StyledQuillWrapper>
                             <ReactQuill
                               ref={reactQuillRef} // Correctly passing ref
                               style={{ width: "100%" }}
@@ -1982,14 +1994,14 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                               // const newValue = e.target.value === question.questionAns ? '' : e.target.value;
                               // handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                               const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
-                                const subOptions = selectedOption?.subDropDownContent || [];
+                              const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                              const subOptions = selectedOption?.subDropDownContent || [];
 
-                                setSelectedSubOptions(prev => ({
-                                  ...prev,
-                                  [question.id]: subOptions
-                                }));
-                                handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                              setSelectedSubOptions(prev => ({
+                                ...prev,
+                                [question.id]: subOptions
+                              }));
+                              handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                             }}
                           >
                             {/* Placeholder */}
@@ -2029,91 +2041,91 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 ))}
                               </Select>
                             </Box>
-                            )}
+                          )}
                         </>
                       </Grid>
                     )}
-                   {(language === 'arabic' || language === 'both') && (
-                    <Grid item xs={language === 'both' ? 6 : 12} 
+                    {(language === 'arabic' || language === 'both') && (
+                      <Grid item xs={language === 'both' ? 6 : 12}
                         sx={{
-                              textAlign: 'right',
-                              direction: 'rtl',
-                          }}
+                          textAlign: 'right',
+                          direction: 'rtl',
+                        }}
                       >
                         <>
-                            {/* Arabic Title */}                                 
-                            <Typography
-                                variant="p"
-                                sx={{
-                                    fontWeight: '500',
-                                    fontSize: '12px',
-                                    textAlign: 'right',
-                                    direction: 'rtl',
-                                }}
-                            >
-                                {question?.questionTitleArabic || <span>&nbsp;</span>}
-                                {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
-                                        *
-                                    </Typography>
-                                )}
-                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
-                                    <Typography
-                                      variant="body1"
-                                      fontStyle="italic"
-                                      mb={1}
-                                      sx={{
-                                        textAlign: 'right',
-                                        fontSize: '10px',
-                                      }}
-                                    >
-                                      {question?.questionDescriptionArabic}
-                                    </Typography>
-                                  )}
-                            </Typography>
-                            <Select
-                              size="small"
-                              id={question.id}
-                              displayEmpty // Ensures the placeholder is visible when no value is selected
-                              fullWidth
-                              value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
-                              onChange={(e) => {
-                                  // const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                  const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                // Get sub options from dropDownContent
-                                const selectedOption = question.dropDownContent.find(d => d.value === newValue);
-                                const subOptions = selectedOption?.subDropDownContent || [];
-
-                                // Set sub options state by question id
-                                setSelectedSubOptions(prev => ({
-                                  ...prev,
-                                  [question.id]: subOptions
-                                }));
-                                  handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                              }}
-                              sx={{
-                                  direction: 'rtl', // Ensures options are displayed in RTL
-                                  textAlign: 'right', // Aligns placeholder and selected value to the right
-                              }}
+                          {/* Arabic Title */}
+                          <Typography
+                            variant="p"
+                            sx={{
+                              fontWeight: '500',
+                              fontSize: '12px',
+                              textAlign: 'right',
+                              direction: 'rtl',
+                            }}
                           >
-                              {/* Placeholder */}
-                              <MenuItem value="" disabled>
-                                  اختر
-                              </MenuItem>
+                            {question?.questionTitleArabic || <span>&nbsp;</span>}
+                            {question?.isRequired && (
+                              <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                *
+                              </Typography>
+                            )}
+                            {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                              <Typography
+                                variant="body1"
+                                fontStyle="italic"
+                                mb={1}
+                                sx={{
+                                  textAlign: 'right',
+                                  fontSize: '10px',
+                                }}
+                              >
+                                {question?.questionDescriptionArabic}
+                              </Typography>
+                            )}
+                          </Typography>
+                          <Select
+                            size="small"
+                            id={question.id}
+                            displayEmpty // Ensures the placeholder is visible when no value is selected
+                            fullWidth
+                            value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
+                            onChange={(e) => {
+                              // const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
+                              const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                              // Get sub options from dropDownContent
+                              const selectedOption = question.dropDownContent.find(d => d.value === newValue);
+                              const subOptions = selectedOption?.subDropDownContent || [];
 
-                              {/* Dropdown Options */}
-                              {question?.dropDownContent?.map((dropDown, dropDownIndex) => (
-                                  <MenuItem
-                                      key={dropDown.id}
-                                      value={dropDown.valueArabic}
-                                      sx={{
-                                          direction: 'rtl',
-                                          textAlign: 'right',
-                                      }}
-                                  >
-                                      {dropDown.valueArabic}
-                                  </MenuItem>
-                              ))}
+                              // Set sub options state by question id
+                              setSelectedSubOptions(prev => ({
+                                ...prev,
+                                [question.id]: subOptions
+                              }));
+                              handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                            }}
+                            sx={{
+                              direction: 'rtl', // Ensures options are displayed in RTL
+                              textAlign: 'right', // Aligns placeholder and selected value to the right
+                            }}
+                          >
+                            {/* Placeholder */}
+                            <MenuItem value="" disabled>
+                              اختر
+                            </MenuItem>
+
+                            {/* Dropdown Options */}
+                            {question?.dropDownContent?.map((dropDown, dropDownIndex) => (
+                              <MenuItem
+                                key={dropDown.id}
+                                value={dropDown.valueArabic}
+                                sx={{
+                                  direction: 'rtl',
+                                  textAlign: 'right',
+                                }}
+                              >
+                                {dropDown.valueArabic}
+                              </MenuItem>
+                            ))}
                           </Select>
                           {selectedSubOptions[question.id] && selectedSubOptions[question.id].length > 0 && (
                             <Box mt={1}>
@@ -2138,10 +2150,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 ))}
                               </Select>
                             </Box>
-                            )}
-                            
+                          )}
+
                         </>
-                    </Grid>
+                      </Grid>
                     )}
                   </Box>
                 </Grid>
@@ -3580,7 +3592,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               <Box sx={sectionStyle}></Box>
             </>
             )}
-             {question.qType === 'Scale Rating' && (<>
+            {question.qType === 'Scale Rating' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -3679,27 +3691,27 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                 </Grid>
                 <Grid item xs={12} display="flex" justifyContent="center">
                   <Box display="flex" alignItems="center" justifyContent="center" mb={2} flexWrap="wrap">
-                          <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
-                            {question?.scaleRating?.lowestText}
-                          </Typography>
-                  
-                          {range.map((value) => (
-                            <CircleButton
-                              key={value}
-                              selected={question.questionAns === value}
-                              onClick={() => {
-                                const newValue = value === question.questionAns ? '' : value;
-                                handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
-                              }}
-                            >
-                              {value}
-                            </CircleButton>
-                          ))}
-                  
-                          <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
-                            {question?.scaleRating?.highestText}
-                          </Typography>
-                        </Box>
+                    <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
+                      {question?.scaleRating?.lowestText}
+                    </Typography>
+
+                    {range.map((value) => (
+                      <CircleButton
+                        key={value}
+                        selected={question.questionAns === value}
+                        onClick={() => {
+                          const newValue = value === question.questionAns ? '' : value;
+                          handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                        }}
+                      >
+                        {value}
+                      </CircleButton>
+                    ))}
+
+                    <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
+                      {question?.scaleRating?.highestText}
+                    </Typography>
+                  </Box>
                 </Grid>
 
               </Grid>
@@ -3736,7 +3748,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       {!preview && !view && <Button
         type="submit"
         variant="contained"
-        onClick={() => onSubmit()}
+        // onClick={() => onSubmit()}
         fullWidth
         color="primary"
         sx={{ marginTop: '20px' }}

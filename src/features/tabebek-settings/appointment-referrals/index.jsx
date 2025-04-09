@@ -14,13 +14,13 @@ const AppointmentReferrals = () => {
 
     const [tabIndex, setTabIndex] = useState(0);
     const tabs = [
-        {
-            label: t('Referral Types'),
-            content: <ReferralsTypesMain />,
-            handleTabChange: (e, index) => {
-                setTabIndex(index);
-            },
-        },
+        // {
+        //     label: t('Referral Types'),
+        //     content: <ReferralsTypesMain />,
+        //     handleTabChange: (e, index) => {
+        //         setTabIndex(index);
+        //     },
+        // },
         {
             label: t('Referrals'),
             content: <AddUpdateReferralSettingMain />,
@@ -41,7 +41,7 @@ const AppointmentReferrals = () => {
             <TitleWrapper>
                 <HeadTitle>
                     <GoBack to="/tabebek-settings" />
-                    {t('Appointment Referrals Settings')}
+                    {t('Patient Referral Setting')}
                     <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
                 </HeadTitle>
             </TitleWrapper>
