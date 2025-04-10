@@ -28,7 +28,7 @@ const cellStyles = {
 
 const GridColumn = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const addRow = (rowIndex) => {
-    const newRow = { id: Date.now(), columns: Array(questionCard?.gridColumnsArr?.length).fill(false), name: '' };
+    const newRow = { id: Date.now(), columns: Array(questionCard?.gridColumnsArr?.length - 1).fill(), name: '' };
 
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -80,7 +80,7 @@ const GridColumn = ({ index, questionCards, setQuestionCards, questionCard }) =>
           $merge: {
             gridRowsArr: questionCard?.gridRowsArr.map((row) => ({
               ...row,
-              columns: [...row.columns.slice(0, colIndex + 1), false, ...row.columns.slice(colIndex + 1)],
+              columns: [...row.columns.slice(0, colIndex + 1), '', ...row.columns.slice(colIndex + 1)],
             })),
           },
         },
@@ -106,7 +106,7 @@ const GridColumn = ({ index, questionCards, setQuestionCards, questionCard }) =>
             $merge: {
               gridRowsArr: questionCard?.gridRowsArr.map((row) => ({
                 ...row,
-                columns: row.columns.filter((_, index) => index !== colIndex),
+                columns: row.columns.filter((_, index) => index + 1 !== colIndex),
               })),
             },
           },
@@ -139,6 +139,25 @@ const GridColumn = ({ index, questionCards, setQuestionCards, questionCard }) =>
     });
   };
 
+  const handleRowIndexChange = (rowId, value, colIndex) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        [index]: {
+          $merge: {
+            gridRowsArr: questionCard?.gridRowsArr.map((row) =>
+              row.id === rowId
+                ? {
+                    ...row,
+                    columns: row.columns.map((col, idx) => (idx === colIndex ? value : col)),
+                  }
+                : row
+            ),
+          },
+        },
+      });
+    });
+  };
+
   const handleCheckboxChange = (rowId, colIndex) => {
     setTableData(
       tableData.map((row) =>
@@ -153,93 +172,98 @@ const GridColumn = ({ index, questionCards, setQuestionCards, questionCard }) =>
   };
 
   console.log({ questionCard });
-  
+
   return (
-    <>Grid</>
-    // <TableContainer component={Paper}>
-    //   <Table style={tableStyles}>
-    //     <TableHead>
-    //       <TableRow>
-    //         {/* Static First Column */}
-    //         {/* <TableCell style={cellStyles}></TableCell> */}
-    //         {/* Editable Column Headers */}
-    //         {questionCard?.gridColumnsArr &&
-    //           questionCard?.gridColumnsArr?.map((col, colIndex) => (
-    //             <TableCell key={colIndex} style={cellStyles}>
-    //               <div style={{ display: 'flex', alignItems: 'center' }}>
-    //                 <TextField
-    //                   value={col}
-    //                   onChange={(e) => handleColumnTitleChange(colIndex, e.target.value)}
-    //                   variant="outlined"
-    //                   size="small"
-    //                   style={{ margin: '0 8px' }}
-    //                 />
-    //                 <IconButton onClick={() => addColumn(colIndex)} size="small" color="primary">
-    //                   <Add />
-    //                 </IconButton>
-    //                 <IconButton
-    //                   onClick={() => removeColumn(colIndex)}
-    //                   size="small"
-    //                   color="secondary"
-    //                   disabled={questionCard?.gridColumnsArr?.length === 1}
-    //                 >
-    //                   <Remove />
-    //                 </IconButton>
-    //               </div>
-    //             </TableCell>
-    //           ))}
-    //       </TableRow>
-    //     </TableHead>
-    //     <TableBody>
-    //       {questionCard?.gridRowsArr &&
-    //         questionCard?.gridRowsArr?.map((row, rowIndex) => (
-    //           <TableRow key={row.id}>
-    //             {/* Editable First Cell with Row Management */}
-    //             <TableCell style={cellStyles}>
-    //               <div style={{ display: 'flex', alignItems: 'center' }}>
-    //                 <TextField
-    //                   value={row.name}
-    //                   onChange={(e) => handleRowTitleChange(row.id, e.target.value)}
-    //                   variant="outlined"
-    //                   size="small"
-    //                   style={{ margin: '0 8px' }}
-    //                 />
-    //                 <IconButton onClick={() => addRow(rowIndex)} size="small" color="primary">
-    //                   <Add />
-    //                 </IconButton>
-    //                 <IconButton
-    //                   disabled={questionCard?.gridRowsArr && questionCard?.gridRowsArr.length === 1}
-    //                   onClick={() => removeRow(row.id)}
-    //                   size="small"
-    //                   color="secondary"
-    //                 >
-    //                   <Remove />
-    //                 </IconButton>
-    //               </div>
-    //             </TableCell>
-    //             {/* Read-Only Cells with Checkboxes */}
-    //             {row?.columns?.map((col, colIndex) => {
-    //               console.log(colIndex, 'colIndex');
-    //               return (
-    //                 <TableCell key={colIndex} style={cellStyles}>
-    //                   <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-    //                     <TextField
-    //                       value={row.name}
-    //                       onChange={(e) => handleRowTitleChange(row?.id, e.target.value)}
-    //                       variant="outlined"
-    //                       size="small"
-    //                       style={{ margin: '0 8px' }}
-    //                     />
-    //                     {/* <Checkbox disabled checked={col} onChange={() => handleCheckboxChange(row.id, colIndex)} /> */}
-    //                   </Box>
-    //                 </TableCell>
-    //               );
-    //             })}
-    //           </TableRow>
-    //         ))}
-    //     </TableBody>
-    //   </Table>
-    // </TableContainer>
+    <TableContainer component={Paper}>
+      <Table style={tableStyles}>
+        <TableHead>
+          <TableRow>
+            {/* Static First Column */}
+            {/* <TableCell style={cellStyles}></TableCell> */}
+            {/* Editable Column Headers */}
+            {questionCard?.gridColumnsArr &&
+              questionCard?.gridColumnsArr?.map((col, colIndex) => (
+                <TableCell key={colIndex} style={cellStyles}>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <TextField
+                      value={col}
+                      onChange={(e) => handleColumnTitleChange(colIndex, e.target.value)}
+                      variant="outlined"
+                      size="small"
+                      style={{ margin: '0 8px' }}
+                    />
+                    <IconButton onClick={() => addColumn(colIndex)} size="small" color="primary">
+                      <Add />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => removeColumn(colIndex)}
+                      size="small"
+                      color="secondary"
+                      disabled={questionCard?.gridColumnsArr?.length === 1}
+                    >
+                      <Remove />
+                    </IconButton>
+                  </div>
+                </TableCell>
+              ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {questionCard?.gridRowsArr &&
+            questionCard?.gridRowsArr?.map((row, rowIndex) => (
+              <TableRow key={row.id}>
+                {/* Editable First Cell with Row Management */}
+                <TableCell style={cellStyles}>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <TextField
+                      value={row.name}
+                      onChange={(e) => handleRowTitleChange(row.id, e.target.value)}
+                      variant="outlined"
+                      size="small"
+                      style={{ margin: '0 8px' }}
+                    />
+                    <IconButton onClick={() => addRow(rowIndex)} size="small" color="primary">
+                      <Add />
+                    </IconButton>
+                    <IconButton
+                      disabled={questionCard?.gridRowsArr && questionCard?.gridRowsArr.length === 1}
+                      onClick={() => removeRow(row.id)}
+                      size="small"
+                      color="secondary"
+                    >
+                      <Remove />
+                    </IconButton>
+                  </div>
+                </TableCell>
+                {/* Read-Only Cells with Checkboxes */}
+                {row?.columns?.map((col, colIndex) => {
+                  console.log(colIndex, 'colIndex');
+                  return (
+                    <TableCell key={colIndex} style={cellStyles}>
+                      <Box
+                        sx={{
+                          width: '100%',
+                          display: 'flex',
+                          // , justifyContent: 'center'
+                        }}
+                      >
+                        <TextField
+                          value={col}
+                          onChange={(e) => handleRowIndexChange(row?.id, e.target.value, colIndex)}
+                          variant="outlined"
+                          size="small"
+                          style={{ margin: '0 8px' }}
+                        />
+                        {/* <Checkbox disabled checked={col} onChange={() => handleCheckboxChange(row.id, colIndex)} /> */}
+                      </Box>
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 };
 

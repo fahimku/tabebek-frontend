@@ -143,7 +143,7 @@ export const newTempQstObj = () => ({
   matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   gridColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
-  gridRowsArr: [{ id: 1, columns: Array(1), name: '' }],
+  gridRowsArr: [{ id: 1, columns: Array(2).fill(), name: '' }],
   signatureType: 'Type',
   signature: '',
   alignmentRdoOrChbx: 'horizontal',
