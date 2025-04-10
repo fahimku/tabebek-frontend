@@ -5,8 +5,9 @@ import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DynamicFieldPrint from './DynamicFieldPrint';
-
+import DiagnosisPatientForm from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/DiagnosisPatientForm';
 const TemplatePDFPrint = ({ templateData, created_by }) => {
+  console.log({ templateData });
   const tableColums = [
     {
       name: '#',
@@ -76,8 +77,8 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
     return '';
   }
 
-  console.log(templateData,"templateData");
-  
+  console.log(templateData, 'templateData');
+
   return (
     <Box
       sx={{
@@ -98,7 +99,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           width: '100%',
         }}
       >
-        <Typography variant="subtitle1" fontWeight="500" sx={{ width: '500px'}}>
+        <Typography variant="subtitle1" fontWeight="500" sx={{ width: '500px' }}>
           {templateData?.template_information?.name}
         </Typography>
 
@@ -285,13 +286,20 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           />
         </Grid>
       </Grid>
+      {templateData?.template_information?.attach_diagnosis && (
+        <DiagnosisPatientForm view={true} templateData={templateData} />
+      )}
       <DynamicFieldPrint templateData={templateData} content={templateData?.content} isShowNotes={isShowNotes} />
 
       {/* Stamps & Signatures */}
       <Box sx={{ display: 'flex', justifyContent: 'space-evenly', mt: 4, pt: 2, borderTop: '1px solid #ddd' }}>
-        {templateData?.template_information?.business_unit_stamp_print ? buStamp?.stamp && <img src={buStamp.stamp} alt="Stamp" style={{ height: 70, width: 80 }} /> : null}
+        {templateData?.template_information?.business_unit_stamp_print
+          ? buStamp?.stamp && <img src={buStamp.stamp} alt="Stamp" style={{ height: 70, width: 80 }} />
+          : null}
         {/* {staffInfo?.signature && <img src={staffInfo.signature} alt="Signature" style={{ height: 70, width: 80 }} />} */}
-        {templateData?.template_information?.user_stamp_print ? staffInfo?.stamp && <img src={staffInfo.stamp} alt="Staff Stamp" style={{ height: 70, width: "auto" }} /> : null} 
+        {templateData?.template_information?.user_stamp_print
+          ? staffInfo?.stamp && <img src={staffInfo.stamp} alt="Staff Stamp" style={{ height: 70, width: 'auto' }} />
+          : null}
       </Box>
 
       {created_by && (

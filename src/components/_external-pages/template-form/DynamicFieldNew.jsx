@@ -42,19 +42,24 @@ import { t } from 'i18next';
 import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-
+import { useSelector } from 'react-redux';
+import { handleClincalProvisionalDiagnosis } from '../../../features/clinical/config/ClinicalSlice';
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate, preview, view, form }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef(null);
-
+  const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
   const [selectedSubOptions, setSelectedSubOptions] = useState({});
   const language = templateData?.template_information?.language || templateData?.language || "english";
 
+  const diagnosis = provisionalDiagnosisArr.map(item => ({
+    diagnosis_id: item.id,
+    type: item.type
+  }))
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -67,10 +72,15 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     //   })),
     // },
   });
-  console.log({ templateData })
+
 
   useEffect(() => {
-    setSubmitting(false);
+    if (templateData?.id) {
+      dispatch(handleClincalProvisionalDiagnosis({
+        check: "list",
+        value: templateData?.diagnosis || []
+      }))
+    }
   }, [])
 
   const tableStyles = {
@@ -282,10 +292,12 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       return;
     }
 
+
     const body = {
       id: templateData.id,
       name: templateData?.template_information?.name || templateData?.name,
       comment: "",
+      diagnosis,
       activity_log: "",
       content: {
         sections: sectionContent,
@@ -300,6 +312,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         template_type: templateData?.template_type,
         version_code: templateData?.version_code,
         version_date: templateData?.version_date,
+        diagnosis: provisionalDiagnosisArr?.map(item => ({
+          id: item?.main_id,
+          diagnosis_id: item.id,
+          type: item.type
+        })),
         comment: "",
         activity_log: "",
         content: {
@@ -327,6 +344,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           }
           finally {
             setIsSubmitting(false);
+
           }
         }
         else {
@@ -339,6 +357,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             toast.error('An error occurred while submitting the form.');
           } finally {
             setIsSubmitting(false); // Reset loading state after API call
+
           }
         }
 
@@ -358,6 +377,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         }
         finally {
           setIsSubmitting(false);
+
         }
       }
       setSubmitting(false)
@@ -365,11 +385,12 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     else {
       if (newTemplate) {
         try {
-          await onAddNewTemplate(sectionContent)
+          await onAddNewTemplate(sectionContent, diagnosis);
         } catch (error) {
           toast.error('An error occurred while submitting the form.');
         } finally {
           setIsSubmitting(false); // Reset loading state after API call
+
         }
         return
       }

@@ -583,12 +583,13 @@ const PatientProfile = () => {
                 <MuiSelect
                   name="salutation"
                   label={t('Title')}
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.title}
                   defaultValue={updatePatientData?.salutation || titlesList[0]}
                   changeHandler={(newValue) => handlePatientTitle(newValue)}
                   control={control}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.title
+                    ,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -601,7 +602,7 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('First Name')}
                   name="first_name"
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.first_name}
                   inputValue={`${watch('first_name')?.charAt(0).toUpperCase()}${watch('first_name')?.slice(1)}`}
                   changehandler={(newValue) => {
                     dispatch(
@@ -616,7 +617,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.first_name,
                   }}
                 />
               </Grid>
@@ -624,7 +625,7 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('middle_name')}
                   name="middle_name"
-                  isRequired={false}
+                  isRequired={patientRequiredFieldsSett?.middle_name}
                   inputValue={`${watch('middle_name')?.charAt(0).toUpperCase()}${watch('middle_name')?.slice(1)}`}
                   changehandler={(newValue) => {
                     dispatch(
@@ -639,7 +640,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: patientRequiredFieldsSett?.middle_name,
                   }}
                 />
               </Grid>
@@ -647,7 +648,7 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('family_name')}
                   name="family_name"
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.family_name}
                   inputValue={`${watch('family_name')?.charAt(0).toUpperCase()}${watch('family_name')?.slice(1)}`}
                   changehandler={(newValue) => {
                     dispatch(
@@ -662,13 +663,13 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.family_name,
                   }}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiSelect
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.iqama_id_no}
                   label={t('id_type')}
                   name="id_type"
                   changeHandler={(newValue) => {
@@ -685,7 +686,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.iqama_id_no,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -797,7 +798,7 @@ const PatientProfile = () => {
                 <MuiSelect
                   label={t('Gender')}
                   name="gender"
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.gender}
                   // defaultValue={updatePatientData?.gender}
                   changehandler={(newValue) => {
                     dispatch(
@@ -812,7 +813,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.gender,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -826,9 +827,9 @@ const PatientProfile = () => {
                   name={'date_of_birth'}
                   control={control}
                   label="Date Of Birth"
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.date_of_birth}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.date_of_birth,
                   }}
                   errors={errors}
                   selected={watch('date_of_birth')}
@@ -894,7 +895,7 @@ const PatientProfile = () => {
                   name="phone"
                   defaultValue={watch('phone')}
                   label="Phone Number"
-                  required={true}
+                  required={patientRequiredFieldsSett?.phone_number}
                   onChangeCallback={(phone, data) => {
                     setValue('phone', data?.inputValue);
                     if (id) {
@@ -916,7 +917,7 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('email')}
                   name="email"
-                  isRequired={false}
+                  isRequired={patientRequiredFieldsSett?.email}
                   changehandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
@@ -930,7 +931,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: patientRequiredFieldsSett?.email,
                     pattern: {
                       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                       message: t('invalid_email'),
@@ -942,12 +943,12 @@ const PatientProfile = () => {
                 <MuiSelect
                   label={t('bill_type')}
                   name="bill_type"
-                  isRequired={true}
+                  isRequired={patientRequiredFieldsSett?.bill_type}
                   defaultValue={updatePatientData?.bill_type}
                   control={control}
                   changeHandler={(newValue) => handleBillType(newValue)}
                   rules={{
-                    required: true,
+                    required: patientRequiredFieldsSett?.bill_type,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -1179,7 +1180,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: patientRequiredFieldsSett?.marital_status,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -1192,7 +1193,7 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   label={t('Location')}
                   name="location"
-                  isRequired={false}
+                  isRequired={patientRequiredFieldsSett?.location}
                   placeholder="Choose"
                   list={locationList}
                   isOptionEqualToValue={(option, value) => option === value}
@@ -1210,7 +1211,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: false,
+                    required: patientRequiredFieldsSett?.location,
                   }}
                 />
               </Grid>

@@ -9,6 +9,8 @@ import {
   Box,
   Typography,
 } from "@mui/material";
+import DiagnosisPatientForm from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/DiagnosisPatientForm';
+
 import DynamicFieldPrint from '../../../../schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/DynamicFieldPrint';
 // utils
 
@@ -190,7 +192,7 @@ export default function InvoiceAssessmentForm({
   index,
   printedName,
   show_only_added_clinical_notes,
-}) {  
+}) {
   const updatedData = data?.map((item) => {
     const obj = { ...item };
     // obj.content = JSON.parse(item.content);
@@ -198,7 +200,7 @@ export default function InvoiceAssessmentForm({
     return obj;
   });
 
-  console.log(updatedData,"updatedData");
+  console.log(updatedData, "updatedData");
 
   const PrintView = (
     <>
@@ -219,8 +221,13 @@ export default function InvoiceAssessmentForm({
               {isPrintAll && `${index}-`} Assessment Forms
             </Typography>
           </Box>
+          {/* {updatedData?.template_information?.attach_diagnosis && <DiagnosisPatientForm view={true} templateData={updatedData} />} */}
+          {/* {updatedData?.template_information?.attach_diagnosis && <>Ahmed</>} */}
           {updatedData?.map((template) => (
-            <DynamicFieldPrint templateData={template} content={template?.content} isShowNotes={template?.template_information?.print_added_notes} />
+            <>
+              {template?.template_information?.attach_diagnosis && <DiagnosisPatientForm view={true} templateData={template} />}
+              <DynamicFieldPrint templateData={template} content={template?.content} isShowNotes={template?.template_information?.print_added_notes} />
+            </>
           ))}
         </>
       )}
@@ -373,8 +380,8 @@ export default function InvoiceAssessmentForm({
   // const P1rintView = <TreatmentNoteInvoicePDF invoice={invoice} printedName={printedName} isVisitSummary={true} />;
 
   return isPrintAll ? (
-    <>  
-    {PrintView}
+    <>
+      {PrintView}
       {/* {updatedData && updatedData.length === 0 && !show_only_added_clinical_notes ? (
         <></>
       ) : (
@@ -420,13 +427,13 @@ export default function InvoiceAssessmentForm({
       child={PrintView}
       // child={updatedData?.map((v) => (
       //   PrintView
-        // <TreatmentNoteInvoicePDF
-        //   show_only_added_clinical_notes={show_only_added_clinical_notes}
-        //   key={v.id}
-        //   invoice={v}
-        //   printedName={printedName}
-        //   isVisitSummary={true}
-        // />
+      // <TreatmentNoteInvoicePDF
+      //   show_only_added_clinical_notes={show_only_added_clinical_notes}
+      //   key={v.id}
+      //   invoice={v}
+      //   printedName={printedName}
+      //   isVisitSummary={true}
+      // />
       // ))}
       printedName={printedName}
     />

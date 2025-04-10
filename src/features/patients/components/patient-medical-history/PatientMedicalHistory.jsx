@@ -16,6 +16,8 @@ const PatientMedicalHistory = () => {
     const dispatch = useDispatch();
     const dataFetchRef = useRef();
     const { allMedicalHistoryList } = useSelector((state) => state.PatientSlice);
+    const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+    const { clinical_medical_history_module } = roleHasPermissionList;
     const { id } = useParams();
     const [loading, setLoading] = useState(false);
     const [isNew, setIsNew] = useState(false);
@@ -58,7 +60,7 @@ const PatientMedicalHistory = () => {
                                 </Typography>
                             )}
                             {t('Medical History')}
-                            {!isNew && (
+                            {!isNew && clinical_medical_history_module?.add && (
                                 <IconButton className="addIconStyle" onClick={() => handleNew()}>
                                     <AddIcon />
                                 </IconButton>

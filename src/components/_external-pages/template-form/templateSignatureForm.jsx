@@ -14,6 +14,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import DiagnosisPatientForm from '../../../features/clinical/pages/in-patient-treatment/components/clinical-forms/DiagnosisPatientForm';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -325,7 +326,11 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
                   customStyles={customStyles}
                 />
               </Grid>
+              {templateData?.template_information?.attach_diagnosis && <Grid item xs={12}>
+                <DiagnosisPatientForm edit={editTemplate} templateData={templateData} templateID={templateID} view={view} />
+              </Grid>}
             </Grid>
+
             <DynamicFieldNew
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}

@@ -113,6 +113,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       .then(({ data }) => {
         if (data.success) {
           var newObj = data?.data;
+          console.log({ newObj })
           const servicesArr = [
             // ...(newObj?.draft_services || []),
             // ...(newObj?.lock_services || []),
@@ -390,13 +391,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {/* {isViewPrint && ( */}
         <MenuItem onClick={() => handleSinglePrint()}>
           {t('print_appt')}
-          {invoiceData && (
-            <PrintComponent
-              text={t('print_appt')}
-              onPrintOpen={() => setInvoiceData(null)}
-              child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
-            />
-          )}
+
         </MenuItem>
         {/* )} */}
         {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
@@ -411,7 +406,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
         </MenuItem>
         {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
       </DropDown>
-
+      {attData && (
+        <PrintComponent
+          text={t('print_appt')}
+          onPrintOpen={() => setInvoiceData(null)}
+          child={<PrintApt invoice={attData} printedName={userData?.name} />}
+        />
+      )}
       {openClassAppt && (
         <AddUpdateClassAppointment
           open={openClassAppt}

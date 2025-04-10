@@ -116,6 +116,7 @@ const ClinicalSlice = createSlice({
     diseasesClinicNotesList: [],
     physicalExamNotesList: [],
     servicesPackagesList: [],
+    provisionalDiagnosisArr: [],
     selectedServicesPackages: [],
     vitalSignsList: [],
     vitalSignsListViewPrint: [],
@@ -159,6 +160,19 @@ const ClinicalSlice = createSlice({
     },
     handleCalendarEvent: (state, { payload }) => {
       state.aptClinicList.data = payload;
+    },
+    handleClincalProvisionalDiagnosis: (state, { payload }) => {
+      const { check, value } = payload;
+      if (check === 'add') {
+        state.provisionalDiagnosisArr = [...state.provisionalDiagnosisArr, value];
+      } else if (check === 'remove') {
+        const newArr = state.provisionalDiagnosisArr?.filter((item) => item?.icd_code !== value?.icd_code);
+        state.provisionalDiagnosisArr = newArr;
+      } else if (check === 'list') {
+        state.provisionalDiagnosisArr = value;
+      } else if (check === 'reset') {
+        state.provisionalDiagnosisArr = [];
+      }
     },
     handleClinicalPatientConfirmed: (state, { payload }) => {
       var newArr = [...state.aptClinicList.data];
@@ -1304,6 +1318,7 @@ export const {
   handleChangeDocument,
   handleReferralServicesAndPackages,
   handleReferralObject,
+  handleClincalProvisionalDiagnosis,
   handleResetFilter,
   handleFilterObj,
 } = ClinicalSlice.actions;
