@@ -189,9 +189,8 @@ export default function PatientPrintApt({ invoice, printedName }) {
                   Name / <Text style={styles.titleArabic1}>الاسم </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>
-                  {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
-                    invoice?.patient_information.family_name || ''
-                  }`}
+                  {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${invoice?.patient_information.family_name || ''
+                    }`}
                 </Text>
               </View>
 
@@ -206,9 +205,8 @@ export default function PatientPrintApt({ invoice, printedName }) {
                 <Text style={styles.titleEng1}>
                   Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
                 </Text>
-                <Text style={styles.titleArabic1}>{`${
-                  invoice?.patient_information?.country_information?.name || '-'
-                }`}</Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.country_information?.name || '-'
+                  }`}</Text>
               </View>
 
               <View style={styles.mtb3}>

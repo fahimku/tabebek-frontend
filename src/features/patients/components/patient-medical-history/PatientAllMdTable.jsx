@@ -7,8 +7,11 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { Tooltip, Typography } from '@mui/material';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { useSelector } from 'react-redux';
 
 const PatientAllMdTable = ({ tableData, loading, setIsNew, setSelectedRow }) => {
+    const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+    const { clinical_medical_history_module } = roleHasPermissionList
     const TPlan = ({ row }) => {
         const name = (
             <Typography
@@ -22,8 +25,10 @@ const PatientAllMdTable = ({ tableData, loading, setIsNew, setSelectedRow }) => 
                     },
                 }}
                 onClick={() => {
-                    setSelectedRow(row);
-                    setIsNew(true);
+                    if (clinical_medical_history_module?.edit) {
+                        setSelectedRow(row);
+                        setIsNew(true);
+                    }
                 }}
             >
                 <Tooltip placement="left" title={row?.treatment_plan || ''}>

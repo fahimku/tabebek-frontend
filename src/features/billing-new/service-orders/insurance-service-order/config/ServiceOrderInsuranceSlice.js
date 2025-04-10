@@ -57,6 +57,8 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.provisionalDiagnosisArr = newArr;
       } else if (check === 'list') {
         state.provisionalDiagnosisArr = value;
+      } else if (check === 'reset') {
+        state.provisionalDiagnosisArr = [];
       }
     },
     setInsSOLoading: (state, { payload }) => {

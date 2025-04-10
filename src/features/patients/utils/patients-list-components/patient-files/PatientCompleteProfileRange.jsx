@@ -1,64 +1,70 @@
 import { Info } from "@mui/icons-material";
 import { Box, IconButton, LinearProgress, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { useSelector } from "react-redux"; // Import useSelector
-import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+import { useSelector } from "react-redux";
 
 const PatientCompleteProfileRange = ({ row }) => {
-
-    const dispatch = useDispatch();
-
-    const [completeProfileRange, setCompleteProfileRange] = useState(0);
+    const [completeProfileRange, setCompleteProfileRange] = useState(100);
     const [missingFields, setMissingFields] = useState([]);
-
-    // Get patientRequiredFieldsSett from Redux store
     const { patientRequiredFieldsSett } = useSelector(state => state.BusinessUnitProfileSlice);
-
-
+    console.log({ patientRequiredFieldsSett })
+    // Field mapping configuration
+    const fieldConfig = {
+        nationality: { key: 'nationality', label: 'Nationality' },
+        language: { key: 'language', label: 'Language' },
+        first_name: { key: 'first_name', label: 'First Name' },
+        middle_name: { key: 'middle_name', label: 'Middle Name' },
+        family_name: { key: 'family_name', label: 'Family Name' },
+        gender: { key: 'gender', label: 'Gender' },
+        title: { key: 'salutation', label: 'Title (Salutation)' },
+        date_of_birth: { key: 'date_of_birth', label: 'Date of Birth' },
+        phone_number: { key: 'phone', label: 'Phone Number' },
+        email: { key: 'email', label: 'Email' },
+        marital_status: { key: 'marital_status', label: 'Marital Status' },
+        location: { key: 'location', label: 'Location' },
+        iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
+        bill_type: { key: 'bill_type', label: 'Bill Type' }
+    };
 
     useEffect(() => {
+        if (row && patientRequiredFieldsSett) {
+            // Get required fields that are set to true
+            const requiredFields = Object.entries(patientRequiredFieldsSett)
+                .filter(([_, isRequired]) => isRequired)
+                .map(([fieldKey]) => fieldKey);
 
-        if (row) {
-            // Basic required fields from row object
-            let fieldMappings = {
-                "First Name": row?.first_name,
-                "Family Name": row?.family_name,
-                "Title (Salutation)": row?.salutation,
-                "ID (Iqama ID No)": row?.iqama_id_no,
-                "Gender": row?.gender,
-                "Date of Birth": row?.date_of_birth,
-                "Phone Number": row?.phone,
-                "Bill Type": row?.bill_type,
-            };
+            // Check each required field's existence in row data
+            const checks = requiredFields.map(fieldKey => {
+                const config = fieldConfig[fieldKey];
+                if (!config) return null; // Skip undefined configurations
 
-            // Conditionally add 'Language' and 'Country' if required in settings
-            if (patientRequiredFieldsSett?.language) {
-                fieldMappings["Language"] = row?.language;
-            }
-            if (patientRequiredFieldsSett?.country) {
-                fieldMappings["Country"] = row?.country;
-            }
+                const value = row[config.key];
+                return {
+                    label: config.label,
+                    exists: !!value // Convert to boolean
+                };
+            }).filter(Boolean);
 
-            // Identify missing fields
-            const missing = Object.entries(fieldMappings)
-                .filter(([_, value]) => !value) // Find empty fields
-                .map(([field]) => field); // Extract field names
+            // Calculate missing fields
+            const missing = checks
+                .filter(({ exists }) => !exists)
+                .map(({ label }) => label);
 
-            // Calculate progress percentage
-            const totalFields = Object.keys(fieldMappings).length;
+            // Calculate completeness percentage
+            const totalFields = checks.length;
             const filledFields = totalFields - missing.length;
-            const completeness = Math.round((filledFields / totalFields) * 100);
+            const completeness = totalFields > 0
+                ? Math.round((filledFields / totalFields) * 100)
+                : 100;
 
-            // Update state
             setCompleteProfileRange(completeness);
             setMissingFields(missing);
         }
-    }, [row, patientRequiredFieldsSett]); // Recalculate if Redux state changes
+    }, [row, patientRequiredFieldsSett]);
 
-    // Dynamic color changes based on completion percentage
-    const pColor =
-        completeProfileRange <= 30 ? "#ff6f61" : completeProfileRange <= 80 ? "#1e88e5" : "#43a047";
+    // Dynamic color changes
+    const pColor = completeProfileRange <= 30 ? "#ff6f61" :
+        completeProfileRange <= 80 ? "#1e88e5" : "#43a047";
     const sColor = completeProfileRange <= 60 ? "#555" : "#fff";
 
     return (
@@ -70,7 +76,7 @@ const PatientCompleteProfileRange = ({ row }) => {
                         title={
                             missingFields.length > 0 ? (
                                 <Box sx={{ color: "red" }}>
-                                    The Missing fields are:
+                                    Missing required fields:
                                     <br />
                                     {missingFields.map((field, index) => (
                                         <Box sx={{ ml: 1 }} key={index}>
@@ -87,8 +93,7 @@ const PatientCompleteProfileRange = ({ row }) => {
                 </IconButton>
             )}
 
-            <Box sx={{ minWidth: "4rem", width: "5rem", maxWidth: "5rem", position: "relative", padding: "10px 0" }}>
-                {/* Linear Progress Bar */}
+            <Box sx={{ minWidth: "4rem", width: "5rem", position: "relative", padding: "10px 0" }}>
                 <LinearProgress
                     variant="determinate"
                     value={completeProfileRange}
@@ -98,34 +103,26 @@ const PatientCompleteProfileRange = ({ row }) => {
                         backgroundColor: "#fff",
                         border: "1px solid #d4d4d4",
                         "& .MuiLinearProgress-bar": {
-                            transform: completeProfileRange > 0
-                                ? `translateX(-${100 - completeProfileRange}%) !important`
-                                : 0,
                             backgroundColor: pColor,
-                            transition: "width 0.5s ease-in-out",
-                        },
+                            transform: `translateX(-${100 - completeProfileRange}%)`,
+                            transition: "width 0.5s ease-in-out"
+                        }
                     }}
                 />
-                {/* Text Display */}
-                <Tooltip
-                    placement="bottom"
-                    title={`This Patient File is ${completeProfileRange}% Completed`}
+                <Typography
+                    variant="body2"
+                    sx={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        fontSize: "11px",
+                        transform: "translate(-50%, -50%)",
+                        color: sColor,
+                        fontWeight: "bold",
+                    }}
                 >
-                    <Typography
-                        variant="body2"
-                        sx={{
-                            position: "absolute",
-                            top: "50%",
-                            left: "50%",
-                            fontSize: "11px",
-                            transform: "translate(-50%, -50%)",
-                            color: sColor,
-                            fontWeight: "bold",
-                        }}
-                    >
-                        {completeProfileRange}%
-                    </Typography>
-                </Tooltip>
+                    {completeProfileRange}%
+                </Typography>
             </Box>
         </>
     );

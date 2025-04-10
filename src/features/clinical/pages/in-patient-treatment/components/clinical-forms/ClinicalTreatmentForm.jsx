@@ -47,7 +47,9 @@ import Toolbar from '@mui/material/Toolbar';
 import CloseIcon from '@mui/icons-material/Close';
 import Slide from '@mui/material/Slide';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
+import DiagnosisPatientForm from "./DiagnosisPatientForm";
 import { Cached } from '@mui/icons-material';
+import { handleInsuranceProvisionalDiagnosis } from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -84,11 +86,16 @@ const ClinicalTreatmentForm = ({
     treatmentSelectedServicesAndPackages,
     bodyCharts,
   } = useSelector((state) => state.ClinicalSlice);
+  const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
+
   const {
     attendanceFormsList, selectedTemplateForm
   } = useSelector((state) => state.ApptFormsSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
+
+
+
 
   const {
     handleSubmit,
@@ -119,6 +126,9 @@ const ClinicalTreatmentForm = ({
   const [showEdit, setShowEdit] = useState(false);
   const [templateData, setTemplateData] = useState();
   const [view, setView] = useState(false)
+
+
+
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -215,6 +225,7 @@ const ClinicalTreatmentForm = ({
     dispatch(handleBodyCharts());
     if (newValue?.id) {
       reset();
+
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
@@ -333,12 +344,14 @@ const ClinicalTreatmentForm = ({
     </Grid>
   ));
   const isCalledRef = useRef(false);
-  const onAddNewTemplate = (sectionContent) => {
+  const onAddNewTemplate = (sectionContent, diagnosis) => {
 
 
     if (isCalledRef.current) {
       return; // Prevent duplicate calls
     }
+
+
 
     isCalledRef.current = true; // Mark as called
 
@@ -348,6 +361,7 @@ const ClinicalTreatmentForm = ({
       template_type: templateData?.template_type,
       version_code: templateData?.version_code,
       version_date: templateData?.updated_at,
+      diagnosis: diagnosis,
       content: {
         sections: sectionContent,
       },
@@ -359,6 +373,7 @@ const ClinicalTreatmentForm = ({
       specialty_id: SingleAptClinicObj?.speciality_id,
       appointment_id: aptId,
       patient_id: patientId,
+
       templates: [templateObj] || [],
     };
 
@@ -414,6 +429,7 @@ const ClinicalTreatmentForm = ({
             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
           }}
         >
+          {templateData?.attach_diagnosis && <DiagnosisPatientForm />}
           <DynamicFieldNew
             templateData={templateData}
             content={selectedTemplate}

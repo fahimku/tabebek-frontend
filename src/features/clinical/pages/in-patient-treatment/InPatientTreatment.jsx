@@ -75,6 +75,7 @@ import { useReactToPrint } from "react-to-print";
 import { Stack } from '@material-ui/core';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
+import { toast } from 'react-toastify';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -107,18 +108,21 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     treatmentSelectedServicesAndPackages,
     isOpenMedicalRecord,
     isOpenMedicalHistory,
+    provisionalDiagnosisArr
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
 
   const {
-      selectedTemplateForm
-    } = useSelector((state) => state.ApptFormsSlice);    
+    selectedTemplateForm
+  } = useSelector((state) => state.ApptFormsSlice);
 
   const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
     SingleAptClinicObj?.patient_file_credential_status,
     SingleAptClinicObj?.user_patient_file_access
   );
+
+  console.log({ SingleAptClinicObj })
 
   const {
     clinical_vital_signs_module,
@@ -135,7 +139,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     clinical_documents,
     clinical_comments,
     clinical_consent_forms
-  } = roleHasPermissionList;  
+  } = roleHasPermissionList;
 
   const { watch, setValue, control, reset } = useForm({
     defaultValues: {
@@ -544,8 +548,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   };
   // Modify your click handler
   const handleClick = (to) => {
-    navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
-    setActive(to);
+    if (to === "referral" && SingleAptClinicObj?.staff_information?.allow_referral !== 1) {
+      toast.warn("Practitioner don’t have permission for referral");
+      return;
+    } else {
+      navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
+      setActive(to);
+    }
   };
 
   useEffect(() => {
@@ -766,11 +775,11 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       setHasAccess(false);
       dispatch(handleOpenMedicalRecord(true));
     }
-  }, [hasAccess]);  
+  }, [hasAccess]);
 
   const patientTreatmentList = [
     {
-      title: 'Bill Items', 
+      title: 'Bill Items',
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
@@ -792,7 +801,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_vital_signs_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <VitalSignsPrint
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -840,7 +849,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_cchpi_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           <InvoiceCCHPI
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -878,7 +887,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
           {/* <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -893,7 +902,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           />
         </InvoiceNewToolbar>
       ),
-      
+
     },
     {
       title: 'Treatment Plans',
@@ -930,7 +939,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             printedName={userData?.name}
           />
         </InvoiceNewToolbar>
-        </>
+      </>
       ),
     },
     {
@@ -1029,13 +1038,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               </IconButton>
             </HeadTitle>
             <Wrapper>
-              <MuiSubmitBtn
+              {clinical_medical_history_module?.view && <MuiSubmitBtn
                 text={t('Medical History')}
                 // disabled={disabledStatus}
                 width="9rem"
                 height="2rem"
                 onClick={() => dispatch(handleOpenMedicalHistory(true))}
-              />
+              />}
               <MuiSubmitBtn
                 text={t('medical_records')}
                 // disabled={disabledStatus}
@@ -1264,38 +1273,38 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
         closePasswordModal={closePasswordModal}
       />
       {printData && (
-                    // <PrintComponent
-                    //   text={'Visit summary'}
-                    //   onPrintOpen={() => setPrintData(null)}
-                    //   child={
-                    //     <InvoiceVisitSummary
-                    //       roleHasPermissionList={roleHasPermissionList}
-                    //       invoice={SingleAptClinicObj}
-                    //       printData={printData}
-                    //       servicesData={servicesData}
-                    //       printedName={userData?.name}
-                    //       show_only_added_clinical_notes={
-                    //         !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
-                    //       }
-                    //     />
-                    //   }
-                    // />
-                    <>
-                    <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }} isOpen={true}
-                      onPrintOpen={() => setPrintData(null)}
-                      >
-                        <InvoiceVisitSummary
-                          roleHasPermissionList={roleHasPermissionList}
-                          invoice={SingleAptClinicObj}
-                          printData={printData}
-                          servicesData={servicesData}
-                          printedName={userData?.name}
-                          show_only_added_clinical_notes={
-                            !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
-                          }
-                        />
-                    </InvoiceNewToolbar>
-                    </>
+        // <PrintComponent
+        //   text={'Visit summary'}
+        //   onPrintOpen={() => setPrintData(null)}
+        //   child={
+        //     <InvoiceVisitSummary
+        //       roleHasPermissionList={roleHasPermissionList}
+        //       invoice={SingleAptClinicObj}
+        //       printData={printData}
+        //       servicesData={servicesData}
+        //       printedName={userData?.name}
+        //       show_only_added_clinical_notes={
+        //         !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+        //       }
+        //     />
+        //   }
+        // />
+        <>
+          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }} isOpen={true}
+            onPrintOpen={() => setPrintData(null)}
+          >
+            <InvoiceVisitSummary
+              roleHasPermissionList={roleHasPermissionList}
+              invoice={SingleAptClinicObj}
+              printData={printData}
+              servicesData={servicesData}
+              printedName={userData?.name}
+              show_only_added_clinical_notes={
+                !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+              }
+            />
+          </InvoiceNewToolbar>
+        </>
       )}
     </>
   );

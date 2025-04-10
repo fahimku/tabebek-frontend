@@ -86,82 +86,85 @@ const OtherSettings = () => {
       <Grid
         container
         marginTop
-        spacing={2}
         component="form"
         noValidate
         onSubmit={handleSubmit((data) => handlePatientSettings(data))}
       >
-        <Grid item xs={12} md={3}>
-          <MuiTextField
-            name="credit_limit"
-            label={t('Credit Limit')}
-            type="number"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid
-          item
-          xs={12}
-          md={9}
-          sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: (t) => t.spacing(2) }}
-        >
-          <MuiCheckBox
-            name="block_on_this_limit"
-            label={t('Block on this limit')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+        <Grid container spacing={2} marginBottom={2}>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              name="credit_limit"
+              label={t('Credit Limit')}
+              type="number"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            md={9}
+            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <MuiCheckBox
+              name="block_on_this_limit"
+              label={t('Block on this limit')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
         </Grid>
         <Grid item xs={12}>
           <Divider />
         </Grid>
 
-        <Grid
-          item
-          xs={12}
-          sx={itemStyle}
-        >
-          <Box sx={childStyle}  >
-            <BadgeCom>
-              1
-            </BadgeCom>
-          <Typography variant='body'>
-            Blacklist
-          </Typography>
-          </Box>
-          <MuiSwitch
-            name="black_list"
-            control={control}
-            rules={{
-              required: false,
-            }} 
-          />
-        </Grid>
-        <Grid
-          item
-          xs={12}
-          sx={itemStyle}
-        >
-          <Box sx={childStyle}  >
-            <BadgeCom>
-              2
-            </BadgeCom>
-          <Typography variant='body'>
-            Archived
-          </Typography>
-          </Box>
-          <MuiSwitch
-            name="in_active"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+        <Grid container marginTop>
+          <Grid
+            item
+            xs={12}
+            sx={itemStyle}
+          >
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                1
+              </BadgeCom>
+              <Typography variant='body'>
+                Blacklist
+              </Typography>
+            </Box>
+            <MuiSwitch
+              name="black_list"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            sx={itemStyle}
+          >
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                2
+              </BadgeCom>
+              <Typography variant='body'>
+                Archived
+              </Typography>
+            </Box>
+            <MuiSwitch
+              name="in_active"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn variant="contained" text={t('Save')} />

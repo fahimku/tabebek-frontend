@@ -82,6 +82,7 @@ const ApptFormAction = ({ row }) => {
   };
 
   const handleOpen = (row) => {
+    setInvoiceData(null);
     dispatch(ViewPatientIDTemplate(row?.id))
       .unwrap()
       .then(({ data }) => {
