@@ -14,6 +14,7 @@ import { handleCashSOReset, setSOLoading } from '../config/CashServiceOrderSlice
 import CustomerDetails from '../cash-service-order-detail/CustomerDetails';
 import { LoadingButton } from '@mui/lab';
 import { toast } from 'react-toastify';
+import { isExpiryOrNotActive } from 'src/constants/helper';
 
 const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOView }) => {
   const dispatch = useDispatch();
@@ -25,13 +26,16 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
   const { cashMultiStaffList, singleServiceOrderObj, footerTotalObj, soLoading } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
+
   const { serviceOrderStatus, soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
   var isSaveDisable =
     !soPatient?.patient_id?.id || !cashMultiStaffList[0]?.staff_id || !cashMultiStaffList[0]?.srAndPkgList?.length > 0;
-
+  const referralInformation =
+    soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
+  const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
     selectedItem?.srAndPkgList?.map((i) => {
@@ -41,6 +45,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
+        patient_referral_id: expiryOrInActive ? '' : referralInformation?.id || '',
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
         classification: i?.classification_information?.name || i?.classification,
@@ -94,6 +99,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
             arabic_description: sI?.arabic_description,
             classification: sI?.classification_information?.name || sI?.classification,
             sub_classification: sI?.sub_classification_information?.name || sI?.sub_classification,
+            patient_referral_id: expiryOrInActive ? '' : referralInformation?.id,
             price: sI?.price,
             gross_amount: sI?.gross_amount,
             discount: sI?.discount,
@@ -190,6 +196,13 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       patient_type: 'Cash',
       practitioners: staffArr,
       bill_type: 'Cash',
+      patient_referral: soPatient?.patient_id?.referred_by_information
+        ? {
+            id: soPatient?.patient_id?.referred_by_information?.id,
+            commission: soPatient?.patient_id?.referred_by_information?.commission,
+            commission_type: soPatient?.patient_id?.referred_by_information?.commission_type,
+          }
+        : null,
       business_unit_id: logedInBUObj?.id,
       comment: watch('comment') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),

@@ -381,7 +381,7 @@ const PatientReferralsRpt = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient Referrals
+            Internal Referrals
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>

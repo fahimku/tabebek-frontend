@@ -224,6 +224,7 @@ const ReportsSlice = createSlice({
     reportMultiInsurancePolicyList: [],
     reportReceptionistUsersList: [],
     selectedInsurance: [],
+    patientsReferralsData: [],
     selectedPolicy: [],
     selectedReceptionist: [],
     selectedStaff: [],
@@ -233,6 +234,7 @@ const ReportsSlice = createSlice({
     tawniyaSummaryList: [],
     bupaSummaryList: [],
     aletihadSummaryList: [],
+    externalReferrals: [],
     medgulfSummaryList: [],
     malathSummaryList: [],
     tcsSummaryList: [],
@@ -283,6 +285,15 @@ const ReportsSlice = createSlice({
       status: '',
       start_point: 0,
       limit: 10,
+    },
+    filtersExternalReferrals: {
+      business_unit_id: '',
+      referral_id: '',
+      patient_id: '',
+      order_number: '',
+      invoice_number: '',
+      start_date: '',
+      end_date: '',
     },
     filtersAppointmentDailyReport: {
       patient_ids: '',
@@ -502,6 +513,19 @@ const ReportsSlice = createSlice({
     handleFiltersPatientsReferrals: (state, { payload }) => {
       state.filtersPatientReferrals[payload.check] = payload.value;
     },
+    handleFiltersExternalReferrals: (state, { payload }) => {
+      state.filtersExternalReferrals[payload.check] = payload?.value;
+    },
+    handleFiltersExternalReferralsReset: (state, { payload }) => {
+      state.filtersExternalReferrals = {
+        referral_id: '',
+        patient_id: '',
+        order_number: '',
+        invoice_number: '',
+        start_date: '',
+        end_date: '',
+      };
+    },
     handleFiltersAllAppointmentReport: (state, { payload }) => {
       state.filtersAllAppointmentReport[payload.check] = payload.value;
     },
@@ -547,7 +571,7 @@ const ReportsSlice = createSlice({
         state.reportDoctorList = newData;
       } else if (check === 'clear') {
         state.reportSpecialityList = newData;
-      } 
+      }
     },
     handlePatientBalanceInnerTable: (state, { payload }) => {
       var arr = [...state.patientBalancesList.data];
@@ -738,6 +762,11 @@ const ReportsSlice = createSlice({
         state.agingSummaryList = data || [];
       }
     },
+    ['reports/GetExternalReferral/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.externalReferrals = data?.data;
+      }
+    },
     ['reports/GetInsuranceReport/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insuranceReportList = data;
@@ -823,6 +852,11 @@ const ReportsSlice = createSlice({
         state.approvalSaleReportList = data;
       }
     },
+    ['reports/GetPatientReferrals/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.patientsReferralsData = data?.data;
+      }
+    },
     ['reports/GetPatientBalanceReport/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientBalancesList = data;
@@ -854,10 +888,12 @@ export const {
   handleFiltersPatientsBalance2,
   handleFiltersPatientStatusReport,
   handleFiltersAppointmentCancelationReport,
+  handleFiltersExternalReferralsReset,
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
   handleFiltersPatientClinicNotes,
   handleFiltersPatientsReferrals,
+  handleFiltersExternalReferrals,
   handleSpSubSpStaff,
   handleFiltersReceiptPaymentReport,
   clearFiltersBupareport,

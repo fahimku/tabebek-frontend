@@ -30,6 +30,7 @@ const PatientSlice = createSlice({
     patientAppointmentsList: [],
     singleNoteId: null,
     creditCompanyList: [],
+    patientInformationSummary: [],
     buInPatientList: [],
     patientTransferAmt: 0,
     patientSettings: null,
@@ -460,6 +461,11 @@ const PatientSlice = createSlice({
     ['patient/GetGlobalSpes/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.globalSpesList = data?.data;
+      }
+    },
+    ['patient/GetPatientInformationSummary/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientInformationSummary = data;
       }
     },
     ['patient/GetPatientAdvance/fulfilled']: (state, { payload: { data, status } }) => {

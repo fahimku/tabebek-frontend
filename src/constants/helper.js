@@ -829,6 +829,15 @@ function writeIslamicDate(date, adjustment) {
   return outputIslamicDate;
 }
 
+export const isExpiryOrNotActive = (referralInformation) => {
+  const today = new Date();
+  const endDate = new Date(referralInformation?.end_date);
+  const isExpired = endDate < today;
+  const isInactive = referralInformation?.status !== 'Active';
+
+  return isExpired || isInactive;
+};
+
 export const ageCalculator = (userinput) => {
   // collect input and convert into date format
   const dob = new Date(userinput);

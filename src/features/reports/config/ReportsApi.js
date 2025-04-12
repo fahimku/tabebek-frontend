@@ -155,6 +155,13 @@ export const GetPatientAnalysisSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const GetPatientReferrals = createAsyncThunk(
+  'reports/GetPatientReferrals',
+  async () =>
+    await AsyncInstance.get('filter-referral-setting')
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 // Insurance company reports
 // Tawniya insurance company
@@ -162,6 +169,17 @@ export const GetPatientAnalysisSummary = createAsyncThunk(
 export const GetTawniyaSummary = createAsyncThunk('reports/GetTawniyaSummary', async (body) => {
   let result = await apiInstance
     .post(`tawuniya-insurance-sumamry-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+export const GetExternalReferral = createAsyncThunk('reports/GetExternalReferral', async (body) => {
+  let result = await apiInstance
+    .post(`referral-setting-report`, body)
     .then((response) => {
       return response;
     })

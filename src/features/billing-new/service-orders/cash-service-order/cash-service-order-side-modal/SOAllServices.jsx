@@ -16,6 +16,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import { BranchSOInvestigation } from '../config/CashServiceOrderApi';
+import { isExpiryOrNotActive } from 'src/constants/helper';
 
 const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -33,6 +34,8 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const buID = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0]?.id : '';
+  const referralInformation = soPatient?.patient_id?.bill_type === "Cash" ? soPatient?.patient_id?.referred_by_information : null;
+  const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
   console.log({ soPatient: soPatient?.patient_id });
 
   const [list, setList] = useState([]);
@@ -47,7 +50,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       sub_classification_id: '',
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       unique_id: '',
-      referred_by: soPatient?.patient_id?.referred_by
+      referred_by: expiryOrInActive ? null : soPatient?.patient_id?.referred_by
     },
   };
 
