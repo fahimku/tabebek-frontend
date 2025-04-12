@@ -152,6 +152,18 @@ export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientIns
   return result;
 });
 
+export const GetPatientInformationSummary = createAsyncThunk('patient/GetPatientInformationSummary', async () => {
+  let result = await AsyncInstance.get('patient-count-summary')
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const PatientCredit = createAsyncThunk('patient/PatientCredit', async (id) => {
   let result = await AsyncInstance.get(`patient-credit/${id}`)
     .then(function (response) {

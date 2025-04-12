@@ -73,7 +73,7 @@ const PatientFiles = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const handleFilters = () => {};
+  const handleFilters = () => { };
 
   return (
     <>

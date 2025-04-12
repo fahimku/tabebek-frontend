@@ -409,6 +409,7 @@ import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/
 import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
 import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
 import PatientReferralsRpt from 'src/features/reports/components/practitioner-reports/patient-referrals/PatientReferralsRpt';
+import ExternalReferralsReport from 'src/features/reports/components/practitioner-reports/external-referrals/ExternalReferralsReport';
 import FormAppointmentTemplate from 'src/components/_external-pages/template-form/FormAppointmentTemplate';
 import ReceiptPaymentList from 'src/features/reports/components/billing-reports/receipt-payment-summary/ReceiptPaymentList';
 import InvoiceSummaryReport from 'src/features/reports/components/billing-reports/invoice-summary-report/InvoiceSummaryReportList';
@@ -926,6 +927,7 @@ const MainRoutes = () => {
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
             <Route path="bupa-insurance-summary" element={<BupaReport />} />
             <Route path="al-etihad-insurance-sumamry" element={<AlEtihadReport />} />
+            <Route path="practitioner-referrals" element={<ExternalReferralsReport />} />
             <Route path="medgulf-insurance-summary" element={<MedgulfReport />} />
             <Route path="malath-insurance-summary" element={<MalathReport />} />
             <Route path="tcs-insurance-summary" element={<TcsReport />} />

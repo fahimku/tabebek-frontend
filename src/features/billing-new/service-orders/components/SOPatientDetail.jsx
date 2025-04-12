@@ -6,7 +6,7 @@ import { handleSOPatient, handleServiceOrderStatus } from '../config/ServiceOrde
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { debounceFunc } from 'src/constants/helper';
+import { debounceFunc, isExpiryOrNotActive } from 'src/constants/helper';
 import { ServiceOrderPatients } from '../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
@@ -22,14 +22,14 @@ import { toast } from 'react-toastify';
 import moment from 'moment';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
-
+import PatientReferralExpiryModal from "./PatientReferralExpiryModal"
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { soPatient, serviceOrderPatientList, singleServiceOrderObj } = useSelector((state) => state?.ServiceOrderSlice);
   const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
   const { insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
@@ -42,6 +42,21 @@ const SOPatientDetail = ({ setValue }) => {
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [showExpInactiveModal, setShowExpInactiveModal] = useState(false);
+  console.log({ singleServiceOrderObj })
+
+
+  const referralInformation = soPatient?.patient_id?.bill_type === "Cash" ? soPatient?.patient_id?.referred_by_information : null;
+  const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
+
+  console.log({ referralInformation, expiryOrInActive })
+
+  useEffect(() => {
+    if (expiryOrInActive) {
+      setShowExpInactiveModal(expiryOrInActive);
+    }
+  }, [expiryOrInActive])
+
 
   useEffect(() => {
     if (isConfirm) {
@@ -158,9 +173,11 @@ const SOPatientDetail = ({ setValue }) => {
       );
       if (newValue?.bill_type === 'Cash') {
         pCash();
+        // setShowExpInactiveModal(expiryOrInActive);
       }
       if (newValue?.bill_type === 'Insurance') {
         pIns(newValue?.id, newValue);
+
       }
       if (newValue?.bill_type === 'Credit') {
         pCredit(newValue?.id);
@@ -204,6 +221,7 @@ const SOPatientDetail = ({ setValue }) => {
           value: newObj || null,
         })
       );
+
     }
     if (newValue === 'Credit') {
       pCredit(soPatient?.patient_id?.id);
@@ -214,9 +232,11 @@ const SOPatientDetail = ({ setValue }) => {
           value: newObj || null,
         })
       );
+      setShowExpInactiveModal(false);
     }
     if (newValue === 'Insurance') {
       pIns(soPatient?.patient_id?.id, soPatient?.patient_id);
+      setShowExpInactiveModal(false);
     }
     dispatch(
       handleCashMultiStaffServices({
@@ -277,6 +297,22 @@ const SOPatientDetail = ({ setValue }) => {
       changeTypeValue(newValue);
     }
   };
+
+  const contineReferral = () => {
+    setShowExpInactiveModal(false);
+  }
+
+  const cancelReferral = () => {
+    setShowExpInactiveModal(false);
+    patientRef.current = '';
+    dispatch(
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'patient_id',
+        value: null,
+      })
+    );
+  }
 
   return (
     <>
@@ -387,6 +423,15 @@ const SOPatientDetail = ({ setValue }) => {
             inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
           />
         </Grid>
+        {!expiryOrInActive && soPatient?.patient_id?.referred_by_information && soPatient?.patient_id?.bill_type === "Cash" && (
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              label={t('Referred By')}
+              disabled={true}
+              inputValue={`REF ${referralInformation?.code} - ${referralInformation?.name}`}
+            />
+          </Grid>
+        )}
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="so_type"
@@ -414,6 +459,7 @@ const SOPatientDetail = ({ setValue }) => {
           {t('by_changing_typ_will_be_remove_below_data')}
         </Typography>
       </MuiModal>
+      <PatientReferralExpiryModal open={showExpInactiveModal} onContinue={contineReferral} onCancel={cancelReferral} />
     </>
   );
 };

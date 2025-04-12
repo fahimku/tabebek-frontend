@@ -397,8 +397,14 @@ const ReportsMain = () => {
       reports: [
         {
           id: 1,
-          name: "Patient Referrals",
+          name: "Internal Referrals",
           to: "patient-referrals",
+          isShow: true
+        },
+        {
+          id: 2,
+          name: "External Referrals",
+          to: "practitioner-referrals",
           isShow: true
         }
       ]

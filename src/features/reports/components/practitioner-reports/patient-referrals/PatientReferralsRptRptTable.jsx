@@ -31,7 +31,7 @@ const PatientReferralsRptRptTable = ({
 
   const handleMoveToSO = (row) => {
     dispatch(handleSOReset());
-    navigate(`/view-service-order`, {
+    navigate(`/billing/view-service-order/${row?.service_order_id}`, {
       state: {
         isView: true,
         id: row?.service_order_id,
@@ -41,7 +41,7 @@ const PatientReferralsRptRptTable = ({
   };
 
   const handleMoveToInv = (row) => {
-    navigate(`/invoice/view-invoice/${row?.branch_invoice_id}`, {
+    navigate(`/billing/invoices/view-invoice/${row?.branch_invoice_id}`, {
       state: {
         isView: true,
       },
@@ -53,7 +53,7 @@ const PatientReferralsRptRptTable = ({
       name: "Code",
       sortable: false,
       omit: false,
-      selector:row => `REF-${row?.code}` || ""
+      selector: row => `REF-${row?.code}` || ""
     },
     {
       name: 'Date',
@@ -66,7 +66,7 @@ const PatientReferralsRptRptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
-      width:"10rem"
+      width: "10rem"
     },
     {
       name: 'Patient Name',
@@ -94,7 +94,7 @@ const PatientReferralsRptRptTable = ({
           <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
         </Tooltip>
       ),
-      width:"12rem"
+      width: "12rem"
     },
     {
       name: 'Iqama / ID',
@@ -121,7 +121,7 @@ const PatientReferralsRptRptTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.from_staff_name || '-'} />,
       selector: (row) => row?.from_staff_name || '-',
-      width:"9rem"
+      width: "9rem"
     },
     {
       name: 'Referred To',
@@ -129,7 +129,7 @@ const PatientReferralsRptRptTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.to_staff_name || '-'} />,
       selector: (row) => row?.to_staff_name || '-',
-      width:"10rem"
+      width: "10rem"
     },
     {
       name: 'SO No.',
@@ -162,14 +162,14 @@ const PatientReferralsRptRptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_amount) || 0,
-      width:"9rem"
+      width: "9rem"
     },
     {
       name: 'Referral Earning',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.commission) || 0,
-      width:"10rem"
+      width: "10rem"
     },
     {
       name: 'Status',
