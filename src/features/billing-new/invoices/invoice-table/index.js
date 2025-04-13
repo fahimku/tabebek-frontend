@@ -1,9 +1,9 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
 import CustomTablePagination from './CustomTablePagination';
-import { Box, Chip, IconButton, LinearProgress, Stack, Tooltip } from '@mui/material';
+import { Box, Chip, IconButton, Stack } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';

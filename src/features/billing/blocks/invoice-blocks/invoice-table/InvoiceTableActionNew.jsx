@@ -17,14 +17,14 @@ import { t } from 'i18next';
 import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/InsuranceInvPrintIcon';
 import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
 import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
+import CreditNotePrintIcon from 'src/features/billing-new/invoices/credit-note-print-actions/CreditNotePrintIcon';
+import SalesCNPrintIcon from 'src/features/sales/pages/sales-invoice/sales-credit-note/sales-credit-note-print-actions/SalesCNPrintIcon';
 import { SubmitInvoiceToZatca } from 'src/features/billing-new/invoices/config/InvoiceApi';
 import { AlEtihadInvoicePrint } from '../../invoicesPrintFormates/AlEtihadInvoicePrint';
 import { MedGulfInvoicePrint } from '../../invoicesPrintFormates/MedGulfInvoicePrint';
 import { BupaInvoicePrint } from '../../invoicesPrintFormates/BupaInvoicePrint';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import { ApproveInvPdf } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
-import InsurancePrint from '../../invoicesPrintFormates/InsurancePrint';
 import { TawuniyaInvoicePrint } from '../../invoicesPrintFormates/TawuniyaInvoicePrint';
 import { findInsCompanyName } from 'src/utils/formatString';
 
@@ -188,6 +188,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
 
   const isDraftPrint = row?.invoice_status === 'Draft';
   const invType = row?.invoice_type;
+  const invSec = row?.section;
 
   const isApprovePrint =
     row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
@@ -225,11 +226,23 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               </MenuItem>
             )}
 
-            {invType === 'Cash' && (
+            {invSec === 'Credit Note' && row?.patient_id ? (
+              <CreditNotePrintIcon
+                isDraftPrint={isDraftPrint}
+                isApprovePrint={isApprovePrint}
+                id={row?.id}
+                from="list"
+              />
+            ) : (
+              <SalesCNPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
+            )}
+
+            {invType === 'Cash' && invSec !== 'Credit Note' && (
               <CashInvPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
             )}
 
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
+              invSec !== 'Credit Note' &&
               (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} />
@@ -255,7 +268,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 />
               ))}
 
-            {invType === 'Cash Credit' && (
+            {invType === 'Cash Credit' && invSec !== 'Credit Note' && (
               <CreditInvPrintIcon
                 isDraftPrint={isDraftPrint}
                 isApprovePrint={isApprovePrint}
