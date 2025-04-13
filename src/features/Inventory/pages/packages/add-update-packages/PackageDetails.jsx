@@ -40,7 +40,8 @@ const PackageDetails = ({ handleChange }) => {
       gender: '',
       start_date: '',
       end_date: '',
-      expiry_date:"",
+      expiry_on: "",
+      expiry_days: "",
       price: '',
       low_price: '',
       note: '',
@@ -81,9 +82,10 @@ const PackageDetails = ({ handleChange }) => {
             setValue('note', dataObj?.note);
             setValue('gender', dataObj?.gender);
             setValue('commission', dataObj?.commission || '');
-            setValue('start_date', new Date(dataObj?.start_date));
-            // setValue('expiry_date', new Date(dataObj?.expiry_date) || "");
-            setValue('end_date', new Date(dataObj?.end_date));
+            setValue('start_date', dataObj?.start_date ? new Date(dataObj?.start_date) : "");
+            setValue('expiry_on', dataObj?.expiry_on);
+            setValue('expiry_days', dataObj?.expiry_days);
+            setValue('end_date', dataObj?.end_date ? new Date(dataObj?.end_date) : "");
 
             dispatch(BUServiceClassification())
               .unwrap()
@@ -284,7 +286,8 @@ const PackageDetails = ({ handleChange }) => {
     data.status = data?.status === 'Enabled' ? true : false;
     data.price = getFixedAmount(totalNetAmount || 0) || watch('price');
     data.start_date = getDateFormate(data?.start_date);
-    // data.expiry_date = getDateFormate(data?.expiry_date) || "";
+    data.expiry_days = data?.expiry_days;
+    data.expiry_on = data?.expiry_days ? data?.expiry_on : "";
     data.end_date = getDateFormate(data?.end_date);
     data.comment = data?.comment || '';
     data.activity_log = '';
@@ -548,24 +551,32 @@ const PackageDetails = ({ handleChange }) => {
             /> */}
           </Grid>
           <Grid item xs={12} md={3}>
-            <CustomDatePicker
-              label={t('expiry_date')}
-              selected={watch('expiry_date')}
-              onChange={(date) => setValue('expiry_date', date)}
-            />
-            {/* <MuiDatePicker
-              name="end_date"
-              ispast={true}
-              isRequired={true}
-              minDate={watch('start_date')}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            /> */}
+            <MuiTextField name="commission" label={t('commission')} control={control} />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField name="commission" label={t('commission')} control={control} />
+            <MuiTextField
+              name="expiry_days"
+              label={t('expiry_days')}
+              type="number"
+              control={control}
+              inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiAutoComplete
+              name="expiry_on"
+              label={t('expiry_on')}
+              list={expiryOptions}
+              control={control}
+              errors={errors}
+              getOptionLabel={option => option || ""}
+              isOptionEqualToValue={(option, value) => option === value}
+              disabled={!watch('expiry_days')}
+              isRequired={watch('expiry_days') || false}
+              rules={{
+                required:watch("expiry_days") || false
+              }}
+            />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
@@ -636,6 +647,7 @@ export default PackageDetails;
 
 const packageStatus = ['Enabled', 'Disabled'];
 const genderList = ['Male', 'Female', 'Both'];
+const expiryOptions = ['Service Order', 'First Appointment', 'Last Appointment'];
 
 // {singlePackageServices?.length !== 0 ? (
 //   <>
