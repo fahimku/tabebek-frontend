@@ -17,13 +17,18 @@ import { useDispatch } from 'react-redux';
 const PatientFinInfoTable = ({ tableData, watch }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
-  const { patientBalanceForward } = useSelector(state => state.PatientSlice);
-  console.log({ patientBalanceForward })
+  const { patientBalanceForward } = useSelector((state) => state.PatientSlice);
+  console.log({ patientBalanceForward });
 
-  const totalDebit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0) : 0;
-  const totalCredit = tableData?.length > 0 ? tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0) : 0;
-  const totalBalance = totalCredit - totalDebit; // Or use your balance calculation logic.. 
-
+  const totalDebit =
+    tableData?.length > 0
+      ? tableData?.reduce((sum, row) => (row.type === 'Debit' ? sum + (row.amount || 0) : sum), 0)
+      : 0;
+  const totalCredit =
+    tableData?.length > 0
+      ? tableData?.reduce((sum, row) => (row.type === 'Credit' ? sum + (row.amount || 0) : sum), 0)
+      : 0;
+  const totalBalance = totalCredit - totalDebit; // Or use your balance calculation logic..
 
   const FinancialTrnscText = ({ row }) => {
     const navigate = useNavigate();
@@ -37,8 +42,8 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
       //     ? `(${row?.invoice_receipt?.map((i) => `Invoice No. ${i?.code || ''}`).toString()})`
       //     : `(${row?.service_order_receipts?.map((i) => `Service Order No. ${i?.order_number || ''}`).toString()})`;
       str = `Receipt No. ${row?.code}`;
-    } else if (row?.transaction_type === "Pay Receipt") {
-      str = `Pay No.  ${row?.code}`
+    } else if (row?.transaction_type === 'Pay Receipt') {
+      str = `Pay No.  ${row?.code}`;
     } else if (row?.transaction_type === 'Transfer Amount') {
       str = `Balance Transfer to. ${row?.patient_mrn ? row?.patient_mrn + ' - ' : ''}
       ${row?.first_name ? row?.first_name : ''} 
@@ -53,27 +58,26 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
       str = `${row?.opening_balance_description ? row?.opening_balance_description : ''}`;
     } else if (row?.transaction_type === 'Credit Opening Balance') {
       str = `${row?.opening_balance_description ? row?.opening_balance_description : ''}`;
-    } else if (row?.transaction_type === "Credit Note") {
-      str = `Credit Note No. ${row?.code}`
+    } else if (row?.transaction_type === 'Credit Note') {
+      str = `Credit Note No. ${row?.code}`;
     } else if (row?.transaction_type === 'Balance Forward') {
-      str = "Balance Forward";
+      str = 'Balance Forward';
     }
 
-
-
-
-
-    const navigatesStyle = row?.transaction_type === "Credit Note" || row?.transaction_type === "Invoice" || row?.transaction_type === "Receipt";
+    const navigatesStyle =
+      row?.transaction_type === 'Credit Note' ||
+      row?.transaction_type === 'Invoice' ||
+      row?.transaction_type === 'Receipt';
 
     const clickNavigate = () => {
       if (navigatesStyle) {
-        if (row?.transaction_type === "Invoice") {
+        if (row?.transaction_type === 'Invoice') {
           navigate(`/billing/invoices/view-invoice/${row?.main_id}`, {
             state: {
               isView: true,
-            }
-          })
-        } else if (row?.transaction_type === "Receipt") {
+            },
+          });
+        } else if (row?.transaction_type === 'Receipt') {
           dispatch(handlePaymentReset());
           if (row?.receipt_type === 'Receive' && row?.section === 'Service Order') {
             navigate(`/billing/receipts/service-order-payment/${row?.main_id}`, {
@@ -92,7 +96,7 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
               },
             });
           }
-        } else if (row?.transaction_type === "Credit Note") {
+        } else if (row?.transaction_type === 'Credit Note') {
           navigate(`/billing/credit-note/view-credit-note/${row?.id}`, {
             state: {
               isView: true,
@@ -102,39 +106,40 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
       } else {
         return;
       }
-    }
+    };
 
     var fullStr = (
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }} >
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         {/* <span>{row?.transaction_type}</span>
         <br /> */}
-        <Box className={navigatesStyle && 'styledLink'} onClick={clickNavigate} >{str}</Box>
-        {row?.transaction_type === "Invoice" && <IconButton size="small" color="primary">
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="textSecondary">
-                {row?.paid_status || "Draft"}
-              </Typography>
-            }
-          >
-            <Info
-              fontSize="small"
-              sx={{
-                color:
-                  row?.paid_status === "Paid"
-                    ? "rgb(17, 141, 87)"
-                    : row?.paid_status === "Unpaid"
-                      ? "rgb(183, 29, 24)"
-
-                      : row?.paid_status === "Partially Paid"
-                        ? "rgb(183, 110, 0)"
-                        : "rgb(193, 176, 60)", // Default color for other statuses
-
-              }}
-            />
-
-          </HtmlTooltip>
-        </IconButton>}
+        <Box className={navigatesStyle && 'styledLink'} onClick={clickNavigate}>
+          {str}
+        </Box>
+        {row?.transaction_type === 'Invoice' && (
+          <IconButton size="small" color="primary">
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="textSecondary">
+                  {row?.paid_status || 'Draft'}
+                </Typography>
+              }
+            >
+              <Info
+                fontSize="small"
+                sx={{
+                  color:
+                    row?.paid_status === 'Paid'
+                      ? 'rgb(17, 141, 87)'
+                      : row?.paid_status === 'Unpaid'
+                        ? 'rgb(183, 29, 24)'
+                        : row?.paid_status === 'Partially Paid'
+                          ? 'rgb(183, 110, 0)'
+                          : 'rgb(193, 176, 60)', // Default color for other statuses
+                }}
+              />
+            </HtmlTooltip>
+          </IconButton>
+        )}
       </Box>
     );
     return <CustomTableCell value={fullStr} />;
@@ -154,28 +159,34 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
       sortable: false,
       omit: false,
       maxWidth: '80px',
-      selector: (row, index) => row?.isTotalRow ? '' : `${index + 1}. `,
+      selector: (row, index) => (row?.isTotalRow ? '' : `${index + 1}. `),
     },
     {
       name: 'Business Unit',
       sortable: false,
       omit: false,
-      cell: (row) => row?.isTotalRow ? "" : <CustomTableCell value={`${row?.business_unit_information?.name || '-'} `} />,
-      selector: (row) => row?.isTotalRow ? "" : row?.business_unit_information?.name || '-',
+      cell: (row) =>
+        row?.isTotalRow ? '' : <CustomTableCell value={`${row?.business_unit_information?.name || '-'} `} />,
+      selector: (row) => (row?.isTotalRow ? '' : row?.business_unit_information?.name || '-'),
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
-      cell: (row) => row?.isTotalRow ? "" : <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
-      selector: (row) => row?.isTotalRow ? "" : row?.create_date || '-',
+      cell: (row) =>
+        row?.isTotalRow ? (
+          ''
+        ) : (
+          <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />
+        ),
+      selector: (row) => (row?.isTotalRow ? '' : row?.create_date || '-'),
     },
     {
       name: 'Transaction',
       sortable: false,
       omit: false,
-      cell: (row) => row?.isTotalRow ? <CustomTableCell value={"Total"} /> : <FinancialTrnscText row={row} />,
-      selector: (row) => row?.isTotalRow ? "Total" : row?.transaction_type || '-',
+      cell: (row) => (row?.isTotalRow ? <CustomTableCell value={'Total'} /> : <FinancialTrnscText row={row} />),
+      selector: (row) => (row?.isTotalRow ? 'Total' : row?.transaction_type || '-'),
     },
     {
       name: 'Debit',
@@ -190,9 +201,13 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
           );
         }
         if (row.isBalanceForward) {
-          return <Typography variant="caption" color="red">{fNumber(row.debit)}</Typography>;
+          return (
+            <Typography variant="caption" color="red">
+              {fNumber(row.debit)}
+            </Typography>
+          );
         }
-        const debitTotal = row.type === "Debit" ? row.amount : 0;
+        const debitTotal = row.type === 'Debit' ? row.amount : 0;
         return (
           <Typography variant="caption" color="red">
             {fNumber(debitTotal)}
@@ -207,17 +222,21 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
       selector: (row) => {
         if (row.isTotalRow) {
           return (
-            <Typography variant="caption" sx={{ color: "#008000" }}>
+            <Typography variant="caption" sx={{ color: '#008000' }}>
               {fNumber(row.credit)}
             </Typography>
           );
         }
         if (row.isBalanceForward) {
-          return <Typography variant="caption" sx={{ color: "#008000" }}>{fNumber(row.credit)}</Typography>;
+          return (
+            <Typography variant="caption" sx={{ color: '#008000' }}>
+              {fNumber(row.credit)}
+            </Typography>
+          );
         }
-        const creditTotal = row.type === "Credit" ? row.amount : 0;
+        const creditTotal = row.type === 'Credit' ? row.amount : 0;
         return (
-          <Typography variant="caption" sx={{ color: "#008000" }}>
+          <Typography variant="caption" sx={{ color: '#008000' }}>
             {fNumber(creditTotal)}
           </Typography>
         );
@@ -231,7 +250,7 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
         if (row.isTotalRow) {
           const balanceValue = truncateToSixDecimals(totalBalance);
           return (
-            <Typography variant="caption" sx={{ color: balanceValue > 0 ? "#008000" : "red" }}>
+            <Typography variant="caption" sx={{ color: balanceValue > 0 ? '#008000' : 'red' }}>
               {balanceValue > 0
                 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
                 : Math.abs(getFixedAmountBalance(balanceValue))}
@@ -241,23 +260,22 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
         if (row.isBalanceForward) {
           const balanceValue = truncateToSixDecimals(row.balance);
           return (
-            <Typography variant="caption" sx={{ color: balanceValue < 0 ? "#008000" : "red" }}>
+            <Typography variant="caption" sx={{ color: balanceValue < 0 ? '#008000' : 'red' }}>
               {balanceValue < 0
                 ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
                 : getFixedAmountBalance(balanceValue)}
             </Typography>
           );
         }
-        const balanceValue = row.balance === "" ? 0 : truncateToSixDecimals(row.balance);
+        const balanceValue = row.balance === '' ? 0 : truncateToSixDecimals(row.balance);
         return (
-          <Typography variant="caption" sx={{ color: balanceValue < 0 ? "#008000" : "red" }}>
+          <Typography variant="caption" sx={{ color: balanceValue < 0 ? '#008000' : 'red' }}>
             {balanceValue < 0
               ? `(${Math.abs(getFixedAmountBalance(balanceValue))})`
               : getFixedAmountBalance(balanceValue)}
           </Typography>
         );
       },
-
     },
     {
       name: (
@@ -284,51 +302,47 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
-
-
   // Updated expandable rows configuration
-  const ExpandedComponent = useCallback(({ data }) =>
-    !data?.isTotalRow && !data?.isBalanceForward && <PatientFinInfoNestedTable selectedItem={data} />,
+  const ExpandedComponent = useCallback(
+    ({ data }) => !data?.isTotalRow && !data?.isBalanceForward && <PatientFinInfoNestedTable selectedItem={data} />,
     []
   );
 
   const totalsRow = {
-    id: "totals",
+    id: 'totals',
     isTotalRow: true,
-    business_unit_information: { name: "-" },
-    create_date: "-",
-    transaction_type: "-",
+    business_unit_information: { name: '-' },
+    create_date: '-',
+    transaction_type: '-',
     debit: totalDebit,
     credit: totalCredit,
     balance: totalBalance,
   };
 
-
-
   const balanceForwardRow = {
-    id: "balance_forward",
+    id: 'balance_forward',
     isBalanceForward: true,
-    business_unit_information: { name: watch("business_unit_id")?.name || "-" },
-    create_date: patientBalanceForward?.create_date || "",
-    transaction_type: "Balance Forward",
+    business_unit_information: { name: watch('business_unit_id')?.name || '-' },
+    create_date: patientBalanceForward?.create_date || '',
+    transaction_type: 'Balance Forward',
     debit: patientBalanceForward?.due_balance,
     credit: patientBalanceForward?.advance_balance,
     balance: patientBalanceForward?.advance_balance - patientBalanceForward?.due_balance,
   };
 
-  let data = []
+  let data = [];
 
   if (!patientBalanceForward && tableData?.length > 0) {
     data = [...(tableData || []), totalsRow];
   } else if (tableData?.length > 0 && patientBalanceForward) {
-    data.push(balanceForwardRow)
-    data = [...data, ...(tableData || []), totalsRow]
+    data.push(balanceForwardRow);
+    data = [...data, ...(tableData || []), totalsRow];
   } else if (patientBalanceForward && tableData?.length === 0) {
-    data.push(balanceForwardRow)
+    data.push(balanceForwardRow);
   } else {
-    data = []
+    data = [];
   }
-  console.log({ data })
+  console.log({ data });
   return (
     <>
       <Grid item xs={12}>
@@ -348,7 +362,7 @@ const PatientFinInfoTable = ({ tableData, watch }) => {
           fixedHeader
           highlightOnHover
           pointerOnHover
-          expandableRowDisabled={row => row.isTotalRow || row.isBalanceForward}
+          expandableRowDisabled={(row) => row.isTotalRow || row.isBalanceForward}
           expandableRows
           expandableRowsComponent={ExpandedComponent}
           customStyles={customStyles}
