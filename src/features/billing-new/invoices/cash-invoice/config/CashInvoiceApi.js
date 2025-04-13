@@ -194,3 +194,15 @@ export const downloadZatcaFile = createAsyncThunk('cashInvoice/downloadZatcaFile
 
   return result;
 });
+
+export const ApproveCreditNotePdf = createAsyncThunk('billing/ApproveCreditNotePdf', async (id) => {
+  let result = await AsyncInstance.get(`print-branch-credit-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

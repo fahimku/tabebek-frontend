@@ -79,6 +79,7 @@ const CashInvoiceActions = ({ setValue }) => {
 
   const isDraftPrint = SOInvData?.invoice_status === 'Draft';
   const invType = SOInvData?.invoice_type;
+  const invSec = row?.section;
 
   const isApprovePrint =
     SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
@@ -134,33 +135,37 @@ const CashInvoiceActions = ({ setValue }) => {
           alignItems: 'center',
         }}
       >
-        {invType === 'Cash' ? (
-          <CashInvPrintIcon
-            isDraftPrint={isDraftPrint}
-            isApprovePrint={isApprovePrint}
-            id={SOInvData?.id}
-            from="inside"
-          />
-        ) : invType === 'Cash Insurance' && state?.section !== 'Proforma' ? (
-          <InsuranceInvPrintIcon
-            isDraftPrint={isDraftPrint}
-            isApprovePrint={isApprovePrint}
-            id={SOInvData?.id}
-            from="inside"
-          />
-        ) : invType === 'Cash Insurance' && state?.section === 'Proforma' ? (
-          <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
-            <PerformaPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
-          </InvoiceToolbar>
-        ) : (
-          invType === 'Cash Credit' && (
-            <CreditInvPrintIcon
+        {invSec !== 'Credit Note' ? (
+          invType === 'Cash' ? (
+            <CashInvPrintIcon
               isDraftPrint={isDraftPrint}
               isApprovePrint={isApprovePrint}
               id={SOInvData?.id}
               from="inside"
             />
+          ) : invType === 'Cash Insurance' && state?.section !== 'Proforma' ? (
+            <InsuranceInvPrintIcon
+              isDraftPrint={isDraftPrint}
+              isApprovePrint={isApprovePrint}
+              id={SOInvData?.id}
+              from="inside"
+            />
+          ) : invType === 'Cash Insurance' && state?.section === 'Proforma' ? (
+            <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
+              <PerformaPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
+            </InvoiceToolbar>
+          ) : (
+            invType === 'Cash Credit' && (
+              <CreditInvPrintIcon
+                isDraftPrint={isDraftPrint}
+                isApprovePrint={isApprovePrint}
+                id={SOInvData?.id}
+                from="inside"
+              />
+            )
           )
+        ) : (
+          ''
         )}
         {isShowZatca ? (
           <Tooltip

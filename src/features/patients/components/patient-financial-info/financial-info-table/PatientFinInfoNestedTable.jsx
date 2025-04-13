@@ -42,7 +42,7 @@ const PatientFinInfoNestedTable = ({ selectedItem }) => {
           var pAmount = Number(item?.paid_amount || 0) + Number(item?.advance_amount || 0);
           var advanceAmt =
             Number(item?.advance_amount || 0) > 0 ? ` Advance Settled: ${item?.advance_amount || 0}` : '';
-          var logString = `Invoice No. ${item?.code || ''} Paid Amount: ${pAmount || 0}, ${advanceAmt}`;
+          var logString = `Receipt No. ${item?.code || ''} Paid Amount: ${pAmount || 0}, ${advanceAmt}`;
 
           return (
             <>
@@ -68,7 +68,7 @@ const PatientFinInfoNestedTable = ({ selectedItem }) => {
           //   var msg = item?.message ? `${item?.message}, ` : '';
           //   var logDate = `${item?.process_date ? getDateFormate(new Date(item?.process_date)) : ''}, `;
           //   var logTime = `${item?.process_date ? new Date(item?.process_date).toLocaleTimeString() : ''}.`;
-          var logString = `Invoice No. ${item?.code || ''} Paid Amount:  ${item?.paid_amount || 0}`;
+          var logString = `Payment No. ${item?.code || ''} Refund Amount:  ${item?.paid_amount || 0}`;
 
           return (
             <>
