@@ -4,12 +4,13 @@ import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
 import { t } from 'i18next';
 import SalesCNApprovedPrint from '../../sales-prints/sales-credit-note-prints/SalesCNApprovedPrint';
 import SalesCNDraftPrint from '../../sales-prints/sales-credit-note-prints/SalesCNDraftPrint';
-import { ViewTaxCreditNote } from '../config/SalesCNApi';
+import { GetBUTax, DraftTaxCNPrint } from '../config/SalesCNApi';
 import { ApproveCreditNotePdf } from '../../../../../billing-new/invoices/cash-invoice/config/CashInvoiceApi';
+import { salesCNItemsCalc } from '../add-update-sales-credit-note/utills';
+import Loading from 'src/components/Loading';
 
 const SalesCNPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   const dispatch = useDispatch();
@@ -17,72 +18,57 @@ const SalesCNPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
   const [openPrint, setOpenPrint] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleDraftPreview = () => {
-    dispatch(ViewTaxCreditNote(id))
+    setLoading(true);
+    dispatch(DraftTaxCNPrint(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          // const { newArr, footerObj } = cnInsItemsCalc(arr, payload?.type);
 
-          var c_id = newObj?.patient_information?.country_id || '';
-          var coInsMax =
-            Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-          var coInsPatientShare = Number(newObj?.coinsurance_patient_share || 0);
-          var coInsWithVat = 0;
-          var netAmount = 0;
-          var netInsReceivable = 0;
-          const {
-            newArr,
-            totalGrossAmount,
-            totalDiscountAmount,
-            totalBeforeVat,
-            totalVatAmount,
-            totalVatExmpt,
-            totalQty,
-
-            totalPatientShare,
-            totalPatientVat,
-            totalInsuranceReceivable,
-            totalInsuranceReceivableVat,
-          } = invoiceInsuranceItemsCalc(newObj?.services, c_id, coInsPatientShare, coInsMax);
-
-          coInsWithVat = totalPatientShare + totalPatientVat;
-          netAmount = coInsWithVat - totalPatientVat;
-          netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
-          var footerObj = {
-            gross_amount: totalGrossAmount,
-            discount_amount: totalDiscountAmount,
-            net_before_vat: totalBeforeVat,
-            tax: totalVatAmount,
-            // cash_invoice_information
-            citizen_vat_exemption: totalVatExmpt,
-            net_amount: netAmount,
-            quantity: totalQty,
-            co_insurance_with_vat: coInsWithVat,
-            co_insurance: totalPatientShare,
-            vat_on_co_insurance: totalPatientVat,
-            // credit invoice info
-            insurance_credit_receivable: totalInsuranceReceivable,
-            vat_on_insurance_credit_receivable: totalInsuranceReceivableVat,
-            citizen_vat_exemption_insurance_credit_receivable: 0,
-            net_insurance_credit_receivable: netInsReceivable,
-          };
-
-          setTimeout(() => {
-            setPrintAbleInvoice({
-              ...newObj,
-              services: newArr,
-              fObj: footerObj,
+          dispatch(GetBUTax())
+            .unwrap()
+            .then((response) => {
+              if (response?.data?.success) {
+                var arr = [];
+                newObj?.items?.forEach((item) => {
+                  var taxObj = response?.data?.data?.find((i) => i?.precentage == item?.vat);
+                  arr.push({
+                    ...item,
+                    vat: taxObj,
+                  });
+                });
+                if (newObj?.actual_type === 'Credit') {
+                  // dispatch(
+                  //   handleSalesCNTableData({
+                  //     check: 'calc',
+                  //     billType: 'Credit',
+                  //   })
+                  // );
+                } else if (newObj?.actual_type === 'Insurance') {
+                  const { newArr, footerObj } = salesCNItemsCalc(arr);
+                  setTimeout(() => {
+                    setPrintAbleInvoice({
+                      ...newObj,
+                      services: newArr,
+                      fObj: footerObj,
+                    });
+                    setOpenPrint(true);
+                    setLoading(false);
+                  }, 2000); // 1 second delay
+                }
+              }
             });
-            setOpenPrint(true);
-          }, 1000); // 1 second delay
+        } else {
+          setLoading(false);
         }
       });
   };
 
   const handleApprovePreview = () => {
+    setLoading(true);
     dispatch(ApproveCreditNotePdf(id))
       .unwrap()
       .then(({ data }) => {
@@ -90,7 +76,10 @@ const SalesCNPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
           setTimeout(() => {
             setPrintAbleInvoice(data?.data);
             setOpenPrint(true);
+            setLoading(false);
           }, 1000); // 1 second delay
+        } else {
+          setLoading(false);
         }
       });
   };
@@ -104,7 +93,7 @@ const SalesCNPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -139,7 +128,7 @@ const SalesCNPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
               <ListItemIcon>
                 <LocalPrintshopTwoToneIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> {t('print')}</ListItemText>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
             </MenuItem>
           ) : (
             <Stack direction="row" justifyContent="center" spacing={1.5}>
