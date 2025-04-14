@@ -28,7 +28,6 @@ const ScaleRating = ({ index, questionCards, setQuestionCards, questionCard, lan
   const [highestText, setHighestText] = useState(questionCard?.scaleRating?.highestText || 'Best');
 
   const range = Array.from({ length: max - min + 1 }, (_, i) => min + i);
-console.log(questionCard,"questionCard");
 
 useEffect(() => {
   var newArr = questionCards?.map((item, qstIndex) =>
