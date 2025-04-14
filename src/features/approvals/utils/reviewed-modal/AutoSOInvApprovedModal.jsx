@@ -6,15 +6,207 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { DirectInvApprove, DirectSOApprove } from '../../config/ApprovalApi';
-import { serviceOrderInsCalc } from '../../../billing-new/service-orders/insurance-service-order/utils';
+import { invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
+import { getFixedAmount } from '../../../../constants/helper';
+import moment from 'moment';
 
-const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
+const AutoSOInvApprovedModal = ({ open, close, mainClose, aprlDate }) => {
   const dispatch = useDispatch();
   const { autoSOObj } = useSelector((state) => state.ApprovalSlice);
+  const aprDate = aprlDate ? moment(aprlDate) : null;
+  const formattedAprDate = aprDate ? aprDate.format('DD-MM-YYYY') : '';
+
+  const handleSelectedInvItems = (newArr) => {
+    var soArr = [];
+    newArr?.map((i) => {
+      if (i?.service_order_id) {
+        soArr.push({
+          ...i,
+          delivery_note_id: i?.delivery_note_id || '',
+          patient_share: i?.patient_share || 0,
+          patient_vat_amount: i?.patient_vat_amount || 0,
+          net_patient_share: i?.net_patient_share || 0,
+          credit_insurance_share: i?.credit_insurance_share || 0,
+          ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
+          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
+          net_ins_credit_share: i?.net_ins_credit_share || 0,
+        });
+      }
+    });
+    return { soArr };
+  };
+
+  const handlePairTo = (netAmt, customerObj, invFooterObj) => {
+    var invType = '';
+    var pairTo = '';
+    if (customerObj?.bill_type === 'Credit') {
+      if (netAmt > 0) {
+        invType = 'Cash Credit';
+        pairTo = '3';
+      } else if (netAmt > 0 && invFooterObj?.insurance_credit_receivable == 0) {
+        invType = 'Cash';
+        pairTo = '1';
+      } else if (netAmt == 0 && invFooterObj?.insurance_credit_receivable > 0) {
+        invType = 'Credit Performa';
+        pairTo = '2';
+      } else {
+        invType = 'Cash Credit';
+        pairTo = '3';
+      }
+    } else if (customerObj?.bill_type === 'Insurance') {
+      if (netAmt > 0) {
+        invType = 'Cash Insurance';
+        pairTo = '3';
+      } else if (netAmt <= 0) {
+        invType = 'Insurance Performa';
+        pairTo = '2';
+      } else {
+        invType = 'Cash Insurance';
+        pairTo = '3';
+      }
+    } else {
+      invType = 'Cash';
+      pairTo = '1';
+    }
+
+    return { invType, pairTo };
+  };
+
+  const handleAutoInvApprove = (invObj) => {
+    var obj = invObj?.invoice_information || null;
+
+    var customerObj = obj?.cusotmers?.find((i) => i?.bill_type === obj?.bill_type);
+    var cashObj = obj?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
+    var coInsMax = Number(obj?.visit_information?.patient_max_payable || 0) - Number(obj?.visit_payable || 0);
+    var coInsPatientShare = Number(obj?.coinsurance_patient_share || 0);
+    var idType = obj?.patient_information?.id_type || '';
+    var coInsWithVat = 0;
+    var netInsReceivable = 0;
+    const {
+      newArr,
+      totalGrossAmount,
+      totalDiscountAmount,
+      totalBeforeVat,
+      totalVatAmount,
+      totalVatExmpt,
+      totalQty,
+
+      totalPatientShare,
+      totalPatientVat,
+      totalInsuranceReceivable,
+      totalInsuranceReceivableVat,
+    } = invoiceInsuranceItemsCalc(obj?.services, coInsPatientShare, coInsMax, idType);
+    coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
+    netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
+    var invFooterObj = {
+      gross_amount: totalGrossAmount,
+      discount_amount: totalDiscountAmount,
+      before_vat: totalBeforeVat,
+      vat: totalVatAmount,
+      // cash_invoice_information
+      citizen_vat_exemption: totalVatExmpt,
+      net_amount: coInsWithVat,
+      quantity: totalQty,
+      co_insurance: totalPatientShare,
+      co_insurance_with_vat: coInsWithVat,
+      vat_on_co_insurance: totalPatientVat,
+      // credit invoice info
+      insurance_credit_receivable: totalInsuranceReceivable,
+      vat_on_insurance_credit_receivable: totalInsuranceReceivableVat,
+      citizen_vat_exemption_insurance_credit_receivable: 0,
+      net_insurance_credit_receivable: netInsReceivable,
+    };
+
+    var advanceAmt = getFixedAmount(obj?.cash_invoice_information?.credit_applied) || 0;
+    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
+    var receiptAmt = getFixedAmount(obj?.cash_invoice_information?.receipt_amount) || 0;
+    var totalReceived = receiptAmt + advanceAmt;
+    var pendingAmt = netAmt - totalReceived;
+
+    var staffSpIDs = [];
+    var staffObjArr = [];
+    obj?.practitioners?.map((i) => {
+      staffSpIDs.push(i?.specialty_id);
+      staffObjArr.push({
+        staff_id: i?.staff_id,
+        specialty_id: i?.specialty_id,
+        sub_specialty_id: i?.sub_specialty_id,
+        type: i?.type || '',
+        amount: netAmt / obj?.practitioners?.length,
+      });
+    });
+    const { invType, pairTo } = handlePairTo(netAmt, customerObj, invFooterObj);
+    var pShare = Number(obj?.coinsurance_patient_share || 0);
+    const { soArr } = handleSelectedInvItems(newArr);
+    const body = {
+      appointment_id: '',
+      patient_id: obj?.patient_id,
+      staff_id: '',
+      sub_specialty_id: '',
+      patient_type: obj?.patient_information?.bill_type,
+      patient_mrn: obj?.patient_information?.patient_mrn,
+      invoice_date: formattedAprDate,
+      invoice_time: '',
+      business_unit_id: obj?.business_unit_id,
+      is_so: true,
+      is_appt: false,
+      invoice_service: [],
+      billing: [],
+      cash_customer_id: cashObj?.customer_id || '',
+      ins_credit_customer_id: customerObj?.customer_id || '',
+      speciality_id: staffSpIDs?.toString() || '',
+      comment: '',
+      payment_method: [],
+      activity_log: '',
+      status: 'Approved',
+      advance_use: [],
+      //"type": "Appointment",
+      section: 'Invoice',
+      invoice_type: invType,
+      visit_id: obj?.visit_information?.visit_id,
+      pair_to: pairTo,
+      practitioners: staffObjArr,
+      invoice_information: {
+        gross_amount: invFooterObj?.gross_amount || 0,
+        discount_amount: invFooterObj?.discount_amount || 0,
+        net_before_vat: invFooterObj?.before_vat || 0,
+        tax: invFooterObj?.vat || 0,
+        net_amount: getFixedAmount(netAmt) || 0,
+        receipt_amount: receiptAmt || 0,
+        pending_amount: getFixedAmount(pendingAmt) || 0,
+        citizen_vat_exemption: invFooterObj?.citizen_vat_exemption || 0,
+        credit_applied: advanceAmt || 0,
+        credit_by_id: null,
+        paid_status: '',
+        credit_id: '',
+        insurance_id: obj?.insurance_company_id || '',
+        policy_id: obj?.policy_id || '',
+        class_id: obj?.class_id || '',
+        co_insurance: invFooterObj?.co_insurance || 0,
+        vat_on_co_insurance: invFooterObj?.vat_on_co_insurance || 0,
+        coInsurance: pShare || 0, //patient share (%) applicable
+        coInsuranceMax: invFooterObj?.co_insurance || 0, //patient share (amount) applicable
+        insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || 0,
+        vat_on_insurance_credit_receivable: invFooterObj?.vat_on_insurance_credit_receivable || 0,
+        citizen_vat_exemption_insurance_credit_receivable:
+          invFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0,
+        net_insurance_credit_receivable: invFooterObj?.net_insurance_credit_receivable || 0,
+      },
+      service_order_services: soArr,
+    };
+    console.log({ body });
+    // return;
+    dispatch(DirectInvApprove(body))
+      .unwrap()
+      .then((res) => {
+        console.log('res', res);
+        mainClose();
+      });
+  };
 
   const handleSelectedItems = (billArr) => {
     var mainArr = [];
-    mainArr?.map((i) => {
+    billArr?.map((i) => {
       mainArr.push({
         ...i,
         id: i?.id,
@@ -41,18 +233,19 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
         tax: i?.tax_information?.precentage || i?.tax || 0,
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
-        diagnosis: diagArr || [],
+        diagnosis: i?.diagnosis || [],
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
         staff_id: `${i?.staff_id}` || '',
         bill_type: i?.bill_type || 'Insurance',
+        appt_qty: i?.appt_qty || 0,
       });
     });
 
     return { mainArr };
   };
 
-  const handleAutoSOAnInvApprove = () => {
+  const handleAutoSOApprove = () => {
     var staffArr = [];
     var staffSpIDs = [];
     var primaryDoc = '';
@@ -70,38 +263,7 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
     });
     var insCustomer = autoSOObj?.insurance_customer_information || null;
 
-    var billArr = [];
-    autoSOObj?.bill_services?.forEach((i) => {
-      if (i?.type === 'Service') {
-        billArr.push({
-          ...i,
-          discount: i?.implement_discount,
-          discount_amount: i?.implement_discount_amount,
-        });
-      } else {
-        var pArr = [];
-        i?.services?.map((pItem) => {
-          pArr.push({
-            ...pItem,
-            discount: pItem?.implement_discount,
-            discount_amount: pItem?.implement_discount_amount,
-          });
-        });
-        billArr.push({
-          ...i,
-          diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
-          services: pArr,
-        });
-      }
-    });
-    var c_id = '';
-    var coInsMax = autoSOObj?.insurance_customer_information?.coinsurance_maximum;
-    var coInsPatientShare = autoSOObj?.insurance_customer_information?.coinsurance_patient_share;
-    var type = autoSOObj?.patient_information?.id_type;
-
-    const { newArr } = serviceOrderInsCalc(billArr, c_id, coInsPatientShare, coInsMax, type);
-    const { mainArr } = handleSelectedItems(newArr);
-    console.log({ mainArr });
+    const { mainArr } = handleSelectedItems(autoSOObj?.bill_services);
 
     const body = {
       appointment_id: '',
@@ -111,20 +273,20 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
       bill_type: autoSOObj?.bill_type,
       business_unit_id: autoSOObj?.business_unit_id,
       delivery_date: autoSOObj?.delivery_date,
-      create_date: autoSOObj?.create_date,
+      create_date: formattedAprDate,
       expiry_date: autoSOObj?.expiry_date,
       create_time: null,
-      gross_amt: autoSOObj?.gross_amt,
-      discount_amt: autoSOObj?.discount_amt,
-      before_vat_amt: autoSOObj?.before_vat_amt,
-      vat_amt: autoSOObj?.vat_amt,
-      vat_exempt_amt: autoSOObj?.vat_exempt_amt,
-      grand_total: autoSOObj?.grand_total,
-      quantity: autoSOObj?.quantity,
+      gross_amt: autoSOObj?.insFooterObj?.gross_amount,
+      discount_amt: autoSOObj?.insFooterObj?.discount_amount,
+      before_vat_amt: autoSOObj?.insFooterObj?.net_before_vat,
+      vat_amt: autoSOObj?.insFooterObj?.tax,
+      vat_exempt_amt: autoSOObj?.insFooterObj?.citizen_vat_exemption,
+      grand_total: autoSOObj?.insFooterObj?.net_amount,
+      quantity: autoSOObj?.insFooterObj?.quantity,
       service_type: autoSOObj?.service_type,
       so_type: autoSOObj?.so_type,
       paid_status: autoSOObj?.paid_status,
-      pending_total: autoSOObj?.pending_total,
+      pending_total: autoSOObj?.insFooterObj?.net_amount,
       paid_total: autoSOObj?.paid_total,
       so_section: autoSOObj?.so_section,
       customer_id: '', // In service order approve time we are sending empty customer id
@@ -137,16 +299,20 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
       inv_create: 'Yes',
       appt_class_id: autoSOObj?.appt_class_id, // if create servie order form appointment then pass Appointment ID
       so_information: {
-        net_before_vat: autoSOObj?.before_vat_amt,
-        tax: autoSOObj?.vat_amt,
-        citizen_vat_exemption: 0,
-        net_amount: autoSOObj?.grand_total,
+        net_before_vat: autoSOObj?.insFooterObj?.net_before_vat,
+        tax: autoSOObj?.insFooterObj?.tax,
+        citizen_vat_exemption: autoSOObj?.insFooterObj?.citizen_vat_exemption,
+        net_amount: autoSOObj?.insFooterObj?.net_amount,
         credit_applied: 0,
         receipt_amount: 0,
-        pending_amount: 0,
-        insurance_credit_receivable: autoSOObj?.insurance_so_information?.insurance_receivable,
-        vat_on_insurance_credit_receivable: autoSOObj?.insurance_so_information?.vat_on_insurance_receivable,
-        net_insurance_credit_receivable: autoSOObj?.insurance_so_information?.net_insurance_receivable,
+        pending_amount: autoSOObj?.insFooterObj?.net_amount,
+        // patient obj
+        co_insurance: autoSOObj?.insFooterObj?.co_insurance,
+        vat_on_co_insurance: autoSOObj?.insFooterObj?.vat_on_co_insurance,
+        // ins obj
+        insurance_credit_receivable: autoSOObj?.insFooterObj?.insurance_receivable,
+        vat_on_insurance_credit_receivable: autoSOObj?.insFooterObj?.vat_on_insurance_receivable,
+        net_insurance_credit_receivable: autoSOObj?.insFooterObj?.net_insurance_receivable,
         coInsurance: insCustomer?.coinsurance_patient_share,
         coInsuranceMax: insCustomer?.coinsurance_maximum,
         policy_id: insCustomer?.policy_id,
@@ -155,8 +321,6 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
         credit_by_id: '',
         credit_company_id: '',
         credit_id: '',
-        co_insurance: autoSOObj?.cash_so_information?.co_insurance,
-        vat_on_co_insurance: autoSOObj?.cash_so_information?.vat_on_co_insurance,
       },
       advance_use: 0,
       bill_services: mainArr,
@@ -165,20 +329,18 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
       activity_log: '',
       comment: '',
     };
-    console.log({ body });
+    // console.log({ body });
     // return;
     dispatch(DirectSOApprove(body))
       .unwrap()
       .then((res) => {
-        console.log('res', res);
-
-        // dispatch(DirectInvApprove(body))
-        //   .unwrap()
-        //   .then((res) => {
-        //     console.log('res', res);
-        //   });
+        if (res?.data?.success) {
+          console.log('res', res);
+          handleAutoInvApprove(res?.data);
+        } else {
+          mainClose();
+        }
       });
-    // mainClose();
   };
   return (
     <>
@@ -205,7 +367,7 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose }) => {
               type="button"
               width="5rem"
               textSize="1rem"
-              onClick={() => handleAutoSOAnInvApprove()}
+              onClick={() => handleAutoSOApprove()}
             />
           </Grid>
         </Grid>
