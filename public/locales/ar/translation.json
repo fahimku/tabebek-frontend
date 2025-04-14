@@ -99,6 +99,7 @@
   "reg_consent_form": "نموذج الموافقة على التسجيل",
   "display_business_online": "عرض هذا العمل في الحجز عبر الإنترنت",
   "display_address_online": "عرض عنوان هذا العمل في الحجوزات عبر الإنترنت",
+  "auto_inv_on_approvals": "الفواتير التلقائية بعد الموافقات",
   "appointment_reminder": "رسال تذكيرات للمواعيد في هذا العمل",
   "classification_name": "اسم التصنيف",
   "sub_classification": "التصنيف الفرعي",

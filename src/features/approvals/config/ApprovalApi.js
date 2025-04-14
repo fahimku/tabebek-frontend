@@ -115,6 +115,7 @@ export const ReviewAprStatus = createAsyncThunk('approval/ReviewAprStatus', asyn
   formData.append('activity_log', params?.activity_log);
   formData.append('comment', params?.comment);
   formData.append('duplicate_approval_number', params?.duplicate_approval_number);
+  formData.append('so_create', params?.so_create);
 
   return await apiInstance
     .post(`change-status-reviewed-approval`, formData)
@@ -233,6 +234,30 @@ export const GetAprlInsurances = createAsyncThunk(
 export const DeleteApproval = createAsyncThunk('approval/DeleteApproval', async (body) => {
   let result = await apiInstance
     .post(`delete-approval`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const DirectSOApprove = createAsyncThunk('approval/DirectSOApprove', async (body) => {
+  let result = await apiInstance
+    .post(`approve-so`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const DirectInvApprove = createAsyncThunk('approval/DirectInvApprove', async (body) => {
+  let result = await apiInstance
+    .post(`approve-inv`, body)
     .then((response) => {
       return response;
     })

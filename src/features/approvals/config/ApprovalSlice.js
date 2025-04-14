@@ -70,6 +70,7 @@ const ApprovalSlice = createSlice({
     inProcessSelectedArr: [],
     reviewedSelectedArr: [],
     completedSelectedArr: [],
+    autoSOObj: null,
   },
   reducers: {
     handlePendingFilters: (state, { payload }) => {
@@ -204,8 +205,9 @@ const ApprovalSlice = createSlice({
         state.reviewedSelectedArr = data?.data?.services || [];
       }
     },
-    ['approval/ReviewAprStatus/fulfilled']: (_, { payload: { data, status } }) => {
+    ['approval/ReviewAprStatus/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.autoSOObj = data?.data?.data;
         toast.success(data?.message);
       }
     },
@@ -269,6 +271,16 @@ const ApprovalSlice = createSlice({
     ['approval/GetAprlInsurances/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.aprlInsuranceList = data?.data;
+      }
+    },
+    ['approval/DirectSOApprove/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['approval/DirectInvApprove/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
       }
     },
   },

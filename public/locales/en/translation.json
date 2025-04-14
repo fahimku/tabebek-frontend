@@ -114,6 +114,7 @@
   "reg_consent_form": "registration consent form",
   "display_business_online": "Display this Business in online Booking",
   "display_address_online": "Display this business’s address in online bookings",
+  "auto_inv_on_approvals": "Auto Invoices on Approvals",
   "appointment_reminder": "Send Appointment Remainders",
   "classification_name": "classification name",
   "sub_classification": "sub classification",

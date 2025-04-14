@@ -71,10 +71,15 @@ const ReviewedApproval = () => {
   };
 
   useEffect(() => {
+    if (logedInBUObj?.id) {
+      fetchList();
+    }
     if (fetchRef.current) return;
     fetchRef.current = true;
-    fetchList();
-  }, []);
+    if (logedInBUObj?.id) {
+      fetchList();
+    }
+  }, [logedInBUObj]);
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
