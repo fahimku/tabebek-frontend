@@ -54,6 +54,12 @@ const ExternalReferralsReportTable = ({ tableData, loading }) => {
       name: "Patient Mrn",
       sortable: false,
       omit: false,
+      cell: (row) => row?.patient_information?.patient_mrn
+    },
+    {
+      name: "Patient Name",
+      sortable: false,
+      omit: false,
       cell: (row) => {
         const iValue = (
           <Box
@@ -77,12 +83,6 @@ const ExternalReferralsReportTable = ({ tableData, loading }) => {
         </Tooltip>
       ),
       width: "12rem"
-    },
-    {
-      name: "Patient Name",
-      sortable: false,
-      omit: false,
-      selector: row => `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`
     },
     {
       name: "National ID",

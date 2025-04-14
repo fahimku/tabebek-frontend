@@ -321,7 +321,7 @@ const ExternalReferralsReport = () => {
                         </DropDown>
                     </Wrapper>
                 </TitleWrapper>
-                <Box>
+                <Box mb={2}>
                     {showFilters && filters}
                 </Box>
                 <ExternalReferralsReportTable

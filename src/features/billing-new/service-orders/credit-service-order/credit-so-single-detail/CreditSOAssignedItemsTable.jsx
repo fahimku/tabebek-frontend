@@ -150,7 +150,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.price?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.price) || 0,
     },
     {
       name: 'Qty',
@@ -160,7 +160,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Gross',
       sortable: false,
-      selector: (row) => row?.gross_amount?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.gross_amount) || 0,
     },
     {
       name: 'Discount',
@@ -212,23 +212,23 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'VAT(%)',
       sortable: false,
-      selector: (row) => row?.tax?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.tax) || 0,
     },
     {
       name: 'VAT Amt.',
       sortable: false,
-      selector: (row) => row?.vat?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.vat) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.vat_exemption?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.vat_exemption) || 0,
     },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.net_amount) || 0,
     },
   ];
   return (
@@ -471,7 +471,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? row?.price?.toFixed(2) : row?.gross_amount?.toFixed(2) || 0),
+      selector: (row) => (row?.type === 'Service' ? getFixedAmount(row?.price) : getFixedAmount(row?.gross_amount) || 0),
       // cell: (row, index) => {
       //   return viewOnly ? (
       //     row?.price
@@ -526,7 +526,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'Gross',
       sortable: false,
       omit: false,
-      selector: (row) => row?.gross_amount?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.gross_amount) || 0,
     },
     {
       name: 'Discount',
@@ -591,21 +591,21 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.vat?.toFixed(2) || row?.vat_amount.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.vat) || getFixedAmount(row?.vat_amount) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
       selector: (row) => {
-        return (row?.vat_exemption + row?.ins_credit_vat_exempt)?.toFixed(2) || 0;
+        return getFixedAmount((row?.vat_exemption + row?.ins_credit_vat_exempt)) || 0;
       },
     },
     {
       name: 'Net Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.net_amount?.toFixed(2) || 0,
+      selector: (row) => getFixedAmount(row?.net_amount) || 0,
     },
     {
       name: (

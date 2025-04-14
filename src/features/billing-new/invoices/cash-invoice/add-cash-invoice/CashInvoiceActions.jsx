@@ -79,7 +79,7 @@ const CashInvoiceActions = ({ setValue }) => {
 
   const isDraftPrint = SOInvData?.invoice_status === 'Draft';
   const invType = SOInvData?.invoice_type;
-  const invSec = row?.section;
+  const invSec = SOInvData?.section;
 
   const isApprovePrint =
     SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
