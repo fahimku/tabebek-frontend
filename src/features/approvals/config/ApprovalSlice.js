@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
+import { serviceOrderInsCalc } from 'src/features/billing-new/service-orders/insurance-service-order/utils';
 
 const ApprovalSlice = createSlice({
   name: 'approval',
@@ -207,7 +208,74 @@ const ApprovalSlice = createSlice({
     },
     ['approval/ReviewAprStatus/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.autoSOObj = data?.data?.data;
+        const mainObj = data?.data?.data;
+
+        var billArr = [];
+        mainObj?.bill_services?.forEach((i) => {
+          if (i?.type === 'Service') {
+            billArr.push({
+              ...i,
+              discount: i?.implement_discount,
+              discount_amount: i?.implement_discount_amount,
+            });
+          } else {
+            var pArr = [];
+            i?.services?.map((pItem) => {
+              pArr.push({
+                ...pItem,
+                discount: pItem?.implement_discount,
+                discount_amount: pItem?.implement_discount_amount,
+              });
+            });
+            billArr.push({
+              ...i,
+              diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
+              services: pArr,
+            });
+          }
+        });
+        var c_id = '';
+        var coInsMax = mainObj?.insurance_customer_information?.coinsurance_maximum;
+        var coInsPatientShare = mainObj?.insurance_customer_information?.coinsurance_patient_share;
+        var type = mainObj?.patient_information?.id_type;
+
+        const {
+          newArr,
+          totalGrossAmount,
+          totalDiscountAmount,
+          totalBeforeVat,
+          totalVatAmount,
+          totalVatExmpt,
+          totalQty,
+          totalPatientShare,
+          totalPatientVat,
+          totalInsuranceReceivable,
+          totalInsuranceReceivableVat,
+        } = serviceOrderInsCalc(billArr, c_id, coInsPatientShare, coInsMax, type);
+        var coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
+        var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
+        const combinObj = {
+          gross_amount: totalGrossAmount,
+          discount_amount: totalDiscountAmount,
+          net_before_vat: totalBeforeVat,
+          tax: totalVatAmount,
+          // ..................
+          citizen_vat_exemption: 0,
+          net_amount: coInsWithVat,
+          quantity: totalQty,
+          receipt_amount: 0,
+          co_insurance_with_vat: coInsWithVat,
+          co_insurance: totalPatientShare,
+          vat_on_co_insurance: totalPatientVat,
+          insurance_receivable: totalInsuranceReceivable,
+          vat_on_insurance_receivable: totalInsuranceReceivableVat,
+          net_insurance_receivable: netInsReceivable,
+        };
+        state.autoSOObj = {
+          ...mainObj,
+          bill_services: newArr,
+          insFooterObj: combinObj,
+        };
         toast.success(data?.message);
       }
     },

@@ -15,7 +15,7 @@ const BulkServicesModal = ({ open, close, isAdded }) => {
   };
 
   return (
-    <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
+    <MuiSideModal open={open} close={close} title={t('services_packages')} width={49}>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
           <Tab label={t('Services')} value={0} />
