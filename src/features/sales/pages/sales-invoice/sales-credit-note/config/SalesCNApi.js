@@ -30,6 +30,18 @@ export const ViewTaxCreditNote = createAsyncThunk('salesCreditNote/ViewTaxCredit
   return result;
 });
 
+export const DraftTaxCNPrint = createAsyncThunk('salesCreditNote/DraftTaxCNPrint', async (id) => {
+  let result = await AsyncInstance.get(`show-tax-credit-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const UpdateTaxCreditNote = createAsyncThunk('salesCreditNote/UpdateTaxCreditNote', async (body) => {
   let result = await apiInstance
     .post(`update-tax-credit-note/${body?.id}`, body?.obj)

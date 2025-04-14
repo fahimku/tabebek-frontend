@@ -14,7 +14,7 @@ import { symbolSAR } from 'src/constants/images';
 export default function SalesCNApprovedPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
+  const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
 
   console.log({ invoice });
 
@@ -63,51 +63,15 @@ export default function SalesCNApprovedPrint({ invoice, printedName }) {
               Name / <Text style={printstyles.titleArabic1}>اسم </Text>
             </Text>
             <View style={printstyles.mtb3}>
-              <Text
-                style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                invoice?.patient_information?.family_name || ''
-              }`}</Text>
+              <Text style={printstyles.titleArabic1}>{insInfo?.name || ''}</Text>
             </View>
 
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                MRN / <Text style={printstyles.titleArabic1}>رقم الملف </Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
-            </View>
-
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
-              </Text>
-              <Text
-                style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
-            </View>
-
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Identification No / <Text style={printstyles.titleArabic1}>رقم الهوية / الاقامة</Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
-            </View>
-
-            {/* <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Visit No / <Text style={printstyles.titleArabic1}>رقم الزيارة</Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{`${aptInfo?.visit_id || '-'}`}</Text>
-            </View> */}
-          </View>
-          <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 CN No. / <Text style={printstyles.titleArabic1}>رقم إشعار دائن</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{`${invoice?.invoice_number || '-'}`}</Text>
             </View>
-
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 CN Date / <Text style={printstyles.titleArabic1}>تاريخ إشعار دائن</Text>
@@ -116,6 +80,8 @@ export default function SalesCNApprovedPrint({ invoice, printedName }) {
                 {getDateFormate(new Date(invoice?.create_date || getToday())) || '-'}
               </Text>
             </View>
+          </View>
+          <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 Created By / <Text style={printstyles.titleArabic1}>أنشأه</Text>
@@ -307,8 +273,8 @@ export default function SalesCNApprovedPrint({ invoice, printedName }) {
 
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4}>
-            {invoice?.cash_barcode ? (
-              <Image source={{ uri: invoice.cash_barcode }} style={{ marginBottom: 10, height: 100 }} />
+            {invoice?.insurance_barcode ? (
+              <Image source={{ uri: invoice.insurance_barcode }} style={{ marginBottom: 10, height: 100 }} />
             ) : (
               <Image
                 source={`${window.location.origin}/assets/barcode.gif`}
@@ -363,39 +329,20 @@ export default function SalesCNApprovedPrint({ invoice, printedName }) {
               </View>
             </View>
 
-            {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
-              <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                <View style={printstyles.tableCell_3} />
-                <View style={printstyles.tableCell_2}>
-                  <Text style={[printstyles.lowerTitle]}>
-                    VAT / <Text style={printstyles.titleArabic1}>ض ق م</Text>
-                  </Text>
-                </View>
-                <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                  <Text style={printstyles.titleArabic1}>
-                    <Image src={symbolSAR} width={5} height={5} />
-                    <Text>{fNumber(invoice?.cash_invoice_information?.vat_on_co_insurance || 0) || 0}</Text>
-                  </Text>
-                </View>
+            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+              <View style={printstyles.tableCell_3} />
+              <View style={printstyles.tableCell_2}>
+                <Text style={[printstyles.lowerTitle]}>
+                  VAT / <Text style={printstyles.titleArabic1}>ض ق م</Text>
+                </Text>
               </View>
-            )}
-
-            {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
-              <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                <View style={printstyles.tableCell_3} />
-                <View style={printstyles.tableCell_2}>
-                  <Text style={[printstyles.lowerTitle]}>
-                    VAT Exemption / <Text style={printstyles.titleArabic1}>إعفاء ض ق م</Text>
-                  </Text>
-                </View>
-                <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                  <Text style={printstyles.titleArabic1}>
-                    <Image src={symbolSAR} width={5} height={5} />
-                    <Text>{fNumber(invoice?.cash_invoice_information?.citizen_vat_exemption || 0) || 0}</Text>
-                  </Text>
-                </View>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>
+                  <Image src={symbolSAR} width={5} height={5} />
+                  <Text>{fNumber(invoice?.performa_invoice_information?.vat_on_insurance_receivable || 0) || 0}</Text>
+                </Text>
               </View>
-            )}
+            </View>
 
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
               <View style={printstyles.tableCell_3} />
@@ -407,7 +354,7 @@ export default function SalesCNApprovedPrint({ invoice, printedName }) {
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
                 <Text style={printstyles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
-                  <Text>{fNumber(invoice?.cash_invoice_information?.net_amount || 0) || 0}</Text>
+                  <Text>{fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0) || 0}</Text>
                 </Text>
               </View>
             </View>
