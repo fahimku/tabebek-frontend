@@ -36,6 +36,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
   const referralInformation =
     soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
   const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
+  console.log({ expiryOrInActive });
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
     selectedItem?.srAndPkgList?.map((i) => {
@@ -45,7 +46,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
-        patient_referral_id: expiryOrInActive ? '' : referralInformation?.id || '',
+        patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
         classification: i?.classification_information?.name || i?.classification,
@@ -99,7 +100,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
             arabic_description: sI?.arabic_description,
             classification: sI?.classification_information?.name || sI?.classification,
             sub_classification: sI?.sub_classification_information?.name || sI?.sub_classification,
-            patient_referral_id: expiryOrInActive ? '' : referralInformation?.id,
+            patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
             price: sI?.price,
             gross_amount: sI?.gross_amount,
             discount: sI?.discount,
@@ -164,7 +165,9 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
     const isEmptySec = cashMultiStaffList?.find((i) => !i?.staff_id?.id || i?.srAndPkgList?.length === 0);
     if (isEmptySec) return toast.warn('Please fill section data.');
     if (!watch('create_date')) return toast.warn('Please , select the create date');
-
+    const referralInformation =
+      soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
+    const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
     dispatch(setSOLoading(true));
     var staffArr = [];
     var finalItemsArr = [];
@@ -196,7 +199,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       patient_type: 'Cash',
       practitioners: staffArr,
       bill_type: 'Cash',
-      patient_referral: soPatient?.patient_id?.referred_by_information
+      patient_referral: !expiryOrInActive
         ? {
             id: soPatient?.patient_id?.referred_by_information?.id,
             commission: soPatient?.patient_id?.referred_by_information?.commission,
