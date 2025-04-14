@@ -16,6 +16,8 @@ import { useDispatch } from 'react-redux';
 import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
 import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
 import PatientCompleteProfileRange from './PatientCompleteProfileRange';
+import MuiChip from 'src/components/form/MuiChip';
+import { t } from 'i18next';
 
 const PatientFilesTable = ({
   loading,
@@ -26,6 +28,24 @@ const PatientFilesTable = ({
   handlePerRowsChange,
   fetchList,
 }) => {
+  const UserStatus = ({ info }) => {
+    const status = info?.patient_settings !== null ? info?.patient_settings?.in_active ? "In Active" : "Active" : "Active"
+    console.log({ status: info?.patient_settings?.in_active })
+    var color = '';
+    var bgColor = '';
+    if (status === 'Active') {
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else if (status === 'In Active') {
+      color = 'rgb(183, 29, 24)';
+      bgColor = 'rgba(255, 86, 48, 0.16)';
+    } else {
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)';
+    }
+
+    return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+  };
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -199,6 +219,13 @@ const PatientFilesTable = ({
       minWidth: '7rem',
       selector: (row) => row?.referred_by || '-',
       width: "12rem"
+    },
+    {
+      name: t('status'),
+      sortable: false,
+      omit: false,
+      cell: (row) => <UserStatus info={row} />,
+      width: "15rem"
     },
     {
       name: "File Merge",

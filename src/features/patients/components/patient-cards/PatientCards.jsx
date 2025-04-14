@@ -57,13 +57,13 @@ const PatientCards = () => {
     {
       title: 'Active Patients',
       bgColor: alpha(theme.palette.success.main, 1.16),
-      count: '0',
+      count: patientInformationSummary?.total_patient_file - patientInformationSummary?.inactive_patients,
       icon: <PeopleIcon />,
     },
     {
       title: 'InActive Patients',
       bgColor: alpha(theme.palette.error.main, 1.16),
-      count: '0',
+      count: patientInformationSummary?.inactive_patients,
       icon: <NoAccountsIcon />,
     },
   ];
