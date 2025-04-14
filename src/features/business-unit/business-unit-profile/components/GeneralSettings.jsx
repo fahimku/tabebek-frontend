@@ -42,8 +42,8 @@ const GeneralSettings = () => {
       duplicate_payment_reference_number: false,
       bulk_primary_doctor: false,
       create_invoice_from_appointment: false,
+      auto_invoices_on_approvals: false,
       create_invoice_from_service_order: false,
-
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -52,34 +52,35 @@ const GeneralSettings = () => {
   const { autoLogout, dateFormat, pastAppointment } = BUGenSettingsObjsList;
 
   const booleanFields = [
-    "dispaly_in_online_booking",
-    "dispaly_address_in_online_bookings",
-    "send_appointment_reminders",
-    "allow_auto_bulk",
+    'dispaly_in_online_booking',
+    'dispaly_address_in_online_bookings',
+    'send_appointment_reminders',
+    'allow_auto_bulk',
     'so_by_multiple',
-    "so_by_group",
-    "allow_telehealth_appointment",
-    "show_only_added_clinical_notes",
-    "edit_finilize_clinical_notes",
-    "allow_future_appt_attendance",
-    "bulk_print_primary_doctor",
-    "duplicate_approval_number",
-    "duplicate_payment_reference_number",
-    "bulk_primary_doctor",
-    "create_invoice_from_appointment",
-    "create_invoice_from_service_order",
+    'so_by_group',
+    'allow_telehealth_appointment',
+    'show_only_added_clinical_notes',
+    'edit_finilize_clinical_notes',
+    'allow_future_appt_attendance',
+    'bulk_print_primary_doctor',
+    'duplicate_approval_number',
+    'duplicate_payment_reference_number',
+    'bulk_primary_doctor',
+    'create_invoice_from_appointment',
+    'auto_invoices_on_approvals',
+    'create_invoice_from_service_order',
   ];
 
   const handleCheckAll = (e) => {
     const isChecked = e.target.checked;
-    booleanFields.forEach(field => {
+    booleanFields.forEach((field) => {
       setValue(field, isChecked);
     });
   };
 
   const watchedBooleanFields = watch(booleanFields);
   useEffect(() => {
-    const allChecked = watchedBooleanFields.every(value => value === true);
+    const allChecked = watchedBooleanFields.every((value) => value === true);
     setValue('check_all', allChecked);
   }, [watchedBooleanFields, setValue]);
   useEffect(() => {
@@ -94,8 +95,8 @@ const GeneralSettings = () => {
           setValue('tax_id_length', data?.tax_id_length);
           setValue('registration_number_length', data?.registration_number_length);
           setValue('mobile_number_length', data?.mobile_number_length);
-          setValue('auto_logout_time', data?.auto_logout_time || "");
-          setValue('past_time_appointments', data?.past_time_appointments || "");
+          setValue('auto_logout_time', data?.auto_logout_time || '');
+          setValue('past_time_appointments', data?.past_time_appointments || '');
           setValue('registration_consent_from', data?.registration_consent_from);
           setValue('dispaly_in_online_booking', data?.dispaly_in_online_booking);
           setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
@@ -107,6 +108,7 @@ const GeneralSettings = () => {
           setValue('duplicate_payment_reference_number', data?.duplicate_payment_reference_number);
           setValue('bulk_primary_doctor', data?.bulk_primary_doctor);
           setValue('create_invoice_from_appointment', data?.create_invoice_from_appointment);
+          setValue('auto_invoices_on_approvals', data?.auto_invoices_on_approvals);
           setValue('create_invoice_from_service_order', data?.create_invoice_from_service_order);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
           setValue('allow_bulk_without_payment', data?.allow_bulk_without_payment);
@@ -135,8 +137,6 @@ const GeneralSettings = () => {
     }
   };
 
-
-
   return (
     <>
       <PermissionsGate access={business_unit_general_settings?.edit || business_unit_general_settings?.add}>
@@ -159,7 +159,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value=""  >Choose</MenuItem>
+              <MenuItem value="">Choose</MenuItem>
               {dateFormat?.map((item) => (
                 <MenuItem value={item?.id || watch('date_format')}>{item.title}</MenuItem>
               ))}
@@ -207,7 +207,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value=""  >Choose</MenuItem>
+              <MenuItem value="">Choose</MenuItem>
               {autoLogout?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
@@ -222,14 +222,14 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
-              <MenuItem value=""  >Choose</MenuItem>
+              <MenuItem value="">Choose</MenuItem>
               {pastAppointment?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
             </MuiSelect>
           </Grid>
-          <Grid item xs={12} md={6} textAlign={"right"}>
-            <Typography variant="body" sx={{ mr: 2 }} >
+          <Grid item xs={12} md={6} textAlign={'right'}>
+            <Typography variant="body" sx={{ mr: 2 }}>
               {t('Check All')}
             </Typography>
 
@@ -244,11 +244,9 @@ const GeneralSettings = () => {
           </Grid>
           <Grid item xs={12} container>
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>1</BadgeCom>
-                <Typography variant="body" >
-                  {t('display_business_online')}
-                </Typography>
+                <Typography variant="body">{t('display_business_online')}</Typography>
               </Box>
               <MuiSwitch
                 name="dispaly_in_online_booking"
@@ -259,12 +257,10 @@ const GeneralSettings = () => {
               />
             </Grid>
 
-            <Grid item xs={12} md={6} sx={itemStyle} >
-              <Box sx={childStyle} >
-                <BadgeCom>10</BadgeCom>
-                <Typography variant="body" >
-                  {t('display_address_online')}
-                </Typography>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>11</BadgeCom>
+                <Typography variant="body">{t('display_address_online')}</Typography>
               </Box>
               <MuiSwitch
                 name="dispaly_address_in_online_bookings"
@@ -276,11 +272,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>2</BadgeCom>
-                <Typography variant="body" >
-                  {t('appointment_reminder')}
-                </Typography>
+                <Typography variant="body">{t('appointment_reminder')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -293,11 +287,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
-                <BadgeCom>11</BadgeCom>
-                <Typography variant="body" >
-                  {t('Allow Auto Bulk')}
-                </Typography>
+              <Box sx={childStyle}>
+                <BadgeCom>12</BadgeCom>
+                <Typography variant="body">{t('Allow Auto Bulk')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -311,11 +303,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>3</BadgeCom>
-                <Typography variant="body" >
-                  {t('Bulk Allowed With Invoice')}
-                </Typography>
+                <Typography variant="body">{t('Bulk Allowed With Invoice')}</Typography>
               </Box>
               <MuiSwitch
                 name="allow_bulk_wihtout_invoice"
@@ -328,11 +318,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
-                <BadgeCom>12</BadgeCom>
-                <Typography variant="body">
-                  {t('Bulk Allowed With Payment')}
-                </Typography>
+              <Box sx={childStyle}>
+                <BadgeCom>13</BadgeCom>
+                <Typography variant="body">{t('Bulk Allowed With Payment')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -346,7 +334,7 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>4</BadgeCom>
                 <Typography item xs={12} md={6} sx={itemStyle}>
                   {t('Allow service order by multiple')}
@@ -363,11 +351,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
-                <BadgeCom>13</BadgeCom>
-                <Typography variant="body" >
-                  {t('Allow service order by group')}
-                </Typography>
+              <Box sx={childStyle}>
+                <BadgeCom>14</BadgeCom>
+                <Typography variant="body">{t('Allow service order by group')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -380,11 +366,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>5</BadgeCom>
-                <Typography variant="body" >
-                  {t('Allow Tele-Health Appointments')}
-                </Typography>
+                <Typography variant="body">{t('Allow Tele-Health Appointments')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -397,11 +381,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
-                <BadgeCom>14</BadgeCom>
-                <Typography variant="body" >
-                  {t('Show Added Clinical Notes Only')}
-                </Typography>
+              <Box sx={childStyle}>
+                <BadgeCom>15</BadgeCom>
+                <Typography variant="body">{t('Show Added Clinical Notes Only')}</Typography>
               </Box>
               <MuiSwitch
                 name="show_only_added_clinical_notes"
@@ -413,11 +395,9 @@ const GeneralSettings = () => {
             </Grid>
 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Box sx={childStyle} >
+              <Box sx={childStyle}>
                 <BadgeCom>6</BadgeCom>
-                <Typography variant="body">
-                  {t('Edit Finilized Clinical Notes')}
-                </Typography>
+                <Typography variant="body">{t('Edit Finilized Clinical Notes')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -428,12 +408,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
-                <BadgeCom>15</BadgeCom>
-                <Typography variant="body">
-                  {t('Allow Future Appt. Attendance')}
-                </Typography>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>16</BadgeCom>
+                <Typography variant="body">{t('Allow Future Appt. Attendance')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -444,12 +422,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
                 <BadgeCom>7</BadgeCom>
-                <Typography variant="body">
-                  {t('Bulk Print Primary Doctor')}
-                </Typography>
+                <Typography variant="body">{t('Bulk Print Primary Doctor')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -460,12 +436,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
-                <BadgeCom>16</BadgeCom>
-                <Typography variant="body">
-                  {t('Duplicate Approval Number')}
-                </Typography>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>17</BadgeCom>
+                <Typography variant="body">{t('Duplicate Approval Number')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -476,12 +450,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
                 <BadgeCom>8</BadgeCom>
-                <Typography variant="body">
-                  {t('Duplicate Payment Reference Number')}
-                </Typography>
+                <Typography variant="body">{t('Duplicate Payment Reference Number')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -492,12 +464,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
-                <BadgeCom>17</BadgeCom>
-                <Typography variant="body">
-                  {t('Bulk appt. primary doctor')}
-                </Typography>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>18</BadgeCom>
+                <Typography variant="body">{t('Bulk appt. primary doctor')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -508,12 +478,10 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
                 <BadgeCom>9</BadgeCom>
-                <Typography variant="body">
-                  {t('Create Invoice From Service Order')}
-                </Typography>
+                <Typography variant="body">{t('Create Invoice From Service Order')}</Typography>
               </Box>
 
               <MuiSwitch
@@ -524,16 +492,28 @@ const GeneralSettings = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6} sx={itemStyle}  >
-              <Box sx={childStyle} >
-                <BadgeCom>18</BadgeCom>
-                <Typography variant="body">
-                  {t('Create Invoice From Appointment')}
-                </Typography>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>19</BadgeCom>
+                <Typography variant="body">{t('Create Invoice From Appointment')}</Typography>
               </Box>
 
               <MuiSwitch
                 name="create_invoice_from_appointment"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>10</BadgeCom>
+                <Typography variant="body">{t('auto_inv_on_approvals')}</Typography>
+              </Box>
+
+              <MuiSwitch
+                name="auto_invoices_on_approvals"
                 control={control}
                 rules={{
                   required: false,
@@ -559,10 +539,9 @@ const GeneralSettings = () => {
 
 export default GeneralSettings;
 
-
 const itemStyle = {
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
 };
-const childStyle = { display: "flex", alignItems: "center", gap: 1 }
+const childStyle = { display: 'flex', alignItems: 'center', gap: 1 };
