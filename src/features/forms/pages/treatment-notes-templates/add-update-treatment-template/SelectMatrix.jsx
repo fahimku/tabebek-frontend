@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   Table,
   TableBody,
@@ -10,16 +10,20 @@ import {
   IconButton,
   TextField,
   Checkbox,
-  Box,
+  Box, MenuItem, Menu, ListItemIcon, ListItemText, 
+  FormControlLabel, FormLabel, Radio, RadioGroup
 } from '@mui/material';
 import { Add, Remove } from '@mui/icons-material';
-
 import update from 'immutability-helper';
+import TextFieldsIcon from '@mui/icons-material/TextFields';
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import EditIcon from '@mui/icons-material/Edit';
 
 const tableStyles = {
   borderCollapse: 'collapse',
   width: '100%',
   border: '1px solid #ddd',
+  marginBottom: "10px"
 };
 
 const cellStyles = {
@@ -28,11 +32,37 @@ const cellStyles = {
 };
 
 function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) {
-  const addRow = (rowIndex) => {
-    const newRow = { id: Date.now(), columns: Array(questionCard?.matrixColumnsArr.length).fill(false), name: '' };
 
-    setQuestionCards((prevCards) => {
-      return update(prevCards, {
+  // const addRow = (rowIndex) => {
+  //   const newRow = { id: Date.now(), columns: Array(questionCard?.matrixColumnsArr.length).fill(false), name: '' };
+
+  //   setQuestionCards((prevCards) => {
+  //     return update(prevCards, {
+  //       [index]: {
+  //         $merge: {
+  //           matrixRowsArr: [
+  //             ...questionCard?.matrixRowsArr.slice(0, rowIndex + 1),
+  //             newRow,
+  //             ...questionCard?.matrixRowsArr.slice(rowIndex + 1),
+  //           ],
+  //         },
+  //       },
+  //     });
+  //   });
+  // };
+
+  const addRow = (rowIndex) => {
+    const matrixType = questionCard?.matrixType || 'checkbox';
+  
+    const defaultValue = matrixType === 'text' ? '' : false;
+    const newRow = {
+      id: Date.now(),
+      columns: Array(questionCard?.matrixColumnsArr.length).fill(defaultValue),
+      name: '',
+    };
+  
+    setQuestionCards((prevCards) =>
+      update(prevCards, {
         [index]: {
           $merge: {
             matrixRowsArr: [
@@ -42,8 +72,8 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
             ],
           },
         },
-      });
-    });
+      })
+    );
   };
 
   const removeRow = (rowId) => {
@@ -153,7 +183,49 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
     );
   };
 
+  const handleInputChange = (rowId, colIndex, value) => {
+    setQuestionCards((prevCards) =>
+      update(prevCards, {
+        [index]: {
+          $merge: {
+            matrixRowsArr: questionCard?.matrixRowsArr.map((row) =>
+              row.id === rowId
+                ? {
+                    ...row,
+                    columns: row.columns.map((col, i) => (i === colIndex ? value : col)),
+                  }
+                : row
+            ),
+          },
+        },
+      })
+    );
+  };
+
+  console.log(questionCard,"questionCard");
+
+  const handleMatrixType = ({ target: { value } }) => {
+    const newColumns = value === 'text'
+      ? Array(questionCard?.matrixColumnsArr.length).fill('')
+      : Array(questionCard?.matrixColumnsArr.length).fill(false);
+  
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        [index]: {
+          $merge: {
+            matrixType: value,
+            matrixRowsArr: questionCard?.matrixRowsArr.map((row) => ({
+              ...row,
+              columns: [...newColumns]
+            })),
+          },
+        },
+      });
+    });
+  };
+  
   return (
+  <>
     <TableContainer component={Paper}>
       <Table style={tableStyles}>
         <TableHead>
@@ -215,11 +287,19 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
                     </IconButton>
                   </div>
                 </TableCell>
-                {/* Read-Only Cells with Checkboxes */}
                 {row.columns.map((col, colIndex) => (
                   <TableCell key={colIndex} style={cellStyles}>
                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                      {questionCard.matrixType === 'text' ? (
+                      <TextField
+                        size="small"
+                        value={row.columns[colIndex] || ''}
+                        onChange={(e) => handleInputChange(row.id, colIndex, e.target.value)}
+                        sx={{ width: '100%' }}
+                      />
+                    ) : (
                       <Checkbox disabled checked={col} onChange={() => handleCheckboxChange(row.id, colIndex)} />
+                    )}
                     </Box>
                   </TableCell>
                 ))}
@@ -228,6 +308,17 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
         </TableBody>
       </Table>
     </TableContainer>
+
+    <FormLabel component="label">Select Matrix Type</FormLabel>
+    <RadioGroup
+      row={'checkbox'}
+      value={questionCard?.matrixType}
+      onChange={handleMatrixType}
+    >
+      <FormControlLabel value="checkbox" control={<Radio size="small" />} label="CheckBox" />
+      <FormControlLabel value="text" control={<Radio size="small" />} label="Text" />
+    </RadioGroup>
+    </>
   );
 }
 

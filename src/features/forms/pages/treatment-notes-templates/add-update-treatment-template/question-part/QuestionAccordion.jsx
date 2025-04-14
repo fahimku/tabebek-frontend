@@ -193,6 +193,7 @@ const QuestionAccordion = ({
       dropDownContent: questionCard?.dropDownContent,
       matrixColumnsArr: questionCard?.matrixColumnsArr,
       matrixRowsArr: questionCard?.matrixRowsArr,
+      matrixType: questionCard?.matrixType,
       signatureType: questionCard?.signatureType,
       signature: questionCard?.signature,
       inputLimit: questionCard?.inputLimit,
@@ -210,7 +211,7 @@ const QuestionAccordion = ({
   const handleChoosType = (e) => {
     const { value } = e.target;
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { qType: value } } });
+      return update(prevCards, { [index]: { $merge: { qType: value, matrixType: "checkbox"  } } });
     });
   };
 
@@ -230,7 +231,7 @@ const QuestionAccordion = ({
     'Star Rating',
     'Select Matrix',
     'Terms and Conditions',
-    'Grid',
+    // 'Grid',
     'Scale Rating',
     !isSubSection && 'Signature',
   ];

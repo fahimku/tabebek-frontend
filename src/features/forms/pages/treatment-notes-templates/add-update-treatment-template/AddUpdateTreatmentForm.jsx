@@ -50,6 +50,7 @@ export const newConFrmTempQstObj = () => ({
   termsAndConditionsArabic: '',
   alignmentRdoOrChbx: 'horizontal',
   alignmentRdoOrChbxClmns: 3,
+  matrixType: 'checkbox',
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -140,6 +141,7 @@ export const newTempQstObj = () => ({
   termsAndConditions: '',
   isAttachBodyChart: false,
   bodyCharts: [],
+  matrixType: 'checkbox',
   matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   gridColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
