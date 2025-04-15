@@ -93,7 +93,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const cellStyles = {
     border: '1px solid #ddd',
     padding: '8px',
+    boxShadow: 'none',
+    borderRadius: 0,
   };
+  
 
   const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex, language, view) => {
     if (signatureRef.current) {

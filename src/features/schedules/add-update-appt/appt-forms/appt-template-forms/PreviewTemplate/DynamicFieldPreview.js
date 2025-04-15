@@ -67,6 +67,8 @@ function DynamicFieldPreview({ templateData, content}) {
   const cellStyles = {
     border: '1px solid #ddd',
     padding: '8px',
+    boxShadow: 'none',
+    borderRadius: 0,
   };
 
   const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex, language) => {
