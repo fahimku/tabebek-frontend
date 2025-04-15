@@ -226,14 +226,15 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               </MenuItem>
             )}
 
-            {invSec === 'Credit Note' && row?.patient_id ? (
+            {invSec === 'Credit Note' && row?.patient_id && (
               <CreditNotePrintIcon
                 isDraftPrint={isDraftPrint}
                 isApprovePrint={isApprovePrint}
                 id={row?.id}
                 from="list"
               />
-            ) : (
+            )}
+            {invSec === 'Credit Note' && !row?.patient_id && (
               <SalesCNPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
             )}
 
