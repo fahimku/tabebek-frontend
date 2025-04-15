@@ -20,22 +20,22 @@ const statusColor = (invoice) => {
       case 'Unpaid':
         return {
           color: 'rgb(193 176 60)',
-          bgColor: 'rgb(255 242 0 / 31%)'
+          bgColor: 'rgb(255 242 0 / 31%)',
         };
       case 'Partially Paid':
         return {
           color: 'rgb(183, 110, 0)',
-          bgColor: 'rgba(255, 171, 0, 0.16)'
+          bgColor: 'rgba(255, 171, 0, 0.16)',
         };
       case 'Paid':
         return {
           color: 'rgb(17, 141, 87)',
-          bgColor: 'rgba(34, 197, 94, 0.16)'
+          bgColor: 'rgba(34, 197, 94, 0.16)',
         };
       default:
         return {
           color: 'rgb(183, 29, 24)',
-          bgColor: 'rgba(255, 86, 48, 0.16)'
+          bgColor: 'rgba(255, 86, 48, 0.16)',
         };
     }
   }
@@ -43,14 +43,14 @@ const statusColor = (invoice) => {
   if (invoiceStatus === 'Cancelled') {
     return {
       color: 'rgb(183, 29, 24)',
-      bgColor: 'rgba(255, 86, 48, 0.16)'
+      bgColor: 'rgba(255, 86, 48, 0.16)',
     };
   }
 
   // Default colors for other statuses
   return {
     color: 'rgb(99, 115, 129)',
-    bgColor: 'rgba(145, 158, 171, 0.16)'
+    bgColor: 'rgba(145, 158, 171, 0.16)',
   };
 };
 
@@ -59,43 +59,48 @@ export default function CashPrint({ invoice, printedName }) {
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
 
-  console.log({ invoice })
-
+  console.log({ invoice });
 
   return (
     <Document>
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-              {/* {invoice?.invoice_status && (
-                <View style={[
-                  {
-                    backgroundColor: statusColor(invoice).bgColor,
-                    borderRadius: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    marginTop: 2
-                  }
-                ]}>
-                  <Text style={{
-                    color: statusColor(invoice).color,
-                    fontSize: 10,
-                    fontWeight: 'bold'
-                  }}>
+              {invoice?.invoice_status && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: statusColor(invoice).bgColor,
+                      borderRadius: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      marginTop: 2,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: statusColor(invoice).color,
+                      fontSize: 10,
+                      fontWeight: 'bold',
+                    }}
+                  >
                     {invoice?.invoice_status === 'Approved'
-                      ? (invoice?.paid_status || 'Overdue')
+                      ? invoice?.paid_status || 'Overdue'
                       : invoice?.invoice_status}
                   </Text>
                 </View>
-              )} */}
+              )}
             </View>
             <View>
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
             </View>
           </View>
-          {invoice?.business_unit_image && <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />}
+          {invoice?.business_unit_image && (
+            <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
+          )}
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
@@ -105,8 +110,9 @@ export default function CashPrint({ invoice, printedName }) {
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
-                }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                invoice?.patient_information?.family_name || ''
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -173,14 +179,16 @@ export default function CashPrint({ invoice, printedName }) {
                 Total due. / <Text style={printstyles.titleArabic1}>المبلغ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
               <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                <Image source={symbolSAR} style={{ height: 15, width: 15 }} /> <Text>{fNumber(invoice?.cash_invoice_information?.pending_amount || 0) || 0}</Text>
+                <Image source={symbolSAR} style={{ height: 15, width: 15 }} />{' '}
+                <Text>{fNumber(invoice?.cash_invoice_information?.pending_amount || 0) || 0}</Text>
               </Text>
             </View>
           </View>
         </View>
 
         <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
-          {invoice?.practitioners && invoice?.practitioners?.length > 0 &&
+          {invoice?.practitioners &&
+            invoice?.practitioners?.length > 0 &&
             invoice?.practitioners?.map((i) => {
               return (
                 <>
@@ -267,41 +275,43 @@ export default function CashPrint({ invoice, printedName }) {
           </View>
 
           <View style={printstyles.tableBody}>
-            {invoice?.services && invoice?.services?.length > 0 && invoice?.services?.map((item, index) => (
-              <View style={printstyles.tableRow} key={item?.id || index + 1}>
-                <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
+            {invoice?.services &&
+              invoice?.services?.length > 0 &&
+              invoice?.services?.map((item, index) => (
+                <View style={printstyles.tableRow} key={item?.id || index + 1}>
+                  <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+                  </View>
+                  {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                    <>
+                      <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+                      </View>
+                    </>
+                  )}
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+                  </View>
                 </View>
-                <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
-                </View>
-                <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
-                </View>
-                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-                </View>
-                {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
-                  <>
-                    <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                    </View>
-                  </>
-                )}
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-                </View>
-              </View>
-            ))}
+              ))}
             {invoice?.packages?.map((item, index) => (
               <View style={printstyles.tableRow} key={item?.id || index + 1}>
                 <View style={[printstyles.tableCell_6, printstyles.tableBorder]}>
@@ -428,7 +438,6 @@ export default function CashPrint({ invoice, printedName }) {
                     <Image src={symbolSAR} width={5} height={5} />
                     <Text>{fNumber(invoice?.cash_invoice_information?.citizen_vat_exemption || 0) || 0}</Text>
                   </Text>
-
                 </View>
               </View>
             )}
@@ -444,7 +453,6 @@ export default function CashPrint({ invoice, printedName }) {
                 <Text style={printstyles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.cash_invoice_information?.net_amount || 0) || 0}</Text>
-
                 </Text>
               </View>
             </View>

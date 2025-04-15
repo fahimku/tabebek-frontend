@@ -185,16 +185,16 @@ const RejectedApproval = () => {
     );
   };
 
-  const handlePageChange = useCallback((page) => {
+  const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
-  }, []);
+  };
 
-  const handlePerRowsChange = useCallback((newPerPage, _) => {
+  const handlePerRowsChange = (newPerPage, _) => {
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
-  }, []);
+  };
 
   const pName = (option) =>
     option?.patient_mrn

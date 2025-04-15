@@ -21,7 +21,6 @@ import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 
 const InnerPackageServices = ({ selectedItem, mainIndex }) => {
-
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -31,10 +30,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { service_order_discount } = roleHasPermissionList;
 
-
-
   const handleInnerDiscount = (newValue, row, index) => {
-
     if (newValue < 0) return;
     console.log({ row });
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -222,7 +218,8 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => soPatient?.patient_id?.id_type === "ID" ? fNumber(row?.vat) : fNumber(row?.vat_exemption) || 0,
+      selector: (row) =>
+        soPatient?.patient_id?.id_type === 'ID' ? fNumber(row?.vat) : fNumber(row?.vat_exemption) || 0,
     },
     {
       name: 'Net Amt.',
@@ -298,7 +295,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         index: mainIndex,
         itemIndex: index,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
 
@@ -306,7 +302,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -328,7 +324,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -349,7 +345,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           index: mainIndex,
           itemIndex: index,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
 
@@ -357,7 +352,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -389,7 +384,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -404,7 +399,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           index: mainIndex,
           itemIndex: actionId?.index,
           type: soPatient?.patient_id?.id_type,
-
         })
       );
       setIsConfirm(false);
@@ -415,7 +409,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -442,7 +436,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         index: mainIndex,
         itemIndex: index,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
 
@@ -450,7 +443,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -470,11 +463,12 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
                 : `PKG - ${row?.code || ''}`
             }
           />
-        )
+        );
       },
-      selector: (row) => row?.type === 'Service' || row?.type === 'Consultation'
-        ? `SER - ${row?.code || ''}`
-        : `PKG - ${row?.code || ''}`,
+      selector: (row) =>
+        row?.type === 'Service' || row?.type === 'Consultation'
+          ? `SER - ${row?.code || ''}`
+          : `PKG - ${row?.code || ''}`,
     },
     {
       name: 'Desc.',
@@ -617,7 +611,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       omit: false,
       selector: (row) => {
         console.log(row);
-        return fNumber(soPatient?.patient_id?.id_type === "ID" ? row?.vat : 0) || 0
+        return fNumber(soPatient?.patient_id?.id_type === 'ID' ? row?.vat : 0) || 0;
       },
     },
     {

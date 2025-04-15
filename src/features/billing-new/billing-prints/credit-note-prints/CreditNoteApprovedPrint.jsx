@@ -70,27 +70,31 @@ export default function CreditNoteApprovedPrint({ invoice, printedName }) {
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
                 Credit Note - {invoice?.invoice_number || ''}
               </Text>
-              {/* {invoice?.invoice_status && (
-                <View style={[
-                  {
-                    backgroundColor: statusColor(invoice).bgColor,
-                    borderRadius: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    marginTop: 2
-                  }
-                ]}>
-                  <Text style={{
-                    color: statusColor(invoice).color,
-                    fontSize: 10,
-                    fontWeight: 'bold'
-                  }}>
+              {invoice?.invoice_status && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: statusColor(invoice).bgColor,
+                      borderRadius: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      marginTop: 2,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: statusColor(invoice).color,
+                      fontSize: 10,
+                      fontWeight: 'bold',
+                    }}
+                  >
                     {invoice?.invoice_status === 'Approved'
-                      ? (invoice?.paid_status || 'Overdue')
+                      ? invoice?.paid_status || 'Overdue'
                       : invoice?.invoice_status}
                   </Text>
                 </View>
-              )} */}
+              )}
             </View>
             <View>
               <Text style={printstyles.headArabic}> إشعار دائن</Text>
