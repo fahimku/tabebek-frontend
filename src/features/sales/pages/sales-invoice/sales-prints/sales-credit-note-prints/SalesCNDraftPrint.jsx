@@ -23,25 +23,29 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
                 Credit Note - {invoice?.draft_number || ''}
               </Text>
-              {/* {invoice?.invoice_status && (
-                <View style={[
-                  {
-                    backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
-                    borderRadius: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    marginTop: 2
-                  }
-                ]}>
-                  <Text style={{
-                    color: handleStatusColors(invoice?.invoice_status).color,
-                    fontSize: 10,
-                    fontWeight: 'bold'
-                  }}>
+              {invoice?.invoice_status && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: handleStatusColors(invoice.invoice_status).bgColor,
+                      borderRadius: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      marginTop: 2,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: handleStatusColors(invoice?.invoice_status).color,
+                      fontSize: 10,
+                      fontWeight: 'bold',
+                    }}
+                  >
                     {invoice?.invoice_status}
                   </Text>
                 </View>
-              )} */}
+              )}
             </View>
             <View>
               <Text style={printstyles.headArabic}> إشعار دائن</Text>

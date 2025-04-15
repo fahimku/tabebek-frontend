@@ -50,6 +50,7 @@ function DynamicFieldPreview({ templateData, content}) {
     : JSON.parse(content?.sections ? content?.sections : content || [])
   );
   const [selectedSubOptions, setSelectedSubOptions] = useState({});
+  const [submitting, setSubmitting] = React.useState(false);
   const language = templateData?.template_information?.language || templateData?.language || "english";
 
   const { control, handleSubmit, setValue } = useForm({
@@ -316,70 +317,74 @@ function DynamicFieldPreview({ templateData, content}) {
     });
   };
   
-  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex ) => {
+  const handleMatrixChange = (sectionIndex,subSectionIndex = null,questionIndex,rowId,colIndex,newValue = null) => {
     setSectionContent((prevCards) => {
       const sections = prevCards?.sections || prevCards;
-      // Utility function to update matrix rows and `questionAns`
-      const updateMatrix = (questions) => {
-        // Update matrix rows
-        const updatedRows = questions.matrixRowsArr.map((row) =>
-          row.id === rowId
-            ? {
-                ...row,
-                columns: row.columns.map((col, index) =>
-                  index === colIndex ? !col : col
-                ),
-              }
-            : row
-        );
   
-        // Check if all columns in all rows are unchecked
-        const allUnchecked = updatedRows.every((row) =>
-          row.columns.every((col) => !col)
-        );
+      // Utility to update matrix row content
+      const updateMatrix = (question) => {
+        const updatedRows = question.matrixRowsArr.map((row) => {
+          if (row.id !== rowId) return row;
   
-        // Generate `questionAns` value
-        const updatedAns = allUnchecked
-          ? "" // If all unchecked, set to an empty string
-          : updatedRows.map((row) => ({
-              name: row.name,
-              selectedIndex: row.columns.findIndex((col) => col),
-            }));
+          const updatedColumns = row.columns.map((col, index) =>
+            index === colIndex
+              ? question.matrixType === "text"
+                ? newValue // assign the text input directly
+                : !col     // toggle the checkbox
+              : col
+          );
+  
+          return {
+            ...row,
+            columns: updatedColumns,
+          };
+        });
+  
+        // Generate `questionAns` depending on matrix type
+        const updatedAns =
+          question.matrixType === "text"
+            ? updatedRows.map((row) => ({
+                name: row.name,
+                values: row.columns,
+              }))
+            : updatedRows.every((row) =>
+                row.columns.every((col) => !col)
+              )
+            ? ""
+            : updatedRows.map((row) => ({
+                name: row.name,
+                selectedIndex: row.columns.findIndex((col) => col),
+              }));
   
         return {
-          ...questions,
+          ...question,
           matrixRowsArr: updatedRows,
-          questionAns: updatedAns, // Update questionAns
+          questionAns: updatedAns,
         };
       };
   
-      if (subSectionIndex !== null) {
-        // Update a matrix in a sub-section
-        return update(sections, {
-          [sectionIndex]: {
-            questionsContent: {
-              [subSectionIndex]: {
-                questionsContent: {
-                  [questionIndex]: {
-                    $apply: updateMatrix,
+      // Handle section vs. sub-section update
+      const updatePath = subSectionIndex !== null
+        ? {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: { $apply: updateMatrix },
                   },
                 },
               },
             },
-          },
-        });
-      } else {
-        // Update a matrix in the main section
-        return update(sections, {
-          [sectionIndex]: {
-            questionsContent: {
-              [questionIndex]: {
-                $apply: updateMatrix,
+          }
+        : {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: { $apply: updateMatrix },
               },
             },
-          },
-        });
-      }
+          };
+  
+      return update(sections, updatePath);
     });
   };
   
@@ -693,6 +698,42 @@ function DynamicFieldPreview({ templateData, content}) {
     });
   };
 
+  const handleScaleRatingChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+      setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+          // Update a question in a sub-section
+          return update(prevContent, {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: {
+                      $merge: language === "english"
+                        ? { questionAns: value }
+                        : { questionAnsArabic: value },
+                    },
+                  },
+                },
+              },
+            },
+          });
+        } else {
+          // Update a question in the main section
+          return update(prevContent, {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: {
+                  $merge: language === "english"
+                    ? { questionAns: value }
+                    : { questionAnsArabic: value },
+                },
+              },
+            },
+          });
+        }
+      });
+  };
+
   const renderSections = (sectionContent, language) => {
     const sections = sectionContent?.sections || sectionContent;
     return sections?.map((section, sectionIndex) => (
@@ -834,6 +875,21 @@ function DynamicFieldPreview({ templateData, content}) {
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {    
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
+    const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
+    const errorLongText =
+      // Only show error if:
+      submitting && // 1. Form is submitting
+      question?.isRequired && // 2. Question is required
+      (
+        (language === 'arabic'
+          ? typeof question.longTextArabic === 'undefined' ||
+          question.longTextArabic === '<p class="ql-align-right"><br></p>' ||
+          question.longTextArabic === "<p><br></p>"
+          : typeof question.longText === 'undefined' ||
+          question.longText === '<p><br></p>'
+        )
+      );
+    const errorInput = !question?.questionAns && submitting && question?.isRequired;
     return (
         <React.Fragment key={question.id}>
           {question.type === 'section' ? (
@@ -2893,13 +2949,19 @@ function DynamicFieldPreview({ templateData, content}) {
                                 {row.columns.map((col, colIndex) => (
                                   <TableCell key={colIndex} style={cellStyles}>
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                                      <Checkbox 
-                                        checked={col} 
-                                        //  onChange={() => handleMatrixChange(row.id, colIndex)} 
-                                        onChange={() =>
-                                          handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
-                                        }
+                                      {question.matrixType === 'text' ? (
+                                      <TextField
+                                        size="small"
+                                        value={col}
+                                        onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
+                                        sx={{ width: '100%' }}
                                       />
+                                    ) : (
+                                      <Checkbox  
+                                        checked={col} 
+                                        onChange={() => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)}
+                                      />
+                                    )}
                                     </Box>
                                   </TableCell>
                                 ))}
@@ -3219,6 +3281,133 @@ function DynamicFieldPreview({ templateData, content}) {
               <Box sx={sectionStyle}></Box>
               </>
             )}
+            {question.qType === 'Scale Rating' && (<>
+                          <Grid container marginTop marginBottom spacing={1}>
+                            <Grid item xs={12}>
+                              <Box
+                                sx={{
+                                  mb: 1,
+                                  display: 'flex',
+                                  justifyContent: 'space-between', // English left, Arabic right
+                                  alignItems: 'center',
+                                }}
+                              >
+                                {(language === 'english' || language === 'both') && (
+                                  <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                                    {/* Question Titles */}
+                                    {language !== 'arabic' && (
+                                      <>
+                                        {/* English Title */}
+                                        <Typography
+                                          variant="p"
+                                          sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'left',
+                                            direction: 'ltr',
+                                            color: errorInput ? "red" : "#000"
+                                          }}
+                                        >
+                                          {question?.questionTitle}
+                                          {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                              *
+                                            </Typography>
+                                          )}
+                                          {question?.isShowQuestionDesc && question?.questionDescription && (
+                                            <Typography
+                                              variant="body1"
+                                              fontStyle="italic"
+                                              mb={1}
+                                              sx={{
+                                                textAlign: 'left',
+                                                fontSize: '10px',
+                                              }}
+                                            >
+                                              {question?.questionDescription}
+                                            </Typography>
+                                          )}
+                                        </Typography>
+                                      </>
+                                    )}
+                                  </Grid>
+                                )}
+                                {(language === 'arabic' || language === 'both') && (
+                                  <Grid item xs={language === 'both' ? 6 : 12}
+                                    sx={{
+                                      textAlign: 'right',
+                                      direction: 'rtl',
+                                    }}
+                                  >
+                                    {language !== 'english' && (
+                                      <>
+                                        {/* Arabic Title */}
+                                        <Typography
+                                          variant="p"
+                                          sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'right',
+                                            direction: 'rtl',
+                                          }}
+                                        >
+                                          {question?.questionTitleArabic}
+                                          {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                              *
+                                            </Typography>
+                                          )}
+                                          {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                            <Typography
+                                              variant="body1"
+                                              fontStyle="italic"
+                                              mb={1}
+                                              sx={{
+                                                textAlign: 'right',
+                                                fontSize: '10px',
+                                              }}
+                                            >
+                                              {question?.questionDescriptionArabic}
+                                            </Typography>
+                                          )}
+                                        </Typography>
+            
+            
+                                      </>
+                                    )}
+                                  </Grid>
+                                )}
+                              </Box>
+                            </Grid>
+                            <Grid item xs={12} display="flex" justifyContent="center">
+                              <Box display="flex" alignItems="center" justifyContent="center" mb={2} flexWrap="wrap">
+                                <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
+                                  {question?.scaleRating?.lowestText}
+                                </Typography>
+            
+                                {range.map((value) => (
+                                  <CircleButton
+                                    key={value}
+                                    selected={question.questionAns === value}
+                                    onClick={() => {
+                                      const newValue = value === question.questionAns ? '' : value;
+                                      handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                    }}
+                                  >
+                                    {value}
+                                  </CircleButton>
+                                ))}
+            
+                                <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
+                                  {question?.scaleRating?.highestText}
+                                </Typography>
+                              </Box>
+                            </Grid>
+            
+                          </Grid>
+                          <Box sx={sectionStyle}></Box>
+                        </>
+            )}
             </>
         )}
         </React.Fragment>
@@ -3273,3 +3462,20 @@ const StyledQuillWrapper = styled.div`
   border-bottom-right-radius: 5px;
   }
 `;
+
+const CircleButton = styled(Button)(({ selected }) => ({
+  minWidth: 40,
+  height: 40,
+  borderRadius: '50%',
+  margin: '0 5px',
+  backgroundColor: selected ? '#4fb6bb' : '#fff',
+  color: selected ? '#fff' : '#000',
+  border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
+  boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
+  transition: 'all 0.3s ease',
+  '&:hover': {
+    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
+    borderColor: '#4fb6bb',
+    color: '#fff',
+  },
+}));

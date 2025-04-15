@@ -473,7 +473,7 @@ const QuestionAccordion = ({
                   }}
                 >
                   {item === 'Select Matrix'
-                    ? 'Matrix'
+                    ? 'Input Table'
                     : item === 'Radio Button'
                       ? 'Single Choice'
                       : item === 'Checkboxes'
