@@ -7,7 +7,6 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const SalesCNFooter = () => {
   const { salesCNFooterObj } = useSelector((state) => state.SalesCNSlice);
-  // console.log({ salesCNFooterObj });
 
   return (
     <>

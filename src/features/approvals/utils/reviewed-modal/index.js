@@ -1,4 +1,4 @@
-import { Box, Card, Grid, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Card, Grid, IconButton, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,7 +11,7 @@ import { handleApprovalList, handleEmptyData } from '../../config/ApprovalSlice'
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
-import { CollapseStyle, HeadTitle, StyledTimeLine, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
@@ -20,13 +20,15 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ApprovalPkgServices from '../ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
 import ApprovalRemarks from '../../components/ApprovalRemarks';
+import AutoSOInvApprovedModal from './AutoSOInvApprovedModal';
+import ReviewedUnApprovedSerModal from './ReviewedUnApprovedSerModal';
 
 const ReviewedModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singleReviewApr, reviewedSelectedArr } = useSelector((state) => state.ApprovalSlice);
-  const buID = logedinBusinessunitList && logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
   const pInfo = singleReviewApr?.patient_information;
   const pInsInfo = singleReviewApr?.patient_insurance_information;
@@ -50,7 +52,8 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const [approval_date, setApproval_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
-  console.log({ reviewedSelectedArr });
+  const [popup, setPopup] = useState(false);
+  const [showSerPopup, setShowSerPopup] = useState(false);
 
   useEffect(() => {
     if (singleReviewApr?.id) {
@@ -107,7 +110,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
 
     const body = {
       id: singleReviewApr?.id,
-      business_unit_id: buID,
+      business_unit_id: logedInBUObj?.id,
       service_order_id: singleReviewApr?.service_order_id,
       patient_id: singleReviewApr?.patient_id,
       staff_id: singleReviewApr?.staff_id || '',
@@ -125,25 +128,30 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       unCheckeServices: Array.from(unselectedServices).toString(),
       activity_log: '',
       comment: '',
+      so_create: logedInBUObj?.setting?.auto_invoices_on_approvals ? 'Yes' : 'No',
     };
 
-    console.log({ body, selectedServices, unselectedServices });
+    // console.log({ body, selectedServices, unselectedServices });
 
-    if (selectedServices.size === 0) {
-      toast.warn('Please select at least one service.');
-    } else {
-      dispatch(ReviewAprStatus(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            if (serviceList?.length === selectedServices.size && status !== 'Reviewed') {
-              dispatch(handleApprovalList({ check: 'reviewed', id: selectedId }));
-              dispatch(handleEmptyData());
+    if (selectedServices.size === 0) return toast.warn('Please select at least one service.');
+    if (status === 'Reviewed') return toast.warn('Approval is already in reviewed stage.');
+    dispatch(ReviewAprStatus(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          if (data?.data) {
+            if (status === 'Approved' && data?.data?.success) {
+              setPopup(true);
+            } else {
+              setShowSerPopup(true);
             }
-            close();
           }
-        });
-    }
+          if (serviceList?.length === selectedServices.size) {
+            dispatch(handleApprovalList({ check: 'reviewed', id: selectedId }));
+            dispatch(handleEmptyData());
+          }
+        }
+      });
   };
 
   const tableColumns = [
@@ -492,6 +500,8 @@ const ReviewedModal = ({ open, close, selectedId }) => {
           <ApprovalRemarks remarks={singleReviewApr?.remarks} />
         </Grid>
       </MuiSideModal>
+      <AutoSOInvApprovedModal open={popup} close={() => setPopup(false)} mainClose={close} aprlDate={approval_date} />
+      <ReviewedUnApprovedSerModal open={showSerPopup} close={() => setShowSerPopup(false)} mainClose={close} />
     </>
   );
 };

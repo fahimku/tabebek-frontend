@@ -15,6 +15,7 @@ import { GetCashCustomers } from 'src/features/billing-new/service-orders/config
 import ApptSOTable from './appt-assigned-items/ApptSOTable';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
+import { isExpiryOrNotActive } from 'src/constants/helper';
 
 const ApptBilling = ({ watch, viewOnly }) => {
   const dispatch = useDispatch();
@@ -28,13 +29,13 @@ const ApptBilling = ({ watch, viewOnly }) => {
     singleApptData,
     apptCalcFooter,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const { cashCustomerObj } = useSelector((state) => state?.ServiceOrderSlice);
+  const { cashCustomerObj, soPatient } = useSelector((state) => state?.ServiceOrderSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_services } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
-  console.log({ apptModalDetails });
+  console.log({ soPatient });
 
   const pType = apptModalDetails?.patient_type;
 
@@ -42,6 +43,11 @@ const ApptBilling = ({ watch, viewOnly }) => {
   const [insShow, setInsShow] = useState(false);
   const [creditShow, setCreditShow] = useState(false);
 
+  const referralInformation =
+    apptModalDetails.patient_type === 'Cash' ? apptModalDetails?.patient_id?.referred_by_information : null;
+  const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
+
+  console.log({ singleApptData });
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -92,6 +98,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
         classification: i?.classification_information?.name || i?.classification,
         sub_classification: i?.sub_classification_information?.name || i?.sub_classification,
         vat: i?.vat_amount,
+        patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
         tax: i?.tax_information?.precentage || i?.tax || '',
         discount_type: i?.discount_type || '%',
         approval: 'No',
@@ -126,6 +133,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
             vat: sI?.vat_amount,
             tax: sI?.tax_information?.precentage || sI?.tax,
             approval: 'No',
+            patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
             approval_status: false,
             allow_bulk: true,
             appt_qty: sI?.appt_qty || 0,
@@ -174,6 +182,8 @@ const ApptBilling = ({ watch, viewOnly }) => {
 
   // console.log({ apptCalcFooter });
 
+  console.log({ apptModalDetails });
+
   const handleBilling = () => {
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
     var soType = apptModalDetails?.patient_type === 'Cash' ? 'Cash' : 'Cash Credit';
@@ -200,8 +210,17 @@ const ApptBilling = ({ watch, viewOnly }) => {
       patient_type: apptModalDetails?.patient_type,
       practitioners: [staffObj],
       bill_type: apptModalDetails?.patient_type,
+      patient_referral:
+        expiryOrInActive === false || expiryOrInActive !== undefined
+          ? {
+              id: apptModalDetails?.patient_id?.referred_by_information?.id,
+              commission: apptModalDetails?.patient_id?.referred_by_information?.commission,
+              commission_type: apptModalDetails?.patient_id?.referred_by_information?.commission_type,
+            }
+          : null,
       business_unit_id: logedInBUObj?.id,
       comment: '',
+      gross_amt: '',
       create_date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
       delivery_date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
       create_time: apptModalDetails?.start_time || '',
@@ -213,6 +232,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
       vat_exempt_amt: apptCalcFooter?.citizen_vat_exemption,
       grand_total: apptCalcFooter?.net_amount,
       quantity: apptCalcFooter?.quantity,
+
       service_type: getUniqueOrderArr?.toString(),
       so_type: soType,
       paid_status: 'Unpaid',

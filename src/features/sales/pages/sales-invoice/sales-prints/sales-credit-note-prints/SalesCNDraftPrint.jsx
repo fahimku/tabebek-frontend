@@ -55,32 +55,9 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Name / <Text style={printstyles.titleArabic1}>اسم </Text>
               </Text>
-              <Text
-                style={printstyles.titleArabic1}
-              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                patientInfo?.family_name || ''
-              }`}</Text>
-            </View>
-
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                MRN / <Text style={printstyles.titleArabic1}>رقم الملف </Text>
+              <Text style={printstyles.titleArabic1}>
+                {invoice?.cusotmers?.length > 0 ? invoice?.cusotmers[0]?.customer_information?.name : '-'}
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${patientInfo?.patient_mrn || '-'}`}</Text>
-            </View>
-
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{`${patientInfo?.country_information?.name || '-'}`}</Text>
-            </View>
-
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Identification No / <Text style={printstyles.titleArabic1}>رقم الهوية / الاقامة</Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{`${patientInfo?.iqama_id_no || '-'}`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -105,7 +82,7 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Created by: / <Text style={printstyles.titleArabic1}>أنشأه</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${invoice?.created_information?.name || '-'}`}</Text>
             </View>
           </View>
 
@@ -257,6 +234,7 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
               ))}
           </View>
         </View>
+        {console.log(invoice?.fObj, 'invoice?.fObj')}
 
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4} />
@@ -329,7 +307,7 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
                     src={symbolSAR}
                     style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
-                  <Text style={printstyles.titleArabic1}>{fNumber(invoice?.fObj?.vat || 0) || 0}</Text>
+                  <Text style={printstyles.titleArabic1}>{fNumber(invoice?.fObj?.ins_vat_amount || 0) || 0}</Text>
                 </View>
               </View>
             </View>
@@ -347,71 +325,10 @@ export default function SalesCNDraftPrint({ invoice, printedName }) {
                     src={symbolSAR}
                     style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
-                  <Text style={printstyles.titleArabic1}>{fNumber(invoice?.fObj?.net_amount || 0) || 0}</Text>
+                  <Text style={printstyles.titleArabic1}>{fNumber(invoice?.fObj?.net_ins_receiveable || 0) || 0}</Text>
                 </View>
               </View>
             </View>
-            {invoice?.payment_method?.length > 0 &&
-              invoice?.payment_method?.map((modeItem) => {
-                return (
-                  <>
-                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                      <View style={printstyles.tableCell_7} />
-                      <View style={printstyles.tableCell_5}>
-                        <Text style={[printstyles.lowerTitle]}>
-                          Payment Mode / <Text style={printstyles.titleArabic1}>طريقه الدفع أ ولا</Text>
-                        </Text>
-                      </View>
-                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-                          <Image
-                            src={symbolSAR}
-                            style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
-                          />
-                          <Text style={printstyles.titleArabic1}>{fNumber(modeItem?.payment_method || 0) || 0}</Text>
-                        </View>
-                      </View>
-                    </View>
-                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                      <View style={printstyles.tableCell_7} />
-                      <View style={printstyles.tableCell_5}>
-                        <Text style={[printstyles.lowerTitle]}>
-                          Amount / <Text style={printstyles.titleArabic1}>طريقه الدفع المبلغ</Text>
-                        </Text>
-                      </View>
-                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-                          <Image
-                            src={symbolSAR}
-                            style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
-                          />
-                          <Text style={printstyles.titleArabic1}>{fNumber(modeItem?.amount || 0) || 0}</Text>
-                        </View>
-                        <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
-                      </View>
-                    </View>
-                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                      <View style={printstyles.tableCell_7} />
-                      <View style={printstyles.tableCell_5}>
-                        <Text style={[printstyles.lowerTitle]}>
-                          Reference ID / <Text style={printstyles.titleArabic1}> الرقم المرجعي</Text>
-                        </Text>
-                      </View>
-                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-                          <Image
-                            src={symbolSAR}
-                            style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
-                          />
-                          <Text style={printstyles.titleArabic1}>
-                            {fNumber(modeItem?.payment_transaction_id || 0) || 0}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </>
-                );
-              })}
           </View>
         </View>
 
