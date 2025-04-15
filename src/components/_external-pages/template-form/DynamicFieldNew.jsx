@@ -3825,7 +3825,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       {!preview && !view && <Button
         type="submit"
         variant="contained"
-        // onClick={() => onSubmit()}
+        onClick={() => onSubmit()}
         fullWidth
         color="primary"
         sx={{ marginTop: '20px' }}
