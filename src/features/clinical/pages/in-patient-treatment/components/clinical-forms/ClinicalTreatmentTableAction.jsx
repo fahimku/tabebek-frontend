@@ -212,7 +212,8 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
             <MenuItem sx={menuItemStyle} onClick={() => handleOpen(row)} >
               <LocalPrintshopTwoToneIcon sx={{ mr: 1 }} /> Print
             </MenuItem>
-            {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
+            {/* {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) && */}
+            {((row?.practitioner_status !== 'Approved') && (row?.share_status !== 'Approved')) &&
               <MenuItem onClick={() => {
                 setOpenDelete(true);
               }} sx={menuItemStyle} >
