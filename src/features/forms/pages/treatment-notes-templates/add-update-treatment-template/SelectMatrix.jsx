@@ -309,7 +309,7 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
       </Table>
     </TableContainer>
 
-    <FormLabel component="label">Select Matrix Type</FormLabel>
+    <FormLabel component="label">Select Type</FormLabel>
     <RadioGroup
       row={'checkbox'}
       value={questionCard?.matrixType}
