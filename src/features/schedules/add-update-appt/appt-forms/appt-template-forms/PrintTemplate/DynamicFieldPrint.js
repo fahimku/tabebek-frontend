@@ -19,6 +19,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Button
 } from '@mui/material';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
@@ -184,6 +185,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
+    const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
 
     if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
@@ -2339,15 +2341,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 {row.columns.map((col, colIndex) => (
                                   <TableCell key={colIndex} style={cellStyles}>
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                                      <Checkbox
-                                        checked={col}
-                                        sx={{
-                                          pointerEvents: 'none',
-                                        }}
-                                        inputProps={{
-                                          readOnly: true,
-                                        }}
+                                      {question.matrixType === 'text' ? (
+                                      <TextField
+                                        size="small"
+                                        value={col}
+                                        // onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
+                                        sx={{ width: '100%' }}
                                       />
+                                    ) : (
+                                      <Checkbox  
+                                        checked={col} 
+                                        // onChange={() => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)}
+                                      />
+                                    )}
                                     </Box>
                                   </TableCell>
                                 ))}
@@ -2556,6 +2562,133 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                 </Grid>
               </Grid>
             )}
+            {question.qType === 'Scale Rating' && (<>
+                <Grid container marginTop marginBottom spacing={1}>
+                  <Grid item xs={12}>
+                    <Box
+                      sx={{
+                        mb: 1,
+                        display: 'flex',
+                        justifyContent: 'space-between', // English left, Arabic right
+                        alignItems: 'center',
+                      }}
+                    >
+                      {(language === 'english' || language === 'both') && (
+                        <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                          {/* Question Titles */}
+                          {language !== 'arabic' && (
+                            <>
+                              {/* English Title */}
+                              <Typography
+                                variant="p"
+                                sx={{
+                                  fontWeight: '500',
+                                  fontSize: '12px',
+                                  textAlign: 'left',
+                                  direction: 'ltr',
+                                  color: "#000"
+                                }}
+                              >
+                                {question?.questionTitle}
+                                {question?.isRequired && (
+                                  <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                    *
+                                  </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescription && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'left',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescription}
+                                  </Typography>
+                                )}
+                              </Typography>
+                            </>
+                          )}
+                        </Grid>
+                      )}
+                      {(language === 'arabic' || language === 'both') && (
+                        <Grid item xs={language === 'both' ? 6 : 12}
+                          sx={{
+                            textAlign: 'right',
+                            direction: 'rtl',
+                          }}
+                        >
+                          {language !== 'english' && (
+                            <>
+                              {/* Arabic Title */}
+                              <Typography
+                                variant="p"
+                                sx={{
+                                  fontWeight: '500',
+                                  fontSize: '12px',
+                                  textAlign: 'right',
+                                  direction: 'rtl',
+                                }}
+                              >
+                                {question?.questionTitleArabic}
+                                {question?.isRequired && (
+                                  <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                    *
+                                  </Typography>
+                                )}
+                                {question?.isShowQuestionDesc && question?.questionDescriptionArabic && (
+                                  <Typography
+                                    variant="body1"
+                                    fontStyle="italic"
+                                    mb={1}
+                                    sx={{
+                                      textAlign: 'right',
+                                      fontSize: '10px',
+                                    }}
+                                  >
+                                    {question?.questionDescriptionArabic}
+                                  </Typography>
+                                )}
+                              </Typography>
+  
+  
+                            </>
+                          )}
+                        </Grid>
+                      )}
+                    </Box>
+                  </Grid>
+                  <Grid item xs={12} display="flex" justifyContent="center">
+                    <Box display="flex" alignItems="center" justifyContent="center" mb={2} flexWrap="wrap">
+                      <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
+                        {question?.scaleRating?.lowestText}
+                      </Typography>
+  
+                      {range.map((value) => (
+                        <CircleButton
+                          key={value}
+                          selected={question.questionAns === value}
+                          onClick={() => {
+                            const newValue = value === question.questionAns ? '' : value;
+                            // handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          }}
+                        >
+                          {value}
+                        </CircleButton>
+                      ))}
+  
+                      <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
+                        {question?.scaleRating?.highestText}
+                      </Typography>
+                    </Box>
+                  </Grid>
+  
+                </Grid>
+                <Box sx={sectionStyle}></Box>
+              </>
+            )}
           </>
         )}
       </React.Fragment>
@@ -2584,20 +2717,6 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
       </Box>
     );
   };
-
-  // const StyledRating = styled(Rating)({
-  //   '& .MuiRating-iconFilled': {
-  //     color: '#ff6d75',
-  //   },
-  //   '& .MuiRating-iconHover': {
-  //     color: '#ff6d75',
-  //     pointerEvents: 'none',
-  //   },
-  //   '& .MuiRating-iconEmpty': {
-  //     color: '#ff6d75',
-  //     pointerEvents: 'none',
-  //   },
-  // });
 
   console.log(sectionContent, 'section');
   console.log(templateData, 'templateData');
@@ -2751,3 +2870,25 @@ const selectedChartImgsStyle = {
     zIndex: '10',
   },
 };
+
+const sectionStyle = { 
+  border: "1px solid rgba(145, 158, 171, 0.24)",
+  margin: "10px 0px"
+};
+
+const CircleButton = styled(Button)(({ selected }) => ({
+  minWidth: 40,
+  height: 40,
+  borderRadius: '50%',
+  margin: '0 5px',
+  backgroundColor: selected ? '#4fb6bb' : '#fff',
+  color: selected ? '#fff' : '#000',
+  border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
+  boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
+  transition: 'all 0.3s ease',
+  '&:hover': {
+    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
+    borderColor: '#4fb6bb',
+    color: '#fff',
+  },
+}));

@@ -648,73 +648,77 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
   };
 
-  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex) => {
+  const handleMatrixChange = (sectionIndex,subSectionIndex = null,questionIndex,rowId,colIndex,newValue = null) => {
     setSectionContent((prevCards) => {
       const sections = prevCards?.sections || prevCards;
-      // Utility function to update matrix rows and `questionAns`
-      const updateMatrix = (questions) => {
-        // Update matrix rows
-        const updatedRows = questions.matrixRowsArr.map((row) =>
-          row.id === rowId
-            ? {
-              ...row,
-              columns: row.columns.map((col, index) =>
-                index === colIndex ? !col : col
-              ),
-            }
-            : row
-        );
-
-        // Check if all columns in all rows are unchecked
-        const allUnchecked = updatedRows.every((row) =>
-          row.columns.every((col) => !col)
-        );
-
-        // Generate `questionAns` value
-        const updatedAns = allUnchecked
-          ? "" // If all unchecked, set to an empty string
-          : updatedRows.map((row) => ({
-            name: row.name,
-            selectedIndex: row.columns.findIndex((col) => col),
-          }));
-
+  
+      // Utility to update matrix row content
+      const updateMatrix = (question) => {
+        const updatedRows = question.matrixRowsArr.map((row) => {
+          if (row.id !== rowId) return row;
+  
+          const updatedColumns = row.columns.map((col, index) =>
+            index === colIndex
+              ? question.matrixType === "text"
+                ? newValue // assign the text input directly
+                : !col     // toggle the checkbox
+              : col
+          );
+  
+          return {
+            ...row,
+            columns: updatedColumns,
+          };
+        });
+  
+        // Generate `questionAns` depending on matrix type
+        const updatedAns =
+          question.matrixType === "text"
+            ? updatedRows.map((row) => ({
+                name: row.name,
+                values: row.columns,
+              }))
+            : updatedRows.every((row) =>
+                row.columns.every((col) => !col)
+              )
+            ? ""
+            : updatedRows.map((row) => ({
+                name: row.name,
+                selectedIndex: row.columns.findIndex((col) => col),
+              }));
+  
         return {
-          ...questions,
+          ...question,
           matrixRowsArr: updatedRows,
-          questionAns: updatedAns, // Update questionAns
+          questionAns: updatedAns,
         };
       };
-
-      if (subSectionIndex !== null) {
-        // Update a matrix in a sub-section
-        return update(sections, {
-          [sectionIndex]: {
-            questionsContent: {
-              [subSectionIndex]: {
-                questionsContent: {
-                  [questionIndex]: {
-                    $apply: updateMatrix,
+  
+      // Handle section vs. sub-section update
+      const updatePath = subSectionIndex !== null
+        ? {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: { $apply: updateMatrix },
                   },
                 },
               },
             },
-          },
-        });
-      } else {
-        // Update a matrix in the main section
-        return update(sections, {
-          [sectionIndex]: {
-            questionsContent: {
-              [questionIndex]: {
-                $apply: updateMatrix,
+          }
+        : {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: { $apply: updateMatrix },
               },
             },
-          },
-        });
-      }
+          };
+  
+      return update(sections, updatePath);
     });
   };
-
+  
   const handleStarRatingChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {
     // Calculate the value to update for both English and Arabic
     const valueToSet = {
@@ -3328,13 +3332,19 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                 {row.columns.map((col, colIndex) => (
                                   <TableCell key={colIndex} style={cellStyles}>
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                                      <Checkbox
-                                        checked={col}
-                                        //  onChange={() => handleMatrixChange(row.id, colIndex)} 
-                                        onChange={() =>
-                                          handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
-                                        }
+                                      {question.matrixType === 'text' ? (
+                                      <TextField
+                                        size="small"
+                                        value={col}
+                                        onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
+                                        sx={{ width: '100%' }}
                                       />
+                                    ) : (
+                                      <Checkbox  
+                                        checked={col} 
+                                        onChange={() => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)}
+                                      />
+                                    )}
                                     </Box>
                                   </TableCell>
                                 ))}
