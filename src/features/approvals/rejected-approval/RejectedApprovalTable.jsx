@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 import RejectedModal from '../utils/rejected-modal';
 import { Box } from '@mui/material';
 
-const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange , fetchList}) => {
+const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const pName = (row) => {
@@ -55,16 +55,29 @@ const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
 
   const tableColums = [
     {
-      name: 'Date',
+      name: 'Approval No.',
       sortable: false,
       omit: false,
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
-            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+            {row?.approval_number || ''}
           </Box>
         );
       },
+      selector: (row) => row?.approval_number || '',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      // cell: (row) => {
+      //   return (
+      //     <Box className="styledLink" onClick={() => handleEdit(row)}>
+      //       {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+      //     </Box>
+      //   );
+      // },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
     },
     {

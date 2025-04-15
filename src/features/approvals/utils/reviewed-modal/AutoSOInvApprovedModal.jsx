@@ -177,7 +177,7 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose, aprlDate }) => {
         citizen_vat_exemption: invFooterObj?.citizen_vat_exemption || 0,
         credit_applied: advanceAmt || 0,
         credit_by_id: null,
-        paid_status: '',
+        paid_status: 'Unpaid',
         credit_id: '',
         insurance_id: obj?.insurance_company_id || '',
         policy_id: obj?.policy_id || '',
