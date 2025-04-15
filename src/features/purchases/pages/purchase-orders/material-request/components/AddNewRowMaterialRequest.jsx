@@ -10,6 +10,7 @@ import { t } from 'i18next';
 import { handleMtReqActivityLogs, handleQtyItem } from '../config/MaterialRequestSlice';
 import { useParams } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
+import { toast } from 'react-toastify';
 
 const AddNewMaterialRequestAction = ({ row, setIsDraft, setOpenModal }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -35,6 +36,7 @@ const AddNewMaterialRequestAction = ({ row, setIsDraft, setOpenModal }) => {
                   })
                 );
               }
+              toast.success("Item added successfully")
               setIsDraft(true);
             }
           })
@@ -81,7 +83,7 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal, setIsDraft }) => {
       name: t('unit_type'),
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.unit_type}`,
+      selector: (row) => `${row?.unit_type_information?.representation || "-"}`,
     },
     {
       name: 'Action',

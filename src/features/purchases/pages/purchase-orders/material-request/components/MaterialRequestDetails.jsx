@@ -48,7 +48,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleMtReq, activityLogs, rowsListAdded } = useSelector((state) => state.MaterialRequestSlice);
-  console.log(rowsListAdded)
+
   const {
     handleSubmit,
     control,
@@ -70,6 +70,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       items: [
         {
           id: '',
+          product_id: '',
           item_code: '',
           reference_id: '',
           required_by: '',
@@ -94,7 +95,28 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         if (index === rowsListAdded.length - 1) {
           setValue(`items[${index}].quantity`, 1);
         }
+        if(item?.product_id){
+          setValue(`items.${index}.id`, item?.id)
+          setValue(`items.${index}.product_id`, item?.product_id)
+        }else{
+          setValue(`items.${index}.product_id`, item?.id)
+        }
+        setValue(`items.${index}.UOM`, item?.unit_of_measure_infromation?.representation || item?.unit_type_information?.representation)
       });
+      
+      const items = watch("items");
+
+      if (watch("required_by")) {
+        items.forEach((_, index) => {
+          setValue(`items.${index}.required_by`, watch("required_by"))
+        })
+      }
+
+      if (watch("set_target_warehouse")) {
+        items.forEach((_, index) => {
+          setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
+        })
+      }
   }, [rowsListAdded, watch('items')]);
 
   const viewApiCall = (ID) => {
@@ -114,14 +136,14 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
               data?.data?.items.length > 0 &&
               data?.data?.items.forEach((item, index) => {
                 setReferenceId(item.reference_id);
-                setValue(`items[${index}].id`, item.id);
+                setValue(`items[${index}].id`, item?.id || "");
                 setValue(`items[${index}].reference_id`, item.reference_id);
                 setValue(`items[${index}].quantity`, item.quantity);
-                setValue(`items.${index}.required_by`, item.required_by ? new Date(item.required_by) : '');
+                setValue(`items.${index}.required_by`, item?.required_by ? new Date(item.required_by) : '');
                 setValue(`items.${index}.target_warehouse`, item.target_warehouse_information);
-                setValue(`items[${index}].UOM`, item.unit_of_measure_infromation);
-                setValue(`items[${index}].rate`, item.price);
-              });
+                setValue(`items[${index}].UOM`, item?.unit_of_measure_infromation?.representation);
+                // setValue(`items[${index}].rate`, item.price);
+             });
           }
         }
         return data;
@@ -149,8 +171,15 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
         })
       }
+      if (watch("items")) {
+        rowsListAdded.forEach((row, index) => {
+          setValue(`items.${index}.UOM`, row?.unit_type_information?.representation)
+          // setValue(`items.${index}.id`, row?.id)
+        })
+      }
     }
-  }, [watch("required_by"), watch("set_target_warehouse")])
+    // }, [watch("required_by"), watch("set_target_warehouse")])
+  }, [rowsListAdded, watch("items"), watch("required_by"), watch("set_target_warehouse")])
 
   const handleTransactionDate = (newValue) => {
     if (id) {
@@ -210,7 +239,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         });
     }
   }, []);
-
+  
   const handleAddUpdate = (data) => {
     // Function to check and log errors
     const checkForErrors = () => {
@@ -261,17 +290,12 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       create_date: moment(new Date()).format('DD-MM-YYYY'),
       create_time: moment(new Date()).format('hh-ss'),
       items: watch('items').map((item, index) => ({
-        id: item.id || '',
-        reference_id: id
-          ? watch(`items[${index}].reference_id`) || (rowsListAdded && rowsListAdded[index] && rowsListAdded[index].id)
-          : rowsListAdded && rowsListAdded?.length !== 0
-            ? rowsListAdded[index].id
-            : '',
-        reference_section: 'Product',
+        id: item.id || "",
+        product_id: item.product_id,
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
         quantity: rowsListAdded[index]?.quantity || 1,
         target_warehouse_id: item?.target_warehouse?.id || '',
-        unit_of_measure_id: item.UOM.unit_of_id || item?.UOM?.id || '',
+        unit_of_measure_id: rowsListAdded[index]?.unit_type_information?.id || rowsListAdded[index]?.unit_of_measure_infromation?.id || '',
         price: item.rate || '',
       })),
       activity_log: id ? activityLogs : '',
@@ -591,7 +615,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
 
         {!isViewOnly && (
           <Grid item xs={12} textAlign="right">
-            <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+            <Button type="submit" disabled={rowsListAdded?.length < 1} sx={{ textTransform: 'capitalize' }} variant="contained">
               {id && !isDraft ? 'Save as Approve' : 'Save as Draft'}
             </Button>
           </Grid>

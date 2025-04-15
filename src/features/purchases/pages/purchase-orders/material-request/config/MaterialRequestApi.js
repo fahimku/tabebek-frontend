@@ -31,7 +31,8 @@ export const BranchWarehouse = createAsyncThunk('materialRequest/BranchWarehouse
 });
 
 export const SearchProduct = createAsyncThunk('materialRequest/SearchProductList', async (body) => {
-  let result = await AsyncInstance.post(`search-product`, body)
+  // let result = await AsyncInstance.post(`search-product`, body)
+  let result = await AsyncInstance.post(`find-product`, body)
     .then((response) => {
       return response;
     })
@@ -43,7 +44,8 @@ export const SearchProduct = createAsyncThunk('materialRequest/SearchProductList
 });
 
 export const GetSingleProduct = createAsyncThunk('materialRequest/GetSingleProduct', async (id) => {
-  let result = await AsyncInstance.get(`view-search-product/${id}`)
+  // let result = await AsyncInstance.get(`view-search-product/${id}`)
+  let result = await AsyncInstance.get(`view-find-product/${id}`)
     .then((response) => {
       return response;
     })

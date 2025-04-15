@@ -97,7 +97,7 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
           <HeadTitle>
             <GoBack to="/buying/material-request" />
             {id ? t(`Material Request - ${isViewOnly ? singleMtReq?.code : singleMtReq?.draft_number}`) : t('Add Material Request')}
-            <Box sx={{ ml: 1 }}>{handleMtReqStatus(isViewOnly ? 'Approved' : id ? 'Draft' : 'New')}</Box>
+            <Box sx={{ ml: 1 }}>{handleMtReqStatus(isViewOnly ? singleMtReq?.status : id ? 'Draft' : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDownItm />

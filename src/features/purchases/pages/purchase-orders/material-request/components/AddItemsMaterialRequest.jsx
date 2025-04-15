@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Delete } from '@mui/icons-material';
 import { Box, IconButton, TableCell, TextField } from '@mui/material';
 import { useDispatch } from 'react-redux';
@@ -5,6 +6,9 @@ import { useSelector } from 'react-redux';
 
 import { useParams } from 'react-router-dom';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
@@ -26,6 +30,8 @@ const AddItemsMaterialRequest = ({
   const { id } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleMtReq } = useSelector((state) => state.MaterialRequestSlice);
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   const dispatch = useDispatch();
 
@@ -34,7 +40,7 @@ const AddItemsMaterialRequest = ({
       name: '#',
       sortable: false,
       omit: false,
-      selector: (row, index) => `PRDT - ${row?.product_code || row?.reference_information?.product_code}` || "-",
+      selector: (row, index) => `PRDT - ${row?.product_code || row?.product_information?.product_code}` || "-",
       width: '6rem',
     },
     {
@@ -42,8 +48,10 @@ const AddItemsMaterialRequest = ({
       sortable: false,
       omit: false,
       selector: (row) =>
-        `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''}` ||
-        '-',
+        row?.product_name || row?.product_information?.product_name || '-'
+      // selector: (row) =>
+      //   `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''}` ||
+      //   '-',
     },
     {
       name: 'Required Date',
@@ -166,7 +174,6 @@ const AddItemsMaterialRequest = ({
               isOptionEqualToValue={(option, value) => option.name === value?.name}
               value={`items.${index}.target_warehouse`}
               changehandler={(newValue) => {
-                console.log('newValue?.name', newValue?.name);
                 if (id && !row.newAdded) {
                   const item = singleMtReq?.items?.find((v) => v.id === row.id);
                   dispatch(
@@ -198,45 +205,47 @@ const AddItemsMaterialRequest = ({
       name: 'UOM',
       sortable: false,
       omit: false,
-      width: '270px',
-      cell: (row, index) => (
-        <Box width={'100%'}>
-          <TableInputWrapper isStyle={isViewOnly}>
-            <MuiAutoComplete
-              disabled={isViewOnly}
-              fullWidth
-              name={`items[${index}].UOM`}
-              getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
-              list={row?.product_variation || row?.reference_information?.product_variation || []}
-              isRequired={false}
-              control={control}
-              changehandler={(newValue) => {
-                if (id && !row.newAdded) {
-                  const item = singleMtReq?.items?.find((v) => v.id === row.id);
-                  dispatch(
-                    handleMtReqActivityLogs({
-                      check: 'addUpdate',
-                      id:
-                        `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
-                        (index + 1) +
-                        ` - UOM`,
-                      newLog: newValue?.unit_of_information?.unit_type || 'N/A',
-                      updatedBy: userData?.name,
-                      prevValue: item?.unit_of_measure_infromation?.unit_type || 'N/A',
-                    })
-                  );
-                }
+      width: '6rem',
+      selector: (row) =>
+        row?.unit_type_information?.representation || row?.unit_of_measure_infromation?.representation || '-'
+      // cell: (row, index) => (
+      //   <Box width={'100%'}>
+      //     <TableInputWrapper isStyle={isViewOnly}>
+      //       <MuiAutoComplete
+      //         disabled={isViewOnly}
+      //         fullWidth
+      //         name={`items[${index}].UOM`}
+      //         getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
+      //         list={row?.product_variation || row?.reference_information?.product_variation || []}
+      //         isRequired={false}
+      //         control={control}
+      //         changehandler={(newValue) => {
+      //           if (id && !row.newAdded) {
+      //             const item = singleMtReq?.items?.find((v) => v.id === row.id);
+      //             dispatch(
+      //               handleMtReqActivityLogs({
+      //                 check: 'addUpdate',
+      //                 id:
+      //                   `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+      //                   (index + 1) +
+      //                   ` - UOM`,
+      //                 newLog: newValue?.unit_of_information?.unit_type || 'N/A',
+      //                 updatedBy: userData?.name,
+      //                 prevValue: item?.unit_of_measure_infromation?.unit_type || 'N/A',
+      //               })
+      //             );
+      //           }
 
-                setIsDraft(true);
-              }}
-              rules={{
-                required: false,
-              }}
-            />
-          </TableInputWrapper>
-        </Box>
-      ),
-      minWidth: '12rem',
+      //           setIsDraft(true);
+      //         }}
+      //         rules={{
+      //           required: false,
+      //         }}
+      //       />
+      //     </TableInputWrapper>
+      //   </Box>
+      // ),
+      // minWidth: '12rem',
     },
     {
       name: 'Rate',
@@ -300,7 +309,7 @@ const AddItemsMaterialRequest = ({
       omit: isViewOnly ? true : false,
       cell: (row, index) => (
         <IconButton
-          disabled={tableData.length < 2}
+          disabled={tableData.length < 1}
           onClick={() => {
             if (id) {
               dispatch(
@@ -323,9 +332,44 @@ const AddItemsMaterialRequest = ({
       ),
       button: true,
     },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
-  return <StyledDataTable data={tableData} columns={tableColumns} customStyles={customStyles} />;
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  
+  return (
+    <>
+      <StyledDataTable data={tableData} columns={visibleColumns} customStyles={customStyles} />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={[]}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+    </>
+  );
 };
 
 export default AddItemsMaterialRequest;
