@@ -41,7 +41,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const setting = logedinBusinessunitList[0]?.setting;
 
-  console.log({ setting })
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -52,6 +51,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const [isReadyToPrint, setIsReadyToPrint] = useState(false); // Track when print is ready
   var invQtySum = 0;
   selectedItem?.services?.map((i) => (invQtySum += i?.pending_inv_qty));
+  console.log({ menu })
 
   const isShowCreateInv = invQtySum > 0;
 
@@ -115,9 +115,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
           var newObj = data?.data;
           console.log({ newObj })
           const servicesArr = [
-            // ...(newObj?.draft_services || []),
-            // ...(newObj?.lock_services || []),
-            // ...(newObj?.bulk_service || []),
             ...(newObj?.assign_services || []),
           ];
           setAttData({
@@ -126,6 +123,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           });
         }
       });
+
   };
 
   const handleCreateInv = () => {
@@ -241,7 +239,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const PrintForm = React.forwardRef((props, ref) => {
     const templateData = props?.invoice;
     const printedName = props?.printedName;
-
     useEffect(() => {
       const style = document.createElement('style');
       style.type = 'text/css';
@@ -379,17 +376,17 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
         {/* three dot icon */}
         {(isViewAppt || isViewPrint || isViewWhtsap || isViewInv) && (
-          <IconButton onClick={(event) => handleMenu(event)}>
+          <IconButton onClick={(event) => setMenu(event.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
         )}
       </Box>
 
       {/* three dot dropdown */}
-      <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
+      {menu && <DropDown ddlist={[]} ddWidth="6rem" control={menu} setcontrol={setMenu}>
         {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
         {/* {isViewPrint && ( */}
-        <MenuItem onClick={() => handleSinglePrint()}>
+        <MenuItem onClick={handleSinglePrint}>
           {t('print_appt')}
 
         </MenuItem>
@@ -405,11 +402,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
           {t('Print Attendance')}
         </MenuItem>
         {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
-      </DropDown>
+      </DropDown>}
+
       {attData && (
         <PrintComponent
           text={t('print_appt')}
-          onPrintOpen={() => setInvoiceData(null)}
+          onPrintOpen={() => setAttData(null)}
           child={<PrintApt invoice={attData} printedName={userData?.name} />}
         />
       )}

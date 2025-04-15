@@ -87,6 +87,16 @@ const AuthSlice = createSlice({
         state.roleHasPermissionList = data?.data;
       }
     },
+    ['auth/Verify2FA/fulfilled']: (state, { payload: Pstatus, data }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['auth/ResendOTP2FA/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['auth/LogoutUser/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);

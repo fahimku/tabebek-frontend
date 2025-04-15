@@ -20,6 +20,7 @@ import RequireAuth from './RequireAuth';
 // auth import
 import Register from '../features/authentication/Register';
 import ForgotPassword from '../features/authentication/components/forgot-password/ForgotPassword';
+import TwoFactorAuthentication from '../features/authentication/components/2FA/index';
 import Authentication from '../pages/Authentication';
 
 // organization import
@@ -465,7 +466,7 @@ const MainRoutes = () => {
 
         <Route path="/" element={<Authentication />} />
         <Route path="/password" element={<AdminPassword />} />
-
+        <Route path="/two-factor-auth" element={<TwoFactorAuthentication />} />
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />
           <Route path="password/:id" element={<PatientPassword />} />
@@ -509,6 +510,7 @@ const MainRoutes = () => {
           <Route path="sign-in" element={<Authentication />} />
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
+
           <Route path="meeting/:id" element={<Meetings />} />
         </Route>
 
