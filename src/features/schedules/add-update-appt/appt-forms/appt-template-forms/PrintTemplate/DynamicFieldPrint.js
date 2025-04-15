@@ -2344,12 +2344,13 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   <TableCell key={colIndex} style={cellStyles}>
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
                                       {question.matrixType === 'text' ? (
-                                      <TextField
-                                        size="small"
-                                        value={col}
-                                        // onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
-                                        sx={{ width: '100%' }}
-                                      />
+                                        <Typography> {col}</Typography>
+                                      // <TextField
+                                      //   size="small"
+                                      //   value={col}
+                                      //   // onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
+                                      //   sx={{ width: '100%' }}
+                                      // />
                                     ) : (
                                       <Checkbox  
                                         checked={col} 
