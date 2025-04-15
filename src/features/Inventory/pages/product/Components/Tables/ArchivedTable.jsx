@@ -133,12 +133,12 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       minWidth: '80px',
       omit: isShowColumn('name'),
-      selector: (row) => (row?.product_code ? 'PRDT - ' + row?.product_code : '-'),
+      selector: (row) => (row?.product_code ? 'ITEM - ' + row?.product_code : '-'),
 
-      cell: (row) => <CustomTableCell value={row?.product_code ? 'PRDT - ' + row?.product_code : '-'} />,
+      cell: (row) => <CustomTableCell value={row?.product_code ? 'ITEM - ' + row?.product_code : '-'} />,
     },
     {
-      name: t('product_name'),
+      name: t('item_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('name'),
@@ -244,7 +244,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row['valuation_method'] || '-'} />,
     },
     {
-      name: t('product_type'),
+      name: t('item_type'),
       sortable: false,
       omit: isShowColumn('productType'),
       minWidth: '150px',
