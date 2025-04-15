@@ -173,6 +173,8 @@ const styles = StyleSheet.create({
 export default function PrintApt({ invoice, printedName }) {
   // console.log('invoice ->', invoice, );
 
+  console.log({ invoice })
+
   return (
     <>
       <Document>
@@ -182,7 +184,7 @@ export default function PrintApt({ invoice, printedName }) {
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{'Appointment' || '-'}</Text>
               <Text style={styles.headArabic}> الموعد</Text>
             </View>
-            <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
+            <Image src={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
           </View>
           <View style={[styles.gridContainer, { marginTop: 0 }]}>
             <View style={styles.col3}>
@@ -192,9 +194,8 @@ export default function PrintApt({ invoice, printedName }) {
                   Name / <Text style={styles.titleArabic1}>الاسم </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>
-                  {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                    invoice?.patient_information?.family_name || ''
-                  }`}
+                  {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
+                    }`}
                 </Text>
               </View>
 
@@ -209,9 +210,8 @@ export default function PrintApt({ invoice, printedName }) {
                 <Text style={styles.titleEng1}>
                   Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
                 </Text>
-                <Text style={styles.titleArabic1}>{`${
-                  invoice?.patient_information?.country_information?.name || '-'
-                }`}</Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.country_information?.name || '-'
+                  }`}</Text>
               </View>
 
               <View style={styles.mtb3}>

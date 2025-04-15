@@ -30,7 +30,7 @@ const DoctorDasboardMain = () => {
             dispatch(GetDoctorDashboardOverview(body));
         }
 
-    }, [logedinBusinessunitList])
+    }, [logedinBusinessunitList, dispatch])
 
 
     return (

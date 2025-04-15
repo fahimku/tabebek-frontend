@@ -135,7 +135,31 @@ export const RoleHasPermission = createAsyncThunk('auth/RoleHasPermission', asyn
 
   return result;
 });
+export const Verify2FA = createAsyncThunk('auth/Verify2FA', async (body) => {
+  let result = await apiInstance
+    .post(`verify-two-factor`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
+  return result;
+});
+
+export const ResendOTP2FA = createAsyncThunk('auth/ResendOTP2FA', async () => {
+  let result = await apiInstance
+    .get(`resend-two-factor`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const LogoutUser = createAsyncThunk(
   'auth/LogoutUser',
   async () => {
@@ -150,6 +174,7 @@ export const LogoutUser = createAsyncThunk(
 
     return result;
   }
+
   // async (params, { dispatch, getState }) => {
   // try {
   //     let result = await axios({

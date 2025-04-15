@@ -17,13 +17,6 @@ const ReportOverview = () => {
     const [data, setData] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedValue, setSelectedValue] = useState("Present Day"); // Default value
-
-    const body = {
-        start_date: moment(getToday()).format("DD-MM-YYYY"),
-        end_date: moment(getToday()).format("DD-MM-YYYY"),
-        user_id: userData?.id,
-        business_unit_id: logedinBusinessunitList[0]?.id
-    };
     useEffect(() => {
         if (logedinBusinessunitList?.length > 0) {
             // Create moment objects for date calculations

@@ -149,8 +149,11 @@ const SignIn = () => {
         accessToken = data?.data?.accessToken;
         if (data?.success) {
           console.log(data);
+
           if (data?.data?.flag) {
             setOtherSession(true);
+          } else if (data?.data?.two_factor_status === "Active") {
+            navigate("/two-factor-auth")
           } else {
             navigate('/dashboard');
             dispatch(

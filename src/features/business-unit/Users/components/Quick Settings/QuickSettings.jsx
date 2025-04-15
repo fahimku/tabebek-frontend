@@ -14,7 +14,7 @@ import MuiSwitch from 'src/components/form/MuiSwitch';
 import BadgeCom from 'src/components/shared/BadgeCom';
 
 
-
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 const QuickSettings = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
@@ -47,6 +47,8 @@ const QuickSettings = () => {
             edit_my_clinic_notes: false,
             allow_stamp_signs: false,
             max_discount: 0,
+            two_factor_status: "In Active",
+            two_factor_method: { label: "Email", value: "email" },
         },
     });
     const booleanFields = [
@@ -76,12 +78,17 @@ const QuickSettings = () => {
         'edit_my_clinic_notes',
         'see_income',
         'allow_stamp_signs',
+        "two_factor_status",
+        "two_factor_method"
     ]
     const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
     const { userData } = useSelector((state) => state.AuthSlice);
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
     const updateQuickSett = (data) => {
+        // console.log({ data })
+        const selectedMethod = data?.two_factor_method ? methods.find(m => m.value === data?.two_factor_method) : methods[0];
+        setValue("two_factor_method", selectedMethod);
         setValue('see_income', data?.see_income || false);
         setValue('allow_status_change', data?.allow_status_change || false);
         setValue('make_dimension', data?.make_dimension || false);
@@ -108,7 +115,10 @@ const QuickSettings = () => {
         setValue('allow_edit_assesment_forms', data?.allow_edit_assesment_forms || false);
         setValue('allow_delete_assesment_forms', data?.allow_delete_assesment_forms || false);
         setValue('max_discount', data?.max_discount || false);
+        setValue("two_factor_status", data?.two_factor_status === "Active" ? true : false);
+        // setValue("two_factor_method", data?.two_factor_method?.value || "email");
     };
+
 
     useEffect(() => {
         if (singleUserData?.id || id) {
@@ -116,6 +126,8 @@ const QuickSettings = () => {
                 .unwrap()
                 .then(({ data }) => {
                     if (data?.success && data?.data) {
+                        const selectedMethod = data?.data?.two_factor_method ? methods.find(m => m.value === data?.data?.two_factor_method) : methods[0];
+                        setValue("two_factor_method", selectedMethod);
                         updateQuickSett(data?.data);
                         dispatch(storeQuickSettingOld(data?.data));
                     }
@@ -123,7 +135,7 @@ const QuickSettings = () => {
         }
     }, []);
     const handleAddQuickSettings = (data) => {
-        // console.log(data);
+        console.log({ data });
         const body = {
             user_id: singleUserData?.id || id,
             see_income: data?.see_income,
@@ -152,6 +164,8 @@ const QuickSettings = () => {
             allow_tele_health_appointment: data?.allow_tele_health_appointment,
             allow_edit_assesment_forms: data?.allow_edit_assesment_forms,
             max_discount: data?.max_discount,
+            two_factor_method: data?.two_factor_status ? data?.two_factor_method?.value : '',
+            two_factor_status: data?.two_factor_status ? "Active" : "In Active"
         };
         dispatch(AddUpdateQuickSettings(body))
             .unwrap()
@@ -670,47 +684,10 @@ const QuickSettings = () => {
                     />
                 </Grid>
 
-
-
                 <Grid item xs={12} md={6} sx={itemStyle}>
                     <Box sx={childStyle}>
                         <BadgeCom>
                             10
-                        </BadgeCom>
-
-                        <Typography variant="body" >
-                            {t('2FA Authentication?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="two_fa_authentication"
-                        disabled={true}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            23
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow multi devices login?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_multi_device_login"
-                        control={control}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            11
                         </BadgeCom>
                         <Typography variant="body">
                             {t('Is Point of sale(POS)?')}
@@ -735,6 +712,54 @@ const QuickSettings = () => {
                         }}
                     />
                 </Grid>
+
+
+
+                <Grid item xs={12} md={6} sx={itemStyle}>
+                    <Box sx={childStyle}>
+                        <BadgeCom>
+                            23
+                        </BadgeCom>
+                        <Typography variant="body" >
+                            {t('Allow multi devices login?')}
+                        </Typography>
+                    </Box>
+                    <MuiSwitch
+                        name="allow_multi_device_login"
+                        control={control}
+                    />
+                </Grid>
+
+
+                <Grid item xs={12} md={6} sx={itemStyle} >
+                    <Box sx={childStyle}>
+                        <BadgeCom>
+                            11
+                        </BadgeCom>
+                        <Typography variant="body" >
+                            {t('Across Specialty Referral?')}
+                        </Typography>
+                    </Box>
+                    <MuiSwitch
+                        name="across_specialty_referral"
+                        control={control}
+                        changehandler={(e) => {
+                            dispatch(
+                                handleQuickSettingActivityLogs({
+                                    check: 'addUpdate',
+                                    id: `Across Specialty Referral`,
+                                    newLog: e.target.checked ? `active` : 'inactive',
+                                    updatedBy: userData?.name,
+                                    prevValue: quickSettingOld?.across_specialty_referral ? `active` : 'inactive',
+                                })
+                            );
+                        }}
+                        rules={{
+                            required: false,
+                        }}
+                    />
+                </Grid>
+
 
                 <Grid item xs={12} md={6} sx={itemStyle}>
                     <Box sx={childStyle}>
@@ -766,26 +791,26 @@ const QuickSettings = () => {
                 </Grid>
 
 
-                <Grid item xs={12} md={6} sx={itemStyle} >
+                <Grid item xs={12} md={6} sx={itemStyle}>
                     <Box sx={childStyle}>
                         <BadgeCom>
                             12
                         </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Across Specialty Referral?')}
+                        <Typography variant="body">
+                            {t('Inactive User')}
                         </Typography>
                     </Box>
                     <MuiSwitch
-                        name="across_specialty_referral"
+                        name="inactive_user"
                         control={control}
                         changehandler={(e) => {
                             dispatch(
                                 handleQuickSettingActivityLogs({
                                     check: 'addUpdate',
-                                    id: `Across Specialty Referral`,
+                                    id: `Inactive User`,
                                     newLog: e.target.checked ? `active` : 'inactive',
                                     updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.across_specialty_referral ? `active` : 'inactive',
+                                    prevValue: quickSettingOld?.inactive_user ? `active` : 'inactive',
                                 })
                             );
                         }}
@@ -837,36 +862,40 @@ const QuickSettings = () => {
                         <BadgeCom>
                             13
                         </BadgeCom>
-                        <Typography variant="body">
-                            {t('Inactive User')}
+
+                        <Typography variant="body" >
+                            {t('2FA Authentication?')}
                         </Typography>
                     </Box>
                     <MuiSwitch
-                        name="inactive_user"
+                        name="two_factor_status"
                         control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Inactive User`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.inactive_user ? `active` : 'inactive',
-                                })
-                            );
-                        }}
                         rules={{
                             required: false,
                         }}
                     />
                 </Grid>
 
+                {watch("two_factor_status") && <Grid item xs={12} md={6} sx={{ gap: 2 }} >
+                    <MuiAutoComplete
+                        name="two_factor_method"
+                        list={methods}
+                        disableClearable={true}
+                        value={watch("two_factor_method")}
+                        getOptionLabel={option => option?.label || ''}
+                        isOptionEqualToValue={(option, value) => option?.value === value?.isOptionEqualToValue}
+                        control={control}
+                        rules={{
+                            required: false
+                        }}
+                    />
+                </Grid>}
 
             </Grid>
             <BtnWrapper item xs={12}>
                 <MuiSubmitBtn variant="contained" text={t('save')} />
             </BtnWrapper>
-        </Grid>
+        </Grid >
     )
 }
 
@@ -880,3 +909,7 @@ const itemStyle = {
 const childStyle = { display: "flex", alignItems: "center", gap: 1 }
 
 
+const methods = [
+    { label: "Email", value: "email" },
+    { label: "Sms", value: "sms" },
+];
