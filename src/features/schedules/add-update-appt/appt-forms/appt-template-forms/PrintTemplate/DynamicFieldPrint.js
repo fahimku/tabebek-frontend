@@ -42,6 +42,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const cellStyles = {
     border: '1px solid #ddd',
     padding: '8px',
+    boxShadow: 'none',
+    borderRadius: 0,
   };
 
   const renderSections = (sectionContent, language) => {
