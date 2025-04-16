@@ -29,7 +29,7 @@ const InventoryDashboard = () => {
           hasPermission: packages?.view,
         },
         {
-          label: t('products'),
+          label: t('items'),
           redirect: '/services/products',
           hasPermission: services?.view,
         },
@@ -58,7 +58,7 @@ const InventoryDashboard = () => {
               hasPermission: packages?.view,
             },
             {
-              title: t('products'),
+              title: t('items'),
               redirect: '/services/products',
               hasPermission: services?.view,
             },

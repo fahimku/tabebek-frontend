@@ -104,7 +104,7 @@ const InventoryProductMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services" />
-          {t('products')}
+          {t('items')}
         </HeadTitle>
         <Wrapper>
           <Box mt={1.1} sx={{ display: 'flex' }}>
@@ -193,7 +193,7 @@ const InventoryProductMain = () => {
                     focused
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Product Category"
+                    label="Item Category"
                     error={formik.touched.category_id && Boolean(formik.errors.category_id)}
                   />
                 )}
@@ -240,7 +240,7 @@ const InventoryProductMain = () => {
                     focused
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label={t('product_type')}
+                    label={t('item_type')}
                     error={formik.touched.product_type && Boolean(formik.errors.product_type)}
                   />
                 )}

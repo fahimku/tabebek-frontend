@@ -382,14 +382,14 @@ const AddEditProduct = ({ show, mode }) => {
                 <TitleWrapper>
                   <HeadTitle>
                     <GoBack to="/services/products" />
-                    {productID ? 'update product' : 'add product'}
+                    {productID ? 'update item' : 'add item'}
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth variant="outlined">
-                    <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                    <InputLabel htmlFor="product_type">Item Type</InputLabel>
                     <Select
                       InputLabelProps={{ shrink: true }}
                       id="product_type"
@@ -414,7 +414,7 @@ const AddEditProduct = ({ show, mode }) => {
                     fullWidth
                     id="product_sku"
                     name="product_sku"
-                    label="Product SKU"
+                    label="Item SKU"
                     value={formik.values.product_sku}
                     onChange={formik.handleChange}
                     error={formik.touched.product_sku && Boolean(formik.errors.product_sku)}
@@ -436,7 +436,7 @@ const AddEditProduct = ({ show, mode }) => {
                     fullWidth
                     id="product_name"
                     name="product_name"
-                    label="Product Name"
+                    label="Item Name"
                     value={formik.values.product_name}
                     onChange={formik.handleChange}
                     error={formik.touched.product_name && Boolean(formik.errors.product_name)}
@@ -449,7 +449,7 @@ const AddEditProduct = ({ show, mode }) => {
                     fullWidth
                     id="product_other_name"
                     name="product_other_name"
-                    label="Product Other Name"
+                    label="Item Other Name"
                     value={formik.values.product_other_name}
                     onChange={formik.handleChange}
                     error={formik.touched.product_other_name && Boolean(formik.errors.product_other_name)}
@@ -499,7 +499,7 @@ const AddEditProduct = ({ show, mode }) => {
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Product Category"
+                        label="Item Category"
                         error={formik.touched.product_category && Boolean(formik.errors.product_category)}
                       />
                     )}

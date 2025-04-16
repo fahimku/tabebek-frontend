@@ -112,12 +112,12 @@ const AddEditProduct = () => {
     comment: '',
   };
   const validationSchema = Yup.object({
-    product_sku: Yup.string().required('Product SKU is required'),
-    product_name: Yup.string().required('Product Name is required'),
+    product_sku: Yup.string().required('Item SKU is required'),
+    product_name: Yup.string().required('Item Name is required'),
     product_other_name: Yup.string(),
     generic_name: Yup.string(),
     sfda_code: Yup.string(),
-    product_category: Yup.object().required('Product Category is required'),
+    product_category: Yup.object().required('Item Category is required'),
     unit_type: Yup.object().required('Unit Type is required'),
     valuation_method: Yup.string(),
     tax: Yup.object().nullable().required('Tax is required'),
@@ -131,7 +131,7 @@ const AddEditProduct = () => {
 
         return isBuyingProduct && this.parent.product_type === 'Product' ? !!value : true;
       },
-      message: 'Buying Price is required when buying product',
+      message: 'Buying Price is required when buying item',
     }),
     product_logos: Yup.array().of(Yup.mixed()),
     is_buying_product: Yup.boolean(),
@@ -141,7 +141,7 @@ const AddEditProduct = () => {
         const isSellingProduct = this.parent.is_selling_product;
         return isSellingProduct ? !!value : true;
       },
-      message: 'Selling Price is required when selling product',
+      message: 'Selling Price is required when selling item',
     }),
     selling_price_include_VAT: Yup.boolean(),
     buying_price_include_VAT: Yup.boolean(),
@@ -626,7 +626,7 @@ const AddEditProduct = () => {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Product Type"
+                    label="Item Type"
                     variant="outlined"
                     placeholder="Choose"
                     size="small"
@@ -646,7 +646,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_sku"
                 name="product_sku"
-                label="Product SKU *"
+                label="Item SKU *"
                 placeholder="123456"
                 value={formik.values.product_sku}
                 onChange={(e) => {
@@ -700,7 +700,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_name"
                 name="product_name"
-                label="Product Name *"
+                label="Item Name *"
                 placeholder="Name..."
                 value={formik.values.product_name}
                 onChange={(e) => {
@@ -729,7 +729,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_other_name"
                 name="product_other_name"
-                label="Product Other Name"
+                label="Item Other Name"
                 placeholder="Other Name..."
                 value={formik.values.product_other_name}
                 onChange={(e) => {
@@ -880,7 +880,7 @@ const AddEditProduct = () => {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Product Category *"
+                      label="Item Category *"
                       error={formik.touched.product_category && Boolean(formik.errors.product_category)}
                     />
                   );
