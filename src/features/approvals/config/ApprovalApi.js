@@ -245,7 +245,7 @@ export const DeleteApproval = createAsyncThunk('approval/DeleteApproval', async 
 
 export const DirectSOApprove = createAsyncThunk('approval/DirectSOApprove', async (body) => {
   let result = await apiInstance
-    .post(`approve-so`, body)
+    .post(`update-service-order/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -257,7 +257,7 @@ export const DirectSOApprove = createAsyncThunk('approval/DirectSOApprove', asyn
 
 export const DirectInvApprove = createAsyncThunk('approval/DirectInvApprove', async (body) => {
   let result = await apiInstance
-    .post(`approve-inv`, body)
+    .post(`approve-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

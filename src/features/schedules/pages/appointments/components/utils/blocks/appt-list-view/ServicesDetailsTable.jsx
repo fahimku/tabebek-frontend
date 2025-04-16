@@ -8,9 +8,12 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const ServicesDetailsTable = ({ selectedItem }) => {
   const handleNetAmt = (row) => {
+    var reqQty = parseFloat(row?.requested_qty || 0);
+    var reqDiscAmt = parseFloat(row?.requested_discount || 0);
+    var iDiscAmt = (reqDiscAmt / reqQty) * row?.quantity;
     var discAmt =
       row?.discount_type === 'AMT'
-        ? parseInt(row?.discount_amount || 0)
+        ? parseInt(iDiscAmt || 0)
         : getDiscountAmount(row?.discount, row?.quantity, row?.price);
     var grossAmt = getGrossAmount(row?.quantity, row?.price);
     var singleVat = parseInt(row?.vat || 0) / parseInt(row?.actual_quantity || 0);
@@ -18,6 +21,7 @@ const ServicesDetailsTable = ({ selectedItem }) => {
     var netAmt = grossAmt - discAmt + (singleVat - singleVatExmpt);
     return { netAmt, singleVat };
   };
+
   const tableColums = [
     {
       name: t('code'),
@@ -98,16 +102,22 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       name: 'Discount Amt.',
       sortable: false,
       cell: (row) => {
+        var reqQty = parseFloat(row?.requested_qty || 0);
+        var reqDiscAmt = parseFloat(row?.requested_discount || 0);
+        var iDiscAmt = (reqDiscAmt / reqQty) * row?.quantity;
         var discAmt =
           row?.discount_type === 'AMT'
-            ? parseInt(row?.discount_amount || 0)
+            ? fNumber(iDiscAmt || 0)
             : getDiscountAmount(row?.discount, row?.quantity, row?.price);
         return fNumber(discAmt) || '0';
       },
       selector: (row) => {
+        var reqQty = parseFloat(row?.requested_qty || 0);
+        var reqDiscAmt = parseFloat(row?.requested_discount || 0);
+        var iDiscAmt = (reqDiscAmt / reqQty) * row?.quantity;
         var discAmt =
           row?.discount_type === 'AMT'
-            ? parseInt(row?.discount_amount || 0)
+            ? fNumber(iDiscAmt || 0)
             : getDiscountAmount(row?.discount, row?.quantity, row?.price);
         return fNumber(discAmt) || '0';
       },

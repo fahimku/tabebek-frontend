@@ -16,7 +16,10 @@ export const cashItemsCalculation = (mainArr, type) => {
     var iPrice = parseFloat(i?.price || 0);
     var iQty = parseFloat(i?.quantity || 0);
     var iDisc = parseFloat(i?.discount || 0);
-    var iDiscAmt = parseFloat(i?.discount_amount || 0);
+    var reqQty = parseFloat(i?.requested_qty || 0);
+    var reqDiscAmt = parseFloat(i?.requested_discount || 0);
+    // var iDiscAmt = parseFloat(i?.discount_amount || 0);
+    var iDiscAmt = (reqDiscAmt / reqQty) * iQty;
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage || 0);
 
     if (i?.type === 'Service' || i?.type === 'Consultation') {
@@ -77,7 +80,10 @@ export const cashItemsCalculation = (mainArr, type) => {
         var sIPrice = parseFloat(sI?.price || 0);
         var sIQty = parseFloat(sI?.actual_quantity || 0);
         var sIDisc = parseFloat(sI?.discount || 0);
-        var sIDiscAmt = parseFloat(sI?.discount_amount || 0);
+        var sIReqQty = parseFloat(i?.requested_qty || 0);
+        var sIReqDiscAmt = parseFloat(i?.requested_discount || 0);
+        // var sIDiscAmt = parseFloat(sI?.discount_amount || 0);
+        var sIDiscAmt = (sIReqDiscAmt / sIReqQty) * sIQty;
         var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage);
 
         var newQty = iQty * sIQty;
@@ -180,9 +186,12 @@ export const invoiceCreditItemsCalc = (arr, coinsurancePatientShare, coinsurance
       if (item?.type === 'Service' || item?.type === 'Consultation') {
         const isExempt = type === 'ID';
         var iDisc = parseFloat(item?.discount || 0);
-        const iDiscAmt = item?.discount_amount;
-        const grossValue = item?.price;
         const qtyValue = item?.quantity;
+        var reqQty = parseFloat(item?.requested_qty || 0);
+        var reqDiscAmt = parseFloat(item?.requested_discount || 0);
+        // var iDiscAmt = parseFloat(item?.discount_amount || 0);
+        var iDiscAmt = (reqDiscAmt / reqQty) * qtyValue;
+        const grossValue = item?.price;
         const taxValue = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
         var netAmount = 0;
         var creditReceivable = 0;
@@ -322,10 +331,12 @@ export const invoiceInsuranceItemsCalc = (arr, coInsPatientShare, coInsMax, type
 
       if (item?.type === 'Service' || item?.type === 'Consultation') {
         const isExempt = type === 'ID';
-        var iDiscAmt = parseFloat(item?.discount_amount || 0);
         var iPrice = parseFloat(item?.price || 0);
         var iQty = parseFloat(item?.quantity || 0);
         var iDisc = parseFloat(item?.discount || 0);
+        var reqQty = parseFloat(item?.requested_qty || 0);
+        var reqDiscAmt = parseFloat(item?.requested_discount || 0);
+        var iDiscAmt = (reqDiscAmt / reqQty) * iQty;
         var iTax = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
         var sGrossAmt = getGrossAmount(iQty, iPrice);
         var discAmt = sGrossAmt * (iDisc / 100);

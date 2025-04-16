@@ -55,7 +55,7 @@ const InsuranceSODetails = () => {
     },
   });
 
-  const handleIsMultipleData = () => { };
+  const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
     dispatch(GetSOStaff())
@@ -133,8 +133,6 @@ const InsuranceSODetails = () => {
                   );
                   setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
                   dispatch(setInsSOLoading(false));
-
-
                 } else {
                   dispatch(setInsSOLoading(false));
                   toast.error('Something went wrong.');
