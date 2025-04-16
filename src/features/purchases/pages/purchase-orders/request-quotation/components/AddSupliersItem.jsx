@@ -37,25 +37,25 @@ const AddSupliersItem = ({ open, close, title, setIsDraft, isViewOnly }) => {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `VEND - ${row?.code}` || "",
+            selector: (row) => `VEND - ${row?.code}` || "-",
         },
         {
             name: "Name",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.name}` || ""
+            selector: (row) => `${row?.name}` || "-"
         },
         {
             name: "Phone",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.phone}` || ""
+            selector: (row) => `${row?.phone}` || "-"
         },
         {
             name: "Email",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.email}` || ""
+            selector: (row) => `${row?.email}` || "-"
         },
         {
             name: "Action",

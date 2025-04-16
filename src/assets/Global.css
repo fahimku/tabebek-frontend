@@ -238,3 +238,8 @@ scrollbar-width: thin; */
 .overflowAutoClass .MuiTabs-flexContainer{
   overflow: auto;
 }
+
+/* Added Overflow Visible for showing to the hidden calender */
+#israil.table-box-container {
+  overflow: visible !important;
+}

@@ -133,9 +133,9 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       minWidth: '80px',
       omit: isShowColumn('name'),
-      selector: (row) => (row?.product_code ? 'ITEM - ' + row?.product_code : '-'),
+      selector: (row) => (row?.product_code ? 'Item - ' + row?.product_code : '-'),
 
-      cell: (row) => <CustomTableCell value={row?.product_code ? 'ITEM - ' + row?.product_code : '-'} />,
+      cell: (row) => <CustomTableCell value={row?.product_code ? 'Item - ' + row?.product_code : '-'} />,
     },
     {
       name: t('item_name'),

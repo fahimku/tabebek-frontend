@@ -40,7 +40,7 @@ const AddItemsMaterialRequest = ({
       name: '#',
       sortable: false,
       omit: false,
-      selector: (row, index) => `PRDT - ${row?.product_code || row?.product_information?.product_code}` || "-",
+      selector: (row, index) => `Item - ${row?.product_code || row?.product_information?.product_code}` || "-",
       width: '6rem',
     },
     {
@@ -117,17 +117,16 @@ const AddItemsMaterialRequest = ({
             InputLabelProps={{
               shrink: true,
             }}
-            value={row?.quantity}
+            value={watch(`items[${index}].quantity`)}
             onChange={(e) => {
               const value = e.target.value;
-
               // Regex to allow only positive whole numbers
               const regex = /^[0-9]*$/;
-
+              
               if (!regex.test(value)) {
                 return; // Exit if the value doesn't match the regex
               }
-
+              
               if (id && !row.newAdded) {
                 const item = singleMtReq?.items?.find((v) => v.id === row.id);
                 dispatch(
@@ -143,7 +142,7 @@ const AddItemsMaterialRequest = ({
                   })
                 );
               }
-
+              console.log(value,"/quantity value")
               setValue(`items[${index}].quantity`, value);
               setIsDraft(true);
             }}

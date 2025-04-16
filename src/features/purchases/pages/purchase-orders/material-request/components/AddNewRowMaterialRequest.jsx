@@ -65,16 +65,16 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal, setIsDraft }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      selector: (row) => `PRDT - ${row?.product_code}` || "-",
+      selector: (row) => `Item - ${row?.product_code}` || "-",
     },
     {
-      name: t('product_name'),
+      name: t('item_name'),
       sortable: false,
       omit: false,
       selector: (row) => `${row?.product_name || '-'}`,
     },
     {
-      name: t('product_sku'),
+      name: t('item_sku'),
       sortable: false,
       omit: false,
       selector: (row) => `${row?.product_sku || '-'}`,
@@ -94,7 +94,7 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal, setIsDraft }) => {
   ];
 
   return (
-    <MuiSideModal open={openModal} close={() => setOpenModal(false)} title="Products">
+    <MuiSideModal open={openModal} close={() => setOpenModal(false)} title={t('items')}>
       <DataTable data={productList || []} columns={tableColumns} customStyles={customStyles} />
     </MuiSideModal>
   );

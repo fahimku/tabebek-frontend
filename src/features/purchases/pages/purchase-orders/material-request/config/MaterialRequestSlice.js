@@ -70,7 +70,7 @@ const MaterialRequestSlice = createSlice({
       }
     },
 
-    resetMaterialRequestFilters: () => {
+    resetMaterialRequestFilters: (state) => {
       state.materialRequestFilters = {
         transaction_date: '', // custom date picker
         required_by: '',
