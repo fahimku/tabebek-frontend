@@ -234,6 +234,7 @@ const ReportsSlice = createSlice({
     tawniyaSummaryList: [],
     bupaSummaryList: [],
     aletihadSummaryList: [],
+    footerDataInformation: null,
     externalReferrals: [],
     medgulfSummaryList: [],
     malathSummaryList: [],
@@ -512,6 +513,9 @@ const ReportsSlice = createSlice({
     },
     handleFiltersPatientsReferrals: (state, { payload }) => {
       state.filtersPatientReferrals[payload.check] = payload.value;
+    },
+    handleSetFooterData: (state, { payload }) => {
+      state.footerDataInformation = payload;
     },
     handleFiltersExternalReferrals: (state, { payload }) => {
       state.filtersExternalReferrals[payload.check] = payload?.value;
@@ -891,6 +895,7 @@ export const {
   handleFiltersExternalReferralsReset,
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
+  handleSetFooterData,
   handleFiltersPatientClinicNotes,
   handleFiltersPatientsReferrals,
   handleFiltersExternalReferrals,

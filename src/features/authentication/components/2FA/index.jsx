@@ -12,14 +12,16 @@ import { useNavigate } from "react-router-dom";
 import { ResendOTP2FA, RoleHasPermission, Verify2FA } from "../../config/AuthApi"
 import { GetLogedinBusinessUnits } from '../../../header/config/HeaderApi';
 import { handleSelectedBU } from "../../../business-unit/Users/config/UsersSlice";
+import { maskEmail, maskPhone } from "src/constants/helper";
 const ContentStyle = styled('div')(({ theme }) => ({
-    maxWidth: 375,
+    maxWidth: 510,
     width: "100%",
     margin: 'auto',
     display: 'flex',
     minHeight: '100vh',
     flexDirection: 'column',
     justifyContent: 'center',
+    overflow: "hidden",
     padding: theme.spacing(12, 0),
 }));
 
@@ -31,16 +33,15 @@ const RootStyle = styled(Page)(({ theme }) => ({
 const TwoFactorAuthentication = () => {
     const dispatch = useDispatch();
     const { userData } = useSelector(state => state.AuthSlice);
-
-
-
     const navigate = useNavigate();
 
-    const inputRefs = useRef([]);
-    const [timer, setTimer] = useState(180) // 3 minutes
+    const emailInputRefs = useRef([]);
+    const phoneInputRefs = useRef([]);
+    const [timer, setTimer] = useState(180);
     const [canResend, setCanResend] = useState(false);
     const [isResending, setIsResending] = useState(false);
-    const [otp, setOtp] = useState(['', '', '', '', "", '']);
+    const [emailOtp, setEmailOtp] = useState(['', '', '', '', '', '']);
+    const [phoneOtp, setPhoneOtp] = useState(['', '', '', '', '', '']);
 
     let permissions = [];
 
@@ -61,44 +62,99 @@ const TwoFactorAuthentication = () => {
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
-        return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        return ${minutes}:${remainingSeconds.toString().padStart(2, '0')};
     };
-    const handleInputChange = (e, index) => {
+    const handleInputChange = (e, index, type) => {
         const { value } = e.target;
+        if (!/^[0-9]*$/.test(value)) return;
 
-        // Only allow numbers
-        if (!/^[0-9]*$/.test(value)) {
-            return;
-        }
-
-        // Update OTP array
-        const newOtp = [...otp];
-        newOtp[index] = value;
-        setOtp(newOtp);
-
-        // Auto-focus next input
-        if (value && index < inputRefs.current.length - 1) {
-            inputRefs.current[index + 1].focus();
+        if (type === 'email') {
+            const newOtp = [...emailOtp];
+            newOtp[index] = value;
+            setEmailOtp(newOtp);
+            if (value && index < 5) emailInputRefs.current[index + 1].focus();
+        } else {
+            const newOtp = [...phoneOtp];
+            newOtp[index] = value;
+            setPhoneOtp(newOtp);
+            if (value && index < 5) phoneInputRefs.current[index + 1].focus();
         }
     };
-    const handleKeyDown = (e, index) => {
-        // Handle backspace
-        if (e.key === 'Backspace' && !otp[index] && index > 0) {
-            // Focus previous input when backspace is pressed on empty input
-            inputRefs.current[index - 1].focus();
+    const handleKeyDown = (e, index, type) => {
+        if (e.key === 'Backspace' && !(type === 'email' ? emailOtp[index] : phoneOtp[index]) && index > 0) {
+            const refs = type === 'email' ? emailInputRefs : phoneInputRefs;
+            refs.current[index - 1].focus();
         }
-    };
 
+    }
+
+
+    const handleVerifyOtp = async (e) => {
+        e.preventDefault();
+        const body = {
+            email_otp: null,
+            two_factor_code: null
+        }
+
+        if (userData?.two_factor_method === 'both') {
+            const emailCode = emailOtp.join('');
+            const phoneCode = phoneOtp.join('');
+            if (emailCode.length !== 6 || phoneCode.length !== 6) return;
+            body.email_otp = emailCode;
+            body.two_factor_code = phoneCode;
+        } else {
+            const code = userData?.two_factor_method === 'email'
+                ? emailOtp.join('')
+                : phoneOtp.join('');
+            if (code.length !== 6) return;
+            body.two_factor_code = code;
+            body.email_otp = ""
+        }
+
+
+
+        dispatch(Verify2FA(body)).unwrap().then(({ data }) => {
+            if (data?.success) {
+                if (userData?.user_settings?.is_practitioner) {
+                    navigate("/doctor-dashboard");
+                } else {
+                    navigate("/dashboard");
+                }
+                dispatch(GetLogedinBusinessUnits(userData?.id))
+                    .unwrap()
+                    .then(({ data: { data } }) => {
+                        dispatch(
+                            handleSelectedBU({
+                                check: 'search',
+                                value: data[0]?.name,
+                            })
+                        );
+                        dispatch(RoleHasPermission())
+                            .unwrap()
+                            .then(({ data: { data } }) => {
+                                permissions = data;
+                                // setAuth({permissions, accessToken});
+                                // reset();
+                            });
+                    });
+            } else {
+                setEmailOtp(['', '', '', '', '', '']);
+                setPhoneOtp(['', '', '', '', '', '']);
+                emailInputRefs.current[0]?.focus();
+            }
+        });
+    };
     const handleResendOtp = async () => {
         if (!canResend) return;
-
         setIsResending(true);
         try {
             const response = await dispatch(ResendOTP2FA()).unwrap();
             if (response?.data?.success) {
-                setTimer(180); // Reset timer to 3 minutes
+                setTimer(180);
                 setCanResend(false);
-                setOtp(['', '', '', '', '', '']); // Clear previous OTP
+                setEmailOtp(['', '', '', '', '', '']);
+                setPhoneOtp(['', '', '', '', '', '']);
+                emailInputRefs.current[0]?.focus();
             }
         } catch (error) {
             toast.error(t("Failed to send OTP. Please try again."));
@@ -107,45 +163,15 @@ const TwoFactorAuthentication = () => {
         }
     };
 
-    const handleVerifyOtp = async (e) => {
-        e.preventDefault();
-        const otpValue = otp.join('');
-        if (otpValue.length === 6) {
-            dispatch(Verify2FA({
-                two_factor_code: otpValue
-            })).unwrap().then(({ data }) => {
-                if (data?.success) {
-                    // setStep(3);
-                    if (userData?.user_settings?.is_practitioner) {
-                        navigate("/doctor-dashboard")
-
-                    } else {
-                        navigate("/dashboard");
-                    }
-                    dispatch(GetLogedinBusinessUnits(userData?.id))
-                        .unwrap()
-                        .then(({ data: { data } }) => {
-                            dispatch(
-                                handleSelectedBU({
-                                    check: 'search',
-                                    value: data[0]?.name,
-                                })
-                            );
-                            dispatch(RoleHasPermission())
-                                .unwrap()
-                                .then(({ data: { data } }) => {
-                                    permissions = data;
-                                    // setAuth({permissions, accessToken});
-                                    // reset();
-                                });
-                        });
-                } else {
-                    setOtp(['', '', '', '', '', '']);
-                    inputRefs.current[0].focus();
-                }
-            })
+    const isFormValid = () => {
+        if (userData?.two_factor_method === 'both') {
+            return emailOtp.join('').length === 6 && phoneOtp.join('').length === 6;
         }
+        return (userData?.two_factor_method === 'email'
+            ? emailOtp.join('').length === 6
+            : phoneOtp.join('').length === 6);
     };
+
     return (
         <RootStyle title="Tabebek | 2FA ">
             <AdminAuthLayout />
@@ -154,59 +180,170 @@ const TwoFactorAuthentication = () => {
                     <Container maxWidth="sm">
                         <ContentStyle>
                             <Box component={"form"} onSubmit={handleVerifyOtp}>
-                                <Typography variant="h3" gutterBottom >
-                                    {t(`Please check your ${userData?.two_factor_method === "email" ? "Email" : "Mobile Phone"}!`)}
+                                <Typography variant="h3" gutterBottom>
+                                    {userData?.two_factor_method === "both"
+                                        ? t("Please Check Your Email and SMS")
+                                        : t("Please Check Your ") + (
+                                            userData?.two_factor_method === "email"
+                                                ? t("Email")
+                                                : t("Mobile")
+                                        )}
                                 </Typography>
-                                <Typography sx={{ color: 'text.secondary', mb: 4 }}>
-                                    {t(`We have emailed a 6-digit confirmation code to your ${userData?.two_factor_method === "email" ? "Email" : "Mobile Phone"} , please enter the code in below box to verify 2FA.`)}
-                                </Typography>
-                                <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3, mt: 3, width: "100%" }}>
-                                    {otp.map((digit, index) => (
-                                        <OutlinedInput
-                                            key={index}
-                                            size="small"
-                                            type="text"
-                                            value={digit}
-                                            inputRef={(el) => (inputRefs.current[index] = el)}
-                                            onChange={(e) => handleInputChange(e, index)}
-                                            onKeyDown={(e) => handleKeyDown(e, index)}
-                                            sx={{
-                                                fieldset: {
-                                                    background: 'rgba(219, 219, 219, 0.4)',
-                                                    borderColor: digit ? 'green !important' : '#DFE3E8 !important',
-                                                    borderWidth: digit ? "2px !important" : "1px",
-                                                    borderRadius: digit ? "8px" : "4px"
-                                                },
-                                                input: {
-                                                    color: '#000 !important',
-                                                    fontWeight: 700,
-                                                    fontSize: '2rem !important',
-                                                },
-                                                placeContent: {
-                                                    fontWeight: 500,
-                                                    fonySize: 20
-                                                }
-                                            }}
-                                            placeholder="-"
-                                            inputProps={{
-                                                maxLength: 1,
-                                                inputMode: 'numeric',
-                                                pattern: '[0-9]*',
-                                                sx: {
-                                                    p: 0,
-                                                    textAlign: 'center',
-                                                    width: { xs: 50, sm: 65 },
-                                                    height: { xs: 50, sm: 60 },
-                                                },
-                                            }}
-                                        />
-                                    ))}
-                                </Stack>
+
+                                {userData?.two_factor_method === "both" ? (
+                                    <>
+                                        <Typography sx={{ color: 'text.secondary', mb: 2 }}>
+                                            {t(`We've sent a 6-digit verification code to your Email ${maskEmail(userData?.email)}. Please enter the code below to complete the 2FA process. `)}
+                                        </Typography>
+                                        <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3 }}>
+                                            {emailOtp.map((digit, index) => (
+                                                <OutlinedInput
+                                                    key={email-${index}}
+                                                    value={digit}
+                                                    onChange={(e) => handleInputChange(e, index, 'email')}
+                                                    onKeyDown={(e) => handleKeyDown(e, index, 'email')}
+                                                    inputRef={(el) => (emailInputRefs.current[index] = el)}
+                                                    sx={{
+                                                        fieldset: {
+                                                            background: 'rgba(219, 219, 219, 0.4)',
+                                                            borderColor: digit ? 'green !important' : '#DFE3E8 !important',
+                                                            borderWidth: digit ? "2px !important" : "1px",
+                                                            borderRadius: digit ? "8px" : "4px"
+                                                        },
+                                                        input: {
+                                                            color: '#000 !important',
+                                                            fontWeight: 700,
+                                                            fontSize: '2rem !important',
+                                                        },
+                                                        placeContent: {
+                                                            fontWeight: 500,
+                                                            fonySize: 20
+                                                        }
+                                                    }}
+                                                    placeholder="-"
+                                                    inputProps={{
+                                                        maxLength: 1,
+                                                        inputMode: 'numeric',
+                                                        pattern: '[0-9]*',
+                                                        sx: {
+                                                            p: 0,
+                                                            textAlign: 'center',
+                                                            width: { xs: 50, sm: 65 },
+                                                            height: { xs: 50, sm: 60 },
+                                                        },
+                                                    }}
+                                                />
+                                            ))}
+                                        </Stack>
+
+                                        <Typography sx={{ color: 'text.secondary', mb: 2 }}>
+                                            {t(`We've sent a 6-digit verification code to your Mobile Number ${maskPhone(userData?.phone)}. Please enter the code below to complete the 2FA process. `)}
+                                        </Typography>
+                                        <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3 }}>
+                                            {phoneOtp.map((digit, index) => (
+                                                <OutlinedInput
+                                                    key={phone-${index}}
+                                                    value={digit}
+                                                    onChange={(e) => handleInputChange(e, index, 'phone')}
+                                                    onKeyDown={(e) => handleKeyDown(e, index, 'phone')}
+                                                    inputRef={(el) => (phoneInputRefs.current[index] = el)}
+                                                    sx={{
+                                                        fieldset: {
+                                                            background: 'rgba(219, 219, 219, 0.4)',
+                                                            borderColor: digit ? 'green !important' : '#DFE3E8 !important',
+                                                            borderWidth: digit ? "2px !important" : "1px",
+                                                            borderRadius: digit ? "8px" : "4px"
+                                                        },
+                                                        input: {
+                                                            color: '#000 !important',
+                                                            fontWeight: 700,
+                                                            fontSize: '2rem !important',
+                                                        },
+                                                        placeContent: {
+                                                            fontWeight: 500,
+                                                            fonySize: 20
+                                                        }
+                                                    }}
+                                                    placeholder="-"
+                                                    inputProps={{
+                                                        maxLength: 1,
+                                                        inputMode: 'numeric',
+                                                        pattern: '[0-9]*',
+                                                        sx: {
+                                                            p: 0,
+                                                            textAlign: 'center',
+                                                            width: { xs: 50, sm: 65 },
+                                                            height: { xs: 50, sm: 60 },
+                                                        },
+                                                    }}
+                                                />
+                                            ))}
+                                        </Stack>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Typography sx={{ color: 'text.secondary', mb: 4 }}>
+                                            {userData?.two_factor_method === "email" && <Typography sx={{ color: 'text.secondary', mb: 2 }}>
+                                                {t(`We've sent a 6-digit verification code to your Email ${maskEmail(userData?.email)}. Please enter the code below to complete the 2FA process. `)}
+                                            </Typography>}
+                                            {userData?.two_factor_method === "sms" && <Typography sx={{ color: 'text.secondary', mb: 2 }}>
+                                                {t(`We've sent a 6-digit verification code to your Mobile Number ${maskPhone(userData?.phone)}. Please enter the code below to complete the 2FA process. `)}
+                                            </Typography>}
+                                        </Typography>
+                                        <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3 }}>
+                                            {(userData?.two_factor_method === "email" ? emailOtp : phoneOtp).map((digit, index) => (
+                                                <OutlinedInput
+                                                    key={index}
+                                                    value={digit}
+                                                    onChange={(e) => handleInputChange(e, index, userData?.two_factor_method)}
+                                                    onKeyDown={(e) => handleKeyDown(e, index, userData?.two_factor_method)}
+                                                    inputRef={(el) => {
+                                                        if (userData?.two_factor_method === "email") {
+                                                            emailInputRefs.current[index] = el;
+                                                        } else {
+                                                            phoneInputRefs.current[index] = el;
+                                                        }
+                                                    }}
+                                                    sx={{
+                                                        fieldset: {
+                                                            background: 'rgba(219, 219, 219, 0.4)',
+                                                            borderColor: digit ? 'green !important' : '#DFE3E8 !important',
+                                                            borderWidth: digit ? "2px !important" : "1px",
+                                                            borderRadius: digit ? "8px" : "4px"
+                                                        },
+                                                        input: {
+                                                            color: '#000 !important',
+                                                            fontWeight: 700,
+                                                            fontSize: '2rem !important',
+                                                        },
+                                                        placeContent: {
+                                                            fontWeight: 500,
+                                                            fonySize: 20
+                                                        }
+                                                    }}
+                                                    placeholder="-"
+                                                    inputProps={{
+                                                        maxLength: 1,
+                                                        inputMode: 'numeric',
+                                                        pattern: '[0-9]*',
+                                                        sx: {
+                                                            p: 0,
+                                                            textAlign: 'center',
+                                                            width: { xs: 50, sm: 65 },
+                                                            height: { xs: 50, sm: 60 },
+                                                        },
+                                                    }}
+                                                />
+                                            ))}
+                                        </Stack>
+                                    </>
+                                )}
+
                                 <Stack spacing={4} direction="row" justifyContent="flex-start" sx={{ mb: 2 }}>
                                     <LoadingButton
                                         type="submit"
                                         variant="contained"
-                                        disabled={otp.join('').length !== 6}
+                                        disabled={!isFormValid()}
                                         sx={{
                                             mt: 3,
                                             width: "100%",

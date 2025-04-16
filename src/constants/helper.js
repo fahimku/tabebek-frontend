@@ -985,6 +985,28 @@ export function rotateSize(width, height, rotation) {
 }
 
 /**
+ * This function make Musk Email like if email is ahmed@sts.net.sa => output is ah***@gmail.com
+ */
+export function maskEmail(email) {
+  const [user, domain] = email.split('@');
+  const visible = user.slice(0, 2);
+  const masked = '*'.repeat(Math.max(user.length - 2, 0));
+  return `${visible}${masked}@${domain}`;
+}
+/**
+ * This function make Musk Mobile like if mobile number is +966590497580 => output is +966*****580
+ */
+export function maskPhone(phone) {
+  if (!phone) return '';
+
+  // Extract prefix (e.g., +966)
+  const prefixMatch = phone.match(/^\+?\d{1,4}/); // matches + and up to 4 digits
+  const prefix = prefixMatch ? prefixMatch[0] : '';
+
+  const last3 = phone.slice(-3);
+  return `${prefix} *******${last3}`;
+}
+/**
  * This function was adapted from the one in the ReadMe of https://github.com/DominicTobias/react-image-crop
  */
 export default async function getCroppedImg(
