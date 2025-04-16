@@ -287,7 +287,7 @@ const SalesCreditNoteDetails = () => {
           order_item_id: i?.order_item_id || '',
           service_id: i?.service_id,
           approval_id: i?.approval_id || '',
-          code: i?.nphies_code ? i?.nphies_code : i?.other_code,
+          code: i?.code,
           other_code: i?.other_code || '',
           english_description: i?.english_description,
           arabic_description: i?.arabic_description,
@@ -311,8 +311,8 @@ const SalesCreditNoteDetails = () => {
           vat: i?.vat?.precentage,
           vat_amount: i?.vat_amount || 0,
           net_amount: i?.net_amount || 0,
-          no_of_session: i?.no_of_session,
-          service_duration: i?.service_duration,
+          no_of_session: i?.no_of_session || '',
+          service_duration: i?.service_duration || '',
           staff_id: i?.staff_id || '',
         });
       }
@@ -441,7 +441,7 @@ const SalesCreditNoteDetails = () => {
       <Grid container spacing={2} noValidate>
         <Grid item xs={12} lg={6}>
           <Grid container spacing={2}>
-            <Grid item xs={6} md={12}>
+            <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 name="business_unit_id"
                 label={t('branch')}
@@ -460,44 +460,6 @@ const SalesCreditNoteDetails = () => {
                 placeholder={t('choose')}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="patient_advance_amount"
-                label={t('advance_amt')}
-                disabled={true}
-                sx={{
-                  '& .MuiOutlinedInput-input.Mui-disabled': {
-                    color: 'green',
-                    WebkitTextFillColor: 'green',
-                  },
-                }}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="due_amount"
-                label={t('Due Amount')}
-                disabled={true}
-                control={control}
-                sx={{
-                  '& .MuiOutlinedInput-input.Mui-disabled': {
-                    color: 'red',
-                    WebkitTextFillColor: 'red',
-                  },
-                }}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-          </Grid>
-        </Grid>
-        <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
             <Grid item xs={6} md={6}>
               <MuiAutoComplete
                 name="customer_id"
@@ -515,17 +477,6 @@ const SalesCreditNoteDetails = () => {
                 }}
                 placeholder={t('choose')}
               />
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              lg={6}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <MuiTextField name="total_due" label={t('Total Due')} type="number" disabled={true} inputValue={`${0}`} />
             </Grid>
             <Grid item xs={12} marginBottom="6px">
               <MuiCheckBox
@@ -570,6 +521,55 @@ const SalesCreditNoteDetails = () => {
                   required: false,
                 }}
               />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="patient_advance_amount"
+                label={t('advance_amt')}
+                disabled={true}
+                sx={{
+                  '& .MuiOutlinedInput-input.Mui-disabled': {
+                    color: 'green',
+                    WebkitTextFillColor: 'green',
+                  },
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="due_amount"
+                label={t('Due Amount')}
+                disabled={true}
+                control={control}
+                sx={{
+                  '& .MuiOutlinedInput-input.Mui-disabled': {
+                    color: 'red',
+                    WebkitTextFillColor: 'red',
+                  },
+                }}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid
+              item
+              xs={12}
+              lg={6}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <MuiTextField name="total_due" label={t('Total Due')} type="number" disabled={true} inputValue={`${0}`} />
             </Grid>
           </Grid>
         </Grid>

@@ -257,7 +257,7 @@ export const DirectSOApprove = createAsyncThunk('approval/DirectSOApprove', asyn
 
 export const DirectInvApprove = createAsyncThunk('approval/DirectInvApprove', async (body) => {
   let result = await apiInstance
-    .post(`approve-invoice/${body?.id}`, body?.obj)
+    .post(`approve-inv`, body)
     .then((response) => {
       return response;
     })
