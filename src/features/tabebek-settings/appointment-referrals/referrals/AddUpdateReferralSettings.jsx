@@ -29,7 +29,7 @@ const AddUpdateReferralSettings = () => {
 
     const { userData } = useSelector((state) => state.AuthSlice);
 
-    console.log({ selectedServices })
+    console.log({ selectedpackages })
 
     const updateData = editData?.id || false;
 
@@ -80,7 +80,7 @@ const AddUpdateReferralSettings = () => {
         price: item?.price,
         services: item?.services?.map(service => ({
             id: service?.id,
-            package_service_id: item?.id,
+            package_service_id: service?.package_service_id,
             price: service?.price,
             quantity: service?.quantity,
             discount: getFixedAmount(service?.discount),

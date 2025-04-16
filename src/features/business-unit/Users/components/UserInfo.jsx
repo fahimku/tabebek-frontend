@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Grid, IconButton, InputAdornment, MenuItem, Paper, Popper, Stack, TextField, Typography } from '@mui/material';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -41,9 +41,9 @@ import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
-  const { handleSubmit, control, reset, setValue, watch, formState:{errors} } = useForm({
+  const { handleSubmit, control, reset, register, setValue, watch, formState: { errors } } = useForm({
     defaultValues: {
-      name:"",
+      name: "",
       allowed_payable_accounts: null,
       consultation_charge: '',
       gender: '',
@@ -60,6 +60,7 @@ const UserInfo = ({ newtStep }) => {
       personal_email: '',
       maximum_discount_percentage: '',
     },
+    mode: "onChange"
   });
   const { id } = useParams();
   const dispatch = useDispatch();
@@ -76,7 +77,7 @@ const UserInfo = ({ newtStep }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [showPassword, setShowPassword] = useState(true);
-
+  const [anchorEl, setAnchorEl] = useState(null);
   // const [userImage, setUserImage] = useState(null);
   const [userImageObj, setUserImageObj] = useState(null);
   // const [stampImage, setStampImage] = useState(null);
@@ -87,6 +88,8 @@ const UserInfo = ({ newtStep }) => {
   const [actionId, setActionId] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+
+  console.log({ password: watch("password") })
 
   useEffect(() => {
     if (isClone || id || singleUserData?.id) {
@@ -182,6 +185,10 @@ const UserInfo = ({ newtStep }) => {
         prevValue: userInfoOld?.dob ? moment(userInfoOld?.dob).format('DD-MM-YYYY') : '',
       })
     );
+  };
+
+  const handlePasswordVisibility = () => {
+    setShowPassword(!showPassword);
   };
 
   const handleContractEndDate = (date) => {
@@ -349,6 +356,32 @@ const UserInfo = ({ newtStep }) => {
   };
 
   // console.log({ singleUserData });
+  const handlePasswordFocus = (event) => {
+    setAnchorEl(event.currentTarget);
+    console.log(event.currentTarget)
+  };
+
+  const handlePasswordBlur = () => {
+    setAnchorEl(null);
+  };
+
+  const validatePassword = (value) => {
+    const validations = {
+      required: !value,
+      minLength: value?.length < 8,
+      letter: !/[a-zA-Z]/.test(value),
+      number: !/[0-9]/.test(value),
+      specialChar: !/[@$!%*?&]/.test(value)
+    };
+
+    if (validations.required) return "Password is required";
+    if (validations.minLength) return "Password must be at least 8 characters";
+    if (validations.letter) return "Password must contain at least one letter";
+    if (validations.number) return "Password must contain at least one number";
+    if (validations.specialChar) return "Password must contain at least one special character (@$!%*?&)";
+
+    return true;
+  };
 
   return (
     <>
@@ -373,7 +406,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                   required: !id ? 'Full Name is required' : false,
+                  required: !id ? 'Full Name is required' : false,
                 }}
               />
             </Grid>
@@ -456,13 +489,43 @@ const UserInfo = ({ newtStep }) => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <MuiTextField
+              <TextField
+                fullWidth
+                size="small"
+                focused
+                type={showPassword ? 'text' : 'password'}
+                label={t("Password")}
+                {...register('password', {
+                  validate: validatePassword
+                })}
+                sx={{
+                  fontWeight: 400,
+                  fontSize: 16
+                }}
+                onFocus={handlePasswordFocus}
+                onBlur={handlePasswordBlur}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton onClick={handlePasswordVisibility} edge="end">
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              {/* <TextField
                 isRequired={!id}
-                name="password"
+                fullWidth
+                size="small"
+                focused={true}
                 label="Password"
                 type={showPassword ? 'password' : 'text'}
                 control={control}
-                changehandler={(v) => {
+                {...register('password', {
+                  validate: validatePassword
+                })}
+                onChange={(v) => {
                   dispatch(
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
@@ -484,6 +547,8 @@ const UserInfo = ({ newtStep }) => {
                     message: 'Password must include uppercase, lowercase, number, and special character',
                   },
                 }}
+                onFocus={handlePasswordFocus}
+                onBlur={handlePasswordBlur}
               >
                 <IconButton
                   aria-label="toggle password visibility"
@@ -492,7 +557,48 @@ const UserInfo = ({ newtStep }) => {
                 >
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
-              </MuiTextField>
+              </TextField> */}
+              <Popper sx={{ zIndex: 999999 }} open={Boolean(anchorEl)} anchorEl={anchorEl} placement="bottom-start">
+                <Paper sx={{
+                  background: '#f9f9f9',
+                  padding: '10px',
+                  borderRadius: '4px',
+                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                }}>
+                  <Stack spacing={1} sx={{ pl: 1 }}>
+                    <Typography
+                      variant="caption"
+                      color={/[A-Z]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
+                    >
+                      • {t("One uppercase letter")}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color={/[a-z]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
+                    >
+                      • {t("One lowercase letter")}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color={/\d/.test(watch('password')) ? 'success.main' : 'text.secondary'}
+                    >
+                      • {t("One number")}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color={/[@$!%*?&]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
+                    >
+                      • {t("One special character")}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color={(watch('password')).length >= 8 ? 'success.main' : 'text.secondary'}
+                    >
+                      • {t("At least 8 characters")}
+                    </Typography>
+                  </Stack>
+                </Paper>
+              </Popper>
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
@@ -597,7 +703,7 @@ const UserInfo = ({ newtStep }) => {
                   );
                 }}
                 control={control}
-                
+
                 rules={{
                   required: true,
                 }}
@@ -1183,12 +1289,14 @@ const UserInfo = ({ newtStep }) => {
               />
             </Grid>
           </Grid>
+
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn text={t('Reset')} endIcon={<FlipCameraAndroidIcon />} onClick={() => reset()} />
           <MuiSubmitBtn text={t('save')} variant="contained" />
         </Grid>
       </Grid>
+
       {/* <Grid container>
         <Grid item xs={12} md={7}>
           <GeneralDocuments type="user_document" idFromCom={isClone || id || singleUserData?.id} />

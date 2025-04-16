@@ -48,7 +48,7 @@ const QuickSettings = () => {
             allow_stamp_signs: false,
             max_discount: 0,
             two_factor_status: "In Active",
-            two_factor_method: { label: "Email", value: "email" },
+            two_factor_method: "",
         },
     });
     const booleanFields = [
@@ -87,7 +87,7 @@ const QuickSettings = () => {
     const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
     const updateQuickSett = (data) => {
         // console.log({ data })
-        const selectedMethod = data?.two_factor_method ? methods.find(m => m.value === data?.two_factor_method) : methods[0];
+        const selectedMethod = data?.two_factor_method ? methods.find(m => m.value === data?.two_factor_method) : '';
         setValue("two_factor_method", selectedMethod);
         setValue('see_income', data?.see_income || false);
         setValue('allow_status_change', data?.allow_status_change || false);
@@ -880,7 +880,7 @@ const QuickSettings = () => {
                     <MuiAutoComplete
                         name="two_factor_method"
                         list={methods}
-                        disableClearable={true}
+                        // disableClearable={true}
                         value={watch("two_factor_method")}
                         getOptionLabel={option => option?.label || ''}
                         isOptionEqualToValue={(option, value) => option?.value === value?.isOptionEqualToValue}
@@ -911,5 +911,6 @@ const childStyle = { display: "flex", alignItems: "center", gap: 1 }
 
 const methods = [
     { label: "Email", value: "email" },
-    { label: "Sms", value: "sms" },
+    { label: "SMS", value: "sms" },
+    { label: "Both", value: "both" }
 ];

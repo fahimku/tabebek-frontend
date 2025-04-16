@@ -19,7 +19,7 @@ const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = portalNewServer;
+const workingdirectory = bellapanel;
 
 const getSideImage = () => {
   var development = '';
