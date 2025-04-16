@@ -134,7 +134,7 @@ const PatientFinInfoNestedTable = ({ selectedItem }) => {
           } else if (item?.from_section === 'Credit Note') {
             var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
             var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;
-            logString = `Credit Note No. ${linkedObj?.credit_note_information?.credit_number || ''} Paid Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
+            logString = `Credit Note No. ${linkedObj?.credit_note_information?.invoice_number || linkedObj?.credit_note_information?.invoice_number || ''} Paid Amount:  ${item?.amount || 0} at ${logDate} ${logTime}`;
           } else if (item?.from_section === 'Unallocated Amount') {
             var logDate = `${linkedObj?.create_date ? getDateFormate(new Date(linkedObj?.create_date)) : ''}, `;
             var logTime = `${linkedObj?.create_date ? new Date(linkedObj?.create_date).toLocaleTimeString() : ''}.`;

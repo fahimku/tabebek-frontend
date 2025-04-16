@@ -107,6 +107,8 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       secString = `SO - ${row?.service_order_information?.order_number}`;
     } else if (row?.section === 'Credit Note Amount') {
       secString = `CREDIT - ${row?.invoice_information?.invoice_number}`;
+    } else if (row?.section === 'Credit Note') {
+      secString = `CREDIT - ${row?.credit_note_information?.invoice_number}`;
     } else if (row?.section === 'Unallocated Amount') {
       secString = `REC - ${row?.receipt_information?.receipt_number}`;
     } else if (row?.section === 'Transfer Balance') {

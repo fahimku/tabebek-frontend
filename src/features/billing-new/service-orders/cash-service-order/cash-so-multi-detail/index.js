@@ -304,6 +304,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc,
           allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
+          inv_create: 'No',
         },
       };
       // console.log({ updateBody });

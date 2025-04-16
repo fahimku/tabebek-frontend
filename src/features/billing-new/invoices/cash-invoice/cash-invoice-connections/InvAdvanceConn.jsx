@@ -55,7 +55,7 @@ const InvAdvanceConn = () => {
     if (item?.from_section === 'Service Order Amount' || item?.from_section === 'Service Order Advance Amount') {
       secString = `SO - ${item?.connection?.service_order_information?.order_number}`;
     } else if (item?.from_section === 'Credit Note') {
-      secString = `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`;
+      secString = `CREDIT - ${item?.connection?.credit_note_information?.invoice_number}`;
     } else if (item?.from_section === 'Unallocated Amount') {
       secString = `REC - ${item?.connection?.receipt_information?.receipt_number}`;
     } else if (item?.from_section === 'Transfer Balance') {

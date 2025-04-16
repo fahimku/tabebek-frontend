@@ -41,17 +41,16 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
     [dispatch, watch]
   );
 
-  console.log({ tableData })
+  console.log({ tableData });
 
   const handleNavigate = (row) => {
     navigate(`/billing/receipts/service-order-payment/${row?.receipt_information?.id}`, {
       state: {
         isView: true,
-        status: ""
-      }
+        status: '',
+      },
     });
-
-  }
+  };
 
   const secNo = useCallback((row) => {
     console.log({ row });
@@ -65,15 +64,17 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
     } else if (row?.opening_balance_information) {
       section_number = `${row?.opening_balance_information?.opening_balance_description} - ${row?.opening_balance_information?.opening_balance_id}`;
     } else if (row?.credit_note_information) {
-      section_number = `CREDIT - ${row?.credit_note_information?.credit_number}`;
+      section_number = `CREDIT - ${row?.credit_note_information?.invoice_number}`;
     } else if (row?.transfer_balance_information) {
       const rValue = row?.transfer_balance_information[0];
       const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
       section_number = pName;
     }
-    return <Box className="styledLink" onClick={() => handleNavigate(row)} >
-      <CustomTableCell nocolor value={section_number || row?.section_number || ''} />
-    </Box>;
+    return (
+      <Box className="styledLink" onClick={() => handleNavigate(row)}>
+        <CustomTableCell nocolor value={section_number || row?.section_number || ''} />
+      </Box>
+    );
   }, []);
 
   const tableColums = useMemo(

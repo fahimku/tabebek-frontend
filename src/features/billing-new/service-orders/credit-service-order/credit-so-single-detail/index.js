@@ -337,6 +337,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc || '',
           allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
+          inv_create: 'No',
         },
       };
       dispatch(CreditUpdateServiceOrder(updateBody))

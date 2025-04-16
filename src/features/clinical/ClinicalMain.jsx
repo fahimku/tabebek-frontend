@@ -843,7 +843,12 @@ const ClinicalMain = () => {
             <MenuItem
               sx={{
                 fontSize: '14px !important',
-                width: '8rem',
+                // width: '8rem',
+                maxWidth: 250,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+
                 color:
                   selectedItem?.appt_status_information?.id === item?.id
                     ? selectedItem?.appt_status_information?.font_colour
