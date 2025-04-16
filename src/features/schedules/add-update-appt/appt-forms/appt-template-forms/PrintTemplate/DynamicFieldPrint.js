@@ -2320,13 +2320,21 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Table style={tableStyles}>
                         <TableHead>
                           <TableRow>
-                            {/* Static First Column */}
                             <TableCell style={cellStyles}></TableCell>
-                            {/* Editable Column Headers */}
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
                                 <TableCell key={colIndex} style={cellStyles} sx={{ textAlign: 'center' }}>
-                                  <Typography component={'p'}>{col}</Typography>
+                                  <Typography
+                                    component="p"
+                                    sx={{
+                                      whiteSpace: 'pre-wrap',
+                                      wordBreak: 'break-word',
+                                      textAlign: 'left',
+                                      padding: '4px',
+                                    }}
+                                  >
+                                    {col}
+                                  </Typography>
                                 </TableCell>
                               ))}
                           </TableRow>
@@ -2335,26 +2343,37 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           {question?.matrixRowsArr &&
                             question?.matrixRowsArr.map((row) => (
                               <TableRow key={row.id}>
-                                {/* Editable First Cell with Row Management */}
                                 <TableCell style={cellStyles}>
-                                  <Typography> {row.name}</Typography>
+                                  <Typography
+                                    component="p"
+                                    sx={{
+                                      whiteSpace: 'pre-wrap',
+                                      wordBreak: 'break-word',
+                                      textAlign: 'left',
+                                      padding: '4px',
+                                    }}
+                                  >
+                                    {row.name}
+                                  </Typography>
                                 </TableCell>
-                                {/* Read-Only Cells with Checkboxes */}
                                 {row.columns.map((col, colIndex) => (
                                   <TableCell key={colIndex} style={cellStyles}>
-                                    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                                    <Box sx={{ width: '100%', display: 'flex', justifyContent: question.matrixType === 'text' ? "left": "center"}}>
                                       {question.matrixType === 'text' ? (
-                                        <Typography> {col}</Typography>
-                                      // <TextField
-                                      //   size="small"
-                                      //   value={col}
-                                      //   // onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
-                                      //   sx={{ width: '100%' }}
-                                      // />
+                                        <Typography
+                                          component="p"
+                                          sx={{
+                                            whiteSpace: 'pre-wrap',
+                                            wordBreak: 'break-word',
+                                            textAlign: 'left',
+                                            padding: '4px',
+                                          }}
+                                        >
+                                          {col}
+                                        </Typography>
                                     ) : (
                                       <Checkbox  
                                         checked={col} 
-                                        // onChange={() => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)}
                                       />
                                     )}
                                     </Box>
