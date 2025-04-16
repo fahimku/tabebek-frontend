@@ -68,7 +68,7 @@ const SalesCNSlice = createSlice({
         }
         state.selectedCNList = arr;
       } else if (payload.check === 'code') {
-        state.selectedCNList[payload.index].nphies_code = payload.value || '';
+        state.selectedCNList[payload.index].code = payload.value || '';
       } else if (payload.check === 'desc') {
         state.selectedCNList[payload.index].english_description = payload.value || '';
       } else if (payload.check === 'price') {
@@ -175,7 +175,8 @@ const SalesCNSlice = createSlice({
           vat_amount: obj?.tax,
           insurance_credit_receivable: obj?.performa_invoice_information?.insurance_receivable,
           vat_on_insurance_credit_receivable: obj?.performa_invoice_information?.vat_on_insurance_receivable,
-          vat_exemption_insurance_credit_receivable: obj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+          vat_exemption_insurance_credit_receivable:
+            obj?.performa_invoice_information?.vat_exemption_insurance_receivable,
           net_insurance_credit_receivable: obj?.performa_invoice_information?.net_insurance_receivable,
         };
       }

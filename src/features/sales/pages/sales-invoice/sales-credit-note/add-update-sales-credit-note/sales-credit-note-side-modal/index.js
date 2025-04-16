@@ -14,19 +14,19 @@ const SalesCNSideModal = ({ open, close, watch }) => {
   };
 
   return (
-    <MuiSideModal open={open} close={close} title="services">
+    <MuiSideModal open={open} close={close} title="Items">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services">
-          <Tab label={t('insurance_services')} value={0} />
-          {/* <Tab label={t('insurance_packages')} value={1} /> */}
+          <Tab label={t('Services')} value={0} />
+          <Tab label={t('Items')} value={1} />
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
         <InsCNAllServices pWatch={watch} />
       </TabPanel>
-      {/* <TabPanel index={1} value={value}>
-        <InsSOAllPackages />
-      </TabPanel> */}
+      <TabPanel index={1} value={value}>
+        <>Coming soon</>
+      </TabPanel>
     </MuiSideModal>
   );
 };

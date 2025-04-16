@@ -83,7 +83,7 @@ export const ViewApprovedTaxCreditNote = createAsyncThunk('salesCreditNote/ViewA
 
 export const GetBUInsServices = createAsyncThunk('salesCreditNote/GetBUInsServices', async (body) => {
   let result = await apiInstance
-    .post(`branch-insuarnce-service`, body)
+    .post(`global-services`, body)
     .then((response) => {
       return response;
     })

@@ -240,10 +240,12 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
             {pName(row)}
           </Box>
         );
-        return (
+        return row?.patient_id ? (
           <HtmlTooltip title={t('go_to_file')}>
             <CustomTableCell value={iValue} />
           </HtmlTooltip>
+        ) : (
+          '-'
         );
       },
       selector: (row) => pName(row),
@@ -252,8 +254,8 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       name: t('practitioner'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
-      selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
+      selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
     },
     {
       name: t('customer'),

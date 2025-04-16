@@ -178,10 +178,7 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
           row?.code
         ) : (
           <TableInputWrapper isStyle={false}>
-            <MuiTextField
-              inputValue={row?.nphies_code || row?.other_code}
-              changehandler={(newValue) => handleCode(newValue, index)}
-            />
+            <MuiTextField inputValue={row?.code} changehandler={(newValue) => handleCode(newValue, index)} />
           </TableInputWrapper>
         ),
       // conditionalCellStyles: [

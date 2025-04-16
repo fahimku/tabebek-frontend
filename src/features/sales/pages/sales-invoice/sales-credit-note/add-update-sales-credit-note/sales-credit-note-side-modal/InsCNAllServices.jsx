@@ -33,11 +33,20 @@ const InsCNAllServices = ({ pWatch }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    insurance_id: pWatch('customer_id')?.id,
-    policy_id: '',
-    class_id: '',
-    // policy_id,class_id send empty -> Bagicha sir said.
+    start_point: 0,
+    limit: 10,
+    search: '',
+    service_type: '',
+    classification_id: '',
+    sub_classification_id: '',
   };
+
+  // const body = {
+  //   insurance_id: pWatch('customer_id')?.id,
+  //   policy_id: '',
+  //   class_id: '',
+  //   // policy_id,class_id send empty -> Bagicha sir said.
+  // };
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -77,21 +86,11 @@ const InsCNAllServices = ({ pWatch }) => {
   };
 
   const tableColums = [
-    // {
-    //   name: 'Code',
-    //   sortable: false,
-    //   grow: '0',
-    //   selector: (row) => `SER - ${row?.code}` || '',
-    // },
     {
-      name: 'Nphies Code',
+      name: 'Code',
       sortable: false,
-      selector: (row) => row?.nphies_code || '-',
-    },
-    {
-      name: 'Other Code',
-      sortable: false,
-      selector: (row) => row?.other_code || '-',
+      grow: '0',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',

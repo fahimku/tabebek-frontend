@@ -250,7 +250,7 @@ const PatientSlice = createSlice({
         // Commented acc. to bagicha sir
         // var tableLastAmt = data?.data[data?.data?.length - 1];
         // state.patientTransferAmt = tableLastAmt?.test_balance || 0;
-        state.patientTransferAmt = data?.patient_information?.advance_amount || 0; // new value said by bagicha sir
+        // state.patientTransferAmt = data?.patient_information?.advance_amount || 0; // new value said by bagicha sir
         state.patientBalanceForward = data?.balance_forward;
         var arr = [];
         var cTotal = 0;

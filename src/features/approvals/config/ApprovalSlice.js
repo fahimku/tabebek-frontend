@@ -212,26 +212,28 @@ const ApprovalSlice = createSlice({
 
         var billArr = [];
         mainObj?.bill_services?.forEach((i) => {
-          if (i?.type === 'Service') {
-            billArr.push({
-              ...i,
-              discount: i?.implement_discount,
-              discount_amount: i?.implement_discount_amount,
-            });
-          } else {
-            var pArr = [];
-            i?.services?.map((pItem) => {
-              pArr.push({
-                ...pItem,
-                discount: pItem?.implement_discount,
-                discount_amount: pItem?.implement_discount_amount,
+          if (i?.bill_type === 'Insurance') {
+            if (i?.type === 'Service') {
+              billArr.push({
+                ...i,
+                discount: i?.implement_discount,
+                discount_amount: i?.implement_discount_amount,
               });
-            });
-            billArr.push({
-              ...i,
-              diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
-              services: pArr,
-            });
+            } else {
+              var pArr = [];
+              i?.services?.map((pItem) => {
+                pArr.push({
+                  ...pItem,
+                  discount: pItem?.implement_discount,
+                  discount_amount: pItem?.implement_discount_amount,
+                });
+              });
+              billArr.push({
+                ...i,
+                diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
+                services: pArr,
+              });
+            }
           }
         });
         var c_id = '';
