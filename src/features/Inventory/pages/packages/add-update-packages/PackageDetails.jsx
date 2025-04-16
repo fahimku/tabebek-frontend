@@ -565,7 +565,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="expiry_on"
-              label={t('expiry_on')}
+              label={t('expiry_type')}
               list={expiryOptions}
               control={control}
               errors={errors}

@@ -84,6 +84,7 @@
   "expiry_on": "Expiry On",
   "expiry_days": "Expiry Days",
   "expiry_date": "Expiry Date",
+  "expiry_type": "Expiry Type",
   "action": "Action",
   "documents_per_page": "Documents Per Page",
   "org_name": "Organization Name",

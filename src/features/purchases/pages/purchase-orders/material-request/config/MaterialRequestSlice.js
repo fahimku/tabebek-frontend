@@ -107,8 +107,7 @@ const MaterialRequestSlice = createSlice({
     ['materialRequest/GetSingleProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         let arr = [...state.rowsListAdded];
-
-        const sIndex = arr.findIndex((item) => item?.id === data?.data?.id || item?.reference_id === data?.data?.id);
+        const sIndex = arr.findIndex((item) => item?.product_id === data?.data?.id || item?.id === data?.data?.id || item?.reference_id === data?.data?.id);
         console.log({ sIndex });
         if (sIndex > -1) {
           arr[sIndex].quantity += 1;
