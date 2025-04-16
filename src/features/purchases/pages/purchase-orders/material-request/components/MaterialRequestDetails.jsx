@@ -100,6 +100,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           setValue(`items.${index}.product_id`, item?.product_id)
         }else{
           setValue(`items.${index}.product_id`, item?.id)
+          setValue(`items.${index}.id`, "")
         }
         setValue(`items.${index}.UOM`, item?.unit_of_measure_infromation?.representation || item?.unit_type_information?.representation)
       });
@@ -236,9 +237,9 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setUsersList(data?.data);
               }
             });
-        });
-    }
-  }, []);
+          });
+        }
+      }, []);
   
   const handleAddUpdate = (data) => {
     // Function to check and log errors
@@ -246,23 +247,40 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       // Validate inner table fields
       const items = watch('items'); // Get the items array from the form
       for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-
-        if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
-          console.log('error');
-          toast.warn(
-            `Error in item ${i + 1}: ${!item.quantity
-              ? 'Quantity is required.'
-              : !item.UOM
-                ? 'Unit of Measure is required.'
-                : 'Required by date is required.'
-            }`
-          );
-          return true; // Indicate that errors exist
+        const { quantity, UOM, required_by, target_warehouse } = items[i];
+        const missingField =
+          !quantity ? 'Quantity' :
+          !UOM ? 'Unit of Measure' :
+          !required_by ? 'Required By Date' :
+          !target_warehouse ? 'Target Warehouse' :
+          null;
+    
+        if (missingField) {
+          toast.warn(`Item ${i + 1}: ${missingField} is required.`);
+          return true;
         }
       }
+    
+      return false;
+      // for (let i = 0; i < items.length; i++) {
+      //   const item = items[i];
+        
+      //   if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
+      //     console.log(item,'////item')
+      //     console.log('error');
+      //     toast.warn(
+      //       `Error in item ${i + 1}: ${!item.quantity
+      //         ? 'Quantity is required.'
+      //         : !item.UOM
+      //           ? 'Unit of Measure is required.'
+      //           : 'Required by date is required.'
+      //       }`
+      //     );
+      //     return true; // Indicate that errors exist
+      //   }
+      // }
 
-      return false; // No errors
+      // return false; // No errors
     };
 
     // Check for errors and return if any are found
@@ -272,7 +290,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
 
     // Ensure at least one product is added
     if (!rowsListAdded || rowsListAdded.length === 0) {
-      toast.error('Please add some products.');
+      toast.error('Please add some items.');
       return;
     }
 
@@ -577,9 +595,10 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           item
           xs={12}
           id="israil"
+          className="table-box-container"
           sx={{
-            '.MuiBox-root ': {
-              overflow: 'visible',
+            '.MuiBox-root': {
+              overflow: 'visible !important',
             },
           }}
         >

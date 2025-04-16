@@ -159,12 +159,12 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       // minWidth: '100px',
       omit: false,
-      selector: (row) => (row?.product_code ? 'ITEM - ' + row?.product_code : '-'),
+      selector: (row) => (row?.product_code ? 'Item - ' + row?.product_code : '-'),
       cell: (row) => (
         <CustomTableCell
           value={
             <Box className="styledLink" onClick={() => navigate(`/services/product-edit/${row?.id}`)}>
-              {row?.product_code ? 'ITEM - ' + row?.product_code : '-'}
+              {row?.product_code ? 'Item - ' + row?.product_code : '-'}
             </Box>
           }
         />

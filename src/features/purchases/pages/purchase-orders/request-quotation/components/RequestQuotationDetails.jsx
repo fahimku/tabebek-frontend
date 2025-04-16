@@ -288,7 +288,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         <Grid item xs={6} md={3}>
           <MuiAutoComplete
             name="business_unit_id"
-            label={t('Branch')}
+            label={t('business_unit')}
             list={logedinBusinessunitList}
             disabled={isViewOnly}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}

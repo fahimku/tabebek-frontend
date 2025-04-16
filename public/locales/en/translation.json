@@ -713,6 +713,7 @@
   "items": "Items",
   "item_type": "Item Type",
   "item_name": "Item Name",
+  "item_sku": "Item SKU",
   "vat": "VAT",
   "citizen_vat_exempt": "Citizen VAT Exempt.",
   "move_selected_services_to_my_package_or_bulk": "Move selected services to my package or Bulk.",
