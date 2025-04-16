@@ -70,7 +70,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading, soId }) => {
     } else if (row?.section === 'Service Order Advance Amount') {
       secString = `SO - ${row?.service_order_information?.order_number}`;
     } else if (row?.section === 'Credit Note') {
-      secString = `CREDIT - ${row?.credit_note_information?.credit_number}`;
+      secString = `CREDIT - ${row?.credit_note_information?.invoice_number}`;
     } else if (row?.section === 'Transfer Balance') {
       const rValue = row?.transfer_balance_information[0];
       const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;

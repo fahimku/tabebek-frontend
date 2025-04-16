@@ -929,7 +929,7 @@ export const handleViewPaymentArrs = (arr1) => {
       mainArr.push({
         id: item?.id,
         section_number: `INV - ${item?.connection?.invoice_information?.invoice_number || ''}`,
-        section: `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`,
+        section: `CREDIT - ${item?.connection?.credit_note_information?.invoice_number || ''}`,
         unallocated_amount: item?.connection?.unallocated_amount,
         invoice_information: item?.connection?.invoice_information,
         allocated_amount: item?.paid_amount || 0,

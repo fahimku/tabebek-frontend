@@ -75,21 +75,22 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
             }
             setIsConfirm(false);
           });
-      } else if (actionId?.section === "Invoice") {
+      } else if (actionId?.section === 'Invoice') {
         const body = {
-          branch_receipt_id: singlePaymentObj?.id || "",
+          branch_receipt_id: singlePaymentObj?.id || '',
           business_unit_id: logedinBusinessunitList[0]?.id,
           invoice_id: actionId?.brach_invoice_id,
-          patient_id: actionId?.patient_information?.id
-        }
-        dispatch(InvPaymentUnlink(body)).unwrap().then(({ data }) => {
-          if (data?.success) {
-            setOpenDelete(false);
-            navigate("/billing/receipts")
-          }
-          setIsConfirm(false);
-        })
-
+          patient_id: actionId?.patient_information?.id,
+        };
+        dispatch(InvPaymentUnlink(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setOpenDelete(false);
+              navigate('/billing/receipts');
+            }
+            setIsConfirm(false);
+          });
       }
     }
   }, [isConfirm]);
@@ -99,11 +100,11 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
       navigate(`/billing/invoices/view-invoice/${row?.brach_invoice_id || row?.serivce_order_ids[index]}`, {
         state: {
           isView: true,
-          status: "Approved",
+          status: 'Approved',
         },
       });
     }
-  }
+  };
 
   const tableColums = useMemo(
     () => [
@@ -112,9 +113,11 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
         sortable: false,
         omit: false,
         width: '7rem',
-        selector: (row, index) => <Box className={id ? "styledLink" : ""} onClick={() => handleNavigate(row)}>
-          {row?.invoice_number}
-        </Box>,
+        selector: (row, index) => (
+          <Box className={id ? 'styledLink' : ''} onClick={() => handleNavigate(row)}>
+            {`INV - ${row?.invoice_number || ''}`}
+          </Box>
+        ),
       },
       {
         name: 'Grand Total',
@@ -249,7 +252,7 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="receipt_amount"
-          label={watch("payment_type") === "Receive" ? t('Receipt Amount (SAR)') : t("Paid Amount (SAR)")}
+          label={watch('payment_type') === 'Receive' ? t('Receipt Amount (SAR)') : t('Paid Amount (SAR)')}
           type="number"
           disabled={viewOnly}
           changehandler={(newValue) => handlePaidAmt(newValue)}
@@ -270,11 +273,11 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-          // selectableRows
-          // selectableRowSelected={isSelectedRows}
-          // onSelectedRowsChange={handleRowSelected}
-          // selectableRowsComponent={Checkbox}
-          // selectableRowsComponentProps={selectProps}
+            // selectableRows
+            // selectableRowSelected={isSelectedRows}
+            // onSelectedRowsChange={handleRowSelected}
+            // selectableRowsComponent={Checkbox}
+            // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>
