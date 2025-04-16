@@ -45,7 +45,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                   }}
                 />
               }
-              label={`Selling The Product`}
+              label={`Selling The Item`}
             />
           </Grid>
           {formik.values.is_selling_product ? (
@@ -261,7 +261,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                     }}
                   />
                 }
-                label={`Buying The Product`}
+                label={`Buying The Item`}
               />
             </Grid>
             {formik.values.is_buying_product ? (

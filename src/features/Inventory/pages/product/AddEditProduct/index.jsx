@@ -41,7 +41,7 @@ const ProductTabs = () => {
           <Box display={'flex'}>
             <GoBack to="/services/products" />
 
-            {productID ? t('update_product') : t('add_product')}
+            {productID ? t('update_item') : t('add_item')}
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {singleProduct !== null && (

@@ -36,7 +36,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     t("sku"),
     t("category_name"),
     t("unit_type"),
-    t('product_type'),
+    t('item_type'),
     t('valuation_method')
   ]);
   useEffect(() => {
@@ -159,19 +159,19 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       // minWidth: '100px',
       omit: false,
-      selector: (row) => (row?.product_code ? 'PRDT - ' + row?.product_code : '-'),
+      selector: (row) => (row?.product_code ? 'ITEM - ' + row?.product_code : '-'),
       cell: (row) => (
         <CustomTableCell
           value={
             <Box className="styledLink" onClick={() => navigate(`/services/product-edit/${row?.id}`)}>
-              {row?.product_code ? 'PRDT - ' + row?.product_code : '-'}
+              {row?.product_code ? 'ITEM - ' + row?.product_code : '-'}
             </Box>
           }
         />
       ),
     },
     {
-      name: t('product_name'),
+      name: t('item_name'),
       sortable: false,
       // minWidth: '200px',
       omit: false,
@@ -284,7 +284,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row['valuation_method'] || '-'} />,
     },
     {
-      name: t('product_type'),
+      name: t('item_type'),
       sortable: false,
       omit: false,
       minWidth: '150px',
