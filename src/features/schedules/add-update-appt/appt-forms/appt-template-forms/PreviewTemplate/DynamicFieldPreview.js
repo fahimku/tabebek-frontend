@@ -3619,10 +3619,10 @@ const StyledQuillWrapper = styled.div`
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
 }
-  .ql-container.ql-snow {
-  border-bottom-left-radius: 5px;
-  border-bottom-right-radius: 5px;
-  }
+  & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  
 `;
 
 const CircleButton = styled(Button)(({ selected }) => ({
