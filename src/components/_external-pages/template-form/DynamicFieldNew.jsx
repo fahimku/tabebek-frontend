@@ -4035,6 +4035,12 @@ const StyledQuillWrapper = styled.div`
   .ql-snow.ql-toolbar button:focus {
     border-color: transparent !important;
   }
+
+  & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+    
 `;
 
 const CircleButton = styled(Button)(({ selected }) => ({

@@ -89,8 +89,11 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
   };
 
   const addColumn = (colIndex) => {
+    const matrixType = questionCard?.matrixType || 'checkbox';
+    const defaultValue = matrixType === 'text' ? '' : false;
     const newColumn = `Column ${questionCard?.matrixColumnsArr.length + 1}`;
-
+  
+    // Add the new column title
     setQuestionCards((prevCards) => {
       return update(prevCards, {
         [index]: {
@@ -104,20 +107,25 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
         },
       });
     });
-
+  
+    // Add the default value for the new column to each row
     setQuestionCards((prevCards) => {
       return update(prevCards, {
         [index]: {
           $merge: {
             matrixRowsArr: questionCard?.matrixRowsArr.map((row) => ({
               ...row,
-              columns: [...row.columns.slice(0, colIndex + 1), false, ...row.columns.slice(colIndex + 1)],
+              columns: [
+                ...row.columns.slice(0, colIndex + 1),
+                defaultValue,
+                ...row.columns.slice(colIndex + 1),
+              ],
             })),
           },
         },
       });
     });
-  };
+  };  
 
   const removeColumn = (colIndex) => {
     if (questionCard?.matrixColumnsArr.length > 1) {
