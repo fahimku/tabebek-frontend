@@ -36,9 +36,13 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+    var msgStr = `Maximum discount limit allowed to you is ${totalDisc}%.`;
+    if (itemMaxDisc < userMaxDisc) {
+      totalDisc = itemMaxDisc;
+      msgStr = `Maximum discount limit on this Item is ${totalDisc}%.`;
+    }
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    if (newValue > totalDisc) toast.warn(msgStr);
     else {
       var fIndex = insDocsWithItems?.[mainIndex]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
@@ -69,10 +73,13 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+    var msgStr = `Maximum discount Amount limit allowed to you is ${totalDiscAmt}%.`;
+    if (itemMaxDiscAmt < totalDiscAmt) {
+      totalDiscAmt = itemMaxDiscAmt;
+      msgStr = `Maximum discount Amount limit on this Item is ${totalDiscAmt}.`;
+    }
 
-    if (parseFloat(newValue) > totalDiscAmt)
-      toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    if (parseFloat(newValue) > totalDiscAmt) toast.warn(msgStr);
     else {
       var fIndex = insDocsWithItems?.[mainIndex]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
@@ -396,10 +403,13 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+    var msgStr = `Maximum discount limit allowed to you is ${totalDisc}%.`;
+    if (itemMaxDisc < userMaxDisc) {
+      totalDisc = itemMaxDisc;
+      msgStr = `Maximum discount limit on this Item is ${totalDisc}%.`;
+    }
 
-    if (newValue > itemDiscount) toast.warn(`Maximum discount limit on this Item is ${itemDiscount}%.`);
-    else if (newValue > userMaxDisc) toast.warn(`Maximum allowed Discount is ${userMaxDisc} % for user .`);
+    if (newValue > itemDiscount) toast.warn(msgStr);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -433,11 +443,14 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
     // parseFloat(row?.max_discount_amount) || 0;
     var maxDiscountUser = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+    var msgStr = `Maximum discount Amount limit allowed to you is ${maxDiscountUser}%.`;
 
-    if (itemDiscount < maxDiscountUser) maxDiscountUser = itemDiscount;
+    if (itemDiscount < maxDiscountUser) {
+      maxDiscountUser = itemDiscount;
+      msgStr = `Maximum discount Amount limit on this Item is ${maxDiscountUser}.`;
+    }
 
-    if (newValue > itemDiscount) toast.warn(`Maximum discount Amount limit on this Item is ${itemDiscount}.`);
-    else if (newValue > maxDiscountUser) toast.warn(`Maximum allowed Discount is ${maxDiscountUser} for user .`);
+    if (newValue > itemDiscount) toast.warn(msgStr);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(

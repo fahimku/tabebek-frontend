@@ -62,7 +62,7 @@ const TwoFactorAuthentication = () => {
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
-        return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        return ${minutes}:${remainingSeconds.toString().padStart(2, '0')};
     };
     const handleInputChange = (e, index, type) => {
         const { value } = e.target;
@@ -198,7 +198,7 @@ const TwoFactorAuthentication = () => {
                                         <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3 }}>
                                             {emailOtp.map((digit, index) => (
                                                 <OutlinedInput
-                                                    key={`email-${index}`}
+                                                    key={email-${index}}
                                                     value={digit}
                                                     onChange={(e) => handleInputChange(e, index, 'email')}
                                                     onKeyDown={(e) => handleKeyDown(e, index, 'email')}
@@ -242,7 +242,7 @@ const TwoFactorAuthentication = () => {
                                         <Stack direction="row" justifyContent={"center"} spacing={3} sx={{ mb: 3 }}>
                                             {phoneOtp.map((digit, index) => (
                                                 <OutlinedInput
-                                                    key={`phone-${index}`}
+                                                    key={phone-${index}}
                                                     value={digit}
                                                     onChange={(e) => handleInputChange(e, index, 'phone')}
                                                     onKeyDown={(e) => handleKeyDown(e, index, 'phone')}

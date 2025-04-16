@@ -291,9 +291,6 @@ const AddUpdateAppt = () => {
       // setValue('patient_id', singlePatientView?.patient_information);
     } else {
       setValue('staff_id', apptModalDetails?.staff_id);
-      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
-      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-      // console.log('12345678');
       // if (viewType === 'week') {
       dispatch(
         GetApptStaffSp({
@@ -307,6 +304,8 @@ const AddUpdateAppt = () => {
         .then((response) => {
           const data = response?.result?.data || null;
           if (data?.success) {
+            console.log({ data });
+            setValue('speciality_id', data?.data[0]);
             // dispatch(
             //   handleStaffRosterBreak({
             //     type: 'breakArr',

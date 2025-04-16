@@ -93,7 +93,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   const cellStyles = {
     border: '1px solid #ddd',
     padding: '8px',
+    boxShadow: 'none',
+    borderRadius: 0,
   };
+  
 
   const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex, language, view) => {
     if (signatureRef.current) {
@@ -695,6 +698,92 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       };
   
       // Handle section vs. sub-section update
+      const updatePath = subSectionIndex !== null
+        ? {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: { $apply: updateMatrix },
+                  },
+                },
+              },
+            },
+          }
+        : {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: { $apply: updateMatrix },
+              },
+            },
+          };
+  
+      return update(sections, updatePath);
+    });
+  };
+
+  const handleMatrixRowNameChange = (sectionIndex, subSectionIndex, questionIndex, rowId, newValue) => {
+    setSectionContent((prevCards) => {
+      const sections = prevCards?.sections || prevCards;
+  
+      const updateMatrix = (question) => {
+        const updatedRows = question.matrixRowsArr.map((row) =>
+          row.id === rowId ? { ...row, name: newValue } : row
+        );
+  
+        const updatedAns = question.matrixType === 'text'
+          ? updatedRows.map((row) => ({
+              name: row.name,
+              values: row.columns,
+            }))
+          : question.questionAns;
+  
+        return {
+          ...question,
+          matrixRowsArr: updatedRows,
+          questionAns: updatedAns,
+        };
+      };
+  
+      const updatePath = subSectionIndex !== null
+        ? {
+            [sectionIndex]: {
+              questionsContent: {
+                [subSectionIndex]: {
+                  questionsContent: {
+                    [questionIndex]: { $apply: updateMatrix },
+                  },
+                },
+              },
+            },
+          }
+        : {
+            [sectionIndex]: {
+              questionsContent: {
+                [questionIndex]: { $apply: updateMatrix },
+              },
+            },
+          };
+  
+      return update(sections, updatePath);
+    });
+  };
+
+  const handleMatrixHeaderChange = (sectionIndex, subSectionIndex, questionIndex, colIndex, newValue) => {
+    setSectionContent((prevCards) => {
+      const sections = prevCards?.sections || prevCards;
+  
+      const updateMatrix = (question) => {
+        const updatedColumns = [...question.matrixColumnsArr];
+        updatedColumns[colIndex] = newValue;
+  
+        return {
+          ...question,
+          matrixColumnsArr: updatedColumns,
+          gridColumnsArr: updatedColumns // keep them in sync if needed
+        };
+      };
+  
       const updatePath = subSectionIndex !== null
         ? {
             [sectionIndex]: {
@@ -3309,13 +3398,38 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                       <Table style={tableStyles}>
                         <TableHead>
                           <TableRow>
-                            {/* Static First Column */}
                             <TableCell style={cellStyles}></TableCell>
-                            {/* Editable Column Headers */}
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
                                 <TableCell key={colIndex} style={cellStyles} sx={{ textAlign: "center" }}>
+                                  {/* <Typography component={'p'}>{col}</Typography> */}
+                                  {question.matrixType === 'text' ? (
+                                  <TextField
+                                    size="small"
+                                    variant="standard"
+                                    multiline
+                                    fullWidth
+                                    value={col}
+                                    onChange={(e) =>
+                                      handleMatrixHeaderChange(sectionIndex, subSectionIndex, questionIndex, colIndex, e.target.value)
+                                    }
+                                    InputProps={{
+                                      disableUnderline: true,
+                                      style: {
+                                        textAlign: 'center',
+                                        padding: 0,
+                                      },
+                                    }}
+                                    sx={{
+                                      '& .MuiInputBase-root': {
+                                        padding: 0,
+                                        // fontSize: '14px',
+                                      },
+                                    }}
+                                  />
+                                ) : (
                                   <Typography component={'p'}>{col}</Typography>
+                                )}
                                 </TableCell>
                               ))}
                           </TableRow>
@@ -3324,9 +3438,34 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                           {question?.matrixRowsArr &&
                             question?.matrixRowsArr.map((row) => (
                               <TableRow key={row.id}>
-                                {/* Editable First Cell with Row Management */}
                                 <TableCell style={cellStyles}>
-                                  <Typography> {row.name}</Typography>
+                                  {question.matrixType === 'text' ? (
+                                  <TextField
+                                    size="small"
+                                    variant="standard"
+                                    multiline
+                                    fullWidth
+                                    value={row.name}
+                                    onChange={(e) =>
+                                      handleMatrixRowNameChange(sectionIndex, subSectionIndex, questionIndex, row.id, e.target.value)
+                                    }
+                                    InputProps={{
+                                      disableUnderline: true,
+                                      style: {
+                                        textAlign: 'center',
+                                        padding: 0,
+                                      },
+                                    }}
+                                    sx={{
+                                      '& .MuiInputBase-root': {
+                                        padding: 0,
+                                        // fontSize: '14px',
+                                      },
+                                    }}
+                                  />
+                                ) : (
+                                  <Typography>{row.name}</Typography>
+                                )}
                                 </TableCell>
                                 {/* Read-Only Cells with Checkboxes */}
                                 {row.columns.map((col, colIndex) => (
@@ -3334,11 +3473,35 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
                                       {question.matrixType === 'text' ? (
                                       <TextField
-                                        size="small"
-                                        value={col}
-                                        onChange={(e) => handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)}
-                                        sx={{ width: '100%' }}
-                                      />
+                                          size="small"
+                                          variant="standard"
+                                          multiline
+                                          fullWidth
+                                          value={col}
+                                          onChange={(e) =>
+                                            handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex, e.target.value)
+                                          }
+                                          InputProps={{
+                                            disableUnderline: true,
+                                            style: {
+                                              padding: 0,
+                                              // fontSize: '14px',
+                                              whiteSpace: 'pre-wrap',
+                                              wordBreak: 'break-word',
+                                            },
+                                          }}
+                                          sx={{
+                                            width: '100%',
+                                            '& .MuiInputBase-root': {
+                                              padding: 0,
+                                              minHeight: 'fit-content',
+                                            },
+                                            '& textarea': {
+                                              resize: 'none',
+                                              overflow: 'hidden',
+                                            },
+                                          }}
+                                        />
                                     ) : (
                                       <Checkbox  
                                         checked={col} 

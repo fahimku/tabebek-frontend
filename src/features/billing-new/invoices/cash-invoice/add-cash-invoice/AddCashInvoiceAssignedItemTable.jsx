@@ -222,8 +222,9 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
-      cell: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
+      selector: (row) =>
+        row?.discount_type === '%' ? `${row?.discount} %` : `${fNumber(row?.discount_amount)} Amt.` || 0,
+      cell: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${fNumber(row?.discount_amount)} Amt.` || 0),
       // cell: (row, index) =>
       //   viewOnly || is_so_return ? (
       //     row?.discount_type === '%' ? (

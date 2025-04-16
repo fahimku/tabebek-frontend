@@ -48,7 +48,7 @@ const QuickSettings = () => {
             allow_stamp_signs: false,
             max_discount: 0,
             two_factor_status: "In Active",
-            two_factor_method: "",
+            two_factor_method: { label: "Email", value: "email" },
         },
     });
     const booleanFields = [
