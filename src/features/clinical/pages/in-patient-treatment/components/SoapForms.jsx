@@ -272,8 +272,8 @@ const StyledQuillWrapper = styled.div`
     }
 
     & .quill:focus-within {
-    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
-    border-color: #4fb6bb;
+    // box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    // border-color: #4fb6bb;
   }
 
 `;
