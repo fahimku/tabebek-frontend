@@ -33,9 +33,13 @@ const InnerPackageServices = ({ selectedItem }) => {
   const handleInnerDiscount = (newValue, row, index) => {
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+    var msgStr = `Maximum discount limit allowed to you is ${totalDisc}%.`;
+    if (itemMaxDisc < userMaxDisc) {
+      totalDisc = itemMaxDisc;
+      msgStr = `Maximum discount limit on this Item is ${totalDisc}%.`;
+    }
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    if (newValue > totalDisc) toast.warn(msgStr);
     else {
       var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
@@ -56,7 +60,7 @@ const InnerPackageServices = ({ selectedItem }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: selectedPatientCredit?.patient_share,
           coInsMax: selectedPatientCredit?.maximum_payable,
-          type: soPatient?.patient_id?.id_type
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -68,11 +72,14 @@ const InnerPackageServices = ({ selectedItem }) => {
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+    var msgStr = `Maximum discount Amount limit allowed to you is ${totalDiscAmt}%.`;
 
-    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+    if (itemMaxDiscAmt < totalDiscAmt) {
+      totalDiscAmt = itemMaxDiscAmt;
+      msgStr = `Maximum discount Amount limit on this Item is ${totalDiscAmt}.`;
+    }
 
-    if (parseFloat(newValue) > totalDiscAmt)
-      toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    if (parseFloat(newValue) > totalDiscAmt) toast.warn(msgStr);
     else {
       var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
@@ -92,8 +99,7 @@ const InnerPackageServices = ({ selectedItem }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsPatientShare: selectedPatientCredit?.patient_share,
           coInsMax: selectedPatientCredit?.maximum_payable,
-          type: soPatient?.patient_id?.id_type
-
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -130,7 +136,7 @@ const InnerPackageServices = ({ selectedItem }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsPatientShare: selectedPatientCredit?.patient_share,
         coInsMax: selectedPatientCredit?.maximum_payable,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -309,8 +315,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
-        type: soPatient?.patient_id?.id_type
-
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -319,9 +324,13 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+    var msgStr = `Maximum discount limit allowed to you is ${totalDisc}%.`;
+    if (itemMaxDisc < userMaxDisc) {
+      totalDisc = itemMaxDisc;
+      msgStr = `Maximum discount limit on this Item is ${totalDisc}%.`;
+    }
 
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    if (newValue > totalDisc) toast.warn(msgStr);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -338,8 +347,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
-          type: soPatient?.patient_id?.id_type
-
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -351,9 +359,13 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+    var msgStr = `Maximum discount Amount limit allowed to you is ${totalDiscAmt}%.`;
+    if (itemMaxDiscAmt < userMaxDisc) {
+      totalDiscAmt = itemMaxDiscAmt;
+      msgStr = `Maximum discount Amount limit on this Item is ${totalDiscAmt}.`;
+    }
 
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    if (newValue > totalDiscAmt) toast.warn(msgStr);
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -370,8 +382,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
-          type: soPatient?.patient_id?.id_type
-
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -406,8 +417,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
-        type: soPatient?.patient_id?.id_type
-
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -431,8 +441,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
-          type: soPatient?.patient_id?.id_type
-
+          type: soPatient?.patient_id?.id_type,
         })
       );
     }
@@ -471,7 +480,8 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? getFixedAmount(row?.price) : getFixedAmount(row?.gross_amount) || 0),
+      selector: (row) =>
+        row?.type === 'Service' ? getFixedAmount(row?.price) : getFixedAmount(row?.gross_amount) || 0,
       // cell: (row, index) => {
       //   return viewOnly ? (
       //     row?.price
@@ -598,7 +608,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        return getFixedAmount((row?.vat_exemption + row?.ins_credit_vat_exempt)) || 0;
+        return getFixedAmount(row?.vat_exemption + row?.ins_credit_vat_exempt) || 0;
       },
     },
     {
