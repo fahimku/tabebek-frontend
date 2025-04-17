@@ -247,7 +247,7 @@ export default function InvoiceNotes({
                 padding: '7px',
               }}
             >
-              {isPrintAll && `${index}-`} NOTE / <span style={{ color: '#69788f' }}>مذكرة</span>
+              {isPrintAll && `${index}-`} OTHER NOTE / <span style={{ color: '#69788f' }}>مذكرة</span>
             </Typography>
           </Box>
 
@@ -329,7 +329,7 @@ export default function InvoiceNotes({
     <InvoiceCommonHeaderNew
       invoice={invoice}
       titleArab={''}
-      titleEng={'NOTE'}
+      titleEng={'OTHER NOTE'}
       child={PrintView}
       printedName={printedName}
     />

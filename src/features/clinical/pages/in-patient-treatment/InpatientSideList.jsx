@@ -171,7 +171,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // ),
     },
     {
-      title: 'Notes',
+      title: 'Other Notes',
       to: 'notes',
       role: clinical_notes?.view, // change the permission
       icon: <Icon icon="uil:notes" />,

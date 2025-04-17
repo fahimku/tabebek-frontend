@@ -334,18 +334,18 @@ export default function InvoiceVisitSummary({
       ),
       hasAccess: clinical_notes.view,
     },
-    {
-      component: (
-        <InvoiceComments
-          invoice={invoice}
-          show_only_added_clinical_notes={show_only_added_clinical_notes}
-          data={printData?.comments || []}
-          isPrintAll={true}
-          printedName={printedName}
-        />
-      ),
-      hasAccess: clinical_comments.view,
-    },
+    // {
+    //   component: (
+    //     <InvoiceComments
+    //       invoice={invoice}
+    //       show_only_added_clinical_notes={show_only_added_clinical_notes}
+    //       data={printData?.comments || []}
+    //       isPrintAll={true}
+    //       printedName={printedName}
+    //     />
+    //   ),
+    //   hasAccess: clinical_comments.view,
+    // },
   ];
 
   return (

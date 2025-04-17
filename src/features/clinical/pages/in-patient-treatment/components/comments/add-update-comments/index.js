@@ -57,17 +57,28 @@ const AddUpdateComment = ({ disabledStatus }) => {
       // },
     };
     if (UpdateCommentobj?.id) {
-      dispatch(updateDoctorClinicComment({ id: UpdateCommentobj?.id, ...body }));
+      dispatch(updateDoctorClinicComment({ id: UpdateCommentobj?.id, ...body }))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(
+                handlePatientComment({
+                  check: 'isAdd',
+                  newValue: false,
+                })
+              );
+            });
     } else {
-      dispatch(addDoctorClinicComment(body));
+      dispatch(addDoctorClinicComment(body))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(
+                handlePatientComment({
+                  check: 'isAdd',
+                  newValue: false,
+                })
+              );
+            });
     }
-
-    dispatch(
-      handlePatientComment({
-        check: 'isAdd',
-        newValue: false,
-      })
-    );
   };
 
   const handleGoBack = () => {
