@@ -312,7 +312,7 @@ const SummaryView = ({ apptId, item }) => {
       ),
     },
     {
-      title: 'Notes',
+      title: 'Other Notes',
       to: 'notes',
       hasAccess: clinical_notes?.view,
       print: (

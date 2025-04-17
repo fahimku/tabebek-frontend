@@ -52,7 +52,7 @@ const NoteFormView = ({ apptId }) => {
             handleChange(newValue, 'plan_soap');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Note')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Other Note')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref

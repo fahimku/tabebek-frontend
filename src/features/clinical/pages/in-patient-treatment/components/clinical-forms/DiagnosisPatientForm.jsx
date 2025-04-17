@@ -14,6 +14,7 @@ import { SearchICDCode } from 'src/services/shared/SharedApi';
 import { handleInsSOItemsWithDocs, handleInsuranceProvisionalDiagnosis } from "src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice.js"
 import { useLocation, useParams } from 'react-router-dom';
 import { handleClincalProvisionalDiagnosis } from '../../../../config/ClinicalSlice';
+import { toast } from 'react-toastify';
 
 const DiagnosisPatientForm = ({ edit, view, templateData, templateID }) => {
     const dispatch = useDispatch();
@@ -88,7 +89,8 @@ const DiagnosisPatientForm = ({ edit, view, templateData, templateID }) => {
         dispatch(handleClincalProvisionalDiagnosis({ check: 'remove', value: deleteItem }));
         // dispatch(handleInsSOItemsWithDocs({ value: deleteItem, check: 'provisionalDiagnosisRemoveItem' }));
     };
-    const handleCode = (data) => {
+    
+    const handleCode = (data) => {        
         if (!codeObj || !data.status) {
             return toast.warn('please fill all fields.');
         }

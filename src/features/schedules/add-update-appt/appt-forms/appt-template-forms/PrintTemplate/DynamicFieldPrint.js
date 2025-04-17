@@ -191,7 +191,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
     if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
-    }
+    }    
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -2689,16 +2689,16 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       </Typography>
   
                       {range.map((value) => (
-                        <CircleButton
-                          key={value}
+                        <CircleBox
+                          key={value + 1}
                           selected={question.questionAns === value}
-                          onClick={() => {
-                            const newValue = value === question.questionAns ? '' : value;
-                            // handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
-                          }}
+                          // onClick={() => {
+                          //   const newValue = value === question.questionAns ? '' : value;
+                          //   // handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          // }}
                         >
                           {value}
-                        </CircleButton>
+                        </CircleBox>
                       ))}
   
                       <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
@@ -2745,7 +2745,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
   return (
     <Box component="form" sx={formStyle}>
-      {sectionContent && renderSections(sectionContent, language)}
+      {sectionContent && renderSections(sectionContent, language)} 
     </Box>
   );
 }
@@ -2898,7 +2898,10 @@ const sectionStyle = {
   margin: "10px 0px"
 };
 
-const CircleButton = styled(Button)(({ selected }) => ({
+const CircleBox = styled(Box)(({ selected }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   minWidth: 40,
   height: 40,
   borderRadius: '50%',
@@ -2908,8 +2911,9 @@ const CircleButton = styled(Button)(({ selected }) => ({
   border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
   boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
   transition: 'all 0.3s ease',
+  cursor: 'pointer',
   '&:hover': {
-    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
+    backgroundColor: '#4fb6bb',
     borderColor: '#4fb6bb',
     color: '#fff',
   },

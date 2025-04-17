@@ -99,7 +99,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
           }}
           handleOnFocus={(e) => setSectionType('title')}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Notes')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Other Notes')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             name="title"
