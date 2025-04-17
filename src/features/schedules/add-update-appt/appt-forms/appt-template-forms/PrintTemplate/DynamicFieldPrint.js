@@ -191,10 +191,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
     if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
-    }
-
-    console.log(range,"range");
-    
+    }    
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -2693,7 +2690,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   
                       {range.map((value) => (
                         <CircleButton
-                          key={value}
+                          key={value + 1}
                           selected={question.questionAns === value}
                           // onClick={() => {
                           //   const newValue = value === question.questionAns ? '' : value;
@@ -2756,6 +2753,23 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 export default DynamicFieldPrint;
 
 const formStyle = { marginTop: '20px' };
+
+export const CircleButton = styled(Button)(({ selected }) => ({
+  minWidth: 40,
+  height: 40,
+  borderRadius: '50%',
+  margin: '0 5px',
+  backgroundColor: selected ? '#4fb6bb' : '#fff',
+  color: selected ? '#fff' : '#000',
+  border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
+  boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
+  transition: 'all 0.3s ease',
+  '&:hover': {
+    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
+    borderColor: '#4fb6bb',
+    color: '#fff',
+  },
+}));
 
 export const CustomDPWrapper = styled(Box)(({ theme, color, isTable }) => ({
   position: 'relative !important',
@@ -2901,19 +2915,3 @@ const sectionStyle = {
   margin: "10px 0px"
 };
 
-const CircleButton = styled(Button)(({ selected }) => ({
-  minWidth: 40,
-  height: 40,
-  borderRadius: '50%',
-  margin: '0 5px',
-  backgroundColor: selected ? '#4fb6bb' : '#fff',
-  color: selected ? '#fff' : '#000',
-  border: selected ? '1px solid #4fb6bb' : '1px solid #ccc',
-  boxShadow: selected ? '0 0 0 4px rgba(41, 121, 255, 0.3)' : 'none',
-  transition: 'all 0.3s ease',
-  '&:hover': {
-    backgroundColor: selected ? '#4fb6bb' : '#4fb6bb',
-    borderColor: '#4fb6bb',
-    color: '#fff',
-  },
-}));
