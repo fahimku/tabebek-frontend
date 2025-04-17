@@ -286,9 +286,9 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
           />
         </Grid>
       </Grid>
-      {templateData?.template_information?.attach_diagnosis && (
+      {/* {templateData?.template_information?.attach_diagnosis && (
         <DiagnosisPatientForm view={true} templateData={templateData} />
-      )}
+      )} */}
       <DynamicFieldPrint templateData={templateData} content={templateData?.content} isShowNotes={isShowNotes} />
 
       {/* Stamps & Signatures */}
