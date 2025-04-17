@@ -37,6 +37,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
     soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
   const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
   console.log({ expiryOrInActive });
+
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
     selectedItem?.srAndPkgList?.map((i) => {
@@ -151,6 +152,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         servicePkgObj.start_date = i?.start_date || '';
         servicePkgObj.end_date = i?.end_date || '';
         servicePkgObj.service_type = uniqueArray?.toString();
+        servicePkgObj.expiry_on = '';
+        servicePkgObj.expiry_days = '';
       }
       billArr.push(servicePkgObj);
     });

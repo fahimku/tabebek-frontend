@@ -93,7 +93,7 @@ export const cnCashItemsCalc = (mainArr, type) => {
   return { newArr, footerObj: grandTotals };
 };
 
-export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, type) => {
+export const cnInsItemsCalc = (mainArr, type, coInsMax, coInsPatientShare) => {
   let grandTotals = {
     quantity: 0,
     gross_amount: 0,
@@ -103,9 +103,11 @@ export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, 
     patient_share: 0,
     patient_vat_amount: 0,
     citizen_vat_exemption: 0,
-    ins_receiveable: 0,
-    ins_vat_amount: 0,
-    insurance_vat_exempt: 0,
+    net_amount: 0,
+    insurance_credit_receivable: 0,
+    vat_on_insurance_credit_receivable: 0,
+    citizen_vat_exemption_insurance_credit_receivable: 0,
+    net_insurance_credit_receivable: 0,
   };
 
   const newArr = mainArr?.map((item) => {
@@ -167,8 +169,8 @@ export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, 
 
     sInsReceivableVat = toFixedNumber((insReceivable / 100) * taxRate);
 
-    grandTotals.ins_receiveable += insReceivable;
-    grandTotals.ins_vat_amount += sInsReceivableVat;
+    grandTotals.insurance_credit_receivable += insReceivable;
+    grandTotals.vat_on_insurance_credit_receivable += sInsReceivableVat;
     // end insurance receivable
 
     vatAmount = spatientVat + sInsReceivableVat;
@@ -182,7 +184,9 @@ export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, 
     grandTotals.before_vat += singlePriceBeforeVat;
     grandTotals.vat_amount += vatAmount;
     grandTotals.citizen_vat_exemption += vatExmpt;
-    grandTotals.insurance_vat_exempt += 0;
+    grandTotals.citizen_vat_exemption_insurance_credit_receivable += 0;
+    grandTotals.net_insurance_credit_receivable += netInsReceivable;
+    grandTotals.net_amount += netPatientShare;
 
     return {
       ...item,
@@ -202,6 +206,7 @@ export const cnInsItemsCalc = (mainArr, coInsPatientShare = 20, coInsMax = 500, 
       before_vat: singlePriceBeforeVat,
     };
   });
+  console.log({ newArr, footerObj: grandTotals });
 
   return { newArr, footerObj: grandTotals };
 };

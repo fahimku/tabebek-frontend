@@ -36,11 +36,18 @@ const CreditNoteSlice = createSlice({
           state.selectedCNServices = newArr;
           state.cnFooterObj = footerObj;
         } else if (payload?.billType === 'Insurance') {
-          const { newArr, footerObj } = cnInsItemsCalc(arr, payload?.type);
-          console.log({ newArr });
+          const { newArr, footerObj } = cnInsItemsCalc(
+            arr,
+            payload?.type,
+            payload?.co_ins_max,
+            payload?.co_ins_patient_share
+          );
           state.selectedCNServices = newArr;
           state.cnFooterObj = footerObj;
         }
+      } else if (payload.check === 'list') {
+        state.selectedCNServices = payload?.newList;
+        state.cnFooterObj = payload?.newObj;
       }
     },
   },

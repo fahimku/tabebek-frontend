@@ -14,13 +14,13 @@ const CNInsuranceFooter = () => {
       <Grid item xs={12} md={4} lg={3.5} xl={2.5}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <MuiTextField label="Patient Share" disabled={true} inputValue={fNumber(cnFooterObj?.co_insurance || 0)} />
+            <MuiTextField label="Patient Share" disabled={true} inputValue={fNumber(cnFooterObj?.patient_share || 0)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Patient VAT"
               disabled={true}
-              inputValue={fNumber(cnFooterObj?.vat_on_co_insurance || 0)}
+              inputValue={fNumber(cnFooterObj?.patient_vat_amount || 0)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -34,7 +34,7 @@ const CNInsuranceFooter = () => {
             <MuiTextField
               label="Net Patient Share"
               disabled={true}
-              inputValue={fNumber(cnFooterObj?.co_insurance_with_vat || 0)}
+              inputValue={fNumber(cnFooterObj?.net_patient_share || 0)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -76,7 +76,7 @@ const CNInsuranceFooter = () => {
             <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(cnFooterObj?.before_vat || 0)} />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(cnFooterObj?.vat || 0)} />
+            <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(cnFooterObj?.vat_amount || 0)} />
           </Grid>
         </Grid>
       </Grid>

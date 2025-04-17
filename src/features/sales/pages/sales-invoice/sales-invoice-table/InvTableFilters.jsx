@@ -119,6 +119,16 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     );
   };
 
+  const handleInvSection = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'section',
+        value: newValue,
+      })
+    );
+  };
+
   const handleCreatedByName = (newValue) => {
     setIsClear(false);
     dispatch(
@@ -313,6 +323,22 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="section"
+            label={t('Section')}
+            value={invFilterObj?.section}
+            changeHandler={(newValue) => handleInvSection(newValue)}
+            // handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">{t('all')}</MenuItem>
+            {invSecList.map((item) => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
             label={t('start_date')}
             selected={invFilterObj?.start_date}
@@ -339,4 +365,5 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
 export default InvTableFilters;
 
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const invSecList = ['Tax Invoice', 'Credit Note'];
 const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'];

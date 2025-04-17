@@ -123,88 +123,51 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
   const [toggledClearRows, setToggleClearRows] = useState(false);
 
   const handleNavigate = (row) => {
-    dispatch(handleCIAdvance());
-    dispatch(handleCashInvoiceStatus(false));
-    var move = '';
-    if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-      // var invType = row?.invoice_type;
-      // navigate(`/billing/invoices/view-invoice/${row?.id}`, {
-      //   state: {
-      //     isView: true,
-      //     billType:
-      //       invType === 'Cash'
-      //         ? 'Cash'
-      //         : invType === 'Cash Insurance' || invType === 'Insurance'
-      //           ? 'Insurance'
-      //           : invType === 'Cash Credit' || invType === 'Credit'
-      //             ? 'Credit'
-      //             : 'Cash',
-      //   },
-      // });
-      navigate(`/sales/sales-invoices/${row?.id}`, {
-        state: {
-          isView: true,
-        },
-      });
-    } else if (invoices_section?.edit) {
-      // var move =
-      //   row?.invoice_type === 'Cash' && row?.appointment_id
-      //     ? `/invoice/cash-invoice/${row?.id}`
-      //     : row?.invoice_type === 'Insurance'
-      //     ? `/performa/update-simple-invoice/${row?.id}`
-      //     : row?.invoice_type === 'Credit'
-      //     ? `/performa/update-simple-invoice/${row?.id}`
-      //     : row?.invoice_type === 'Cash Insurance'
-      //     ? `/invoice/update-insurance-invoice/${row?.id}`
-      //     : row?.invoice_type === 'Cash Credit'
-      //     ? `/invoice/update-credit-invoice/${row?.id}`
-      //     : ``;
-      // if (row?.invoice_type === 'Cash Insurance' || row?.invoice_type === 'Insurance') {
-      //   navigate(`/billing/performa/update-simple-invoice/${row?.id}`, {
-      //     state: {
-      //       invoiceType: 'Customer',
-      //     },
-      //   });
-      // } else {
-      //   navigate(`/billing/invoices/update-invoice/${row?.id}`);
-      // }
-      navigate(`/sales/sales-invoices/${row?.id}`);
+    if (row?.section === 'Credit Note') {
+      if (row?.invoice_status !== 'Draft') {
+        navigate(`/sales/sales-credit-note/view/${row?.id}`, {
+          state: {
+            isView: true,
+          },
+        });
+      } else {
+        navigate(`/sales/sales-credit-note/update/${row?.id}`);
+      }
+    } else {
+      dispatch(handleCIAdvance());
+      dispatch(handleCashInvoiceStatus(false));
+      if (invoices_section?.view && row?.invoice_status !== 'Draft') {
+        navigate(`/sales/sales-invoices/${row?.id}`, {
+          state: {
+            isView: true,
+          },
+        });
+      } else if (invoices_section?.edit) {
+        navigate(`/sales/sales-invoices/${row?.id}`);
+      }
     }
-    // if (!row?.appointment_id) {
-    //   navigate(`/performa/update-simple-invoice/${row?.id}`, {
-    //     state: {
-    //       invoiceType: row?.invoice_type === 'Cash' ? 'Patient' : 'Customer',
-    //     },
-    //   });
-    // } else {
-    //   if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-    //     navigate(`/invoices/view-invoice/${row?.id}`, {
-    //       state: {
-    //         isView: true,
-    //       },
-    //     });
-    //   } else if (invoices_section?.edit) {
-    //     var move =
-    //       row?.invoice_type === 'Cash' && row?.appointment_id
-    //         ? `/invoice/cash-invoice/${row?.id}`
-    //         : row?.invoice_type === 'Insurance'
-    //         ? `/performa/update-simple-invoice/${row?.id}`
-    //         : row?.invoice_type === 'Credit'
-    //         ? `/performa/update-simple-invoice/${row?.id}`
-    //         : row?.invoice_type === 'Cash Insurance'
-    //         ? `/invoice/update-insurance-invoice/${row?.id}`
-    //         : row?.invoice_type === 'Cash Credit'
-    //         ? `/invoice/update-credit-invoice/${row?.id}`
-    //         : ``;
-    //     navigate(move);
-    //   }
-    // }
   };
 
   const pName = (row) =>
     `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
       row?.patient_information?.family_name || ''
     } `;
+
+  const saleInvtitle = (row) => {
+    if (row?.invoice_status === 'Draft') {
+      if (row?.section === 'Credit Note') {
+        return `CN-DRFT - ${row?.draft_number}`;
+      } else {
+        return `DRFT - ${row?.draft_number}` || '-';
+      }
+    } else {
+      if (row?.section === 'Credit Note') {
+        return `CN - ${row?.invoice_number}`;
+      } else {
+        return `INV - ${row?.invoice_number}` || '-';
+      }
+    }
+  };
 
   const tableColums = [
     {
@@ -213,9 +176,7 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       omit: false,
       selector: (row) => (
         <Box className="styledLink" onClick={() => handleNavigate(row)}>
-          {row?.invoice_status !== 'Draft'
-            ? `INV-${row?.invoice_number}`
-            : `${t('drft')} - ${row?.draft_number}` || '-'}
+          {saleInvtitle(row)}
         </Box>
       ),
     },

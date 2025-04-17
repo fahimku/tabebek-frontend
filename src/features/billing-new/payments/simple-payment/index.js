@@ -112,7 +112,8 @@ const AddUpdateSimplePayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('receipt_date', dObj?.create_date);
+          setValue('receipt_date', getToday());
+          setValue('receipt_time', currentTime());
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           // setValue('receipt_amount', dObj?.receipt_amount);
           setValue('patient_id', dObj?.patient_informations);

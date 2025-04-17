@@ -184,6 +184,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         servicePkgObj.start_date = i?.start_date || '';
         servicePkgObj.end_date = i?.end_date || '';
         servicePkgObj.service_type = uniqueArray?.toString();
+        servicePkgObj.expiry_on = '';
+        servicePkgObj.expiry_days = '';
       }
 
       billArr.push(servicePkgObj);

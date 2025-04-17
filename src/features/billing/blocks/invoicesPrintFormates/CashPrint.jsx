@@ -98,8 +98,8 @@ export default function CashPrint({ invoice, printedName }) {
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
             </View>
           </View>
-          {invoice?.business_unit_image && (
-            <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
+          {invoice?.business_unit_information?.image && (
+            <Image source={invoice?.business_unit_information?.image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
           )}
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>

@@ -8,6 +8,38 @@ import moment from 'moment';
 import { paidStatus, symbolSAR } from 'src/constants/images';
 // ----------------------------------------------------------------------
 
+const handleStatusColors = (status) => {
+  const colors = {
+    color: 'rgb(99, 115, 129)',
+    bgColor: 'rgba(145, 158, 171, 0.16)',
+  };
+
+  if (status === 'Approved') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed') {
+    colors.color = 'rgb(17, 141, 87)';
+    colors.bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    colors.color = '#9c4621';
+    colors.bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Reviewed') {
+    colors.color = 'rgb(243 206 25)';
+    colors.bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    colors.color = 'rgb(183, 110, 0)';
+    colors.bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    colors.color = 'rgb(183, 29, 24)';
+    colors.bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+
+  return colors;
+};
+
 export default function SalesCNDraftPrint({ invoice, printedName }) {
   // console.log({ invoice });
   const buInfo = invoice?.business_unit_information || null;
