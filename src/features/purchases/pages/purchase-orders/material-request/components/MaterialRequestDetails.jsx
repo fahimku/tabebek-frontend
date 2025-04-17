@@ -95,29 +95,29 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         if (index === rowsListAdded.length - 1) {
           setValue(`items[${index}].quantity`, 1);
         }
-        if(item?.product_id){
+        if (item?.product_id) {
           setValue(`items.${index}.id`, item?.id)
           setValue(`items.${index}.product_id`, item?.product_id)
-        }else{
+        } else {
           setValue(`items.${index}.product_id`, item?.id)
           setValue(`items.${index}.id`, "")
         }
         setValue(`items.${index}.UOM`, item?.unit_of_measure_infromation?.representation || item?.unit_type_information?.representation)
       });
-      
-      const items = watch("items");
 
-      if (watch("required_by")) {
-        items.forEach((_, index) => {
-          setValue(`items.${index}.required_by`, watch("required_by"))
-        })
-      }
+    const items = watch("items");
 
-      if (watch("set_target_warehouse")) {
-        items.forEach((_, index) => {
-          setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
-        })
-      }
+    if (watch("required_by")) {
+      items.forEach((_, index) => {
+        setValue(`items.${index}.required_by`, watch("required_by"))
+      })
+    }
+
+    if (watch("set_target_warehouse")) {
+      items.forEach((_, index) => {
+        setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
+      })
+    }
   }, [rowsListAdded, watch('items')]);
 
   const viewApiCall = (ID) => {
@@ -144,7 +144,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setValue(`items.${index}.target_warehouse`, item.target_warehouse_information);
                 setValue(`items[${index}].UOM`, item?.unit_of_measure_infromation?.representation);
                 // setValue(`items[${index}].rate`, item.price);
-             });
+              });
           }
         }
         return data;
@@ -237,10 +237,10 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setUsersList(data?.data);
               }
             });
-          });
-        }
-      }, []);
-  
+        });
+    }
+  }, []);
+
   const handleAddUpdate = (data) => {
     // Function to check and log errors
     const checkForErrors = () => {
@@ -250,21 +250,21 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         const { quantity, UOM, required_by, target_warehouse } = items[i];
         const missingField =
           !quantity ? 'Quantity' :
-          !UOM ? 'Unit of Measure' :
-          !required_by ? 'Required By Date' :
-          !target_warehouse ? 'Target Warehouse' :
-          null;
-    
+            !UOM ? 'Unit of Measure' :
+              !required_by ? 'Required By Date' :
+                !target_warehouse ? 'Target Warehouse' :
+                  null;
+
         if (missingField) {
           toast.warn(`Item ${i + 1}: ${missingField} is required.`);
           return true;
         }
       }
-    
+
       return false;
       // for (let i = 0; i < items.length; i++) {
       //   const item = items[i];
-        
+
       //   if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
       //     console.log(item,'////item')
       //     console.log('error');
