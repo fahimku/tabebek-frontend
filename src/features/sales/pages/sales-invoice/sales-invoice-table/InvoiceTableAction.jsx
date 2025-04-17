@@ -26,6 +26,7 @@ import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-
 import DraftDeleteReasonModal from './DraftDeleteReasonModal';
 import { checkInvoiceType } from '.';
 import SalesDeleteReasonModal from './SalesDeleteReasonModal';
+import SalesCNPrintIcon from '../../sales-invoice/sales-credit-note/sales-credit-note-print-actions/SalesCNPrintIcon';
 
 const InvoiceTableAction = ({ fetchList, row }) => {
   const dispatch = useDispatch();
@@ -38,12 +39,14 @@ const InvoiceTableAction = ({ fetchList, row }) => {
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
   const isDraftPrint = row?.invoice_status === 'Draft';
   const invType = row?.invoice_type;
+  const invSec = row?.section;
 
   const isApprovePrint =
     row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
-  const insCompanyName = findInsCompanyName(row?.cusotmers[0]?.customer_information?.name || row?.insurance_company_information?.nam);
-
+  const insCompanyName = findInsCompanyName(
+    row?.cusotmers[0]?.customer_information?.name || row?.insurance_company_information?.nam
+  );
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
@@ -51,8 +54,7 @@ const InvoiceTableAction = ({ fetchList, row }) => {
   const handleOpenPreview = () => {
     const body = {
       invoiceid: row?.id,
-      apiType:
-        'view-approve-tax-invoice'
+      apiType: 'view-approve-tax-invoice',
     };
     dispatch(GenerateInvoicePdf(body))
       .unwrap()
@@ -62,8 +64,6 @@ const InvoiceTableAction = ({ fetchList, row }) => {
         }
       });
   };
-
-  console.log({ invType, insCompanyName })
 
   // const handleDraftPreview = useCallback((selectedId) => {
   //   if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {
@@ -120,7 +120,7 @@ const InvoiceTableAction = ({ fetchList, row }) => {
     setMenu(null);
   };
 
-  console.log({ invType })
+  console.log({ invType });
 
   const isPayment =
     SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
@@ -169,11 +169,16 @@ const InvoiceTableAction = ({ fetchList, row }) => {
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )} */}
-            {invType === 'Cash' && (
+            {invSec === 'Credit Note' && (
+              <SalesCNPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
+            )}
+
+            {invType === 'Cash' && invSec !== 'Credit Note' && (
               <CashInvPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
             )}
 
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
+              invSec !== 'Credit Note' &&
               (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} sales />
@@ -199,7 +204,7 @@ const InvoiceTableAction = ({ fetchList, row }) => {
                 />
               ))}
 
-            {invType === 'Cash Credit' && (
+            {invType === 'Cash Credit' && invSec !== 'Credit Note' && (
               <CreditInvPrintIcon
                 isDraftPrint={isDraftPrint}
                 isApprovePrint={isApprovePrint}
@@ -209,11 +214,7 @@ const InvoiceTableAction = ({ fetchList, row }) => {
             )}
 
             {row?.invoice_status === 'Draft' && draft_invoice?.delete && (
-              <SalesDeleteReasonModal
-
-                fetchList={fetchList}
-                row={row}
-              />
+              <SalesDeleteReasonModal fetchList={fetchList} row={row} />
             )}
             {/* {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
             {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>} */}

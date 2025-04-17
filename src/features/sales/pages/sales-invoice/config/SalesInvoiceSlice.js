@@ -20,6 +20,7 @@ const SalesInvoiceSlice = createSlice({
       invoice_status: '',
       appointment_number: '',
       business_unit_id: '',
+      section: '',
     },
     invoiceList: [],
     buUserList: [],

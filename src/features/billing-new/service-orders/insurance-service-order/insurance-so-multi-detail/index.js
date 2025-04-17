@@ -178,6 +178,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         servicePkgObj.start_date = i?.start_date || '';
         servicePkgObj.end_date = i?.end_date || '';
         servicePkgObj.service_type = uniqueArray?.toString();
+        servicePkgObj.expiry_on = '';
+        servicePkgObj.expiry_days = '';
       }
       billArr.push(servicePkgObj);
     });
@@ -448,7 +450,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  // console.log({ isSaveDisable, ispendingApproval });
+  console.log({ isSaveDisable, ispendingApproval });
   return (
     <>
       <Grid item xs={12}>

@@ -191,11 +191,13 @@ export const TawuniyaInvoicePrint = ({ invoice, sales }) => {
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Value Added Tax Invoice</Text>
               <Text style={styles.headArabic}>فاتورة ضريبة القيمة المضافة</Text>
             </View>
-            {invoice?.business_unit_information || invoice?.business_unit_image && <Image
-              source={sales ? invoice?.business_unit_information?.image : invoice?.business_unit_image}
-              style={{ height: 60 }}
-              alt="business unit image"
-            />}
+            {invoice?.business_unit_information?.image || (
+              <Image
+                source={invoice?.business_unit_information?.image}
+                style={{ height: 60 }}
+                alt="business unit image"
+              />
+            )}
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>

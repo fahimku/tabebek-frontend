@@ -38,18 +38,16 @@ const CreditNoteAssignedItemTable = ({ setValue, watch, viewOnly }) => {
       coInsPshare = creditNoteData?.credit_customer_information?.patient_share || 0;
     }
     if (watch('customer_id')?.actual_type === 'Insurance') {
-      coInsMax =
-        Number(creditNoteData?.visit_information?.patient_max_payable || 0) -
-        Number(creditNoteData?.visit_payable || 0);
+      coInsMax = Number(creditNoteData?.credit_visit_information || 0);
       coInsPshare = Number(creditNoteData?.coinsurance_patient_share || 0);
     }
     dispatch(
       handleCNPkgServices({
         check: 'calc',
         billType: watch('customer_id')?.actual_type,
+        type: creditNoteData?.patient_information?.id_type,
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,
-        type: creditNoteData?.patient_information?.id_type,
       })
     );
   };

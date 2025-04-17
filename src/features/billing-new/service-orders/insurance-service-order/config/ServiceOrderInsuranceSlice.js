@@ -612,7 +612,14 @@ const ServiceOrderInsuranceSlice = createSlice({
               }
             });
           }
-          if (i?.approval_status !== 'Completed' && i?.approval_status !== 'Not Required') {
+          if (
+            i?.approval_status &&
+            i?.approval_status !== 'Completed' &&
+            i?.approval_status !== 'Not Required'
+            // i?.approval_status !== '' &&
+            // i?.approval_status !== null &&
+            // i?.approval_status !== undefined
+          ) {
             state.ispendingApproval = true;
             state.aprGLen = state.aprGLen + 1;
           }

@@ -124,7 +124,7 @@ const Invoices = () => {
       appointment_number: '',
       business_unit_id: '',
       customer_id: '',
-      section: ['Invoice', 'So Return'],
+      section: [],
     };
     dispatch(
       handleInvFilters({

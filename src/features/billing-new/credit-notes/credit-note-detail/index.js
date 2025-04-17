@@ -109,8 +109,7 @@ const CreditNoteDetails = () => {
           } else if (newObj?.actual_type === 'Insurance') {
             var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === pInfo?.bill_type);
             setValue('customer_id', customerObj);
-            var coInsMax =
-              Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
+            var coInsMax = Number(newObj?.credit_visit_information || 0);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
@@ -162,7 +161,7 @@ const CreditNoteDetails = () => {
               })
             );
           } else if (newObj?.actual_type === 'Credit') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.actual_type);
+            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
             dispatch(
               handleCNPkgServices({
@@ -174,10 +173,9 @@ const CreditNoteDetails = () => {
               })
             );
           } else if (newObj?.actual_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.actual_type);
+            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
             setValue('customer_id', customerObj);
-            var coInsMax =
-              Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
+            var coInsMax = Number(newObj?.credit_visit_information || 0);
             dispatch(
               handleCNPkgServices({
                 check: 'calc',
@@ -229,41 +227,55 @@ const CreditNoteDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', buInfo || '');
 
+          var fObj = {
+            gross_amount: newObj?.gross_amount,
+            discount_amount: newObj?.discount_amount,
+            before_vat: newObj?.net_before_vat,
+            vat_amount: newObj?.tax,
+            // cash_invoice_information
+            citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
+            net_amount: newObj?.cash_invoice_information?.net_amount,
+            co_insurance_with_vat: newObj?.cash_invoice_information?.net_amount,
+            co_insurance: newObj?.cash_invoice_information?.co_insurance,
+            vat_on_co_insurance: newObj?.cash_invoice_information?.vat_on_co_insurance,
+            // credit invoice info
+            insurance_credit_receivable: 0,
+            vat_on_insurance_credit_receivable: 0,
+            citizen_vat_exemption_insurance_credit_receivable: 0,
+            net_insurance_credit_receivable: 0,
+          };
+
           if (newObj?.actual_type === 'Cash') {
             setValue('customer_id', newObj?.cusotmers[0]);
-            // dispatch(
-            //   handleCNPkgServices({
-            //     check: 'calc',
-            //     billType: 'Cash',
-            //     type: pInfo?.id_type,
-            //     billType: newObj?.actual_type,
-            //   })
-            // );
           } else if (newObj?.actual_type === 'Credit') {
-            setValue('customer_id', newObj?.cusotmers[0]);
-            // dispatch(
-            //   handleCNPkgServices({
-            //     check: 'calc',
-            //     type: pInfo?.id_type,
-            //     billType: 'Credit',
-            //     co_ins_max: newObj?.credit_customer_information?.maximum_payable,
-            //     co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
-            //   })
-            // );
+            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === 'Credit');
+            setValue('customer_id', customerObj);
+            fObj = {
+              ...fObj,
+              insurance_credit_receivable: newObj?.credit_invoice_information?.credit_receivable || 0,
+              vat_on_insurance_credit_receivable: newObj?.credit_invoice_information?.vat_on_credit_receivable || 0,
+              citizen_vat_exemption_insurance_credit_receivable:
+                newObj?.credit_invoice_information?.vat_exemption_credit_receivable,
+              net_insurance_credit_receivable: newObj?.credit_invoice_information?.net_credit_receivable || 0,
+            };
           } else if (newObj?.actual_type === 'Insurance') {
-            setValue('customer_id', newObj?.cusotmers[0]);
-            // var coInsMax =
-            //   Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-            // dispatch(
-            //   handleCNPkgServices({
-            //     check: 'calc',
-            //     type: pInfo?.id_type,
-            //     billType: 'Insurance',
-            //     co_ins_max: coInsMax,
-            //     co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
-            //   })
-            // );
+            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === 'Insurance');
+            setValue('customer_id', customerObj);
+            fObj = {
+              ...fObj,
+              insurance_credit_receivable: newObj?.performa_invoice_information?.insurance_receivable || 0,
+              vat_on_insurance_credit_receivable:
+                newObj?.performa_invoice_information?.vat_on_insurance_receivable || 0,
+              net_insurance_credit_receivable: newObj?.performa_invoice_information?.net_insurance_receivable || 0,
+            };
           }
+          dispatch(
+            handleCNPkgServices({
+              check: 'list',
+              newList: newObj?.services,
+              newObj: fObj,
+            })
+          );
 
           dispatch(setCNCustomers(newObj?.cusotmers));
           dispatch(setCNLoading(false));
@@ -290,7 +302,7 @@ const CreditNoteDetails = () => {
   const handleSelectedCNItems = () => {
     var cnServiceArr = [];
     selectedCNServices?.map((i) => {
-      if (i?.service_type === 'Service') {
+      if (i?.service_type === 'Service' || i?.service_type === 'Consultation') {
         cnServiceArr.push({
           id: i?.id,
           order_item_id: i?.order_item_id || '',
@@ -387,8 +399,7 @@ const CreditNoteDetails = () => {
     }
 
     var pShare = Number(creditNoteData?.coinsurance_patient_share || 0);
-    var pMaxAmt =
-      Number(creditNoteData?.visit_information?.patient_max_payable || 0) - Number(creditNoteData?.visit_payable || 0);
+    var pMaxAmt = Number(creditNoteData?.credit_visit_information || 0);
 
     var staffSpIDs = [];
     var staffObjArr = [];
@@ -434,8 +445,8 @@ const CreditNoteDetails = () => {
           net_amount: netAmt || 0,
           receipt_amount: 0,
           credit_applied: 0,
-          refund_amount: 0,
-          pending_amount: 0,
+          refund_amount: netAmt || 0,
+          pending_amount: netAmt || 0,
           citizen_vat_exemption: cnFooterObj?.citizen_vat_exemption || 0,
           credit_by_id: null,
           paid_status: '',
@@ -452,7 +463,7 @@ const CreditNoteDetails = () => {
           citizen_vat_exemption_insurance_credit_receivable:
             cnFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0,
           net_insurance_credit_receivable: cnFooterObj?.net_insurance_credit_receivable || 0,
-          refund_insurance_credit_receivable: 0,
+          refund_insurance_credit_receivable: cnFooterObj?.net_insurance_credit_receivable || 0,
         },
         comment: watch('comment') || '',
         activity_log: '',
@@ -478,10 +489,6 @@ const CreditNoteDetails = () => {
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
         body.obj.is_so = creditNoteData?.is_so || false;
         body.obj.is_appt = creditNoteData?.is_appt || false;
-        body.obj.invoice_information.receipt_amount = 0;
-        body.obj.invoice_information.credit_applied = 0;
-        body.obj.invoice_information.refund_amount = netAmt;
-        body.obj.invoice_information.pending_amount = netAmt;
         body.obj.status = type || '';
         // console.log({ body, cnFooterObj });
         // return;
@@ -506,10 +513,6 @@ const CreditNoteDetails = () => {
         body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
         body.obj.is_so = creditNoteData?.is_so || false;
         body.obj.is_appt = creditNoteData?.is_appt || false;
-        body.obj.invoice_information.receipt_amount = 0;
-        body.obj.invoice_information.credit_applied = 0;
-        body.obj.invoice_information.refund_amount = netAmt;
-        body.obj.invoice_information.pending_amount = netAmt;
         body.obj.status = type || '';
         body.obj.invoice_information.paid_status = 'Unpaid';
         body.obj.invoice_type = invType;
@@ -536,10 +539,6 @@ const CreditNoteDetails = () => {
       body.obj.visit_id = creditNoteData?.visit_information?.visit_id || '';
       body.obj.is_so = creditNoteData?.is_so || false;
       body.obj.is_appt = creditNoteData?.is_appt || false;
-      body.obj.invoice_information.receipt_amount = 0;
-      body.obj.invoice_information.credit_applied = 0;
-      body.obj.invoice_information.refund_amount = netAmt;
-      body.obj.invoice_information.pending_amount = netAmt;
       // console.log({ body });
       // return;
 
@@ -572,6 +571,8 @@ const CreditNoteDetails = () => {
   const handleAdded = (value) => {
     dispatch(handleCNStatus(value));
   };
+
+  console.log(watch('customer_id'));
 
   return (
     <>
