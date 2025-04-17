@@ -141,11 +141,11 @@ const RequestQuotationSlice = createSlice({
     },
 
     ['requestQuotation/AddProductMaterialRequestQuotation/fulfilled']: (state, { payload: { status, data } }) => {
-      if (status === 200 && Array.isArray(data?.data?.items)) {
-        data.data.items.forEach((newItem) => {
+      if (status === 200 && Array.isArray(data?.data)) {
+        data.data.forEach((newItem) => {
           // Find an existing item that matches both `id` and `type`
           const existingItemIndex = state.productsMaterialAdded.findIndex(
-            (item) => item.id === newItem.reference_information?.id && item.type === 'Material Request Product'
+            (item) => item.id === newItem?.id && item.type === 'Material Request Product'
           );
 
           if (existingItemIndex !== -1) {

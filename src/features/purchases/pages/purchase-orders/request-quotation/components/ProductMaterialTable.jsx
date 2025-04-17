@@ -42,7 +42,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `Item - ${index + 1} ` || "-",
+            selector: (row, index) => `${row?.type === "Material Request Product" ? `MR - ${index + 1}` : `Item - ${index + 1}`}`,
             width: "6rem"
         },
 
@@ -51,7 +51,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                return row?.product_name ?? `${row?.code} - ${row?.purpose}` ?? "-"
+                return row?.product_name ?? `${row?.product_code} - ${row?.product_name}` ?? "-"
             }
         },
         {
@@ -173,35 +173,38 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "UOM",
             sortable: false,
             omit: false,
-            selector: (row, index) => {
-                return (
-                    <MuiAutoComplete
-                        isTable
-                        disabled={isViewOnly}
-                        name={`items[${index}].unit_of_measure_id`}
-                        list={row?.product_variation || row?.reference_information?.product_variation || []}
-                        getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
-                        changehandler={newValue => {
-                            setIsDraft(true);
-                            if (id) {
-                                dispatch(
-                                    handleRequestQuotationActivityLogs({
-                                        check: "addUpdate",
-                                        id: `unit of measure`,
-                                        newLog: newValue?.name,
-                                        updatedBy: userData?.name,
-                                        prevValue: singleRequestQuotation?.items[index]?.unit_of_measure_information?.unit_type
-                                    })
-                                )
-                            }
-                        }}
-                        control={control}
+            width: '6rem',
+            selector: (row) =>
+              row?.unit_type_information?.representation || row?.unit_of_measure_infromation?.representation || '-'
+            // selector: (row, index) => {
+            //     return (
+            //         <MuiAutoComplete
+            //             isTable
+            //             disabled={isViewOnly}
+            //             name={`items[${index}].unit_of_measure_id`}
+            //             list={row?.product_variation || row?.reference_information?.product_variation || []}
+            //             getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
+            //             changehandler={newValue => {
+            //                 setIsDraft(true);
+            //                 if (id) {
+            //                     dispatch(
+            //                         handleRequestQuotationActivityLogs({
+            //                             check: "addUpdate",
+            //                             id: `unit of measure`,
+            //                             newLog: newValue?.name,
+            //                             updatedBy: userData?.name,
+            //                             prevValue: singleRequestQuotation?.items[index]?.unit_of_measure_information?.unit_type
+            //                         })
+            //                     )
+            //                 }
+            //             }}
+            //             control={control}
 
-                    />
+            //         />
 
-                )
-            },
-            width: "15rem",
+            //     )
+            // },
+            // width: "15rem",
         },
         {
             name: "Price",

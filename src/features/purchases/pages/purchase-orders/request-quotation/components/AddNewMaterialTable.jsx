@@ -9,6 +9,7 @@ import { customStyles } from "src/features/billing-new/invoices/invoice-table";
 import AddProductMaterialRequest from "./AddProductMaterialRequest";
 import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
+import { toast } from 'react-toastify';
 
 const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMaterialModal }) => {
 
@@ -66,9 +67,14 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
 
 
     const handleAddMaterialRequest = (row) => {
-        dispatch(AddProductMaterialRequestQuotation(row?.id))
-        setIsDraft(true)
-        setOpenProductMaterialModal(false)
+        dispatch(AddProductMaterialRequestQuotation(row?.id)).unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            toast.success("Item added successfully")
+              setIsDraft(true);
+            }
+          })
+        // setOpenProductMaterialModal(false)
     }
 
     const tableColumns = [

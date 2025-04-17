@@ -142,14 +142,14 @@ const MaterialRequest = () => {
         <Box
           onClick={() => {
             navigate(
-              row.status === 'Approved'
-                ? `/buying/material-request-view/${row?.id}`
-                : `/buying/material-request/${row?.id}`
+              row.status === 'Draft'
+                ? `/buying/material-request/${row?.id}`
+                : `/buying/material-request-view/${row?.id}`
             );
           }}
           className="styledLink"
         >
-          {`${row.status === 'Approved' ? 'MR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+          {`${row.status === 'Draft' ? 'DRFT' : 'MR'} - ${row[row.status === 'Draft' ? 'draft_number' : 'code'] ?? '-'}`}
         </Box>
       ),
     },
