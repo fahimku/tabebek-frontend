@@ -192,6 +192,9 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
     if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
     }
+
+    console.log(range,"range");
+    
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -2692,10 +2695,10 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         <CircleButton
                           key={value}
                           selected={question.questionAns === value}
-                          onClick={() => {
-                            const newValue = value === question.questionAns ? '' : value;
-                            // handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
-                          }}
+                          // onClick={() => {
+                          //   const newValue = value === question.questionAns ? '' : value;
+                          //   // handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          // }}
                         >
                           {value}
                         </CircleButton>
@@ -2745,7 +2748,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
   return (
     <Box component="form" sx={formStyle}>
-      {sectionContent && renderSections(sectionContent, language)}
+      {sectionContent && renderSections(sectionContent, language)} 
     </Box>
   );
 }
