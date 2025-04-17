@@ -1120,9 +1120,10 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
 
   const handleScaleRatingChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
     setSectionContent((prevContent) => {
+      const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
         // Update a question in a sub-section
-        return update(prevContent, {
+        return update(sections, {
           [sectionIndex]: {
             questionsContent: {
               [subSectionIndex]: {
@@ -1139,7 +1140,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         });
       } else {
         // Update a question in the main section
-        return update(prevContent, {
+        return update(sections, {
           [sectionIndex]: {
             questionsContent: {
               [questionIndex]: {
@@ -3940,7 +3941,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                         key={value}
                         selected={question.questionAns === value}
                         onClick={() => {
-                          const newValue = value === question.questionAns ? '' : value;
+                          const newValue = value === question?.questionAns ? '' : value;
                           handleScaleRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                         }}
                       >
