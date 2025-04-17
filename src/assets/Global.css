@@ -240,6 +240,6 @@ scrollbar-width: thin; */
 }
 
 /* Added Overflow Visible for showing to the hidden calender */
-#israil.table-box-container {
+/* #israil .MuiBox-root {
   overflow: visible !important;
-}
+} */

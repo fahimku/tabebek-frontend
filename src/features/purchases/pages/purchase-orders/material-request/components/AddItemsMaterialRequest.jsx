@@ -142,7 +142,7 @@ const AddItemsMaterialRequest = ({
                   })
                 );
               }
-              console.log(value,"/quantity value")
+
               setValue(`items[${index}].quantity`, value);
               setIsDraft(true);
             }}

@@ -1,4 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import { Controller } from 'react-hook-form';
 import DatePicker from 'react-datepicker';
@@ -83,6 +84,9 @@ const CustomDatePickerFrmHok = ({
                 dropdownMode="select"
                 todayButton="Today"
                 isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
+                popperContainer={({ children }) => {
+                  return ReactDOM.createPortal(children, document.body);
+                }}
                 icon={<InsertInvitationIcon />}
               />
             </CustomDPWrapper>
