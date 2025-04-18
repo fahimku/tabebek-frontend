@@ -103,6 +103,9 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
     dispatch(handleReferralObject(args));
   };
 
+  console.log(SingleAptClinicObj,"SingleAptClinicObj");
+  
+
   const handleSubmitForm = () => {
     if (!referralObject.business_unit_id) {
       return toast.warn('please Select Business Unit.');
@@ -120,15 +123,20 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
       });
     const obj = {
       business_unit_id: referralObject?.business_unit_id?.id || '',
+      from_business_unit_id: SingleAptClinicObj?.business_unit_id || '',
       staff_id: referralObject?.staff_id?.id || '',
+      from_staff_id: SingleAptClinicObj?.staff_id || '',
       speciality_id: referralObject?.speciality_id?.id || '',
-      sub_speciality_id: referralObject?.sub_speciality_id?.id || '',
+      from_speciality_id: SingleAptClinicObj?.speciality_id || '',
+      sub_speciality_id: referralObject?.sub_specialty_id || '',
+      from_sub_speciality_id: SingleAptClinicObj?.sub_speciality_id || '',
       note: referralObject?.note || '',
       appointment_id: aptId,
       patient_id: SingleAptClinicObj?.id,
       bill_type: SingleAptClinicObj?.patient_type,
       services: services,
       packages: packages,
+      status: "",
     };
     dispatch(
       referralObject.id ? UpdateAppointmentReferral({ id: referralObject?.id, ...obj }) : SendAppointmentReferral(obj)
