@@ -101,10 +101,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
 
   const handleReferralObjectRdx = (args) => {
     dispatch(handleReferralObject(args));
-  };
-
-  console.log(SingleAptClinicObj,"SingleAptClinicObj");
-  
+  };  
 
   const handleSubmitForm = () => {
     if (!referralObject.business_unit_id) {
