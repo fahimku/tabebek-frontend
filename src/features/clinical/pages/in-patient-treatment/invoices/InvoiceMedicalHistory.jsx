@@ -222,158 +222,24 @@ export default function InvoiceMedicalHistory({
   show_only_added_clinical_notes,
 }) {
   const reactQuillRef = useRef(null);
-  
-  // const PrintView = (
-  //   <>
-  //     {!data?.past_medical_history &&
-  //     !data?.past_surgical_history &&
-  //     !data?.birth_history &&
-  //     !data?.vaccination_history &&
-  //     !data?.past_dental_history &&
-  //     !show_only_added_clinical_notes ? (
-  //       <></>
-  //     ) : (
-  //       <>
-  //         <View style={{ marginTop: 10, marginBottom: 10 }}>
-  //           <Text style={[styles.titleEng, styles.bgTitle]}>
-  //             {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}> </Text>
-  //           </Text>
-  //         </View>
-
-  //         <View>
-  //           <View style={[styles.mtb3]}>
-  //             {!data?.past_medical_history && !show_only_added_clinical_notes ? null : (
-  //               <Text style={styles.titleEng1}>
-  //                 Past medical history / <Text style={styles.titleArabic1}> </Text>
-  //               </Text>
-  //             )}
-  //             {data?.past_medical_history ? (
-  //               <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-  //                 <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
-  //                 {/* {parseHTML(data?.past_medical_history, styles )} */}
-  //               </View>
-  //             ) : (
-  //               <>
-  //                 {!show_only_added_clinical_notes ? (
-  //                   <></>
-  //                 ) : (
-  //                   <View style={{ marginLeft: 10 }}>
-  //                     <Text style={[styles.titleNA]}>N/A</Text>
-  //                   </View>
-  //                 )}
-  //               </>
-  //             )}
-  //           </View>
-
-  //           <View style={styles.mtb3}>
-  //             {!data?.past_surgical_history && !show_only_added_clinical_notes ? null : (
-  //               <Text style={styles.titleEng1}>
-  //                 Past surgical history / <Text style={styles.titleArabic1}> </Text>
-  //               </Text>
-  //             )}
-  //             {data?.past_surgical_history ? (
-  //               <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-  //                 <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
-  //                 {/* {parseHTML(data?.past_surgical_history, styles )} */}
-  //               </View>
-  //             ) : (
-  //               <>
-  //                 {!show_only_added_clinical_notes ? (
-  //                   <></>
-  //                 ) : (
-  //                   <View style={{ marginLeft: 10 }}>
-  //                     <Text style={[styles.titleNA]}>N/A</Text>
-  //                   </View>
-  //                 )}
-  //               </>
-  //             )}
-  //           </View>
-
-  //           <View style={styles.mtb3}>
-  //             {!data?.birth_history && !show_only_added_clinical_notes ? null : (
-  //               <Text style={styles.titleEng1}>
-  //                 Past birth history / <Text style={styles.titleArabic1}> </Text>
-  //               </Text>
-  //             )}
-  //             {data?.birth_history ? (
-  //               <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-  //                 <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
-  //                 {/* {parseHTML(data?.birth_history, styles )} */}
-  //               </View>
-  //             ) : (
-  //               <>
-  //                 {!show_only_added_clinical_notes ? (
-  //                   <></>
-  //                 ) : (
-  //                   <View style={{ marginLeft: 10 }}>
-  //                     <Text style={[styles.titleNA]}>N/A</Text>
-  //                   </View>
-  //                 )}
-  //               </>
-  //             )}
-  //           </View>
-
-  //           <View style={styles.mtb3}>
-  //             {!data?.vaccination_history && !show_only_added_clinical_notes ? null : (
-  //               <Text style={styles.titleEng1}>
-  //                 Past vaccination history / <Text style={styles.titleArabic1}> </Text>
-  //               </Text>
-  //             )}
-  //             {data?.vaccination_history ? (
-  //               <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-  //                 <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
-  //                 {/* {parseHTML(data?.vaccination_history, styles )} */}
-  //               </View>
-  //             ) : (
-  //               <>
-  //                 {!show_only_added_clinical_notes ? (
-  //                   <></>
-  //                 ) : (
-  //                   <View style={{ marginLeft: 10 }}>
-  //                     <Text style={[styles.titleNA]}>N/A</Text>
-  //                   </View>
-  //                 )}
-  //               </>
-  //             )}
-  //           </View>
-
-  //           <View style={styles.mtb3}>
-  //             {!data?.past_dental_history && !show_only_added_clinical_notes ? null : (
-  //               <Text style={styles.titleEng1}>
-  //                 Past dental history / <Text style={styles.titleArabic1}> </Text>
-  //               </Text>
-  //             )}
-  //             {data?.past_dental_history ? (
-  //               <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-  //                 <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
-  //                 {/* {parseHTML(data?.past_dental_history, styles )} */}
-  //               </View>
-  //             ) : (
-  //               <>
-  //                 {!show_only_added_clinical_notes ? (
-  //                   <></>
-  //                 ) : (
-  //                   <View style={{ marginLeft: 10 }}>
-  //                     <Text style={[styles.titleNA]}>N/A</Text>
-  //                   </View>
-  //                 )}
-  //               </>
-  //             )}
-  //           </View>
-  //         </View>
-  //       </>
-  //     )}
-  //   </>
-  // );
-  
+ 
    const PrintView = (
       <>
         <>
-        {!data?.past_medical_history &&
-        !data?.past_surgical_history &&
-        !data?.birth_history &&
-        !data?.vaccination_history &&
-        !data?.past_dental_history &&
+        {
+        // !data?.past_medical_history &&
+        // !data?.past_surgical_history &&
+        // !data?.birth_history &&
+        // !data?.vaccination_history &&
+        // !data?.past_dental_history &&
+
+        !data?.diagnosis_medical_history &&
+        !data?.chief_complaint_medical_history &&
+        !data?.patient_history_medical_history &&
+        !data?.patient_illness_medical_history  &&
+        !data?.physical_examination_medical_history &&
+        !data?.treatment_plan_medical_history &&
+
         !show_only_added_clinical_notes ? (
           <></>
         ) : (
@@ -393,15 +259,15 @@ export default function InvoiceMedicalHistory({
             </Box>
   
             {/* Content Section */}
-            {data?.past_medical_history && 
-            (data?.past_medical_history !== "<p><br></p>" && data?.past_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            {data?.diagnosis_medical_history && 
+            (data?.diagnosis_medical_history !== "<p><br></p>" && data?.diagnosis_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
             !show_only_added_clinical_notes ? (
               <Box
                 sx={{
                   mb: 2,
                 }}
               >
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past medical history 
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Diagnosis
                   {/* / <span style={{ color: '#69788f' }}>ملاحظة ذاتية</span> */}
                   </Typography>
                 <StyledQuillWrapper>
@@ -409,8 +275,8 @@ export default function InvoiceMedicalHistory({
                     name="title"
                     ref={reactQuillRef}
                     style={{ width: "100%" }}
-                    id={`past_medical_history-title`}
-                    value={data?.past_medical_history}
+                    id={`diagnosis_medical_history-title`}
+                    value={data?.diagnosis_medical_history}
                     readOnly={true}
                     modules={{ toolbar: false }} 
                     sx={{
@@ -422,7 +288,7 @@ export default function InvoiceMedicalHistory({
               </Box>
             ) : (
             <>
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past medical history </Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Diagnosis </Typography>
                 <Box
                     sx={{
                       border: '1px dashed #cccccc',
@@ -435,22 +301,22 @@ export default function InvoiceMedicalHistory({
             </>
             )}
   
-            {data?.past_surgical_history && 
-            (data?.past_surgical_history !== "<p><br></p>" && data?.past_surgical_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            {data?.chief_complaint_medical_history && 
+            (data?.chief_complaint_medical_history !== "<p><br></p>" && data?.chief_complaint_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
             !show_only_added_clinical_notes ? (
               <Box
                 sx={{
                   mb: 2,
                 }}
               >
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past surgical history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Chief complaint</Typography>
                 <StyledQuillWrapper>
                   <ReactQuill
                     name="title"
                     ref={reactQuillRef}
                     style={{ width: "100%" }}
-                    id={`past_surgical_history-title`}
-                    value={data?.past_surgical_history}
+                    id={`chief_complaint_medical_history-title`}
+                    value={data?.chief_complaint_medical_history}
                     readOnly={true}
                     modules={{ toolbar: false }} 
                     sx={{
@@ -461,7 +327,7 @@ export default function InvoiceMedicalHistory({
               </Box>
             ) : (
             <>
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past surgical history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Chief complaint</Typography>
                 <Box
                     sx={{
                       border: '1px dashed #cccccc',
@@ -474,22 +340,22 @@ export default function InvoiceMedicalHistory({
             </>
             )}
   
-            {data?.birth_history && 
-            (data?.birth_history !== "<p><br></p>" && data?.birth_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            {data?.patient_history_medical_history && 
+            (data?.patient_history_medical_history !== "<p><br></p>" && data?.patient_history_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
             !show_only_added_clinical_notes ? (
               <Box
                 sx={{
                   mb: 2,
                 }}
               >
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past birth history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Patient history</Typography>
                 <StyledQuillWrapper>
                   <ReactQuill
                     name="title"
                     ref={reactQuillRef}
                     style={{ width: "100%" }}
-                    id={`birth_history-title`}
-                    value={data?.birth_history}
+                    id={`patient_history_medical_history-title`}
+                    value={data?.patient_history_medical_history}
                     readOnly={true}
                     modules={{ toolbar: false }} 
                     sx={{
@@ -500,7 +366,7 @@ export default function InvoiceMedicalHistory({
               </Box>
             ) : (
             <>
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past birth history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Patient history</Typography>
                 <Box
                     sx={{
                       border: '1px dashed #cccccc',
@@ -513,22 +379,22 @@ export default function InvoiceMedicalHistory({
             </>
             )}
 
-            {data?.vaccination_history && 
-            (data?.vaccination_history !== "<p><br></p>" && data?.vaccination_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            {data?.patient_illness_medical_history && 
+            (data?.patient_illness_medical_history !== "<p><br></p>" && data?.patient_illness_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
             !show_only_added_clinical_notes ? (
               <Box
                 sx={{
                   mb: 2,
                 }}
               >
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past vaccination history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>History of patient illness</Typography>
                 <StyledQuillWrapper>
                   <ReactQuill
                     name="title"
                     ref={reactQuillRef}
                     style={{ width: "100%" }}
-                    id={`vaccination_history-title`}
-                    value={data?.vaccination_history}
+                    id={`patient_illness_medical_history-title`}
+                    value={data?.patient_illness_medical_history}
                     readOnly={true}
                     modules={{ toolbar: false }} 
                     sx={{
@@ -539,7 +405,7 @@ export default function InvoiceMedicalHistory({
               </Box>
             ) : (
             <>
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past vaccination history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>History of patient illness</Typography>
                 <Box
                     sx={{
                       border: '1px dashed #cccccc',
@@ -552,22 +418,22 @@ export default function InvoiceMedicalHistory({
             </>
             )}
   
-            {data?.past_dental_history && 
-            (data?.past_dental_history !== "<p><br></p>" && data?.past_dental_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            {data?.physical_examination_medical_history && 
+            (data?.physical_examination_medical_history !== "<p><br></p>" && data?.physical_examination_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
             !show_only_added_clinical_notes ? (
               <Box
                 sx={{
                   mb: 2,
                 }}
               >
-                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Past dental history</Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Physical examination</Typography>
                 <StyledQuillWrapper>
                   <ReactQuill
                     name="title"
                     ref={reactQuillRef}
                     style={{ width: "100%" }}
-                    id={`past_dental_history-title`}
-                    value={data?.past_dental_history}
+                    id={`physical_examination_medical_history-title`}
+                    value={data?.physical_examination_medical_history}
                     readOnly={true}
                     modules={{ toolbar: false }} 
                     sx={{
@@ -578,7 +444,46 @@ export default function InvoiceMedicalHistory({
               </Box>
             ) : (
             <>
-                <Typography style={{ fontWeight: '500', fontSize: "14px" }}>Plan / <span style={{ color: '#69788f' }}>ملاحظة الخطة</span></Typography>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Physical examination</Typography>
+                <Box
+                    sx={{
+                      border: '1px dashed #cccccc',
+                      padding: "10px",
+                      marginBottom: "10px",
+                    }}
+                  >
+                <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
+              </Box>
+            </>
+            )}
+
+            {data?.treatment_plan_medical_history && 
+            (data?.treatment_plan_medical_history !== "<p><br></p>" && data?.treatment_plan_medical_history !== "<p class=\"ql-align-right\"><br></p>") && 
+            !show_only_added_clinical_notes ? (
+              <Box
+                sx={{
+                  mb: 2,
+                }}
+              >
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Treatment plan</Typography>
+                <StyledQuillWrapper>
+                  <ReactQuill
+                    name="title"
+                    ref={reactQuillRef}
+                    style={{ width: "100%" }}
+                    id={`treatment_plan_medical_history-title`}
+                    value={data?.treatment_plan_medical_history}
+                    readOnly={true}
+                    modules={{ toolbar: false }} 
+                    sx={{
+                      direction: "ltr",
+                    }}
+                  />
+                </StyledQuillWrapper>
+              </Box>
+            ) : (
+            <>
+                <Typography style={{ fontWeight: '500', fontSize: "14px", textTransform: "capitalize" }}>Treatment plan </Typography>
                 <Box
                     sx={{
                       border: '1px dashed #cccccc',

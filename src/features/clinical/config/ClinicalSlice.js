@@ -59,6 +59,13 @@ const ClinicalSlice = createSlice({
       birth_history: null,
       vaccination_history: null,
       past_dental_history: null,
+
+      diagnosis_medical_history: null,
+      chief_complaint_medical_history: null,
+      patient_history_medical_history: null,
+      patient_illness_medical_history: null,
+      physical_examination_medical_history: null,
+      treatment_plan_medical_history: null,
     },
     medicalHistoryViewPrint: {
       past_medical_history: null,
@@ -66,6 +73,13 @@ const ClinicalSlice = createSlice({
       birth_history: null,
       vaccination_history: null,
       past_dental_history: null,
+
+      diagnosis_medical_history: null,
+      chief_complaint_medical_history: null,
+      patient_history_medical_history: null,
+      patient_illness_medical_history: null,
+      physical_examination_medical_history: null,
+      treatment_plan_medical_history: null,
     },
     soapNoteObj: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
     soapNoteObjPrintView: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
@@ -221,6 +235,13 @@ const ClinicalSlice = createSlice({
         birth_history: null,
         vaccination_history: null,
         past_dental_history: null,
+
+        diagnosis_medical_history: null,
+        chief_complaint_medical_history: null,
+        patient_history_medical_history: null,
+        patient_illness_medical_history: null,
+        physical_examination_medical_history: null,
+        treatment_plan_medical_history: null,
       };
       state.medicalHistoryViewPrint = {
         past_medical_history: null,
@@ -228,6 +249,13 @@ const ClinicalSlice = createSlice({
         birth_history: null,
         vaccination_history: null,
         past_dental_history: null,
+
+        diagnosis_medical_history: null,
+        chief_complaint_medical_history: null,
+        patient_history_medical_history: null,
+        patient_illness_medical_history: null,
+        physical_examination_medical_history: null,
+        treatment_plan_medical_history: null,
       };
       state.soapNoteObj = { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null };
       state.soapNoteObjPrintView = {
@@ -914,7 +942,14 @@ const ClinicalSlice = createSlice({
 
     ['clinical/GetClinicalMedicalhistory/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history } =
+        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history,
+          diagnosis_medical_history, 
+          chief_complaint_medical_history, 
+          patient_history_medical_history, 
+          patient_illness_medical_history, 
+          physical_examination_medical_history,
+          treatment_plan_medical_history
+         } =
           data?.data;
         state.medicalHistory = {
           past_medical_history: past_medical_history?.title,
@@ -922,12 +957,26 @@ const ClinicalSlice = createSlice({
           birth_history: birth_history?.title,
           vaccination_history: vaccination_history?.title,
           past_dental_history: past_dental_history?.title,
+
+          diagnosis_medical_history: diagnosis_medical_history?.title,
+          chief_complaint_medical_history: chief_complaint_medical_history?.title,
+          patient_history_medical_history: patient_history_medical_history?.title,
+          patient_illness_medical_history: patient_illness_medical_history?.title,
+          physical_examination_medical_history: physical_examination_medical_history?.title,
+          treatment_plan_medical_history: treatment_plan_medical_history?.title,
         };
       }
     },
     ['clinical/GetClinicalMedicalhistoryViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history } =
+        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history,
+          diagnosis_medical_history, 
+          chief_complaint_medical_history, 
+          patient_history_medical_history, 
+          patient_illness_medical_history, 
+          physical_examination_medical_history,
+          treatment_plan_medical_history
+         } =
           data?.data;
         state.medicalHistoryViewPrint = {
           past_medical_history: past_medical_history?.title,
@@ -935,6 +984,13 @@ const ClinicalSlice = createSlice({
           birth_history: birth_history?.title,
           vaccination_history: vaccination_history?.title,
           past_dental_history: past_dental_history?.title,
+          
+          diagnosis_medical_history: diagnosis_medical_history?.title,
+          chief_complaint_medical_history: chief_complaint_medical_history?.title,
+          patient_history_medical_history: patient_history_medical_history?.title,
+          patient_illness_medical_history: patient_illness_medical_history?.title,
+          physical_examination_medical_history: physical_examination_medical_history?.title,
+          treatment_plan_medical_history: treatment_plan_medical_history?.title,
         };
       }
     },

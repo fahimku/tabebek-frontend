@@ -27,6 +27,7 @@ import {
 } from '../../config/ClinicalSlice';
 import {
   CreateAptNotes,
+  GetClinicalMedicalhistory,
   GetRecordSingleServiceOrderAppointment,
   GetTreatmentNotes,
   SingleAptClinicVitalSigns,
@@ -310,7 +311,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
   const onClose = () => {
     setOpenDialog(false);
-  };
+  };  
 
   const handleSave = (status) => {
     var vitalArr = [];
@@ -377,36 +378,77 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
     // console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
 
-    const past_medical_history =
-      medicalHistory?.past_medical_history !== null
-        ? {
-          title: medicalHistory?.past_medical_history,
-        }
-        : null;
-    const past_surgical_history =
-      medicalHistory?.past_surgical_history !== null
-        ? {
-          title: medicalHistory?.past_surgical_history,
-        }
-        : null;
-    const birth_history =
-      medicalHistory?.birth_history !== null
-        ? {
-          title: medicalHistory?.birth_history,
-        }
-        : null;
-    const vaccination_history =
-      medicalHistory?.vaccination_history !== null
-        ? {
-          title: medicalHistory?.vaccination_history,
-        }
-        : null;
-    const past_dental_history =
-      medicalHistory?.past_dental_history !== null
-        ? {
-          title: medicalHistory?.past_dental_history,
-        }
-        : null;
+    // const past_medical_history =
+    //   medicalHistory?.past_medical_history !== null
+    //     ? {
+    //       title: medicalHistory?.past_medical_history,
+    //     }
+    //     : null;
+    // const past_surgical_history =
+    //   medicalHistory?.past_surgical_history !== null
+    //     ? {
+    //       title: medicalHistory?.past_surgical_history,
+    //     }
+    //     : null;
+    // const birth_history =
+    //   medicalHistory?.birth_history !== null
+    //     ? {
+    //       title: medicalHistory?.birth_history,
+    //     }
+    //     : null;
+    // const vaccination_history =
+    //   medicalHistory?.vaccination_history !== null
+    //     ? {
+    //       title: medicalHistory?.vaccination_history,
+    //     }
+    //     : null;
+    // const past_dental_history =
+    //   medicalHistory?.past_dental_history !== null
+    //     ? {
+    //       title: medicalHistory?.past_dental_history,
+    //     }
+    //     : null;
+
+    const diagnosis_medical_history =
+      medicalHistory?.diagnosis_medical_history !== null
+          ? {
+            title: medicalHistory?.diagnosis_medical_history,
+          }
+          : null;
+
+    const chief_complaint_medical_history =
+        medicalHistory?.chief_complaint_medical_history !== null
+          ? {
+            title: medicalHistory?.chief_complaint_medical_history,
+          }
+          : null;
+
+    const patient_history_medical_history =
+        medicalHistory?.patient_history_medical_history !== null
+          ? {
+            title: medicalHistory?.patient_history_medical_history,
+          }
+          : null;
+    const patient_illness_medical_history =
+        medicalHistory?.patient_illness_medical_history !== null
+          ? {
+            title: medicalHistory?.patient_illness_medical_history,
+          }
+          : null;
+            
+    const physical_examination_medical_history =
+        medicalHistory?.physical_examination_medical_history !== null
+          ? {
+            title: medicalHistory?.physical_examination_medical_history,
+          }
+          : null;
+
+    const treatment_plan_medical_history =
+        medicalHistory?.treatment_plan_medical_history !== null
+          ? {
+            title: medicalHistory?.treatment_plan_medical_history,
+          }
+          : null;
 
     const subjective_soap =
       soapNoteObj?.subjective_soap !== null
@@ -443,11 +485,17 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       status: status,
       vital_sign: vitalArr,
       allergies,
-      past_medical_history,
-      past_surgical_history,
-      birth_history,
-      vaccination_history,
-      past_dental_history,
+      // past_medical_history,
+      // past_surgical_history,
+      // birth_history,
+      // vaccination_history,
+      // past_dental_history,
+      diagnosis_medical_history,
+      chief_complaint_medical_history,
+      patient_history_medical_history,
+      patient_illness_medical_history,
+      physical_examination_medical_history,
+      treatment_plan_medical_history,
       subjective_soap,
       objective_soap,
       assessment_soap,
@@ -1242,6 +1290,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           open={isOpenMedicalRecord}
           close={() => {
             dispatch(handleOpenMedicalRecord(false));
+            dispatch(GetClinicalMedicalhistory(aptId))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      // setLoading(false); 
+                    }
+                  });
           }}
         >
           <MedicalRecords

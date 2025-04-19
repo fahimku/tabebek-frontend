@@ -250,11 +250,18 @@ export default function InvoiceVisitSummary({
           invoice={invoice}
           show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={{
-            past_medical_history: printData?.medical_history?.past_medical_history?.title,
-            past_surgical_history: printData?.medical_history?.past_surgical_history?.title,
-            birth_history: printData?.medical_history?.birth_history?.title,
-            vaccination_history: printData?.medical_history?.vaccination_history?.title,
-            past_dental_history: printData?.medical_history?.past_dental_history?.title,
+            // past_medical_history: printData?.medical_history?.past_medical_history?.title,
+            // past_surgical_history: printData?.medical_history?.past_surgical_history?.title,
+            // birth_history: printData?.medical_history?.birth_history?.title,
+            // vaccination_history: printData?.medical_history?.vaccination_history?.title,
+            // past_dental_history: printData?.medical_history?.past_dental_history?.title,
+
+            diagnosis_medical_history: printData?.medical_history?.diagnosis_medical_history?.title,
+            chief_complaint_medical_history: printData?.medical_history?.chief_complaint_medical_history?.title,
+            patient_history_medical_history: printData?.medical_history?.patient_history_medical_history?.title,
+            patient_illness_medical_history: printData?.medical_history?.patient_illness_medical_history?.title,
+            physical_examination_medical_history: printData?.medical_history?.physical_examination_medical_history?.title,
+            treatment_plan_medical_history: printData?.medical_history?.treatment_plan_medical_history?.title,
           }}
           isPrintAll={true}
           printedName={printedName}
