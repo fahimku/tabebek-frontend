@@ -41,13 +41,13 @@ const MedicalHistoryView = ({ apptId }) => {
           rows={3}
           inputValue={medicalHistory?.past_medical_history}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Medical History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Diagnosis')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref
             style={{ width: "100%" }}
-            id={`past_medical_history`}
-            value={medicalHistory?.past_medical_history}
+            id={`diagnosis_medical_history`}
+            value={medicalHistory?.diagnosis_medical_history}
             readOnly={true}
             modules={{ toolbar: false }} 
             sx={{
@@ -64,13 +64,13 @@ const MedicalHistoryView = ({ apptId }) => {
           rows={3}
           inputValue={medicalHistory?.past_surgical_history}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Surgical History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Chief complaint')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref
             style={{ width: "100%" }}
-            id={`past_surgical_history`}
-            value={medicalHistory?.past_surgical_history}
+            id={`chief_complaint_medical_history`}
+            value={medicalHistory?.chief_complaint_medical_history}
             readOnly={true}
             modules={{ toolbar: false }} 
             sx={{
@@ -87,13 +87,13 @@ const MedicalHistoryView = ({ apptId }) => {
           rows={3}
           inputValue={medicalHistory?.birth_history}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Birth History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Patient history')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref
             style={{ width: "100%" }}
-            id={`birth_history`}
-            value={medicalHistory?.birth_history}
+            id={`patient_history_medical_history`}
+            value={medicalHistory?.patient_history_medical_history}
             readOnly={true}
             modules={{ toolbar: false }} 
             sx={{
@@ -110,13 +110,13 @@ const MedicalHistoryView = ({ apptId }) => {
           rows={3}
           inputValue={medicalHistory?.vaccination_history}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Vaccination History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('History of patient illness')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref
             style={{ width: "100%" }}
-            id={`vaccination_history`}
-            value={medicalHistory?.vaccination_history}
+            id={`patient_illness_medical_history`}
+            value={medicalHistory?.patient_illness_medical_history}
             readOnly={true}
             modules={{ toolbar: false }} 
             sx={{
@@ -133,13 +133,37 @@ const MedicalHistoryView = ({ apptId }) => {
           rows={3}
           inputValue={medicalHistory?.past_dental_history}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Dental History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Physical examination')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
             ref={reactQuillRef} // Correctly passing ref
             style={{ width: "100%" }}
-            id={`past_dental_history`}
-            value={medicalHistory?.past_dental_history}
+            id={`physical_examination_medical_history`}
+            value={medicalHistory?.physical_examination_medical_history}
+            readOnly={true}
+            modules={{ toolbar: false }} 
+            sx={{
+              direction: "ltr",
+            }}
+          />
+        </StyledQuillWrapper>
+      </Grid>
+
+      <Grid item xs={12} md={6}>
+        {/* <MuiTextField
+          label={t('Past Dental History')}
+          multiline={true}
+          disabled={true}
+          rows={3}
+          inputValue={medicalHistory?.past_dental_history}
+        /> */}
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Treatment plan')}:</Typography>
+        <StyledQuillWrapper>
+          <ReactQuill
+            ref={reactQuillRef} // Correctly passing ref
+            style={{ width: "100%" }}
+            id={`treatment_plan_medical_history`}
+            value={medicalHistory?.treatment_plan_medical_history}
             readOnly={true}
             modules={{ toolbar: false }} 
             sx={{

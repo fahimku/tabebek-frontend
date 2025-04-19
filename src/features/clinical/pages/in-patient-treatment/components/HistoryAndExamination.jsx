@@ -88,16 +88,16 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'past_medical_history');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Medical History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Diagnosis')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
-            name="past_medical_history"
+            name="diagnosis_medical_history"
             ref={reactQuillRef}
             style={{ width: "100%" }}
-            id={`past_medical_history`}
-            value={medicalHistory?.past_medical_history}
+            id={`diagnosis_medical_history`}
+            value={medicalHistory?.diagnosis_medical_history}
             onChange={(val) => {
-              handleChange(val, 'past_medical_history');
+              handleChange(val, 'diagnosis_medical_history');
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -119,16 +119,16 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'past_surgical_history');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Surgical History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Chief complaint')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
-            name="past_surgical_history"
+            name="chief_complaint_medical_history"
             ref={reactQuillRef}
             style={{ width: "100%" }}
-            id={`past_surgical_history`}
-            value={medicalHistory?.past_surgical_history}
+            id={`chief_complaint_medical_history`}
+            value={medicalHistory?.chief_complaint_medical_history}
             onChange={(val) => {
-              handleChange(val, 'past_surgical_history');
+              handleChange(val, 'chief_complaint_medical_history');
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -150,16 +150,16 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'birth_history');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Birth History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Patient history')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
-            name="birth_history"
+            name="patient_history_medical_history"
             ref={reactQuillRef}
             style={{ width: "100%" }}
-            id={`birth_history`}
-            value={medicalHistory?.birth_history}
+            id={`patient_history_medical_history`}
+            value={medicalHistory?.patient_history_medical_history}
             onChange={(val) => {
-              handleChange(val, 'birth_history');
+              handleChange(val, 'patient_history_medical_history');
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -181,16 +181,16 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'vaccination_history');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Vaccination History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('History of patient illness')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
-            name="vaccination_history"
+            name="patient_illness_medical_history"
             ref={reactQuillRef}
             style={{ width: "100%" }}
-            id={`vaccination_history`}
-            value={medicalHistory?.vaccination_history}
+            id={`patient_illness_medical_history`}
+            value={medicalHistory?.patient_illness_medical_history}
             onChange={(val) => {
-              handleChange(val, 'vaccination_history');
+              handleChange(val, 'patient_illness_medical_history');
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -212,16 +212,36 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             handleChange(newValue, 'past_dental_history');
           }}
         /> */}
-        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Past Dental History')}:</Typography>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Physical examination')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
-            name="past_dental_history"
+            name="physical_examination_medical_history"
             ref={reactQuillRef}
             style={{ width: "100%" }}
-            id={`past_dental_history`}
-            value={medicalHistory?.past_dental_history}
+            id={`physical_examination_medical_history`}
+            value={medicalHistory?.physical_examination_medical_history}
             onChange={(val) => {
-              handleChange(val, 'past_dental_history');
+              handleChange(val, 'physical_examination_medical_history');
+            }}
+            readOnly={disabledStatus}
+            modules={modules}
+            sx={{
+              direction: "ltr",
+            }}
+          />
+        </StyledQuillWrapper>
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Treatment plan')}:</Typography>
+        <StyledQuillWrapper>
+          <ReactQuill
+            name="treatment_plan_medical_history"
+            ref={reactQuillRef}
+            style={{ width: "100%" }}
+            id={`treatment_plan_medical_history`}
+            value={medicalHistory?.treatment_plan_medical_history}
+            onChange={(val) => {
+              handleChange(val, 'treatment_plan_medical_history');
             }}
             readOnly={disabledStatus}
             modules={modules}

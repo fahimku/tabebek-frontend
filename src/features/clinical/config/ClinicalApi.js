@@ -898,3 +898,16 @@ export const getPrintMedicalRecord = createAsyncThunk('clinical/GetPrintMedicalR
 
   return result;
 });
+
+export const GetPreviousAllSoapNotes = createAsyncThunk('clinical/GetPreviousAllSoapNotes', async (body) => {
+  let result = await apiInstance
+    .post(`previous-all-soap-history`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

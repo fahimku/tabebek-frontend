@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Grid, Typography } from '@mui/material';
+import { Button, Grid, Typography, IconButton, Box } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,6 +10,9 @@ import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import ReactQuill from 'react-quill';
 // import { SpeechToText } from 'src/components/speech-to-text';
 import styled from "styled-components";
+import { Add, Cached } from '@mui/icons-material';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import AddPrevoiusSoapNote from './AddPrevoiusSoapNote';
 
 const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -21,10 +24,10 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
+  const [addSoapModal, setAddSoapModal] = useState(false);
   const [sectionType, setSectionType] = useState('');
 
   const reactQuillRef = useRef(null);
-
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -51,6 +54,8 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
       });
   }, []);
 
+  console.log(soapNoteObj,"soapNoteObj");
+  
   const handleChange = (newValue, name) => {
     setIsDraft(true);
     dispatch(
@@ -107,16 +112,39 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
     ],
   };
 
+  const refreshSoapNotes = () => {
+    handleChange(undefined, 'objective_soap');
+    handleChange(undefined, 'plan_soap');
+    handleChange(undefined, 'assessment_soap');
+    handleChange(undefined, 'subjective_soap');
+  };
+
+  const addSoapNotes = () => {
+    setAddSoapModal(true)
+  };
+
+  const handleClose = () => {
+    setAddSoapModal(false)
+  };
+
+
   const mainContent = (
+    <>
     <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
 
       </Grid> */}
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <IconButton onClick={() => addSoapNotes()} sx={itemStyle}>
+          <Add />
+        </IconButton>
         <Button size="small" variant="outlined" onClick={copyPrevious}>
           {t('copy_previous')}
         </Button>
+        <IconButton onClick={() => refreshSoapNotes()} sx={itemStyle}>
+          <Cached />
+        </IconButton>
       </Grid>
 
       <Grid item xs={12} md={6}>
@@ -244,6 +272,16 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
     </Grid>
+
+     {addSoapModal && <MuiSideModal
+        open={addSoapModal}
+        title="Soap Notes History"
+        close={handleClose}
+      >
+        <AddPrevoiusSoapNote/>      
+      </MuiSideModal>
+      }
+      </>
   );
 
   return loading ? <MedicalHistorySkeleton /> : mainContent;
@@ -277,3 +315,8 @@ const StyledQuillWrapper = styled.div`
   }
 
 `;
+
+const itemStyle = {
+  backgroundColor: (t) => t.palette.grey[300],
+  mx: '3px',
+};

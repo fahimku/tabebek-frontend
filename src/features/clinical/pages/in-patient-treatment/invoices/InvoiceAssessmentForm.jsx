@@ -225,7 +225,7 @@ export default function InvoiceAssessmentForm({
           {/* {updatedData?.template_information?.attach_diagnosis && <>Ahmed</>} */}
           {updatedData?.map((template) => (
             <>
-              {template?.template_information?.attach_diagnosis && <DiagnosisPatientForm view={true} templateData={template} />}
+              {/* {template?.template_information?.attach_diagnosis && <DiagnosisPatientForm view={true} templateData={template} />} */}
               <DynamicFieldPrint templateData={template} content={template?.content} isShowNotes={template?.template_information?.print_added_notes} />
             </>
           ))}

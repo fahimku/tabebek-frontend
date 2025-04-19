@@ -51,6 +51,7 @@ export const newConFrmTempQstObj = () => ({
   alignmentRdoOrChbx: 'horizontal',
   alignmentRdoOrChbxClmns: 3,
   matrixType: 'checkbox',
+  matrixFirstRowName: "",
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -142,6 +143,7 @@ export const newTempQstObj = () => ({
   isAttachBodyChart: false,
   bodyCharts: [],
   matrixType: 'checkbox',
+  matrixFirstRowName: "",
   matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   gridColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
@@ -487,8 +489,6 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       });
     });
   };
-
-  console.log(sectionContent, 'sectionContent');
 
   const handleSubmitForm = (data) => {
     var qCount = 0;

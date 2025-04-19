@@ -189,9 +189,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
     const columns = question?.alignmentRdoOrChbxClmns || 1;
     const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
 
-    if (isShowNotes && (!question.questionAns && (!question.longText || question.longText === "<p><br></p>"))) {
+    const isAnswerEmpty = language === 'english'
+    ? !question.questionAns
+    : !question.questionAnsArabic;  
+    
+    const isLongTextEmpty = language === 'english'
+    ? (!question.longText || question.longText === '<p><br></p>')
+    : (!question.longTextArabic || question.longTextArabic === '<p class="ql-align-right"><br></p>' || question.longTextArabic === '<p><br></p>');
+
+    // if (isShowNotes && (isAnswerEmpty && (!question.longText || question.longText === "<p><br></p>"))) {
+    if (isShowNotes && isAnswerEmpty && isLongTextEmpty) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
-    }    
+    }  
+
     return (
       <React.Fragment key={question.id}>
         {question.type === 'section' ? (
@@ -2320,7 +2330,23 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Table style={tableStyles}>
                         <TableHead>
                           <TableRow>
-                            <TableCell style={cellStyles}></TableCell>
+                            <TableCell style={cellStyles}>
+                            {question.matrixType === 'text' ? (
+                                <Typography
+                                  component="p"
+                                  sx={{
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word',
+                                    textAlign: 'left',
+                                    padding: '4px',
+                                  }}
+                                >
+                                  {question?.matrixFirstRowName || ""}
+                                </Typography>
+                            ) : (
+                              ""
+                            )}
+                            </TableCell>
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
                                 <TableCell key={colIndex} style={cellStyles} sx={{ textAlign: 'center' }}>
