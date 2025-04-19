@@ -2330,7 +2330,23 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Table style={tableStyles}>
                         <TableHead>
                           <TableRow>
-                            <TableCell style={cellStyles}></TableCell>
+                            <TableCell style={cellStyles}>
+                            {question.matrixType === 'text' ? (
+                                <Typography
+                                  component="p"
+                                  sx={{
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word',
+                                    textAlign: 'left',
+                                    padding: '4px',
+                                  }}
+                                >
+                                  {question?.matrixFirstRowName || ""}
+                                </Typography>
+                            ) : (
+                              ""
+                            )}
+                            </TableCell>
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
                                 <TableCell key={colIndex} style={cellStyles} sx={{ textAlign: 'center' }}>

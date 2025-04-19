@@ -722,6 +722,42 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
   };
 
+  const handleRowNameChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    $merge: language === "english"
+                      ? { matrixFirstRowName: value }
+                      : { matrixFirstRowName: value },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                $merge: language === "english"
+                  ? { matrixFirstRowName: value }
+                  : { matrixFirstRowName: value },
+              },
+            },
+          },
+        });
+      }
+    });
+  };
+
   const handleMatrixRowNameChange = (sectionIndex, subSectionIndex, questionIndex, rowId, newValue) => {
     setSectionContent((prevCards) => {
       const sections = prevCards?.sections || prevCards;
@@ -3399,7 +3435,35 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
                       <Table style={tableStyles}>
                         <TableHead>
                           <TableRow>
-                            <TableCell style={cellStyles}></TableCell>
+                            <TableCell style={cellStyles}>
+                              {question.matrixType === 'text' ?
+                                <TextField
+                                  size="small"
+                                  variant="standard"
+                                  multiline
+                                  fullWidth
+                                  value={question?.matrixFirstRowName || ""}
+                                  onChange={(e) =>
+                                    handleRowNameChange(e.target.value, sectionIndex, subSectionIndex, questionIndex, "english")
+                                  }
+                                  InputProps={{
+                                    disableUnderline: true,
+                                    style: {
+                                      textAlign: 'center',
+                                      padding: 0,
+                                    },
+                                  }}
+                                  sx={{
+                                    '& .MuiInputBase-root': {
+                                      padding: 0,
+                                      // fontSize: '14px',
+                                    },
+                                  }}
+                                />
+                                : 
+                                ""
+                              }
+                            </TableCell>
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
                                 <TableCell key={colIndex} style={cellStyles} sx={{ textAlign: "center" }}>

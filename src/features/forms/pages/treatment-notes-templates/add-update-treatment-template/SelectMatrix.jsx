@@ -166,6 +166,18 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
     });
   };
 
+  const handleRowNameChange = (rowIndex, value) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        [index]: {
+          $merge: {
+            matrixFirstRowName: rowIndex === 0 ? value : prevCards[index].matrixFirstRowName,
+          },
+        },
+      });
+    });
+  };
+
   const handleRowTitleChange = (rowId, value) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -239,7 +251,20 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
         <TableHead>
           <TableRow>
             {/* Static First Column */}
-            <TableCell style={cellStyles}></TableCell>
+            {/* <TableCell style={cellStyles}></TableCell> */}
+            <TableCell style={cellStyles}>
+            {questionCard.matrixType === 'text' ?
+            <TextField
+                value={questionCard?.matrixFirstRowName || ""}
+                onChange={(e) => handleRowNameChange(0, e.target.value)}
+                variant="outlined"
+                size="small"
+                style={{ width: '90%', margin: "0 10px" }}
+              />
+              : 
+              ""
+            }
+            </TableCell>
             {/* Editable Column Headers */}
             {questionCard?.matrixColumnsArr &&
               questionCard?.matrixColumnsArr.map((col, colIndex) => (
