@@ -105,7 +105,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
             </>
           )}
 
-          {selectedItem.status === 'Approved' && (
+          {selectedItem.status !== 'Draft' && (
             <>
               {customers?.edit && (
                 <MenuItem onClick={() => handleView()}>
@@ -125,7 +125,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
               <ListItemText> Print</ListItemText>
             </MenuItem>
           )}
-          {selectedItem?.status !== "Approved" && (
+          {selectedItem?.status === "Draft" && (
             <MenuItem onClick={() => handleDelete()}>
               <ListItemIcon>
                 <DeleteIcon fontSize="small" />

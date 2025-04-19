@@ -32,7 +32,7 @@ export const GetProductsRequstQuotation = createAsyncThunk(
   'requestQuotation/GetProductsRequstQuotation',
   async (body) => {
     let result = await apiInstance
-      .post('search-product', body)
+      .post('find-product', body)
       .then((response) => {
         return response;
       })
@@ -64,7 +64,7 @@ export const AddProductItemRequestQuotation = createAsyncThunk(
   'requestQuotation/AddProductItemRequestQuotation',
   async (id) => {
     let result = await apiInstance
-      .get(`view-search-product/${id}`)
+      .get(`view-find-product/${id}`)
       .then((response) => {
         return response;
       })
@@ -78,7 +78,7 @@ export const AddProductMaterialRequestQuotation = createAsyncThunk(
   'requestQuotation/AddProductMaterialRequestQuotation',
   async (id) => {
     let result = await apiInstance
-      .get(`view-material-request/${id}`)
+      .get(`material-request-item/${id}`)
       .then((response) => {
         return response;
       })

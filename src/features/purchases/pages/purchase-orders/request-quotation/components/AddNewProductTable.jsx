@@ -8,6 +8,7 @@ import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { toast } from 'react-toastify';
 
 const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMaterialModal }) => {
 
@@ -59,9 +60,14 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
 
     const handleAddProductsMaterial = (row) => {
         console.log(row);
-        dispatch(AddProductItemRequestQuotation(row?.id))
-        setIsDraft(true);
-        setOpenProductMaterialModal(false);
+        dispatch(AddProductItemRequestQuotation(row?.id)).unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            toast.success("Item added successfully")
+              setIsDraft(true);
+            }
+          })
+        // setOpenProductMaterialModal(false);
     }
 
 
@@ -71,11 +77,11 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             name: "#",
             sortable: false,
             omit: false,
-            selector: (row) => `PRDT - ${row?.product_code}` || "-",
+            selector: (row) => `Item - ${row?.product_code}` || "-",
             width: "6rem"
         },
         {
-            name: "Product Name",
+            name: "Item Name",
             sortable: false,
             omit: false,
             selector: (row) => `${row?.product_name ?? "-"}` || "-"
@@ -84,7 +90,7 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             name: "Unit Type",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.unit_type ?? "-"}` || "-"
+            selector: (row) => `${row?.unit_type_information?.representation ?? "-"}` || "-"
         },
         {
             name: "Sfda Code",

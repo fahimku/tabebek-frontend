@@ -19,7 +19,7 @@ const AddProductMaterialRequest = ({ open, title, setValue: setvalue, setOpenPro
 
     const tabs = [
         {
-            label: t('Products'),
+            label: t('items'),
             TabPanel: <AddNewProductTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,
         },
         {
