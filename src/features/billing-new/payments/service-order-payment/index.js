@@ -89,6 +89,7 @@ const AddUpdateServiceOrderPayment = () => {
     unAllowcated_amt: 0,
     diff_amt: 0,
   });
+  console.log({ paymentGEList });
 
   const handlePatientAdvnaceAmt = (pId) => {
     const body = {
@@ -102,8 +103,6 @@ const AddUpdateServiceOrderPayment = () => {
         setLoading(false);
       });
   };
-
-  console.log(tableData);
 
   const GetSinglePaymentWithId = (id) => {
     dispatch(handlePaymentReset());
@@ -151,15 +150,15 @@ const AddUpdateServiceOrderPayment = () => {
             if (accountData?.success) {
               const ledgerEntries =
                 dObj?.general_ledger?.ledger?.map((entry, index) => {
-                  const account = accountData.data.find((acc) => acc.id === entry.account_id);
+                  const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
                   return {
-                    id: entry.id,
-                    ref_index: entry.party_type === 'Customer' ? 9999 : index,
+                    id: entry?.id,
+                    ref_index: entry?.party_type === 'Customer' ? 9999 : index,
                     account_id: account,
-                    debit: entry.debit,
-                    credit: entry.credit,
-                    balance: entry.balance,
-                    reference_id: entry.reference_id,
+                    debit: entry?.debit,
+                    credit: entry?.credit,
+                    balance: entry?.balance,
+                    reference_id: entry?.reference_id,
                   };
                 }) || [];
 
@@ -522,7 +521,8 @@ const AddUpdateServiceOrderPayment = () => {
       return i.mode_of_payment?.type;
     });
 
-    paymentGEList?.map((i) => {
+    paymentGEList?.map((i, index) => {
+      var lgArr = singleSOPaymentObj?.general_ledger?.ledger;
       var paryId = '';
       var partyType = '';
       var referenceSec = '';
@@ -543,7 +543,7 @@ const AddUpdateServiceOrderPayment = () => {
         referenceId = i?.reference_id;
       }
       jlArr.push({
-        id: i?.id || '',
+        id: id ? lgArr[index]?.id : '',
         reference_id: referenceId, // payment method id
         reference_section: referenceSec,
         against_voucher_type: 'Service Order',
@@ -557,7 +557,7 @@ const AddUpdateServiceOrderPayment = () => {
       });
     });
     var DefaultReceiveAcc = paymentGEList?.find((i) => i?.ref_index === 9999);
-    console.log({ jlArr, singleSOPaymentObj });
+    // console.log({ jlArr, singleSOPaymentObj });
     // return;
 
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
@@ -619,6 +619,7 @@ const AddUpdateServiceOrderPayment = () => {
           customer_advance_account: '',
           customer_receivable_account: DefaultReceiveAcc?.account_id?.id,
           general_ledger: {
+            id: id ? singleSOPaymentObj?.general_ledger?.id : '',
             uuid: id ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
             ledger: jlArr,
           },
