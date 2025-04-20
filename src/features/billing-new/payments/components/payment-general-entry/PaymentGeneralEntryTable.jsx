@@ -74,6 +74,12 @@ const PaymentGeneralEntryTable = ({ dataList }) => {
       maxWidth: '2rem',
       selector: (_, index) => `${index + 1}.` || '-',
     },
+    // {
+    //   name: 'Mode',
+    //   sortable: false,
+    //   maxWidth: '2rem',
+    //   selector: (row) => row?.reference_id || '-',
+    // },
     {
       name: 'Account',
       sortable: false,
@@ -117,6 +123,7 @@ const PaymentGeneralEntryTable = ({ dataList }) => {
         subHeaderWrap
         fixedHeader
         highlightOnHover
+        dense
         pointerOnHover
         customStyles={customStyles}
       />

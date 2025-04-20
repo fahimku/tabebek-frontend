@@ -203,8 +203,8 @@ export default function InvoiceVisitSummary({
     clinical_consent_forms,
   } = roleHasPermissionList;
 
-  console.log(printData,"printData");
-  
+  console.log(printData, 'printData');
+
   const arrCmpnt = [
     {
       component: (
@@ -260,7 +260,8 @@ export default function InvoiceVisitSummary({
             chief_complaint_medical_history: printData?.medical_history?.chief_complaint_medical_history?.title,
             patient_history_medical_history: printData?.medical_history?.patient_history_medical_history?.title,
             patient_illness_medical_history: printData?.medical_history?.patient_illness_medical_history?.title,
-            physical_examination_medical_history: printData?.medical_history?.physical_examination_medical_history?.title,
+            physical_examination_medical_history:
+              printData?.medical_history?.physical_examination_medical_history?.title,
             treatment_plan_medical_history: printData?.medical_history?.treatment_plan_medical_history?.title,
           }}
           isPrintAll={true}

@@ -24,6 +24,7 @@ const SONewPaymentMode = ({ handleAdded }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
   var isReceiptPath = location?.pathname?.split('/')[1];
+  // console.log({ SOPaymentModeJson });F
 
   const [paymentModeList, setPaymentModeList] = useState([]);
 
@@ -63,27 +64,18 @@ const SONewPaymentMode = ({ handleAdded }) => {
     if (name == 'mode_of_payment') {
       dispatch(
         handlePaymentGE({
-          name,
+          name: 'mode_of_payment',
           index,
           newValue,
         })
       );
-      if (SOPaymentModeJson[index]?.mode_of_payment?.account_id) {
-        dispatch(
-          handlePaymentGE({
-            name: 'amount',
-            index,
-            newValue: SOPaymentModeJson[index]?.amount || 0,
-          })
-        );
-      }
     }
   };
 
   const handleMouseOut = (name, newValue, index) => {
     dispatch(
       handlePaymentGE({
-        name,
+        name: 'mode_of_payment',
         index,
         newValue,
       })
