@@ -19,7 +19,7 @@ const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = portalNewServer;
+const workingdirectory = localWorking;
 
 const getSideImage = () => {
   var development = '';
@@ -43,7 +43,7 @@ const getSideImage = () => {
     development = myopanel;
   } else if (location === 'https://eradah.tabebek.com') {
     development = eradah;
-  } else if (location === 'https://demo.tabebek.com') {
+  } else if (location === 'https://demo.tabebek.info') {
     development = portalNewServer;
   } else {
     development = workingdirectory;
