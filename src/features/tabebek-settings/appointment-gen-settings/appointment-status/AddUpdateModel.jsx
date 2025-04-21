@@ -250,8 +250,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
             <MuiCheckBox
-              name="is_consumed "
-              label={t(' Bulk Appt. Consumed')}
+              name="is_consumed"
+              label={t('Bulk Appt. Consumed')}
               // changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
               rules={{

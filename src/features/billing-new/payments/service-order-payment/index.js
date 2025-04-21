@@ -515,6 +515,11 @@ const AddUpdateServiceOrderPayment = () => {
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
           account_id: i?.mode_of_payment?.account_id,
+          charge_account_id: i?.mode_of_payment?.charge_account_id,
+          tax_id: i?.mode_of_payment?.tax_id,
+          tax_account_id: i?.mode_of_payment?.tax_account_id,
+          apply_charges: i?.mode_of_payment?.apply_charges,
+          charges_type: i?.mode_of_payment?.charges_type,
           amount: parseFloat(i?.amount),
         });
       }

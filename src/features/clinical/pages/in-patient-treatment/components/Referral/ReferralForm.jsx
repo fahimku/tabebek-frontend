@@ -232,6 +232,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             getOptionLabel={(option) => option?.name || ''}
             value={referralObject.staff_id}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionDisabled={(option) => option?.id == SingleAptClinicObj?.staff_id || false}
             disabled={!referralObject.sub_speciality_id}
             onChange={(_, newValue) => {
               handleReferralObjectRdx({ type: 'staff_id', value: newValue });

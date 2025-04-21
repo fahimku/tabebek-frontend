@@ -11,15 +11,13 @@ const childsparkpanel = 'https://childsparkpanel.tabebek.com/public/apiV1/';
 const myopanel = 'https://myopanel.tabebek.com/public/apiV1/';
 const movepanel = 'https://movepanel.tabebek.com/public/apiV1/';
 const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
-
-// const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
-
 const bhcfmspanel = 'https://bhcfmspanel.tabebek.info/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
+const ercpanel = 'https://ercpanel.tabebek.info/apiV1/';
 
-const workingdirectory = portalNewServer;
+const workingdirectory = localWorking;
 
 const getSideImage = () => {
   var development = '';
@@ -43,6 +41,8 @@ const getSideImage = () => {
     development = myopanel;
   } else if (location === 'https://eradah.tabebek.com') {
     development = eradah;
+  } else if (location === 'https://erc.tabebek.com') {
+    development = ercpanel;
   } else if (location === 'https://demo.tabebek.info') {
     development = portalNewServer;
   } else {

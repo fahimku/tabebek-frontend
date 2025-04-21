@@ -28,7 +28,6 @@ import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSl
 import { useSelector } from 'react-redux';
 
 const BulkAttendanceRange = ({ row }) => {
-
   const usedValue = row?.attendance_template_count || 0;
   const totalValue = row?.quantity || 1; // Avoid division by zero
   const ProgressValue = Math.min(Math.max(parseInt((usedValue / totalValue) * 100), 0), 100); // Clamp between 0-100
@@ -81,7 +80,7 @@ export const BulkPrintComp = ({ row }) => {
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const primaryDoctor = logedinBusinessunitList[0]?.setting?.bulk_print_primary_doctor || false;
-  console.log({ primaryDoctor })
+  console.log({ primaryDoctor });
   const dispatch = useDispatch();
   const [printAbleBulk, setPrintAbleBulk] = useState({});
   const handleOpenPreview = useCallback((selectedId) => {
@@ -292,8 +291,9 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
                 navigate(`/patient/update/${row?.patient_id}`);
               }}
             >
-              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
-                } ${row?.patient_information?.family_name || ''} `}
+              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+                row?.patient_information?.middle_name || ''
+              } ${row?.patient_information?.family_name || ''} `}
             </Box>
           </HtmlTooltip>
         );
@@ -372,13 +372,13 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
       name: 'Total count',
       sortable: false,
       omit: false,
-      selector: (row) => row?.bulkCount?.total_count || 0,
+      selector: (row) => row?.total_count || 0,
     },
     {
       name: 'Consumed count',
       sortable: false,
       omit: false,
-      selector: (row) => row?.bulkCount?.consumed_count || 0,
+      selector: (row) => row?.consumed_count || 0,
     },
     {
       name: 'Visited count',
@@ -390,7 +390,7 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
       name: 'Remaining qty',
       sortable: false,
       omit: false,
-      selector: (row) => row?.bulkCount?.remaining_qty || 0,
+      selector: (row) => row?.remaining_qty || 0,
     },
     {
       name: 'Attendance Range',
@@ -473,118 +473,3 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
 };
 
 export default CompletedBulkTable;
-// const tableColums = useMemo(
-//   () => [
-//     {
-//       name: 'Invoice No.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) =>
-//         row?.invoice_information
-//           ? row?.invoice_information?.invoice_number
-//             ? `INV-${row?.invoice_information?.invoice_number}`
-//             : `PR-${row?.invoice_information?.performa_number}`
-//           : '-',
-//     },
-//     {
-//       name: 'Service Order No.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) =>
-//         row?.service_order_information
-//           ? row?.service_order_information?.order_number
-//             ? `SO-${row?.service_order_information?.order_number}`
-//             : `SO-${row?.service_order_information?.draft_number}`
-//           : '-',
-//     },
-//     {
-//       name: 'Date',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => (row?.bulk_created_date ? getDateFormate(new Date(row?.bulk_created_date)) : '-'),
-//     },
-//     {
-//       name: 'Patient',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => (
-//         <Tooltip
-//           placement="left"
-//           title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-//             row?.patient_information?.family_name || ''
-//           } `}
-//         >
-//           <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-//             row?.patient_information?.family_name || ''
-//           } `}</span>
-//         </Tooltip>
-//       ),
-//       // selector: (row) =>
-//       //   `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-//       //     row?.patient_information?.family_name || ''
-//       //   } `,
-//       fixed: true,
-//     },
-//     {
-//       name: 'Code',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.service_information?.code || '-',
-//       fixed: true,
-//     },
-//     {
-//       name: 'Description',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) =>
-//         row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
-//       fixed: true,
-//     },
-//     {
-//       name: 'No. Of Sessions',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.service_information?.no_of_session || '-',
-//     },
-//     {
-//       name: 'qty.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.service_information?.quantity || 0,
-//     },
-//     {
-//       name: 'Credit note qty.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.service_information?.credit_note_qty || 0,
-//     },
-//     {
-//       name: 'total count',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.bulkCount?.total_count || 0,
-//     },
-//     {
-//       name: 'consumed count',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.bulkCount?.consumed_count || 0,
-//     },
-//     {
-//       name: 'remaining qty',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => row?.bulkCount?.remaining_qty || 0,
-//     },
-//     {
-//       name: 'Action',
-//       cell: (row) => (
-//         <>
-//           <BulkPrintComp row={row} />
-//           <ActionComplete selectedItem={row} fetchList={fetchList} />
-//         </>
-//       ),
-//     },
-//   ],
-//   []
-// );

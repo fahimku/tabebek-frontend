@@ -65,19 +65,15 @@ const SONewPaymentMode = ({ handleAdded }) => {
       dispatch(
         handlePaymentGE({
           name: 'mode_of_payment',
-          index,
-          newValue,
         })
       );
     }
   };
 
-  const handleMouseOut = (name, newValue, index) => {
+  const handleMouseOut = () => {
     dispatch(
       handlePaymentGE({
         name: 'mode_of_payment',
-        index,
-        newValue,
       })
     );
   };
@@ -89,6 +85,11 @@ const SONewPaymentMode = ({ handleAdded }) => {
       handleSOPaymentMode({
         check: 'del',
         index,
+      })
+    );
+    dispatch(
+      handlePaymentGE({
+        name: 'mode_of_payment',
       })
     );
   };

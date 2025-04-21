@@ -24,6 +24,7 @@ import SowtImage from '../../assets/images/sowt-logo.png';
 import EarthyImage from '../../assets/images/earthy-logo.png';
 import ChildSparkImage from '../../assets/images/childspark-logo.png';
 import MyoImage from '../../assets/images/myo-logo.png';
+import ercImage from '../../assets/images/erc-logo.jpeg';
 import eradahImage from '../../assets/images/childWillLogo.jpg';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
@@ -73,6 +74,8 @@ const getSideImage = () => {
     imgSource = MyoImage;
   } else if (location === 'https://eradah.tabebek.com') {
     imgSource = SideImage; //eradahImage;
+  } else if (location === 'https://erc.tabebek.com') {
+    imgSource = SideImage; // ercImage;
   } else {
     imgSource = SideImage;
   }
@@ -152,8 +155,8 @@ const SignIn = () => {
 
           if (data?.data?.flag) {
             setOtherSession(true);
-          } else if (data?.data?.two_factor_status === "Active") {
-            navigate("/two-factor-auth")
+          } else if (data?.data?.two_factor_status === 'Active') {
+            navigate('/two-factor-auth');
           } else {
             navigate('/dashboard');
             dispatch(
