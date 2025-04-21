@@ -7,6 +7,7 @@ const initialState = {
   ModeOfPaymentData: null,
   accountsList: [],
   businessUnitsList: [],
+  branchTaxList: [],
 };
 
 const ModeOfPaymentsSlice = createSlice({
@@ -51,6 +52,11 @@ const ModeOfPaymentsSlice = createSlice({
     ['ModeOfPayments/EditPaymentMethod/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.ModeOfPaymentData = data.data;
+      }
+    },
+    ['ModeOfPayments/GetBranchTax/fulfilled']: (state, { payload }) => {
+      if (payload?.status === 200) {
+        state.branchTaxList = payload?.data?.data;
       }
     },
   },

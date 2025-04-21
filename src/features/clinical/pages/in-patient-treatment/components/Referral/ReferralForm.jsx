@@ -101,7 +101,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
 
   const handleReferralObjectRdx = (args) => {
     dispatch(handleReferralObject(args));
-  };  
+  };
 
   const handleSubmitForm = () => {
     if (!referralObject.business_unit_id) {
@@ -133,7 +133,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
       bill_type: SingleAptClinicObj?.patient_type,
       services: services,
       packages: packages,
-      status: "",
+      status: 'Pending',
     };
     dispatch(
       referralObject.id ? UpdateAppointmentReferral({ id: referralObject?.id, ...obj }) : SendAppointmentReferral(obj)

@@ -53,10 +53,10 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     clinical_documents,
     clinical_comments,
     clinical_consent_forms,
-
+    clinical_referral,
     clinical_investigation_module,
     clinical_prescription_medicine_module,
-  } = roleHasPermissionList;  
+  } = roleHasPermissionList;
 
   const patientTreatmentList = [
     {
@@ -186,7 +186,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Referral',
       to: 'referral',
       icon: <Icon icon="healthicons:referral-outline" />,
-      role: userData?.user_settings?.allow_referral ? true : false, // change the permission
+      role: clinical_referral?.view, // change the permission
       // print: <></>,
     },
     {

@@ -185,7 +185,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       staffArr.push({
         staff_id: secItem?.staff_id?.id,
         specialty_id: secItem?.specialty_id?.id,
-        sub_specialty_id: secItem?.sub_specialty_id?.id,
+        sub_specialty_id: secItem?.sub_specialty_id?.id || '',
         type: secItem?.staff_type?.value || '',
       });
       if (secItem?.staff_type?.value === 'primary') {

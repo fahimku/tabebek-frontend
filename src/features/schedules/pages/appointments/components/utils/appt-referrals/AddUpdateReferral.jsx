@@ -1,4 +1,13 @@
-import { AccordionDetails, AccordionSummary, Autocomplete, Box, CircularProgress, Grid, InputAdornment, TextField } from '@mui/material';
+import {
+  AccordionDetails,
+  AccordionSummary,
+  Autocomplete,
+  Box,
+  CircularProgress,
+  Grid,
+  InputAdornment,
+  TextField,
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,7 +27,12 @@ import {
   UpdateAppointmentReferral,
 } from 'src/features/clinical/config/ClinicalApi';
 import { debounceFunc } from 'src/constants/helper';
-import { CalendarReferralPatient, PatientApptSearch, SearchPatientServiceOrder, ViewApptReferral } from '../../../config/AppointmentApi';
+import {
+  CalendarReferralPatient,
+  PatientApptSearch,
+  SearchPatientServiceOrder,
+  ViewApptReferral,
+} from '../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import GoBack from 'src/components/ui/GoBack';
 import {
@@ -52,15 +66,15 @@ const AddUpdateReferral = () => {
       staff_id: '',
       patient_id: '',
       note: '',
-      service_order: "",
-      comment: ""
+      service_order: '',
+      comment: '',
     },
   });
   const { apptReferralObject, activityLogs } = useSelector((state) => state.AppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
-  console.log(apptReferralObject?.apptReferralSingleObject)
+  console.log(apptReferralObject?.apptReferralSingleObject);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [aptLoading, setAptLoading] = useState(false);
@@ -74,22 +88,23 @@ const AddUpdateReferral = () => {
     if (!watch('staff_id')) {
       dispatch(removeReferralServicesAndPackagesApt({ isReset: true }));
     } else {
-      dispatch(SearchPatientServiceOrder({
-        "patient_id": watch("patient_id")?.id,
-        "search": "",
-        "staff_id": watch("staff_id")?.id,
-        "business_unit_id": watch("business_unit_id")?.id,
-        "status": "To Deliver and Bill"
-      })).unwrap().then(({ data }) => {
-        if (data?.success) {
-          setServiceOrderData(data?.data);
-        }
-      })
+      dispatch(
+        SearchPatientServiceOrder({
+          patient_id: watch('patient_id')?.id,
+          search: '',
+          staff_id: watch('staff_id')?.id,
+          business_unit_id: watch('business_unit_id')?.id,
+          status: 'To Deliver and Bill',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setServiceOrderData(data?.data);
+          }
+        });
     }
   }, [watch('staff_id')]);
-
-
-
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -120,7 +135,7 @@ const AddUpdateReferral = () => {
             setValue('sub_speciality_id', data?.data?.sub_speciality_information || '');
             setValue('note', data?.data?.note);
             setValue('patient_id', data?.data?.patient_information);
-            setValue("service_order", data?.data?.service_order);
+            setValue('service_order', data?.data?.service_order);
             // handlePatientSearch();
             handleAptSearch();
             // services: services,
@@ -179,7 +194,7 @@ const AddUpdateReferral = () => {
         PatientApptSearch({
           patient_id: watch('patient_id')?.id,
           search: aptSearchRef.current || '',
-          staff_id: watch("staff_id") || ""
+          staff_id: watch('staff_id') || '',
         })
       )
         .unwrap()
@@ -256,16 +271,16 @@ const AddUpdateReferral = () => {
       appointment_id: watch('appt_id')?.id || '',
       patient_id: watch('patient_id')?.id,
       bill_type: watch('patient_id')?.bill_type,
-      service_order: watch("service_order") || "",
+      service_order: watch('service_order') || '',
       services: services,
       packages: packages,
       from_staff_id: watch('from_staff_id')?.id,
       from_business_unit_id: watch('from_business_unit_id')?.id,
       from_speciality_id: watch('from_speciality_id')?.id || '',
       from_sub_speciality_id: watch('from_sub_speciality_id')?.id || '',
-      ...(id && { activity_log: activityLogs ?? "" }),
+      ...(id && { activity_log: activityLogs ?? '' }),
       status: 'Pending',
-      comment: watch("comment") || ""
+      comment: watch('comment') || '',
     };
     dispatch(id ? UpdateAppointmentReferral({ id, ...obj }) : SendAppointmentReferral(obj))
       .unwrap()
@@ -287,8 +302,9 @@ const AddUpdateReferral = () => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
-      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
+          option?.family_name || ''
+        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   return (
@@ -296,7 +312,11 @@ const AddUpdateReferral = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/appointment-referrals" />
-          {t(id ? (disabledForView ? `View Referral - ${code}` : `Update Referral - ${code}`) : 'Add Referral')}
+          {t(
+            id || disabledForView
+              ? `Referral - ${apptReferralObject?.apptReferralSingleObject?.code || ''}`
+              : 'Referral'
+          )}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -377,13 +397,15 @@ const AddUpdateReferral = () => {
               changehandler={(newValue) => {
                 handleApptData(newValue);
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "Appointment",
-                    newLog: newValue,
-                    updatedBy: userData?.name,
-                    prevValue: ""
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'Appointment',
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: '',
+                    })
+                  );
                 }
               }}
               endIcon={aptLoading && <CircularProgress color="inherit" size={20} />}
@@ -407,13 +429,15 @@ const AddUpdateReferral = () => {
                 setValue('from_staff_id', '');
                 dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "Businees Unit",
-                    newLog: newValue?.name,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.business_unit_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'Businees Unit',
+                      newLog: newValue?.name,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.business_unit_information?.name,
+                    })
+                  );
                 }
                 handleSpOpen(newValue);
               }}
@@ -448,13 +472,15 @@ const AddUpdateReferral = () => {
                   handleDoctor(newValue, 'from');
                 }
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "From Speciality ",
-                    newLog: newValue?.name,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.from_speciality_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'From Speciality ',
+                      newLog: newValue?.name,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.from_speciality_information?.name,
+                    })
+                  );
                 }
               }}
               renderInput={(params) => (
@@ -476,13 +502,15 @@ const AddUpdateReferral = () => {
                 setValue('from_staff_id', newValue);
                 dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "From Staff ",
-                    newLog: newValue?.name,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.from_staff_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'From Staff ',
+                      newLog: newValue?.name,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.from_staff_information?.name,
+                    })
+                  );
                 }
               }}
               renderInput={(params) => (
@@ -515,13 +543,15 @@ const AddUpdateReferral = () => {
                 setValue('staff_id', '');
                 dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "From Staff ",
-                    newLog: newValue?.name,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.from_speciality_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'From Staff ',
+                      newLog: newValue?.name,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.from_speciality_information?.name,
+                    })
+                  );
                 }
                 handleSpOpen(newValue);
               }}
@@ -556,13 +586,15 @@ const AddUpdateReferral = () => {
                   handleDoctor(newValue, 'To');
                 }
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "From Staff ",
-                    newLog: newValue,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.sub_speciality_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'From Staff ',
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.sub_speciality_information?.name,
+                    })
+                  );
                 }
               }}
               renderInput={(params) => (
@@ -584,13 +616,15 @@ const AddUpdateReferral = () => {
                 setValue('staff_id', newValue);
                 dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "From Staff ",
-                    newLog: newValue,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.to_staff_information?.name
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'From Staff ',
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.to_staff_information?.name,
+                    })
+                  );
                 }
               }}
               renderInput={(params) => (
@@ -613,17 +647,19 @@ const AddUpdateReferral = () => {
               getOptionLabel={(option) => option?.name || ''}
               value={watch('service_order')}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              disabled={!watch('patient_id') || watch("appt_id")}
+              disabled={!watch('patient_id') || watch('appt_id')}
               onChange={(_, newValue) => {
                 setValue('service_order', newValue);
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "Service Order ",
-                    newLog: newValue,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.service_order || ""
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'Service Order ',
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.service_order || '',
+                    })
+                  );
                 }
               }}
               renderInput={(params) => (
@@ -646,13 +682,15 @@ const AddUpdateReferral = () => {
               control={control}
               changehandler={(newValue) => {
                 if (id) {
-                  dispatch(handleReferralsLogs({
-                    check: "addUpdate",
-                    id: "Note",
-                    newLog: newValue,
-                    updatedBy: userData?.name,
-                    prevValue: apptReferralObject?.apptReferralObject?.Note
-                  }))
+                  dispatch(
+                    handleReferralsLogs({
+                      check: 'addUpdate',
+                      id: 'Note',
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: apptReferralObject?.apptReferralObject?.Note,
+                    })
+                  );
                 }
               }}
               rows={3.4}
@@ -695,7 +733,7 @@ const AddUpdateReferral = () => {
             </Grid>
           )}
         </Grid>
-        <Grid item xs={12} marginTop sx={{ mt: 2 }} >
+        <Grid item xs={12} marginTop sx={{ mt: 2 }}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
               <HeadTitle>Comments & Logs</HeadTitle>
@@ -708,13 +746,15 @@ const AddUpdateReferral = () => {
                 multiline={true}
                 changehandler={(newValue) => {
                   if (id) {
-                    dispatch(handleReferralsLogs({
-                      check: "addUpdate",
-                      id: "comment ",
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue: ""
-                    }))
+                    dispatch(
+                      handleReferralsLogs({
+                        check: 'addUpdate',
+                        id: 'comment ',
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: '',
+                      })
+                    );
                   }
                 }}
                 control={control}
@@ -722,10 +762,11 @@ const AddUpdateReferral = () => {
                   required: false,
                 }}
               />
-              {id && apptReferralObject?.apptReferralSingleObject?.log?.length > 0 && <Box>
-                <ApptReferralsLogs logsData={apptReferralObject?.apptReferralSingleObject?.log} />
-              </Box>}
-
+              {id && apptReferralObject?.apptReferralSingleObject?.log?.length > 0 && (
+                <Box>
+                  <ApptReferralsLogs logsData={apptReferralObject?.apptReferralSingleObject?.log} />
+                </Box>
+              )}
             </AccordionDetails>
           </AccordionStyle>
         </Grid>
