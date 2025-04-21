@@ -42,7 +42,9 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "#",
             sortable: false,
             omit: false,
-            selector: (row, index) => `${row?.type === "Material Request Product" ? `MR - ${index + 1}` : `Item - ${index + 1}`}`,
+            selector: (row, index) => row?.reference_information
+            ? `${row?.type === "Material Request Product" ? `MR - ${row?.reference_information?.material_code}` : `Item - ${row?.reference_information?.product_code}`}`
+            : `${row?.type === "Material Request Product" ? `MR - ${row?.material_code}` : `Item - ${row?.product_code}`}`,
             width: "6rem"
         },
 
@@ -51,7 +53,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                return row?.product_name ?? `${row?.product_code} - ${row?.product_name}` ?? "-"
+                return row?.reference_information?.product_name ? `${row?.reference_information?.product_code} - ${row?.reference_information?.product_name}`:  row?.product_name ? `${row?.product_code} - ${row?.product_name}` : "-"
             }
         },
         {

@@ -77,7 +77,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           reference_section: "",
           material_request_id: "",
           material_request_item_id: "",
-          reference_section: "",
           required_by: "",
           quantity: 0,
           target_warehouse_id: "",
@@ -91,6 +90,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     control,
     name: 'items',
   });
+
 
   useEffect(() => {
     setOriginalData(productsMaterialAdded);
@@ -148,8 +148,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     }
   }, [id]);
 
-  console.log(watch("items"))
-
   useEffect(() => {
     productsMaterialAdded?.map((item, index) => {
       if (item?.type !== "Product") {
@@ -157,35 +155,36 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         setValue(`items[${index}].unit_of_measure_id`, item?.type !== "Product" && item?.unit_of_measure_infromation);
         setValue(`items[${index}].required_by`, item?.type !== "Product" && item?.required_by ? item.required_by : "");
         setValue(`items[${index}].price`, item?.type !== "Product" && item?.price !== null ? item.price : 0);
+      } else {
+        setValue(`items[${index}].unit_of_measure_id`, item?.unit_of_measure_infromation || item?.unit_type_information || "");
+        setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information || "");
+        setValue(`items[${index}].required_by`, watch('required_by') || "");
+        setValue(`items[${index}].price`, item.price|| 0);
+        setValue(`items[${index}].product_id`, item?.product_id || '');
       }
     })
   }, [productsMaterialAdded?.length])
 
 
-  console.log({
-    productsMaterialAdded
-  })
-
-
   const handleAddNewItems = () => {
     const businessUnitId = watch("business_unit_id"); // Get business unit ID
     const items = watch("items") || []; // Watch items array
-    const allFieldsFilled = items.every((item, index) => {
-      return (
-        productsMaterialAdded[index]?.quantity > 0 &&
-        item.target_warehouse_id &&
-        item.unit_of_measure_id
-      );
-    });
-    if (!businessUnitId) {
-      toast.warn("Please, select a business unit first.");
-      return;
-    }
+    // const allFieldsFilled = items.every((item, index) => {
+    //   return (
+    //     productsMaterialAdded[index]?.quantity > 0 &&
+    //     item.target_warehouse_id &&
+    //     item.unit_of_measure_id
+    //   );
+    // });
+    // if (!businessUnitId) {
+    //   toast.warn("Please, select a business unit first.");
+    //   return;
+    // }
 
-    if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
-      toast.warn("Please, fill all fields in the items.");
-      return;
-    }
+    // if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
+    //   toast.warn("Please, fill all fields in the items.");
+    //   return;
+    // }
 
     setOpenProductMaterialModal(true);
   };
@@ -202,6 +201,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
 
     const businessUnitId = watch("business_unit_id"); // Get business unit ID
     const items = watch("items") || []; // Watch items array
+
     const allFieldsFilled = items.every((item, index) => {
       return (
         productsMaterialAdded[index]?.quantity > 0 &&
@@ -213,7 +213,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       toast.warn("Please, select a business unit first.");
       return;
     }
-
+  
     if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
       toast.warn("Please, fill all fields in the items.");
       return;
@@ -238,20 +238,20 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           product_id: item?.product_id ? item?.product_id :
             (productsMaterialAdded[index]?.type === "Product"
               ? productsMaterialAdded[index]?.id
-              : productsMaterialAdded[index]?.reference_information?.id),
+              : productsMaterialAdded[index]?.product_id),
           material_request_id: item?.material_request_id || productsMaterialAdded[index].material_id || "",
           material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
           reference_section: item?.type || productsMaterialAdded[index].type,
           required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
-          quantity: productsMaterialAdded[index].quantity || "",
+          quantity: productsMaterialAdded[index].quantity || watch(`items[${index}`).quantity || "",
           target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
-          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? item?.unit_of_measure_id?.id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.id,
-          price: productsMaterialAdded[index].price || ""
+          unit_of_measure_id: item.unit_type_information?.id ?? watch(`items[${index}].unit_of_measure_id`)?.id,
+          price: productsMaterialAdded[index].price || watch(`items[${index}`).price || ""
         }))
       },
 
     };
-
+    
 
     dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
       .unwrap()

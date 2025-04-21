@@ -60,7 +60,7 @@ const AddUpdateRequestQuotation = ({ isViewOnly }) => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/request-for-quotation" />
-            {id ? singleRequestQuotation?.status !== "Draft" ? t("Request For Qoutation"): t('Update Request For Qoutation') : t('Add Request For Qoutation')}
+            {id ? singleRequestQuotation?.status !== "Draft" ? t("Request For Quotation"): t('Update Request For Quotation') : t('Add Request For Quotation')}
             <Box sx={{ ml: 1 }}>{handleReqForQoutStatus(  id ? singleRequestQuotation?.status : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>

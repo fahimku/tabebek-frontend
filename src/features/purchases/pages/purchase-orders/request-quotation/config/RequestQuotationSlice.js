@@ -118,7 +118,9 @@ const RequestQuotationSlice = createSlice({
     ['requestQuotation/AddProductItemRequestQuotation/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200 && data?.data) {
         const existingItemIndex = state.productsMaterialAdded.findIndex(
-          (item) => item.product_name === data.data.product_name && item.type === 'Product'
+          (item) => {
+            return (item.product_name === data.data.product_name || item?.reference_information?.product_name === data.data?.product_name) && item.type === 'Product'
+          }
         );
 
         if (existingItemIndex !== -1) {
@@ -145,21 +147,23 @@ const RequestQuotationSlice = createSlice({
         data.data.forEach((newItem) => {
           // Find an existing item that matches both `id` and `type`
           const existingItemIndex = state.productsMaterialAdded.findIndex(
-            (item) => item.id === newItem?.id && item.type === 'Material Request Product'
+            (item) => {
+              return (item.id === newItem?.id || item.material_request_item_id === newItem?.id) && item.type === 'Material Request Product'
+            }
           );
 
           if (existingItemIndex !== -1) {
             // If the item exists, increment its quantity by 1
             state.productsMaterialAdded[existingItemIndex].quantity =
-              +state.productsMaterialAdded[existingItemIndex].quantity + 1;
+              +state.productsMaterialAdded[existingItemIndex].quantity + newItem?.quantity;
           } else {
             // If the item doesn't exist, add it with its existing quantity or default to 1
             state.productsMaterialAdded = [
               ...state.productsMaterialAdded,
               {
                 ...newItem,
-                quantity: 1, // Default quantity is 1
-                product_name: newItem?.reference_information?.product_name,
+                quantity: newItem?.quantity || 1, // Default quantity is 1
+                product_name: newItem?.product_name,
                 type: 'Material Request Product', // Assign the type explicitly,
               },
             ];
@@ -178,7 +182,7 @@ const RequestQuotationSlice = createSlice({
         state.singleRequestQuotation = data?.data;
 
         state.suppliersAdded = data?.data?.vendors?.map((vendor) => vendor.vendor_information) || [];
-
+        
         state.productsMaterialAdded = data?.data?.items.map((item) => ({
           ...item,
           product_id: item?.product_id,
