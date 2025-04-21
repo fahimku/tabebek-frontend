@@ -84,3 +84,13 @@ export const deletePaymentMethod = createAsyncThunk('ModeOfPayments/DeletePaymen
       return error.response;
     });
 });
+
+export const GetBranchTax = createAsyncThunk('ModeOfPayments/GetBranchTax', async () => {
+  return await AsyncInstance.get('business-unit-tax')
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+});

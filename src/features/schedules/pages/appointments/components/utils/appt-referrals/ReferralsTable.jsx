@@ -1,25 +1,18 @@
-import React, { useCallback, useState, useMemo, useEffect } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Typography, Checkbox, Button, Tooltip } from '@mui/material';
-import i18next from 'i18next';
+import { Box, IconButton, Typography, Button, Tooltip } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-
-import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
-// import { DeleteMultipleService, assignMultipleInventoryService } from '../config/ServicesApi';
-// import ActiveTableAction from './TableAction';
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import RefrralTableAction from './TableAction';
@@ -108,11 +101,11 @@ const ReferralsTable = ({
           navigate(`/patient/update/${row?.patient_id}`);
         }}
       >
-        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
-          } ${row?.patient_information?.family_name || ''}`}
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.middle_name || ''
+        } ${row?.patient_information?.family_name || ''}`}
       </Box>
     );
-
 
     return (
       <Box>
@@ -129,7 +122,6 @@ const ReferralsTable = ({
         >
           {row?.patient_information?.phone || ''}
         </Typography>
-        
       </Box>
     );
   };
@@ -141,18 +133,23 @@ const ReferralsTable = ({
 
   const tableColums = [
     {
-      name: "#",
+      name: '#',
       sortable: false,
-      selector: (row, index) => <Box className="styledLink" onClick={() => {
-        navigate(`update/${row.id}`);
-      }}> REF-{row?.code }</Box>
-  },
+      selector: (row, index) => (
+        <Box
+          className="styledLink"
+          onClick={() => {
+            navigate(`update/${row.id}`);
+          }}
+        >
+          {`REF - ${row?.code}`}
+        </Box>
+      ),
+    },
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => 
-        row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-'
-      ,
+      selector: (row) => (row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-'),
     },
     {
       name: 'Patient',
@@ -160,7 +157,8 @@ const ReferralsTable = ({
       minWidth: '200px',
       cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.middle_name || ''
         } ${row?.patient_information?.family_name || ''}`,
     },
     {

@@ -184,7 +184,7 @@ const AptReferrals = () => {
           setTotalRows(data?.total_rows);
           setLoading(false);
           setData(data?.data);
-        }
+        } 
       });
   };
   const filters = (

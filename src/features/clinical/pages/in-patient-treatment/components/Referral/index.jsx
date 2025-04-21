@@ -16,6 +16,8 @@ import ReferralForm from './ReferralForm';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import moment from 'moment';
+import { handleReqForQoutStatus } from 'src/features/purchases/pages/purchase-orders/request-quotation/components/AddUpdateRequestQuotation';
 
 const Referral = ({ disabledStatus }) => {
   const dispatch = useDispatch();
@@ -34,41 +36,17 @@ const Referral = ({ disabledStatus }) => {
 
   const tableColums = [
     {
-      name: 'Patient',
+      name: '#',
       sortable: false,
-      minWidth: '200px',
-      selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-        '-',
+      selector: (row, index) => `REF - ${row?.code}`,
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      selector: (row) => (row?.referral_date ? moment(row?.referral_date).format('DD-MM-YYYY') : '-'),
       cell: (row) => (
-        <CustomTableCell
-          value={
-            `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-            '-'
-          }
-        />
+        <CustomTableCell value={row?.referral_date ? moment(row?.referral_date).format('DD-MM-YYYY') : '-'} />
       ),
-    },
-    {
-      name: 'Speciality ',
-      sortable: false,
-      minWidth: '200px',
-      selector: (row) => row?.speciality_information?.name || '-',
-      cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
-    },
-    {
-      name: 'Sub Speciality',
-      sortable: false,
-      minWidth: '200px',
-      selector: (row) => row?.sub_speciality_information?.name || '-',
-      cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
-    },
-    {
-      name: 'Practitioner',
-      sortable: false,
-      minWidth: '180px',
-      selector: (row) => row?.to_staff_information?.name || '-',
-      cell: (row) => <CustomTableCell value={row?.to_staff_information?.name || '-'} />,
     },
     {
       name: 'Referred To Business Unit',
@@ -78,17 +56,31 @@ const Referral = ({ disabledStatus }) => {
       cell: (row) => <CustomTableCell value={row?.to_business_unit_information?.name || '-'} />,
     },
     {
-      name: 'Status',
-      sortable: false,
-      selector: (row) => row?.status || '-',
-    },
-    {
-      name: 'Note',
+      name: 'Practitioner',
       sortable: false,
       minWidth: '180px',
-      selector: (row) => row?.note || '-',
-      cell: (row) => <CustomTableCell value={row?.note || '-'} />,
+      selector: (row) => row?.to_staff_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.to_staff_information?.name || '-'} />,
     },
+    {
+      name: 'Speciality',
+      sortable: false,
+      minWidth: '200px',
+      selector: (row) => row?.speciality_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => handleReqForQoutStatus(row?.status || '-'),
+    },
+    // {
+    //   name: 'Note',
+    //   sortable: false,
+    //   minWidth: '180px',
+    //   selector: (row) => row?.note || '-',
+    //   cell: (row) => <CustomTableCell value={row?.note || '-'} />,
+    // },
     {
       name: 'Action',
       cell: (row) => <TableAction selectedItem={row} />,
@@ -122,10 +114,12 @@ const Referral = ({ disabledStatus }) => {
     };
 
     const handleEdit = () => {
-      dispatch(ViewAppointmentReferral(selectedItem.id)).then(() => {
+      dispatch(ViewAppointmentReferral(selectedItem?.id)).then(() => {
         setShowForm(true);
       });
     };
+    // const isDisabled =
+    // SingleAptClinicObj?.appt_status_information?.no_edit || SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
     return (
       <>
@@ -135,13 +129,13 @@ const Referral = ({ disabledStatus }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => handleEdit()}>
+            <MenuItem disabled={selectedItem?.status === 'Approved'} onClick={() => handleEdit()}>
               <ListItemIcon>
                 <EditIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>
               <ListItemText>{t('Edit')}</ListItemText>
             </MenuItem>
-            <MenuItem onClick={() => handleDelete()}>
+            <MenuItem disabled={selectedItem?.status === 'Approved'} onClick={() => handleDelete()}>
               <ListItemIcon>
                 <DeleteIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>
