@@ -15,7 +15,7 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
 
-const DocumentView = ({ setIsDraft }) => {
+const DocumentView = ({ setIsDraft, apptId }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -26,19 +26,20 @@ const DocumentView = ({ setIsDraft }) => {
     SingleAptClinicObj,
     clinic_comment: { title },
     clinicDocuments,
+    ClinicDocumentView,
   } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [titleDocument, setTitleDocument] = useState('');
   const [recordID, setRecordID] = useState('');
-  const { control, reset, watch } = useForm({});
+  const { control, reset, watch } = useForm({});  
 
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     const body = {
-      appointment_id: aptId,
+      appointment_id: apptId,
       patient_id: patientId || '',
       staff_id: SingleAptClinicObj?.staff_id || '',
     };
@@ -92,7 +93,7 @@ const DocumentView = ({ setIsDraft }) => {
         <DataTable
           title={''}
           columns={columns}
-          data={clinicDocuments}
+          data={ClinicDocumentView}
           pagination
           paginationComponent={CustomTablePagination}
           direction="auto"

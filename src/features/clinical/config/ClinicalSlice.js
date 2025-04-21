@@ -146,6 +146,7 @@ const ClinicalSlice = createSlice({
     treatmentSelectedServicesAndPackages: [],
     recordServicesAndPackages: [],
     clinicDocuments: [],
+    ClinicDocumentView: [],
     referralListPrintView: [],
     referralObject: {
       referralServicesAndPackages: [],
@@ -327,6 +328,7 @@ const ClinicalSlice = createSlice({
       state.treatmentSelectedServicesAndPackages = [];
       state.recordServicesAndPackages = [];
       state.clinicDocuments = [];
+      state.ClinicDocumentView = [];
       state.referralObject = {
         referralServicesAndPackages: [],
         speciality_id: null,
@@ -1253,6 +1255,11 @@ const ClinicalSlice = createSlice({
     ['clinical/DeleteClinicDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['clinical/GetClinicDocumentView/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.ClinicDocumentView = data?.data;
       }
     },
     ['clinical/GetClinicDocument/fulfilled']: (state, { payload: { status, data } }) => {

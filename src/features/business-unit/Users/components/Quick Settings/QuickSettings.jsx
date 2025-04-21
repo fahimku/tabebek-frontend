@@ -115,13 +115,13 @@ const QuickSettings = () => {
         setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
         setValue('edit_all_clinic_notes', data?.edit_all_clinic_notes || false);
         setValue('copy_soap_note_same_speciality', data?.copy_soap_note_same_speciality || false);
+        setValue('show_all_clinical_notes', data?.show_all_clinical_notes || false);
         setValue('edit_my_clinic_notes', data?.edit_my_clinic_notes || false);
         setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
         setValue('allow_edit_assesment_forms', data?.allow_edit_assesment_forms || false);
         setValue('allow_delete_assesment_forms', data?.allow_delete_assesment_forms || false);
         setValue('max_discount', data?.max_discount || false);
         setValue("two_factor_status", data?.two_factor_status === "Active" ? true : false);
-        setValue('show_all_clinical_notes', data?.show_all_clinical_notes || false);
         // setValue("two_factor_method", data?.two_factor_method?.value || "email");
     };
 
@@ -873,11 +873,11 @@ const QuickSettings = () => {
                         </BadgeCom>
 
                         <Typography variant="body" >
-                            {t('2FA Authentication?')}
+                            {t('show_all_clinical_notes')}
                         </Typography>
                     </Box>
                     <MuiSwitch
-                        name="two_factor_status"
+                        name="show_all_clinical_notes"
                         control={control}
                         rules={{
                             required: false,
@@ -897,6 +897,25 @@ const QuickSettings = () => {
                     </Box>
                     <MuiSwitch
                         name="copy_soap_note_same_speciality"
+                        control={control}
+                        rules={{
+                            required: false,
+                        }}
+                    />
+                </Grid>
+
+                <Grid item xs={12} md={6} sx={itemStyle}>
+                    <Box sx={childStyle}>
+                        <BadgeCom>
+                            14
+                        </BadgeCom>
+
+                        <Typography variant="body" >
+                            {t('2FA Authentication?')}
+                        </Typography>
+                    </Box>
+                    <MuiSwitch
+                        name="two_factor_status"
                         control={control}
                         rules={{
                             required: false,

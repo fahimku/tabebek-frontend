@@ -55,6 +55,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   }, []);
 
   console.log(soapNoteObj,"soapNoteObj");
+  console.log(SingleAptClinicObj,"SingleAptClinicObj");
   
   const handleChange = (newValue, name) => {
     setIsDraft(true);
@@ -127,6 +128,12 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
     setAddSoapModal(false)
   };
 
+  const handleAdd = (row) => {
+    row?.sop_note.forEach(note => {
+      handleChange(note?.title || '', note?.keyword);
+    });
+    handleClose();
+  };
 
   const mainContent = (
     <>
@@ -278,7 +285,10 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         title="Soap Notes History"
         close={handleClose}
       >
-        <AddPrevoiusSoapNote/>      
+        <AddPrevoiusSoapNote 
+          handleAdd={handleAdd} 
+          show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes} 
+        />      
       </MuiSideModal>
       }
       </>
