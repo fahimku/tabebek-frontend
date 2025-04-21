@@ -78,7 +78,7 @@ const BillsPaymentSlice = createSlice({
             (acc) => acc?.id === item?.mode_of_payment?.charge_account_id
           );
           if (chargeAccount) {
-            const acc2 = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
+            const creditChargeAcc = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
             const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
             var newBalance = Number(cumulativeDebit || 0) + deductAmt;
 
@@ -94,14 +94,39 @@ const BillsPaymentSlice = createSlice({
             const creditEntryAccObj = {
               id: '',
               ref_index: index,
-              account_id: acc2,
+              account_id: creditChargeAcc,
               debit: 0,
               credit: deductAmt,
               balance: newBalance - deductAmt,
               reference_id: item?.mode_of_payment?.id,
             };
-
             glList.push(mainAccObj, creditEntryAccObj);
+            const vatAccount = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.tax_account_id);
+            if (vatAccount) {
+              const creditVatAcc = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
+              var vatpercent = Number(item?.mode_of_payment?.tax_information?.precentage || 0);
+              var deductedVat = (deductAmt / 100) * vatpercent;
+              var newBalance = Number(cumulativeDebit || 0) + deductedVat;
+              const vatAccObj = {
+                id: '',
+                ref_index: index,
+                account_id: vatAccount,
+                debit: deductedVat,
+                credit: 0,
+                balance: newBalance,
+                reference_id: item?.mode_of_payment?.id,
+              };
+              const creditVatAccObj = {
+                id: '',
+                ref_index: index,
+                account_id: creditVatAcc,
+                debit: 0,
+                credit: deductedVat,
+                balance: newBalance - deductedVat,
+                reference_id: item?.mode_of_payment?.id,
+              };
+              glList.push(vatAccObj, creditVatAccObj);
+            }
           }
         });
 
@@ -402,9 +427,9 @@ const BillsPaymentSlice = createSlice({
         state.SOPaymentModeJson = payload?.newArr;
       } else if (payload.check === 'del') {
         const newArr = arr.filter((_, i) => i !== payload.index);
-        const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
+        // const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
         state.SOPaymentModeJson = newArr;
-        state.paymentGEList = accArr;
+        // state.paymentGEList = accArr;
       } else if (payload.check === 'empty') {
         state.SOPaymentModeJson = [
           {
