@@ -54,7 +54,6 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
       });
   }, []);
 
-  console.log(soapNoteObj,"soapNoteObj");
   console.log(SingleAptClinicObj,"SingleAptClinicObj");
   
   const handleChange = (newValue, name) => {

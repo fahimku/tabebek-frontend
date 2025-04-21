@@ -12,6 +12,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import BadgeCom from 'src/components/shared/BadgeCom';
+import { toast } from 'react-toastify';
 
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -140,8 +141,13 @@ const QuickSettings = () => {
                 });
         }
     }, []);
+
     const handleAddQuickSettings = (data) => {
         console.log({ data });
+        if (data?.two_factor_status && !data?.two_factor_method?.value) {
+            toast.warn("Two Factor Method is required when Two Factor Authentication is Active.");
+            return;
+        }
         const body = {
             user_id: singleUserData?.id || id,
             see_income: data?.see_income,
@@ -202,12 +208,14 @@ const QuickSettings = () => {
         const allChecked = watchedBooleanFields.every(value => value === true);
         setValue('check_all', allChecked);
     }, [watchedBooleanFields, setValue]);
+    
     const handleCheckAll = (e) => {
         const isChecked = e.target.checked;
         booleanFields.forEach(field => {
             setValue(field, isChecked);
         });
     };
+    
     return (
         <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
             <Grid item xs={12}>
