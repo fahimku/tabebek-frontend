@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { Grid, IconButton, Box, Typography } from '@mui/material';
+import { Grid, IconButton, Box, Typography, Autocomplete, TextField } from '@mui/material';
 import i18next, { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,64 +29,53 @@ import {
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import ReactQuill from 'react-quill';
 import styled from "styled-components";
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { getDateFormate } from 'src/constants/helper';
+import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 
 const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { pathname } = useLocation();
-    const aptId = pathname?.split('/')[3];
-    const patientId = pathname?.split('/')[4];
-  const { handleSubmit, control, setValue } = useForm({
+  const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
+  const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
-      // search: '',
-      // classification_id: '',
-      // sub_classification_id: '',
+      staff_id: '',
+      start_date: '',
+      end_date: '',
+      appointment_number: '',
     },
   });
+
+  console.log(watch(),"watch");
   
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+    const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   
-  console.log(show_all_clinical_notes,"show_all_clinical_notes");
-
   const [list, setList] = useState([]);
   const [displayData, setDisplayData] = useState([]);
-  const [Classff, setClassff] = useState([]);
-  const [subClassff, setSubClassff] = useState([]);
 
   const body = {
     buId: logedinBusinessunitList[0]?.id,
     obj: {
-      // search: '',
-      // classification_id: '',
-      // sub_classification_id: '',
-
-      // practitioner_id: referralObject?.staff_id?.id || '',
       patient_id: patientId || "",
       staff_id: show_all_clinical_notes === 1 ? "" : SingleAptClinicObj?.staff_id || "",
       sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
       appointment_id: aptId || "",
       appointment_number:"",
-      start_date:"",
-      end_date:"",
+      start_date: getDateFormate(watch('start_date')) || '',
+      end_date: getDateFormate(watch('end_date')) || '',
       start_point: 0,
       limit: 10000
-  
     },
   };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    // dispatch(GetClassification(logedinBusinessunitList[0]?.id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       setValue('classification_id', null);
-    //       setClassff(data?.data);
-    //     }
-    //   });
     dispatch(GetPreviousAllSoapNotes(body))
       .unwrap()
       .then(({ data }) => {
@@ -95,6 +84,27 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
           setDisplayData(data?.data);
         }
       });
+  }, []);
+
+  useEffect(() => {
+    if (calendarStaffList?.length === 0) {
+      dispatch(CalendarStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const findOne = data?.data?.find((i) => i?.id === userData?.id);
+            // if (findOne?.id) {
+            //   handleDoctorChange([findOne]);
+            //   dispatch(
+            //     handleSearchApptFilters({
+            //       check: 'staff_id',
+            //       value: findOne,
+            //     })
+            //   );
+            // }
+          }
+        });
+    }
   }, []);
 
   const TableApptType = ({ row }) => {
@@ -247,88 +257,158 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
 
   const handleFilter = useCallback(
     (data) => {
-      const newArr = list?.filter((item) => {
-        const isSearchDesc =
-          !data?.search ||
-          (item[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] &&
-            item[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description']
-              .toString()
-              .toLowerCase()
-              .includes(data?.search.toString().toLowerCase())) ||
-          (item?.code && item?.code.toString().toLowerCase().includes(data?.search.toString().toLowerCase()));
-
-        const isClasseff =
-          !data?.classification_id?.classification_id ||
-          (item?.classification_id &&
-            item?.classification_id.toString().toLowerCase() ===
-              data?.classification_id?.classification_id.toString().toLowerCase());
-
-        const isSubClasseff =
-          !data?.sub_classification_id?.id ||
-          (item?.sub_classification_id &&
-            item?.sub_classification_id.toString().toLowerCase() ===
-              data?.sub_classification_id?.id.toString().toLowerCase());
-
-        return isSearchDesc && isClasseff && isSubClasseff;
+      const filterBody = {
+        buId: logedinBusinessunitList[0]?.id,
+        obj: {
+          appointment_number: data?.appointment_number || "",
+          end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : "",
+          start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : "",
+          staff_id: data?.staff_id?.id || "",
+          patient_id: patientId || "",
+          sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
+          appointment_id: aptId || "",
+          start_point: 0,
+          limit: 10000
+        }
+      };
+      dispatch(GetPreviousAllSoapNotes(filterBody))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data);
+          setDisplayData(data?.data);
+        }
       });
-
-      setDisplayData(newArr);
     },
-    [list]
+    []
   );
+
+  const handleStartDate = (newValue) => {
+    setValue('start_date', newValue);
+  };
+
+  const handleEndDate = (newValue) => {
+    setValue('end_date', newValue);
+  };
+
+  const clearFilters = () => {
+      reset();
+
+      const filterBody = {
+        buId: logedinBusinessunitList[0]?.id,
+        obj: {
+          appointment_number: "",
+          end_date: "",
+          start_date: "",
+          staff_id: show_all_clinical_notes === 1 ? "" : SingleAptClinicObj?.staff_id || "",
+          patient_id: patientId || "",
+          sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
+          appointment_id: aptId || "",
+          start_point: 0,
+          limit: 10000
+        }
+      };
+
+      dispatch(GetPreviousAllSoapNotes(filterBody))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data);
+          setDisplayData(data?.data);
+        }
+      });
+    };
+
+    
+  const handleDoctorChange = (newValue) => {
+  console.log(newValue,"newValue");
+  setValue('staff_id', newValue)
+    // dispatch(
+    //   handleSearchApptFilters({
+    //     check: 'staff',
+    //     newValue,
+    //   })
+    // );
+    // if (newValue?.length > 0) {
+    //   handleDocApi(newValue);
+    // } else {
+    //   // handleSp(null);
+    // }
+  };
+
+  const handleAppointmentId = (newValue) => {
+    setValue('appointment_number', newValue)
+  };
 
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
       <Grid item xs={12} md={3}>
+        <Autocomplete
+          size="small"
+          id="staff_id"
+          options={calendarStaffList}
+          getOptionLabel={(option) => option?.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={watch('staff_id') || ''}
+          onChange={(_, data) => { handleDoctorChange(data) }}
+          // inputValue={watch('staff_id')}
+          // onInputChange={(_, value) => setStaff(value)}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              id="staff_id"
+              label={t('practitioner')}
+              placeholder={t('choose')}
+              focused
+              variant="outlined"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
         <MuiTextField
-          name="search"
-          label={t('Search')}
+          name="appointment_number"
           control={control}
+          isRequired={false}
+          label="Appointment ID"
+          // inputValue={searchApptFilterObj?.appointment_id}
+          inputValue={watch('appointment_number') || ""}
+          // handleKeyDown={handleKeyDown}
+          placeholder="123456"
+          changehandler={(newValue) => handleAppointmentId(newValue)}
           rules={{
             required: false,
           }}
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <MuiAutoComplete
-          name="classification_id"
-          label={t('Classification')}
-          control={control}
-          list={Classff}
-          getOptionLabel={(option) => option?.classification_information?.name || ''}
-          changehandler={(data) => {
-            setValue('sub_classification_id', data?.sub_classification[0]);
-            setSubClassff(data?.sub_classification);
-          }}
-          // onOpen={() => {
-          //   
-          //     .unwrap()
-          //     .then(({ data }) => {
-          //       if (data?.success) {
-          //         setValue('classification_id', null);
-          //         setClassff(data?.data);
-          //       }
-          //     });
-          // }}
-          rules={{
-            required: false,
+      <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(date) => {
+            handleStartDate(date);
           }}
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <MuiAutoComplete
-          name="sub_classification_id"
-          label={t('Sub Classification')}
-          control={control}
-          list={subClassff}
-          getOptionLabel={(option) => option.name || ''}
-          rules={{
-            required: false,
-          }}
-        />
+      <CustomDatePicker
+        label={t('Start Date')}
+        selected={watch('end_date')}
+        onChange={(date) => {
+          handleEndDate(date);
+        }}
+      />
       </Grid>
-      <Grid item xs={12} md={2} textAlign="left">
+      <Grid item xs={12} md={3} textAlign="left">
         <MuiSubmitBtn variant="contained" marginLeft="0" text={t('filter')} />
+        <MuiSubmitBtn
+          type="button"
+          marginLeft="5px"
+          // width="5rem"
+          // height="2rem"
+          text={t('Clear')}
+          onClick={() => clearFilters()}
+        />
       </Grid>
     </Grid>
   );
@@ -433,7 +513,8 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
     );
   };
   
-  return (
+  return (<>
+    <Box mb={2}>{filters}</Box>
     <DataTable
       // title={filters}
       columns={tableColums}
@@ -450,6 +531,7 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       pointerOnHover
       customStyles={customStyles}
     />
+    </>
   );
 };
 
@@ -481,3 +563,16 @@ const StyledQuillWrapper = styled.div`
   }
 
 `;
+
+const calendatDocStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
