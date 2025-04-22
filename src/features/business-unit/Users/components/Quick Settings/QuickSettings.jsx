@@ -13,9 +13,8 @@ import { t } from 'i18next';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import BadgeCom from 'src/components/shared/BadgeCom';
 import { toast } from 'react-toastify';
-
-
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+
 const QuickSettings = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
@@ -90,6 +89,7 @@ const QuickSettings = () => {
     const { userData } = useSelector((state) => state.AuthSlice);
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+
     const updateQuickSett = (data) => {
         // console.log({ data })
         const selectedMethod = data?.two_factor_method ? methods.find(m => m.value === data?.two_factor_method) : '';
@@ -125,7 +125,6 @@ const QuickSettings = () => {
         setValue("two_factor_status", data?.two_factor_status === "Active" ? true : false);
         // setValue("two_factor_method", data?.two_factor_method?.value || "email");
     };
-
 
     useEffect(() => {
         if (singleUserData?.id || id) {
@@ -203,18 +202,72 @@ const QuickSettings = () => {
             })
         );
     }, []);
+
     const watchedBooleanFields = watch(booleanFields);
     useEffect(() => {
         const allChecked = watchedBooleanFields.every(value => value === true);
         setValue('check_all', allChecked);
     }, [watchedBooleanFields, setValue]);
-    
+
     const handleCheckAll = (e) => {
         const isChecked = e.target.checked;
         booleanFields.forEach(field => {
             setValue(field, isChecked);
         });
     };
+
+    const settingsConfig = [
+        { field: "is_practitioner", label: "Is Practitioner?", badge: 1 },
+        { field: "is_department_director", label: "Is Department Director?", badge: 2 },
+        {
+            field: "edit_my_clinic_notes",
+            label: "Edit My Clinic Notes?",
+            badge: 3,
+            disabled: !buInfo?.setting?.edit_finilize_clinical_notes
+          },
+        { field: "is_medical_director", label: "Is Medical Director?", badge: 4 },
+        { field: "show_all_clinical_notes", label: "Show All Clinical Notes?", badge: 5 },
+        { field: "allow_status_change", label: "Allow Status Change?", badge: 6 },
+        { field: "copy_soap_note_same_speciality", label: "Copy SOAP Note Same Speciality?", badge: 7 },
+        {
+          field: "edit_all_clinic_notes",
+          label: "Edit All Practitioner Notes?",
+          badge: 8,
+          disabled: !buInfo?.setting?.edit_finilize_clinical_notes
+        },
+        { field: "allow_edit_assesment_forms", label: "Allow Edit Assesment forms?", badge: 9 },
+        { field: "allow_delete_assesment_forms", label: "Allow Delete Assesment forms?", badge: 10 },
+        { field: "allow_referral", label: "Allow Referral?", badge: 11 },
+        { field: "allow_same_speciality_packages", label: "Allow same speciality packages?", badge: 12 },
+        { field: "allow_all_speciality_packages", label: "Allow all specialities packages?", badge: 13 },
+        { field: "allow_multiple_appointments", label: "Allow Multiple Appointments?", badge: 14 },
+        { field: "see_income", label: "Can See Income?", badge: 15 },
+        { field: "make_dimension", label: "Make Dimension?", badge: 16 },
+        { field: "schedule_on_app", label: "Show schedule on application?", badge: 17 },
+        { field: "schedule_on_web", label: "Show schedule on web?", badge: 18 },
+        {
+          field: "allow_tele_health_appointment",
+          label: "Allow Tele-Health Appointments?",
+          badge: 19,
+          disabled: !buInfo?.setting?.allow_telehealth_appointment
+        },
+        { field: "allow_stamp_signs", label: "Print Stamp and Signs?", badge: 20 },
+        { field: "is_pos", label: "Is Point of sale(POS)?", badge: 21 },
+        { field: "allow_multi_device_login", label: "Allow multi devices login?", badge: 22 },
+        { field: "across_specialty_referral", label: "Across Specialty Referral?", badge: 23 },
+        { field: "inventory_request", label: "Inventory Request?", badge: 24 },
+        { field: "inactive_user", label: "Inactive User", badge: 25 },
+        { field: "send_daily_appointment_email", label: "Send Daily Appointment Email?", badge: 26 },
+        { field: "two_factor_status", label: "2FA Authentication?", badge: 27 },
+      
+        // Conditional field (not a switch)
+        {
+          field: "two_factor_method",
+          badge: null,
+          isConditional: true,
+          condition: (watch) => watch("two_factor_status") === true
+        }
+    ];
     
     return (
         <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
@@ -255,698 +308,52 @@ const QuickSettings = () => {
                     </Grid>
                 </Grid>
             </Grid>
-            <Grid item xs={12} container direction={"columns"} >
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            1
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Is Practitioner?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="is_practitioner"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Is Practitioner`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.is_practitioner ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            14
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Is Department Director?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="is_department_director"
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Is Department Director`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.is_department_director ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
+            
+            {settingsConfig.map((setting, index) => {
+            if (setting.isConditional && !setting.condition(watch)) return null;
 
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            2
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Is Medical Director?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="is_medical_director"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Is Medical Director`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.is_medical_director ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            15
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow Status Change?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_status_change"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Allow Status Change`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.allow_status_change ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            3
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Edit My Clinic Notes?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="edit_my_clinic_notes"
-                        disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            16
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Edit All Practitioner Notes?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="edit_all_clinic_notes"
-                        disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            4
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow Edit Assesment forms?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_edit_assesment_forms"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            17
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow Delete Assesment forms?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_delete_assesment_forms"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            5
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow Referral?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_referral"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Allow Referral`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.allow_referral ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            18
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Allow same speciality packages?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_same_speciality_packages"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            6
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow all specialities packages?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_all_speciality_packages"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            19
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Allow Multiple Appointments?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_multiple_appointments"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Allow Multiple Appointments`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.allow_multiple_appointments ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            7
-                        </BadgeCom>
-                        <Typography>{t('Can See Income?')}</Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="see_income"
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Can See Income`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.see_income ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            20
-                        </BadgeCom>
-                        <Typography variant="body" > {t('Make Dimension?')}</Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="make_dimension"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Make Dimension`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.make_dimension ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-
-                    />
-                </Grid>
-
-
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            8
-                        </BadgeCom>
-                        <Typography variant='body'>
-                            {t('Show schedule on application?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="schedule_on_app"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Show schedule on application`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.schedule_on_app ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            21
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Show schedule on web?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="schedule_on_web"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Show schedule on web`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.schedule_on_web ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            9
-                        </BadgeCom>
-                        <Typography variant='body'>
-                            {t('Allow Tele-Health Appointments?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_tele_health_appointment"
-                        control={control}
-                        disabled={buInfo?.setting?.allow_telehealth_appointment ? false : true}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Allow Tele-Health Appointments`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.allow_tele_health_appointment ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            22
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Print Stamp and Signs?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_stamp_signs"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            10
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Is Point of sale(POS)?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="is_pos"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Is Point of sale(POS)`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.is_pos ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            23
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Allow multi devices login?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="allow_multi_device_login"
-                        control={control}
-                    />
-                </Grid>
-
-
-                <Grid item xs={12} md={6} sx={itemStyle} >
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            11
-                        </BadgeCom>
-                        <Typography variant="body" >
-                            {t('Across Specialty Referral?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="across_specialty_referral"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Across Specialty Referral`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.across_specialty_referral ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            24
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Inventory Request?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="inventory_request"
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Inventory Request`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.inventory_request ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            12
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Inactive User')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="inactive_user"
-                        control={control}
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Inactive User`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.inactive_user ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            25
-                        </BadgeCom>
-                        <Typography variant="body">
-                            {t('Send Daily Appointment Email?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="send_daily_appointment_email"
-                        changehandler={(e) => {
-                            dispatch(
-                                handleQuickSettingActivityLogs({
-                                    check: 'addUpdate',
-                                    id: `Send Daily Appointment Email`,
-                                    newLog: e.target.checked ? `active` : 'inactive',
-                                    updatedBy: userData?.name,
-                                    prevValue: quickSettingOld?.send_daily_appointment_email ? `active` : 'inactive',
-                                })
-                            );
-                        }}
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                {/* <MuiCheckBox
-              label={t('Print Stamp and Signs?')}
-              name="print_only_one"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />  */}
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            13
-                        </BadgeCom>
-
-                        <Typography variant="body" >
-                            {t('show_all_clinical_notes')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="show_all_clinical_notes"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            26
-                        </BadgeCom>
-
-                        <Typography variant="body" >
-                            {t('copy_soap_note_same_speciality')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="copy_soap_note_same_speciality"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} md={6} sx={itemStyle}>
-                    <Box sx={childStyle}>
-                        <BadgeCom>
-                            14
-                        </BadgeCom>
-
-                        <Typography variant="body" >
-                            {t('2FA Authentication?')}
-                        </Typography>
-                    </Box>
-                    <MuiSwitch
-                        name="two_factor_status"
-                        control={control}
-                        rules={{
-                            required: false,
-                        }}
-                    />
-                </Grid>
-
-                {watch("two_factor_status") && <Grid item xs={12} md={6} sx={{ gap: 2 }} >
+            if (setting.field === "two_factor_method") {
+                return (
+                <Grid item xs={12} md={6} key={index} sx={{ gap: 2 }}>
                     <MuiAutoComplete
                         name="two_factor_method"
                         list={methods}
-                        // disableClearable={true}
                         value={watch("two_factor_method")}
-                        getOptionLabel={option => option?.label || ''}
-                        isOptionEqualToValue={(option, value) => option?.value === value?.isOptionEqualToValue}
+                        getOptionLabel={(option) => option?.label || ''}
+                        isOptionEqualToValue={(option, value) => option?.value === value?.value}
                         control={control}
-                        rules={{
-                            required: false
-                        }}
+                        rules={{ required: false }}
                     />
-                </Grid>}
+                </Grid>
+                );
+            }
 
-            </Grid>
+            return (
+                <Grid item xs={12} md={6} key={index} sx={itemStyle}>
+                <Box sx={childStyle}>
+                    {setting.badge && <BadgeCom>{setting.badge}</BadgeCom>}
+                    <Typography variant="body">{t(setting.label)}</Typography>
+                </Box>
+                <MuiSwitch
+                    name={setting.field}
+                    control={control}
+                    disabled={setting.disabled}
+                    changehandler={(e) => {
+                    dispatch(
+                        handleQuickSettingActivityLogs({
+                        check: 'addUpdate',
+                        id: setting.label,
+                        newLog: e.target.checked ? 'active' : 'inactive',
+                        updatedBy: userData?.name,
+                        prevValue: quickSettingOld?.[setting.field] ? 'active' : 'inactive',
+                        })
+                    );
+                    }}
+                    rules={{ required: false }}
+                />
+                </Grid>
+            );
+            })}
             <BtnWrapper item xs={12}>
                 <MuiSubmitBtn variant="contained" text={t('save')} />
             </BtnWrapper>
