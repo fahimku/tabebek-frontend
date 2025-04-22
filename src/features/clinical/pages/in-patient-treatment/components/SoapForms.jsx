@@ -53,8 +53,6 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         }
       });
   }, []);
-
-  console.log(SingleAptClinicObj,"SingleAptClinicObj");
   
   const handleChange = (newValue, name) => {
     setIsDraft(true);

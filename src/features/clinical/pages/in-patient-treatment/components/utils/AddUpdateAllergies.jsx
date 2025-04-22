@@ -33,8 +33,6 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
     },
   });
 
-  console.log(edit)
-
   useEffect(() => {
     if (allergies.length > 0) {
       return;
@@ -91,20 +89,19 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
     //   cell: (row) => <CustomTableCell value={row?.allergy_type || '-'} />,
     // },
     {
-      name: 'Reaction',
+      name: 'Allergy Type',
       sortable: false,
-      selector: (row) => row?.allergen || '-',
+      selector: (row) => row?.allergy_type || '-',
 
-      cell: (row) => <CustomTableCell value={row?.allergen || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.allergy_type || '-'} />,
     },
     {
-      name: 'Allergy Type',
+      name: 'Reaction',
       sortable: false,
       selector: (row) => row?.reaction || '-',
 
       cell: (row) => <CustomTableCell value={row?.reaction || '-'} />,
     },
-
     {
       name: (
         <>
