@@ -12,7 +12,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
-import { handleDeleteRow, handleMtReqActivityLogs } from '../config/MaterialRequestSlice';
+import { handleDeleteRow, handleMtReqActivityLogs, handleQtyItem } from '../config/MaterialRequestSlice';
 import moment from 'moment';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
 
@@ -117,7 +117,7 @@ const AddItemsMaterialRequest = ({
             InputLabelProps={{
               shrink: true,
             }}
-            value={watch(`items[${index}].quantity`)}
+            value={row?.quantity}
             onChange={(e) => {
               const value = e.target.value;
               // Regex to allow only positive whole numbers
@@ -126,6 +126,8 @@ const AddItemsMaterialRequest = ({
               if (!regex.test(value)) {
                 return; // Exit if the value doesn't match the regex
               }
+              
+              dispatch(handleQtyItem({ check: "QTY", value: row, qty: value }));
               
               if (id && !row.newAdded) {
                 const item = singleMtReq?.items?.find((v) => v.id === row.id);
@@ -142,7 +144,7 @@ const AddItemsMaterialRequest = ({
                   })
                 );
               }
-
+              
               setValue(`items[${index}].quantity`, value);
               setIsDraft(true);
             }}

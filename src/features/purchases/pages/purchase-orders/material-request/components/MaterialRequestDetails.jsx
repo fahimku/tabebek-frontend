@@ -93,7 +93,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       rowsListAdded.length > 0 &&
       rowsListAdded.forEach((item, index) => {
         if (index === rowsListAdded.length - 1) {
-          setValue(`items[${index}].quantity`, 1);
+          setValue(`items[${index}].quantity`, item?.quantity || 1);
         }
         if (item?.product_id) {
           setValue(`items.${index}.id`, item?.id)
@@ -173,7 +173,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         })
       }
       if (watch("items")) {
-        rowsListAdded.forEach((row, index) => {
+        rowsListAdded?.forEach((row, index) => {
           setValue(`items.${index}.UOM`, row?.unit_type_information?.representation)
           // setValue(`items.${index}.id`, row?.id)
         })
@@ -311,7 +311,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         id: item.id || "",
         product_id: item.product_id,
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
-        quantity: rowsListAdded[index]?.quantity || 1,
+        quantity: rowsListAdded[index]?.quantity || watch(`items[${index}`).quantity || 1,
         target_warehouse_id: item?.target_warehouse?.id || '',
         unit_of_measure_id: rowsListAdded[index]?.unit_type_information?.id || rowsListAdded[index]?.unit_of_measure_infromation?.id || '',
         price: item.rate || '',
