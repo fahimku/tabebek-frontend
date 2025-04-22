@@ -376,7 +376,6 @@ export default function InvoiceSoapNotes({
                 {isPrintAll && `${index}-`} SOAP NOTES
               </Typography>
             </Box>
-            Content Section
             {(!show_only_added_clinical_notes ? isValidSOAP(data?.subjective_soap) : true) && (
               <Box sx={{ mb: 2 }}>
                 <Typography style={{ fontWeight: '500', fontSize: '14px' }}>
