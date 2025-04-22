@@ -206,9 +206,12 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
             </View>
             <View style={[styles.tableCell_6, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleArabic1}>
-                {invoice?.month_supply_date
+                {/* This commented when waheed sir said we need month with year */}
+                {/* {invoice?.month_supply_date
                   ? moment(invoice?.month_supply_date).format('MMMM')
-                  : moment(invoice?.create_date).format('MMMM')}
+                  : moment(invoice?.create_date).format('MMMM')} */}
+                {invoice?.month_supply_date &&
+                  moment(invoice?.month_supply_date, 'YYYY-MM-DD HH:mm:ss').format('MMMM YYYY')}
               </Text>
             </View>
             <View style={[styles.tableCell_7, styles.tableBorder, styles.alignRight]}>
@@ -364,9 +367,7 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
       <Document>
         <Page style={styles.page}>
           <View style={[styles.gridContainer, styles.mb40]}>
-            {invoice?.barcode && (
-              <Image src={invoice?.barcode} style={{ height: 60 }} alt="business unit image" />
-            )}  
+            {invoice?.barcode && <Image src={invoice?.barcode} style={{ height: 60 }} alt="business unit image" />}
             {/* Rizwan ullah: changed invoice?.insurance_barcode to invoice?.barcode because in api its coming in this parameter */}
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Tax Invoice</Text>
@@ -429,9 +430,11 @@ export const AlEtihadInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.month_supply_date
+                  {/* this commented on 22-04-25 when childspark want date diff. and supply month diff. */}
+                  {/* {invoice?.month_supply_date
                     ? moment(invoice?.month_supply_date).format('DD-MM-YYYY')
-                    : moment(invoice?.create_date).format('DD-MM-YYYY')}
+                    : moment(invoice?.create_date).format('DD-MM-YYYY')} */}
+                  {moment(invoice?.create_date).format('DD-MM-YYYY')}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignRight]}>

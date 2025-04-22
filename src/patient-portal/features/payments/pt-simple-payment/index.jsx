@@ -144,31 +144,4 @@ const PtViewSimplePayment = () => {
   );
 };
 
-// {watch('payment_type') !== '' && (
-//   <Grid item xs={12}>
-//     <TitleWrapper>
-//       <HeadTitle>{t('Amount')}</HeadTitle>
-//     </TitleWrapper>
-//   </Grid>
-// )}
-// {(watch('payment_type') === 'Receive' || watch('payment_type') === '') && (
-//   <SimplePaymentTable
-//     tableData={paymentPendingInvoiceList}
-//     control={control}
-//     watch={watch}
-//     setValue={setValue}
-//   />
-// )}
-// {watch('payment_type') === 'Pay' && (
-//   <RefundPaymentTable tableData={refundPaymentsList} control={control} watch={watch} setValue={setValue} />
-// )}
-// {watch('receipt_amount') > 0 && (
-//   <>
-//     <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
-//     <Grid item xs={12} md={6} lg={4} xl={3}>
-//       <PaymentMode setValue={setValue} handleAdded={handleAdded} />
-//     </Grid>
-//   </>
-// )}
-
 export default PtViewSimplePayment;

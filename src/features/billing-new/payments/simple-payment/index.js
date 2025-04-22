@@ -39,6 +39,7 @@ import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 import {
   handleAdvancePayment,
   handleCheckedIdsArr,
+  handlePaymentGE,
   handlePaymentInv,
   handlePaymentReceiveTable,
   handlePaymentReset,
@@ -54,6 +55,7 @@ import moment from 'moment';
 import PaymentHeader from './PaymentHeader';
 import { LoadingButton } from '@mui/lab';
 import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
+import { v4 as uuidv4 } from 'uuid';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -97,6 +99,7 @@ const AddUpdateSimplePayment = () => {
     refundPaymentsList,
     paymentLoading,
     paymentAccLsit,
+    paymentGEList,
   } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -325,7 +328,28 @@ const AddUpdateSimplePayment = () => {
               check: 'list',
               newArr: pArr,
             })
-          );
+          ); // Process ledger entries
+          dispatch(GetpaymentAccs())
+            .unwrap()
+            .then(({ data: accountData }) => {
+              if (accountData?.success) {
+                const ledgerEntries =
+                  dObj?.general_ledger?.ledger?.map((entry, index) => {
+                    const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
+                    return {
+                      id: entry?.id,
+                      ref_index: entry?.party_type === 'Customer' ? 9999 : index,
+                      account_id: account,
+                      debit: entry?.debit,
+                      credit: entry?.credit,
+                      balance: entry?.balance,
+                      reference_id: entry?.reference_id,
+                    };
+                  }) || [];
+
+                dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
+              }
+            });
 
           dispatch(PaymentCustomers())
             .unwrap()
@@ -343,7 +367,7 @@ const AddUpdateSimplePayment = () => {
             invArr.push({
               ...i,
               paid_amount: i?.total_paid_amount,
-              invoice_number: `INV - ${i?.invoice_number}`,
+              invoice_number: `${i?.invoice_number}`,
               section: 'Invoice',
             });
           });
@@ -638,7 +662,6 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    console.log({ splitPaymentJson });
     splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -649,6 +672,11 @@ const AddUpdateSimplePayment = () => {
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
           account_id: i?.mode_of_payment?.account_id,
+          charge_account_id: i?.mode_of_payment?.charge_account_id,
+          tax_id: i?.mode_of_payment?.tax_id,
+          tax_account_id: i?.mode_of_payment?.tax_account_id,
+          apply_charges: i?.mode_of_payment?.apply_charges,
+          charges_type: i?.mode_of_payment?.charges_type,
           amount: parseFloat(i?.amount),
         });
       }
@@ -664,6 +692,7 @@ const AddUpdateSimplePayment = () => {
     else if (modeAmtSum !== rAmt && rAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       dispatch(setPaymentLoading(true));
+      var jlArr = [];
       var invArr = [];
       var advanceArr = [];
       var payAmt = advanceGrandTotal;
@@ -721,6 +750,42 @@ const AddUpdateSimplePayment = () => {
         }
       });
 
+      paymentGEList?.map((i, index) => {
+        var lgArr = singlePaymentObj?.general_ledger?.ledger;
+        var paryId = '';
+        var partyType = '';
+        var referenceSec = '';
+        var referenceId = '';
+        if (i?.ref_index === 9999) {
+          referenceSec = '';
+          referenceId = '';
+          partyType = 'Customer';
+          if (id) {
+            paryId = watch('party_name')?.id;
+          } else {
+            paryId = watch('party_name')?.id;
+          }
+        } else {
+          paryId = '';
+          partyType = '';
+          referenceSec = 'Mode Of Payment';
+          referenceId = i?.reference_id;
+        }
+        jlArr.push({
+          id: id ? lgArr[index]?.id : '',
+          reference_id: referenceId, // payment method id
+          reference_section: referenceSec,
+          against_voucher_type: '', // 'Service Order',
+          against_voucher_id: '', //id ? singlePaymentObj?.service_order?.id : singlePaymentObj?.id,
+          account_id: i?.account_id?.id,
+          debit: i?.debit,
+          credit: i?.credit,
+          balance: i?.balance,
+          party_type: partyType,
+          party_id: paryId,
+        });
+      });
+
       const body = {
         id,
         obj: {
@@ -745,8 +810,14 @@ const AddUpdateSimplePayment = () => {
           create_advance_receipt: false,
           receipt_invoice: invArr,
           advance_use: advanceArr,
+          general_ledger: {
+            id: id ? singlePaymentObj?.general_ledger?.id : '',
+            uuid: id ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
+            ledger: jlArr,
+          },
         },
       };
+
       if (singlePaymentObj?.id && state?.isAmend) {
         const amendBody = {
           id: id || singlePaymentObj?.id,
@@ -797,6 +868,8 @@ const AddUpdateSimplePayment = () => {
             });
         }
       } else {
+        // console.log({ body });
+        // return;
         dispatch(DraftSimplePayment(body?.obj))
           .unwrap()
           .then(({ data }) => {
@@ -808,6 +881,7 @@ const AddUpdateSimplePayment = () => {
                   type: watch('payment_type'),
                   status: 'Draft',
                   type: 'Receive',
+                  section: 'Receipt',
                 },
               });
             } else {
@@ -1169,7 +1243,7 @@ const AddUpdateSimplePayment = () => {
             <>
               <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
               <Grid item xs={12} md={6} lg={4} xl={3}>
-                <PaymentMode setValue={setValue} handleAdded={handleAdded} />
+                <PaymentMode parentWatch={watch} handleAdded={handleAdded} />
               </Grid>
             </>
           )}

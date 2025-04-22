@@ -501,7 +501,7 @@ const CashInvoiceDetails = () => {
           } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          const pType = pInfo?.bill_type || '';
+          const invType = newObj?.actual_type || '';
           setValue('invoice_date', new Date(cdate) || getToday());
           setValue('invoice_time', ctime || currentTime());
           setValue('patient_id', pName);
@@ -554,9 +554,9 @@ const CashInvoiceDetails = () => {
             net_insurance_credit_receivable: 0,
           };
 
-          if (pType === 'Cash') {
+          if (invType === 'Cash') {
             setValue('customer_id', customerNewArr[0]);
-          } else if (pType === 'Credit') {
+          } else if (invType === 'Credit') {
             var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Credit');
             setValue('customer_id', customerObj);
             fObj = {
@@ -567,7 +567,7 @@ const CashInvoiceDetails = () => {
                 newObj?.credit_invoice_information?.vat_exemption_credit_receivable,
               net_insurance_credit_receivable: newObj?.credit_invoice_information?.net_credit_receivable || 0,
             };
-          } else if (pType === 'Insurance') {
+          } else if (invType === 'Insurance') {
             var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Insurance');
             setValue('customer_id', customerObj);
             fObj = {

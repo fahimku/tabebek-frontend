@@ -25,14 +25,40 @@ const JLTable = ({ tableData }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.account_code || ''}` || ''} />,
+      cell: (row) => {
+        var nameValue = row?.account_code ? `${row?.account_code || ''} - ${row?.account_name || ''}` : '';
+        return <CustomTableCell value={nameValue} />;
+      },
+    },
+    {
+      name: t('Date'),
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
+      ),
+      selector: (row) => (row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''),
     },
     {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.account_name} />,
-      selector: (row) => row?.account_name || '',
+      cell: (row) => <CustomTableCell value={row?.account_other_name} />,
+      selector: (row) => row?.account_other_name || '',
+    },
+    {
+      name: t('Party'),
+      sortable: false,
+      omit: false,
+      cell: (row) => '',
+      selector: (row) => '',
+    },
+    {
+      name: t('Currency'),
+      sortable: false,
+      omit: false,
+      cell: (row) => '',
+      selector: (row) => '',
     },
     {
       name: t('Debit'),
@@ -47,9 +73,26 @@ const JLTable = ({ tableData }) => {
       selector: (row) => fNumber(row?.calculation?.credit_amount) || 0,
     },
     {
+      name: t('Balance'),
+      sortable: false,
+      omit: false,
+      selector: (row) => 0,
+    },
+    // {
+    //   name: t('Status'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.status || '-',
+    // },
+    {
       name: (
         <>
           <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1.2rem !important',
+              },
+            }}
             onClick={() => {
               setOpen(!open);
             }}
@@ -89,6 +132,9 @@ const JLTable = ({ tableData }) => {
         expandableRows
         expandableRowsComponent={ExpandedComponent}
         fixedHeader
+        highlightOnHover
+        pointerOnHover
+        dense
       />
       <DataTableSettingModal
         open={open}

@@ -88,17 +88,17 @@ const PaymentGeneralEntryTable = ({ dataList }) => {
     {
       name: 'Debit',
       sortable: false,
-      selector: (row) => row?.debit || 0,
+      selector: (row) => (row?.debit || 0)?.toFixed(2) || 0,
     },
     {
       name: 'Credit',
       sortable: false,
-      selector: (row) => row?.credit || 0,
+      selector: (row) => (row?.credit || 0)?.toFixed(2) || 0,
     },
     {
       name: 'Balance',
       sortable: false,
-      selector: (row) => row?.balance || 0,
+      selector: (row) => (row?.balance || 0)?.toFixed(2) || 0,
     },
   ];
 

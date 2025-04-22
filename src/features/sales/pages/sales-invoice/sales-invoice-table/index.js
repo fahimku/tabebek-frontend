@@ -148,10 +148,10 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
     }
   };
 
-  const pName = (row) =>
-    `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
-      row?.patient_information?.family_name || ''
-    } `;
+  // const pName = (row) =>
+  //   `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
+  //     row?.patient_information?.family_name || ''
+  //   } `;
 
   const saleInvtitle = (row) => {
     if (row?.invoice_status === 'Draft') {
@@ -186,38 +186,38 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       omit: false,
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
     },
-    {
-      name: t('patient'),
-      sortable: false,
-      omit: false,
-      cell: (row) => {
-        const iValue = (
-          <Box
-            className="styledLink"
-            onClick={() => {
-              navigate(`/patient/update/${row?.patient_id}`);
-            }}
-          >
-            {pName(row)}
-          </Box>
-        );
-        return row?.patient_id ? (
-          <HtmlTooltip title={t('go_to_file')}>
-            <CustomTableCell value={iValue} />
-          </HtmlTooltip>
-        ) : (
-          '-'
-        );
-      },
-      selector: (row) => pName(row),
-    },
-    {
-      name: t('practitioner'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
-      selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
-    },
+    // {
+    //   name: t('patient'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => {
+    //     const iValue = (
+    //       <Box
+    //         className="styledLink"
+    //         onClick={() => {
+    //           navigate(`/patient/update/${row?.patient_id}`);
+    //         }}
+    //       >
+    //         {pName(row)}
+    //       </Box>
+    //     );
+    //     return row?.patient_id ? (
+    //       <HtmlTooltip title={t('go_to_file')}>
+    //         <CustomTableCell value={iValue} />
+    //       </HtmlTooltip>
+    //     ) : (
+    //       '-'
+    //     );
+    //   },
+    //   selector: (row) => pName(row),
+    // },
+    // {
+    //   name: t('practitioner'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
+    //   selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '-')} />,
+    // },
     {
       name: t('customer'),
       sortable: false,
