@@ -19,7 +19,7 @@ const QuickSettings = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
 
-    const { handleSubmit, control, setValue, watch } = useForm({
+    const { handleSubmit, control, setValue, watch, getValues } = useForm({
         defaultValues: {
             see_income: false,
             allow_status_change: false,
@@ -268,6 +268,8 @@ const QuickSettings = () => {
           condition: (watch) => watch("two_factor_status") === true
         }
     ];
+
+    console.log(getValues('inactive_user'),"inactive_user");
     
     return (
         <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
