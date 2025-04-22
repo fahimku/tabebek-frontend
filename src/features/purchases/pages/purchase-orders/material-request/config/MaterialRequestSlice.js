@@ -36,18 +36,24 @@ const MaterialRequestSlice = createSlice({
 
     handleQtyItem: (state, { payload }) => {
       if (payload?.check === 'QTY') {
-        var arr = [...state.rowsListAdded];
+        var arr = [...state?.rowsListAdded];
         const sIndex = arr.findIndex(
           (item) =>
-            item?.product_name === payload?.newValue?.product_name ||
-            item?.reference_information?.product_name === payload?.newValue?.product_name
+            item?.product_name === payload?.value?.product_name ||
+            item?.reference_information?.product_name === payload?.value?.product_name
         );
         console.log({ sIndex });
-        if (sIndex > -1) {
-          arr[sIndex].quantity += 1;
-        } else {
-          arr.push(payload?.newValue);
+        if (sIndex !== -1) {
+          arr[sIndex].quantity = Number(payload?.qty);
+          if (payload?.qty < 1) {
+            arr[sIndex].quantity = 1;
+          }
         }
+        // if (sIndex > -1) {
+        //   arr[sIndex].quantity += 1;
+        // } else {
+        //   arr.push(payload?.value);
+        // }
       }
 
       state.rowsListAdded = arr;
