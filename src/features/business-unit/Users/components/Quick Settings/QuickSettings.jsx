@@ -203,19 +203,31 @@ const QuickSettings = () => {
         );
     }, []);
 
-    const watchedBooleanFields = watch(booleanFields);
-    useEffect(() => {
-        const allChecked = watchedBooleanFields.every(value => value === true);
-        setValue('check_all', allChecked);
-    }, [watchedBooleanFields, setValue]);
+    // const watchedBooleanFields = watch(booleanFields);
+    // useEffect(() => {
+    //     const allChecked = watchedBooleanFields.every(value => value === true);
+    //     setValue('check_all', allChecked);
+    // }, [watchedBooleanFields, setValue]);
+
+    // const handleCheckAll = (e) => {
+    //     const isChecked = e.target.checked;
+    //     booleanFields.forEach(field => {
+    //         setValue(field, isChecked);
+    //     });
+    // };
 
     const handleCheckAll = (e) => {
         const isChecked = e.target.checked;
-        booleanFields.forEach(field => {
+
+        setValue('check_all', isChecked);
+
+        booleanFields
+        .filter(field => !['inactive_user', 'two_factor_status', 'two_factor_method'].includes(field))
+        .forEach(field => {
             setValue(field, isChecked);
         });
     };
-
+    
     const settingsConfig = [
         { field: "is_practitioner", label: "Is Practitioner?", badge: 1 },
         { field: "is_department_director", label: "Is Department Director?", badge: 2 },
@@ -268,8 +280,6 @@ const QuickSettings = () => {
           condition: (watch) => watch("two_factor_status") === true
         }
     ];
-
-    console.log(getValues('inactive_user'),"inactive_user");
     
     return (
         <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
