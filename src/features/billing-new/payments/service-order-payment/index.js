@@ -89,7 +89,6 @@ const AddUpdateServiceOrderPayment = () => {
     unAllowcated_amt: 0,
     diff_amt: 0,
   });
-  console.log({ paymentGEList });
 
   const handlePatientAdvnaceAmt = (pId) => {
     const body = {
@@ -503,7 +502,6 @@ const AddUpdateServiceOrderPayment = () => {
     var totalPaidAmt = rAmt + advanceTotal;
     var modeArr = [];
     var isFilled = [];
-    var jlArr = [];
     var modeAmtSum = SOPaymentModeJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     SOPaymentModeJson?.map((i) => {
       if (!i?.mode_of_payment?.type || i?.amount <= 0 || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
@@ -526,45 +524,6 @@ const AddUpdateServiceOrderPayment = () => {
       return i.mode_of_payment?.type;
     });
 
-    paymentGEList?.map((i, index) => {
-      var lgArr = singleSOPaymentObj?.general_ledger?.ledger;
-      var paryId = '';
-      var partyType = '';
-      var referenceSec = '';
-      var referenceId = '';
-      if (i?.ref_index === 9999) {
-        referenceSec = '';
-        referenceId = '';
-        partyType = 'Customer';
-        if (id) {
-          paryId = singleSOPaymentObj?.customer_information?.id;
-        } else {
-          paryId = singleSOPaymentObj?.cusotmers?.customer_id;
-        }
-      } else {
-        paryId = '';
-        partyType = '';
-        referenceSec = 'Mode Of Payment';
-        referenceId = i?.reference_id;
-      }
-      jlArr.push({
-        id: id ? lgArr[index]?.id : '',
-        reference_id: referenceId, // payment method id
-        reference_section: referenceSec,
-        against_voucher_type: 'Service Order',
-        against_voucher_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
-        account_id: i?.account_id?.id,
-        debit: i?.debit,
-        credit: i?.credit,
-        balance: i?.balance,
-        party_type: partyType,
-        party_id: paryId,
-      });
-    });
-    var DefaultReceiveAcc = paymentGEList?.find((i) => i?.ref_index === 9999);
-    // console.log({ jlArr, singleSOPaymentObj });
-    // return;
-
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
@@ -572,6 +531,7 @@ const AddUpdateServiceOrderPayment = () => {
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
       dispatch(setPaymentLoading(true));
+      var jlArr = [];
       var docArr = [];
       var docAmt = totalObj?.allowcated_amt / singleSOPaymentObj?.practitioners?.length;
       singleSOPaymentObj?.practitioners?.map((item) => {
@@ -599,6 +559,42 @@ const AddUpdateServiceOrderPayment = () => {
         advance_use: usedAdvance,
       };
 
+      paymentGEList?.map((i, index) => {
+        var lgArr = singleSOPaymentObj?.general_ledger?.ledger;
+        var paryId = '';
+        var partyType = '';
+        var referenceSec = '';
+        var referenceId = '';
+        if (i?.ref_index === 9999) {
+          referenceSec = '';
+          referenceId = '';
+          partyType = 'Customer';
+          if (id) {
+            paryId = singleSOPaymentObj?.customer_information?.id;
+          } else {
+            paryId = singleSOPaymentObj?.cusotmers?.customer_id;
+          }
+        } else {
+          paryId = '';
+          partyType = '';
+          referenceSec = 'Mode Of Payment';
+          referenceId = i?.reference_id;
+        }
+        jlArr.push({
+          id: id ? lgArr[index]?.id : '',
+          reference_id: referenceId, // payment method id
+          reference_section: referenceSec,
+          against_voucher_type: 'Service Order',
+          against_voucher_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
+          account_id: i?.account_id?.id,
+          debit: i?.debit,
+          credit: i?.credit,
+          balance: i?.balance,
+          party_type: partyType,
+          party_id: paryId,
+        });
+      });
+
       const body = {
         id,
         obj: {
@@ -622,7 +618,6 @@ const AddUpdateServiceOrderPayment = () => {
           practitioners: docArr,
           customer_id: id ? singleSOPaymentObj?.customer_information?.id : singleSOPaymentObj?.cusotmers?.customer_id,
           customer_advance_account: '',
-          customer_receivable_account: DefaultReceiveAcc?.account_id?.id,
           general_ledger: {
             id: id ? singleSOPaymentObj?.general_ledger?.id : '',
             uuid: id ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),

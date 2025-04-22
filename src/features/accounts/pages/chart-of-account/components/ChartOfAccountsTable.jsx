@@ -147,8 +147,8 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
       paddingLeft: !node?.parent_account_information?.id
         ? `1rem`
         : node?.children_recursive?.length !== 0
-        ? `${level * 2}rem !important`
-        : `${level * 2.5}rem !important`,
+          ? `${level * 2}rem !important`
+          : `${level * 2.5}rem !important`,
       fontWeight: !node?.parent_account_information?.id ? 'bold' : '',
     };
     var fWeight = { fontWeight: !node?.parent_account_information?.id ? 'bold' : '' };
@@ -173,20 +173,20 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
               checked={node?.accept_payments}
               onChange={(event) => paymentCheckChanged(event.target.checked, node)}
             />
-          </TableCell>
+          </TableCell> */}
           <TableCell align="center">
             <AccountsTableAction row={node} />
-          </TableCell> */}
+          </TableCell>
         </TableRow>
         {expandedRows[node?.id] &&
           node?.children_recursive &&
           node?.children_recursive.map((child) => renderTree(child, level + 1))}
       </>
     );
-  };  
+  };
   const downloadExcel = async () => {
-    console.log(accountsTreeList, "accountsTreeList");
-  
+    console.log(accountsTreeList, 'accountsTreeList');
+
     const getChildrenRecursive = (children, level = 0) => {
       let result = [];
       children.forEach((child) => {
@@ -203,7 +203,7 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
       });
       return result;
     };
-  
+
     let flattenedArray = [];
     if (accountsTreeList?.length > 0) {
       accountsTreeList.forEach((row) => {
@@ -215,21 +215,15 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
           acceptPayments: row?.accept_payments ? 'Yes' : 'No',
           arabicName: row?.arabic_name,
         });
-  
+
         if (row?.children_recursive?.length > 0) {
           flattenedArray = flattenedArray.concat(getChildrenRecursive(row?.children_recursive, 1));
         }
       });
     }
-  
-    const mainTitles = [
-      'Account Name',
-      'Type',
-      'Description',
-      'Accept Payments',
-      'Arabic Name',
-    ];
-  
+
+    const mainTitles = ['Account Name', 'Type', 'Description', 'Accept Payments', 'Arabic Name'];
+
     const excelData = [mainTitles];
     flattenedArray.forEach((item) => {
       excelData.push([
@@ -240,7 +234,7 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
         item.arabicName || '-',
       ]);
     });
-  
+
     await handleDownloadXLSX(excelData, 'ChartOfAccount');
   };
 
@@ -250,7 +244,6 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
       setTriggerDownload(false);
     }
   }, [triggerDownload, setTriggerDownload]);
-  
 
   return (
     <>
@@ -277,7 +270,7 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
                   <TableCell>Credit</TableCell>
                   <TableCell>Balance</TableCell>
                   {/* <TableCell>Accept Payments</TableCell> */}
-                  {/* <TableCell align="center">Actions</TableCell> */}
+                  <TableCell align="center">Actions</TableCell>
                 </TableRow>
               </TableHead>
 

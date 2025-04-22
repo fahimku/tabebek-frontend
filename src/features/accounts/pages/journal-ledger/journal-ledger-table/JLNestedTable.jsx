@@ -65,14 +65,40 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.account_code || ''}` || ''} />,
+      cell: (row) => {
+        var nameValue = row?.account_code ? `${row?.account_code || ''} - ${row?.account_name || ''}` : '';
+        return <CustomTableCell value={nameValue} />;
+      },
+    },
+    {
+      name: t('Date'),
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
+      ),
+      selector: (row) => (row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''),
     },
     {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.account_name} />,
-      selector: (row) => row?.account_name || '',
+      cell: (row) => <CustomTableCell value={row?.account_other_name} />,
+      selector: (row) => row?.account_other_name || '',
+    },
+    {
+      name: t('Party'),
+      sortable: false,
+      omit: false,
+      cell: (row) => '',
+      selector: (row) => '',
+    },
+    {
+      name: t('Currency'),
+      sortable: false,
+      omit: false,
+      cell: (row) => '',
+      selector: (row) => '',
     },
     {
       name: t('Debit'),
@@ -92,84 +118,75 @@ const JLNestedTable = ({ selectedItem }) => {
       omit: false,
       selector: (row) => fNumber(row?.debit) || 0, //ask
     },
+    // {
+    //   name: t('Patient'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={fPatientName(row?.patient_information)} />,
+    //   selector: (row) => fPatientName(row?.patient_information) || '-',
+    // },
+    // {
+    //   name: t('Branch'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.business_unit_information?.name} />,
+    //   selector: (row) => row?.business_unit_information?.name || '-',
+    // },
+    // {
+    //   name: t('Voucher Type'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.voucher_type || '-',
+    // },
+    // {
+    //   name: t('Voucher No.'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.voucher_id || '-', //ask
+    // },
+    // {
+    //   name: t('Against Voucher Type'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.against_voucher_type || '-',
+    // },
+    // {
+    //   name: t('Against Voucher No.'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.against_voucher_id || '-',
+    // },
+    // {
+    //   name: t('Party Type'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.party_type || '-',
+    // },
+    // {
+    //   name: t('Party'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => '-',
+    // },
+    // {
+    //   name: t('Status'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.status || '-',
+    // },
     {
-      name: t('Posting Date'),
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
-      ),
-      selector: (row) => (row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''),
-    },
-    {
-      name: t('Patient'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={fPatientName(row?.patient_information)} />,
-      selector: (row) => fPatientName(row?.patient_information) || '-',
-    },
-    {
-      name: t('Branch'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.business_unit_information?.name} />,
-      selector: (row) => row?.business_unit_information?.name || '-',
-    },
-    {
-      name: t('Voucher Type'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.voucher_type || '-',
-    },
-    {
-      name: t('Voucher No.'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.voucher_id || '-', //ask
-    },
-    {
-      name: t('Against Voucher Type'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.against_voucher_type || '-',
-    },
-    {
-      name: t('Against Voucher No.'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.against_voucher_id || '-',
-    },
-    {
-      name: t('Party Type'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.party_type || '-',
-    },
-    {
-      name: t('Party'),
-      sortable: false,
-      omit: false,
-      selector: (row) => '-',
-      //   selector: (row) => row?.party_type_information?.name || '-',
-    },
-    {
-      name: t('Status'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.status || '-',
-    },
-    {
-      name: (
-        <>
-          <IconButton
-            onClick={() => {
-              setOpen(!open);
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </>
-      ),
+      name: '',
+      // (
+      //   <>
+      //     <IconButton
+      //       onClick={() => {
+      //         setOpen(!open);
+      //       }}
+      //     >
+      //       <SettingsIcon />
+      //     </IconButton>
+      //   </>
+      // ),
       omit: false,
       allowOverflow: true,
       button: true,
@@ -184,27 +201,35 @@ const JLNestedTable = ({ selectedItem }) => {
   };
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const ExpandedComponent = useCallback(({ data }) => <></>, []);
 
   return (
     <>
       <Box
         sx={{
-          padding: '1rem',
-          //   backgroundColor: 'rgb(244, 246, 248)',
+          backgroundColor: 'rgb(244, 246, 248)',
           borderBottom: '1px solid #eee',
         }}
       >
         <StyledDataTable
-          title=""
           columns={visibleColumns}
           data={selectedItem?.data || []}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
           direction="auto"
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
           responsive
-          subHeaderAlign="right"
-          fixedHeader
           dense
+          noHeader
+          noTableHead
+          customStyles={{
+            expanderCell: {
+              style: {
+                visibility: 'hidden',
+              },
+            },
+          }}
         />
         <DataTableSettingModal
           open={open}

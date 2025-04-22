@@ -344,6 +344,6 @@ export const appointmentStatusList = [
 
 const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
 
-const userContentList = ['FullName Email', 'Password'];
+const userContentList = ['FullName', 'UserEmail','UserPassword'];
 
-const businessContentList = ['Name', 'Full Address'];
+const businessContentList = ['BusinessUnitName', 'BusinessUnitAddress'];
