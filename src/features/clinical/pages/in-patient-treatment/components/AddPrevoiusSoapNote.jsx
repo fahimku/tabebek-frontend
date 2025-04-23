@@ -33,7 +33,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 
-const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
+const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes, viewSidebar}) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { pathname } = useLocation();
@@ -47,16 +47,12 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       appointment_number: '',
     },
   });
-
-  console.log(watch(),"watch");
   
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
-  const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-    const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
-  
-  const [list, setList] = useState([]);
-  const [displayData, setDisplayData] = useState([]);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
+  const [displayData, setDisplayData] = useState([]);  
 
   const body = {
     buId: logedinBusinessunitList[0]?.id,
@@ -80,7 +76,6 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setList(data?.data);
           setDisplayData(data?.data);
         }
       });
@@ -252,8 +247,18 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       ),
       allowOverflow: true,
       button: true,
-    },
+      omit: viewSidebar,
+    }
   ];
+
+  useEffect(() => {
+    if (show_all_clinical_notes !== 1 && SingleAptClinicObj?.staff_id) {
+      const matchedStaff = calendarStaffList?.find(item => item?.id === SingleAptClinicObj?.staff_id);
+      if (matchedStaff) {
+        setValue('staff_id', matchedStaff);
+      }
+    }
+  }, [show_all_clinical_notes, SingleAptClinicObj, calendarStaffList]);
 
   const handleFilter = useCallback(
     (data) => {
@@ -263,7 +268,7 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
           appointment_number: data?.appointment_number || "",
           end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : "",
           start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : "",
-          staff_id: data?.staff_id?.id || "",
+          staff_id: show_all_clinical_notes === 1 ? data?.staff_id?.id || "" : SingleAptClinicObj?.staff_id || "",
           patient_id: patientId || "",
           sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
           appointment_id: aptId || "",
@@ -275,7 +280,6 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setList(data?.data);
           setDisplayData(data?.data);
         }
       });
@@ -313,13 +317,11 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setList(data?.data);
           setDisplayData(data?.data);
         }
       });
-    };
+  };
 
-    
   const handleDoctorChange = (newValue) => {
   console.log(newValue,"newValue");
   setValue('staff_id', newValue)
@@ -349,10 +351,17 @@ const AddPrevoiusSoapNote = ({handleAdd, show_all_clinical_notes}) => {
           options={calendarStaffList}
           getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={watch('staff_id') || ''}
-          onChange={(_, data) => { handleDoctorChange(data) }}
-          // inputValue={watch('staff_id')}
-          // onInputChange={(_, value) => setStaff(value)}
+          value={
+            show_all_clinical_notes === 1
+              ? watch('staff_id') || ''
+              : calendarStaffList?.find(item => item?.id === SingleAptClinicObj?.staff_id) || ''
+          }
+          onChange={(_, data) => {
+            if (show_all_clinical_notes === 1) {
+              handleDoctorChange(data);
+            }
+          }}
+          disabled={show_all_clinical_notes !== 1}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -563,16 +572,3 @@ const StyledQuillWrapper = styled.div`
   }
 
 `;
-
-const calendatDocStyle = {
-  '&  .MuiAutocomplete-input': {
-    // height: '1rem',
-  },
-  '& .MuiAutocomplete-tag': {
-    height: '100%',
-    fontSize: '14px !important',
-    '& .MuiChip-deleteIcon': {
-      fontSize: '15px !important',
-    },
-  },
-};

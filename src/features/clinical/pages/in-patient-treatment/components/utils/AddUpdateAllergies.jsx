@@ -16,6 +16,8 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { Delete, Edit, MoreVert } from '@mui/icons-material';
 import DropDown from 'src/components/ui/DropDown';
+import { toast } from 'react-toastify';
+
 const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
@@ -51,25 +53,32 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   }, []);
 
   const handleAdd = (data) => {
-    setIsDraft(true);
-    if (edit === '') {
-      dispatch(
-        handleAllergies({
-          item: data,
-          type: 'add',
-        })
-      );
-    } else {
-      dispatch(
-        handleAllergies({
-          type: "update",
-          index: edit,
-          item: data
-        })
-      )
+    console.log(data,"data");
+    if (data?.allergy_type === '' && data?.reaction  === '') {
+      return toast.warn('Please fill the form');
     }
-    reset();
-    setEdit('')
+    else {
+      setIsDraft(true);
+      if (edit === '') {
+        dispatch(
+          handleAllergies({
+            item: data,
+            type: 'add',
+          })
+        );
+      } else {
+        dispatch(
+          handleAllergies({
+            type: "update",
+            index: edit,
+            item: data
+          })
+        )
+      }
+      reset();
+      setEdit('')
+    }
+    
   };
 
   const tableColumns = [

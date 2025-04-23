@@ -1,5 +1,5 @@
-import { List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
-import React from 'react';
+import { List, ListItem, ListItemIcon, ListItemText, IconButton, MenuItem, } from '@mui/material';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import { ListSideBarStyle, ListSimpleStyle } from 'src/features/tabebek-settings/styles';
@@ -14,9 +14,21 @@ import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceNotes from './invoices/InvoiceNotes';
 import { Icon } from '@iconify/react';
 import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
+import DropDown from 'src/components/ui/DropDown';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import AddPrevoiusSoapNote from './components/AddPrevoiusSoapNote';
+import AddPrevoiusVitalSigns from './components/AddPrevoiusVitalSigns';
+import AddPrevoiusAllergies from './components/AddPrevoiusAllergies';
+import AddPrevoiusMedicalHistory from './components/AddPrevoiusMedicalHistory';
+import AddPrevoiusDocument from './components/AddPrevoiusDocument';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const [show, setShow] = useState({ anchorEl: null, to: null });
+  const [previousModal, setPreviousModal] = useState(false);
+  const [selectedDropdownItem, setSelectedDropdownItem] = useState(null);
+  
   const {
     vital_sign,
     vitalSignsList,
@@ -38,6 +50,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
+
   const {
     clinical_bill_item,
     clinical_vital_signs_module,
@@ -219,6 +232,11 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     },
   ];
 
+  const handleClose = () => {
+    setPreviousModal(false)
+    setSelectedDropdownItem(null);
+  };  
+  
   return (
     <>
       <List>
@@ -235,11 +253,51 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
                     <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
+                    <IconButton
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setShow({ anchorEl: event.currentTarget, to });
+                      }}
+                    >
+                      <MoreVertIcon />
+                    </IconButton>
+                    <DropDown ddlist={[]} control={show.anchorEl} setcontrol={() => setShow({ anchorEl: null, to: null })}>
+                      <MenuItem
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setPreviousModal(true);
+                          setSelectedDropdownItem(show.to);
+                          setShow({ anchorEl: null, to: null });
+                        }}
+                      >
+                        View Previous
+                      </MenuItem>
+                    </DropDown>
                   </ListSideBarStyle>
                 ) : (
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
                     <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
+                    <IconButton
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setShow({ anchorEl: event.currentTarget, to });
+                      }}
+                    >
+                      <MoreVertIcon />
+                    </IconButton>
+                    <DropDown ddlist={[]} control={show.anchorEl} setcontrol={() => setShow({ anchorEl: null, to: null })}>
+                      <MenuItem
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setPreviousModal(true);
+                          setSelectedDropdownItem(show.to);
+                          setShow({ anchorEl: null, to: null });
+                        }}
+                      >
+                        View Previous
+                      </MenuItem>
+                    </DropDown>
                   </ListSideBarStyle>
                 )}
               </ListItem>
@@ -247,6 +305,48 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           </span>
         ))}
       </List>
+      {previousModal && <MuiSideModal
+        open={previousModal}
+        title="Previous History"
+        close={handleClose}
+      >
+        {selectedDropdownItem === 'vital-signs' && (
+          <AddPrevoiusVitalSigns
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'allergies' && (
+          <AddPrevoiusAllergies
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'history-and-examination' && (
+          <AddPrevoiusMedicalHistory
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'soap-notes' && (
+          <AddPrevoiusSoapNote
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'documents' && (
+          <AddPrevoiusDocument
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+  
+      </MuiSideModal>
+      }
     </>
   );
 };
