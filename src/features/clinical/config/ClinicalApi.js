@@ -911,3 +911,55 @@ export const GetPreviousAllSoapNotes = createAsyncThunk('clinical/GetPreviousAll
 
   return result;
 });
+
+export const GetPreviousAllVitalSign = createAsyncThunk('clinical/GetPreviousAllVitalSign', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-vital-sign`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllAllergies = createAsyncThunk('clinical/GetPreviousAllAllergies', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-allergies`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllMedicalHistory = createAsyncThunk('clinical/GetPreviousAllMedicalHistory', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-medical-history`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllDocument = createAsyncThunk('clinical/GetPreviousAllDocument', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-document`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

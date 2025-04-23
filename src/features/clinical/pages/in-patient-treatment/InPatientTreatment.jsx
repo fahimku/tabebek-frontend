@@ -123,8 +123,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     SingleAptClinicObj?.user_patient_file_access
   );
 
-  console.log({ SingleAptClinicObj })
-
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
