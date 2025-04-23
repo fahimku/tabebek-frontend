@@ -241,8 +241,9 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
               // ? productsMaterialAdded[index]?.id
               ? productsMaterialAdded[index]?.product_id
               : productsMaterialAdded[index]?.product_id),
-          material_request_id: item?.material_request_id || productsMaterialAdded[index].material_id || "",
-          material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
+          material_request_id: item?.material_request_id || productsMaterialAdded[index]?.material_id || productsMaterialAdded[index]?.material_request_id || "",
+          material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" 
+          ? (productsMaterialAdded[index]?.material_request_item_id || productsMaterialAdded[index]?.id) : "",
           reference_section: item?.type || productsMaterialAdded[index].type,
           required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
           quantity: productsMaterialAdded[index].quantity || watch(`items[${index}`).quantity || "",
@@ -253,9 +254,9 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       },
 
     };
+ 
     
-    
-   dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
+    dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
