@@ -27,7 +27,6 @@ const PaymentMode = ({ parentWatch, handleAdded }) => {
   var isReceiptPath = location?.pathname?.split('/')[1];
 
   const [paymentModeList, setPaymentModeList] = useState([]);
-  console.log(parentWatch('party_name'));
 
   const tableCellBoxStyle = {
     width: '100%',
@@ -37,6 +36,25 @@ const PaymentMode = ({ parentWatch, handleAdded }) => {
       height: '100%',
       width: '100%',
     },
+  };
+
+  const handleLedgerCalc = () => {
+    if (parentWatch('payment_type') === 'Receive') {
+      dispatch(
+        handlePaymentGE({
+          name: 'receive_ledger',
+          defaultAccList: parentWatch('party_name')?.account_information,
+        })
+      );
+    }
+    if (parentWatch('payment_type') === 'Pay') {
+      dispatch(
+        handlePaymentGE({
+          name: 'pay_ledger',
+          defaultAccList: parentWatch('party_name')?.account_information,
+        })
+      );
+    }
   };
 
   const handleOpen = () => {
@@ -63,22 +81,12 @@ const PaymentMode = ({ parentWatch, handleAdded }) => {
       })
     );
     if (name == 'mode_of_payment') {
-      dispatch(
-        handlePaymentGE({
-          name: 'receive_ledger',
-          defaultAccList: parentWatch('party_name')?.account_information,
-        })
-      );
+      handleLedgerCalc();
     }
   };
 
   const handleMouseOut = () => {
-    dispatch(
-      handlePaymentGE({
-        name: 'receive_ledger',
-        defaultAccList: parentWatch('party_name')?.account_information,
-      })
-    );
+    handleLedgerCalc();
   };
 
   const handleDelete = (index) => {
@@ -90,12 +98,7 @@ const PaymentMode = ({ parentWatch, handleAdded }) => {
         index,
       })
     );
-    dispatch(
-      handlePaymentGE({
-        name: 'receive_ledger',
-        defaultAccList: parentWatch('party_name')?.account_information,
-      })
-    );
+    handleLedgerCalc();
   };
 
   const tableColums = [

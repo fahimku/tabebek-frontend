@@ -508,7 +508,7 @@ const AddUpdatePaymentMode = () => {
                     }}
                     onOpen={() => handleOpenVatDropdown()}
                     renderInput={(params) => (
-                      <TextField {...params} label={t('vat_tax')} focused variant="outlined" size="small" />
+                      <TextField {...params} label={t('Vat Tax On Commission')} focused variant="outlined" size="small" />
                     )}
                   />
                 </Grid>
@@ -525,7 +525,7 @@ const AddUpdatePaymentMode = () => {
                       formik.setFieldValue(`tax_account_id`, newValue);
                     }}
                     renderInput={(params) => (
-                      <TextField {...params} label="VAT Account" focused variant="outlined" size="small" />
+                      <TextField {...params} label="Vat Tax Account" focused variant="outlined" size="small" />
                     )}
                   />
                 </Grid>

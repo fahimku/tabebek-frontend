@@ -588,8 +588,7 @@ const PatientProfile = () => {
                   changeHandler={(newValue) => handlePatientTitle(newValue)}
                   control={control}
                   rules={{
-                    required: patientRequiredFieldsSett?.title
-                    ,
+                    required: patientRequiredFieldsSett?.title,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -669,7 +668,7 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiSelect
-                  isRequired={patientRequiredFieldsSett?.iqama_id_no}
+                  isRequired={patientRequiredFieldsSett?.iqama_no_id}
                   label={t('id_type')}
                   name="id_type"
                   changeHandler={(newValue) => {
@@ -686,7 +685,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: patientRequiredFieldsSett?.iqama_id_no,
+                    required: patientRequiredFieldsSett?.iqama_no_id,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>

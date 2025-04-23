@@ -17,7 +17,7 @@ const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 const ercpanel = 'https://ercpanel.tabebek.info/apiV1/';
 
-const workingdirectory = portalNewServer;
+const workingdirectory = localWorking;
 
 const getSideImage = () => {
   var development = '';

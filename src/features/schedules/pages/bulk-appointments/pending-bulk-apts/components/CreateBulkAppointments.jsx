@@ -30,7 +30,11 @@ import { getDateFormate, getToday, toHoursAndMinutes, toSeconds } from 'src/cons
 import BulkDoubleCheck from '../../components/BulkDoubleCheck';
 import BulkAvailabilityTable from '../../components/BulkAvailabilityTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
-import { CalendarSpStaff, CalendarStaff, CalendarStaffBluk } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import {
+  CalendarSpStaff,
+  CalendarStaff,
+  CalendarStaffBluk,
+} from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -61,7 +65,7 @@ const CreateBulkAppointments = () => {
       start_time: '',
       expiry_date: null,
       appointment_type: '',
-      primary_doctor: ""
+      primary_doctor: '',
     },
   });
   const {
@@ -83,14 +87,13 @@ const CreateBulkAppointments = () => {
   const newApptFetch = useRef();
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
-  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const settings = logedinBusinessunitList[0]?.setting;
-  console.log({ settings: settings?.bulk_primary_doctor })
-  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(",")?.map(Number);
-  const filteredStatusArray = apptStatusListBulk.filter(item => idsStatusArray?.includes(item?.id))
+  const idsStatusArray = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
+  const filteredStatusArray = apptStatusListBulk.filter((item) => idsStatusArray?.includes(item?.id));
 
-  const idServiceArray = logedinBusinessunitList[0]?.allow_service_type?.split(",")?.map(Number);
-  const filteredServiceArray = apptServiceTypeListBulk?.filter(item => idServiceArray?.includes(item?.id))
+  const idServiceArray = logedinBusinessunitList[0]?.allow_service_type?.split(',')?.map(Number);
+  const filteredServiceArray = apptServiceTypeListBulk?.filter((item) => idServiceArray?.includes(item?.id));
 
   const viewOnly = false;
 
@@ -143,8 +146,8 @@ const CreateBulkAppointments = () => {
 
   const handleBulkBU = (newValue) => {
     const body = {
-      "business_unit_id": newValue?.id
-    }
+      business_unit_id: newValue?.id,
+    };
     dispatch(CalendarStaffBluk(body))
       .unwrap()
       .then(({ data }) => {
@@ -157,7 +160,7 @@ const CreateBulkAppointments = () => {
               date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
               practitioner_id: data?.data[index]?.id || data?.data[0]?.id,
               allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
-              business_unit_id: newValue?.id || ""
+              business_unit_id: newValue?.id || '',
             })
           )
             .unwrap()
@@ -175,7 +178,8 @@ const CreateBulkAppointments = () => {
 
                 setValue(
                   'name',
-                  `${singlePendingBulk?.patient_information?.first_name || ''} ${singlePendingBulk?.patient_information?.middle_name || ''} ${singlePendingBulk?.patient_information?.family_name || ''
+                  `${singlePendingBulk?.patient_information?.first_name || ''} ${singlePendingBulk?.patient_information?.middle_name || ''} ${
+                    singlePendingBulk?.patient_information?.family_name || ''
                   }`
                 );
 
@@ -452,12 +456,19 @@ const CreateBulkAppointments = () => {
     dispatch(GetApptStatusBulk('Bulk Appointment'))
       ?.unwrap()
       .then(({ data }) => {
-        setValue('appointment_status', data?.data[0] || null);
+        const sIds = logedinBusinessunitList[0]?.allow_appointment_status?.split(',')?.map(Number);
+        const assignedArr = data?.data?.filter((item) => sIds?.includes(item?.id));
+
+        if (assignedArr?.length > 0) {
+          setValue('appointment_status', assignedArr[0] || null);
+        }
       });
     dispatch(GetApptServiceTypeBulk('Bulk Appointment'))
       ?.unwrap()
       .then(({ data }) => {
-        setValue('service_type', data?.data[0] || null);
+        const sIds = logedinBusinessunitList[0]?.allow_service_type?.split(',')?.map(Number);
+        const assignedArr = data?.data?.filter((item) => sIds?.includes(item?.id));
+        setValue('service_type', assignedArr[0] || null);
       });
 
     dispatch(GetCreateBulkAppointment(id))
@@ -466,9 +477,9 @@ const CreateBulkAppointments = () => {
         setAptData(data?.data);
         let singleBulkData = data?.data;
         handleDurationList(singleBulkData?.service_information?.service_duration);
-        setValue("primary_doctor", singleBulkData?.practitioners[0]?.staff_information?.name)
+        setValue('primary_doctor', singleBulkData?.practitioners[0]?.staff_information?.name);
         setIsOpen(true);
-        setValue("")
+        setValue('');
         dispatch(GetBulkBusinessUnit(userData?.id))
           .unwrap()
           .then(({ data: { data } }) => {
@@ -506,7 +517,8 @@ const CreateBulkAppointments = () => {
 
                         setValue(
                           'name',
-                          `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${singleBulkData?.patient_information?.family_name || ''
+                          `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${
+                            singleBulkData?.patient_information?.family_name || ''
                           }`
                         );
                         // console.log(
@@ -636,14 +648,13 @@ const CreateBulkAppointments = () => {
             isRequired={true}
             disableClearable={true}
             list={apptStatusListBulk || []}
-            isOptionEqualToValue={(option, value) => option.name === value.name}
-            getOptionLabel={(option) => option.name || ''}
+            isOptionEqualToValue={(option, value) => option?.name === value?.name}
+            getOptionLabel={(option) => option?.name || ''}
             getOptionDisabled={(option) => {
-
               if (filteredStatusArray?.length === 0) {
                 return true;
               }
-              return !filteredStatusArray.some(status => status.id === option.id);
+              return !filteredStatusArray.some((status) => status.id === option.id);
             }}
             control={control}
             rules={{
@@ -753,11 +764,11 @@ const CreateBulkAppointments = () => {
             list={apptServiceTypeListBulk || []}
             isOptionEqualToValue={(option, value) => option?.name === value?.name}
             getOptionLabel={(option) => option.name || ''}
-            getOptionDisabled={option => {
+            getOptionDisabled={(option) => {
               if (filteredServiceArray?.length === 0) {
                 return true;
               }
-              return !filteredServiceArray.some(status => status.id === option.id);
+              return !filteredServiceArray.some((status) => status.id === option.id);
             }}
             control={control}
             rules={{
@@ -856,7 +867,7 @@ const CreateBulkAppointments = () => {
               required={false}
               control={control}
               rules={{
-                required: false
+                required: false,
               }}
             />
           </Box>

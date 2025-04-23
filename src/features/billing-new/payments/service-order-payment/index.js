@@ -90,6 +90,45 @@ const AddUpdateServiceOrderPayment = () => {
     diff_amt: 0,
   });
 
+  const processLedgerEntries = (ledgerArr) => {
+    const ledgerEntries = [];
+    var totalDebit = 0;
+    var totalCredit = 0;
+
+    // Process ledger entries
+    dispatch(GetpaymentAccs())
+      .unwrap()
+      .then(({ data: accountData }) => {
+        if (accountData?.success) {
+          ledgerArr?.map((entry, index) => {
+            const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
+            totalDebit += entry?.debit || 0;
+            totalCredit += entry?.credit || 0;
+            ledgerEntries.push({
+              id: entry?.id,
+              ref_index: entry?.party_type === 'Customer' ? 9999 : index,
+              account_id: account,
+              debit: entry?.debit,
+              credit: entry?.credit,
+              balance: entry?.balance,
+              reference_id: entry?.reference_id,
+            });
+          }) || [];
+          var totalObj = {
+            id: '',
+            ref_index: '',
+            account_id: { value: 'Total' },
+            debit: totalDebit,
+            credit: totalCredit,
+            balance: totalDebit - totalCredit || 0,
+            reference_id: '',
+          };
+          ledgerEntries.push(totalObj);
+          dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
+        }
+      });
+  };
+
   const handlePatientAdvnaceAmt = (pId) => {
     const body = {
       patient_id: pId,
@@ -142,28 +181,7 @@ const AddUpdateServiceOrderPayment = () => {
 
         dispatch(handleSOPaymentMode({ check: 'list', newArr: paymentMethods }));
 
-        // Process ledger entries
-        dispatch(GetpaymentAccs())
-          .unwrap()
-          .then(({ data: accountData }) => {
-            if (accountData?.success) {
-              const ledgerEntries =
-                dObj?.general_ledger?.ledger?.map((entry, index) => {
-                  const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
-                  return {
-                    id: entry?.id,
-                    ref_index: entry?.party_type === 'Customer' ? 9999 : index,
-                    account_id: account,
-                    debit: entry?.debit,
-                    credit: entry?.credit,
-                    balance: entry?.balance,
-                    reference_id: entry?.reference_id,
-                  };
-                }) || [];
-
-              dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
-            }
-          });
+        processLedgerEntries(dObj?.general_ledger?.ledger);
 
         // Process service order data
         const tableEntries = [];
@@ -290,28 +308,7 @@ const AddUpdateServiceOrderPayment = () => {
 
         dispatch(handleSOPaymentMode({ check: 'list', newArr: paymentMethods }));
 
-        // Process ledger entries
-        dispatch(GetpaymentAccs())
-          .unwrap()
-          .then(({ data: accountData }) => {
-            if (accountData?.success) {
-              const ledgerEntries =
-                dObj?.general_ledger?.ledger?.map((entry, index) => {
-                  const account = accountData.data.find((acc) => acc.id === entry.account_id);
-                  return {
-                    id: entry.id,
-                    ref_index: entry.party_type === 'Customer' ? 9999 : index,
-                    account_id: account,
-                    debit: entry.debit,
-                    credit: entry.credit,
-                    balance: entry.balance,
-                    reference_id: entry.reference_id,
-                  };
-                }) || [];
-
-              dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
-            }
-          });
+        processLedgerEntries(dObj?.general_ledger?.ledger);
 
         // Process table data
         const tableEntries = [];
@@ -575,10 +572,12 @@ const AddUpdateServiceOrderPayment = () => {
             paryId = singleSOPaymentObj?.cusotmers?.customer_id;
           }
         } else {
-          paryId = '';
-          partyType = '';
-          referenceSec = 'Mode Of Payment';
-          referenceId = i?.reference_id;
+          if (i?.ref_index) {
+            paryId = '';
+            partyType = '';
+            referenceSec = 'Mode Of Payment';
+            referenceId = i?.reference_id;
+          }
         }
         jlArr.push({
           id: id ? lgArr[index]?.id : '',

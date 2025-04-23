@@ -89,6 +89,7 @@ const AddUpdateSimplePayment = () => {
   });
   const {
     singleSOPaymentObj,
+    draftRefundSinglePayment,
     singlePaymentObj,
     soPaymentStatus,
     advanceGrandTotal,
@@ -105,6 +106,45 @@ const AddUpdateSimplePayment = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
   const buObj = logedinBusinessunitList[0];
+
+  const processLedgerEntries = (ledgerArr) => {
+    const ledgerEntries = [];
+    var totalDebit = 0;
+    var totalCredit = 0;
+
+    // Process ledger entries
+    dispatch(GetpaymentAccs())
+      .unwrap()
+      .then(({ data: accountData }) => {
+        if (accountData?.success) {
+          ledgerArr?.map((entry, index) => {
+            const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
+            totalDebit += entry?.debit || 0;
+            totalCredit += entry?.credit || 0;
+            ledgerEntries.push({
+              id: entry?.id,
+              ref_index: entry?.party_type === 'Customer' ? 9999 : index,
+              account_id: account,
+              debit: entry?.debit,
+              credit: entry?.credit,
+              balance: entry?.balance,
+              reference_id: entry?.reference_id,
+            });
+          }) || [];
+          var totalObj = {
+            id: '',
+            ref_index: '',
+            account_id: { value: 'Total' },
+            debit: totalDebit,
+            credit: totalCredit,
+            balance: totalDebit - totalCredit || 0,
+            reference_id: '',
+          };
+          ledgerEntries.push(totalObj);
+          dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
+        }
+      });
+  };
 
   const GetDataFromInvTypeReceive = (id) => {
     dispatch(handlePaymentReset());
@@ -328,28 +368,8 @@ const AddUpdateSimplePayment = () => {
               check: 'list',
               newArr: pArr,
             })
-          ); // Process ledger entries
-          dispatch(GetpaymentAccs())
-            .unwrap()
-            .then(({ data: accountData }) => {
-              if (accountData?.success) {
-                const ledgerEntries =
-                  dObj?.general_ledger?.ledger?.map((entry, index) => {
-                    const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
-                    return {
-                      id: entry?.id,
-                      ref_index: entry?.party_type === 'Customer' ? 9999 : index,
-                      account_id: account,
-                      debit: entry?.debit,
-                      credit: entry?.credit,
-                      balance: entry?.balance,
-                      reference_id: entry?.reference_id,
-                    };
-                  }) || [];
-
-                dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
-              }
-            });
+          );
+          processLedgerEntries(dObj?.general_ledger?.ledger);
 
           dispatch(PaymentCustomers())
             .unwrap()
@@ -367,7 +387,7 @@ const AddUpdateSimplePayment = () => {
             invArr.push({
               ...i,
               paid_amount: i?.total_paid_amount,
-              invoice_number: `${i?.invoice_number}`,
+              invoice_number: `INV - ${i?.invoice_number}`,
               section: 'Invoice',
             });
           });
@@ -430,6 +450,7 @@ const AddUpdateSimplePayment = () => {
               newArr: pArr,
             })
           );
+          processLedgerEntries(dObj?.general_ledger?.ledger);
 
           dispatch(PaymentCustomers())
             .unwrap()
@@ -505,6 +526,8 @@ const AddUpdateSimplePayment = () => {
               newArr: pArr,
             })
           );
+
+          processLedgerEntries(dObj?.general_ledger?.ledger);
 
           dispatch(PaymentCustomers())
             .unwrap()
@@ -600,6 +623,8 @@ const AddUpdateSimplePayment = () => {
               newArr: pArr,
             })
           );
+
+          processLedgerEntries(dObj?.general_ledger?.ledger);
 
           dispatch(PaymentCustomers())
             .unwrap()
@@ -766,10 +791,12 @@ const AddUpdateSimplePayment = () => {
             paryId = watch('party_name')?.id;
           }
         } else {
-          paryId = '';
-          partyType = '';
-          referenceSec = 'Mode Of Payment';
-          referenceId = i?.reference_id;
+          if (i?.ref_index) {
+            paryId = '';
+            partyType = '';
+            referenceSec = 'Mode Of Payment';
+            referenceId = i?.reference_id;
+          }
         }
         jlArr.push({
           id: id ? lgArr[index]?.id : '',
@@ -1069,7 +1096,12 @@ const AddUpdateSimplePayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
-          account_id: i?.account_id,
+          account_id: i?.mode_of_payment?.account_id,
+          charge_account_id: i?.mode_of_payment?.charge_account_id,
+          tax_id: i?.mode_of_payment?.tax_id,
+          tax_account_id: i?.mode_of_payment?.tax_account_id,
+          apply_charges: i?.mode_of_payment?.apply_charges,
+          charges_type: i?.mode_of_payment?.charges_type,
           amount: parseFloat(i?.amount),
         });
       }
@@ -1086,6 +1118,7 @@ const AddUpdateSimplePayment = () => {
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
     else {
       dispatch(setPaymentLoading(true));
+      var jlArr = [];
       var pendingArr = [];
       refundPaymentsList?.forEach((item) => {
         if (item?.allocated_amount > 0) {
@@ -1097,6 +1130,44 @@ const AddUpdateSimplePayment = () => {
             branch_receipt_id: item?.branch_receipt_id,
           });
         }
+      });
+
+      paymentGEList?.map((i, index) => {
+        var lgArr = draftRefundSinglePayment?.general_ledger?.ledger;
+        var paryId = '';
+        var partyType = '';
+        var referenceSec = '';
+        var referenceId = '';
+        if (i?.ref_index === 9999) {
+          referenceSec = '';
+          referenceId = '';
+          partyType = 'Customer';
+          if (id) {
+            paryId = watch('party_name')?.id;
+          } else {
+            paryId = watch('party_name')?.id;
+          }
+        } else {
+          if (i?.ref_index) {
+            paryId = '';
+            partyType = '';
+            referenceSec = 'Mode Of Payment';
+            referenceId = i?.reference_id;
+          }
+        }
+        jlArr.push({
+          id: id ? lgArr[index]?.id : '',
+          reference_id: referenceId, // payment method id
+          reference_section: referenceSec,
+          against_voucher_type: '', // 'Service Order',
+          against_voucher_id: '', //id ? draftRefundSinglePayment?.service_order?.id : draftRefundSinglePayment?.id,
+          account_id: i?.account_id?.id,
+          debit: i?.debit,
+          credit: i?.credit,
+          balance: i?.balance,
+          party_type: partyType,
+          party_id: paryId,
+        });
       });
 
       const body = {
@@ -1116,6 +1187,11 @@ const AddUpdateSimplePayment = () => {
           comment: watch('comment'),
           activity_log: '',
           pending_entry: pendingArr,
+          general_ledger: {
+            id: id ? draftRefundSinglePayment?.general_ledger?.id : '',
+            uuid: id ? draftRefundSinglePayment?.general_ledger?.uuid : uuidv4(),
+            ledger: jlArr,
+          },
         },
       };
       if (id) {
