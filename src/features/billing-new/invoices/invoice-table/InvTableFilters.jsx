@@ -301,14 +301,14 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
-            name="invoice_status"
-            label={t('status')}
-            value={invFilterObj?.invoice_status}
-            changeHandler={(newValue) => handleInvStatus(newValue)}
+            name="section"
+            label={t('Section')}
+            value={invFilterObj?.section}
+            changeHandler={(newValue) => handleInvSection(newValue)}
             // handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">{t('all')}</MenuItem>
-            {invoiceTypeList.map((item) => (
+            {invSecList.map((item) => (
               <MenuItem key={item} value={item}>
                 {item}
               </MenuItem>
@@ -332,6 +332,22 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
           </MuiSelect>
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="invoice_status"
+            label={t('status')}
+            value={invFilterObj?.invoice_status}
+            changeHandler={(newValue) => handleInvStatus(newValue)}
+            // handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">{t('all')}</MenuItem>
+            {invoiceTypeList.map((item) => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchCreatedByForFilter
             modName="invoice"
             createByObj={invFilterObj?.created_by_id}
@@ -348,22 +364,6 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             isClear={isClear}
             // handleKeyDown={handleKeyPress}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSelect
-            name="section"
-            label={t('Section')}
-            value={invFilterObj?.section}
-            changeHandler={(newValue) => handleInvSection(newValue)}
-            // handleKeyDown={handleKeyPress}
-          >
-            <MenuItem value="">{t('all')}</MenuItem>
-            {invSecList.map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </MuiSelect>
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker

@@ -161,7 +161,7 @@ const SalesOrderFilters = ({ isClear, setIsClear, fetchList }) => {
 
   return (
     <>
-      <Grid container spacing={2} noValidate ref={salesOrderRef} >
+      <Grid container spacing={2} noValidate ref={salesOrderRef}>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={salesFilterObj?.patient_id}
@@ -222,20 +222,6 @@ const SalesOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
-            name="status"
-            label={t('status')}
-            value={salesFilterObj?.status}
-            changeHandler={(newValue) => handleStatus(newValue)}
-            handleKeyDown={handleKeyPress}
-          >
-            <MenuItem value="">Choose</MenuItem>
-            {statusList.map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </MuiSelect>
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSelect
             name="bill_type"
             label={t('bill_type')}
             value={salesFilterObj?.bill_type}
@@ -244,6 +230,20 @@ const SalesOrderFilters = ({ isClear, setIsClear, fetchList }) => {
           >
             <MenuItem value="">Choose</MenuItem>
             {billTypeList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="status"
+            label={t('status')}
+            value={salesFilterObj?.status}
+            changeHandler={(newValue) => handleStatus(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">Choose</MenuItem>
+            {statusList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
           </MuiSelect>

@@ -46,6 +46,10 @@ const AddUpdateCustomer = () => {
       Tab: <Tab label="Settings" value={5} disabled={!id} />,
       TabPanel: <Settings />,
     },
+    {
+      Tab: <Tab label="General Ladger" value={5} disabled={!id} />,
+      TabPanel: <Box sx={boxWrapper}>Coming Soon</Box>,
+    },
   ];
 
   const handleChange = (_, newValue) => {
