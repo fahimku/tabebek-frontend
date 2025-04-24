@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Grid, Typography } from '@mui/material';
+import { Box, Grid, Typography, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import { object } from 'yup';
 import { Button } from '@mui/material';
 import ReactQuill from 'react-quill';
 import styled from "styled-components";
+import { Cached } from '@mui/icons-material';
 
 const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -54,7 +55,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         name,
       })
     );
-  };
+  };  
 
   const modules = {
     toolbar: [
@@ -67,14 +68,26 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
     ],
   };
 
+  const refresh = () => {
+    handleChange("", 'chief_complaint_medical_history');
+    handleChange("", 'diagnosis_medical_history');
+    handleChange("", 'patient_history_medical_history');
+    handleChange("", 'patient_illness_medical_history');
+    handleChange("", 'physical_examination_medical_history');
+    handleChange("", 'treatment_plan_medical_history');
+  };
+
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
-      <Grid item xs={12} display={'flex'}>
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         {!1 && (
           <Button sx={{ ml: 'auto' }} size="small" variant="outlined">
             {t('copy_previous')}
           </Button>
         )}
+         <IconButton onClick={() => refresh()} sx={itemStyle}>
+            <Cached />
+          </IconButton>
       </Grid>
       <Grid item xs={12} md={6}>
         {/* <MuiTextField
@@ -285,3 +298,8 @@ const StyledQuillWrapper = styled.div`
   }
 
 `;
+
+const itemStyle = {
+  backgroundColor: (t) => t.palette.grey[300],
+  mx: '3px',
+};

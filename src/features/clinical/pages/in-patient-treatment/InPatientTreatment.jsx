@@ -410,41 +410,41 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     const diagnosis_medical_history =
       medicalHistory?.diagnosis_medical_history !== null
           ? {
-            title: medicalHistory?.diagnosis_medical_history,
+            title: medicalHistory?.diagnosis_medical_history === "<p><br></p>" ? "" : medicalHistory?.diagnosis_medical_history || "",
           }
           : null;
 
     const chief_complaint_medical_history =
         medicalHistory?.chief_complaint_medical_history !== null
           ? {
-            title: medicalHistory?.chief_complaint_medical_history,
+            title: medicalHistory?.chief_complaint_medical_history === "<p><br></p>" ? "" : medicalHistory?.chief_complaint_medical_history || "",
           }
           : null;
 
     const patient_history_medical_history =
         medicalHistory?.patient_history_medical_history !== null
           ? {
-            title: medicalHistory?.patient_history_medical_history,
+            title: medicalHistory?.patient_history_medical_history === "<p><br></p>" ? "" : medicalHistory?.patient_history_medical_history || "",
           }
           : null;
     const patient_illness_medical_history =
         medicalHistory?.patient_illness_medical_history !== null
           ? {
-            title: medicalHistory?.patient_illness_medical_history,
+            title: medicalHistory?.patient_illness_medical_history === "<p><br></p>" ? "" : medicalHistory?.patient_illness_medical_history || "",
           }
           : null;
             
     const physical_examination_medical_history =
         medicalHistory?.physical_examination_medical_history !== null
           ? {
-            title: medicalHistory?.physical_examination_medical_history,
+            title: medicalHistory?.physical_examination_medical_history === "<p><br></p>" ? "" : medicalHistory?.physical_examination_medical_history || "",
           }
           : null;
 
     const treatment_plan_medical_history =
         medicalHistory?.treatment_plan_medical_history !== null
           ? {
-            title: medicalHistory?.treatment_plan_medical_history,
+            title: medicalHistory?.treatment_plan_medical_history === "<p><br></p>" ? "" : medicalHistory?.treatment_plan_medical_history || "",
           }
           : null;
 

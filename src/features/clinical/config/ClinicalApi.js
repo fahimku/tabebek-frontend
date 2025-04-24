@@ -963,3 +963,29 @@ export const GetPreviousAllDocument = createAsyncThunk('clinical/GetPreviousAllD
 
   return result;
 });
+
+export const GetPreviousAllComment = createAsyncThunk('clinical/GetPreviousAllComment', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-comment`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllOtherNote = createAsyncThunk('clinical/GetPreviousAllOtherNote', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-other-note`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

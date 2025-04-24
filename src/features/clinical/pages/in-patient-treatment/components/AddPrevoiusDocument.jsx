@@ -447,10 +447,10 @@ const AddPrevoiusDocument = ({handleAdd, show_all_clinical_notes, viewSidebar}) 
                 {/* Table Header */}
                 <TableHead>
                   <TableRow sx={{ backgroundColor: "#EBEAEA" }}>
-                    <TableCell sx={{ fontWeight: "bold" }}>SN</TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>Title</TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>Type</TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>Document</TableCell>
+                    <TableCell sx={{ fontWeight: "bold", border: '1px solid #ddd' }}>SN</TableCell>
+                    <TableCell sx={{ fontWeight: "bold", border: '1px solid #ddd' }}>Title</TableCell>
+                    <TableCell sx={{ fontWeight: "bold", border: '1px solid #ddd' }}>Type</TableCell>
+                    <TableCell sx={{ fontWeight: "bold", border: '1px solid #ddd' }}>Document</TableCell>
                   </TableRow>
                 </TableHead>
 
@@ -458,10 +458,10 @@ const AddPrevoiusDocument = ({handleAdd, show_all_clinical_notes, viewSidebar}) 
                 <TableBody>
                   {data?.document.map((item, i) => (
                     <TableRow key={i}>
-                      <TableCell>{i + 1}</TableCell>
-                      <TableCell>{item?.title || "-"}</TableCell>
-                      <TableCell>{item?.type || "-"}</TableCell>
-                      <TableCell>
+                      <TableCell sx={{ border: '1px solid #ddd' }}>{i + 1}</TableCell>
+                      <TableCell sx={{ border: '1px solid #ddd' }}>{item?.title || "-"}</TableCell>
+                      <TableCell sx={{ border: '1px solid #ddd' }}>{item?.type || "-"}</TableCell>
+                      <TableCell sx={{ border: '1px solid #ddd' }}>
                         <IconButton onClick={() => window.open(item?.document, '_blank')}>
                           <VisibilityIcon />
                         </IconButton>

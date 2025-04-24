@@ -22,6 +22,8 @@ import AddPrevoiusVitalSigns from './components/AddPrevoiusVitalSigns';
 import AddPrevoiusAllergies from './components/AddPrevoiusAllergies';
 import AddPrevoiusMedicalHistory from './components/AddPrevoiusMedicalHistory';
 import AddPrevoiusDocument from './components/AddPrevoiusDocument';
+import AddPrevoiusComments from './components/AddPrevoiusComments';
+import AddPrevoiusOtherNote from './components/AddPrevoiusOtherNote';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -338,8 +340,22 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           />
         )}
 
+        {selectedDropdownItem === 'notes' && (
+          <AddPrevoiusOtherNote
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
         {selectedDropdownItem === 'documents' && (
           <AddPrevoiusDocument
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'comments' && (
+          <AddPrevoiusComments
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
             viewSidebar={true}
           />
