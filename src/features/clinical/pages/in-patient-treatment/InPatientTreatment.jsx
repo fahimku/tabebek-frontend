@@ -311,6 +311,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     setOpenDialog(false);
   };  
 
+  console.log(clinic_comment,"clinic_comment");
+  
+
   const handleSave = (status) => {
     var vitalArr = [];
     var newArr = [];
@@ -508,7 +511,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       // template_note: tempArr || [],
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
-      clinic_comment,
+      clinic_comment : clinic_comment.title === "<p><br></p>" ? { title : ""} : clinic_comment,
     };
 
     dispatch(CreateAptNotes(body)).then(() => {
