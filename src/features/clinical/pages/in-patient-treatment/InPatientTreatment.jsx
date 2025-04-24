@@ -310,10 +310,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const onClose = () => {
     setOpenDialog(false);
   };  
-
-  console.log(clinic_comment,"clinic_comment");
   
-
   const handleSave = (status) => {
     var vitalArr = [];
     var newArr = [];

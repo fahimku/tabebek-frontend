@@ -323,10 +323,7 @@ const AddPrevoiusMedicalHistory = ({handleAdd, show_all_clinical_notes, viewSide
           setDisplayData(data?.data);
         }
       });
-  };
-
-  console.log(displayData,"displayData");
-  
+  };  
 
   const handleDoctorChange = (newValue) => {
     setValue('staff_id', newValue)
