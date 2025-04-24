@@ -951,6 +951,19 @@ export const GetPreviousAllMedicalHistory = createAsyncThunk('clinical/GetPrevio
   return result;
 });
 
+export const AddPreviousAllMedicalHistory = createAsyncThunk('clinical/AddPreviousAllMedicalHistory', async (body) => {
+  let result = await apiInstance
+    .post(`previous-all-medical-history`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetPreviousAllDocument = createAsyncThunk('clinical/GetPreviousAllDocument', async (body) => {
   let result = await apiInstance
     .post(`all-clinic-document`, body?.obj)
@@ -963,3 +976,36 @@ export const GetPreviousAllDocument = createAsyncThunk('clinical/GetPreviousAllD
 
   return result;
 });
+
+export const GetPreviousAllComment = createAsyncThunk('clinical/GetPreviousAllComment', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-comment`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllOtherNote = createAsyncThunk('clinical/GetPreviousAllOtherNote', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-other-note`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PreviousMedicalHistory = createAsyncThunk('clinical/PreviousMedicalHistory', async (body) =>
+    await apiInstance
+      .post(`previous-medical-history`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);

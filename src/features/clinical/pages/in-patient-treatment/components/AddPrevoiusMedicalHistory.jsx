@@ -11,7 +11,7 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { GetPreviousAllMedicalHistory } from 'src/features/clinical/config/ClinicalApi';
+import { GetPreviousAllMedicalHistory, AddPreviousAllMedicalHistory } from 'src/features/clinical/config/ClinicalApi';
 import {
   handleSelectedServicesAndPackages,
   handleServicePackageList,
@@ -73,7 +73,7 @@ const AddPrevoiusMedicalHistory = ({handleAdd, show_all_clinical_notes, viewSide
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetPreviousAllMedicalHistory(body))
+    dispatch(viewSidebar ? GetPreviousAllMedicalHistory(body) : AddPreviousAllMedicalHistory(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -278,7 +278,7 @@ const AddPrevoiusMedicalHistory = ({handleAdd, show_all_clinical_notes, viewSide
           limit: 10000
         }
       };
-      dispatch(GetPreviousAllMedicalHistory(filterBody))
+      dispatch(viewSidebar ? GetPreviousAllMedicalHistory(filterBody) : AddPreviousAllMedicalHistory(filterBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -316,29 +316,17 @@ const AddPrevoiusMedicalHistory = ({handleAdd, show_all_clinical_notes, viewSide
         }
       };
 
-      dispatch(GetPreviousAllMedicalHistory(filterBody))
+      dispatch(viewSidebar ? GetPreviousAllMedicalHistory(filterBody) : AddPreviousAllMedicalHistory(filterBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setDisplayData(data?.data);
         }
       });
-  };
+  };  
 
   const handleDoctorChange = (newValue) => {
-  console.log(newValue,"newValue");
-  setValue('staff_id', newValue)
-    // dispatch(
-    //   handleSearchApptFilters({
-    //     check: 'staff',
-    //     newValue,
-    //   })
-    // );
-    // if (newValue?.length > 0) {
-    //   handleDocApi(newValue);
-    // } else {
-    //   // handleSp(null);
-    // }
+    setValue('staff_id', newValue)
   };
 
   const handleAppointmentId = (newValue) => {

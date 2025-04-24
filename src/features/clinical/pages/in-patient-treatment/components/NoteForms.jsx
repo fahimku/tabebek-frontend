@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Grid, Typography } from '@mui/material';
+import { Button, Grid, Typography,IconButton } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,6 +10,7 @@ import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 // import { SpeechToText } from 'src/components/speech-to-text';
 import ReactQuill from 'react-quill';
 import styled from "styled-components";
+import { Cached } from '@mui/icons-material';
 
 const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -71,6 +72,10 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
     ],
   };
 
+  const refresh = () => {
+    handleChange("", 'title');
+  };
+  
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">
@@ -78,12 +83,15 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
 
       </Grid> */}
 
-      <Grid item xs={12}>
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         {!1 && (
           <Button size="small" variant="outlined">
             {t('copy_previous')}
           </Button>
         )}
+        <IconButton onClick={() => refresh()} sx={itemStyle}>
+          <Cached />
+        </IconButton>
       </Grid>
 
       <Grid item xs={12}>
@@ -151,3 +159,8 @@ const StyledQuillWrapper = styled.div`
   }
 
 `;
+
+const itemStyle = {
+  backgroundColor: (t) => t.palette.grey[300],
+  mx: '3px',
+};
