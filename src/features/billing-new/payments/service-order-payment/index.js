@@ -41,6 +41,36 @@ import { LoadingButton } from '@mui/lab';
 import SOPaymentHeader from './SOPaymentHeader';
 import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
 
+export const prepareDataWithGroupTitlesAndSummary = (generalLedger) => {
+  const flatData = [];
+  let totalDebit = 0;
+  let totalCredit = 0;
+
+  generalLedger?.forEach((transaction) => {
+    flatData.push({
+      isGroupHeader: true,
+      transaction_id: transaction?.transaction_id,
+      posting_date: transaction?.posting_date,
+    });
+
+    transaction?.ledger?.forEach((ledgerItem) => {
+      totalDebit += ledgerItem?.debit;
+      totalCredit += ledgerItem?.credit;
+      flatData.push({ ...ledgerItem, isGroupHeader: false });
+    });
+  });
+
+  // Add summary row at the end
+  flatData.push({
+    isSummary: true,
+    debit: totalDebit,
+    credit: totalCredit,
+    balance: totalDebit - totalCredit,
+  });
+
+  return flatData;
+};
+
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
@@ -271,7 +301,6 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const GetViewObj = (id) => {
-    console.log('hello');
     dispatch(handlePaymentReset());
 
     dispatch(ServiceOrderPaymentView(id))
@@ -308,7 +337,8 @@ const AddUpdateServiceOrderPayment = () => {
 
         dispatch(handleSOPaymentMode({ check: 'list', newArr: paymentMethods }));
 
-        processLedgerEntries(dObj?.general_ledger?.ledger);
+        const flatData = prepareDataWithGroupTitlesAndSummary(dObj?.general_ledger);
+        dispatch(handlePaymentGE({ check: 'list', listArr: flatData }));
 
         // Process table data
         const tableEntries = [];
@@ -557,41 +587,46 @@ const AddUpdateServiceOrderPayment = () => {
       };
 
       paymentGEList?.map((i, index) => {
-        var lgArr = singleSOPaymentObj?.general_ledger?.ledger;
-        var paryId = '';
-        var partyType = '';
-        var referenceSec = '';
-        var referenceId = '';
-        if (i?.ref_index === 9999) {
-          referenceSec = '';
-          referenceId = '';
-          partyType = 'Customer';
-          if (id) {
-            paryId = singleSOPaymentObj?.customer_information?.id;
+        if (i?.account_id?.value !== 'Total') {
+          var lgArr = singleSOPaymentObj?.general_ledger?.ledger;
+          var paryId = '';
+          var partyType = '';
+          var referenceSec = '';
+          var referenceId = '';
+          if (i?.ref_index === 9999) {
+            referenceSec = '';
+            referenceId = '';
+            partyType = 'Customer';
+            if (id) {
+              paryId = singleSOPaymentObj?.customer_information?.id;
+            } else {
+              paryId = singleSOPaymentObj?.cusotmers?.customer_id;
+            }
           } else {
-            paryId = singleSOPaymentObj?.cusotmers?.customer_id;
-          }
-        } else {
-          if (i?.ref_index) {
             paryId = '';
             partyType = '';
             referenceSec = 'Mode Of Payment';
             referenceId = i?.reference_id;
           }
+          jlArr.push({
+            id: id ? lgArr[index]?.id : '',
+            reference_id: referenceId, // payment method id
+            reference_section: referenceSec,
+            against_voucher_type: 'Service Order',
+            against_voucher_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
+            account_id: i?.account_id?.id,
+            debit: i?.debit,
+            credit: i?.credit,
+            balance: i?.balance,
+            party_type: partyType,
+            party_id: paryId,
+            // for now empty parameters 24-04-25
+            description: '',
+            cost_center_id: '',
+            dimension_type: '',
+            dimension_id: '',
+          });
         }
-        jlArr.push({
-          id: id ? lgArr[index]?.id : '',
-          reference_id: referenceId, // payment method id
-          reference_section: referenceSec,
-          against_voucher_type: 'Service Order',
-          against_voucher_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
-          account_id: i?.account_id?.id,
-          debit: i?.debit,
-          credit: i?.credit,
-          balance: i?.balance,
-          party_type: partyType,
-          party_id: paryId,
-        });
       });
 
       const body = {
@@ -624,6 +659,8 @@ const AddUpdateServiceOrderPayment = () => {
           },
         },
       };
+      // console.log({ body });
+      // return;
 
       if (rAmt === 0) {
         handleDirectPayment(advanceTotal, usedAdvance);

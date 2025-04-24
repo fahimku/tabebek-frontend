@@ -195,6 +195,10 @@ const PaymentMain = () => {
           data?.data &&
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
+            var str = row?.payment_method_information
+              ?.map((i) => i?.payment_transaction_id)
+              ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+              ?.toString();
             result.push([
               row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
                 ? `REC - ${row?.receipt_number || ''}`
@@ -205,7 +209,7 @@ const PaymentMain = () => {
               fNumber(row?.advance_amount),
               fNumber(row?.receipt_amount),
               row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
-              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+              str || '-',
               row?.type || '-',
               row?.receipt_status || '',
             ]);

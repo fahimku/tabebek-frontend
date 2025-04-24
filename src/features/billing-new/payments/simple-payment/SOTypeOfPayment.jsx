@@ -95,7 +95,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
-            disabled={viewOnly || id}
+            disabled={viewOnly || id || state?.invId}
             // defaultValue="Receive"
             changeHandler={(newValue) => handlePaymentType(newValue)}
             control={control}

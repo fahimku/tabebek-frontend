@@ -144,7 +144,7 @@ const PatientInfo = ({ watch, control, setValue }) => {
           ref={patientRef}
           name="patient_id"
           // disabled={!watch('party_name')?.id}
-          disabled={viewOnly}
+          disabled={viewOnly || state?.invId}
           label={t('patient_name')}
           disableClearable={true}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -177,10 +177,18 @@ const PatientInfo = ({ watch, control, setValue }) => {
         <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
       </Grid> */}
       <Grid item xs={12} md={6}>
-        <MuiTextField disabled={true} inputValue={watch('patient_id')?.advance_amount} label={t('Advance Amount')} />
+        <MuiTextField
+          disabled={true}
+          inputValue={(watch('patient_id')?.advance_amount || 0).toFixed(2)}
+          label={t('Advance Amount')}
+        />
       </Grid>
       <Grid item xs={12} md={6}>
-        <MuiTextField disabled={true} inputValue={watch('patient_id')?.due_amount} label={t('Due Amount')} />
+        <MuiTextField
+          disabled={true}
+          inputValue={(watch('patient_id')?.due_amount || 0).toFixed(2) || 0}
+          label={t('Due Amount')}
+        />
       </Grid>
     </>
   );

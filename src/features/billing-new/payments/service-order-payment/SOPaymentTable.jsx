@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handlePaymentGE, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
@@ -59,23 +59,21 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   };
 
   const handleNavigate = (row) => {
-    if (row?.type === "Invoice") {
+    if (row?.type === 'Invoice') {
       navigate(`/billing/invoices/view-invoice/${row?.id}`, {
         state: {
           isView: true,
           status: '',
         },
-      })
+      });
     } else {
       navigate(`/billing/view-service-order/${row?.id}`, {
         state: {
           isView: true,
           status: '',
         },
-      })
+      });
     }
-
-
   };
 
   const tableColums = [
@@ -83,9 +81,11 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: '#',
       sortable: false,
       omit: false,
-      selector: (row) => <Box className="styledLink" onClick={() => handleNavigate(row)} >
-        {row?.name || '-'}
-      </Box>,
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => handleNavigate(row)}>
+          {row?.name || '-'}
+        </Box>
+      ),
     },
     // {
     //   name: 'Name',
@@ -133,18 +133,15 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   ];
 
   const handlePaidAmt = (value) => {
-    var newValue = value;
-    if (!newValue || newValue < 0) {
-      newValue = 0;
-    }
+    if (value < 0) return;
     var arr = [...tableData];
     var allowAmt = 0;
     var unallowAmt = 0;
     const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
       return a + parseFloat(object?.allocate_amount);
     }, 0);
-    var x = parseFloat(newValue) + advanceTotal;
-    setValue('receipt_amount', newValue);
+    var x = parseFloat(value) + advanceTotal;
+    setValue('receipt_amount', value);
     arr?.map((item) => {
       var y = parseFloat(item?.pending_amount);
       if (x >= y) {
@@ -163,8 +160,14 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       unAllowcated_amt: unallowAmt,
       diff_amt: 0,
     });
-    if (newValue <= 0 && advanceTotal > 0) {
+    if (value <= 0 && advanceTotal > 0) {
       dispatch(handleSOPaymentStatus(false));
+      dispatch(
+        handlePaymentGE({
+          check: 'list',
+          listArr: [],
+        })
+      );
     } else {
       dispatch(handleSOPaymentStatus(true));
     }

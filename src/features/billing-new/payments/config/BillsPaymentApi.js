@@ -153,7 +153,7 @@ export const GetPaymentChildChartAccounts = createAsyncThunk('billspayment/GetPa
   return result;
 });
 export const PaymentTypePayCancel = createAsyncThunk('billspayment/PaymentTypePayCancel', async (body) => {
-  let result = await AsyncInstance.post(`cancel-pay-receipt/${body?.id}`,body?.obj)
+  let result = await AsyncInstance.post(`cancel-pay-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -491,6 +491,18 @@ export const AmendReceipt = createAsyncThunk('billspayment/AmendReceipt', async 
 
 export const GetpaymentAccs = createAsyncThunk('billspayment/GetpaymentAccs', async (search = '') => {
   let result = await AsyncInstance.get(`search-chart-account?search=${search}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePayReceipt = createAsyncThunk('billspayment/DeletePayReceipt', async (body) => {
+  let result = await AsyncInstance.post(`delete-pay-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
