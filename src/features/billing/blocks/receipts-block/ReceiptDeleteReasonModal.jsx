@@ -8,7 +8,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteReceipt } from 'src/features/billing/config/BillingApi';
-import { ServiceOrderPaymentDelete } from 'src/features/billing-new/payments/config/BillsPaymentApi';
+import { DeletePayReceipt, ServiceOrderPaymentDelete } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 const ReceiptDeleteReasonModal = ({ isAdvance, row, fetchList }) => {
@@ -29,6 +29,17 @@ const ReceiptDeleteReasonModal = ({ isAdvance, row, fetchList }) => {
     };
     if (row?.section === 'Service Order') {
       dispatch(ServiceOrderPaymentDelete(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            setValue('delete_reason', { title: '' });
+            setValue('delete_comments', '');
+            setShow(false);
+          }
+        });
+    } else if (row?.section === 'Pay') {
+      dispatch(DeletePayReceipt(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -73,7 +84,7 @@ const ReceiptDeleteReasonModal = ({ isAdvance, row, fetchList }) => {
             <MuiAutoComplete
               label="Delete reason"
               name="delete_reason"
-              placeholder="select reason"
+              placeholder="Select reason"
               list={deleteReason}
               isRequired={true}
               getOptionLabel={(option) => option?.title || ''}

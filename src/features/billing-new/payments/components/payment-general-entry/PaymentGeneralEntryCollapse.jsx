@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { PaymentGeneralEntryTable } from '.';
 import { useSelector } from 'react-redux';
+import PaymentGEView from './PaymentGEView';
 
 const PaymentGeneralEntryCollapse = () => {
   const dispatch = useDispatch();
@@ -21,7 +22,11 @@ const PaymentGeneralEntryCollapse = () => {
           <HeadTitle>{t('Journal Entry')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <PaymentGeneralEntryTable dataList={paymentGEList} />
+          {!viewOnly ? (
+            <PaymentGeneralEntryTable dataList={paymentGEList} />
+          ) : (
+            <PaymentGEView dataList={paymentGEList} />
+          )}
         </AccordionDetails>
       </AccordionStyle>
     </>

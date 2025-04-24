@@ -7,7 +7,6 @@ import { IconButton, Box, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-
 import {
   LinearIndeterminate,
   customStyles,
@@ -22,7 +21,6 @@ import PatientPaymentAction from './PatientPaymentAction';
 
 import { useNavigate } from 'react-router-dom';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
-
 
 export const insuranceValue = (row) => {
   var newValue = '';
@@ -159,6 +157,10 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       sortable: false,
       omit: false,
       selector: (row) => row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+      cell: (row) => {
+        const str = row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-';
+        return <CustomTableCell value={str} />;
+      },
       style: {
         minWidth: '0 !important',
       },
@@ -167,7 +169,20 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       name: 'Reference No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+      selector: (row) => {
+        var str = row?.payment_method_information
+          ?.map((i) => i?.payment_transaction_id)
+          ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+          ?.toString();
+        return str || '-';
+      },
+      cell: (row) => {
+        var str = row?.payment_method_information
+          ?.map((i) => i?.payment_transaction_id)
+          ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+          ?.toString();
+        return <CustomTableCell value={str} />;
+      },
       style: {
         minWidth: '0 !important',
       },

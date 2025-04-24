@@ -10,7 +10,7 @@ import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
 
-const SimplePaymentHeader = ({ watch }) => {
+const SimplePaymentHeader = ({ watch, handleViewReceive, handleViewPay }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -110,7 +110,13 @@ const SimplePaymentHeader = ({ watch }) => {
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {isAmendRct && <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>}
-            {isCancelRct && <SimplePaymentCancelModal watch={watch} />}
+            {isCancelRct && (
+              <SimplePaymentCancelModal
+                watch={watch}
+                handleViewReceive={handleViewReceive}
+                handleViewPay={handleViewPay}
+              />
+            )}
           </DropDown>
         )}
       </Box>

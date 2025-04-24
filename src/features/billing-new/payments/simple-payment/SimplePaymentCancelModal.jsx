@@ -15,10 +15,12 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-const SimplePaymentCancelModal = ({ watch }) => {
+const SimplePaymentCancelModal = ({ watch, handleViewReceive, handleViewPay }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singlePaymentObj, paymentPendingInvoiceList, draftRefundSinglePayment } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singlePaymentObj, paymentPendingInvoiceList, draftRefundSinglePayment } = useSelector(
+    (state) => state?.BillsPaymentSlice
+  );
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
@@ -37,7 +39,8 @@ const SimplePaymentCancelModal = ({ watch }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              navigate(`/billing/receipts`);
+              handleViewReceive(singlePaymentObj?.id);
+              // navigate(`/billing/receipts`);
               setValue('cancel_comments', '');
               setShow(false);
             }
@@ -55,7 +58,8 @@ const SimplePaymentCancelModal = ({ watch }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            navigate(`/billing/receipts`);
+            handleViewReceive(handleViewPay?.id);
+            // navigate(`/billing/receipts`);
             setValue('cancel_comments', '');
             setShow(false);
           }

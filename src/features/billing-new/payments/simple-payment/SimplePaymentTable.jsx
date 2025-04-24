@@ -5,7 +5,12 @@ import { shallowEqual, useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleCheckedIdsArr, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import {
+  handleCheckedIdsArr,
+  handlePaymentGE,
+  handlePaymentInv,
+  handleSOPaymentStatus,
+} from '../config/BillsPaymentSlice';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -13,7 +18,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrderApi';
 import { InvPaymentUnlink } from '../../invoices/cash-invoice/config/CashInvoiceApi';
 
-const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
+const SimplePaymentTable = ({ tableData, control, watch, setValue, handleViewReceive }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
 
@@ -86,8 +91,9 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              handleViewReceive(id);
               setOpenDelete(false);
-              navigate('/billing/receipts');
+              // navigate('/billing/receipts');
             }
             setIsConfirm(false);
           });
@@ -189,27 +195,29 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
 
   const handlePaidAmt = useCallback(
     (value) => {
-      var newValue = value;
-      if (!newValue || newValue < 0) {
-        newValue = 0;
-      }
-
+      if (value < 0) return;
       dispatch(handleSOPaymentStatus(true));
-      setValue('receipt_amount', newValue);
-      if (newValue <= 0 && advanceGrandTotal > 0) {
+      setValue('receipt_amount', value);
+      if (value <= 0 && advanceGrandTotal > 0) {
         dispatch(handleSOPaymentStatus(false));
+        dispatch(
+          handlePaymentGE({
+            check: 'list',
+            listArr: [],
+          })
+        );
       } else {
         dispatch(handleSOPaymentStatus(true));
       }
       dispatch(
         handlePaymentInv({
           check: 'paymentInvCalc',
-          receiptAmt: newValue || 0,
+          receiptAmt: value || 0,
           selectedIds: checkedIdsArr,
         })
       );
     },
-    [dispatch, setValue]
+    [dispatch, setValue, advanceGrandTotal]
   );
 
   const handleRowSelected = useCallback(

@@ -956,6 +956,11 @@ const BillsPaymentSlice = createSlice({
         state.paymentAccLsit = data?.data;
       }
     },
+    ['billspayment/DeletePayReceipt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
   },
 });
 

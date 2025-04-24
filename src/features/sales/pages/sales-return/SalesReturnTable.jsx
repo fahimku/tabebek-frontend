@@ -136,6 +136,10 @@ const ReceiptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       sortable: false,
       omit: false,
       selector: (row) => row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+      cell: (row) => {
+        const str = row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-';
+        return <CustomTableCell value={str} />;
+      },
       style: {
         minWidth: '0 !important',
       },
@@ -144,7 +148,20 @@ const ReceiptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Reference No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+      selector: (row) => {
+        var str = row?.payment_method_information
+          ?.map((i) => i?.payment_transaction_id)
+          ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+          ?.toString();
+        return str || '-';
+      },
+      cell: (row) => {
+        var str = row?.payment_method_information
+          ?.map((i) => i?.payment_transaction_id)
+          ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+          ?.toString();
+        return <CustomTableCell value={str} />;
+      },
       style: {
         minWidth: '0 !important',
       },

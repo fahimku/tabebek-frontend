@@ -39,7 +39,11 @@ const ImportExportDropdownReceipt = ({ watch }) => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             var title = '';
-            if (row?.type === 'Pay' && row?.receipt_status !== "Draft") {
+            var str = row?.payment_method_information
+              ?.map((i) => i?.payment_transaction_id)
+              ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
+              ?.toString();
+            if (row?.type === 'Pay' && row?.receipt_status !== 'Draft') {
               title = `Pay - ${row?.receipt_number || ''}`;
             } else if (row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled') {
               title = `REC - ${row?.receipt_number || ''}`;
@@ -50,13 +54,14 @@ const ImportExportDropdownReceipt = ({ watch }) => {
               title,
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
 
-              `${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${row?.patient_information?.family_name || ''
+              `${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${
+                row?.patient_information?.family_name || ''
               }`,
               row?.customer_id,
               fNumber(row?.advance_amount),
               fNumber(row?.receipt_amount),
               row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
-              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+              str || '-',
               row?.type || '-',
               row?.section || '-',
               row?.receipt_status || '',
@@ -95,7 +100,7 @@ const ImportExportDropdownReceipt = ({ watch }) => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem >Export as pdf</MenuItem>
+        <MenuItem>Export as pdf</MenuItem>
         <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
       </DropDown>
     </>

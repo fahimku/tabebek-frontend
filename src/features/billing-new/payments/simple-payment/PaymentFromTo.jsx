@@ -34,7 +34,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
           <MuiAutoComplete
             name="party_type"
             label={t('Party Type')}
-            disabled={viewOnly}
+            disabled={viewOnly || state?.invId}
             disableClearable={true}
             list={partyTypeList}
             isOptionEqualToValue={(option, value) => option === value}
@@ -54,7 +54,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             name="party_name"
             label={t('Party')}
             disableClearable={true}
-            disabled={viewOnly}
+            disabled={viewOnly || state?.invId}
             list={paymentCustomerList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}

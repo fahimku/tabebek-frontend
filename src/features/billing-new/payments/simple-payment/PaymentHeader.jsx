@@ -25,7 +25,7 @@ export const handlePaymentStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const PaymentHeader = ({ watch }) => {
+const PaymentHeader = ({ watch, handleViewReceive, handleViewPay }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -46,7 +46,11 @@ const PaymentHeader = ({ watch }) => {
           <Box marginRight={1}>{t(PaymentTitle)}</Box>
           {handlePaymentStatus(id || viewOnly ? DataValue?.receipt_status : 'New')}
         </HeadTitle>
-        <Wrapper>{DataValue?.id && <SimplePaymentHeader watch={watch} />}</Wrapper>
+        <Wrapper>
+          {DataValue?.id && (
+            <SimplePaymentHeader watch={watch} handleViewReceive={handleViewReceive} handleViewPay={handleViewPay} />
+          )}
+        </Wrapper>
       </TitleWrapper>
     </>
   );

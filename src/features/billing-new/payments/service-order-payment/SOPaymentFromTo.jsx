@@ -105,7 +105,7 @@ const SOPaymentFromTo = ({ watch, control }) => {
         <Grid item xs={12} md={6}>
           <MuiTextField
             disabled={true}
-            inputValue={watch('patient_id')?.advance_amount || 0}
+            inputValue={(watch('patient_id')?.advance_amount || 0).toFixed(2) || 0}
             label={t('Advance Amount')}
           />
         </Grid>
@@ -113,7 +113,7 @@ const SOPaymentFromTo = ({ watch, control }) => {
         <Grid item xs={12} md={6}>
           <MuiTextField
             disabled={true}
-            inputValue={fNumber(watch('patient_id')?.due_amount) || 0}
+            inputValue={(watch('patient_id')?.due_amount || 0).toFixed(2) || 0}
             label={t('Due Amount')}
           />
         </Grid>
