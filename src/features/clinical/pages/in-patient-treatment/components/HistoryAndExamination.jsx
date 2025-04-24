@@ -5,23 +5,28 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical/config/ClinicalSlice';
-import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
+import { GetClinicalMedicalhistory, PreviousMedicalHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
-import { object } from 'yup';
 import { Button } from '@mui/material';
 import ReactQuill from 'react-quill';
 import styled from "styled-components";
-import { Cached } from '@mui/icons-material';
+import { Add, Cached } from '@mui/icons-material';
+import AddPrevoiusSoapNote from './AddPrevoiusSoapNote';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import AddPrevoiusMedicalHistory from './AddPrevoiusMedicalHistory';
 
 const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const reactQuillRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
+    const [addPreviousModal, setAddPreviousModal] = useState(false);
+  
   useEffect(() => {
     let stopApiCall = false;
     Object.keys(medicalHistory).map((key) => {
@@ -77,17 +82,63 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
     handleChange("", 'treatment_plan_medical_history');
   };
 
+  const addPrevious = () => {
+    setAddPreviousModal(true)
+  };
+
+  const handleClose = () => {
+    setAddPreviousModal(false)
+  };
+
+  const copyPrevious = () => {
+    setLoading(true);
+    dispatch(
+      PreviousMedicalHistory({
+        patient_id: patientId,
+        staff_id: SingleAptClinicObj?.staff_id,
+        sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+        appointment_id: aptId,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleChange(data?.data?.chief_complaint_medical_history?.title, 'chief_complaint_medical_history');
+          handleChange(data?.data?.diagnosis_medical_history?.title, 'diagnosis_medical_history');
+          handleChange(data?.data?.patient_history_medical_history?.title, 'patient_history_medical_history');
+          handleChange(data?.data?.patient_illness_medical_history?.title, 'patient_illness_medical_history');
+          handleChange(data?.data?.physical_examination_medical_history?.title, 'physical_examination_medical_history');
+          handleChange(data?.data?.treatment_plan_medical_history?.title, 'treatment_plan_medical_history');
+        }
+        setLoading(false);
+      });
+  };
+
+  const handleAdd = (row) => {
+    row?.medical_history.forEach(item => {
+      handleChange(item?.title || '', item?.keyword);
+    });
+    handleClose();
+  };
+
   const mainContent = (
+    <>
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-        {!1 && (
+        {/* {!1 && (
           <Button sx={{ ml: 'auto' }} size="small" variant="outlined">
             {t('copy_previous')}
           </Button>
-        )}
-         <IconButton onClick={() => refresh()} sx={itemStyle}>
-            <Cached />
-          </IconButton>
+        )} */}
+        <IconButton onClick={() => addPrevious()} sx={itemStyle}>
+          <Add />
+        </IconButton>
+        <Button size="small" variant="outlined" onClick={copyPrevious}>
+          {t('copy_previous')}
+        </Button>
+        <IconButton onClick={() => refresh()} sx={itemStyle}>
+          <Cached />
+        </IconButton>
       </Grid>
       <Grid item xs={12} md={6}>
         {/* <MuiTextField
@@ -265,6 +316,18 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
     </Grid>
+    {addPreviousModal && <MuiSideModal
+        open={addPreviousModal}
+        title="Previous Medical History"
+        close={handleClose}
+      >    
+        <AddPrevoiusMedicalHistory
+          handleAdd={handleAdd} 
+          show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+        />
+      </MuiSideModal>
+    }
+    </>
   );
 
   return mainContent;
