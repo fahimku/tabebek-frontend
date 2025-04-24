@@ -1,4 +1,4 @@
-import { List, ListItem, ListItemIcon, ListItemText, IconButton, MenuItem, } from '@mui/material';
+import { List, ListItem, ListItemIcon, ListItemText, IconButton, MenuItem,Menu } from '@mui/material';
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
@@ -252,7 +252,12 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                 }}
               >
                 {isSideBar ? (
-                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
+                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}
+                  sx={{
+                    paddingTop: "1px !important",
+                    paddingBottom: "1px !important"
+                  }}
+                  >
                     <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
                     <IconButton
@@ -263,7 +268,19 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                     >
                       <MoreVertIcon />
                     </IconButton>
-                    <DropDown ddlist={[]} control={show.anchorEl} setcontrol={() => setShow({ anchorEl: null, to: null })}>
+                    <Menu
+                        anchorEl={show.anchorEl}
+                        open={Boolean(show.anchorEl)}
+                        onClose={() => setShow({ anchorEl: null, to: null })}
+                        PaperProps={{
+                          elevation: 0,
+                          sx: {
+                            boxShadow: '0 0 1px 0 rgba(145, 158, 171, 0.24)',
+                            border: 'none',
+                            backgroundColor: 'white',
+                          },
+                        }}
+                      >
                       <MenuItem
                         onClick={(event) => {
                           event.stopPropagation();
@@ -271,13 +288,21 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                           setSelectedDropdownItem(show.to);
                           setShow({ anchorEl: null, to: null });
                         }}
+                        sx={{
+                          padding: "0 15px"
+                        }}
                       >
                         View Previous
                       </MenuItem>
-                    </DropDown>
+                      </Menu>
                   </ListSideBarStyle>
                 ) : (
-                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
+                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}
+                  sx={{
+                    paddingTop: "1px !important",
+                    paddingBottom: "1px !important"
+                  }}
+                  >
                     <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
                     <IconButton
@@ -288,7 +313,20 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                     >
                       <MoreVertIcon />
                     </IconButton>
-                    <DropDown ddlist={[]} control={show.anchorEl} setcontrol={() => setShow({ anchorEl: null, to: null })}>
+                   
+                    <Menu
+                        anchorEl={show.anchorEl}
+                        open={Boolean(show.anchorEl)}
+                        onClose={() => setShow({ anchorEl: null, to: null })}
+                        PaperProps={{
+                          elevation: 0,
+                          sx: {
+                            boxShadow: '0 0 1px 0 rgba(145, 158, 171, 0.24)',
+                            border: 'none',
+                            backgroundColor: 'white',
+                          },
+                        }}
+                      >
                       <MenuItem
                         onClick={(event) => {
                           event.stopPropagation();
@@ -296,10 +334,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                           setSelectedDropdownItem(show.to);
                           setShow({ anchorEl: null, to: null });
                         }}
+                        sx={{
+                          padding: "0 15px"
+                        }}
                       >
                         View Previous
                       </MenuItem>
-                    </DropDown>
+                      </Menu>
                   </ListSideBarStyle>
                 )}
               </ListItem>
