@@ -11,6 +11,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {
   handleAdvancePayment,
+  handlePaymentGE,
   handlePaymentInv,
   handlePaymentReceiveTable,
   handleSOPaymentStatus,
@@ -25,7 +26,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_date_time_payment } = roleHasPermissionList;
-  console.log({ billing_date_time_payment: billing_date_time_payment?.add })
+  console.log({ billing_date_time_payment: billing_date_time_payment?.add });
   const buObj = logedinBusinessunitList[0];
 
   const viewOnly = state?.isView;
@@ -63,6 +64,12 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
       );
       dispatch(handleAdvancePayment());
     }
+    dispatch(
+      handlePaymentGE({
+        check: 'list',
+        listArr: [],
+      })
+    );
   };
 
   return (

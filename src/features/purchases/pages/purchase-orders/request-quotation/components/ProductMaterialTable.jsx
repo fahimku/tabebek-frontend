@@ -83,7 +83,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                                     id: `Required Date`,
                                     newLog: newValue,
                                     updatedBy: userData?.name,
-                                    prevValue: singleRequestQuotation?.items[index]?.required_by
+                                    prevValue: singleRequestQuotation?.items?.[index]?.required_by ??
+                                    singleRequestQuotation?.[index]?.required_by ?? "-",
                                 })
                             )
                         }
@@ -114,7 +115,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                                     id: `Quantity`,
                                     newLog: e.target.value,
                                     updatedBy: userData?.name,
-                                    prevValue: singleRequestQuotation?.items[index]?.quantity,
+                                    prevValue: singleRequestQuotation?.items?.[index]?.quantity ??
+                                    singleRequestQuotation?.[index]?.quantity ?? "-",
                                 })
                             )
                         }
@@ -153,7 +155,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                                         id: `Target Warehouse`,
                                         newLog: newValue?.name,
                                         updatedBy: userData?.name,
-                                        prevValue: singleRequestQuotation?.items[index]?.target_warehouse_information
+                                        prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
+                                        singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
                                     })
                                 )
                             }
@@ -239,7 +242,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                                     id: `Price`,
                                     newLog: e.target?.value,
                                     updatedBy: userData?.name,
-                                    prevValue: singleRequestQuotation?.items[index]?.price
+                                    prevValue: singleRequestQuotation?.items?.[index]?.price ??
+                                    singleRequestQuotation?.[index]?.price ?? "-",
                                 })
                             )
                         }

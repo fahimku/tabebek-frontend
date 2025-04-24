@@ -83,7 +83,8 @@ const PaymentGeneralEntryTable = ({ dataList }) => {
     {
       name: 'Account',
       sortable: false,
-      cell: (row, index) => <PaymentAccountDropDown row={row} index={index} />,
+      cell: (row, index) =>
+        row?.account_id?.value === 'Total' ? '' : <PaymentAccountDropDown row={row} index={index} />,
     },
     {
       name: 'Debit',

@@ -141,3 +141,16 @@ export const DeleteRequestQoutation = createAsyncThunk('requestQuotation/DeleteR
     });
   return result;
 });
+
+export const GetSingleMaterialRequest = createAsyncThunk('materialRequest/GetSingleMaterialRequest', async (id) => {
+  let result = await apiInstance
+    .get(`material-request-item/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

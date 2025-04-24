@@ -31,15 +31,17 @@ const RequestQuotationSlice = createSlice({
     handleCreateRFQFromMR: (state, { payload }) => {
       state.singleRequestQuotation = payload;
 
-      state.productsMaterialAdded = payload?.items.map((item) => ({
+      state.productsMaterialAdded = payload?.map((item) => ({
         ...item,
         product_id: item?.product_id,
-        product_name:
-          item?.reference_section === 'Product'
-            ? item.reference_information?.product_name
-            : item?.reference_information?.items?.reference_information?.product_name,
+        product_name: item.product_name,
+        // product_name: 
+          // item?.reference_section === 'Product'
+          //   ? item.reference_information?.product_name
+          //   : item?.reference_information?.items?.reference_information?.product_name,
         product_variation: item?.reference_information?.product_variation,
-        type: item?.reference_section,
+        type: "Product",
+        // type: item?.reference_section,
         product_variation:
           item?.reference_section === 'Product'
             ? item.reference_information?.product_variation
@@ -136,6 +138,7 @@ const RequestQuotationSlice = createSlice({
               product_id: data?.data?.id,
               material_request_id: '',
               material_request_item_id: '',
+              new_item_added: true,
             },
           ];
         }
@@ -165,6 +168,7 @@ const RequestQuotationSlice = createSlice({
                 quantity: newItem?.quantity || 1, // Default quantity is 1
                 product_name: newItem?.product_name,
                 type: 'Material Request Product', // Assign the type explicitly,
+                new_item_added: true,
               },
             ];
           }

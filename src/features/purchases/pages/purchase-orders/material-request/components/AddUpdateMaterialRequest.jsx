@@ -114,7 +114,7 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
             </ListItemIcon> */}
             <ListItemText>{t('print')}</ListItemText>
           </MenuItem>
-          {singleMtReq?.status !== "Draft" && (
+          {singleMtReq?.status === "Pending" && (
             <MenuItem onClick={createRFQ}>
               <ListItemText>
                 Create RFQ

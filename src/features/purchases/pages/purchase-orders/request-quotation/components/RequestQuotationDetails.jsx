@@ -16,14 +16,13 @@ import AddProductMaterialRequest from './AddProductMaterialRequest';
 import ProductMaterialTable from './ProductMaterialTable';
 import { getToday } from 'src/constants/helper';
 import moment from 'moment';
-import { CreateRequestquotation, UpdateRequestQuotation, ViewSingleDraftRequestQuotation } from '../config/RequestQuotationApi';
+import { CreateRequestquotation, GetSingleMaterialRequest, UpdateRequestQuotation, ViewSingleDraftRequestQuotation } from '../config/RequestQuotationApi';
 import { handleClearAdded, handleCreateRFQFromMR, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice';
 import { toast } from 'react-toastify';
 import RequestQoutationLogs from './LogsComponent';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { GetSingleMaterialRequest } from "../../material-request/config/MaterialRequestApi"
 
 
 const RequestQuotationDetails = ({ isViewOnly }) => {
@@ -31,7 +30,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
 
   const { suppliersAdded, productsMaterialAdded, singleRequestQuotation, activityLogs } = useSelector(state => state.RequestQuotationSlice)
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleMtReq } = useSelector((state) => state.MaterialRequestSlice);
 
   const { state } = useLocation();
 
@@ -126,7 +124,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           dispatch(handleCreateRFQFromMR(data?.data));
           setValue("business_unit_id", data?.data?.business_unit_information);
           setValue("required_by", data?.data?.required_by || "")
-          data?.data?.items.map((item, index) => {
+          data?.data?.map((item, index) => {
             setValue(`items[${index}].id`, item?.id)
             setValue(`items[${index}].required_by`, item.required_by);
             setValue(`items[${index}].quantity`, item.quantity);
@@ -158,17 +156,17 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       } else {
         setValue(`items[${index}].unit_of_measure_id`, item?.unit_of_measure_infromation || item?.unit_type_information || "");
         setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information || "");
-        setValue(`items[${index}].required_by`, watch('required_by') || "");
+        setValue(`items[${index}].required_by`, item?.required_by || watch('required_by') || "");
         setValue(`items[${index}].price`, item.price|| 0);
-        setValue(`items[${index}].product_id`, item?.product_id || '');
+        // setValue(`items[${index}].product_id`, item?.product_id || '');
       }
     })
   }, [productsMaterialAdded?.length])
 
 
   const handleAddNewItems = () => {
-    const businessUnitId = watch("business_unit_id"); // Get business unit ID
-    const items = watch("items") || []; // Watch items array
+    // const businessUnitId = watch("business_unit_id"); // Get business unit ID
+    // const items = watch("items") || []; // Watch items array
     // const allFieldsFilled = items.every((item, index) => {
     //   return (
     //     productsMaterialAdded[index]?.quantity > 0 &&
@@ -188,6 +186,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
 
     setOpenProductMaterialModal(true);
   };
+
   const handleAddUpdate = (data) => {
     if (suppliersAdded.length === 0) {
       toast.warning("Please , Add  at least one of vendors")
@@ -213,7 +212,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       toast.warn("Please, select a business unit first.");
       return;
     }
-  
+
     if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
       toast.warn("Please, fill all fields in the items.");
       return;
@@ -233,11 +232,14 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         comment: data?.comment ?? "",
         status: isDraft ? "Draft" : "Approved",
         ...(id && { activity_log: activityLogs ?? "" }),
-        items: watch("items").map((item, index) => ({
-          id: id ? item?.id ?? "" : "",
+        items: watch("items").map((item, index) => {
+         return({
+          
+          id: !productsMaterialAdded[index]?.new_item_added ? (item?.id || productsMaterialAdded[index]?.id) : "",
           product_id: item?.product_id ? item?.product_id :
             (productsMaterialAdded[index]?.type === "Product"
-              ? productsMaterialAdded[index]?.id
+              // ? productsMaterialAdded[index]?.id
+              ? productsMaterialAdded[index]?.product_id
               : productsMaterialAdded[index]?.product_id),
           material_request_id: item?.material_request_id || productsMaterialAdded[index].material_id || "",
           material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
@@ -247,13 +249,13 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
           unit_of_measure_id: item.unit_type_information?.id ?? watch(`items[${index}].unit_of_measure_id`)?.id,
           price: productsMaterialAdded[index].price || watch(`items[${index}`).price || ""
-        }))
+        })})
       },
 
     };
     
-
-    dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
+    
+   dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

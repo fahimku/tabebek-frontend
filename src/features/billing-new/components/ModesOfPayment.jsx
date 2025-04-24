@@ -11,7 +11,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
-import { handlePaymentGE, handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
+import { handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
 import { getFixedAmount } from 'src/constants/helper';
 import { useLocation } from 'react-router-dom';
 
@@ -59,22 +59,9 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
         newValue,
       })
     );
-    if (name == 'mode_of_payment') {
-      dispatch(
-        handlePaymentGE({
-          name: 'receive_ledger',
-        })
-      );
-    }
   };
 
-  const handleMouseOut = () => {
-    dispatch(
-      handlePaymentGE({
-        name: 'receive_ledger',
-      })
-    );
-  };
+  const handleMouseOut = () => {};
 
   const handleDelete = (index) => {
     handleAdded(true);
@@ -83,11 +70,6 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       handleSplitPaymentMode({
         check: 'del',
         index,
-      })
-    );
-    dispatch(
-      handlePaymentGE({
-        name: 'receive_ledger',
       })
     );
   };

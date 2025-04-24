@@ -20,7 +20,6 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
   const { availabilityList } = useSelector((state) => state.BulkAppointmentSlice);
 
-
   const { control, setValue } = useForm({
     defaultValues: {
       bulk_table_doc: row?.selectedDoc,
@@ -415,13 +414,13 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
             .then(({ data, success }) => {
               if (data.success) {
                 dispatch(handleTableChange({ check: 'doc', newValue, slots: data, index }));
-                setPractitoner("");
+                setPractitoner('');
                 setToggleClearRows([]);
-                setSelectedRows([])
+                setSelectedRows([]);
               }
-            })
+            });
         }
-      })
+      });
 
       // const body = {
       //   appointment_status: newValue,
@@ -446,7 +445,6 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       //   });
     };
 
-
     const handleClearRows = () => {
       setToggleClearRows(!toggledClearRows);
     };
@@ -465,7 +463,11 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
             </MuiSelect>
           </Box>
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
-            <MuiSelect label="Practitoner" value={practitoner} changeHandler={(newValue) => handlePractitioner(newValue)}>
+            <MuiSelect
+              label="Practitoner"
+              value={practitoner}
+              changeHandler={(newValue) => handlePractitioner(newValue)}
+            >
               <MenuItem value="">Choose</MenuItem>
               {calendarStaffList?.map((option, index) => (
                 <MenuItem key={`${option?.id}_${index}`} value={option}>
@@ -483,7 +485,6 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     setSelectedRows(state.selectedRows);
   }, []);
 
-  console.log({ selectedRows })
   return (
     <Box
       sx={{

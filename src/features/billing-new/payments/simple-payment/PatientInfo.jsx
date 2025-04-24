@@ -6,14 +6,11 @@ import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
-import {
-  GetRefundPayments,
-  PaymentPatients,
-  PaymentPendingInvoices,
-} from '../config/BillsPaymentApi';
+import { GetRefundPayments, PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
 import {
   handleAdvancePayment,
+  handlePaymentGE,
   handlePaymentInv,
   handlePaymentReceiveTable,
   handleRefundArrs,
@@ -125,6 +122,12 @@ const PatientInfo = ({ watch, control, setValue }) => {
       );
       dispatch(handleAdvancePayment());
     }
+    dispatch(
+      handlePaymentGE({
+        check: 'list',
+        listArr: [],
+      })
+    );
   };
 
   const handlePatientName = (option) =>
