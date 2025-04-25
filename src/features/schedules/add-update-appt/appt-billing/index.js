@@ -17,7 +17,7 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { isExpiryOrNotActive } from 'src/constants/helper';
 
-const ApptBilling = ({ watch, viewOnly }) => {
+const ApptBilling = ({ watch, viewOnly, clinical }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const {
@@ -35,7 +35,6 @@ const ApptBilling = ({ watch, viewOnly }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_services } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
-  console.log({ soPatient });
 
   const pType = apptModalDetails?.patient_type;
 
@@ -47,7 +46,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
     apptModalDetails.patient_type === 'Cash' ? apptModalDetails?.patient_id?.referred_by_information : null;
   const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
 
-  console.log({ singleApptData });
+  // console.log({ singleApptData });
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -180,9 +179,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
     return { billArr, getUniqueOrderArr };
   };
 
-  // console.log({ apptCalcFooter });
-
-  console.log({ apptModalDetails });
+  // console.log({ apptModalDetails });
 
   const handleBilling = () => {
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
@@ -196,17 +193,17 @@ const ApptBilling = ({ watch, viewOnly }) => {
       pShare = selectedPatientCredit?.patient_share;
     }
     const staffObj = {
-      staff_id: apptModalDetails?.staff_id?.id,
-      specialty_id: apptModalDetails?.speciality_id?.id,
+      staff_id: clinical ? singleApptData?.staff_id?.id : apptModalDetails?.staff_id?.id,
+      specialty_id: clinical ? singleApptData?.speciality_information?.id : apptModalDetails?.speciality_id?.id,
       sub_specialty_id:
-        (apptModalDetails?.speciality_id?.sub_specialities?.length > 0 &&
+        (clinical ? singleApptData?.sub_specialty_id?.id :apptModalDetails?.speciality_id?.sub_specialities?.length > 0 &&
           apptModalDetails?.speciality_id?.sub_specialities[0]?.id) ||
         '',
       type: apptModalDetails?.staff_type?.value || '',
     };
     const body = {
       appointment_id: singleApptData?.id,
-      patient_id: apptModalDetails?.patient_id?.id,
+      patient_id: clinical ? singleApptData?.patient_id : apptModalDetails?.patient_id?.id,
       patient_type: apptModalDetails?.patient_type,
       practitioners: [staffObj],
       bill_type: apptModalDetails?.patient_type,
@@ -272,17 +269,19 @@ const ApptBilling = ({ watch, viewOnly }) => {
       bill_services: billArr,
       is_so: false,
     };
-    console.log({ body });
     // return;
     dispatch(CreateCashServiceOrder(body))
       .unwrap()
       .then(({ data }) => {
-        dispatch(
-          handleBillPackageService({
-            check: 'empty',
-          })
-        );
-        dispatch(GetapptSos(singleApptData?.id));
+        if (data?.success) {
+          dispatch(
+            handleBillPackageService({
+              check: 'empty',
+            })
+          );
+          dispatch(GetapptSos(singleApptData?.id));
+        }
+        
       });
   };
 
@@ -349,6 +348,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
           p_gender={apptModalDetails?.patient_id?.gender}
           docArr={[apptModalDetails?.staff_id?.id]}
           isAdded={handleAdded}
+          clinical={clinical}
         />
       )}
       {insShow && (
