@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { Grid, IconButton, Box, Typography, Autocomplete, TextField } from '@mui/material';
-import i18next, { t } from 'i18next';
+import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -10,14 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { GetPreviousAllOtherNote } from 'src/features/clinical/config/ClinicalApi';
-import {
-  handleSelectedServicesAndPackages,
-  handleServicePackageList,
-  handleReferralServicesAndPackages,
-  selectedServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
@@ -32,6 +25,7 @@ import styled from "styled-components";
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { AddPreviousAllOtherNotes } from '../../../config/ClinicalApi';
 
 const AddPrevoiusOtherNote = ({handleAdd, show_all_clinical_notes, viewSidebar}) => {
   const dispatch = useDispatch();
@@ -73,7 +67,7 @@ const AddPrevoiusOtherNote = ({handleAdd, show_all_clinical_notes, viewSidebar})
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetPreviousAllOtherNote(body))
+    dispatch(viewSidebar ? GetPreviousAllOtherNote(body) : AddPreviousAllOtherNotes(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -278,7 +272,7 @@ const AddPrevoiusOtherNote = ({handleAdd, show_all_clinical_notes, viewSidebar})
           limit: 10000
         }
       };
-      dispatch(GetPreviousAllOtherNote(filterBody))
+      dispatch(viewSidebar ? GetPreviousAllOtherNote(filterBody) : AddPreviousAllOtherNotes(filterBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -316,7 +310,7 @@ const AddPrevoiusOtherNote = ({handleAdd, show_all_clinical_notes, viewSidebar})
         }
       };
 
-      dispatch(GetPreviousAllOtherNote(filterBody))
+      dispatch(viewSidebar ? GetPreviousAllOtherNote(filterBody) : AddPreviousAllOtherNotes(filterBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

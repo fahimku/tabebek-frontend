@@ -14,17 +14,17 @@ import ApptCreditPackages from './ApptCreditPackages';
 import ApptInsuranceServices from './ApptInsuranceServices';
 import ApptInsurancePackages from './ApptInsurancePackages';
 
-const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gender, docArr }) => {
-  const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
-
+const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gender, docArr, clinical }) => {
+  const { apptModalDetails, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
-  var isSimpleSer = apptModalDetails?.staff_id?.allow_service;
-  var isSimplePkg = apptModalDetails?.staff_id?.allow_package;
+  var isSimpleSer = clinical ? singleApptData?.staff_id?.allow_service : apptModalDetails?.staff_id?.allow_service;
+  var isSimplePkg = clinical ? singleApptData?.staff_id?.allow_package : apptModalDetails?.staff_id?.allow_package;
   var isAssignSer =
     pType === 'Cash' &&
     (apptModalDetails?.staff_id?.allow_assign_service ||

@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Grid, Typography,IconButton } from '@mui/material';
 import { t } from 'i18next';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { handleChangeNote, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
-import { GetClinicalAppointmentNotes, GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
+import { GetClinicalAppointmentNotes } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
-// import { SpeechToText } from 'src/components/speech-to-text';
 import ReactQuill from 'react-quill';
 import styled from "styled-components";
-import { Cached } from '@mui/icons-material';
+import { Add, Cached } from '@mui/icons-material';
+import { PreviousOtherNote } from '../../../config/ClinicalApi';
+import AddPrevoiusOtherNote from './AddPrevoiusOtherNote';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
 
 const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const reactQuillRef = useRef(null);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const {
     soapNoteObj,
     SingleAptClinicObj,
@@ -25,7 +27,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
   } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
-  const [sectionType, setSectionType] = useState('');
+  const [addModal, setAddModal] = useState(false);
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -54,13 +56,6 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
     );
   };
 
-  const handleText = (text) => {
-    handleChange(text, sectionType);
-    // if (sectionType === 'title') {
-    //   handleChange(`${soapNoteObj?.subjective_soap} ${text}`, sectionType);
-    // }
-  };
-
   const modules = {
     toolbar: [
       [{ header: [1, 2, false] }], // Heading
@@ -75,38 +70,56 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const refresh = () => {
     handleChange("", 'title');
   };
+
+  const copyPrevious = () => {
+    setLoading(true);
+    dispatch(
+      PreviousOtherNote({
+        patient_id: patientId,
+        staff_id: SingleAptClinicObj?.staff_id,
+        sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+        appointment_id: aptId,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {        
+        if (data?.success) {
+          handleChange(data?.data?.title || '', 'title');
+        }
+        setLoading(false);
+      });
+  };
+
+  const addOtherNotes = () => {
+    setAddModal(true)
+  };
+
+  const handleClose = () => {
+    setAddModal(false)
+  };
+
+  const handleAdd = (row) => {
+    console.log(row,"row");
+    handleChange(row?.clinic_comment[0]?.title || "", "title");
+    handleClose();
+  };
   
   const mainContent = (
+    <>
     <Grid container spacing={2} marginTop={0}>
-      {/* <Grid item xs={12} textAlign="right">
-        <SpeechToText callBackValue={handleText} sectionType={sectionType} />
-
-      </Grid> */}
-
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-        {!1 && (
-          <Button size="small" variant="outlined">
-            {t('copy_previous')}
-          </Button>
-        )}
+        <IconButton onClick={() => addOtherNotes()} sx={itemStyle}>
+          <Add />
+        </IconButton>
+        <Button size="small" variant="outlined" onClick={copyPrevious}>
+          {t('copy_previous')}
+        </Button>
         <IconButton onClick={() => refresh()} sx={itemStyle}>
           <Cached />
         </IconButton>
       </Grid>
 
       <Grid item xs={12}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="title"
-          label={t('Note')}
-          multiline={true}
-          rows={5}
-          inputValue={title}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'title');
-          }}
-          handleOnFocus={(e) => setSectionType('title')}
-        /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Other Notes')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -126,6 +139,18 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
     </Grid>
+    {addModal && <MuiSideModal
+        open={addModal}
+        title="Other Notes History"
+        close={handleClose}
+      >
+        <AddPrevoiusOtherNote 
+          handleAdd={handleAdd} 
+          show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes} 
+        />      
+      </MuiSideModal>
+      }
+    </>
   );
 
   return loading ? <MedicalHistorySkeleton /> : mainContent;

@@ -1009,3 +1009,23 @@ export const PreviousMedicalHistory = createAsyncThunk('clinical/PreviousMedical
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+export const PreviousOtherNote = createAsyncThunk('clinical/PreviousOtherNote', async (body) =>
+  await apiInstance
+    .post(`previous-other-note`, body)
+    .then((response) => response)
+    .catch((error) => error.response)
+);
+
+export const AddPreviousAllOtherNotes = createAsyncThunk('clinical/AddPreviousAllOtherNotes', async (body) => {
+  let result = await apiInstance
+    .post(`previous-all-other-note`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
