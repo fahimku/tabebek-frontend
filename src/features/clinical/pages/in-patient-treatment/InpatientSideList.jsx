@@ -25,6 +25,7 @@ import AddPrevoiusDocument from './components/AddPrevoiusDocument';
 import AddPrevoiusComments from './components/AddPrevoiusComments';
 import AddPrevoiusOtherNote from './components/AddPrevoiusOtherNote';
 import AddPrevoiusDiagnosis from './components/AddPrevoiusDiagnosis';
+import AddPrevoiusTemplates from './components/AddPrevoiusTemplates';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -405,6 +406,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
 
         {selectedDropdownItem === 'comments' && (
           <AddPrevoiusComments
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'consent-forms' && (
+          <AddPrevoiusTemplates
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
             viewSidebar={true}
           />
