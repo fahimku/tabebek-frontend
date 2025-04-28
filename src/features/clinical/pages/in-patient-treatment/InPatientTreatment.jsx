@@ -29,16 +29,13 @@ import {
   CreateAptNotes,
   GetClinicalMedicalhistory,
   GetRecordSingleServiceOrderAppointment,
-  GetTreatmentNotes,
   SingleAptClinicVitalSigns,
-  getPrintClinicalNote,
   getPrintMedicalRecord,
 } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
 import InvoiceAllergies from './invoices/InvoiceAllergies';
 import InvoiceDiagnosis from './invoices/InvoiceDiagnosis';
@@ -52,9 +49,6 @@ import DocumentForm from './components/DocumentForm';
 import Referral from './components/Referral';
 import MuiDialog from 'src/components/form/MuiDialog';
 import InvoiceNotes from './invoices/InvoiceNotes';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
-import PrintComponent from 'src/components/ui/PrintComponent';
 import Comments from './components/comments';
 import InvoiceComments from './invoices/InvoiceComments';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
@@ -72,9 +66,6 @@ import {
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import InvoiceAssessmentForm from './invoices/InvoiceAssessmentForm';
-import { useReactToPrint } from "react-to-print";
-import { Stack } from '@material-ui/core';
-import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 import { toast } from 'react-toastify';
 
@@ -109,14 +100,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     treatmentSelectedServicesAndPackages,
     isOpenMedicalRecord,
     isOpenMedicalHistory,
-    provisionalDiagnosisArr
+    provisionalDiagnosisArr,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
 
-  const {
-    selectedTemplateForm
-  } = useSelector((state) => state.ApptFormsSlice);
+  const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
 
   const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
     SingleAptClinicObj?.patient_file_credential_status,
@@ -137,7 +126,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     clinical_medicines,
     clinical_documents,
     clinical_comments,
-    clinical_consent_forms
+    clinical_consent_forms,
   } = roleHasPermissionList;
 
   const { watch, setValue, control, reset } = useForm({
@@ -309,8 +298,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
   const onClose = () => {
     setOpenDialog(false);
-  };  
-  
+  };
+
   const handleSave = (status) => {
     var vitalArr = [];
     var newArr = [];
@@ -407,70 +396,90 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     //     }
     //     : null;
 
+    const proVisiionalDiagnosis = provisional_diagnosis?.map((i) => ({ diagnosis_id: i?.id, type: i?.status?.type }));
+    const finalDiagnosis = final_diagnosis?.map((i) => ({ diagnosis_id: i?.id, type: i?.status?.type }));
     const diagnosis_medical_history =
       medicalHistory?.diagnosis_medical_history !== null
-          ? {
-            title: medicalHistory?.diagnosis_medical_history === "<p><br></p>" ? "" : medicalHistory?.diagnosis_medical_history || "",
+        ? {
+            title:
+              medicalHistory?.diagnosis_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.diagnosis_medical_history || '',
           }
-          : null;
+        : null;
 
     const chief_complaint_medical_history =
-        medicalHistory?.chief_complaint_medical_history !== null
-          ? {
-            title: medicalHistory?.chief_complaint_medical_history === "<p><br></p>" ? "" : medicalHistory?.chief_complaint_medical_history || "",
+      medicalHistory?.chief_complaint_medical_history !== null
+        ? {
+            title:
+              medicalHistory?.chief_complaint_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.chief_complaint_medical_history || '',
           }
-          : null;
+        : null;
 
     const patient_history_medical_history =
-        medicalHistory?.patient_history_medical_history !== null
-          ? {
-            title: medicalHistory?.patient_history_medical_history === "<p><br></p>" ? "" : medicalHistory?.patient_history_medical_history || "",
+      medicalHistory?.patient_history_medical_history !== null
+        ? {
+            title:
+              medicalHistory?.patient_history_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.patient_history_medical_history || '',
           }
-          : null;
+        : null;
     const patient_illness_medical_history =
-        medicalHistory?.patient_illness_medical_history !== null
-          ? {
-            title: medicalHistory?.patient_illness_medical_history === "<p><br></p>" ? "" : medicalHistory?.patient_illness_medical_history || "",
+      medicalHistory?.patient_illness_medical_history !== null
+        ? {
+            title:
+              medicalHistory?.patient_illness_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.patient_illness_medical_history || '',
           }
-          : null;
-            
+        : null;
+
     const physical_examination_medical_history =
-        medicalHistory?.physical_examination_medical_history !== null
-          ? {
-            title: medicalHistory?.physical_examination_medical_history === "<p><br></p>" ? "" : medicalHistory?.physical_examination_medical_history || "",
+      medicalHistory?.physical_examination_medical_history !== null
+        ? {
+            title:
+              medicalHistory?.physical_examination_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.physical_examination_medical_history || '',
           }
-          : null;
+        : null;
 
     const treatment_plan_medical_history =
-        medicalHistory?.treatment_plan_medical_history !== null
-          ? {
-            title: medicalHistory?.treatment_plan_medical_history === "<p><br></p>" ? "" : medicalHistory?.treatment_plan_medical_history || "",
+      medicalHistory?.treatment_plan_medical_history !== null
+        ? {
+            title:
+              medicalHistory?.treatment_plan_medical_history === '<p><br></p>'
+                ? ''
+                : medicalHistory?.treatment_plan_medical_history || '',
           }
-          : null;
+        : null;
 
     const subjective_soap =
       soapNoteObj?.subjective_soap !== null
         ? {
-          title: soapNoteObj?.subjective_soap,
-        }
+            title: soapNoteObj?.subjective_soap,
+          }
         : null;
     const objective_soap =
       soapNoteObj?.objective_soap !== null
         ? {
-          title: soapNoteObj?.objective_soap,
-        }
+            title: soapNoteObj?.objective_soap,
+          }
         : null;
     const assessment_soap =
       soapNoteObj?.assessment_soap !== null
         ? {
-          title: soapNoteObj?.assessment_soap,
-        }
+            title: soapNoteObj?.assessment_soap,
+          }
         : null;
     const plan_soap =
       soapNoteObj?.plan_soap !== null
         ? {
-          title: soapNoteObj?.plan_soap,
-        }
+            title: soapNoteObj?.plan_soap,
+          }
         : null;
 
     const body = {
@@ -502,13 +511,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       body_sites,
       hpi_remarks: hpi_remarks?.title !== '' ? hpi_remarks : null,
       present_illness,
-      provisional_diagnosis,
-      final_diagnosis,
+      provisional_diagnosis: proVisiionalDiagnosis,
+      final_diagnosis: finalDiagnosis,
       cash_billing: newArr,
       // template_note: tempArr || [],
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
-      clinic_comment : clinic_comment.title === "<p><br></p>" ? { title : ""} : clinic_comment,
+      clinic_comment: clinic_comment.title === '<p><br></p>' ? { title: '' } : clinic_comment,
     };
 
     dispatch(CreateAptNotes(body)).then(() => {
@@ -594,8 +603,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   };
   // Modify your click handler
   const handleClick = (to) => {
-    if (to === "referral" && SingleAptClinicObj?.staff_information?.allow_referral !== 1) {
-      toast.warn("Practitioner don’t have permission for referral");
+    if (to === 'referral' && SingleAptClinicObj?.staff_information?.allow_referral !== 1) {
+      toast.warn('Practitioner don’t have permission for referral');
       return;
     } else {
       navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
@@ -830,7 +839,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_investigation_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceInvestigation
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
@@ -847,7 +856,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_vital_signs_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <VitalSignsPrint
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -863,7 +872,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_allergies_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceAllergies
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -879,7 +888,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_medical_history_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceMedicalHistory
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -895,7 +904,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_cchpi_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceCCHPI
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -917,7 +926,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_final_diagnosis_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -933,7 +942,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           {/* <InvoiceDiagnosis
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -948,7 +957,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           />
         </InvoiceNewToolbar>
       ),
-
     },
     {
       title: 'Treatment Plans',
@@ -962,7 +970,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_soap_notes?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceSoapNotes
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -976,16 +984,17 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       title: 'Notes',
       to: 'notes',
       role: clinical_notes?.view,
-      print: (<>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
-          <InvoiceNotes
-            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
-            invoice={SingleAptClinicObj}
-            data={clinic_comment}
-            printedName={userData?.name}
-          />
-        </InvoiceNewToolbar>
-      </>
+      print: (
+        <>
+          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
+            <InvoiceNotes
+              show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+              invoice={SingleAptClinicObj}
+              data={clinic_comment}
+              printedName={userData?.name}
+            />
+          </InvoiceNewToolbar>
+        </>
       ),
     },
     {
@@ -1007,7 +1016,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_comments?.view, // change the permission
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
-        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }}>
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
           <InvoiceComments
             show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
@@ -1075,7 +1084,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               {t('Treatment details')}
               <IconButton
                 onClick={toggleSidebar}
-
                 sx={{
                   ml: 2,
                 }}
@@ -1084,13 +1092,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               </IconButton>
             </HeadTitle>
             <Wrapper>
-              {clinical_medical_history_module?.view && <MuiSubmitBtn
-                text={t('Medical History')}
-                // disabled={disabledStatus}
-                width="9rem"
-                height="2rem"
-                onClick={() => dispatch(handleOpenMedicalHistory(true))}
-              />}
+              {clinical_medical_history_module?.view && (
+                <MuiSubmitBtn
+                  text={t('Medical History')}
+                  // disabled={disabledStatus}
+                  width="9rem"
+                  height="2rem"
+                  onClick={() => dispatch(handleOpenMedicalHistory(true))}
+                />
+              )}
               <MuiSubmitBtn
                 text={t('medical_records')}
                 // disabled={disabledStatus}
@@ -1139,9 +1149,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                       .unwrap()
                       .then(({ data }) => {
                         if (data.success) {
-                          console.log(data, 'data');
-
-                          // console.log('data', data);
                           setPrintData(data?.data);
                           dispatch(
                             GetRecordSingleServiceOrderAppointment({
@@ -1169,7 +1176,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 <MenuItem
                   onClick={() => {
                     // setShow(null);
-                    handleViewAppt()
+                    handleViewAppt();
                   }}
                 >
                   View appointment
@@ -1193,7 +1200,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             </Box>
           </Box>
           <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
-            <Box sx={{ padding: '1rem' }}>
+            <Box>
               {active === 'invest-proced' && (
                 <AddUpdateInventigation setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
               )}
@@ -1289,12 +1296,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           close={() => {
             dispatch(handleOpenMedicalRecord(false));
             dispatch(GetClinicalMedicalhistory(aptId))
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success) {
-                      // setLoading(false); 
-                    }
-                  });
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  // setLoading(false);
+                }
+              });
           }}
         >
           <MedicalRecords
@@ -1343,7 +1350,10 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
         //   }
         // />
         <>
-          <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => { }} isOpen={true}
+          <InvoiceNewToolbar
+            documentTitle={userData?.name}
+            handleOpen={() => {}}
+            isOpen={true}
             onPrintOpen={() => setPrintData(null)}
           >
             <InvoiceVisitSummary
@@ -1352,9 +1362,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               printData={printData}
               servicesData={servicesData}
               printedName={userData?.name}
-              show_only_added_clinical_notes={
-                !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
-              }
+              show_only_added_clinical_notes={!logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes}
             />
           </InvoiceNewToolbar>
         </>

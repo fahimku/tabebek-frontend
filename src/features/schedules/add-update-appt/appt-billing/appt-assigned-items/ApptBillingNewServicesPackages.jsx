@@ -188,7 +188,7 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       name: t('approval_status'),
       omit: billType === 'Insurance' ? false : true,
       sortable: false,
-      selector: (row) => row?.status || 0,
+      selector: (row) => row?.approval_status || '',
     },
     {
       name: t('action'),

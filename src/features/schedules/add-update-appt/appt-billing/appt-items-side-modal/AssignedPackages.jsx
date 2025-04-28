@@ -5,15 +5,13 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-// import {  handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptAssignedPackages, SingleServiceFromPackage } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AssignedPackages = ({ isAdded, c_id }) => {
+const AssignedPackages = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -22,17 +20,15 @@ const AssignedPackages = ({ isAdded, c_id }) => {
     },
   });
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { apptModalDetails, billAssignPackagesList } = useSelector((state) => state.AddUpdateApptSlice);
-  var spId = apptModalDetails?.speciality_id?.sub_specialities;
-  // console.log(billAssignPackagesList);
+  const { billAssignPackagesList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [list, setList] = useState([]);
 
   const body = {
-    gender: apptModalDetails?.patient_id?.gender || '',
-    specialty_id: [apptModalDetails?.speciality_id?.id],
-    sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
-    practitioner_id: [apptModalDetails?.staff_id?.id],
+    gender: apptRelatedObj?.pObj?.gender || '',
+    specialty_id: [apptRelatedObj?.spID],
+    sub_specialty_id: [apptRelatedObj?.subSpId],
+    practitioner_id: [apptRelatedObj?.staffId],
     unique_id: '',
     is_group: false,
   };
@@ -58,7 +54,7 @@ const AssignedPackages = ({ isAdded, c_id }) => {
     // dispatch(handleConsentApiCall(false));
     isAdded(true);
     const body = {
-      practitioner_id: apptModalDetails?.staff_id?.id,
+      practitioner_id: apptRelatedObj?.staffId,
       package_id: item?.id,
     };
     dispatch(SingleServiceFromPackage(body))
@@ -75,9 +71,10 @@ const AssignedPackages = ({ isAdded, c_id }) => {
         dispatch(
           handleBillPackageService({
             check: 'calc',
-            c_id: c_id,
-            coInsMax: selectedPatientCredit?.maximum_payable,
-            coInsPatientShare: selectedPatientCredit?.patient_share,
+            pType: apptRelatedObj?.pType,
+            pIDType: apptRelatedObj?.pObj?.id_type,
+            coInsMax: 0,
+            coInsPatientShare: 0,
           })
         );
       });

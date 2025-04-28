@@ -14,7 +14,7 @@ import {
   Paper,
   List,
   ListItem,
-  ListItemText
+  ListItemText,
 } from '@mui/material';
 const moment = require('moment');
 
@@ -221,7 +221,6 @@ export default function InvoiceCCHPI({
   printedName,
   show_only_added_clinical_notes,
 }) {
-
   // const PrintView = (
   //   <>
   //     {chief_complaints.length === 0 &&
@@ -465,12 +464,24 @@ export default function InvoiceCCHPI({
   // );
   const renderList = (items, keyName) => (
     <List dense sx={{ pl: 2 }}>
-      {items.map((item, idx) => (
+      {items?.map((item, idx) => (
         <ListItem key={idx} disablePadding sx={{ alignItems: 'flex-start' }}>
-          <Typography variant="body1" sx={{ mr: 1 }}>•</Typography>
+          <Typography variant="body1" sx={{ mr: 1 }}>
+            •
+          </Typography>
           <ListItemText primary={item?.[keyName] || '-'} />
         </ListItem>
       ))}
+    </List>
+  );
+  const renderChifComp = (item) => (
+    <List dense sx={{ pl: 2 }}>
+      <ListItem disablePadding sx={{ alignItems: 'flex-start' }}>
+        <Typography variant="body1" sx={{ mr: 1 }}>
+          •
+        </Typography>
+        <ListItemText primary={item || '-'} />
+      </ListItem>
     </List>
   );
 
@@ -481,8 +492,8 @@ export default function InvoiceCCHPI({
   );
 
   const PrintView = (
-  <>
-    {chief_complaints.length === 0 &&
+    <>
+      {chief_complaints &&
       provisional_diagnosis.length === 0 &&
       body_sites.length === 0 &&
       present_illness.length === 0 &&
@@ -490,141 +501,143 @@ export default function InvoiceCCHPI({
       !show_only_added_clinical_notes ? (
         <></>
       ) : (
-    <Box pt={2}>
-      <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, bgcolor: '#f5f5f5', p: 1 }}>
-        {isPrintAll && `${index}-`} CCHPI / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
-      </Typography>
-
-      {/* Chief Complaints */}
-      {(chief_complaints.length > 0 || show_only_added_clinical_notes) && (
-        <Box mb={2}>
-          <Typography variant="subtitle1">
-            Present Complaint / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+        <Box pt={2}>
+          <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 2, bgcolor: '#f5f5f5', p: 1 }}>
+            {isPrintAll && `${index}-`} CCHPI / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
           </Typography>
-          {chief_complaints.length === 0 ? renderNA() : renderList(chief_complaints, 'chief_complaint')}
-        </Box>
-      )}
 
-      {/* Provisional Diagnosis */}
-      {(provisional_diagnosis.length > 0 || show_only_added_clinical_notes) && (
-        <Box mb={2}>
-          <Typography variant="subtitle1">
-            Provisional Diagnosis / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
-          </Typography>
-          {provisional_diagnosis.length === 0
-            ? renderNA()
-            : renderList(provisional_diagnosis, 'icd_description')}
-        </Box>
-      )}
+          {/* Chief Complaints */}
+          {(chief_complaints || show_only_added_clinical_notes) && (
+            <Box mb={2}>
+              <Typography variant="subtitle1">
+                Present Complaint / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+              </Typography>
+              {chief_complaints.length === 0 ? renderNA() : renderChifComp(chief_complaints)}
+            </Box>
+          )}
 
-      {/* Body Sites Table */}
-      {(body_sites.length > 0 || show_only_added_clinical_notes) && (
-        <Box mb={2}>
-          <Typography variant="subtitle1">
-            Body Site / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
-          </Typography>
-          {body_sites.length === 0 ? (
-            renderNA()
-          ) : (
-            <Paper variant="outlined">
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    {['Body Site', 'Laterality', 'Onset', 'Onset Type', 'Pain Score'].map((header) => (
-                      <TableCell key={header}>
-                        <Typography variant="body2" fontWeight="bold">{header}</Typography>
-                        <Typography variant="caption">وصف</Typography>
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {body_sites.map((item, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell>{item.body_site || '-'}</TableCell>
-                      <TableCell>{item.laterality || '-'}</TableCell>
-                      <TableCell>{item.onset || '-'}</TableCell>
-                      <TableCell>{item.onset_type || '-'}</TableCell>
-                      <TableCell>{item.pain_score || '-'}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Paper>
+          {/* Provisional Diagnosis */}
+          {(provisional_diagnosis?.length > 0 || show_only_added_clinical_notes) && (
+            <Box mb={2}>
+              <Typography variant="subtitle1">
+                Provisional Diagnosis / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+              </Typography>
+              {provisional_diagnosis?.length === 0 ? renderNA() : renderList(provisional_diagnosis, 'icd_description')}
+            </Box>
+          )}
+
+          {/* Body Sites Table */}
+          {(body_sites.length > 0 || show_only_added_clinical_notes) && (
+            <Box mb={2}>
+              <Typography variant="subtitle1">
+                Body Site / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+              </Typography>
+              {body_sites.length === 0 ? (
+                renderNA()
+              ) : (
+                <Paper variant="outlined">
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        {['Body Site', 'Laterality', 'Onset', 'Onset Type', 'Pain Score'].map((header) => (
+                          <TableCell key={header}>
+                            <Typography variant="body2" fontWeight="bold">
+                              {header}
+                            </Typography>
+                            <Typography variant="caption">وصف</Typography>
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {body_sites.map((item, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell>{item.body_site || '-'}</TableCell>
+                          <TableCell>{item.laterality || '-'}</TableCell>
+                          <TableCell>{item.onset || '-'}</TableCell>
+                          <TableCell>{item.onset_type || '-'}</TableCell>
+                          <TableCell>{item.pain_score || '-'}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Paper>
+              )}
+            </Box>
+          )}
+
+          {/* HPI Remarks */}
+          {(hpi_remarks?.title || show_only_added_clinical_notes) && (
+            <Box mb={2}>
+              <Typography variant="subtitle1">
+                History Of Present Illness / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+              </Typography>
+              {hpi_remarks?.title ? (
+                <Typography variant="body2" sx={{ ml: 2 }}>
+                  {hpi_remarks.title}
+                </Typography>
+              ) : (
+                renderNA()
+              )}
+            </Box>
+          )}
+
+          {/* Present Illness Table */}
+          {(present_illness.length > 0 || show_only_added_clinical_notes) && (
+            <Box mb={2}>
+              <Typography variant="subtitle1">
+                Present Illness / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
+              </Typography>
+              {present_illness.length === 0 ? (
+                renderNA()
+              ) : (
+                <Paper variant="outlined">
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        {[
+                          'Location',
+                          'Duration',
+                          'Quality',
+                          'Date Of Onset',
+                          'Signs',
+                          'Severity',
+                          'Modifying Factors',
+                          'Notes',
+                        ].map((header) => (
+                          <TableCell key={header}>
+                            <Typography variant="body2" fontWeight="bold">
+                              {header}
+                            </Typography>
+                            <Typography variant="caption">وصف</Typography>
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {present_illness.map((item, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell>{item.location || '-'}</TableCell>
+                          <TableCell>{item.duration || '-'}</TableCell>
+                          <TableCell>{item.quality || '-'}</TableCell>
+                          <TableCell>
+                            {item.date_of_onset ? moment(item.date_of_onset).format('DD-MM-YYYY HH:mm') : '-'}
+                          </TableCell>
+                          <TableCell>{item.sign || '-'}</TableCell>
+                          <TableCell>{item.severity || '-'}</TableCell>
+                          <TableCell>{item.modifying_factors || '-'}</TableCell>
+                          <TableCell>{item.notes || '-'}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Paper>
+              )}
+            </Box>
           )}
         </Box>
       )}
-
-      {/* HPI Remarks */}
-      {(hpi_remarks?.title || show_only_added_clinical_notes) && (
-        <Box mb={2}>
-          <Typography variant="subtitle1">
-            History Of Present Illness / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
-          </Typography>
-          {hpi_remarks?.title ? (
-            <Typography variant="body2" sx={{ ml: 2 }}>{hpi_remarks.title}</Typography>
-          ) : (
-            renderNA()
-          )}
-        </Box>
-      )}
-
-      {/* Present Illness Table */}
-      {(present_illness.length > 0 || show_only_added_clinical_notes) && (
-        <Box mb={2}>
-          <Typography variant="subtitle1">
-            Present Illness / <span style={{ fontFamily: 'Arial' }}>تاريخ</span>
-          </Typography>
-          {present_illness.length === 0 ? (
-            renderNA()
-          ) : (
-            <Paper variant="outlined">
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    {[
-                      'Location',
-                      'Duration',
-                      'Quality',
-                      'Date Of Onset',
-                      'Signs',
-                      'Severity',
-                      'Modifying Factors',
-                      'Notes'
-                    ].map((header) => (
-                      <TableCell key={header}>
-                        <Typography variant="body2" fontWeight="bold">{header}</Typography>
-                        <Typography variant="caption">وصف</Typography>
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {present_illness.map((item, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell>{item.location || '-'}</TableCell>
-                      <TableCell>{item.duration || '-'}</TableCell>
-                      <TableCell>{item.quality || '-'}</TableCell>
-                      <TableCell>
-                        {item.date_of_onset
-                          ? moment(item.date_of_onset).format('DD-MM-YYYY HH:mm')
-                          : '-'}
-                      </TableCell>
-                      <TableCell>{item.sign || '-'}</TableCell>
-                      <TableCell>{item.severity || '-'}</TableCell>
-                      <TableCell>{item.modifying_factors || '-'}</TableCell>
-                      <TableCell>{item.notes || '-'}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Paper>
-          )}
-        </Box>
-      )}
-    </Box>
-    )}
-  </>
+    </>
   );
 
   return isPrintAll ? (

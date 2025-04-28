@@ -390,7 +390,7 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
       name: 'Remaining qty',
       sortable: false,
       omit: false,
-      selector: (row) => row?.remaining_qty || 0,
+      selector: (row) => Number(row?.total_count) - Number(row?.consumed_count) || 0,
     },
     {
       name: 'Attendance Range',

@@ -63,7 +63,7 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl, open, close, i
             <MuiAutoComplete
               label="Reason"
               name="delete_reason"
-              placeholder="select reason"
+              placeholder="Select reason"
               isRequired={true}
               list={deleteReason}
               getOptionLabel={(option) => option?.title || ''}
@@ -106,11 +106,11 @@ export default ServiceOrderDeleteReasonModal;
 const deleteReason = [
   {
     id: 64,
-    title: 'Busy',
+    title: 'Wrong Information',
   },
   {
     id: 65,
-    title: 'Can’t arrive on time',
+    title: 'Request By Patient',
   },
   {
     id: 66,
@@ -118,22 +118,22 @@ const deleteReason = [
   },
   {
     id: 67,
-    title: 'Not satisfied with staff',
-  },
-  {
-    id: 68,
-    title: 'Not satisfied with service',
-  },
-  {
-    id: 69,
-    title: 'Not satisfied with clinic',
-  },
-  {
-    id: 70,
-    title: 'Sickness',
-  },
-  {
-    id: 71,
     title: 'Others',
   },
+  // {
+  //   id: 68,
+  //   title: 'Not satisfied with service',
+  // },
+  // {
+  //   id: 69,
+  //   title: 'Not satisfied with clinic',
+  // },
+  // {
+  //   id: 70,
+  //   title: 'Sickness',
+  // },
+  // {
+  //   id: 71,
+  //   title: 'Others',
+  // },
 ];

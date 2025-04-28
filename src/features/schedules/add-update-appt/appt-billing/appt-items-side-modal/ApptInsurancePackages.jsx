@@ -18,7 +18,7 @@ import {
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const ApptInsurancePackages = ({ c_id, docArr, p_gender }) => {
+const ApptInsurancePackages = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -29,10 +29,7 @@ const ApptInsurancePackages = ({ c_id, docArr, p_gender }) => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
-  // console.log(billAllPackagesList);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -44,8 +41,8 @@ const ApptInsurancePackages = ({ c_id, docArr, p_gender }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: docArr,
-      gender: p_gender || '',
+      practitioner_id: [apptRelatedObj?.staffId],
+      gender: apptRelatedObj?.pObj?.gender || '',
       unique_id: '',
     },
   };
@@ -92,9 +89,10 @@ const ApptInsurancePackages = ({ c_id, docArr, p_gender }) => {
           dispatch(
             handleBillPackageService({
               check: 'calc',
-              c_id: c_id,
-              coInsMax: selectedPatientInsurance?.coinsurance_maximum,
-              coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+              pType: apptRelatedObj?.pType,
+              pIDType: apptRelatedObj?.pObj?.id_type,
+              coInsMax: apptRelatedObj?.pInsInfo?.coinsurance_maximum,
+              coInsPatientShare: apptRelatedObj?.pInsInfo?.coinsurance_patient_share,
             })
           );
         }

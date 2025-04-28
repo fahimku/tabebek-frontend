@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -14,7 +13,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { ApptPackages, GetClassifications, SingleServiceFromPackage } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AllPackages = ({ isAdded, c_id }) => {
+const AllPackages = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -24,13 +23,8 @@ const AllPackages = ({ isAdded, c_id }) => {
       sub_classification_id: '',
     },
   });
-  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { apptModalDetails, billAllPackagesList, classificationList } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(billAllPackagesList);
+  const { billAllPackagesList, classificationList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -42,9 +36,9 @@ const AllPackages = ({ isAdded, c_id }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: [apptModalDetails?.staff_id?.id],
+      practitioner_id: [apptRelatedObj?.staffId],
       unique_id: '',
-      gender: apptModalDetails?.patient_id?.gender || '',
+      gender: apptRelatedObj?.pObj?.gender || '',
       is_group: false,
     },
   };
@@ -75,8 +69,8 @@ const AllPackages = ({ isAdded, c_id }) => {
   const handleAdd = (item) => {
     isAdded(true);
     const body = {
-      practitioner_id: apptModalDetails?.staff_id?.id,
-      package_id: item.id,
+      practitioner_id: apptRelatedObj?.staffId,
+      package_id: item?.id,
     };
     dispatch(SingleServiceFromPackage(body))
       .unwrap()
@@ -92,9 +86,10 @@ const AllPackages = ({ isAdded, c_id }) => {
         dispatch(
           handleBillPackageService({
             check: 'calc',
-            c_id: c_id,
-            coInsMax: selectedPatientCredit?.maximum_payable,
-            coInsPatientShare: selectedPatientCredit?.patient_share,
+            pType: apptRelatedObj?.pType,
+            pIDType: apptRelatedObj?.pObj?.id_type,
+            coInsMax: 0,
+            coInsPatientShare: 0,
           })
         );
       });

@@ -156,6 +156,8 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
       ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
       : '';
 
+  console.log(singleApptData, singleApptData?.id, waitingReqData?.id, tempPatient, isapptEdit);
+
   return (
     <>
       <MuiAutoComplete

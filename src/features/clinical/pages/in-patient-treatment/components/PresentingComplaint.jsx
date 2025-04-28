@@ -27,11 +27,9 @@ const PresentingComplaint = ({ setIsDraft, disabledStatus }) => {
   }, []);
 
   const mainContent = (
-    <Grid container spacing={2} marginBottom={0} marginTop={0}>
-      <Grid item xs={12} sm={6} xl={3}>
-        <AddCComplain loading={loading} setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
-      </Grid>
-      <Grid item xs={12} sm={8} xl={9}>
+    <Grid container spacing={2} marginTop={0}>
+      <AddCComplain setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+      <Grid item xs={12}>
         <Diagonisiscode skeletonLoading={loading} setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
       </Grid>
       <Grid item xs={12}>

@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type) => {
+export const serviceOrderInsCalc = (arr, coInsPatientShare, coInsMax, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
@@ -123,9 +123,6 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, type
         var pkgPatientShare = 0;
         item?.services?.map((sI) => {
           var iQty = parseFloat(item?.quantity || 0);
-          // const isExempt = sI?.vat_exemption
-          //   ? sI?.vat_exemption > 0
-          //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
           const isExempt = type === 'ID';
           var sIPrice = parseFloat(sI?.price || 0);
           var sIQty = parseFloat(sI?.actual_quantity || 0);

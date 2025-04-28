@@ -27,7 +27,6 @@ const handleNetAmt = (row) => {
 };
 
 const InnerPackageServices = ({ selectedItem }) => {
-  const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
   const tableColums = [
     {
       name: t('code'),
@@ -56,7 +55,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     },
     {
       name: t('status'),
-      omit: apptModalDetails?.patient_type === 'Insurance' ? false : true,
+      omit: apptRelatedObj?.pType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.net_amount || 0,
     },
@@ -79,9 +78,9 @@ const InnerPackageServices = ({ selectedItem }) => {
   );
 };
 
-const ApptBillingUsedServicesPackages = () => {
+const ApptBillingUsedServicesPackages = ({ apptRelatedObj }) => {
   const dispatch = useDispatch();
-  const { singlebillApptUsedList, apptModalDetails, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singlebillApptUsedList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -91,7 +90,7 @@ const ApptBillingUsedServicesPackages = () => {
     if (isConfirm) {
       const body = {
         appt_service_id: actionId?.appt_service_id,
-        appointment_id: singleApptData?.id,
+        appointment_id: apptRelatedObj?.apptID,
       };
       dispatch(CancelApptUsedService(body))
         .unwrap()
@@ -132,7 +131,7 @@ const ApptBillingUsedServicesPackages = () => {
     },
     {
       name: t('status'),
-      omit: apptModalDetails?.patient_type === 'Insurance' ? false : true,
+      omit: apptRelatedObj?.pType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.invoice_status || 0,
     },

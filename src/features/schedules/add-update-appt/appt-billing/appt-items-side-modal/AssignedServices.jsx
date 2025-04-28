@@ -4,16 +4,14 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-// import { handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AssignedServices = ({ isAdded, c_id }) => {
+const AssignedServices = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -21,18 +19,15 @@ const AssignedServices = ({ isAdded, c_id }) => {
       search: '',
     },
   });
-  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { billAssignServicesList, apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
+  const { billAssignServicesList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [list, setList] = useState([]);
-  var spId = apptModalDetails?.speciality_id?.sub_specialities;
 
   const fetchList = () => {
-    console.log({ fetchList });
     const body = {
-      specialty_id: [apptModalDetails?.speciality_id?.id],
-      sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
-      practitioner_id: [apptModalDetails?.staff_id?.id],
+      specialty_id: [apptRelatedObj?.spID],
+      sub_specialty_id: [apptRelatedObj?.subSpId],
+      practitioner_id: [apptRelatedObj?.staffId],
       unique_id: '',
       is_group: false,
     };
@@ -47,7 +42,6 @@ const AssignedServices = ({ isAdded, c_id }) => {
   };
 
   useEffect(() => {
-    console.log({ sd: 'ASF' });
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
@@ -65,9 +59,10 @@ const AssignedServices = ({ isAdded, c_id }) => {
     dispatch(
       handleBillPackageService({
         check: 'calc',
-        c_id: c_id,
-        coInsMax: selectedPatientCredit?.maximum_payable || 0,
-        coInsPatientShare: selectedPatientCredit?.patient_share || 0,
+        pType: apptRelatedObj?.pType,
+        pIDType: apptRelatedObj?.pObj?.id_type,
+        coInsMax: 0,
+        coInsPatientShare: 0,
       })
     );
   };

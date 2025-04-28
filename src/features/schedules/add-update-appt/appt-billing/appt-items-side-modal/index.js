@@ -1,85 +1,65 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import AllServices from './AllServices';
-import AllPackages from './AllPackages';
-import AssignedServices from './AssignedServices';
-import AssignedPackages from './AssignedPackages';
-import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
-import ApptCreditServices from './ApptCreditServices';
-import ApptCreditPackages from './ApptCreditPackages';
+import AssignedServices from './AssignedServices';
+import AssignedPackages from './AssignedPackages';
+import AllServices from './AllServices';
+import AllPackages from './AllPackages';
 import ApptInsuranceServices from './ApptInsuranceServices';
 import ApptInsurancePackages from './ApptInsurancePackages';
+import ApptCreditServices from './ApptCreditServices';
+import ApptCreditPackages from './ApptCreditPackages';
 
-const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gender, docArr, clinical }) => {
-  const { apptModalDetails, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
-  
+const BillingServicesPackagesModal = ({ open, close, apptRelatedObj, isAdded }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
-  var isSimpleSer = clinical ? singleApptData?.staff_id?.allow_service : apptModalDetails?.staff_id?.allow_service;
-  var isSimplePkg = clinical ? singleApptData?.staff_id?.allow_package : apptModalDetails?.staff_id?.allow_package;
-  var isAssignSer =
-    pType === 'Cash' &&
-    (apptModalDetails?.staff_id?.allow_assign_service ||
-      false ||
-      apptModalDetails?.staff_id?.allow_assign_package ||
-      false);
-  var isAssignPkg =
-    pType === 'Cash' &&
-    (apptModalDetails?.staff_id?.allow_assign_service ||
-      false ||
-      apptModalDetails?.staff_id?.allow_assign_package ||
-      false);
-
   const tabs = [
     {
       label: t('assigned_services'),
-      TabPanel: <AssignedServices isAdded={isAdded} c_id={c_id} />,
-      isShow: isAssignSer,
+      TabPanel: <AssignedServices isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.isAssignSer,
     },
     {
       label: t('assigned_packages'),
-      TabPanel: <AssignedPackages isAdded={isAdded} c_id={c_id} />,
-      isShow: isAssignPkg,
-    },
-    {
-      label: t('Credit Services'),
-      TabPanel: <ApptCreditServices isAdded={isAdded} c_id={c_id} />,
-      isShow: pType === 'Credit',
-    },
-    {
-      label: t('Credit Packages'),
-      TabPanel: <ApptCreditPackages isAdded={isAdded} c_id={c_id} />,
-      isShow: pType === 'Credit',
+      TabPanel: <AssignedPackages isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.isAssignPkg,
     },
     {
       label: t('Insurance Services'),
-      TabPanel: <ApptInsuranceServices isAdded={isAdded} c_id={c_id} />,
-      isShow: pType === 'Insurance',
+      TabPanel: <ApptInsuranceServices isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.pType === 'Insurance',
     },
     {
       label: t('Insurance Packages'),
-      TabPanel: <ApptInsurancePackages isAdded={isAdded} c_id={c_id} docArr={docArr} p_gender={p_gender} />,
-      isShow: pType === 'Insurance',
+      TabPanel: <ApptInsurancePackages isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.pType === 'Insurance',
+    },
+    {
+      label: t('Credit Services'),
+      TabPanel: <ApptCreditServices isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.pType === 'Credit',
+    },
+    {
+      label: t('Credit Packages'),
+      TabPanel: <ApptCreditPackages isAdded={isAdded} />,
+      isShow: apptRelatedObj?.pType === 'Credit',
     },
     {
       label: t('services'),
-      TabPanel: <AllServices isAdded={isAdded} c_id={c_id} />,
-      // isShow: true,
-      isShow: isSimpleSer,
+      TabPanel: <AllServices isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.isSimpleSer,
     },
     {
       label: t('Packages'),
-      TabPanel: <AllPackages isAdded={isAdded} c_id={c_id} />,
-      // isShow: true,
-      isShow: isSimplePkg,
+      TabPanel: <AllPackages isAdded={isAdded} apptRelatedObj={apptRelatedObj} />,
+      isShow: apptRelatedObj?.isSimplePkg,
     },
   ];
 

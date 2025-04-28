@@ -25,9 +25,8 @@ const isExpiredPkg = (row) => {
   }
 };
 
-const InnerPackageServices = ({ selectedItem }) => {
+const InnerPackageServices = ({ selectedItem, apptRelatedObj }) => {
   const dispatch = useDispatch();
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [selectedService, setSelectedService] = useState(null);
   const [cOpen, setCOpen] = useState(false);
@@ -56,11 +55,11 @@ const InnerPackageServices = ({ selectedItem }) => {
   }, [isConfirm]);
 
   const handleAdd = (item) => {
-    if (singleApptData?.staff_id?.id !== item?.service_information?.staff_id) {
+    if (apptRelatedObj?.staffId !== item?.service_information?.staff_id) {
       const body = {
         type: item?.service_information?.type,
         service_package_id: item?.service_information?.service_package_id,
-        staff_id: singleApptData?.staff_id?.id,
+        staff_id: apptRelatedObj?.staffId,
       };
       dispatch(ApptStaffPrice(body))
         .unwrap()
@@ -142,7 +141,7 @@ const InnerPackageServices = ({ selectedItem }) => {
           disabled={isExpiredPkg(row)}
           // disabled={
           //   row?.service_information?.quantity <= 0 ||
-          //   row?.service_order_information?.specialty_id !== singleApptData?.specialty_id?.id
+          //   row?.service_order_information?.specialty_id !== apptRelatedObj?.spID
           // }
           onClick={() => handleAdd(row)}
         >
@@ -186,7 +185,7 @@ const InnerPackageServices = ({ selectedItem }) => {
   );
 };
 
-const MyApptPackages = ({ close }) => {
+const MyApptPackages = ({ apptRelatedObj, close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const navigate = useNavigate();
@@ -195,14 +194,13 @@ const MyApptPackages = ({ close }) => {
       search: '',
     },
   });
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [list, setList] = useState([]);
 
   const body = {
-    patient_id: singleApptData?.patient_id || '',
+    patient_id: apptRelatedObj?.pObj?.id || '',
     invoice_number: '',
     start_date: '',
     end_date: '',
@@ -211,8 +209,8 @@ const MyApptPackages = ({ close }) => {
     credit_id: '',
     insurance_id: '',
     business_unit_id: buID,
-    staff_id: singleApptData?.staff_id?.id || '',
-    speciality_id: singleApptData?.speciality_information?.id || '',
+    staff_id: apptRelatedObj?.staffId || '',
+    speciality_id: apptRelatedObj?.spID || '',
   };
 
   const fetchList = () => {
@@ -317,7 +315,10 @@ const MyApptPackages = ({ close }) => {
     // },
   ];
 
-  const ExpandedComponent = useCallback(({ data }) => <InnerPackageServices selectedItem={data} />, [list]);
+  const ExpandedComponent = useCallback(
+    ({ data }) => <InnerPackageServices selectedItem={data} apptRelatedObj={apptRelatedObj} />,
+    [list, apptRelatedObj]
+  );
 
   return (
     <>

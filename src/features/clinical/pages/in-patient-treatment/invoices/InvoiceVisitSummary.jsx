@@ -217,7 +217,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_investigation_module.view,
+      hasAccess: clinical_investigation_module?.view,
     },
     {
       component: (
@@ -229,7 +229,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_vital_signs_module.view,
+      hasAccess: clinical_vital_signs_module?.view,
     },
     {
       component: (
@@ -242,7 +242,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_allergies_module.view,
+      hasAccess: clinical_allergies_module?.view,
     },
     {
       component: (
@@ -268,7 +268,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_medical_history_module.view,
+      hasAccess: clinical_medical_history_module?.view,
     },
     {
       component: (
@@ -281,13 +281,12 @@ export default function InvoiceVisitSummary({
             present_illness: printData?.body_site_present_illness?.present_illness,
             body_sites: printData?.body_site_present_illness?.body_sites,
             provisional_diagnosis: printData?.provisional_diagnosis,
-            provisional_diagnosis: printData?.provisional_diagnosis,
             chief_complaints: printData?.presenting_complaint,
           }}
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_cchpi_module.view,
+      hasAccess: clinical_cchpi_module?.view,
     },
     {
       component: (
@@ -299,7 +298,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_final_diagnosis_module.view,
+      hasAccess: clinical_final_diagnosis_module?.view,
     },
     {
       component: (
@@ -328,7 +327,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_soap_notes.view,
+      hasAccess: clinical_soap_notes?.view,
     },
     {
       component: (
@@ -340,7 +339,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_notes.view,
+      hasAccess: clinical_notes?.view,
     },
     // {
     //   component: (
@@ -364,7 +363,7 @@ export default function InvoiceVisitSummary({
       titleEng={'Clinical Notes'}
       child={
         <>
-          {arrCmpnt.map(({ component, hasAccess }, index) =>
+          {arrCmpnt?.map(({ component, hasAccess }, index) =>
             hasAccess ? React.cloneElement(component, { key: index, index: index + 1 }) : <React.Fragment key={index} />
           )}
         </>

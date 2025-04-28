@@ -33,7 +33,9 @@ const SessionOutModal = ({ children, open, close, loginObj, reset }) => {
       .unwrap()
       .then(({ data }) => {
         accessToken = data?.data?.accessToken;
-        if (data?.success) {
+        if (data?.data?.two_factor_status === 'Active') {
+          navigate('/two-factor-auth');
+        } else if (data?.success) {
           navigate('/dashboard');
           dispatch(
             handleNotifications({

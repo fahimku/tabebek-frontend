@@ -1,17 +1,18 @@
-import { Box, CircularProgress, Grid, IconButton, MenuItem, Skeleton, Typography } from '@mui/material';
+import { Box, CircularProgress, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
-import { PatientHistoryBox } from 'src/features/clinical/styles';
-import { handleClinicalReset, handleFinalDiagonisisCode } from 'src/features/clinical/config/ClinicalSlice';
+import { handleFinalDiagonisisCode } from 'src/features/clinical/config/ClinicalSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { SearchICDCode } from 'src/services/shared/SharedApi';
-import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { GetClinicalFinalDiagosis } from 'src/features/clinical/config/ClinicalApi';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { debounceFunc } from 'src/constants/helper';
+import { GetNphiesGiveLists } from 'src/features/patients/config/PatientApi';
 
 function sleep(delay = 0) {
   return new Promise((resolve) => {
@@ -22,21 +23,24 @@ function sleep(delay = 0) {
 const FinalDiagnosis = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef();
+  const searchRef = useRef(null);
+  const fetchRef = useRef(null);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { final_diagnosis, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { final_diagnosis } = useSelector((state) => state.ClinicalSlice);
+  const { diagnosisTypeList, nphiesRelatedLists } = useSelector((state) => state.PatientSlice);
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
       status: '',
     },
   });
+  const [inputLoading, setInputLoading] = React.useState(false);
 
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = useState('');
   const [codeObj, setCodeObj] = useState(null);
-  const [skeletonLoading, setSkeletonLoading] = useState(true);
   const [searchedICDCodeList, setSearchedICDCodeList] = useState([]);
   const loading = open && searchedICDCodeList.length === 0 && search?.length !== 0;
 
@@ -46,10 +50,7 @@ const FinalDiagnosis = ({ setIsDraft, disabledStatus }) => {
     }
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    // dispatch(handleClinicalReset());
-    dispatch(GetClinicalFinalDiagosis(aptId)).then(() => {
-      setSkeletonLoading(true);
-    });
+    dispatch(GetClinicalFinalDiagosis(aptId));
   }, []);
 
   const handleRemove = (deleteItem) => {
@@ -86,9 +87,10 @@ const FinalDiagnosis = ({ setIsDraft, disabledStatus }) => {
   }, [open]);
 
   const handleCode = (data) => {
-    console.log(data);
+    reset();
     setIsDraft(true);
     const body = {
+      id: codeObj?.id,
       icd_code: codeObj?.icd_code,
       icd_description: codeObj?.icd_description,
       code_description: codeObj?.code_description,
@@ -102,92 +104,122 @@ const FinalDiagnosis = ({ setIsDraft, disabledStatus }) => {
     }
   };
 
+  const handleCodeSearch = React.useCallback(
+    debounceFunc(() => {
+      if (searchRef.current) {
+        setInputLoading(true);
+        return dispatch(SearchICDCode(searchRef.current))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setSearchedICDCodeList(data?.data);
+            }
+            setInputLoading(false);
+          });
+      }
+    }, 1000),
+    []
+  );
+
+  const checkIsEnableDT = (option) => {
+    return option?.code === 'principal' && final_diagnosis?.some((v) => v?.status?.code === 'principal');
+  };
+
+  const handleDCode = (newValue) => {
+    setCodeObj(newValue);
+    setInputLoading(false);
+    console.log({ diagnosisTypeList });
+    if (final_diagnosis?.length === 0) {
+      var sFind = diagnosisTypeList?.find((v) => v?.code === 'principal');
+      setValue('status', sFind);
+    }
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (nphiesRelatedLists?.length === 0) dispatch(GetNphiesGiveLists(''));
+  }, []);
+
   return (
-    <PatientHistoryBox>
-      <Box className="head">{t('Provisional Disagos')}</Box>
-      <Box className="body">
-        <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
-          <Grid item xs={12} md={4} xl={3}>
-            {!skeletonLoading ? (
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            ) : (
-              <MuiAutoComplete
-                label={t('Diagonisis Code')}
-                name="search"
-                disabled={disabledStatus}
-                open={open}
-                onOpen={() => {
-                  console.log('open -->');
-                  setOpen(true);
-                }}
-                onClose={() => {
-                  console.log('helo');
-                  setOpen(false);
-                }}
-                isRequired={true}
-                rules={{
-                  required: true,
-                }}
-                loading={loading}
-                list={searchedICDCodeList}
-                getOptionLabel={(option) => option?.code_description || ''}
-                inputValue={search}
-                onInputChange={(newValue) => setSearch(newValue)}
-                value={codeObj}
-                changehandler={(newValue) => setCodeObj(newValue)}
-                endIcon={loading && <CircularProgress color="inherit" size={20} />}
-                control={control}
-              />
-            )}
-          </Grid>
-          <Grid item xs={12} md={4} xl={3}>
-            {!skeletonLoading ? (
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            ) : (
-              <MuiSelect
-                disabled={disabledStatus}
-                name="status"
-                label={t('status')}
-                isRequired={true}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              >
-                {['primary', 'secondary'].map((item) => (
-                  <MenuItem value={item} key={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            )}
-          </Grid>
-          <Grid item xs={12} md={3}>
-            {!skeletonLoading ? (
-              <Skeleton variant="text" width="5rem" sx={{ fontSize: '2.5rem' }} />
-            ) : (
-              <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />
-            )}
-          </Grid>
-          <Grid item xs={12} xl={6}>
-            {final_diagnosis?.map((item) => (
-              <Box className="listStyle">
-                <Typography>{item?.icd_description}</Typography>
-                <Typography>{item?.diagnosis_status}</Typography>
-                <Box className="btnsStyle">
-                  {/* <IconButton>
+    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
+      <Grid item xs={12}>
+        <TitleWrapper>
+          <HeadTitle>{t('Final Diagonisis')}</HeadTitle>
+        </TitleWrapper>
+      </Grid>
+      <Grid item xs={12} md={5}>
+        <MuiAutoComplete
+          innerRef={searchRef}
+          label={t('diagnosis_code')}
+          disabled={disabledStatus}
+          name="search"
+          loading={inputLoading}
+          list={searchedICDCodeList}
+          getOptionDisabled={(option) => checkIsEnableDT(option)}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.code_description || ''}
+          inputValue={search}
+          isRequired={true}
+          rules={{
+            required: true,
+          }}
+          control={control}
+          onInputChange={(newValue) => {
+            searchRef.current = newValue;
+            setSearch(newValue);
+          }}
+          handleKeyDown={(e) => handleCodeSearch(e)}
+          value={codeObj}
+          changehandler={(newValue) => handleDCode(newValue)}
+          endIcon={loading && <CircularProgress color="inherit" size={20} />}
+        />
+      </Grid>
+      <Grid item xs={12} md={5}>
+        <MuiAutoComplete
+          name="status"
+          label={t('Diagnosis Type')}
+          disabled={disabledStatus}
+          getOptionDisabled={(option) => checkIsEnableDT(option)}
+          list={diagnosisTypeList}
+          getOptionLabel={(option) => option?.value || ''}
+          control={control}
+          isRequired={true}
+          rules={{
+            required: true,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={2}>
+        <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />
+      </Grid>
+      <Grid item xs={12}>
+        {final_diagnosis?.map((item, i) => (
+          <Box
+            sx={{
+              bgcolor: '#eaecf1',
+              display: 'flex',
+              width: '100%',
+              justifyContent: 'space-between',
+              borderRadius: '0.3125rem',
+              p: '.5rem',
+              pb: '.2rem',
+              mb: i === final_diagnosis?.length ? '0' : '.2rem',
+            }}
+          >
+            <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.type || item?.diagnosis_type || item?.type || ''} `}</Typography>
+
+            {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                  <IconButton disabled={disabledStatus}>
-                    <DeleteIcon onClick={() => handleRemove(item)} />
-                  </IconButton>
-                </Box>
-              </Box>
-            ))}
-          </Grid>
-        </Grid>
-      </Box>
-    </PatientHistoryBox>
+            <IconButton disabled={disabledStatus} sx={{ marginTop: '-0.3125rem' }}>
+              {/*|| aprGLen */}
+              <DeleteIcon onClick={() => handleRemove(item)} />
+            </IconButton>
+          </Box>
+        ))}
+      </Grid>
+    </Grid>
   );
 };
 

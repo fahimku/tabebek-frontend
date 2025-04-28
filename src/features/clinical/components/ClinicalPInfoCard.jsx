@@ -24,15 +24,15 @@ export default function ClinicalPInfoCard() {
   const renderGenderIcon = () => {
     if (SingleAptClinicObj?.class_relation_id) {
       return SingleAptClinicObj?.gender === 'Male' ? (
-        <GroupsIcon sx={{ ...genderIconStyle, color: "#49d364  !important" }} />
+        <GroupsIcon sx={{ ...genderIconStyle, color: '#49d364  !important' }} />
       ) : (
-        <Groups2Icon sx={{ ...genderIconStyle, color: "#f33cc7 !important  " }} />
+        <Groups2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important  ' }} />
       );
     }
     return SingleAptClinicObj?.gender === 'Male' ? (
-      <PersonIcon sx={{ ...genderIconStyle, color: "#49d364 !important " }} />
+      <PersonIcon sx={{ ...genderIconStyle, color: '#49d364 !important ' }} />
     ) : (
-      <Person2Icon sx={{ ...genderIconStyle, color: "#f33cc7  !important " }} />
+      <Person2Icon sx={{ ...genderIconStyle, color: '#f33cc7  !important ' }} />
     );
   };
 
@@ -83,6 +83,22 @@ export default function ClinicalPInfoCard() {
             {`${age?.years || 0} Year, ${age?.month || 0} Month, ${age?.days || 0} days`}
           </Typography>
         </InfoRow>
+        {/* Insurance company */}
+        {SingleAptClinicObj?.patient_type === 'Insurance' && (
+          <InfoRow label="Insurance Company">
+            <Typography variant="p" fontWeight="bold" fontSize={14}>
+              {SingleAptClinicObj?.patient_insurance_information?.insurance_name || ''}
+            </Typography>
+          </InfoRow>
+        )}
+        {/* Credit company */}
+        {SingleAptClinicObj?.patient_type === 'Credit' && (
+          <InfoRow label="Credit Company">
+            <Typography variant="p" fontWeight="bold" fontSize={14}>
+              {SingleAptClinicObj?.patient_credit_information?.credit_name || ''}
+            </Typography>
+          </InfoRow>
+        )}
       </Box>
 
       <Divider />
@@ -96,9 +112,7 @@ const InfoRow = ({ label, children }) => (
     <Typography variant="body2" color="textSecondary">
       {label}
     </Typography>
-    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-      {children}
-    </Box>
+    <Box sx={{ display: 'flex', alignItems: 'center' }}>{children}</Box>
   </Box>
 );
 
@@ -110,16 +124,16 @@ const containerStyle = {
   display: 'flex',
   flexDirection: 'column',
   borderTop: '2px solid #007BFF',
-  height: '100%'
+  height: '100%',
 };
 
 const iconTextStyle = {
   display: 'flex',
   alignItems: 'center',
-  color: 'text.secondary'
+  color: 'text.secondary',
 };
 
 const genderIconStyle = {
   fontSize: '1.3rem',
-  mr: 0.5
+  mr: 0.5,
 };
