@@ -24,6 +24,7 @@ import AddPrevoiusMedicalHistory from './components/AddPrevoiusMedicalHistory';
 import AddPrevoiusDocument from './components/AddPrevoiusDocument';
 import AddPrevoiusComments from './components/AddPrevoiusComments';
 import AddPrevoiusOtherNote from './components/AddPrevoiusOtherNote';
+import AddPrevoiusDiagnosis from './components/AddPrevoiusDiagnosis';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -369,6 +370,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
 
         {selectedDropdownItem === 'history-and-examination' && (
           <AddPrevoiusMedicalHistory
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'diagnosis' && (
+          <AddPrevoiusDiagnosis
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
             viewSidebar={true}
           />
