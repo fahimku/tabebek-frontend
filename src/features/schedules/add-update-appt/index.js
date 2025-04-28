@@ -498,7 +498,9 @@ const AddUpdateAppt = () => {
         check: 'reset',
       })
     );
-    dispatch(setApptModal(false));
+    setTimeout(() => {
+      dispatch(setApptModal(false));
+    }, 1000);
   };
 
   const handleInsCreditTab = () => {
