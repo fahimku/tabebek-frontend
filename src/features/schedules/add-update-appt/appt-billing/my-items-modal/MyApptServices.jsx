@@ -28,7 +28,7 @@ export const handleMyPkgStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const MyApptServices = ({ isAdded, close }) => {
+const MyApptServices = ({ apptRelatedObj, close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const navigate = useNavigate();
@@ -37,7 +37,6 @@ const MyApptServices = ({ isAdded, close }) => {
       search: '',
     },
   });
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
@@ -47,7 +46,7 @@ const MyApptServices = ({ isAdded, close }) => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    patient_id: singleApptData?.patient_id || '',
+    patient_id: apptRelatedObj?.pObj?.id || '',
     start_date: '',
     end_date: '',
     so_number: '',
@@ -55,8 +54,8 @@ const MyApptServices = ({ isAdded, close }) => {
     credit_id: '',
     insurance_id: '',
     business_unit_id: buID,
-    staff_id: singleApptData?.staff_id?.id || '',
-    speciality_id: singleApptData?.speciality_information?.id || '',
+    staff_id: apptRelatedObj?.staffId || '',
+    speciality_id: apptRelatedObj?.spID || '',
   };
 
   const fetchList = () => {
@@ -91,11 +90,11 @@ const MyApptServices = ({ isAdded, close }) => {
   }, [isConfirm]);
 
   const handleAdd = (item) => {
-    if (singleApptData?.staff_id?.id !== item?.service_information?.staff_id) {
+    if (apptRelatedObj?.staffId !== item?.service_information?.staff_id) {
       const body = {
         type: item?.service_information?.type,
         service_package_id: item?.service_information?.service_package_id,
-        staff_id: singleApptData?.staff_id?.id,
+        staff_id: apptRelatedObj?.staffId,
       };
       dispatch(ApptStaffPrice(body))
         .unwrap()
@@ -239,7 +238,7 @@ const MyApptServices = ({ isAdded, close }) => {
           disabled={isExpiredPkg(row)}
           // disabled={
           //   row?.service_information?.quantity <= 0 ||
-          //   row?.service_order_information?.specialty_id !== singleApptData?.specialty_id?.id
+          //   row?.service_order_information?.specialty_id !== apptRelatedObj?.spID
           // }
           onClick={() => handleAdd(row)}
         >

@@ -85,7 +85,7 @@ const AddUpdateApptSlice = createSlice({
     billAllServicesList: [],
     billAllPackagesList: [],
     singlePackageServicesList: [],
-    apptCalcFooter: [],
+    apptCalcFooter: null,
     cheifComplaintList: [],
     icdCodeList: [],
     selectedBulkServices: [],
@@ -230,7 +230,12 @@ const AddUpdateApptSlice = createSlice({
             discount_type: '%',
             appt_qty: 0,
             type: 'Service',
+            diagnosis: [],
+            vat_exemption: 0,
+            before_vat: 0,
             bill_type: payload?.bill_type,
+            approval: payload?.item?.approval_status,
+            approval_status: payload?.item?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
           });
         }
         state.singlePackageServicesList = arr;
@@ -252,6 +257,8 @@ const AddUpdateApptSlice = createSlice({
               type: 'Service',
               bill_type: payload?.bill_type,
               discount_type: '%',
+              max_discount: si?.discount,
+              max_discount_amount: si?.discount_amount,
             });
           });
           arr.push({
@@ -260,6 +267,9 @@ const AddUpdateApptSlice = createSlice({
             type: 'Package',
             services: serviceArr,
             bill_type: payload?.bill_type,
+            diagnosis: [],
+            approval: payload?.item?.approval_status,
+            approval_status: payload?.item?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
           });
         }
         state.singlePackageServicesList = arr;
@@ -278,11 +288,10 @@ const AddUpdateApptSlice = createSlice({
         state.consulServiceObj = null;
       } else if (payload?.check === 'calc') {
         const arr = [...state.singlePackageServicesList];
-        var c_id = payload?.c_id || '';
         var coInsMax = parseFloat(payload?.coInsMax) || 0;
         var coInsPatientShare = payload?.coInsPatientShare || 0;
 
-        if (state.singleApptData?.patient_type === 'Insurance') {
+        if (payload?.pType === 'Insurance') {
           const {
             newArr,
             totalGrossAmount,
@@ -297,7 +306,7 @@ const AddUpdateApptSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceVatExmpt,
             totalInsuranceReceivableVat,
-          } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
+          } = serviceOrderInsCalc(arr, coInsPatientShare, coInsMax, payload?.pIDType);
           // console.log({
           //   newArr,
           //   totalGrossAmount,
@@ -317,8 +326,8 @@ const AddUpdateApptSlice = createSlice({
           var netAmt = coInsWithVat - totalVatExmpt;
           var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
 
-          state.insSOFooterObj = {
-            ...state.insSOFooterObj,
+          state.apptCalcFooter = {
+            ...state.apptCalcFooter,
             gross_amount: parseFloat(totalGrossAmount),
             discount_amount: parseFloat(totalDiscountAmount),
             net_before_vat: parseFloat(totalBeforeVat),
@@ -360,7 +369,22 @@ const AddUpdateApptSlice = createSlice({
             totalCreditVatExmpt,
             totalCreditReceivableVat,
             totalPatientVat,
-          } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
+          } = invoiceCreditServicesCalc(arr, coInsPatientShare, coInsMax, payload?.pIDType);
+          // console.log({
+          //   newArr,
+          //   totalGrossAmount,
+          //   totalDiscountAmount,
+          //   totalBeforeVat,
+          //   totalVatAmount,
+          //   totalPatientShare,
+          //   totalVatExmpt,
+          //   totalQty,
+
+          //   totalCreditReceivable,
+          //   totalCreditVatExmpt,
+          //   totalCreditReceivableVat,
+          //   totalPatientVat,
+          // });
 
           coInsWithVat = totalPatientShare + totalPatientVat;
           netAmount = Number(coInsWithVat) - Number(totalVatExmpt);

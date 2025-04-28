@@ -34,12 +34,10 @@ const CheifComplaintView = ({ apptId }) => {
           <HeadTitle>{t('cheif Complaints')}</HeadTitle>
           {chief_complaints?.length !== 0 ? (
             <MuiTable headlist={tableHead1}>
-              {chief_complaints?.map((item, index) => (
-                <TableRow key={index + 1}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>{item?.chief_complaint}</TableCell>
-                </TableRow>
-              ))}
+              <TableRow>
+                <TableCell>{1}</TableCell>
+                <TableCell>{chief_complaints}</TableCell>
+              </TableRow>
             </MuiTable>
           ) : (
             <NoData value={t('chief complaints')} />
@@ -53,7 +51,7 @@ const CheifComplaintView = ({ apptId }) => {
                 <TableRow key={index + 1}>
                   <TableCell>{index + 1}</TableCell>
                   <TableCell>{item?.icd_description}</TableCell>
-                  <TableCell>{item?.diagnosis_status}</TableCell>
+                  <TableCell>{item?.type}</TableCell>
                 </TableRow>
               ))}
             </MuiTable>

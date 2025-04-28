@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -18,7 +17,7 @@ import {
 } from '../../../../billing-new/service-orders/credit-service-order/config/CreditServiceOrderApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const ApptCreditPackages = ({ isAdded, c_id }) => {
+const ApptCreditPackages = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -29,10 +28,7 @@ const ApptCreditPackages = ({ isAdded, c_id }) => {
     },
   });
   const { soCreditPackages } = useSelector((state) => state.CreditServiceOrderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
-  // console.log({ selectedPatientCredit });
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -40,7 +36,7 @@ const ApptCreditPackages = ({ isAdded, c_id }) => {
 
   const body = {
     business_unit_id: logedinBusinessunitList[0]?.id,
-    credit_id: selectedPatientCredit?.credit_id,
+    credit_id: apptRelatedObj?.pCreditInfo?.credit_id,
   };
 
   useEffect(() => {
@@ -86,9 +82,10 @@ const ApptCreditPackages = ({ isAdded, c_id }) => {
           dispatch(
             handleBillPackageService({
               check: 'calc',
-              c_id: c_id,
-              coInsMax: selectedPatientCredit?.maximum_payable,
-              coInsPatientShare: selectedPatientCredit?.patient_share,
+              pType: apptRelatedObj?.pType,
+              pIDType: apptRelatedObj?.pObj?.id_type,
+              coInsMax: apptRelatedObj?.pCreditInfo?.maximum_payable,
+              coInsPatientShare: apptRelatedObj?.pCreditInfo?.patient_share,
             })
           );
         }

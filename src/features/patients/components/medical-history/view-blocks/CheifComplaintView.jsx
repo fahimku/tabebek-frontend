@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
-import { getDateFormate } from 'src/constants/helper';
 import { GetClinicalPresentComplaint } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
@@ -32,14 +31,12 @@ const CheifComplaintView = ({ apptId }) => {
       <Grid container spacing={1} marginBottom={0} marginTop={0}>
         <Grid item xs={12} sm={3}>
           <HeadTitle>{t('cheif Complaints')}</HeadTitle>
-          {chief_complaints?.length !== 0 ? (
+          {chief_complaints ? (
             <MuiTable headlist={tableHead1}>
-              {chief_complaints?.map((item, index) => (
-                <TableRow key={index + 1}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>{item?.chief_complaint}</TableCell>
-                </TableRow>
-              ))}
+              <TableRow>
+                <TableCell>{1}</TableCell>
+                <TableCell>{chief_complaints}</TableCell>
+              </TableRow>
             </MuiTable>
           ) : (
             <NoData value={t('chief complaints')} />
@@ -53,7 +50,7 @@ const CheifComplaintView = ({ apptId }) => {
                 <TableRow key={index + 1}>
                   <TableCell>{index + 1}</TableCell>
                   <TableCell>{item?.icd_description}</TableCell>
-                  <TableCell>{item?.diagnosis_status}</TableCell>
+                  <TableCell>{item?.type || item?.status?.type || ''}</TableCell>
                 </TableRow>
               ))}
             </MuiTable>

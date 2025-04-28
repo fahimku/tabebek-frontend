@@ -236,7 +236,6 @@ const ApprovalSlice = createSlice({
             }
           }
         });
-        var c_id = '';
         var coInsMax = mainObj?.insurance_customer_information?.coinsurance_maximum;
         var coInsPatientShare = mainObj?.insurance_customer_information?.coinsurance_patient_share;
         var type = mainObj?.patient_information?.id_type;
@@ -253,7 +252,7 @@ const ApprovalSlice = createSlice({
           totalPatientVat,
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
-        } = serviceOrderInsCalc(billArr, c_id, coInsPatientShare, coInsMax, type);
+        } = serviceOrderInsCalc(billArr, coInsPatientShare, coInsMax, type);
         var coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
         var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
         const combinObj = {

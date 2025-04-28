@@ -7,7 +7,7 @@ import { t } from 'i18next';
 import MyApptServices from './MyApptServices';
 import MyApptPackages from './MyApptPackages';
 
-const BulkServicesModal = ({ open, close, isAdded }) => {
+const BulkServicesModal = ({ open, close, apptRelatedObj }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -23,10 +23,10 @@ const BulkServicesModal = ({ open, close, isAdded }) => {
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <MyApptServices isAdded={isAdded} close={close} />
+        <MyApptServices apptRelatedObj={apptRelatedObj} close={close} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <MyApptPackages isAdded={isAdded} close={close} />
+        <MyApptPackages apptRelatedObj={apptRelatedObj} close={close} />
       </TabPanel>
     </MuiSideModal>
   );

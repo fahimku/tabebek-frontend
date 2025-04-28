@@ -1,6 +1,5 @@
 import {
   Autocomplete,
-  Avatar,
   Box,
   Button,
   Checkbox,
@@ -21,9 +20,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import MuiTable from '../../components/ui/MuiTable';
-import NoData from '../../components/ui/NoData';
 import { ageCalculator, getToday } from '../../constants/helper';
-import { dPatient, dNurse, dDoctor, dCompleteinvoice } from '../../constants/images';
 import { GetAptClinic, handlePinAppr } from './config/ClinicalApi';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { DoctorPatientCard } from './styles';
@@ -35,28 +32,19 @@ import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
-import {
-  handleClinicalPatientConfirmed,
-  handleClinicalReset,
-  handleFilterObj,
-  handleResetFilter,
-} from './config/ClinicalSlice';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
 import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import ClinicalPatientSearch from './utils/ClinicalPatientSearch';
 import { fTimeString } from 'src/utils/formatTime';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import moment from 'moment';
 import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
-import PushPinIcon from '@mui/icons-material/PushPin';
 import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 import BlinkingDot from 'src/components/ui/BlinkDot';
 import { StarRate } from '@mui/icons-material';
-import { MiniDashboardCard } from 'src/components/ui/MiniDashboardCard';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   handleAptFrom,
@@ -67,7 +55,6 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
 import Person2Icon from '@mui/icons-material/Person2';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { handleSearchApptFilters } from '../schedules/pages/appointments/config/AppointmentSlice';
 import { debounceFunc } from 'src/constants/helper';
 import ClinicalHeader from './ClinicalHeader';
 
@@ -174,8 +161,6 @@ const ClinicalMain = () => {
     limit: rowsPerPage1,
   };
 
-  console.log(filterObj, 'filterObj');
-
   useEffect(() => {
     if (isNotify) {
       dispatch(GetApptStatus('Clinical'));
@@ -191,7 +176,6 @@ const ClinicalMain = () => {
         .then(({ data }) => {
           if (data?.success) {
             const findOne = data?.data?.find((i) => i?.id === userData?.id);
-            console.log(findOne, 'findOne');
             if (findOne) {
               body.staff_id = findOne?.id || null;
               handleFilter({
@@ -209,7 +193,6 @@ const ClinicalMain = () => {
 
   useEffect(() => {
     return () => {
-      console.log('Component Unmounted');
       // dispatch(handleClinicalReset());
       // handleReferesh();
     };
@@ -489,8 +472,6 @@ const ClinicalMain = () => {
       value: newValue,
     });
   };
-
-  console.log(aptClinicList, 'aptClinicList');
 
   return (
     <>

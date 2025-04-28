@@ -12,16 +12,12 @@ import { tabBox } from 'src/services/shared/sharedStyle';
 import ApptBillingUsedServicesPackages from '../appt-billing/appt-assigned-items/ApptBillingUsedServicesPackages';
 import { TabPanel } from 'src/components/ui/TabPanel';
 
-const ApptMyPackages = ({ watch, viewOnly }) => {
+const ApptMyPackages = ({ apptRelatedObj, viewOnly }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { selectedBulkServices, apptModalDetails, singleApptData, singlebillApptUsedList } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
+  const { selectedBulkServices, singlebillApptUsedList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services } = roleHasPermissionList;
-
-  const pType = apptModalDetails?.patient_type;
 
   const [show1, setShow1] = useState(false);
   const [value, setValue] = useState(0);
@@ -29,8 +25,8 @@ const ApptMyPackages = ({ watch, viewOnly }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (singleApptData?.id) {
-      dispatch(GetAssignedMyPkgs(singleApptData?.id));
+    if (apptRelatedObj?.apptID) {
+      dispatch(GetAssignedMyPkgs(apptRelatedObj?.apptID));
     }
   }, []);
 
@@ -45,7 +41,7 @@ const ApptMyPackages = ({ watch, viewOnly }) => {
       var pendingQty = item?.pending_inv_qty ? item?.pending_inv_qty : item?.quantity;
 
       bArr.push({
-        id: singleApptData?.id ? item?.bulk_service_id || item?.id : item?.id,
+        id: apptRelatedObj?.apptID ? item?.bulk_service_id || item?.id : item?.id,
         service_order_id: item?.service_order_information?.id || item?.service_order_id || '',
         appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id || '',
         net_qty: item?.service_information?.net_qty || item?.net_qty || '',
@@ -58,12 +54,12 @@ const ApptMyPackages = ({ watch, viewOnly }) => {
       });
     });
     const body = {
-      patient_id: singleApptData?.patient_id,
-      appointment_id: singleApptData?.id,
+      patient_id: apptRelatedObj?.pObj?.id,
+      appointment_id: apptRelatedObj?.apptID,
       bulk_service: bArr?.length > 0 ? bArr : null,
     };
     dispatch(AssignApptMyPkgs(body)).then(() => {
-      dispatch(GetAssignedMyPkgs(singleApptData?.id));
+      dispatch(GetAssignedMyPkgs(apptRelatedObj?.apptID));
     });
   };
 
@@ -119,11 +115,11 @@ const ApptMyPackages = ({ watch, viewOnly }) => {
         </Grid>
         <Grid item xs={12}>
           <TabPanel value={value} index={1}>
-            {singlebillApptUsedList?.length > 0 && <ApptBillingUsedServicesPackages />}
+            {singlebillApptUsedList?.length > 0 && <ApptBillingUsedServicesPackages apptRelatedObj={apptRelatedObj} />}
           </TabPanel>
         </Grid>
       </Grid>
-      {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={pType} />}
+      {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} apptRelatedObj={apptRelatedObj} />}
     </>
   );
 };

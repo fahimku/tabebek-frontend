@@ -206,10 +206,8 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insSelectedItems[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
         const arr = [...state.insSelectedItems];
-        var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        // console.log(c_id, coInsPatientShare, coInsMax);
 
         const {
           newArr,
@@ -224,7 +222,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalPatientVat,
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
-        } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
+        } = serviceOrderInsCalc(arr, coInsPatientShare, coInsMax);
         // console.log({
         //   newArr,
         //   totalGrossAmount,
@@ -428,10 +426,8 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insDocsWithItems = newArr;
       } else if (payload?.check === 'INS_MULTI_CALC') {
         const arr = [...state.insDocsWithItems];
-        var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        console.log(c_id, coInsPatientShare, coInsMax, payload?.type);
 
         var combinObj = {
           gross_amount: 0,
@@ -465,7 +461,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             totalPatientVat,
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
-          } = serviceOrderInsCalc(secItem?.srAndPkgList, c_id, coInsPatientShare, coInsMax, payload?.type);
+          } = serviceOrderInsCalc(secItem?.srAndPkgList, coInsPatientShare, coInsMax, payload?.type);
           console.log(payload?.type);
           var coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;

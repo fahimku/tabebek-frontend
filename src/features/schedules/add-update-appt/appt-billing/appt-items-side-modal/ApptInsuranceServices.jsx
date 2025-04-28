@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -15,7 +14,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { GetSOInsuranceServices } from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const ApptInsuranceServices = ({ isAdded, c_id }) => {
+const ApptInsuranceServices = ({ isAdded, apptRelatedObj }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -25,21 +24,18 @@ const ApptInsuranceServices = ({ isAdded, c_id }) => {
       sub_classification_id: '',
     },
   });
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { soInsuranceServices } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
-  console.log({ singleApptData });
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    insurance_id: selectedPatientInsurance?.insurance_id || '',
-    policy_id: selectedPatientInsurance?.policy_id || '',
-    class_id: selectedPatientInsurance?.class_id || '',
+    insurance_id: apptRelatedObj?.pInsInfo?.insurance_id || '',
+    policy_id: apptRelatedObj?.pInsInfo?.policy_id || '',
+    class_id: apptRelatedObj?.pInsInfo?.class_id || '',
   };
 
   useEffect(() => {
@@ -76,9 +72,10 @@ const ApptInsuranceServices = ({ isAdded, c_id }) => {
     dispatch(
       handleBillPackageService({
         check: 'calc',
-        c_id: c_id,
-        coInsMax: selectedPatientInsurance?.coinsurance_maximum,
-        coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        pType: apptRelatedObj?.pType,
+        pIDType: apptRelatedObj?.pObj?.id_type,
+        coInsMax: apptRelatedObj?.pInsInfo?.coinsurance_maximum,
+        coInsPatientShare: apptRelatedObj?.pInsInfo?.coinsurance_patient_share,
       })
     );
   };
@@ -91,9 +88,9 @@ const ApptInsuranceServices = ({ isAdded, c_id }) => {
     //   selector: (row) => `SER - ${row?.code}` || '',
     // },
     {
-      name: "Nphies Code",
+      name: 'Nphies Code',
       sortable: false,
-      selector:row => row?.other_code || "-"
+      selector: (row) => row?.other_code || '-',
     },
     {
       name: 'Desc.',

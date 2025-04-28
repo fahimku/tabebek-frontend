@@ -881,6 +881,32 @@ const CashInvoiceDetails = () => {
         });
       });
 
+      // Process ledger entries
+      // var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
+      // var ledgerEntries = [];
+      // var obj = {
+      //   id: '',
+      //   reference_id: '',
+      //   reference_section: '',
+      //   against_voucher_type: '',
+      //   against_voucher_id: '',
+      //   account_id: '',
+      //   debit: 0,
+      //   credit: 0,
+      //   balance: 0,
+      //   party_type: 'Customer',
+      //   party_id: watch('customer_id')?.customer_id,
+      // };
+      // customerAccs?.forEach((entry) => {
+      //   if (entry?.keyword === 'Default Sale Account') {
+      //     obj.account_id = entry?.account_information?.id;
+      //     obj.debit = entry?.account_information?.id;
+      //     obj.credit = invFooterObj?.gross_amount;
+      //     obj.balance = entry?.account_information?.id;
+      //     ledgerEntries.push(obj);
+      //   }
+      // });
+
       const body = {
         id,
         obj: {

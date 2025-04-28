@@ -14,7 +14,7 @@ import {
   TableHead,
   TableRow,
   Paper,
-} from "@mui/material";
+} from '@mui/material';
 import InvoiceCommonHeaderNew from './InvoiceCommonHeaderNew';
 
 // utils
@@ -191,7 +191,6 @@ export default function InvoiceDiagnosis({
   index,
   printedName,
 }) {
-
   const PrintView = (
     <>
       {tableData && tableData.length === 0 && !show_only_added_clinical_notes ? (
@@ -203,39 +202,47 @@ export default function InvoiceDiagnosis({
             <Typography
               sx={{
                 fontSize: 16,
-                fontWeight: "bold",
-                backgroundColor: "#d9d9d9",
-                padding: "10px 5px",
+                fontWeight: 'bold',
+                backgroundColor: '#d9d9d9',
+                padding: '10px 5px',
               }}
             >
-              {isPrintAll && `${index}-`} Final Diagnosis / <span style={{ color: "#69788f" }}>تاريخ</span>
+              {isPrintAll && `${index}-`} Final Diagnosis / <span style={{ color: '#69788f' }}>تاريخ</span>
             </Typography>
           </Box>
 
           {/* Empty Data Message */}
           {tableData && tableData.length === 0 ? (
             <Box sx={{ ml: 2, mt: 2 }}>
-              <Typography sx={{ color: "#69788f", fontSize: 14, fontWeight: 500 }}>N/A</Typography>
+              <Typography sx={{ color: '#69788f', fontSize: 14, fontWeight: 500 }}>N/A</Typography>
             </Box>
           ) : (
             <TableContainer component={Paper} sx={{ mt: 2, boxShadow: 1 }}>
               <Table>
                 {/* Table Header */}
                 <TableHead>
-                  <TableRow sx={{ backgroundColor: "#EBEAEA" }}>
-                    <TableCell sx={{ fontWeight: "bold" }}>Diagnosis Code <br /><span style={{ color: '#69788f', fontSize: "13px", fontWeight: 'normal' }}>وصف</span></TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>Diagnosis Description <br /><span style={{ color: '#69788f', fontSize: "13px", fontWeight: 'normal' }}>وصف</span></TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>Diagnosis Status <br /><span style={{ color: '#69788f', fontSize: "13px", fontWeight: 'normal' }}>وصف</span></TableCell>
+                  <TableRow sx={{ backgroundColor: '#EBEAEA' }}>
+                    <TableCell sx={{ fontWeight: 'bold' }}>
+                      Diagnosis Code <br />
+                      <span style={{ color: '#69788f', fontSize: '13px', fontWeight: 'normal' }}>وصف</span>
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>
+                      Diagnosis Description <br />
+                      <span style={{ color: '#69788f', fontSize: '13px', fontWeight: 'normal' }}>وصف</span>
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>
+                      Diagnosis Status <br />
+                      <span style={{ color: '#69788f', fontSize: '13px', fontWeight: 'normal' }}>وصف</span>
+                    </TableCell>
                   </TableRow>
                 </TableHead>
-
                 {/* Table Body */}
                 <TableBody>
-                  {tableData.map((item, i) => (
+                  {tableData?.map((item, i) => (
                     <TableRow key={i}>
-                      <TableCell>{item?.icd_code || "-"}</TableCell>
-                      <TableCell>{item?.icd_description || "-"}</TableCell>
-                      <TableCell>{item?.diagnosis_status || "-"}</TableCell>
+                      <TableCell>{item?.icd_code || '-'}</TableCell>
+                      <TableCell>{item?.icd_description || '-'}</TableCell>
+                      <TableCell>{item?.type || item?.status?.type || '-'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -245,7 +252,7 @@ export default function InvoiceDiagnosis({
         </>
       )}
     </>
-  )
+  );
   // const PrintView = (
   //   <>
   //     {tableData && tableData.length === 0 && !show_only_added_clinical_notes ? (

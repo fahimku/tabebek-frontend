@@ -270,7 +270,7 @@ const AddUpdateApptSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceVatExmpt,
             totalInsuranceReceivableVat,
-          } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
+          } = serviceOrderInsCalc(arr, coInsPatientShare, coInsMax);
           // console.log({
           //   newArr,
           //   totalGrossAmount,

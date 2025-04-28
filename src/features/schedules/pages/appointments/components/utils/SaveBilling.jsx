@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { Box, Grid, Tab, Tabs, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
-// import BillingCheifComplaints from './blocks/BillingCheifComplaints';
-// import BillingDiagnosisCode from './blocks/BillingDiagnosisCode';
 import BillingServicesPackagesModal from './blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import { ApptAssignedServices } from '../../config/AppointmentApi';
 import { toast } from 'react-toastify';
@@ -21,40 +19,17 @@ const SaveBilling = () => {
   const {
     singlePackageServicesList,
     appointmentData,
-    // aptUniqueId,
-    cheifComplaintList,
-    icdCodeList,
-    singleAppointment,
     selectedBulkServices,
     singlebillApptLockList,
     singlebillApptUsedList,
   } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { appointment_services, appointment_chief_complaints, appointment_diagnosis_code } = roleHasPermissionList;
+  const { appointment_services } = roleHasPermissionList;
 
   // console.log(singlePackageServicesList);
   const [value, setValue] = useState(0);
   const [show, setShow] = useState(false);
   const [show1, setShow1] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  // useEffect(() => {
-  //   if (singleAppointment?.id) {
-  //     setLoading(true);
-  //     const billBody = {
-  //       appointment_id: singleAppointment?.id,
-  //       start_point: 0,
-  //       limit: 10,
-  //     };
-
-  //     dispatch(GetSingleBillingAppointment(billBody))
-  //       .unwrap()
-  //       .then(({ data: data }) => {
-  //         dispatch(GetCodeAndComplaints(singleAppointment?.id));
-  //         setLoading(false);
-  //       });
-  //   }
-  // }, []);
 
   const fetchData = () => {
     if (appointmentData?.patient_type !== 'Cash') {
@@ -77,7 +52,7 @@ const SaveBilling = () => {
 
   const handleAddserviceBtn = () => {
     if (appointmentData?.patient_type === 'Insurance') {
-      if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
+      if (cheifComplaintList?.length !== 0) {
         fetchData();
       } else {
         toast.warn('Please first fill above data...!');
@@ -106,12 +81,6 @@ const SaveBilling = () => {
   return (
     <>
       <Grid container spacing={2} marginTop={2} marginBottom={2}>
-        {/* <Grid item xs={12} md={6}>
-          {appointment_chief_complaints?.view && <BillingCheifComplaints dataloading={loading} />}
-        </Grid>
-        <Grid item xs={12} md={6}>
-          {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
-        </Grid> */}
         <Grid item xs={12} md={3.3}>
           {appointment_services?.view && (
             <Box sx={tabBox}>

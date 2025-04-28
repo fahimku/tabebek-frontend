@@ -41,7 +41,7 @@ import { handleNotify } from 'src/services/shared/SharedSlice';
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { selectedPatientInsurance, selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, apptStatusList, apptServiceTypeList } =
     useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
@@ -536,6 +536,40 @@ const AddUpdateAppt = () => {
   let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
   let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
 
+  const apptRelatedObj = {
+    apptID: singleApptData?.id,
+    pType: singleApptData?.patient_type,
+    staffId: singleApptData?.staff_id?.id,
+    spID: singleApptData?.speciality_information?.id,
+    subSpId: singleApptData?.sub_specialty_id?.id,
+    pObj: {
+      id: singleApptData?.patient_information?.id,
+      gender: singleApptData?.patient_information?.gender,
+      country_id: singleApptData?.patient_information?.country_id,
+      id_type: singleApptData?.patient_information?.id_type,
+    },
+    apptDate: singleApptData?.appointment_date,
+    apptTime: singleApptData?.start_time,
+    isSimpleSer: singleApptData?.staff_id?.allow_service,
+    isSimplePkg: singleApptData?.staff_id?.allow_package,
+    isAssignSer:
+      singleApptData?.patient_type === 'Cash' &&
+      (apptModalDetails?.staff_id?.allow_assign_service ||
+        false ||
+        apptModalDetails?.staff_id?.allow_assign_package ||
+        false),
+    isAssignPkg:
+      singleApptData?.patient_type === 'Cash' &&
+      (apptModalDetails?.staff_id?.allow_assign_service ||
+        false ||
+        apptModalDetails?.staff_id?.allow_assign_package ||
+        false),
+    referralInfo:
+      apptModalDetails.patient_type === 'Cash' ? apptModalDetails?.patient_id?.referred_by_information : null,
+    pInsInfo: selectedPatientInsurance,
+    pCreditInfo: selectedPatientCredit,
+  };
+
   const tabs = [
     {
       label: t('details'),
@@ -557,7 +591,7 @@ const AddUpdateAppt = () => {
     },
     {
       label: t('billing'),
-      TabPanel: <ApptBilling watch={watch} viewOnly={isapptEdit} />,
+      TabPanel: <ApptBilling apptRelatedObj={apptRelatedObj} viewOnly={isapptEdit} />,
       isShow: is_billing(),
     },
     {

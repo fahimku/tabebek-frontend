@@ -330,67 +330,67 @@ const BillsPaymentSlice = createSlice({
             totalCredit += modeAmt;
             glList.push(newObj);
 
-            const chargeAccount = state.paymentAccLsit?.find(
-              (acc) => acc?.id === item?.mode_of_payment?.charge_account_id
-            );
-            if (chargeAccount) {
-              const creditChargeAcc = state.paymentAccLsit?.find(
-                (acc) => acc?.id === item?.mode_of_payment?.account_id
-              );
-              const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
-              var newBalance = Number(cumulativeDebit || 0) + deductAmt;
+            // const chargeAccount = state.paymentAccLsit?.find(
+            //   (acc) => acc?.id === item?.mode_of_payment?.charge_account_id
+            // );
+            // if (chargeAccount) {
+            //   const creditChargeAcc = state.paymentAccLsit?.find(
+            //     (acc) => acc?.id === item?.mode_of_payment?.account_id
+            //   );
+            //   const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
+            //   var newBalance = Number(cumulativeDebit || 0) + deductAmt;
 
-              const mainAccObj = {
-                id: '',
-                ref_index: index,
-                account_id: chargeAccount,
-                debit: deductAmt,
-                credit: 0,
-                balance: newBalance,
-                reference_id: item?.mode_of_payment?.id,
-              };
-              const creditEntryAccObj = {
-                id: '',
-                ref_index: index,
-                account_id: creditChargeAcc,
-                debit: 0,
-                credit: deductAmt,
-                balance: newBalance - deductAmt,
-                reference_id: item?.mode_of_payment?.id,
-              };
-              totalDebit += deductAmt;
-              totalCredit += deductAmt;
-              glList.push(mainAccObj, creditEntryAccObj);
-              const vatAccount = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.tax_account_id);
-              if (vatAccount) {
-                const creditVatAcc = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
-                var vatpercent = Number(item?.mode_of_payment?.tax_information?.precentage || 0);
-                var deductedVat = (deductAmt / 100) * vatpercent;
-                deductedVat = Number(deductedVat.toFixed(6));
-                var newBalance = Number(cumulativeDebit || 0) + deductedVat;
-                const vatAccObj = {
-                  id: '',
-                  ref_index: index,
-                  account_id: vatAccount,
-                  debit: deductedVat,
-                  credit: 0,
-                  balance: newBalance,
-                  reference_id: item?.mode_of_payment?.id,
-                };
-                const creditVatAccObj = {
-                  id: '',
-                  ref_index: index,
-                  account_id: creditVatAcc,
-                  debit: 0,
-                  credit: deductedVat,
-                  balance: newBalance - deductedVat,
-                  reference_id: item?.mode_of_payment?.id,
-                };
-                totalDebit += deductedVat;
-                totalCredit += deductedVat;
-                glList.push(vatAccObj, creditVatAccObj);
-              }
-            }
+            //   const mainAccObj = {
+            //     id: '',
+            //     ref_index: index,
+            //     account_id: chargeAccount,
+            //     debit: deductAmt,
+            //     credit: 0,
+            //     balance: newBalance,
+            //     reference_id: item?.mode_of_payment?.id,
+            //   };
+            //   const creditEntryAccObj = {
+            //     id: '',
+            //     ref_index: index,
+            //     account_id: creditChargeAcc,
+            //     debit: 0,
+            //     credit: deductAmt,
+            //     balance: newBalance - deductAmt,
+            //     reference_id: item?.mode_of_payment?.id,
+            //   };
+            //   totalDebit += deductAmt;
+            //   totalCredit += deductAmt;
+            //   glList.push(mainAccObj, creditEntryAccObj);
+            //   const vatAccount = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.tax_account_id);
+            //   if (vatAccount) {
+            //     const creditVatAcc = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
+            //     var vatpercent = Number(item?.mode_of_payment?.tax_information?.precentage || 0);
+            //     var deductedVat = (deductAmt / 100) * vatpercent;
+            //     deductedVat = Number(deductedVat.toFixed(6));
+            //     var newBalance = Number(cumulativeDebit || 0) + deductedVat;
+            //     const vatAccObj = {
+            //       id: '',
+            //       ref_index: index,
+            //       account_id: vatAccount,
+            //       debit: deductedVat,
+            //       credit: 0,
+            //       balance: newBalance,
+            //       reference_id: item?.mode_of_payment?.id,
+            //     };
+            //     const creditVatAccObj = {
+            //       id: '',
+            //       ref_index: index,
+            //       account_id: creditVatAcc,
+            //       debit: 0,
+            //       credit: deductedVat,
+            //       balance: newBalance - deductedVat,
+            //       reference_id: item?.mode_of_payment?.id,
+            //     };
+            //     totalDebit += deductedVat;
+            //     totalCredit += deductedVat;
+            //     glList.push(vatAccObj, creditVatAccObj);
+            //   }
+            // }
           }
         });
 

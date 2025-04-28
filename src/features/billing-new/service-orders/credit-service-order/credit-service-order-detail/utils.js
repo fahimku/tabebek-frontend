@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum, type) => {
+export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsuranceMaximum, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
@@ -20,9 +20,6 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
     arr?.forEach((item, index) => {
       var servicePkgObj = { ...item };
       if (item?.type === 'Service' || item?.type === 'Consultation') {
-        // const isExempt = item?.vat_exemption
-        //   ? item?.vat_exemption > 0
-        //   : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         const isExempt = type === 'ID';
         var iDisc = parseFloat(item?.discount || 0);
         const iDiscAmt = item?.discount_amount;
@@ -133,9 +130,6 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
         var pkgCreditInsShare = 0;
         var pkgPatientShare = 0;
         item?.services?.map((sI) => {
-          // const isExempt = sI?.vat_exemption
-          //   ? sI?.vat_exemption > 0
-          //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
           const isExempt = type === 'ID';
           var iDisc = parseFloat(sI?.discount || 0);
           var iQty = parseFloat(item?.quantity || 0);
