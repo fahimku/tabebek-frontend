@@ -1029,3 +1029,29 @@ export const AddPreviousAllOtherNotes = createAsyncThunk('clinical/AddPreviousAl
 
   return result;
 });
+
+export const GetPreviousAllDiagnosis = createAsyncThunk('clinical/GetPreviousAllDiagnosis', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-final-diagnosis`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPreviousAllTemplate = createAsyncThunk('clinical/GetPreviousAllTemplate', async (body) => {
+  let result = await apiInstance
+    .post(`all-clinic-template`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

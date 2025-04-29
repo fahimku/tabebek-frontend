@@ -14,7 +14,6 @@ const TreatmentConsentForms = ({ disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
-  console.log('SingleAptClinicObj:::', aptId, patientId);
   // const saveObj = {
   //   patient_id: singleApptData?.patient_id || '',
   //   appointment_id: singleApptData?.id || '',
@@ -37,7 +36,6 @@ const TreatmentConsentForms = ({ disabledStatus }) => {
   //   start_point: 0,
   //   limit: 100000,
   // };
-  console.log('Helo-->', SingleAptClinicObj?.speciality_information);
   return (
     <Box>
       <Grid container spacing={2} marginTop={0}>

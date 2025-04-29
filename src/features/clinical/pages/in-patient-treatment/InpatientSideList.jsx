@@ -24,6 +24,8 @@ import AddPrevoiusMedicalHistory from './components/AddPrevoiusMedicalHistory';
 import AddPrevoiusDocument from './components/AddPrevoiusDocument';
 import AddPrevoiusComments from './components/AddPrevoiusComments';
 import AddPrevoiusOtherNote from './components/AddPrevoiusOtherNote';
+import AddPrevoiusDiagnosis from './components/AddPrevoiusDiagnosis';
+import AddPrevoiusTemplates from './components/AddPrevoiusTemplates';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -374,6 +376,29 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           />
         )}
 
+        {selectedDropdownItem === 'diagnosis' && (
+          <AddPrevoiusDiagnosis
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'treatment-forms' && (
+          <AddPrevoiusTemplates
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+            template="assessment-forms"
+          />
+        )}
+
+        {selectedDropdownItem === 'treatment-plan' && (
+          <AddPrevoiusTemplates
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+            template="treatment-plan"
+          />
+        )}
+
         {selectedDropdownItem === 'soap-notes' && (
           <AddPrevoiusSoapNote
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
@@ -399,6 +424,14 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           <AddPrevoiusComments
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
             viewSidebar={true}
+          />
+        )}
+
+        {selectedDropdownItem === 'consent-forms' && (
+          <AddPrevoiusTemplates
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+            template="consent-forms"
           />
         )}
   

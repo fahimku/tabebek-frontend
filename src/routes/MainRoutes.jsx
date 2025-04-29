@@ -43,6 +43,8 @@ import InventoryDashboard from '../pages/InventoryDashboard';
 import ServicesMain from '../features/Inventory/pages/services/ServicesMain';
 import AddUpdateService from 'src/features/Inventory/pages/services/add-update-services/AddUpdateService';
 import { useDispatch, useSelector } from 'react-redux';
+import InventorySetting from 'src/features/Inventory/pages/services/inventory-settings';
+import StockTransactions from 'src/features/Inventory/pages/services/stock-transactions';
 
 // dashboard import
 import Dashboard from '../pages/Dashboard';
@@ -624,6 +626,10 @@ const MainRoutes = () => {
             <Route path="list" element={<ServicesMain />} />
             <Route path="create" element={<AddUpdateService />} />
             <Route path="update/:id" element={<AddUpdateService />} />
+            <Route path="inventory-setting" element={<InventorySetting />} />
+            <Route path="stock-transaction" element={<StockTransactions />} />
+            <Route path="stock-transaction/add" element={<StockTransactions />} />
+            
 
             {/* @packages */}
             <Route path="packages" element={<PackagesOutlet />}>
