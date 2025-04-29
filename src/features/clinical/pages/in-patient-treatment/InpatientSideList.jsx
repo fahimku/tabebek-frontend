@@ -383,6 +383,22 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           />
         )}
 
+        {selectedDropdownItem === 'treatment-forms' && (
+          <AddPrevoiusTemplates
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+            template="assessment-forms"
+          />
+        )}
+
+        {selectedDropdownItem === 'treatment-plan' && (
+          <AddPrevoiusTemplates
+            show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
+            viewSidebar={true}
+            template="treatment-plan"
+          />
+        )}
+
         {selectedDropdownItem === 'soap-notes' && (
           <AddPrevoiusSoapNote
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
@@ -415,6 +431,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
           <AddPrevoiusTemplates
             show_all_clinical_notes={SingleAptClinicObj?.staff_information?.show_all_clinical_notes}
             viewSidebar={true}
+            template="consent-forms"
           />
         )}
   

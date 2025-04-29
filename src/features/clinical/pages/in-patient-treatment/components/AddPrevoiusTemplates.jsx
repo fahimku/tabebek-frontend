@@ -25,7 +25,7 @@ import { Grid, IconButton, Box, Typography, Autocomplete, TextField } from '@mui
 import DynamicFieldPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/DynamicFieldPreview';
 
 
-const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar}) => {
+const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar, template}) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { pathname } = useLocation();
@@ -43,8 +43,12 @@ const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar})
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-    const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
-    const [displayData, setDisplayData] = useState([]);
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
+  const [displayData, setDisplayData] = useState([]);
+
+  const templateType = template === "treatment-plan" ? ["For Treatment Plans"] 
+                        : template === "assessment-forms" ? ["For Assessment Form"]
+                        : ["For Consent"]
 
   const body = {
     buId: logedinBusinessunitList[0]?.id,
@@ -61,7 +65,7 @@ const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar})
       limit: 10000,
       not_in_template_type: [],
       template_id: "",
-      template_type: ["For Consent"],
+      template_type: templateType,
     },
   };
 
@@ -270,7 +274,10 @@ const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar})
           sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
           appointment_id: aptId || "",
           start_point: 0,
-          limit: 10000
+          limit: 10000,
+          not_in_template_type: [],
+          template_id: "",
+          template_type: templateType,
         }
       };
       dispatch(GetPreviousAllTemplate(filterBody))
@@ -307,7 +314,10 @@ const AddPrevoiusTemplates = ({handleAdd, show_all_clinical_notes, viewSidebar})
           sub_specialty_id: SingleAptClinicObj?.sub_specialty_id || "",
           appointment_id: aptId || "",
           start_point: 0,
-          limit: 10000
+          limit: 10000,
+          not_in_template_type: [],
+          template_id: "",
+          template_type: templateType,
         }
       };
 
