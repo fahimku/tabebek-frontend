@@ -16,6 +16,7 @@ const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 const ercpanel = 'https://ercpanel.tabebek.info/apiV1/';
+const eliteskillspanel = 'https://eliteskillspanel.tabebek.info/apiV1/';
 
 const workingdirectory = portalNewServer;
 
@@ -43,6 +44,8 @@ const getSideImage = () => {
     development = eradah;
   } else if (location === 'https://erc.tabebek.com') {
     development = ercpanel;
+  } else if (location === 'https://eliteskills.tabebek.com') {
+    development = eliteskillspanel;
   } else if (location === 'https://demo.tabebek.info') {
     development = portalNewServer;
   } else {
@@ -57,7 +60,7 @@ export const downloadFileBaseUrl = `${getSideImage()?.development}/public/invoic
 export const respondIOUrl = `https://api.respond.io/v2`;
 
 export const baseUrl = `${getSideImage()?.development}/`;
-export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
+export const patientPortalBaseUrl = `${getSideImage()?.development}/webptPortal/`;
 
 // export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
 // export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

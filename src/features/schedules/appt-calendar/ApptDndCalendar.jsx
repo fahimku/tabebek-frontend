@@ -9,7 +9,7 @@ import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
 import { handleAptBlockList, isRangeBlocked, removeBlockedSlot } from './config/ApptCalendarSlice';
-import { handleCalSlot, handleStaffRosterBreak, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
+import { handleApptData, handleCalSlot, handleStaffRosterBreak, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 import { toast } from 'react-toastify';
 import { Box } from '@mui/material';
 import { handleCleanData } from '../pages/appointment-classes/config/ApptClassSlice';
@@ -120,6 +120,7 @@ const ApptDndCalendar = () => {
     (selected) => {
       console.log({ selected });
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
+        dispatch(handleApptData({ check: 'reset' }));
         const isBlocked = isRangeBlocked(selected?.start, selected?.end, selected?.resourceId, blockList);
         if (isBlocked?.status) {
           toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);

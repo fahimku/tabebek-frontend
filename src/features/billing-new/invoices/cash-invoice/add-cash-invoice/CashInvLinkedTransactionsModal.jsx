@@ -39,7 +39,7 @@ const CashInvLinkedTransactionsModal = ({ open, close }) => {
 
   const RecText = ({ item }) => {
     const handleRecMove = () => {
-    //   dispatch(handlePaymentReset());
+      //   dispatch(handlePaymentReset());
 
       if (item?.section === 'Service Order') {
         navigate(`/receipts/service-order-payment/${item?.brach_receipt_id}`, {
@@ -165,7 +165,7 @@ const CashInvLinkedTransactionsModal = ({ open, close }) => {
 
   const CreditNoteText = ({ item }) => {
     const handleCreditNoteMove = () => {
-    //   dispatch(handlePaymentReset());
+      //   dispatch(handlePaymentReset());
 
       navigate(`/credit-note/update-credit-note/${item?.id}`, {
         state: {
@@ -186,7 +186,7 @@ const CashInvLinkedTransactionsModal = ({ open, close }) => {
           }
         >
           <Box className="styledLink" onClick={() => handleCreditNoteMove()}>
-            {`Credit Note - ${item?.credit_number || ''}.`}
+            {`Credit Note - ${item?.credit_number || item?.invoice_number || ''}.`}
           </Box>
         </HtmlTooltip>
       </Box>

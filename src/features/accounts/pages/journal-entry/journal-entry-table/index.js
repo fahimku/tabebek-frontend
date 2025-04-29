@@ -43,24 +43,34 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          <MenuItem
-            onClick={() => {
-              navigate(`/accounts/journal-entry/${row?.id}`);
-              setMenu(null);
-            }}
-          >
-            EditIcon
-            <ListItemIcon>
-              {row && row.entry_status === 'Draft' ? (
+          {row.status === 'Draft' && (
+            <MenuItem
+              onClick={() => {
+                navigate(`/accounts/journal-entry/${row?.id}`);
+                setMenu(null);
+              }}
+            >
+              <ListItemIcon>
                 <EditIcon fontSize="small" />
-              ) : (
+              </ListItemIcon>
+              <ListItemText>Edit</ListItemText>
+            </MenuItem>
+          )}
+          {row.status !== 'Draft' && (
+            <MenuItem
+              onClick={() => {
+                navigate(`/accounts/journal-entry/${row?.id}`);
+                setMenu(null);
+              }}
+            >
+              <ListItemIcon>
                 <RemoveRedEyeIcon fontSize="small" />
-              )}
-            </ListItemIcon>
-            <ListItemText>{row && row.entry_status === 'Draft' ? 'Edit' : 'View'}</ListItemText>
-          </MenuItem>
+              </ListItemIcon>
+              <ListItemText>View</ListItemText>
+            </MenuItem>
+          )}
 
-          <MenuItem
+          {/* <MenuItem
             onClick={() => {
               navigate(`/accounts/journal-entry/add`, {
                 state: {
@@ -75,9 +85,9 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
               <FileCopyIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText>{t('clone')}</ListItemText>
-          </MenuItem>
+          </MenuItem>*/}
 
-          {row && row.entry_status === 'Draft' ? (
+          {row && row?.status === 'Draft' && (
             <MenuItem
               onClick={() => {
                 handleDelete(row);
@@ -89,7 +99,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
               </ListItemIcon>
               <ListItemText>{t('delete')}</ListItemText>
             </MenuItem>
-          ) : null}
+          )}
         </DropDown>
       )}
       {openDelete && <DeleteModal setShow={setOpenDelete} show={openDelete} row={row} fetchList={fetchList} />}
@@ -97,7 +107,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
   );
 };
 
-const EntryListTable = ({
+const JournalEntryTable = ({
   filters,
   loading,
   totalRows,
@@ -105,10 +115,9 @@ const EntryListTable = ({
   handlePerRowsChange,
   fetchList,
   handleSort,
-  setRowsPerPage,
 }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { journalList } = useSelector((state) => state.JournalSlice);
+  const { journalList, journalListFilters } = useSelector((state) => state.JournalSlice);
   const [selectedRows, setSelectedRows] = useState([]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -149,21 +158,18 @@ const EntryListTable = ({
 
   const tableColums = [
     {
-      name: 'Journal Number',
+      name: '#',
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Box>
-          <Typography
-            className={'styledLink'}
-            onClick={() => {
-              navigate(`/accounts/journal-entry/${row?.id}`);
-              setMenu(null);
-            }}
-          >
-            {row.entry_status === 'Draft' ? row.draft_number : row.entry_status === 'Approved' ? row.entry_number : ''}{' '}
-            {' - JE'}
-          </Typography>
+        <Box
+          onClick={() => {
+            navigate(`/accounts/journal-entry/${row?.id}`);
+            setMenu(null);
+          }}
+          className={'styledLink'}
+        >
+          {row.entry_number ? `JE - ${row.entry_number || ''}` : `DRFT - ${row.draft_number}`}
         </Box>
       ),
     },
@@ -206,7 +212,7 @@ const EntryListTable = ({
       cell: (row) => (
         <span
           onClick={() => {
-            if (row.entry_status === 'Draft') {
+            if (row.status === 'Draft') {
               setItem(row);
               setShow(!show);
             }
@@ -215,7 +221,7 @@ const EntryListTable = ({
           <StatusChip row={row} />
         </span>
       ),
-      selector: (row) => row?.entry_status,
+      selector: (row) => row?.status,
     },
     {
       name: (
@@ -231,9 +237,9 @@ const EntryListTable = ({
       ),
       cell: (row) => (
         <>
-          <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
+          {/* <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
             <ApprovedPrint invoice={printAbleInvoice} userName={userData?.name} />
-          </InvoiceToolbar>
+          </InvoiceToolbar> */}
           <EntryListActions {...{ row, setItem, fetchList }} />
         </>
       ),
@@ -316,7 +322,7 @@ const EntryListTable = ({
             onClick={() => {
               dispatch(approveJournal({ journal_entry_id: [item.id] })).then((data) => {
                 if (data.payload.data.success) {
-                  fetchList();
+                  fetchList(journalListFilters);
                   setShow(!show);
                   setItem({});
                 }
@@ -339,4 +345,4 @@ const EntryListTable = ({
   );
 };
 
-export default EntryListTable;
+export default JournalEntryTable;

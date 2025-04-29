@@ -16,8 +16,6 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogsComponent from './LogsComponent';
 import TimeSheets from './TimeSheets';
-import JournalEntryTable from './JournalEntryTable';
-import { codeGenerate } from 'src/features/accounts/pages/journal-entry/config/JournalApi';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -235,10 +233,10 @@ const Details = () => {
           id
             ? addJournal(obj)
             : isDraft
-            ? updateJournal(obj)
-            : approveJournal({
-                journal_entry_id: [id],
-              })
+              ? updateJournal(obj)
+              : approveJournal({
+                  journal_entry_id: [id],
+                })
         )
           .unwrap()
           .then(({ data }) => {
@@ -248,16 +246,11 @@ const Details = () => {
               }
               formik.resetForm();
               formikMain.resetForm();
-              dispatch(codeGenerate()).then((data) => {
-                if (data.payload.data.success) {
-                  formikMain.setFieldValue('journal_number', data.payload.data.data.code);
-                }
 
-                formikMain.setFieldValue(
-                  'business_unit_id',
-                  (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
-                );
-              });
+              formikMain.setFieldValue(
+                'business_unit_id',
+                (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+              );
             }
           });
       }
@@ -706,14 +699,6 @@ const Details = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Grid container spacing={2}>
-                <JournalEntryTable
-                  isAdd={IdleDeadline}
-                  formik={formik}
-                  isDraft={isDraft}
-                  codeGenerate={codeGenerate}
-                  setIsDraft={setIsDraft}
-                  editJournalData={editJournalData}
-                />
               </Grid>
             </AccordionDetails>
           </AccordionStyle>

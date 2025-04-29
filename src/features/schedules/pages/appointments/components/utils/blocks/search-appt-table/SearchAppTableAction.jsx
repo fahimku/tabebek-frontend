@@ -51,7 +51,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const [isReadyToPrint, setIsReadyToPrint] = useState(false); // Track when print is ready
   var invQtySum = 0;
   selectedItem?.services?.map((i) => (invQtySum += i?.pending_inv_qty));
-  console.log({ menu })
 
   const isShowCreateInv = invQtySum > 0;
 

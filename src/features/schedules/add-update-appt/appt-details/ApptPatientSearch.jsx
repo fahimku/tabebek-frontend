@@ -19,9 +19,8 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
   const { selectedPatientInsurance, patientCommentsList } = useSelector((state) => state.PatientSlice);
-  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData, apptStatusList } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
+  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData, apptStatusList, apptModal } =
+    useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_information } = roleHasPermissionList;
   const statusObj = apptStatusList?.find((i) => i?.id == singleApptData?.appointment_status);
@@ -155,8 +154,6 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
     i?.patient_mrn
       ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
       : '';
-
-  console.log(singleApptData, singleApptData?.id, waitingReqData?.id, tempPatient, isapptEdit);
 
   return (
     <>

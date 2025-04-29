@@ -40,6 +40,8 @@ const MyApptServices = ({ apptRelatedObj, close }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
+  console.log({ apptRelatedObj });
+
   const [list, setList] = useState([]);
   const [cOpen, setCOpen] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);

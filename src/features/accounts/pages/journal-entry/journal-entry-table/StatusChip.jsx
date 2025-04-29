@@ -5,15 +5,15 @@ import Stack from '@mui/material/Stack';
 export const statusColor = (row) => {
   let color = '';
   let bgColor = '';
-  let statusType = row?.entry_status;
-  if (row?.entry_status === 'Draft') {
+  let statusType = row?.status;
+  if (row?.status === 'Draft') {
     color = 'rgb(99, 115, 129)';
     bgColor = 'rgba(145, 158, 171, 0.16)'; //gray
-    statusType = row?.entry_status;
-  } else if (row?.entry_status === 'Approved') {
+    statusType = row?.status;
+  } else if (row?.status === 'Approved') {
     color = 'rgb(17, 141, 87)';
     bgColor = 'rgba(34, 197, 94, 0.16)';
-    statusType = row?.entry_status;
+    statusType = row?.status;
   }
 
   return { color, bgColor, statusType };

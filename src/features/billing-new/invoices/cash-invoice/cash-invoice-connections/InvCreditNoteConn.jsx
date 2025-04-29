@@ -11,13 +11,13 @@ const InvCreditNoteConn = () => {
   const { invCreditConnections } = useSelector((state) => state.CashInvoiceSlice);
 
   const InvText = ({ item }) => {
-    var secString = `CRDT - ${item?.credit_number || item?.draft_number || ''}`;
+    var secString = `CRDT - ${item?.invoice_number || item?.draft_number || ''}`;
     const handleSOMove = () => {
-      // navigate(`/billing/view-service-order/${item?.id}`, {
-      //   state: {
-      //     isView: true,
-      //   },
-      // });
+      navigate(`/billing/credit-note/view-credit-note/${item?.invoice_id}`, {
+        state: {
+          isView: true,
+        },
+      });
     };
 
     return (

@@ -304,7 +304,7 @@ const AddUpdateAppt = () => {
         .then((response) => {
           const data = response?.result?.data || null;
           if (data?.success) {
-            console.log({ data });
+            // console.log({ data });
             setValue('speciality_id', data?.data[0]);
             // dispatch(
             //   handleStaffRosterBreak({
@@ -486,22 +486,25 @@ const AddUpdateAppt = () => {
     );
   };
 
-  const handleClose = () => {
+  const handleClose = async () => {
     if (apptFilterObj?.staff_id?.allow_multiple_appointments == 0 && singleApptData?.id) {
       dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
       dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
     }
     dispatch(handleAptFrom(''));
     reset();
-    dispatch(
-      handleApptData({
-        check: 'reset',
-      })
-    );
+    dispatch(setApptModal(false));
     setTimeout(() => {
-      dispatch(setApptModal(false));
-    }, 1000);
+      dispatch(handleApptData({ check: 'reset' }));
+    }, 100);
   };
+
+  useEffect(() => {
+    if (!apptModal) {
+      console.log({ apptModal });
+      dispatch(handleApptData({ check: 'reset' }));
+    }
+  }, [apptModal]);
 
   const handleInsCreditTab = () => {
     if (watch('patient_type') === 'Insurance') {
@@ -598,7 +601,7 @@ const AddUpdateAppt = () => {
     },
     {
       label: t('My Packages'),
-      TabPanel: <ApptMyPackages watch={watch} viewOnly={isapptEdit} />,
+      TabPanel: <ApptMyPackages apptRelatedObj={apptRelatedObj} viewOnly={isapptEdit} />,
       isShow: is_billing(),
     },
     {

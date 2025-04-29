@@ -42,6 +42,7 @@ import { t } from 'i18next';
 import InvCreditFooter from './InvCreditFooter';
 import InsuranceInvFooter from './InsuranceInvFooter';
 import InvInfoModal from 'src/features/billing-new/components/InvInfoModal';
+import { v4 as uuidv4 } from 'uuid';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -734,7 +735,7 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
-  // console.log({ tes: state?.section_type });
+  console.log({ cust: SOInvData?.cusotmers });
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
@@ -826,7 +827,6 @@ const CashInvoiceDetails = () => {
     else {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
-
       // return;
 
       ciAdvancePaymentsList?.map((item) => {
@@ -882,30 +882,81 @@ const CashInvoiceDetails = () => {
       });
 
       // Process ledger entries
-      // var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
-      // var ledgerEntries = [];
-      // var obj = {
-      //   id: '',
-      //   reference_id: '',
-      //   reference_section: '',
-      //   against_voucher_type: '',
-      //   against_voucher_id: '',
-      //   account_id: '',
-      //   debit: 0,
-      //   credit: 0,
-      //   balance: 0,
-      //   party_type: 'Customer',
-      //   party_id: watch('customer_id')?.customer_id,
-      // };
-      // customerAccs?.forEach((entry) => {
-      //   if (entry?.keyword === 'Default Sale Account') {
-      //     obj.account_id = entry?.account_information?.id;
-      //     obj.debit = entry?.account_information?.id;
-      //     obj.credit = invFooterObj?.gross_amount;
-      //     obj.balance = entry?.account_information?.id;
-      //     ledgerEntries.push(obj);
-      //   }
-      // });
+      const keywordOrder = [
+        'Default Sale Account',
+        'Default Discount Account',
+        'Default Tax Account',
+        'Default Tax Exemption Account',
+        'Default Unbilled/Performa Receivable Account',
+        'Default Receivable Account',
+      ];
+      var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
+      var ledgerEntries = [];
+      var netBalance = 0;
+      const billType = watch('customer_id')?.bill_type;
+
+      const pushEntry = (entry, debit = 0, credit = 0, index) => {
+        const accountId = entry?.account_information?.id;
+        const obj = {
+          id: id ? SOInvData?.general_ledger?.ledger[index]?.id : '',
+          reference_id: '',
+          reference_section: '',
+          against_voucher_type: '',
+          against_voucher_id: '',
+          account_id: accountId,
+          debit,
+          credit,
+          balance: 0,
+          party_type: 'Customer',
+          party_id: watch('customer_id')?.customer_id,
+          description: '',
+          cost_center_id: '',
+          dimension_type: '',
+          dimension_id: '',
+        };
+
+        netBalance += Number(debit) - Number(credit);
+        obj.balance = netBalance;
+        ledgerEntries.push(obj);
+      };
+
+      keywordOrder.forEach((keyword) => {
+        customerAccs
+          .filter((entry) => entry?.keyword === keyword)
+          .forEach((entry, index) => {
+            // --- condition checks ---
+            if (entry?.keyword === 'Default Sale Account') {
+              pushEntry(entry, 0, invFooterObj?.gross_amount || 0, index);
+            }
+
+            if (entry?.keyword === 'Default Discount Account') {
+              pushEntry(entry, invFooterObj?.discount_amount || 0, 0, index);
+            }
+
+            if (entry?.keyword === 'Default Tax Account') {
+              pushEntry(entry, 0, invFooterObj?.vat || 0, index);
+            }
+
+            if (entry?.keyword === 'Default Tax Exemption Account' && invFooterObj?.citizen_vat_exemption > 0) {
+              pushEntry(entry, invFooterObj?.citizen_vat_exemption || 0, 0, index);
+            }
+
+            if (entry?.keyword === 'Default Receivable Account') {
+              pushEntry(entry, getFixedAmount(netAmt) || 0, 0, index);
+            }
+
+            if (entry?.keyword === 'Default Tax Account' && billType !== 'Cash') {
+              pushEntry(entry, 0, invFooterObj?.vat_on_insurance_credit_receivable || 0, index);
+            }
+
+            if (entry?.keyword === 'Default Unbilled/Performa Receivable Account' && billType !== 'Cash') {
+              pushEntry(entry, invFooterObj?.net_insurance_credit_receivable || 0, 0, index);
+            }
+          });
+      });
+
+      // console.log({ ledgerEntries });
+      // return;
 
       const body = {
         id,
@@ -965,6 +1016,12 @@ const CashInvoiceDetails = () => {
           section: state?.inv_section || SOInvData?.section || '',
           invoice_type: invType || '',
           origin_url: `${window.location.origin}/invoice/`,
+          // general_ledger: {
+          //   id: id ? SOInvData?.general_ledger?.id : '',
+          //   uuid: id ? SOInvData?.general_ledger?.uuid : uuidv4(),
+          //   against_voucher: [],
+          //   ledger: ledgerEntries,
+          // },
         },
       };
 

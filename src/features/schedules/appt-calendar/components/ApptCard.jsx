@@ -15,7 +15,7 @@ import AppointmentInformation from './AppointmentInformation';
 import { useDispatch } from 'react-redux';
 
 const ApptCard = ({ event }) => {
-  console.log({ event });
+  // console.log({ event });
   const [showModal, setShowModal] = useState(false);
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';

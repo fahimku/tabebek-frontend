@@ -9,28 +9,31 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { journalDelete } from '../config/JournalApi';
+import { useSelector } from 'react-redux';
 
 const DeleteModal = ({ show, row, setShow, fetchList }) => {
   const { handleSubmit, control, setValue } = useForm();
+  const { journalListFilters } = useSelector((state) => state.JournalSlice);
 
   const [isComment, setIsComment] = useState(false);
   const dispatch = useDispatch();
 
   const handleDeleteWithReason = (data) => {
     const body = {
-      delete_reason: data?.delete_reason?.title,
-      comment: data?.delete_comments,
-      journal_entry_id: [row?.id],
+      id: row?.id,
+      obj: {
+        delete_reason: data?.delete_reason?.title,
+        comment: data?.delete_comments,
+      },
     };
     dispatch(journalDelete(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          fetchList(journalListFilters);
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);
-          toast.success(data.message);
         }
       });
   };
@@ -61,7 +64,7 @@ const DeleteModal = ({ show, row, setShow, fetchList }) => {
             <MuiAutoComplete
               label="Delete Reason"
               name="delete_reason"
-              placeholder="select reason"
+              placeholder="Select reason"
               isRequired={true}
               list={deleteReason}
               getOptionLabel={(option) => option?.title || ''}

@@ -796,7 +796,6 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       }, {});
 
       // Output the result
-      console.log(daysMap[dVAlue]);
       return daysMap[dVAlue];
     };
 

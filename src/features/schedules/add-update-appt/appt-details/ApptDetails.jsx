@@ -76,7 +76,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
-  console.log({ apptStaffRoster });
+  // console.log({ apptStaffRoster });
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -88,7 +88,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const idServiceArray = buObj?.allow_service_type?.split(',')?.map(Number);
   const filteredServiceArray = apptServiceTypeList?.filter((item) => idServiceArray?.includes(item?.id));
-  console.log({ id: calSlotObj?.waiting_appt_id });
+  // console.log({ id: calSlotObj?.waiting_appt_id });
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),

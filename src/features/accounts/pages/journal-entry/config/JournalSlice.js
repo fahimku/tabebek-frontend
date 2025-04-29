@@ -4,16 +4,16 @@ import { toast } from 'react-toastify';
 const initialState = {
   journalList: [],
   journalListFilters: {
-    start_date: null,
-    end_date: null,
+    start_date: '',
+    end_date: '',
     entry_number: '',
     draft_number: '',
     business_unit_id: null,
     entry_status: 'All',
-    sort_order: {
-      order_by: 'posting_date',
-      order_by_type: 'desc',
-    },
+    order_by: 'posting_date',
+    order_by_type: 'desc',
+    start_point: 0,
+    limit: 10,
   },
   editJournalData: null,
   costCenterList: [],
