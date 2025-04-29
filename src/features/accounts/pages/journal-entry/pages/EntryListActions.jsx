@@ -17,7 +17,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row && row.entry_status === 'Draft' && (
+          {row && row.status === 'Draft' && (
             <MenuItem
               onClick={() => {
                 navigate(`/accounts/journal-entry/${row?.id}`);
@@ -27,7 +27,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
               <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
             </MenuItem>
           )}
-          {row && row.entry_status === 'Draft' ? (
+          {row && row.status === 'Draft' ? (
             <MenuItem
               onClick={() => {
                 handleDelete(row);

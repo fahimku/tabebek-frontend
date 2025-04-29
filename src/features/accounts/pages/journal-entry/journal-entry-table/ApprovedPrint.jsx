@@ -73,9 +73,9 @@ const styles = StyleSheet.create({
   alignRight: { textAlign: 'right' },
   alignCenter: { textAlign: 'center' },
   page: {
-    paddingTop: 20,
+    paddingTop: 10,
     paddingBottom: 30,
-    paddingHorizontal: 30,
+    paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
     fontFamily: 'IBM Plex Sans Arabic',
@@ -164,9 +164,11 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function ApprovedPrint({ invoice, userName }) {
-  const isDraftLabel = invoice?.entry_status === 'Approved' ? 'Entry' : 'Draft';
-  // const isDraftLabelArabic = invoice?.entry_status === 'Approved' ? 'Entry' : 'Draft';
-  const isDraftNumber = invoice?.entry_status === 'Approved' ? invoice?.entry_number : invoice?.draft_number;
+  const isDraftLabel = invoice?.status === 'Approved' ? 'Entry' : 'Draft';
+  // const isDraftLabelArabic = invoice?.status === 'Approved' ? 'Entry' : 'Draft';
+  const isDraftNumber =
+    invoice?.status === 'Approved' ? `JE - ${invoice?.entry_number || ''}` : `DRFT - ${invoice?.draft_number || ''}`;
+  var glArr = invoice?.general_ledger?.ledger;
 
   return (
     <Document>
@@ -180,7 +182,7 @@ export default function ApprovedPrint({ invoice, userName }) {
           {/* <Image source={logoname} style={{ height: 70 }} alt="sdfsdg" /> */}
         </View>
 
-        <View style={[styles.gridContainer, { marginTop: 10 }]}>
+        <View style={[styles.gridContainer, { marginTop: -30 }]}>
           <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
@@ -254,7 +256,7 @@ export default function ApprovedPrint({ invoice, userName }) {
           </View>
 
           <View style={styles.tableBody}>
-            {invoice?.items?.map((item, i) => (
+            {glArr?.map((item, i) => (
               <View style={styles.tableRow} key={i}>
                 <View style={[styles.tableCell_3, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>
@@ -275,7 +277,7 @@ export default function ApprovedPrint({ invoice, userName }) {
                 </View>
                 <View style={[styles.tableCell_3, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>
-                    {`${item?.customer_information?.customer_code || '-'} ${item?.customer_information?.name || ''}`}
+                    {`${item?.party_type_information?.customer_code || '-'} ${item?.party_type_information?.name || ''}`}
                   </Text>
                 </View>
               </View>
@@ -320,11 +322,11 @@ export default function ApprovedPrint({ invoice, userName }) {
 
         <View style={[styles.tableCell_8, { marginTop: 10 }]}>
           <Text style={styles.titleEng1}>Status/ سيب يبي</Text>
-          {invoice?.entry_log?.map((invLog) => {
+          {invoice?.log?.map((invLog) => {
             var logDate = `${getDateFormate(new Date(invLog?.process_date))}`;
             var logTime = `${new Date(invLog?.process_date).toLocaleTimeString()}`;
 
-            var logStr = `${invLog?.user_information?.name}:  ${invLog?.message}, ${logDate}, ${logTime}.`;
+            var logStr = `${invLog?.user_information?.name}:  ${invLog?.message || ''}, ${logDate}, ${logTime}.`;
 
             return <Text style={styles.titleArabic1}>{logStr}</Text>;
           })}

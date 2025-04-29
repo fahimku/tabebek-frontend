@@ -40,7 +40,7 @@ import i18n from 'src/i18n/i18n';
 import { handleProductActivityLogs } from '../configs/ProductCategorySlice';
 import MuiModal from 'src/components/ui/MuiModal';
 
-const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
+const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJournalData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id: productID } = useParams();
@@ -274,7 +274,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 >
                                   <TextField
                                     name={`rows[${index}].number`}
-                                    disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                     sx={{
                                       fieldset: {
                                         border: 'none',

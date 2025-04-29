@@ -54,16 +54,12 @@ const ApptListView = () => {
     },
   });
 
-  console.log({ apptStatusList });
-
   const [isPatient, setIsPatient] = useState(false);
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [specilaity, setSpeciality] = useState([]);
   // const [apptStatusList, setApptStatusList] = useState([]);
-
-  console.log({ searchApptFilterObj });
 
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
@@ -357,8 +353,6 @@ const ApptListView = () => {
     );
   };
 
-  console.log(searchApptFilterObj,"appointment");
-
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
       setStartPoint(0);
@@ -386,6 +380,7 @@ const ApptListView = () => {
           sx={calendatDocStyle}
           limitTags={1}
           size="small"
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           options={calendarStaffList || []}
           disableCloseOnSelect
           value={searchApptFilterObj?.staff_id}

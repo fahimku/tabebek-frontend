@@ -21,6 +21,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { toast } from 'react-toastify';
 
 const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -226,7 +227,9 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                     <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
                   </li>
                 )}
-                renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
+                renderInput={(params) => (
+                  <TextField required focused {...params} label={t('Branch')} placeholder="Choose.." />
+                )}
               />
             </Grid>
 

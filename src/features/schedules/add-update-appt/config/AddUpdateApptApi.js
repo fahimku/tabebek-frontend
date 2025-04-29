@@ -54,7 +54,8 @@ export const UpdateAppt = createAsyncThunk('apptAddUpdate/UpdateAppt', async (bo
 });
 
 export const ViewSingleAppt = createAsyncThunk('apptAddUpdate/ViewSingleAppt', async (id) => {
-  let result = await AsyncInstance.get(`appt-calendar-view/${id}`)
+  let result = await apiInstance
+    .get(`appt-calendar-view/${id}`)
     .then((response) => {
       return response;
     })

@@ -29,6 +29,7 @@ import { handleCustomerFilters, resetFilters } from './config/CustomerSlice';
 import GoBack from 'src/components/ui/GoBack';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
+import { fNumber } from 'src/utils/formatNumber';
 
 const CustomersMain = () => {
   const dispatch = useDispatch();
@@ -165,29 +166,27 @@ const CustomersMain = () => {
       cell: (row, index) => <TableNameField row={row} />,
       minWidth: '12.5rem',
     },
-
     {
       name: 'Customer Type',
       sortable: false,
-      selector: (row) => row?.customer_type, // static for the time baghicha ji
+      selector: (row) => row?.customer_type || '',
     },
     {
       name: 'Performa Balance',
       sortable: false,
-      selector: (row) => '0', // static for the time baghicha ji
+      selector: (row) => fNumber(row?.performa_balance?.net_recivable_amt || 0),
     },
     {
       name: 'Invoice Balance',
       sortable: false,
-      selector: (row) => '0', // static for the time baghicha ji
+      selector: (row) => fNumber(row?.invoice_balance?.net_recivable_amt || 0),
     },
     {
       name: 'status',
       sortable: false,
       selector: (row) => row?.status || '-',
-      cell: (row, index) => handleTableStatus(row?.status),
+      cell: (row) => handleTableStatus(row?.status),
     },
-
     {
       name: (
         <>
@@ -393,7 +392,7 @@ const CustomersMain = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Code','Name']}
+        preDisabled={['Code', 'Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
       {openDlg && <QuickAddCustomerModel setOpen={setOpenDlg} open={openDlg} />}

@@ -238,7 +238,6 @@ const ApptCalendarSlice = createSlice({
       const { result, body } = payload;
       if (result?.status === 200) {
         const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
-        console.log({ arr1, arr3 });
         state.CalendarApptList = [...result?.data?.data, ...result?.data?.class_appointment, ...arr1, ...arr3];
         state.apptCount = groupEventsByUser(result?.data?.data);
         state.apptBlockTimeList = arr4;

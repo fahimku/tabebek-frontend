@@ -21,7 +21,7 @@ const AppointmentInformation = ({ event, showModal }) => {
   const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
   const pInfo = event?.patient_information;
-  console.log({ event });
+  // console.log({ event });
 
   const pName = pInfo?.patient_mrn
     ? `${pInfo?.patient_mrn} - ${pInfo?.first_name || ''} ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`

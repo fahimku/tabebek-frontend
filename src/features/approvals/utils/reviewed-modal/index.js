@@ -139,17 +139,18 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          if (data?.data) {
-            if (status === 'Approved' && data?.data?.success) {
-              setPopup(true);
-            } else {
-              setShowSerPopup(true);
-            }
-          }
+          // if (data?.data) {
+          //   if (status === 'Approved' && data?.data?.success) {
+          //     setPopup(true);
+          //   } else {
+          //     setShowSerPopup(true);
+          //   }
+          // }
           if (serviceList?.length === selectedServices.size) {
             dispatch(handleApprovalList({ check: 'reviewed', id: selectedId }));
             dispatch(handleEmptyData());
           }
+          close();
         }
       });
   };

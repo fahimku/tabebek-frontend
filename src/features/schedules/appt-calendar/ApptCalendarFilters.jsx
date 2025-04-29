@@ -283,7 +283,7 @@ const ApptCalendarFilters = () => {
   const CustomOptions = (props, option, { selected }) => {
     return (
       <li {...props}>
-        <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+        <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
       </li>
     );
   };
@@ -304,6 +304,7 @@ const ApptCalendarFilters = () => {
           sx={calendatDocStyle}
           limitTags={1}
           size="small"
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           options={calendarStaffList || []}
           disableCloseOnSelect
           value={apptFilterObj?.staff_id}

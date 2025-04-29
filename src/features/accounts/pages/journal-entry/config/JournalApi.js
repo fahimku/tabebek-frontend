@@ -51,7 +51,7 @@ export const getDimensionBySearch = createAsyncThunk(
 
 export const addJournal = createAsyncThunk('journal/addJournal', async (body) => {
   let result = await apiInstance
-    .post('add-journal-entry', body)
+    .post('draft-journal-entry', body)
     .then((response) => {
       return response;
     })
@@ -78,7 +78,7 @@ export const getSingleJournal = createAsyncThunk(
   'journal/getSingleJournal',
   async (body) =>
     await apiInstance
-      .get(`view-journal-entry/${body.id}`, body.obj)
+      .get(`view-approve-journal-entry/${body.id}`, body.obj)
       .then((response) => {
         return response;
       })
@@ -117,7 +117,7 @@ export const journalDelete = createAsyncThunk(
   'journal/journalDelete',
   async (body) =>
     await apiInstance
-      .post('delete-journal-entry', body)
+      .post(`delete-journal-entry/${body?.id}`, body?.obj)
       .then((response) => {
         return response;
       })
@@ -125,16 +125,3 @@ export const journalDelete = createAsyncThunk(
         return error.response;
       })
 );
-
-export const codeGenerate = createAsyncThunk('codGenerate/journalEntry', async () => {
-  let result = await apiInstance
-    .get(`code-generate/journal_entry`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});

@@ -29,7 +29,11 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { CleanApptStatus, handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
+import {
+  CleanApptStatus,
+  handleApptConfirmFormEdit,
+  handleApptFormType,
+} from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
@@ -65,7 +69,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
-  console.log(singleFormData)
+  console.log(singleFormData);
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
@@ -73,14 +77,14 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
-  const subject = watch("subject");
+  const subject = watch('subject');
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
     if (singleFormData?.id || isClone?.id) {
       setValue('temp_name', singleFormData?.name || isClone?.name);
       setValue('section', singleFormData?.user_type || isClone?.user_type);
-      setValue("appointment_status", singleFormData?.status || isClone?.status);
-      setValue("subject", singleFormData?.subject || isClone?.subject);
+      setValue('appointment_status', singleFormData?.status || isClone?.status);
+      setValue('subject', singleFormData?.subject || isClone?.subject);
       setQuillEmailContent(singleFormData?.message || isClone?.message);
     }
   }, []);
@@ -97,8 +101,8 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
 
             if (singleFormData?.id || isClone?.id) {
               let branchArr = [];
-              if (singleFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
-                const ids = singleFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
+              if (singleFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(',')) {
+                const ids = singleFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(',');
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -125,8 +129,6 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const handleContentChange = (newValue, type) => {
     setContentString(` <span>{{ $${newValue} }}</span> `);
   };
-
-
 
   // const handleEmailSubject = (html) => {
   //   setQuillEmailSubject(html);
@@ -191,7 +193,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleApptConfirmFormEdit(null));
-    dispatch(CleanApptStatus())
+    dispatch(CleanApptStatus());
   };
 
   return (
@@ -243,7 +245,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                     <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
                   </li>
                 )}
-                renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
+                renderInput={(params) => <TextField  required  focused {...params} label={t('Branch')} placeholder="Choose.." />}
               />
             </Grid>
             <Grid item xs={12} md={6}>
@@ -261,7 +263,6 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                 ))}
               </MuiSelect>
             </Grid>
-
 
             {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Appointment')}>
@@ -313,7 +314,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             <Grid item xs={12}>
               <MuiTextField
                 label="Email Subject"
-                type='text'
+                type="text"
                 name="subject"
                 isRequired={true}
                 control={control}
@@ -404,7 +405,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
           quillEmailSubject={subject}
           quillEmailContent={quillEmailContent}
         />
-      </Grid >
+      </Grid>
     </>
   );
 };
