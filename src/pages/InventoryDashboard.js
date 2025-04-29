@@ -100,6 +100,17 @@ const InventoryDashboard = () => {
             },
           ],
         },
+        {
+          label: t('Stock Transactions'),
+          hasPermission: services?.view,
+          child: [
+            {
+              title: t('Stock Entry'),
+              redirect: '/services/stock-transaction',
+              hasPermission: services?.view,
+            },
+          ],
+        },
         // {
         //   label: 'Settings',
         //   hasPermission: services?.view,
