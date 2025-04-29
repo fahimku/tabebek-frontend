@@ -59,6 +59,7 @@ const ServiceSlice = createSlice({
     },
     singleServiceInvestigation: [],
     totalNetAmount: null,
+    inventoryAccountData : ""
   },
   reducers: {
     handleChangeServiceType: (state, { payload }) => {
@@ -423,6 +424,16 @@ const ServiceSlice = createSlice({
     ['services/labInvestigationServicesListBranch/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.inventoryInvestigationServicesList = data?.data;
+      }
+    },
+    ['services/GetInventoryAccounts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.inventoryAccountData = data?.data;
+      }
+    },
+    ['services/addUpdateInventorySetting/fulfilled']: (state, {payload: {data: { message, data },status,}}) => {
+      if (status === 200) {
+        toast.success(message);
       }
     },
   },

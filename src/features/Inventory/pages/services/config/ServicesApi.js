@@ -468,3 +468,28 @@ export const labInvestigationServicesListBranch = createAsyncThunk('services/lab
 
   return result;
 });
+
+export const GetInventoryAccounts = createAsyncThunk('services/GetInventoryAccounts', async (body) => {
+  let result = await AsyncInstance.get(`inventory-accounts`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const addUpdateInventorySetting = createAsyncThunk('services/addUpdateInventorySetting', async (body) => {
+  let result = await apiInstance
+    .post(`assign-inventory-account`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -93,6 +93,11 @@ const InventoryDashboard = () => {
               redirect: '/speciality/list',
               hasPermission: services?.view,
             },
+            {
+              title: t('Inventory Setting'),
+              redirect: '/services/inventory-setting',
+              hasPermission: services?.view,
+            },
           ],
         },
         // {
