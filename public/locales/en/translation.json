@@ -1156,5 +1156,8 @@
   "bg_colour": "Background color",
   "box_border_color": "Box border color",
   "copy_soap_note_same_speciality": "Copy Soap Note Same Speciality?",
-  "show_all_clinical_notes": "Show All Clinical Notes?"
+  "show_all_clinical_notes": "Show All Clinical Notes?",
+  "stock_entry": "Stock Entry",
+  "update_stock_entry": "Update Stock Entry",
+  "add_stock_entry": "Add Stock Entry"
 }
