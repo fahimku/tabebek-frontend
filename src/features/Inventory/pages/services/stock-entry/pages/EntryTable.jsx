@@ -35,19 +35,20 @@ import AddIcon from '@mui/icons-material/Add';
 import SettingsIcon from '@mui/icons-material/Settings';
 // functions and helpers importing
 import { accountTableStyle } from 'src/features/accounts/styles';
-import { resetReduxSlice } from '../config/JournalSlice';
+import { resetReduxSlice } from '../config/StockSlice';
 import {
   getAllCostCenter,
-  addJournal,
-  updateJournal,
+  addStock,
+  updateStock,
   getChartOfAccounts,
-  getPartyBySearch,
-  approveJournal,
-  getDimensionBySearch,
+  GetFilterProduct,
+  // getPartyBySearch,
+  // approveJournal,
+  // getDimensionBySearch,
 } from '../config/StockApi';
 // custom component importing
 import MuiDialog from 'src/components/form/MuiDialog';
-import JournalEntryActivityLogs from './JournalEntryActivityLogs';
+import StockEntryActivityLogs from './StockEntryActivityLogs';
 import MuiModal from 'src/components/ui/MuiModal';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -55,13 +56,13 @@ import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 
-const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData }) => {
+const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { isClone, row } = location.state || {}; // Destructure the state
   const { id } = useParams();
-  const { accountsList, costCenterList, parties, dimensions } = useSelector((state) => state.JournalSlice);
+  const { accountsList, costCenterList, parties, dimensions, branchWarehouseList, productList } = useSelector((state) => state.StockSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [open, setOpen] = useState(false);
@@ -86,44 +87,45 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
   const validationSchema = Yup.object({
     rows: Yup.array().of(
       Yup.object().shape({
-        account: Yup.object().required('Account is required'),
-        credit: Yup.number()
-          .typeError('Credit must be a number')
-          .positive('Credit must be positive')
-          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
-            const debit = this.parent.debit;
+        target_warehouse_id: Yup.object().required('Target Warehouse is required'),
+        // account: Yup.object().required('Account is required'),
+        // credit: Yup.number()
+        //   .typeError('Credit must be a number')
+        //   .positive('Credit must be positive')
+        //   .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+        //     const debit = this.parent.debit;
 
-            if (debit === undefined || debit === '') {
-              return value !== undefined && value !== '';
-            }
+        //     if (debit === undefined || debit === '') {
+        //       return value !== undefined && value !== '';
+        //     }
 
-            return true;
-          }),
-        debit: Yup.number()
-          .typeError('Debit must be a number')
-          .positive('Debit must be positive')
-          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
-            const credit = this.parent.credit;
+        //     return true;
+        //   }),
+        // debit: Yup.number()
+        //   .typeError('Debit must be a number')
+        //   .positive('Debit must be positive')
+        //   .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+        //     const credit = this.parent.credit;
 
-            if (credit === undefined || credit === '') {
-              return value !== undefined && value !== '';
-            }
+        //     if (credit === undefined || credit === '') {
+        //       return value !== undefined && value !== '';
+        //     }
 
-            return true;
-          }),
+        //     return true;
+        //   }),
         description: Yup.string(),
-        partyType: Yup.string(),
-        party: Yup.object()
-          .nullable()
-          .test('partyRequired', 'Party is required when Party Type is selected', function (value) {
-            const partyType = this.parent.partyType;
+        // partyType: Yup.string(),
+        // party: Yup.object()
+        //   .nullable()
+        //   .test('partyRequired', 'Party is required when Party Type is selected', function (value) {
+        //     const partyType = this.parent.partyType;
 
-            if (partyType !== 'none' && !value) {
-              return false; // Fail validation if partyType is selected and party is not provided
-            }
+        //     if (partyType !== 'none' && !value) {
+        //       return false; // Fail validation if partyType is selected and party is not provided
+        //     }
 
-            return true;
-          }),
+        //     return true;
+        //   }),
         costCenter: Yup.object().nullable(),
         comment: Yup.string(),
         dimensionType: Yup.string(),
@@ -140,9 +142,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
           }),
       })
     ),
-    totalCredit: Yup.number(),
-    totalDebit: Yup.number(),
-    comment: Yup.string(),
+    // totalCredit: Yup.number(),
+    // totalDebit: Yup.number(),
+    // comment: Yup.string(),
   });
 
   const formik = useFormik({
@@ -151,6 +153,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         ? [
             {
               account: null,
+              target_warehouse_id: null,
+              quantity: '',
+              basic_rate: '',
               credit: '',
               debit: '',
               balance: '',
@@ -163,6 +168,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             },
             {
               account: null,
+              target_warehouse_id: null,
+              quantity: '',
+              basic_rate: '',
               credit: '',
               debit: '',
               balance: '',
@@ -181,15 +189,18 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      if (Number(values.totalCredit) !== Number(values.totalDebit)) {
-        return toast.warning("Credit and Debit aren't equal!");
-      }
+      console.log(values,"valuesvalues");
+      
+      // if (Number(values.totalCredit) !== Number(values.totalDebit)) {
+      //   return toast.warning("Credit and Debit aren't equal!");
+      // }
 
       if (formikMain.isValid) {
         var date = formikMain.values.create_date ? moment(formikMain.values.create_date).format('DD-MM-YYYY') : '';
         var itemBalance = 0;
+        var itemQuantity = 0;
         var arr = values?.rows?.map((itm, rIndex) => {
-          var lgArr = editJournalData?.general_ledger?.ledger;
+          var lgArr = editStockData?.general_ledger?.ledger;
           if (Number(itm?.debit) > 0) {
             itemBalance += Number(itm?.debit);
           }
@@ -202,7 +213,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             reference_section: '',
             against_voucher_type: '',
             against_voucher_id: '',
-            account_id: itm?.account.id || '',
+            account_id: formikMain.values?.default_target_warehouse?.account_id || "",
             debit: Number(itm?.debit || 0),
             credit: Number(itm?.credit || 0),
             balance: itemBalance,
@@ -214,34 +225,84 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             dimension_id: itm?.dimensions?.id || '',
           };
         });
+        var stockLedgerArr = values?.rows?.map((itm, rIndex) => {
+          // var lgArr = editStockData?.stock_ledger?.ledger;
+          // if (Number(itm?.debit) > 0) {
+          //   itemBalance += Number(itm?.debit);
+          // }
+          // if (Number(itm?.credit) > 0) {
+          //   itemBalance -= Number(itm?.credit);
+          // }
+           if (Number(itm?.quantity) > 0) {
+            itemQuantity += Number(itm?.quantity);
+          }
+          return {
+            description: itm?.description || '',
+            source_warehouse_id: itm?.target_warehouse_id?.id || '',
+            target_warehouse_id: itm?.target_warehouse_id?.id || '',
+            reference_id: itm?.itemCode?.id || '',
+            reference_section: "Product",
+            unit_of_measure_id: itm?.itemCode?.unit_type_id || '',
+            in_qty: Number(itm?.quantity || 0),
+            out_qty: Number(itm?.quantity || 0),
+            balance_qty: itemQuantity || 0,
+            incoming_rate: Number(itm?.basic_rate || 0),
+            balance_value: 0,
+            cost_center_id: itm?.costCenter?.id || ''
+            
+            // id: !isAdd && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
+            // reference_id: '',
+            // reference_section: '',
+            // against_voucher_type: '',
+            // against_voucher_id: '',
+            // account_id: itm?.account?.id || '',
+            // debit: Number(itm?.debit || 0),
+            // credit: Number(itm?.credit || 0),
+            // balance: itemBalance,
+            
+            // party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
+            // party_id: itm?.party?.id || '',
+            // cost_center_id: itm?.costCenter?.id || '',
+            // dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
+            // dimension_id: itm?.dimensions?.id || '',
+          };
+        });
         const obj = {
           ...(!isAdd && { id }),
-          business_unit_id: formikMain.values.business_unit_id.id || '',
+          business_unit_id: formikMain.values.business_unit_id?.id || '',
           posting_date: date,
-          posting_time: formikMain.values.create_time || '',
-          reference_number: formikMain.values.reference_number || '',
-          remark: formikMain.values.remark || '',
-          debit: values.totalDebit || 0,
-          credit: values.totalDebit || 0,
-          difference: 0,
+          posting_time: formikMain.values?.create_time || '',
+          stock_type: formikMain.values?.stock_entry_type || '',
+          source_warehouse_id: formikMain.values?.default_target_warehouse?.id || '',
+          target_warehouse_id: formikMain.values?.default_target_warehouse?.id || '',
+          // reference_number: formikMain.values.reference_number || '',
+          // remark: formikMain.values.remark || '',
+          // debit: values.totalDebit || 0,
+          // credit: values.totalDebit || 0,
+          // difference: 0,
           comment: values.comment || '',
-          activity_log: '',
-          status: isDraft ? 'Draft' : 'Approved',
+          // activity_log: '',
+          // status: isDraft ? 'Draft' : 'Approved',
           general_ledger: {
-            id: !isAdd && id && editJournalData?.general_ledger ? editJournalData?.general_ledger?.id : '',
-            uuid: !isAdd && id && editJournalData?.general_ledger ? editJournalData?.general_ledger?.uuid : uuidv4(),
+            id: !isAdd && id && editStockData?.general_ledger ? editStockData?.general_ledger?.id : '',
+            uuid: !isAdd && id && editStockData?.general_ledger ? editStockData?.general_ledger?.uuid : uuidv4(),
             ledger: arr,
           },
+          stock_ledger: {
+            id: !isAdd && id && editStockData?.general_ledger ? editStockData?.general_ledger?.id : '',
+            uuid: !isAdd && id && editStockData?.general_ledger ? editStockData?.general_ledger?.uuid : uuidv4(),
+            ledger: stockLedgerArr,
+          },
         };
-        console.log({ obj });
+        console.log(obj,"obj");
         // return;
 
-        dispatch(!isAdd && id ? updateJournal(obj) : addJournal(obj))
+        dispatch(!isAdd && id ? updateStock(obj) : addStock(obj))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
               if (isClosePage) {
-                navigate('/accounts/journal-entry/');
+                navigate('/services/stock-entry/');
               }
               formik.resetForm();
               formikMain.resetForm();
@@ -254,7 +315,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
       }
     },
   });
-
+  
   // custom functions
   const handleAddRow = () => {
     formik.setFieldValue('rows', [
@@ -325,10 +386,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
 
   useEffect(() => {
     handleCalculateTotals();
-  }, [formik.values.rows]);
+  }, [formik.values.rows]);  
 
   useEffect(() => {
     dispatch(getAllCostCenter());
+    dispatch(GetFilterProduct({ search: "" }));
     dispatch(
       getChartOfAccounts({
         start_point: 0,
@@ -336,11 +398,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         search: '',
       })
     ).then(() => {
-      if (editJournalData !== null) {
+      if (editStockData !== null) {
         const partyTypes = [];
         const dimensionTypes = [];
         const rows = [];
-        var glArr = editJournalData?.general_ledger?.ledger;
+        var glArr = editStockData?.general_ledger?.ledger;
 
         if (glArr && glArr.length > 0) {
           for (let i = 0; i < glArr.length; i++) {
@@ -413,11 +475,16 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         debit: true,
         balance: true,
         party: true,
-        costCenter: false,
-        dimension: false,
+        costCenter: true,
+        dimension: true,
+        targetWarehouse: true,
+        itemCode: true,
+        quantity: true,
+        basicRate: true
       })
     );
   }
+
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
@@ -429,18 +496,21 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
 
     formik.setFieldValue('rows', rows);
   };
+
   const isShowButtonBar = () => {
     if (isAdd) {
       return true;
     } else {
-      if (editJournalData && editJournalData?.status !== 'Approved') {
+      if (editStockData && editStockData?.status !== 'Approved') {
         return true;
       }
       return false;
     }
   };
 
-  const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
+  console.log(formik.values,"formik");  
+  
+  // const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
 
   return (
     <>
@@ -454,7 +524,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                     <TableHead>
                       <TableRow>
                         <TableCell>#</TableCell>
-                        {isShowColumn('account') && (
+                        {/* {isShowColumn('account') && (
                           <TableCell style={{ width: '31.25rem', padding: '0' }}>Account</TableCell>
                         )}
                         {isShowColumn('credit') && (
@@ -462,25 +532,39 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                         )}
                         {isShowColumn('debit') && (
                           <TableCell style={{ width: '12.5rem', padding: '0' }}>Credit</TableCell>
+                        )} */}
+                        {isShowColumn('targetWarehouse') && (
+                          <TableCell style={{ width: '37.5rem', padding: '0' }}>Target warehouse</TableCell>
                         )}
                         {isShowColumn('description') && (
                           <TableCell style={{ width: '37.5rem', padding: '0' }}>Description</TableCell>
                         )}
-                        {isShowColumn('party') && (
-                          <TableCell style={{ width: '12.5rem', padding: '0' }}>Party Type</TableCell>
-                        )}
-                        {isShowColumn('party') && (
-                          <TableCell style={{ width: '31.25rem', padding: '0' }}>Party</TableCell>
+                        {isShowColumn('itemCode') && (
+                          <TableCell style={{ width: '37.5rem', padding: '0' }}>Item Code</TableCell>
                         )}
                         {isShowColumn('costCenter') && (
                           <TableCell style={{ width: '31.25rem', padding: '0' }}>Cost Center</TableCell>
                         )}
-                        {isShowColumn('dimension') && (
+                        {isShowColumn('quantity') && (
+                          <TableCell style={{ width: '12.5rem', padding: '0' }}>Qty</TableCell>
+                        )}
+                        {isShowColumn('basicRate') && (
+                          <TableCell style={{ width: '37.5rem', padding: '0' }}>Basic Rate (as per Stock UO)</TableCell>
+                        )}
+
+                        {/* {isShowColumn('party') && (
+                          <TableCell style={{ width: '12.5rem', padding: '0' }}>Party Type</TableCell>
+                        )}
+                        {isShowColumn('party') && (
+                          <TableCell style={{ width: '31.25rem', padding: '0' }}>Party</TableCell>
+                        )} */}
+                        
+                        {/* {isShowColumn('dimension') && (
                           <TableCell style={{ width: '12.5rem', padding: '0' }}>Dimension Type</TableCell>
                         )}
                         {isShowColumn('dimension') && (
                           <TableCell style={{ width: '37.5rem', padding: '0' }}>Dimension</TableCell>
-                        )}
+                        )} */}
                         <TableCell align="center" width={20}>
                           <IconButton
                             onClick={() => {
@@ -543,7 +627,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                           <Box sx={{ mr: '.25rem' }}>{`${index + 1}.`}</Box>
                                         </Box>
                                       </TableCell>
-                                      {isShowColumn('account') && (
+                                      {/* {isShowColumn('account') && (
                                         <TableCell
                                           style={{
                                             width: '600px',
@@ -558,7 +642,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                           <Autocomplete
                                             options={accountsList}
                                             disabled={
-                                              !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                              !isClone && editStockData && editStockData?.status === 'Approved'
                                             }
                                             sx={{
                                               fieldset: {
@@ -599,7 +683,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 size="small"
                                                 focused
                                                 disabled={
-                                                  !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                                  !isClone && editStockData && editStockData?.status === 'Approved'
                                                 }
                                                 error={
                                                   formik.touched.rows?.[index]?.account &&
@@ -625,7 +709,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                           <TextField
                                             name={`rows[${index}].debit`}
                                             disabled={
-                                              !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                              !isClone && editStockData && editStockData?.status === 'Approved'
                                             }
                                             focused
                                             sx={{
@@ -670,7 +754,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                           <TextField
                                             name={`rows[${index}].credit`}
                                             disabled={
-                                              !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                              !isClone && editStockData && editStockData?.status === 'Approved'
                                             }
                                             variant="outlined"
                                             fullWidth
@@ -701,10 +785,76 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                             }
                                           />
                                         </TableCell>
-                                      )}
-                                      {/* {isShowColumn('balance') && (
-                                        <TableCell>{formik.values.rows[index].balance || 0}</TableCell>
                                       )} */}
+                                      {isShowColumn('targetWarehouse') && (
+                                        <TableCell
+                                        style={{
+                                          width: '600px',
+                                          padding: '.25rem .25rem 0 .25rem',
+                                          outline:
+                                            formik.touched.rows?.[index]?.target_warehouse_id &&
+                                            Boolean(formik.errors.rows?.[index]?.target_warehouse_id)
+                                              ? `1px solid #d32f2f`
+                                              : `0.0625rem solid rgb(231, 231, 231)`,
+                                        }}
+                                      >
+                                        <Autocomplete
+                                          options={branchWarehouseList}
+                                          disabled={
+                                            !isClone && editStockData && editStockData?.status === 'Approved'
+                                          }
+                                          sx={{
+                                            fieldset: {
+                                              border: 'none',
+                                            },
+                                          }}
+                                          getOptionLabel={(option) =>
+                                            `${option?.code} - ${option?.name}`
+                                          }
+                                          value={row.target_warehouse_id}
+                                          onChange={(_, newValue) => {
+                                            formik.setFieldValue(`rows[${index}].target_warehouse_id`, newValue);
+                                            setIsDraft(true);
+                                            // if (
+                                            //   newValue?.account_category_information?.account_category ===
+                                            //     'Accounts Receivable' ||
+                                            //   newValue?.account_category_information?.account_category ===
+                                            //     'Accounts Payable' ||
+                                            //   newValue?.account_category_information?.account_category ===
+                                            //     'Employees Advances'
+                                            // ) {
+                                            //   formik.setFieldValue(
+                                            //     `rows[${index}].partyType`,
+                                            //     newValue?.account_category_information?.account_category ===
+                                            //       'Accounts Receivable'
+                                            //       ? 'Customer'
+                                            //       : newValue?.account_category_information?.account_category ===
+                                            //           'Accounts Payable'
+                                            //         ? 'Vendors'
+                                            //         : 'Employee'
+                                            //   );
+                                            // }
+                                          }}
+                                          renderInput={(params) => (
+                                            <TextField
+                                              {...params}
+                                              variant="outlined"
+                                              size="small"
+                                              focused
+                                              // disabled={
+                                              //   !isClone && editStockData && editStockData?.status === 'Approved'
+                                              // }
+                                              placeholder='Choose'
+                                              error={
+                                                formik.touched.rows?.[index]?.target_warehouse_id &&
+                                                Boolean(formik.errors.rows?.[index]?.target_warehouse_id)
+                                              }
+                                            />
+                                          )}
+                                        />
+                                      </TableCell>
+                              
+                                      )}
 
                                       {isShowColumn('description') && (
                                         <TableCell
@@ -719,7 +869,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                             variant="outlined"
                                             fullWidth
                                             disabled={
-                                              !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                              !isClone && editStockData && editStockData?.status === 'Approved'
                                             }
                                             focused
                                             size="small"
@@ -740,7 +890,254 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                           />
                                         </TableCell>
                                       )}
-                                      {isShowColumn('party') && (
+
+                                      {isShowColumn('itemCode') && (
+                                        <>
+                                          {/* <TableCell
+                                            style={{
+                                              width: '12.5rem',
+                                              paddingRight: '0 !important',
+                                              padding: '.25rem',
+                                              marginRight: '0 !important',
+                                              outline: `0.0625rem solid rgb(231, 231, 231)`,
+                                            }}
+                                          >
+                                            <Select
+                                              fullWidth
+                                              sx={{
+                                                fieldset: {
+                                                  border: 'none',
+                                                },
+                                              }}
+                                              disabled={
+                                                accountCategoriesToCheck.includes(
+                                                  formik.values.rows?.[index]?.account?.account_category_information
+                                                    ?.account_category
+                                                ) ||
+                                                (!isClone && editStockData && editStockData?.status === 'Approved')
+                                              }
+                                              error={
+                                                formik.touched.rows?.[index]?.partyType &&
+                                                Boolean(formik.errors.rows?.[index]?.partyType)
+                                              }
+                                              name={`rows[${index}].partyType`}
+                                              value={row.partyType}
+                                              onChange={(e) => {
+                                                formik.setFieldValue(`rows[${index}].partyType`, e.target.value);
+                                                setIsDraft(true);
+                                                if (e.target.value === 'none') {
+                                                  return formik.setFieldValue(`rows[${index}].party`, null);
+                                                }
+                                                // if (parties[e.target.value.toLowerCase()].length === 0) {
+                                                //   dispatch(getPartyBySearch({ party: e.target.value }));
+                                                // }
+                                                if (
+                                                  formik.values.rows[index].party &&
+                                                  Object.keys(formik.values.rows[index].party).length > 0
+                                                ) {
+                                                  formik.setFieldValue(`rows[${index}].party`, null);
+                                                }
+                                              }}
+                                              variant="outlined"
+                                              size="small"
+                                            >
+                                              <MenuItem value="none"> Choose </MenuItem>
+                                              <MenuItem value="Customer">Customer</MenuItem>
+                                              <MenuItem value="Vendors">Vendors</MenuItem>
+                                              <MenuItem value="Employee">Employee</MenuItem>
+                                            </Select>
+                                          </TableCell> */}
+                                          <TableCell
+                                            style={{
+                                              width: '37.5rem',
+                                              padding: '.25rem .25rem 0 .25rem',
+                                              outline:
+                                                formik.touched.rows?.[index]?.itemCode &&
+                                                Boolean(formik.errors.rows?.[index]?.itemCode)
+                                                  ? `0.0625rem solid #d32f2f`
+                                                  : `0.0625rem solid rgb(231, 231, 231)`,
+                                            }}
+                                          >
+                                            <Autocomplete
+                                              sx={{
+                                                fieldset: {
+                                                  border: 'none',
+                                                },
+                                              }}
+                                              focused
+                                              options={productList || []
+                                                // (formik?.values?.rows[index]?.partyType &&
+                                                //   parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
+                                                // []
+                                              }
+                                              getOptionLabel={(option) => option.product_name}
+                                              // disabled={
+                                              //   (!isClone &&
+                                              //     editStockData &&
+                                              //     editStockData?.status === 'Approved') ||
+                                              //   formik.values.rows[index].partyType === 'none'
+                                              // }
+                                              value={row.itemCode}
+                                              onChange={(_, newValue) => {
+                                                formik.setFieldValue(`rows[${index}].itemCode`, newValue);
+                                                setIsDraft(true);
+                                              }}
+                                              renderInput={(params) => (
+                                                <TextField
+                                                  disabled={
+                                                    !isClone &&
+                                                    editStockData &&
+                                                    editStockData?.status === 'Approved'
+                                                  }
+                                                  {...params}
+                                                  variant="outlined"
+                                                  placeholder='Choose'
+                                                  size="small"
+                                                  error={
+                                                    formik.touched.rows?.[index]?.itemCode &&
+                                                    Boolean(formik.errors.rows?.[index]?.itemCode)
+                                                  }
+                                                />
+                                              )}
+                                            />
+                                          </TableCell>
+                                        </>
+                                      )}
+
+                                      {isShowColumn('costCenter') && (
+                                        <TableCell
+                                          style={{
+                                            width: '37.5rem',
+                                            padding: '.25rem .25rem 0 .25rem',
+                                            border: '0.0625rem solid rgb(231, 231, 231)',
+                                          }}
+                                        >
+                                          <Autocomplete
+                                            disabled={
+                                              !isClone && editStockData && editStockData?.status === 'Approved'
+                                            }
+                                            sx={{
+                                              fieldset: {
+                                                border: 'none',
+                                              },
+                                            }}
+                                            options={costCenterList}
+                                            getOptionLabel={(option) => `${option?.cost_center_name}`}
+                                            value={row.costCenter}
+                                            onChange={(_, newValue) => {
+                                              formik.setFieldValue(`rows[${index}].costCenter`, newValue);
+                                              setIsDraft(true);
+                                            }}
+                                            renderInput={(params) => (
+                                              <TextField
+                                                disabled={
+                                                  !isClone && editStockData && editStockData?.status === 'Approved'
+                                                }
+                                                {...params}
+                                                variant="outlined"
+                                                placeholder='Choose'
+                                                size="small"
+                                                error={
+                                                  formik.touched.rows?.[index]?.costCenter &&
+                                                  Boolean(formik.errors.rows?.[index]?.costCenter)
+                                                }
+                                              />
+                                            )}
+                                          />
+                                        </TableCell>
+                                      )}
+
+                                      {isShowColumn('quantity') && (
+                                        <TableCell
+                                          style={{
+                                            width: '12.5rem',
+                                            padding: '.25em',
+                                            outline:
+                                              formik.touched.rows?.[index]?.quantity &&
+                                              Boolean(formik.errors.rows?.[index]?.quantity)
+                                                ? `0.0625rem solid #d32f2f`
+                                                : `0.0625rem solid rgb(231, 231, 231)`,
+                                          }}
+                                        >
+                                          <TextField
+                                            name={`rows[${index}].quantity`}
+                                            // disabled={
+                                            //   !isClone && editStockData && editStockData?.status === 'Approved'
+                                            // }
+                                            focused
+                                            sx={{
+                                              direction: 'rtl',
+                                              fieldset: {
+                                                border: 'none',
+                                              },
+                                            }}
+                                            variant="outlined"
+                                            fullWidth
+                                            size="small"
+                                            type="text"
+                                            value={row.quantity.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                                            onChange={(e) => {
+                                              e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                              formik.setFieldValue(`rows[${index}].quantity`, e.target.value);
+                                              setIsDraft(true);
+                                              // if (formik.values.rows[index].credit !== '') {
+                                              //   formik.setFieldValue(`rows[${index}].credit`, '');
+                                              // }
+                                            }}
+                                            error={
+                                              formik.touched.rows?.[index]?.quantity &&
+                                              Boolean(formik.errors.rows?.[index]?.quantity)
+                                            }
+                                          />
+                                        </TableCell>
+                                      )}
+
+                                      {isShowColumn('basicRate') && (
+                                        <TableCell
+                                          style={{
+                                            width: '12.5rem',
+                                            padding: '.25em',
+                                            outline:
+                                              formik.touched.rows?.[index]?.basic_rate &&
+                                              Boolean(formik.errors.rows?.[index]?.basic_rate)
+                                                ? `0.0625rem solid #d32f2f`
+                                                : `0.0625rem solid rgb(231, 231, 231)`,
+                                          }}
+                                        >
+                                          <TextField
+                                            name={`rows[${index}].basic_rate`}
+                                            // disabled={
+                                            //   !isClone && editStockData && editStockData?.status === 'Approved'
+                                            // }
+                                            focused
+                                            sx={{
+                                              direction: 'rtl',
+                                              fieldset: {
+                                                border: 'none',
+                                              },
+                                            }}
+                                            variant="outlined"
+                                            fullWidth
+                                            size="small"
+                                            type="text"
+                                            value={row.basic_rate.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                                            onChange={(e) => {
+                                              e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                              formik.setFieldValue(`rows[${index}].basic_rate`, e.target.value);
+                                              setIsDraft(true);
+                                              // if (formik.values.rows[index].credit !== '') {
+                                              //   formik.setFieldValue(`rows[${index}].credit`, '');
+                                              // }
+                                            }}
+                                            error={
+                                              formik.touched.rows?.[index]?.basic_rate &&
+                                              Boolean(formik.errors.rows?.[index]?.basic_rate)
+                                            }
+                                          />
+                                        </TableCell>
+                                      )}
+
+                                      {/* {isShowColumn('party') && (
                                         <>
                                           <TableCell
                                             style={{
@@ -763,7 +1160,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                   formik.values.rows?.[index]?.account?.account_category_information
                                                     ?.account_category
                                                 ) ||
-                                                (!isClone && editJournalData && editJournalData?.status === 'Approved')
+                                                (!isClone && editStockData && editStockData?.status === 'Approved')
                                               }
                                               error={
                                                 formik.touched.rows?.[index]?.partyType &&
@@ -777,9 +1174,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 if (e.target.value === 'none') {
                                                   return formik.setFieldValue(`rows[${index}].party`, null);
                                                 }
-                                                if (parties[e.target.value.toLowerCase()].length === 0) {
-                                                  dispatch(getPartyBySearch({ party: e.target.value }));
-                                                }
+                                                // if (parties[e.target.value.toLowerCase()].length === 0) {
+                                                //   dispatch(getPartyBySearch({ party: e.target.value }));
+                                                // }
                                                 if (
                                                   formik.values.rows[index].party &&
                                                   Object.keys(formik.values.rows[index].party).length > 0
@@ -822,8 +1219,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                               getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
                                               disabled={
                                                 (!isClone &&
-                                                  editJournalData &&
-                                                  editJournalData?.status === 'Approved') ||
+                                                  editStockData &&
+                                                  editStockData?.status === 'Approved') ||
                                                 formik.values.rows[index].partyType === 'none'
                                               }
                                               value={row.party}
@@ -835,8 +1232,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 <TextField
                                                   disabled={
                                                     !isClone &&
-                                                    editJournalData &&
-                                                    editJournalData?.status === 'Approved'
+                                                    editStockData &&
+                                                    editStockData?.status === 'Approved'
                                                   }
                                                   {...params}
                                                   variant="outlined"
@@ -850,49 +1247,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                             />
                                           </TableCell>
                                         </>
-                                      )}
-                                      {isShowColumn('costCenter') && (
-                                        <TableCell
-                                          style={{
-                                            width: '37.5rem',
-                                            padding: '.25rem .25rem 0 .25rem',
-                                            border: '0.0625rem solid rgb(231, 231, 231)',
-                                          }}
-                                        >
-                                          <Autocomplete
-                                            disabled={
-                                              !isClone && editJournalData && editJournalData?.status === 'Approved'
-                                            }
-                                            sx={{
-                                              fieldset: {
-                                                border: 'none',
-                                              },
-                                            }}
-                                            options={costCenterList}
-                                            getOptionLabel={(option) => `${option?.cost_center_name}`}
-                                            value={row.costCenter}
-                                            onChange={(_, newValue) => {
-                                              formik.setFieldValue(`rows[${index}].costCenter`, newValue);
-                                              setIsDraft(true);
-                                            }}
-                                            renderInput={(params) => (
-                                              <TextField
-                                                disabled={
-                                                  !isClone && editJournalData && editJournalData?.status === 'Approved'
-                                                }
-                                                {...params}
-                                                variant="outlined"
-                                                size="small"
-                                                error={
-                                                  formik.touched.rows?.[index]?.costCenter &&
-                                                  Boolean(formik.errors.rows?.[index]?.costCenter)
-                                                }
-                                              />
-                                            )}
-                                          />
-                                        </TableCell>
-                                      )}
-                                      {isShowColumn('dimension') && (
+                                      )} */}
+                                      
+                                      {/* {isShowColumn('dimension') && (
                                         <>
                                           <TableCell
                                             style={{
@@ -908,7 +1265,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 },
                                               }}
                                               disabled={
-                                                !isClone && editJournalData && editJournalData?.status === 'Approved'
+                                                !isClone && editStockData && editStockData?.status === 'Approved'
                                               }
                                               error={
                                                 formik.touched.rows?.[index]?.dimensionType &&
@@ -975,8 +1332,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                               value={row.dimensions}
                                               disabled={
                                                 (!isClone &&
-                                                  editJournalData &&
-                                                  editJournalData?.status === 'Approved') ||
+                                                  editStockData &&
+                                                  editStockData?.status === 'Approved') ||
                                                 formik.values.rows[index].dimensionType === 'none'
                                               }
                                               onChange={(_, newValue) => {
@@ -987,8 +1344,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 <TextField
                                                   disabled={
                                                     !isClone &&
-                                                    editJournalData &&
-                                                    editJournalData?.status === 'Approved'
+                                                    editStockData &&
+                                                    editStockData?.status === 'Approved'
                                                   }
                                                   {...params}
                                                   variant="outlined"
@@ -1002,7 +1359,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                             />
                                           </TableCell>
                                         </>
-                                      )}
+                                      )} */}
                                       <TableCell
                                         align="center"
                                         style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
@@ -1011,7 +1368,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                         <IconButton
                                           disabled={
                                             (formik.values.rows && formik.values.rows?.length === 2) ||
-                                            (!isClone && editJournalData && editJournalData?.status === 'Approved')
+                                            (!isClone && editStockData && editStockData?.status === 'Approved')
                                           }
                                           onClick={() => handleRemoveRow(index)}
                                         >
@@ -1019,7 +1376,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                         </IconButton>
                                       </TableCell>
 
-                                      {/* Render your table cells as before */}
                                     </TableRow>
                                   )}
                                 </Draggable>
@@ -1036,7 +1392,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
           </Grid>
           <Grid item xs={12}>
             <Button
-              disabled={!isClone && editJournalData && editJournalData?.status === 'Approved'}
+              disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
               type="button"
               variant="outlined"
               color="primary"
@@ -1048,7 +1404,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             </Button>
           </Grid>
           <Grid item xs={12} md={6} lg={8} xl={9} />
-          <Grid item xs={12} md={6} lg={4} xl={3}>
+          {/* <Grid item xs={12} md={6} lg={4} xl={3}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <MuiTextField label="Total Debit" disabled={true} inputValue={fNumber(formik.values.totalDebit || 0)} />
@@ -1068,7 +1424,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                 />
               </Grid>
             </Grid>
-          </Grid>
+          </Grid> */}
           {isShowButtonBar() && (
             <Grid item xs={12} textAlign="right">
               {/* <Button
@@ -1120,7 +1476,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             <HeadTitle>{t('Comments & Logs')}</HeadTitle>
           </AccordionSummary>
           <AccordionDetails>
-            {isAdd || editJournalData?.status !== 'Approved' ? (
+            {isAdd || editStockData?.status !== 'Approved' ? (
               <Box>
                 <TextField
                   name={'comment'}
@@ -1144,8 +1500,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
               </Box>
             ) : null}
             {!isAdd && (
-              <Box sx={{ mt: isAdd || editJournalData?.status !== 'Approved' ? 1 : -1 }}>
-                <JournalEntryActivityLogs logsData={editJournalData} />
+              <Box sx={{ mt: isAdd || editStockData?.status !== 'Approved' ? 1 : -1 }}>
+                {/* <StockEntryActivityLogs logsData={editStockData} /> */}
               </Box>
             )}
           </AccordionDetails>
@@ -1161,7 +1517,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         }}
         size="xs"
       >
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+        {/* <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Account</Typography>
           <Checkbox
             checked={isShowColumn('account')}
@@ -1190,7 +1546,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
               hideShowTableColumns('debit');
             }}
           />
-        </Box>
+        </Box> */}
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Description</Typography>
           <Checkbox
@@ -1200,7 +1556,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             }}
           />
         </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+        {/* <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Party Types & parties</Typography>
           <Checkbox
             checked={isShowColumn('party')}
@@ -1208,7 +1564,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
               hideShowTableColumns('party');
             }}
           />
-        </Box>
+        </Box> */}
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Cost Center</Typography>
           <Checkbox

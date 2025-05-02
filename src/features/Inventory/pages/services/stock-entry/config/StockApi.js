@@ -2,29 +2,25 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-// export const getAllCostCenter = createAsyncThunk(
-//   'journal/getAllCostCenter',
-//   async () =>
-//     await AsyncInstance.get(`parent-cost-center`)
-//       .then((response) => {
-//         return response;
-//       })
-//       .catch((error) => {
-//         return error.response;
-//       })
-// );
+export const getAllCostCenter = createAsyncThunk('stock/getAllCostCenter', async () =>
+    await AsyncInstance.get(`parent-cost-center`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
-// export const getChartOfAccounts = createAsyncThunk(
-//   'journal/chartOfAccounts',
-//   async () =>
-//     await AsyncInstance.get(`child-chart-account`) //child-chart-account
-//       .then((response) => {
-//         return response;
-//       })
-//       .catch((error) => {
-//         return error.response;
-//       })
-// );
+export const getChartOfAccounts = createAsyncThunk('stock/chartOfAccounts', async () =>
+    await AsyncInstance.get(`search-inventory-accounts`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
 // export const getPartyBySearch = createAsyncThunk(
 //   'journal/GetPartyBySearch',
@@ -37,6 +33,7 @@ import apiInstance from 'src/config/AxiosInstance';
 //         return error.response;
 //       })
 // );
+
 // export const getDimensionBySearch = createAsyncThunk(
 //   'journal/getDimensionBySearch',
 //   async (body) =>
@@ -49,17 +46,17 @@ import apiInstance from 'src/config/AxiosInstance';
 //       })
 // );
 
-// export const addJournal = createAsyncThunk('journal/addJournal', async (body) => {
-//   let result = await apiInstance
-//     .post('draft-journal-entry', body)
-//     .then((response) => {
-//       return response;
-//     })
-//     .catch((error) => {
-//       return error.response;
-//     });
-//   return result;
-// });
+export const addStock = createAsyncThunk('stock/addStock', async (body) => {
+  let result = await apiInstance
+    .post('draft-inventory-stock', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
 
 // export const getAllJournals = createAsyncThunk(
 //   'journal/getAllJournals',
@@ -85,18 +82,16 @@ export const getSingleStock = createAsyncThunk('stock/getSingleStock', async (bo
       })
 );
 
-// export const updateJournal = createAsyncThunk(
-//   'journal/updateJournal',
-//   async ({ id, ...rest }) =>
-//     await apiInstance
-//       .post(`update-journal-entry/${id}`, rest)
-//       .then((response) => {
-//         return response;
-//       })
-//       .catch((error) => {
-//         return error.response;
-//       })
-// );
+export const updateStock = createAsyncThunk('stock/updateStock', async ({ id, ...rest }) =>
+    await apiInstance
+      .post(`update-inventory-stock/${id}`, rest)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
 // export const approveJournal = createAsyncThunk(
 //   'journal/approveJournal',
@@ -125,6 +120,26 @@ export const stockDelete = createAsyncThunk('stock/stockDelete',async (body) =>
 export const getAllStocks = createAsyncThunk('stock/getAllStocks', async (body) =>
     await apiInstance
       .post(`inventory-stock`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+
+export const getBranchWarehouse = createAsyncThunk('stock/getBranchWarehouse', async (id) =>
+    await AsyncInstance.get(`branch-warehouse/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+
+export const GetFilterProduct = createAsyncThunk('stock/GetFilterProduct', async (body) =>
+    await AsyncInstance.post(`filter-product?search=${body.search}`)
       .then((response) => {
         return response;
       })
