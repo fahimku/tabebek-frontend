@@ -47,7 +47,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
           {row.status === 'Draft' && (
             <MenuItem
               onClick={() => {
-                navigate(`/accounts/journal-entry/${row?.id}`);
+                navigate(`/services/stock-entry/${row?.id}`);
                 setMenu(null);
               }}
             >
@@ -60,7 +60,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
           {row.status !== 'Draft' && (
             <MenuItem
               onClick={() => {
-                navigate(`/accounts/journal-entry/${row?.id}`);
+                navigate(`/services/stock-entry/${row?.id}`);
                 setMenu(null);
               }}
             >
@@ -73,7 +73,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
 
           {/* <MenuItem
             onClick={() => {
-              navigate(`/accounts/journal-entry/add`, {
+              navigate(`/services/stock-entry/add`, {
                 state: {
                   isClone: true,
                   row,
@@ -168,7 +168,7 @@ const StockEntryTable = ({
       selector: (row) => (
         <Box
           onClick={() => {
-            navigate(`/accounts/journal-entry/${row?.id}`);
+            navigate(`/services/stock-entry/${row?.id}`);
             setMenu(null);
           }}
           className={'styledLink'}
