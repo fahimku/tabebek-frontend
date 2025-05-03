@@ -235,7 +235,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           // }
            if (Number(itm?.quantity) > 0) {
             itemQuantity += Number(itm?.quantity);
-          }
+            }
           return {
             description: itm?.description || '',
             source_warehouse_id: itm?.target_warehouse_id?.id || '',
@@ -243,28 +243,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             reference_id: itm?.itemCode?.id || '',
             reference_section: "Product",
             unit_of_measure_id: itm?.itemCode?.unit_type_id || '',
-            in_qty: Number(itm?.quantity || 0),
-            out_qty: Number(itm?.quantity || 0),
-            balance_qty: itemQuantity || 0,
+            stock_quantity: Number(itm?.quantity || 0),
+            conversion: Number(itm?.quantity || 0),
+            quantity: itemQuantity || 0,
             incoming_rate: Number(itm?.basic_rate || 0),
             balance_value: 0,
             cost_center_id: itm?.costCenter?.id || ''
-            
-            // id: !isAdd && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
-            // reference_id: '',
-            // reference_section: '',
-            // against_voucher_type: '',
-            // against_voucher_id: '',
-            // account_id: itm?.account?.id || '',
-            // debit: Number(itm?.debit || 0),
-            // credit: Number(itm?.credit || 0),
-            // balance: itemBalance,
-            
-            // party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
-            // party_id: itm?.party?.id || '',
-            // cost_center_id: itm?.costCenter?.id || '',
-            // dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
-            // dimension_id: itm?.dimensions?.id || '',
           };
         });
         const obj = {
@@ -302,7 +286,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           .then(({ data }) => {
             if (data?.success) {
               if (isClosePage) {
-                navigate('/services/stock-entry/');
+                navigate('/services/stock-entry');
               }
               formik.resetForm();
               formikMain.resetForm();
@@ -970,7 +954,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 //   parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
                                                 // []
                                               }
-                                              getOptionLabel={(option) => option.product_name}
+                                              getOptionLabel={(option) =>
+                                                `${option?.product_code} - ${option?.product_name}`
+                                              }
                                               // disabled={
                                               //   (!isClone &&
                                               //     editStockData &&
@@ -980,6 +966,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                               value={row.itemCode}
                                               onChange={(_, newValue) => {
                                                 formik.setFieldValue(`rows[${index}].itemCode`, newValue);
+                                                formik.setFieldValue(`rows[${index}].description`, newValue?.product_name);
                                                 setIsDraft(true);
                                               }}
                                               renderInput={(params) => (

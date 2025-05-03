@@ -39,6 +39,12 @@ const InnerTable = ({ tableData }) => {
       omit: false,
       selector: (row) => row?.description || 0,
     },
+    {
+      name: 'Cost Center',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.cost_center_information?.cost_center_name,
+    },
   ];
   return (
     <StyledDataTable
@@ -59,6 +65,8 @@ const InnerTable = ({ tableData }) => {
 };
 
 export default function ExpandedComponent({ selectedItem }) {
+  console.log(selectedItem,"selectedItem");
+  
   return (
     <>
       <Grid
@@ -89,14 +97,26 @@ export default function ExpandedComponent({ selectedItem }) {
           </CollapseStyle>
         </Grid>
         <Grid item xs={12}>
+          <Typography 
+            sx={{
+              fontSize: "13px",
+              fontWeight: "bold",
+              marginTop: "1rem",
+              marginBottom:"0.5rem"
+            }}
+          >
+            General Ledger
+          </Typography>
           <Box
             sx={{
-              margin: '1rem',
+              // margin: '1rem 0',
+              marginBottom: "1rem",
               border: (t) => `1px solid ${t.palette.grey[300]}`,
               borderRadius: '10px',
             }}
           >
-            <InnerTable tableData={selectedItem?.items} />
+            
+            <InnerTable tableData={selectedItem?.general_ledger && selectedItem?.general_ledger?.ledger} />
           </Box>
         </Grid>
       </Grid>

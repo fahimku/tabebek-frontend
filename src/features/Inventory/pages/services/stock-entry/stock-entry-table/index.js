@@ -24,6 +24,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
 import { t } from 'i18next';
+import { fTimeString } from 'src/utils/formatTime';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const navigate = useNavigate();
@@ -185,20 +186,34 @@ const StockEntryTable = ({
       selector: (row) => (row.posting_date ? getDateFormate(new Date(row.posting_date)) : '-'),
     },
     {
-      name: 'Debit',
+      name: 'Time',
       // sortable: true,
-      fieldName: 'debit',
       omit: false,
-      selector: (row) =>
-        row?.debit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      fieldName: 'posting_date',
+      selector: (row) => (row.posting_time ? fTimeString(row.posting_time) : '-'),
     },
+    // {
+    //   name: 'Debit',
+    //   // sortable: true,
+    //   fieldName: 'debit',
+    //   omit: false,
+    //   selector: (row) =>
+    //     row?.debit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    // },
+    // {
+    //   name: 'Credit',
+    //   fieldName: 'credit',
+    //   // sortable: true,
+    //   omit: false,
+    //   selector: (row) =>
+    //     row?.credit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    // },
     {
-      name: 'Credit',
-      fieldName: 'credit',
-      // sortable: true,
+      name: 'Stock Type',
+      sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.credit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      selector: (row) => row?.stock_type,
+      fixed: true,
     },
 
     {
