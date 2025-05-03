@@ -93,18 +93,16 @@ export const updateStock = createAsyncThunk('stock/updateStock', async ({ id, ..
       })
 );
 
-// export const approveJournal = createAsyncThunk(
-//   'journal/approveJournal',
-//   async (body) =>
-//     await apiInstance
-//       .post('approve-journal-entry', body)
-//       .then((response) => {
-//         return response;
-//       })
-//       .catch((error) => {
-//         return error.response;
-//       })
-// );
+export const approveStock = createAsyncThunk('stock/approveStock', async ({ id, ...rest }) =>
+    await apiInstance
+    .post(`update-inventory-stock/${id}`, rest)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
 export const stockDelete = createAsyncThunk('stock/stockDelete',async (body) =>
     await apiInstance

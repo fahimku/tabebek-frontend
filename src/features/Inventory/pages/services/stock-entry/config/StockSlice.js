@@ -55,7 +55,7 @@ const StockSlice = createSlice({
         state.stockList = data?.data;
       }
     },
-    ['stock/approveJournal/fulfilled']: (state, { payload: { data, status } }) => {
+    ['stock/approveStock/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

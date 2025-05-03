@@ -194,6 +194,7 @@ export default function AddEditStock({ isAdd }) {
                       formik.setFieldValue('stock_entry_type', newValue);
                       setIsDraft(true);
                     }}
+                    disabled
                     renderInput={(params) => (
                       <TextField
                         focused

@@ -13,8 +13,8 @@ import { useSelector } from 'react-redux';
 
 const DeleteModal = ({ show, row, setShow, fetchList }) => {
   const { handleSubmit, control, setValue } = useForm();
-  const { journalListFilters } = useSelector((state) => state.JournalSlice);
-
+  const { stockListFilters } = useSelector((state) => state.StockSlice);
+  
   const [isComment, setIsComment] = useState(false);
   const dispatch = useDispatch();
 
@@ -30,7 +30,7 @@ const DeleteModal = ({ show, row, setShow, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList(journalListFilters);
+          fetchList(stockListFilters);
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);
