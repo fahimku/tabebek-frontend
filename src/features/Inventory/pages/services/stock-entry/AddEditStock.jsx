@@ -61,26 +61,29 @@ export default function AddEditStock({ isAdd }) {
     },
   });
 
-  // useEffect(() => {
-  //   if (!isAdd || isClone) {
-  //     dispatch(getSingleStock({ id: id || row.id }))
-  //       .unwrap()
-  //       .then(({ data: { data, success } }) => {
-  //         if (success) {
-  //           formik.setFieldValue('create_date', data?.posting_date || new Date());
-  //           formik.setFieldValue('create_time', data?.posting_time || '');
-  //           formik.setFieldValue('reference_number', data?.reference_number || '');
-  //           formik.setFieldValue('remark', data?.remark || '');
-  //           formik.setFieldValue('hasDateAccess', data?.hasDateAccess || false);
-  //           setEditStockData({
-  //             ...data,
-  //             general_ledger: data?.general_ledger?.length > 0 ? data?.general_ledger[0] : null,
-  //           });
-  //           formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
-  //         }
-  //       });
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (!isAdd || isClone) {
+      dispatch(getSingleStock({ id: id || row.id }))
+        .unwrap()
+        .then(({ data: { data, success } }) => {
+          if (success) {
+            formik.setFieldValue('create_date', data?.posting_date || new Date());
+            formik.setFieldValue('create_time', data?.posting_time || '');
+            formik.setFieldValue('reference_number', data?.reference_number || '');
+            formik.setFieldValue('remark', data?.remark || '');
+            formik.setFieldValue('hasDateAccess', data?.hasDateAccess || false);
+            setEditStockData({
+              ...data,
+              general_ledger: data?.general_ledger?.length > 0 ? data?.general_ledger[0] : null,
+              stock_ledger: data?.stock_ledger?.length > 0 ? data?.stock_ledger[0] : null,
+            });
+            formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
+            formik.setFieldValue('stock_entry_type', data?.stock_type || "");
+            formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
+          }
+        });
+    }
+  }, []);
   
   useEffect(() => {
     if (isAdd)
