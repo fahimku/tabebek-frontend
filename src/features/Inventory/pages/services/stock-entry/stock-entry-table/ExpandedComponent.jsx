@@ -64,9 +64,65 @@ const InnerTable = ({ tableData }) => {
   );
 };
 
-export default function ExpandedComponent({ selectedItem }) {
-  console.log(selectedItem,"selectedItem");
-  
+const StockInnerTable = ({ tableData }) => {
+  const tableColums = [
+    {
+      name: 'Target Warehouse',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${row?.target_warehouse_information?.code} - ${row?.target_warehouse_information?.name}` || '-',
+    },
+    {
+      name: 'Item Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${row?.reference_section_information?.product_code} - ${row?.reference_section_information?.product_name}` || '-',
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.description || 0,
+    },
+    {
+      name: 'Unit Of Measurement',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.unit_of_measure_infromation?.representation,
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.stock_quantity,
+    },
+    {
+      name: 'Basic Rate (as per Stock UO)',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.incoming_rate,
+    },
+  ];
+  return (
+    <StyledDataTable
+      columns={tableColums}
+      data={tableData}
+      direction="auto"
+      responsive
+      subHeaderAlign="right"
+      subHeaderWrap
+      fixedHeader
+      highlightOnHover
+      striped
+      pointerOnHover
+      dense
+      customStyles={customStyles}
+    />
+  );
+};
+
+
+export default function ExpandedComponent({ selectedItem }) {  
   return (
     <>
       <Grid
@@ -117,6 +173,29 @@ export default function ExpandedComponent({ selectedItem }) {
           >
             
             <InnerTable tableData={selectedItem?.general_ledger && selectedItem?.general_ledger?.ledger} />
+          </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <Typography 
+            sx={{
+              fontSize: "13px",
+              fontWeight: "bold",
+              marginTop: "1rem",
+              marginBottom:"0.5rem"
+            }}
+          >
+            Stock Ledger
+          </Typography>
+          <Box
+            sx={{
+              // margin: '1rem 0',
+              marginBottom: "1rem",
+              border: (t) => `1px solid ${t.palette.grey[300]}`,
+              borderRadius: '10px',
+            }}
+          >
+            
+            <StockInnerTable tableData={selectedItem?.stock_ledger && selectedItem?.stock_ledger?.ledger} />
           </Box>
         </Grid>
       </Grid>
