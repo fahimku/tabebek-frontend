@@ -28,7 +28,16 @@ const PackageDetails = ({ handleChange }) => {
   const navigate = useNavigate();
   const fetchRef = useRef();
   const { id } = useParams();
-  const { handleSubmit, control, reset, setValue, watch, setError, clearErrors, formState:{errors} } = useForm({
+  const {
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm({
     defaultValues: {
       package_code: '',
       nphies_code: '',
@@ -40,8 +49,8 @@ const PackageDetails = ({ handleChange }) => {
       gender: '',
       start_date: '',
       end_date: '',
-      expiry_on: "",
-      expiry_days: "",
+      expiry_on: '',
+      expiry_days: '',
       price: '',
       low_price: '',
       note: '',
@@ -56,9 +65,6 @@ const PackageDetails = ({ handleChange }) => {
   const [show, setShow] = useState(false);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
-    
-
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -69,8 +75,7 @@ const PackageDetails = ({ handleChange }) => {
           if (data?.success) {
             const dataObj = data?.data;
             console.log(dataObj);
-            setValue('package_code', dataObj?.code);
-            setValue('nphies_code', "");
+            setValue('nphies_code', '');
             setValue('english_description', dataObj?.english_description);
             setValue('arabic_description', dataObj?.arabic_description);
             setValue('status', dataObj?.status ? 'Enabled' : 'Disabled');
@@ -82,10 +87,10 @@ const PackageDetails = ({ handleChange }) => {
             setValue('note', dataObj?.note);
             setValue('gender', dataObj?.gender);
             setValue('commission', dataObj?.commission || '');
-            setValue('start_date', dataObj?.start_date ? new Date(dataObj?.start_date) : "");
+            setValue('start_date', dataObj?.start_date ? new Date(dataObj?.start_date) : '');
             setValue('expiry_on', dataObj?.expiry_on);
             setValue('expiry_days', dataObj?.expiry_days);
-            setValue('end_date', dataObj?.end_date ? new Date(dataObj?.end_date) : "");
+            setValue('end_date', dataObj?.end_date ? new Date(dataObj?.end_date) : '');
 
             dispatch(BUServiceClassification())
               .unwrap()
@@ -106,6 +111,16 @@ const PackageDetails = ({ handleChange }) => {
                 item: transformedData,
               })
             );
+
+            if (isPackageClone) {
+              dispatch(RandomGeneratedCode('cashPackage'))
+                .unwrap()
+                .then((data) => {
+                  setValue('package_code', data?.data?.data?.code);
+                });
+            } else {
+              setValue('package_code', dataObj?.code);
+            }
             // dispatch(
             //   handleServiceSingleInvestigation({
             //     check: 'calc',
@@ -123,7 +138,7 @@ const PackageDetails = ({ handleChange }) => {
         });
     }
 
-    if (!id) {
+    if (!id && !isPackageClone) {
       dispatch(BUServiceClassification());
       dispatch(handleSinglePackage());
       dispatch(RandomGeneratedCode('cashPackage'))
@@ -166,7 +181,7 @@ const PackageDetails = ({ handleChange }) => {
         return {
           id: service.id,
           code: service.code,
-          nphies_code:  '',
+          nphies_code: '',
           english_description: service.english_description,
           arabic_description: service.arabic_description,
           service_type: 'Laboratory', // You can keep this dynamic if needed
@@ -186,7 +201,7 @@ const PackageDetails = ({ handleChange }) => {
         return {
           id: service.id,
           code: service.code,
-          nphies_code:  '',
+          nphies_code: '',
           english_description: service.english_description,
           arabic_description: service.arabic_description,
           service_type: 'Service',
@@ -249,10 +264,9 @@ const PackageDetails = ({ handleChange }) => {
 
   useEffect(() => {
     if (singlePackageServices?.length === 0) {
-      setValue("price",0)
+      setValue('price', 0);
     }
-  },[singlePackageServices])
-  
+  }, [singlePackageServices]);
 
   const handlePackage = (data) => {
     console.log('hello ->');
@@ -287,7 +301,7 @@ const PackageDetails = ({ handleChange }) => {
     data.price = getFixedAmount(totalNetAmount || 0) || watch('price');
     data.start_date = getDateFormate(data?.start_date);
     data.expiry_days = data?.expiry_days;
-    data.expiry_on = data?.expiry_days ? data?.expiry_on : "";
+    data.expiry_on = data?.expiry_days ? data?.expiry_on : '';
     data.end_date = getDateFormate(data?.end_date);
     data.comment = data?.comment || '';
     data.activity_log = '';
@@ -456,7 +470,7 @@ const PackageDetails = ({ handleChange }) => {
               name="status"
               label={t('status')}
               list={packageStatus}
-              getOptionLabel={option => option || ""}
+              getOptionLabel={(option) => option || ''}
               isOptionEqualToValue={(option, value) => option === value}
               isRequired={true}
               control={control}
@@ -464,13 +478,12 @@ const PackageDetails = ({ handleChange }) => {
                 required: true,
               }}
             />
-              
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="gender"
               label={t('applies_to_gender')}
-              getOptionLabel={option => option || ""}
+              getOptionLabel={(option) => option || ''}
               isOptionEqualToValue={(option, value) => option === value}
               list={genderList}
               isRequired={true}
@@ -479,7 +492,6 @@ const PackageDetails = ({ handleChange }) => {
                 required: true,
               }}
             />
-              
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
@@ -531,11 +543,11 @@ const PackageDetails = ({ handleChange }) => {
               name="end_date"
               label={t('end_date')}
               selected={watch('end_date')}
-              isRequired={watch("start_date") || false}
+              isRequired={watch('start_date') || false}
               control={control}
-              errors={errors} 
+              errors={errors}
               rules={{
-                required:watch("start_date") || false
+                required: watch('start_date') || false,
               }}
               onChange={(date) => setValue('end_date', date)}
             />
@@ -569,12 +581,12 @@ const PackageDetails = ({ handleChange }) => {
               list={expiryOptions}
               control={control}
               errors={errors}
-              getOptionLabel={option => option || ""}
+              getOptionLabel={(option) => option || ''}
               isOptionEqualToValue={(option, value) => option === value}
               disabled={!watch('expiry_days')}
               isRequired={watch('expiry_days') || false}
               rules={{
-                required:watch("expiry_days") || false
+                required: watch('expiry_days') || false,
               }}
             />
           </Grid>
@@ -637,7 +649,12 @@ const PackageDetails = ({ handleChange }) => {
         </Grid>
       </Box>
       {show && (
-        <ServicesInPackageSideModal tableData={SubClasifWiseServicesList} open={show} control={control} close={() => setShow(false)} />
+        <ServicesInPackageSideModal
+          tableData={SubClasifWiseServicesList}
+          open={show}
+          control={control}
+          close={() => setShow(false)}
+        />
       )}
     </>
   );

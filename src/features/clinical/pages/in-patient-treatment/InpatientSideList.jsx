@@ -71,7 +71,6 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     clinical_comments,
     clinical_consent_forms,
     clinical_referral,
-    clinical_investigation_module,
     clinical_prescription_medicine_module,
   } = roleHasPermissionList;
 
@@ -80,7 +79,6 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Bill Items',
       to: 'invest-proced',
       icon: <Icon icon="carbon:cloud-services" />,
-      // role: clinical_investigation_module?.view,
       role: clinical_bill_item?.view,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>

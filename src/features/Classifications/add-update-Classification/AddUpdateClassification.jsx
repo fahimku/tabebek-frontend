@@ -161,7 +161,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
       <MuiDialog
         close={() => {
           setShow(!show);
-          setMode('');
+          setMode(''); 
           dispatch(handleEditData(null));
           formik.resetForm();
         }}

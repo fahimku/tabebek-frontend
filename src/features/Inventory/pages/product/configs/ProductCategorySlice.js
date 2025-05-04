@@ -13,7 +13,7 @@ const InventoryProductsSlice = createSlice({
     activityLogs: [],
     singleProduct: null,
     productFilter: {
-      product_type: 'Choose',
+      product_type: 'Choose',  
       search: '',
       status: '',
       type: 'Active',

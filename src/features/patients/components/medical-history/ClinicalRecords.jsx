@@ -103,7 +103,6 @@ const ClinicalRecords = () => {
     clinical_allergies_module,
     clinical_medical_history_module,
     clinical_cchpi_module,
-    clinical_investigation_module,
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,

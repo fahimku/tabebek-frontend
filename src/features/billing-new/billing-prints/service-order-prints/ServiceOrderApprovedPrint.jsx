@@ -26,7 +26,7 @@ const handleCQty = (item) => {
 const handleStatusColors = (status) => {
   const colors = {
     color: 'rgb(99, 115, 129)',
-    bgColor: 'rgba(145, 158, 171, 0.16)'
+    bgColor: 'rgba(145, 158, 171, 0.16)',
   };
 
   if (status === 'Approved') {
@@ -217,25 +217,29 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
                 Service Order - {printObj?.order_number || ''}
               </Text>
               {printObj?.status && (
-                <View style={[
-                  {
-                    backgroundColor: handleStatusColors(printObj.status).bgColor,
-                    borderRadius: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    marginTop: 2
-                  }
-                ]}>
-                  <Text style={{
-                    color: handleStatusColors(printObj.status).color,
-                    fontSize: 10,
-                    fontWeight: 'bold'
-                  }}>
+                <View
+                  style={[
+                    {
+                      backgroundColor: handleStatusColors(printObj.status).bgColor,
+                      borderRadius: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      marginTop: 2,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: handleStatusColors(printObj.status).color,
+                      fontSize: 10,
+                      fontWeight: 'bold',
+                    }}
+                  >
                     {printObj.status}
                   </Text>
                 </View>
@@ -255,8 +259,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${printObj?.patient_information?.family_name || ''
-                }`}</Text>
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
+                printObj?.patient_information?.family_name || ''
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -270,8 +275,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.country_information?.name || '-'
-                }`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${
+                printObj?.patient_information?.country_information?.name || '-'
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -309,9 +315,6 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
         {/* appointments */}
         {printObj?.appointments?.length > 0 && (
           <>
-            <View style={{ marginTop: 10 }}>
-              <Text style={printstyles.titleEng}>Appointments /</Text>
-            </View>
             <View style={printstyles.table}>
               <Text style={[printstyles.titleEng, { marginBottom: 5, marginTop: 5 }]}>Appointments:</Text>
               <View style={printstyles.tableHeader}>
@@ -329,10 +332,6 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                     <Text style={printstyles.titleArabic1}> الوقت</Text>
                   </View>
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Delivery Date</Text>
-                    <Text style={printstyles.titleArabic1}>الوقت</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Time</Text>
                     <Text style={printstyles.titleArabic1}> الوقت</Text>
                   </View>
@@ -344,11 +343,21 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                     <Text style={printstyles.subtitle2}>Status</Text>
                     <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
                   </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Sign.</Text>
+                    <Text style={printstyles.titleArabic1}>الوقت</Text>
+                  </View>
                 </View>
               </View>
               {printObj?.appointments?.map((item, i) => {
-                var dnDate = item?.dn_information?.create_date;
-                var fDnDate = dnDate ? moment(dnDate).format('DD-MM-YYYY') : '-';
+                var sign = null;
+                item?.attendance_template?.content?.sections?.map((i) => {
+                  i?.questionsContent?.map((j) => {
+                    if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
+                      sign = j?.questionAns;
+                    }
+                  });
+                });
                 return (
                   <View style={printstyles.tableBody} key={i}>
                     <View style={[printstyles.tableRow]}>
@@ -364,18 +373,24 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                        <Text style={printstyles.titleArabic1}>{fDnDate}</Text>
-                      </View>
-                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                        <Text style={printstyles.titleArabic1}>{fTimeString(item?.start_time)}</Text>
+                        <Text style={printstyles.titleArabic1}>
+                          {`${fTimeString(item?.start_time)} - ${fTimeString(item?.end_time)}`}
+                        </Text>
                       </View>
                       <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                         <Text style={printstyles.titleArabic1}>
-                          {item?.service_type} - {item?.duration}{' '}
+                          {item?.service_type_information?.name} - {item?.duration}{' '}
                         </Text>
                       </View>
                       <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                        <Text style={printstyles.titleArabic1}>{item?.appointment_status || '-'}</Text>
+                        <Text style={printstyles.titleArabic1}>{item?.appt_status_information?.name || '-'}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        {sign && item?.appt_status_information?.show_signature ? (
+                          <Image source={sign} style={{ height: 40 }} alt="attendance certificate" />
+                        ) : (
+                          ''
+                        )}
                       </View>
                     </View>
                   </View>
@@ -397,10 +412,10 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                   <Image
                     src={symbolSAR}
-                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                    style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
                   <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.recPaid || 0) || 0}</Text>
                 </View>
@@ -413,13 +428,12 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                   <Image
                     src={symbolSAR}
-                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                    style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
-                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.pendingTotal || 0) || 0}
-                  </Text>
+                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.pendingTotal || 0) || 0}</Text>
                 </View>
               </View>
             </View>
@@ -431,13 +445,12 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المستفاد من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                   <Image
                     src={symbolSAR}
-                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                    style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
-                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.availed_amt || 0) || 0}
-                  </Text>
+                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.availed_amt || 0) || 0}</Text>
                 </View>
               </View>
             </View>
@@ -449,13 +462,12 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                   <Image
                     src={symbolSAR}
-                    style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                    style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                   />
-                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.balance_amt || 0) || 0}
-                  </Text>
+                  <Text style={printstyles.titleArabic1}>{fNumber(printObj?.fCalc?.balance_amt || 0) || 0}</Text>
                 </View>
               </View>
             </View>

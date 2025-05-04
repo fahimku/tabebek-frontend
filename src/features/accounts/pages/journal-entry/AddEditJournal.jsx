@@ -10,7 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import EntryTable from './pages/EntryTable';
 // other imports
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { getSingleJournal } from './config/JournalApi';
+import { GetApprovedViewJE, getSingleJournal } from './config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import PrintComponent from 'src/components/ui/PrintComponent';
@@ -20,8 +20,8 @@ import { currentTime } from 'src/constants/helper';
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const location = useLocation();
-  const { isClone, row } = location.state || {}; // Destructure the state
+  const { state } = useLocation();
+  const { isClone, row } = state || {}; // Destructure the state
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -55,8 +55,9 @@ export default function AddEditJournal({ isAdd }) {
   });
 
   useEffect(() => {
-    if (!isAdd || isClone) {
-      dispatch(getSingleJournal({ id: id || row.id }))
+    console.log({ state, isAdd });
+    if (state?.status === 'Approved') {
+      dispatch(GetApprovedViewJE(id || row.id))
         .unwrap()
         .then(({ data: { data, success } }) => {
           if (success) {
@@ -72,8 +73,29 @@ export default function AddEditJournal({ isAdd }) {
             formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
           }
         });
+    } else {
+      if (!isAdd || isClone) {
+        console.log('sad');
+        dispatch(getSingleJournal(id || row.id))
+          .unwrap()
+          .then(({ data: { data, success } }) => {
+            if (success) {
+              formik.setFieldValue('create_date', data?.posting_date || new Date());
+              formik.setFieldValue('create_time', data?.posting_time || '');
+              formik.setFieldValue('reference_number', data?.reference_number || '');
+              formik.setFieldValue('remark', data?.remark || '');
+              formik.setFieldValue('hasDateAccess', data?.hasDateAccess || false);
+              setEditJournalData(data);
+              // setEditJournalData({
+              //   ...data,
+              //   general_ledger: data?.general_ledger?.length > 0 ? data?.general_ledger[0] : null,
+              // });
+              formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
+            }
+          });
+      }
     }
-  }, []);
+  }, [state?.status, id, row?.id, isAdd, isClone, dispatch]);
 
   useEffect(() => {
     if (isAdd)
@@ -82,6 +104,8 @@ export default function AddEditJournal({ isAdd }) {
         (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
       );
   }, [logedinBusinessunitList]);
+
+  console.log('formik.values.business_unit_id', formik.values.business_unit_id, isClone, editJournalData);
 
   return (
     <>
@@ -154,7 +178,7 @@ export default function AddEditJournal({ isAdd }) {
                 <Grid item xs={12} md={6}>
                   <TextField
                     focused
-                    label="Reference Number"
+                    label="Reference No."
                     variant="outlined"
                     required
                     InputLabelProps={{
@@ -224,7 +248,7 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12} md={6}>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
+                {/* <Grid item xs={12}>
                   <TextField
                     focused
                     label={'Remark'}
@@ -246,7 +270,7 @@ export default function AddEditJournal({ isAdd }) {
                       setIsDraft(true);
                     }}
                   />
-                </Grid>
+                </Grid> */}
               </Grid>
             </Grid>
           </Grid>

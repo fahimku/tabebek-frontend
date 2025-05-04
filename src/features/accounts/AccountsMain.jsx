@@ -65,7 +65,7 @@ const AccountsMain = () => {
         },
 
         {
-          label: 'General Lager',
+          label: 'General Ledger',
           hasPermission: services?.view,
           child: [
             {
