@@ -106,7 +106,7 @@ const InventoryDashboard = () => {
           child: [
             {
               title: t('Stock Entry'),
-              redirect: '/services/stock-transaction',
+              redirect: '/services/stock-entry',
               hasPermission: services?.view,
             },
           ],
