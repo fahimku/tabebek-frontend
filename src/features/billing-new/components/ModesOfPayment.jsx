@@ -11,11 +11,11 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
-import { handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
+import { handlePaymentGE, handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
 import { getFixedAmount } from 'src/constants/helper';
 import { useLocation } from 'react-router-dom';
 
-const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
+const ModesOfPayment = ({ tableData, viewOnly, handleAdded, parentWatch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const location = useLocation();
@@ -34,6 +34,17 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       height: '100%',
       width: '100%',
     },
+  };
+
+  const handleInvPaymentLedgerCalc = () => {
+    dispatch(
+      handlePaymentGE({
+        name: 'payment_on_inv_ledger',
+        defaultAccList:
+          parentWatch('customer_id')?.account_information ||
+          parentWatch('customer_id')?.customer_information?.account_information,
+      })
+    );
   };
 
   const handleOpen = () => {
@@ -59,9 +70,14 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
         newValue,
       })
     );
+    if (name == 'mode_of_payment') {
+      handleInvPaymentLedgerCalc();
+    }
   };
 
-  const handleMouseOut = () => {};
+  const handleMouseOut = () => {
+    handleInvPaymentLedgerCalc();
+  };
 
   const handleDelete = (index) => {
     handleAdded(true);
@@ -72,6 +88,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
         index,
       })
     );
+    handleInvPaymentLedgerCalc();
   };
 
   const tableColums = [

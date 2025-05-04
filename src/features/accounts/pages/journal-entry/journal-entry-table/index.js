@@ -164,7 +164,11 @@ const JournalEntryTable = ({
       selector: (row) => (
         <Box
           onClick={() => {
-            navigate(`/accounts/journal-entry/${row?.id}`);
+            navigate(`/accounts/journal-entry/${row?.id}`, {
+              state: {
+                status: row?.status,
+              },
+            });
             setMenu(null);
           }}
           className={'styledLink'}

@@ -46,14 +46,14 @@ const SalesReport = () => {
       end_date: getToday(),
       service_type: '',
       status: '',
-      zatca_status: ''
+      zatca_status: '',
+      section: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { reportBUList, salesReportList, reportBUCreditList, reportBUInsuranceList, footerDataInformation } = useSelector(
-    (state) => state.ReportsSlice
-  );
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { reportBUList, salesReportList, reportBUCreditList, reportBUInsuranceList, footerDataInformation } =
+    useSelector((state) => state.ReportsSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
@@ -65,7 +65,7 @@ const SalesReport = () => {
   const [selectedServiceType, setSelectedServiceType] = useState([]);
   const [data, setData] = useState(null);
 
-  console.log({ footerDataInformation5: footerDataInformation })
+  console.log({ footerDataInformation5: footerDataInformation });
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
@@ -79,7 +79,8 @@ const SalesReport = () => {
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
     service_type: watch('service_type') || '',
-    zatca_status: watch("zatca_status") || ''
+    zatca_status: watch('zatca_status') || '',
+    section: watch('section') || '',
   };
 
   const fetchList = () => {
@@ -96,6 +97,7 @@ const SalesReport = () => {
     body.end_date = eDate;
     body.service_type = watch('service_type') || '';
     body.zatca_status = watch('zatca_status') === 'All' ? '' : watch('zatca_status') || '';
+    body.section = watch('section') || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
@@ -109,8 +111,6 @@ const SalesReport = () => {
   useEffect(() => {
     dispatch(GetApptServiceType());
 
-
-
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -123,24 +123,25 @@ const SalesReport = () => {
 
           const body = {
             business_unit_id: buId,
-            credit_company_id: watch("credit_company_id") || "",
-            staff_id: watch("staff_id") || "",
-            insurance_company_id: watch("insurance_company_id") || "",
+            credit_company_id: watch('credit_company_id') || '',
+            staff_id: watch('staff_id') || '',
+            insurance_company_id: watch('insurance_company_id') || '',
             start_point: 0,
-            patient_id: watch("patient_id") || "",
+            patient_id: watch('patient_id') || '',
             limit: 10,
-            type: watch("type") || "",
+            type: watch('type') || '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
-            service_type: watch("service_type") || "",
-            status: watch("status") || "",
+            service_type: watch('service_type') || '',
+            zatca_status: watch('zatca_status') || '',
+            section: watch('section') || '',
+            status: watch('status') || '',
           };
           dispatch(GetSalesReport(body))
             .unwrap()
             .then(({ data }) => {
               setTotalRows(data?.total_rows);
               setLoading(false);
-
             });
         });
     }
@@ -199,7 +200,7 @@ const SalesReport = () => {
       try {
         const { data } = await dispatch(GetExcelSalesReport(body)).unwrap();
 
-        setData(data)
+        setData(data);
         if (data?.success && data?.data?.length) {
           allData = allData.concat(data.data); // Collect data properly
         }
@@ -208,13 +209,11 @@ const SalesReport = () => {
       }
     }
 
-
     // Process the collected data into an Excel file
     if (allData.length >= totalRows) {
       // console.log(allData?.length); // Function to handle the XLSX processing
       processExcel(allData);
     }
-
   };
 
   const processExcel = async (allData) => {
@@ -273,18 +272,223 @@ const SalesReport = () => {
     } = invSalesRptFooterCalc(footerDataInformation);
 
     flattenedArray?.push(
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Gross Amount', fNumber(totalGrossAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Discount Amount', fNumber(totalDiscAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Net Before VAT', fNumber(totalBeforeAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Vat Amount', fNumber(totalVatAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Vat Exemption Amount', fNumber(totalVatExmptAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Net Amount', fNumber(totalNetAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Cancelled Amount', fNumber(totalCancelledAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Credit Net Amount', fNumber(totalCreditNetAmt)],
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Total Amount', fNumber(totalAmt)]
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Gross Amount',
+        fNumber(totalGrossAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Discount Amount',
+        fNumber(totalDiscAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Net Before VAT',
+        fNumber(totalBeforeAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Vat Amount',
+        fNumber(totalVatAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Vat Exemption Amount',
+        fNumber(totalVatExmptAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Net Amount',
+        fNumber(totalNetAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Cancelled Amount',
+        fNumber(totalCancelledAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Credit Net Amount',
+        fNumber(totalCreditNetAmt),
+      ],
+      [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Total Amount',
+        fNumber(totalAmt),
+      ]
     );
-
-
 
     await handleDownloadXLSX(
       [
@@ -299,7 +503,7 @@ const SalesReport = () => {
           'Practitioner',
           'Service Type',
           'Invoice Type',
-          "Zatca Status",
+          'Zatca Status',
           'Cash/Insurance/Creditor',
           'Invoice No.',
           'Gross Amt.',
@@ -318,8 +522,7 @@ const SalesReport = () => {
       ],
       'SalesSummary'
     );
-  }
-
+  };
 
   const filters = (
     <Grid
@@ -374,13 +577,13 @@ const SalesReport = () => {
         /> */}
         <MultiSelectDropDown
           name="staff_id"
-          label={t("practitioner")}
-          placeholder={"select multiple practitoner"}
+          label={t('practitioner')}
+          placeholder={'select multiple practitoner'}
           hideAfter={3}
           options={doctors && doctors.length > 0 ? doctors.map(({ name }) => name) : []}
           selected={selectedStatus.map(({ name }) => name) || []}
           isOptionEqualToValue={(option, value) => option.id === value.id}
-          getOptionLabel={(option) => option || ""}
+          getOptionLabel={(option) => option || ''}
           control={control}
           onOpen={() => {
             dispatch(GetDoctorsBUApi(logedinBusinessunitList[0]?.id))
@@ -398,9 +601,9 @@ const SalesReport = () => {
 
             setSelectedStatus(selectedDoctors);
 
-            setValue("staff_id", selectedDoctorIds);
+            setValue('staff_id', selectedDoctorIds);
           }}
-          optionLabel={"name"}
+          optionLabel={'name'}
           rules={{
             required: false,
           }}
@@ -475,7 +678,7 @@ const SalesReport = () => {
         <MuiAutoComplete
           name="zatca_status"
           label={t('Zatca Status')}
-          list={["All", "Reported", "Not Reported"]}
+          list={['All', 'Reported', 'Not Reported']}
           getOptionLabel={(option) => option || ''}
           // changehandler={(newValue) => handlePaymentMode(newValue)}
           control={control}
@@ -485,7 +688,6 @@ const SalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-
         <MultiSelectDropDown
           name="service_type"
           label={t('Service Type')}
@@ -498,11 +700,13 @@ const SalesReport = () => {
           isOptionEqualToValue={(option, value) => option.id === value.id}
           getOptionLabel={(option) => option || ''}
           control={control}
-
           setSelected={(value) => {
             const updateStatus = apptServiceTypeList.filter((appt) => value?.includes(appt.name));
             setSelectedServiceType(updateStatus);
-            setValue('service_type', updateStatus?.map((item) => item.id));
+            setValue(
+              'service_type',
+              updateStatus?.map((item) => item.id)
+            );
           }}
           optionLabel={'name'}
           rules={{

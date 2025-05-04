@@ -17,18 +17,20 @@ const PaymentGeneralEntryCollapse = () => {
 
   return (
     <>
-      <AccordionStyle defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>{t('Journal Entry')}</HeadTitle>
-        </AccordionSummary>
-        <AccordionDetails>
-          {!viewOnly ? (
-            <PaymentGeneralEntryTable dataList={paymentGEList} />
-          ) : (
-            <PaymentGEView dataList={paymentGEList} />
-          )}
-        </AccordionDetails>
-      </AccordionStyle>
+      {paymentGEList?.length > 0 && (
+        <AccordionStyle defaultExpanded>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+            <HeadTitle>{t('Journal Entry')}</HeadTitle>
+          </AccordionSummary>
+          <AccordionDetails>
+            {!viewOnly ? (
+              <PaymentGeneralEntryTable dataList={paymentGEList} />
+            ) : (
+              <PaymentGEView dataList={paymentGEList} />
+            )}
+          </AccordionDetails>
+        </AccordionStyle>
+      )}
     </>
   );
 };

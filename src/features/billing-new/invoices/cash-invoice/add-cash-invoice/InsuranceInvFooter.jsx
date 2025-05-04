@@ -132,7 +132,12 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
       <Grid item xs={12} md={4} lg={5} xl={7}></Grid>
       {!viewOnly && !is_so_return && (
         <Grid item xs={12} md={8} lg={7} xl={5}>
-          <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+          <ModesOfPayment
+            tableData={splitPaymentJson}
+            viewOnly={viewOnly}
+            handleAdded={handleAdded}
+            parentWatch={watch}
+          />
         </Grid>
       )}
     </>

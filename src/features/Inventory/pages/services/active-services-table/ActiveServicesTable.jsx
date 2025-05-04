@@ -71,7 +71,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       dispatch(
         assignMultipleInventoryService({
           services: selectedRows.map(
-            ({ id, classification_id, price, discount, discount_amount, net_amount, tax_id }) => {
+            ({ id, classification_id, price, discount, discount_amount, net_amount, tax_id, discount_type = '%' }) => {
               return {
                 id,
                 classification_id,
@@ -80,6 +80,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
                 discount_amount,
                 net_amount,
                 tax_id,
+                discount_type,
               };
             }
           ),
@@ -141,7 +142,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           {'SER - ' + row?.code}
         </Link>
       ),
-      width: "10rem"
+      width: '10rem',
     },
     // {
     //   name: 'Nphies Code',
@@ -154,28 +155,28 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       sortable: false,
       omit: isShowColumn('serviceDescription'),
       selector: (row) => row?.english_description || '',
-      width: "12rem",
+      width: '12rem',
     },
     {
       name: t('service_type'),
       sortable: false,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
-      width: "10rem"
+      width: '10rem',
     },
     {
       name: t('classification'),
       sortable: false,
       omit: isShowColumn('classification'),
       selector: (row) => row?.classification_information?.name || '',
-      width: "10rem"
+      width: '10rem',
     },
     {
       name: t('sub_classification'),
       sortable: false,
       omit: isShowColumn('subClassificationInformation'),
       selector: (row) => row?.sub_classification_information?.name || '',
-      width: "11rem"
+      width: '11rem',
     },
     {
       name: t('price'),
@@ -194,7 +195,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => row?.discount_amount || '0',
-      width: "12rem"
+      width: '12rem',
     },
     {
       name: (
@@ -208,7 +209,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           </IconButton>
         </>
       ),
-      cell: (row, index) => <ActiveTableAction  index={index} selectedItem={row} />,
+      cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
@@ -221,7 +222,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
   const contextActions = useMemo(
     () => (
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        {/* <Autocomplete
+        <Autocomplete
           size="small"
           value={selectedOption}
           sx={{ width: '13rem' }}
@@ -236,9 +237,9 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           renderInput={(params) => (
             <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
           )}
-        /> */}
+        />
         <Button variant="outlined" onClick={handleDeleteAll}>
-        {t('delete_all')}
+          {t('delete_all')}
         </Button>
       </Box>
     ),

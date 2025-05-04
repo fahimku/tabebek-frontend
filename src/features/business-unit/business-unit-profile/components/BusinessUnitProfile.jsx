@@ -37,6 +37,7 @@ import UploadLogo from 'src/components/ui/UploadLogo';
 import { IconButton } from '@material-ui/core';
 import BusinessUnitMap from './business-unit-map';
 import AddIcon from '@mui/icons-material/Add';
+import { GetTaxApplied } from '../../../comapny-profile/config/CompanyProfileApi';
 
 const BusinessUnitProfile = ({ setvalue }) => {
   const dispatch = useDispatch();
@@ -78,7 +79,6 @@ const BusinessUnitProfile = ({ setvalue }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { taxAppliedList } = useSelector((state) => state.CompanyProfileSlice);
-  console.log(taxAppliedList?.data);
 
   const [open, setOpen] = useState(false);
   const [logoShow, setLogoShow] = useState(null);
@@ -86,49 +86,68 @@ const BusinessUnitProfile = ({ setvalue }) => {
   const [stampShow, setStampShow] = useState(null);
   const [logoObj, setLogoObj] = useState(null);
 
-  console.log(watch("tax_applied"))
-
   useEffect(() => {
     if (id || singleBusinessUnitData?.id) {
-      dispatch(GetSingleBusinessUnit(id || singleBusinessUnitData?.id)).then(({ payload: { data } }) => {
-        console.log(data?.tax_applied)
-        setValue('country_id', data?.country_id);
-        setValue('name', data?.organization_name);
-        setValue('other_name', data?.other_name);
-        setValue('registration_number', data?.registration_number);
-        setValue('tax_number', data?.tax_number);
-        setValue('tax_applied', taxAppliedList?.data?.filter(item => item?.id == data?.tax_applied)[0]);
-        setValue('type', data?.type);
-        setValue('cchi_number', data?.cchi_number);
-        setValue('currency', data?.currency);
-        setValue('currency_converter', data?.currency_converter);
-        setValue('email', data?.organization_email);
-        setValue('time_zone', data?.time_zone);
-        setValue('country_code', data?.country_code);
-        setValue('address', data?.address);
-        setValue('other_address', data?.other_address);
-        setValue('latitude', data?.latitude);
-        setValue('longitude', data?.longitude);
-        setValue('account_start_date', new Date(data?.account_details?.account_start_date));
-        setValue('account_closure_date', new Date(data?.account_details?.account_closure_date));
-        setValue('bank_account_title', data?.bank_details?.bank_account_title);
-        setValue('bank_account_number', data?.bank_details?.bank_account_number);
-        setValue('bank_account_iban', data?.bank_details?.bank_account_iban);
-        setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
-        setValue('bank_account_format', data?.bank_details?.bank_account_format);
-        setValue('currency_converter', '123');
-        setValue('street_name', data?.street_name);
-        setValue('building_number', data?.building_number);
-        setValue('plot_identification', data?.plot_identification);
-        setValue('sub_division_name', data?.sub_division_name);
-        setValue('city', data?.city);
-        setValue('postal_number', data?.postal_number);
-        setLogoShow(data?.logo);
-        // setStampShow(data?.stamp);
-        // setSignatureShow(data?.signature);
-        setValue('country_id', data?.country_id);
-        // console.log(JSON.parse(data?.tax_applied));
-      });
+      dispatch(GetSingleBusinessUnit(id || singleBusinessUnitData?.id))
+        .unwrap()
+        .then(({ data }) => {
+          const newObj = data;
+          setValue('country_id', data?.country_id);
+          setValue('name', data?.organization_name);
+          setValue('other_name', data?.other_name);
+          setValue('registration_number', data?.registration_number);
+          setValue('tax_number', data?.tax_number);
+          // setValue('tax_applied', taxAppliedList?.data?.filter((item) => item?.id == data?.tax_applied)[0]);
+          setValue('type', data?.type);
+          setValue('cchi_number', data?.cchi_number);
+          setValue('currency', data?.currency);
+          setValue('currency_converter', data?.currency_converter);
+          setValue('email', data?.organization_email);
+          setValue('time_zone', data?.time_zone);
+          setValue('country_code', data?.country_code);
+          setValue('address', data?.address);
+          setValue('other_address', data?.other_address);
+          setValue('latitude', data?.latitude);
+          setValue('longitude', data?.longitude);
+          setValue('account_start_date', new Date(data?.account_details?.account_start_date));
+          setValue('account_closure_date', new Date(data?.account_details?.account_closure_date));
+          setValue('bank_account_title', data?.bank_details?.bank_account_title);
+          setValue('bank_account_number', data?.bank_details?.bank_account_number);
+          setValue('bank_account_iban', data?.bank_details?.bank_account_iban);
+          setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
+          setValue('bank_account_format', data?.bank_details?.bank_account_format);
+          setValue('currency_converter', '123');
+          setValue('street_name', data?.street_name);
+          setValue('building_number', data?.building_number);
+          setValue('plot_identification', data?.plot_identification);
+          setValue('sub_division_name', data?.sub_division_name);
+          setValue('city', data?.city);
+          setValue('postal_number', data?.postal_number);
+          setLogoShow(data?.logo);
+          // setStampShow(data?.stamp);
+          // setSignatureShow(data?.signature);
+          setValue('country_id', data?.country_id);
+          // console.log(JSON.parse(data?.tax_applied));
+          dispatch(
+            GetTaxApplied({
+              start_point: 0,
+              limit: 100,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              const taxValue = data?.data?.find((i) => i?.id == newObj?.tax_applied);
+              console.log({ taxValue, sdf: data?.data });
+              setValue('tax_applied', taxValue);
+            });
+        });
+    } else {
+      dispatch(
+        GetTaxApplied({
+          start_point: 0,
+          limit: 100,
+        })
+      );
     }
   }, []);
 
@@ -288,7 +307,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   label={t('tax_applied')}
                   isRequired={true}
                   disableClearable={true}
-                  inputValue={watch("tax_applied")}
+                  inputValue={watch('tax_applied')}
                   list={taxAppliedList?.data}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   getOptionLabel={(option) => taxOption(option)}

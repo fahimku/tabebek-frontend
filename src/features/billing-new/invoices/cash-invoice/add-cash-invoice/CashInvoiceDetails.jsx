@@ -34,7 +34,7 @@ import {
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
 import { InvoiceDateTime } from '../../config/InvoiceApi';
-import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { handlePaymentGE, handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
@@ -43,6 +43,10 @@ import InvCreditFooter from './InvCreditFooter';
 import InsuranceInvFooter from './InsuranceInvFooter';
 import InvInfoModal from 'src/features/billing-new/components/InvInfoModal';
 import { v4 as uuidv4 } from 'uuid';
+import InvoiceGeneralEntryCollapse from '../invoice-general-entry/InvoiceGeneralEntryCollapse';
+import PaymentGeneralEntryCollapse from 'src/features/billing-new/payments/components/payment-general-entry/PaymentGeneralEntryCollapse';
+import { GetpaymentAccs } from 'src/features/billing-new/payments/config/BillsPaymentApi';
+import { prepareDataWithGroupTitlesAndSummary } from 'src/features/billing-new/payments/service-order-payment';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -71,10 +75,17 @@ const CashInvoiceDetails = () => {
       advance_amount: 0,
     },
   });
-  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
+  const { splitPaymentJson, paymentAccLsit, paymentGEList } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { cashInvoiceStatus, ciAdvancePaymentsList, SOInvData, selectedInvServices, isInvLoading, invFooterObj } =
-    useSelector((state) => state.CashInvoiceSlice);
+  const {
+    cashInvoiceStatus,
+    ciAdvancePaymentsList,
+    SOInvData,
+    selectedInvServices,
+    isInvLoading,
+    invFooterObj,
+    invLedger,
+  } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
@@ -88,6 +99,45 @@ const CashInvoiceDetails = () => {
     status: false,
     type: 2,
   });
+
+  const processLedgerEntries = (ledgerArr) => {
+    const ledgerEntries = [];
+    var totalDebit = 0;
+    var totalCredit = 0;
+
+    // Process ledger entries
+    dispatch(GetpaymentAccs())
+      .unwrap()
+      .then(({ data: accountData }) => {
+        if (accountData?.success) {
+          ledgerArr?.map((entry, index) => {
+            const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
+            totalDebit += entry?.debit || 0;
+            totalCredit += entry?.credit || 0;
+            ledgerEntries.push({
+              id: entry?.id,
+              ref_index: entry?.party_type === 'Customer' ? 9999 : index,
+              account_id: account,
+              debit: entry?.debit,
+              credit: entry?.credit,
+              balance: entry?.balance,
+              reference_id: entry?.reference_id,
+            });
+          }) || [];
+          var totalObj = {
+            id: '',
+            ref_index: '',
+            account_id: { value: 'Total' },
+            debit: totalDebit,
+            credit: totalCredit,
+            balance: totalDebit - totalCredit || 0,
+            reference_id: '',
+          };
+          ledgerEntries.push(totalObj);
+          dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
+        }
+      });
+  };
 
   const handleInvFromAppt = (apptId, pId) => {
     dispatch(
@@ -218,6 +268,7 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    dispatch(handlePaymentGE({ check: 'list', listArr: [] }));
     reset();
     dispatch(handleCashInvoiceStatus(true));
     dispatch(
@@ -436,6 +487,7 @@ const CashInvoiceDetails = () => {
               newArr: pArr,
             })
           );
+          processLedgerEntries(newObj?.payment_general_ledger?.ledger);
 
           // for loading advance payments
           dispatch(
@@ -588,12 +640,14 @@ const CashInvoiceDetails = () => {
               vat: item?.vat_amount,
             });
           });
+          const lgArr = prepareDataWithGroupTitlesAndSummary([newObj?.general_ledger]);
 
           dispatch(
             handleInvPkgServices({
               check: 'list',
               newList: newArr,
               newObj: fObj,
+              ledgerList: lgArr,
             })
           );
         }
@@ -619,6 +673,9 @@ const CashInvoiceDetails = () => {
       } else {
         GetSingleDrftInv(id);
       }
+    }
+    if (paymentAccLsit?.length === 0) {
+      dispatch(GetpaymentAccs());
     }
   }, [state]);
 
@@ -735,7 +792,7 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
-  console.log({ cust: SOInvData?.cusotmers });
+  // console.log({ cust: SOInvData?.cusotmers });
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
@@ -827,6 +884,18 @@ const CashInvoiceDetails = () => {
     else {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
+
+      const ledgerArr = [];
+      var lgArr = SOInvData?.general_ledger?.ledger;
+      if (invLedger?.length > 0) {
+        invLedger?.forEach((item, index) => {
+          ledgerArr.push({
+            ...item,
+            id: id && lgArr?.length > 0 ? lgArr[index]?.id : '',
+            account_id: item?.account_id?.id,
+          });
+        });
+      }
       // return;
 
       ciAdvancePaymentsList?.map((item) => {
@@ -843,6 +912,7 @@ const CashInvoiceDetails = () => {
         }
       });
 
+      var jlArr = [];
       var cashObj = '';
       var insCreditObj = '';
       var invType = '';
@@ -880,82 +950,49 @@ const CashInvoiceDetails = () => {
           amount: netAmt / SOInvData?.practitioners?.length,
         });
       });
-
-      // Process ledger entries
-      const keywordOrder = [
-        'Default Sale Account',
-        'Default Discount Account',
-        'Default Tax Account',
-        'Default Tax Exemption Account',
-        'Default Unbilled/Performa Receivable Account',
-        'Default Receivable Account',
-      ];
-      var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
-      var ledgerEntries = [];
-      var netBalance = 0;
-      const billType = watch('customer_id')?.bill_type;
-
-      const pushEntry = (entry, debit = 0, credit = 0, index) => {
-        const accountId = entry?.account_information?.id;
-        const obj = {
-          id: id ? SOInvData?.general_ledger?.ledger[index]?.id : '',
-          reference_id: '',
-          reference_section: '',
-          against_voucher_type: '',
-          against_voucher_id: '',
-          account_id: accountId,
-          debit,
-          credit,
-          balance: 0,
-          party_type: 'Customer',
-          party_id: watch('customer_id')?.customer_id,
-          description: '',
-          cost_center_id: '',
-          dimension_type: '',
-          dimension_id: '',
-        };
-
-        netBalance += Number(debit) - Number(credit);
-        obj.balance = netBalance;
-        ledgerEntries.push(obj);
-      };
-
-      keywordOrder.forEach((keyword) => {
-        customerAccs
-          .filter((entry) => entry?.keyword === keyword)
-          .forEach((entry, index) => {
-            // --- condition checks ---
-            if (entry?.keyword === 'Default Sale Account') {
-              pushEntry(entry, 0, invFooterObj?.gross_amount || 0, index);
+      if (paymentGEList?.length > 0) {
+        paymentGEList?.map((i, index) => {
+          if (i?.account_id?.value !== 'Total') {
+            var lgArr = SOInvData?.payment_general_ledger?.ledger;
+            var paryId = '';
+            var partyType = '';
+            var referenceSec = '';
+            var referenceId = '';
+            if (i?.ref_index === 9999) {
+              referenceSec = '';
+              referenceId = '';
+              partyType = 'Customer';
+              if (id) {
+                paryId = watch('customer_id')?.id || watch('customer_id')?.customer_id;
+              } else {
+                paryId = watch('customer_id')?.id || watch('customer_id')?.customer_id;
+              }
+            } else {
+              paryId = '';
+              partyType = '';
+              referenceSec = 'Mode Of Payment';
+              referenceId = i?.reference_id;
             }
-
-            if (entry?.keyword === 'Default Discount Account') {
-              pushEntry(entry, invFooterObj?.discount_amount || 0, 0, index);
-            }
-
-            if (entry?.keyword === 'Default Tax Account') {
-              pushEntry(entry, 0, invFooterObj?.vat || 0, index);
-            }
-
-            if (entry?.keyword === 'Default Tax Exemption Account' && invFooterObj?.citizen_vat_exemption > 0) {
-              pushEntry(entry, invFooterObj?.citizen_vat_exemption || 0, 0, index);
-            }
-
-            if (entry?.keyword === 'Default Receivable Account') {
-              pushEntry(entry, getFixedAmount(netAmt) || 0, 0, index);
-            }
-
-            if (entry?.keyword === 'Default Tax Account' && billType !== 'Cash') {
-              pushEntry(entry, 0, invFooterObj?.vat_on_insurance_credit_receivable || 0, index);
-            }
-
-            if (entry?.keyword === 'Default Unbilled/Performa Receivable Account' && billType !== 'Cash') {
-              pushEntry(entry, invFooterObj?.net_insurance_credit_receivable || 0, 0, index);
-            }
-          });
-      });
-
-      // console.log({ ledgerEntries });
+            jlArr.push({
+              id: id && lgArr?.length > 0 ? lgArr[index]?.id : '',
+              reference_id: referenceId, // payment method id
+              reference_section: referenceSec,
+              account_id: i?.account_id?.id,
+              debit: i?.debit,
+              credit: i?.credit,
+              balance: i?.balance,
+              party_type: partyType,
+              party_id: paryId,
+              // for now empty parameters 24-04-25
+              description: '',
+              cost_center_id: '',
+              dimension_type: '',
+              dimension_id: '',
+            });
+          }
+        });
+      }
+      // console.log({ jlArr });
       // return;
 
       const body = {
@@ -1020,7 +1057,13 @@ const CashInvoiceDetails = () => {
           //   id: id ? SOInvData?.general_ledger?.id : '',
           //   uuid: id ? SOInvData?.general_ledger?.uuid : uuidv4(),
           //   against_voucher: [],
-          //   ledger: ledgerEntries,
+          //   ledger: ledgerArr,
+          // },
+          // payment_general_ledger: {
+          //   id: id ? SOInvData?.payment_general_ledger?.id : '',
+          //   uuid: id ? SOInvData?.payment_general_ledger?.uuid : uuidv4(),
+          //   against_voucher: [],
+          //   ledger: jlArr,
           // },
         },
       };
@@ -1068,6 +1111,7 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                dispatch(handlePaymentGE({ check: 'list', listArr: [] }));
                 handleReset();
                 navigate('/billing/invoices');
               }
@@ -1216,6 +1260,12 @@ const CashInvoiceDetails = () => {
             <MuiSubmitBtn variant="contained" width="5rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
+        {/* <Grid item xs={12}>
+          <InvoiceGeneralEntryCollapse />
+        </Grid>
+        <Grid item xs={12}>
+          <PaymentGeneralEntryCollapse />
+        </Grid> */}
         <Grid item xs={12}>
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid>

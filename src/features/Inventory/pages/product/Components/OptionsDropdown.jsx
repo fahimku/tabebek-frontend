@@ -1,21 +1,161 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { useSelector, useDispatch } from 'react-redux';
-import { ImportInventoryServices } from '../../services/config/ServicesApi';
+import { useDispatch } from 'react-redux';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
-import { downloadDemo, exportProduct, importProduct } from '../configs/ProductCategoryApi';
+import { exportProduct, importProduct } from '../configs/ProductCategoryApi';
 import i18n from 'src/i18n/i18n';
 import { t } from 'i18next';
+
+const importProductHeader = [
+  'Product Type',
+  'Product SKU',
+  'Product Name',
+  'Product Other Name',
+  'Generic Name',
+  'SFDA Code',
+  'Product Category',
+  'Unit Type',
+  'Valuation Method',
+  'Taxes',
+  'Minimum Item Level',
+  'Minimum Order Level',
+  'Barcode',
+  'Inventory Item',
+  'Selling Product',
+  'Selling Price',
+  'Selling Price Include Vat',
+  'Buying Product',
+  'Buying Price',
+  'Buying Price Include Vat',
+  'POS Product',
+  'Description',
+  'Status',
+];
+
 const OptionsDropdown = ({ args }) => {
+  const dispatch = useDispatch();
+
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
   const [successData, setSuccessData] = useState({ disabled: true, data: [] });
   const [failedData, setFailedData] = useState({ disabled: true, data: [] });
 
-  const dispatch = useDispatch();
+  const handleClose = () => {
+    setSuccessData({ disabled: true, data: [] });
+    setFailedData({ disabled: true, data: [] });
+    setImportShow(false);
+  };
+
+  const handleOnUploadFile = async () => {
+    setSuccessData({ disabled: true, data: [] });
+    setFailedData({ disabled: true, data: [] });
+  };
+
+  const handleRecordsData = async (data, err) => {
+    if (err) {
+      return;
+    }
+
+    const [, ...bodyData] = data;
+    const finalObj =
+      bodyData &&
+      bodyData?.length > 0 &&
+      bodyData.map(
+        ([
+          product_type,
+          product_sku,
+          product_name,
+          other_name,
+          generic_name,
+          sfda_code,
+          category,
+          unit_type,
+          valuation_method,
+          tax_id,
+          mininum_order_level,
+          mininum_item_level,
+          barcode,
+          inventory_item,
+          selling_product,
+          selling_price,
+          selling_include_vat,
+          buying_product,
+          buying_price,
+          buying_include_vat,
+          pos_product,
+          description,
+          status,
+        ]) => {
+          return {
+            product_type,
+            product_sku,
+            product_name,
+            other_name,
+            generic_name,
+            sfda_code,
+            category,
+            unit_type,
+            valuation_method,
+            tax_id,
+            mininum_order_level,
+            mininum_item_level,
+            barcode,
+            inventory_item: inventory_item === 'Yes' ? true : false,
+            selling_product: selling_product === 'Yes' ? true : false,
+            selling_price,
+            selling_include_vat: selling_include_vat === 'Yes' ? true : false,
+            buying_product: buying_product === 'Yes' ? true : false,
+            buying_price,
+            buying_include_vat: buying_include_vat === 'Yes' ? true : false,
+            pos_product: pos_product === 'Yes' ? true : false,
+            description,
+            status,
+          };
+        }
+      );
+    // console.log({ finalObj });
+    // return;
+
+    dispatch(importProduct(finalObj)).then(({ payload: { data } }) => {
+      if (data.success) {
+        if (data?.success_data.length > 0) {
+          setSuccessData(() => {
+            return {
+              disabled: false,
+              data: data?.success_data?.map(
+                ({ product_type, product_sku, product_name, product_other_name, message }) => [
+                  product_type,
+                  product_sku,
+                  product_name,
+                  product_other_name,
+                  message,
+                ]
+              ),
+            };
+          });
+        }
+        if (data?.error_data.length > 0) {
+          setFailedData(() => {
+            return {
+              disabled: false,
+              data: data?.error_data?.map(
+                ({ product_type, product_sku, product_name, product_other_name, message }) => [
+                  product_type,
+                  product_sku,
+                  product_name,
+                  product_other_name,
+                  message,
+                ]
+              ),
+            };
+          });
+        }
+      }
+    });
+  };
 
   return (
     <>
@@ -93,156 +233,16 @@ const OptionsDropdown = ({ args }) => {
         <ImportFileModel
           downloadFileName={'ProductList'}
           successData={successData}
-          failedFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
-          successFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
+          failedFileHeaderArr={importProductHeader}
+          successFileHeaderArr={importProductHeader}
           failedData={failedData}
-          fileHeaderArr={[
-            'Product Type',
-            'Product SKU',
-            'Product Name',
-            'Product Other Name',
-            'Generic Name',
-            'SFDA Code',
-            'Product Category',
-            'Unit Type',
-            'Valuation Method',
-            'Taxes',
-            'Minimum Item Level',
-            'Minimum Order Level',
-            'Quantity',
-            'Barcode',
-            'Inventory Item',
-            'Selling Price',
-            'Sales Account',
-            'Selling Price Include Vat',
-            'Buying Price',
-            'Puchase Account',
-            'Buying Price Include Vat',
-            'POS Product',
-            'Description',
-            'Status',
-          ]}
+          fileHeaderArr={importProductHeader}
           open={importShow}
-          close={() => {
-            setSuccessData({ disabled: true, data: [] });
-            setFailedData({ disabled: true, data: [] });
-            setImportShow(false);
-          }}
+          close={() => handleClose()}
           name="products"
           type="inventory_product"
-          onFileUpload={() => {
-            setSuccessData({ disabled: true, data: [] });
-            setFailedData({ disabled: true, data: [] });
-          }}
-          getRecords={(data, err) => {
-            if (err) {
-              return;
-            }
-
-            const [, ...bodyData] = data;
-            const finalObj =
-              bodyData &&
-              bodyData?.length > 0 &&
-              bodyData.map(
-                ([
-                  product_type,
-                  product_sku,
-                  product_name,
-                  other_name,
-                  generic_name,
-                  sfda_code,
-                  category,
-                  unit_type,
-                  valuation_method,
-                  tax_id,
-                  mininum_order_level,
-                  mininum_item_level,
-                  barcode,
-                  inventory_item,
-                  selling_price,
-                  seles_account,
-                  selling_include_vat,
-                  buying_price,
-                  purchase_account,
-                  buying_include_vat,
-                  pos_product,
-                  description,
-                  status,
-
-                  selling_product,
-                  cogs_account,
-                  buying_product,
-                  barcode_image,
-                ]) => {
-                  return {
-                    product_type,
-                    product_sku,
-                    product_name,
-                    other_name,
-                    generic_name,
-                    sfda_code,
-                    category,
-                    unit_type,
-                    valuation_method,
-                    tax_id,
-                    mininum_order_level,
-                    mininum_item_level,
-                    barcode,
-                    inventory_item,
-                    selling_price,
-                    seles_account,
-                    selling_include_vat,
-                    buying_price,
-                    purchase_account,
-                    buying_include_vat,
-                    pos_product,
-                    description,
-                    status,
-
-                    selling_product,
-                    cogs_account,
-                    buying_product,
-                    barcode_image,
-                  };
-                }
-              );
-
-            dispatch(importProduct(finalObj)).then(({ payload: { data } }) => {
-              if (data.success) {
-                if (data?.success_data.length > 0) {
-                  setSuccessData(() => {
-                    return {
-                      disabled: false,
-                      data: data?.success_data?.map(
-                        ({ nphies_code, english_description, arabic_description, message }) => [
-                          nphies_code,
-                          english_description,
-                          arabic_description,
-                          message,
-                        ]
-                      ),
-                    };
-                  });
-                  dispatch(GetClassifications());
-                }
-                if (data?.error_data.length > 0) {
-                  setFailedData(() => {
-                    return {
-                      disabled: false,
-                      data: data?.error_data?.map(
-                        ({ nphies_code, english_description, arabic_description, message }) => [
-                          nphies_code,
-                          english_description,
-                          arabic_description,
-                          message,
-                        ]
-                      ),
-                    };
-                  });
-                }
-              }
-            });
-          }}
+          onFileUpload={() => handleOnUploadFile()}
+          getRecords={(data, err) => handleRecordsData(data, err)}
         />
       )}
     </>

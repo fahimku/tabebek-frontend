@@ -7,8 +7,23 @@ const JournalLedgerSlice = createSlice({
     vendorsList: [],
     journalLedgerList: [],
     JLView: [],
+    jLFilters: {
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      account_id: '',
+      transaction_number: '',
+      party_type: '',
+      party_id: '',
+      business_unit_id: null,
+      status: '',
+    },
   },
   reducers: {
+    handleFilters(state, { payload }) {
+      // state.journalListFilters[payload.check] = payload.value;
+      state.jLFilters = payload;
+    },
     handleJLNestedData: (state, { payload }) => {
       if (payload?.check === 'newData') {
         var fIndex = state.journalLedgerList?.findIndex((item) => item?.id === payload?.id);
@@ -47,6 +62,6 @@ const JournalLedgerSlice = createSlice({
   },
 });
 
-export const { handleJLNestedData } = JournalLedgerSlice.actions;
+export const { handleFilters, handleJLNestedData } = JournalLedgerSlice.actions;
 
 export default JournalLedgerSlice.reducer;

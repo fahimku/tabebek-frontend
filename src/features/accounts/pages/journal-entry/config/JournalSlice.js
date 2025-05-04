@@ -63,6 +63,11 @@ const JournalSlice = createSlice({
         state.editJournalData = data?.data;
       }
     },
+    ['journal/GetApprovedViewJE/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.editJournalData = data?.data;
+      }
+    },
     ['journal/getAllCostCenter/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.costCenterList = data?.data;

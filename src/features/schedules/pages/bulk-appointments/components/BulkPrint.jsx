@@ -177,8 +177,6 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
     } else dAmt = dPercentAmt;
   }
 
-  console.log({ primaryDoctor });
-
   return (
     <Document>
       <Page style={styles.page}>
@@ -434,17 +432,14 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
 
           <View style={styles.tableBody}>
             {bulkData?.bulkApppoinent?.map((item, index) => {
-              console.log({ item });
               var sign = null;
               item?.attendance_template?.content?.sections?.map((i) => {
                 i?.questionsContent?.map((j) => {
-                  console.log(j?.qType, j?.signatureType);
                   if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
                     sign = j?.questionAns;
                   }
                 });
               });
-              // console.log(sign);
               return (
                 <View style={styles.tableRow} key={item.id}>
                   <View style={[styles.tableCell_1, styles.tableBorder]}>

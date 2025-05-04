@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashItemsCalculation, invoiceCreditItemsCalc, invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
+import { cashInvGE, creditInvGE, insuranceInvGE } from '../utils';
 
 const CashInvoiceSlice = createSlice({
   name: 'cashInvoice',
@@ -21,6 +22,7 @@ const CashInvoiceSlice = createSlice({
     invZatcaArr: [],
     invLinkedTrancObj: null,
     invCustomers: [],
+    invLedger: [],
   },
   reducers: {
     emptyInvLogs: (state, { payload }) => {
@@ -112,6 +114,8 @@ const CashInvoiceSlice = createSlice({
           const { newArr, footerObj } = cashItemsCalculation(arr, payload?.type);
           state.selectedInvServices = newArr;
           state.invFooterObj = footerObj;
+          const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
+          state.invLedger = ledgerEntries;
         } else if (payload?.billType === 'Credit') {
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
@@ -135,14 +139,13 @@ const CashInvoiceSlice = createSlice({
 
           coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
-          state.selectedInvServices = newArr;
-          console.log({
-            totalCreditReceivable,
-            totalCreditReceivableVat,
-            totalCreditVatExmpt,
-          });
+          // console.log({
+          //   totalCreditReceivable,
+          //   totalCreditReceivableVat,
+          //   totalCreditVatExmpt,
+          // });
 
-          state.invFooterObj = {
+          const footerObj = {
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
             discount_amount: totalDiscountAmount,
@@ -161,6 +164,10 @@ const CashInvoiceSlice = createSlice({
             citizen_vat_exemption_insurance_credit_receivable: totalCreditVatExmpt,
             net_insurance_credit_receivable: net_credit_receivable,
           };
+          state.invFooterObj = footerObj;
+          state.selectedInvServices = newArr;
+          const { ledgerEntries } = creditInvGE(state.SOInvData?.cusotmers, footerObj);
+          state.invLedger = ledgerEntries;
         } else if (payload?.billType === 'Insurance') {
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
@@ -196,13 +203,12 @@ const CashInvoiceSlice = createSlice({
 
           coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
-          state.selectedInvServices = newArr;
           // console.log({
           //   totalPatientShare,
           //   totalPatientVat,
           //   totalVatExmpt,
           // });
-          state.invFooterObj = {
+          const footerObj = {
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
             discount_amount: totalDiscountAmount,
@@ -221,6 +227,10 @@ const CashInvoiceSlice = createSlice({
             citizen_vat_exemption_insurance_credit_receivable: 0,
             net_insurance_credit_receivable: netInsReceivable,
           };
+          state.invFooterObj = footerObj;
+          state.selectedInvServices = newArr;
+          const { ledgerEntries } = insuranceInvGE(state.SOInvData?.cusotmers, footerObj);
+          state.invLedger = ledgerEntries;
         }
         // console.log(newArr, footerObj, current(state?.selectedInvServices));
       } else if (payload?.check === 'remove') {
@@ -234,6 +244,7 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'list') {
         state.selectedInvServices = payload?.newList;
         state.invFooterObj = payload?.newObj;
+        state.invLedger = payload?.ledgerList || [];
       } else if (payload?.check === 'onlyList') {
         state.selectedInvServices = payload?.newList;
       }

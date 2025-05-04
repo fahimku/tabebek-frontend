@@ -29,8 +29,9 @@ const PatientFilesTable = ({
   fetchList,
 }) => {
   const UserStatus = ({ info }) => {
-    const status = info?.patient_settings !== null ? info?.patient_settings?.in_active ? "In Active" : "Active" : "Active"
-    console.log({ status: info?.patient_settings?.in_active })
+    const status =
+      info?.patient_settings !== null ? (info?.patient_settings?.in_active ? 'In Active' : 'Active') : 'Active';
+    console.log({ status: info?.patient_settings?.in_active });
     var color = '';
     var bgColor = '';
     if (status === 'Active') {
@@ -59,7 +60,7 @@ const PatientFilesTable = ({
     'Religion',
     'Profession',
     'Language',
-    "File Merge",
+    'File Merge',
     'Marital status',
   ]);
 
@@ -71,7 +72,6 @@ const PatientFilesTable = ({
       //   })
       // );
       if (!row?.merge_file_status) {
-
         navigate(`update/${row?.id}`);
       }
     };
@@ -92,15 +92,18 @@ const PatientFilesTable = ({
           placement="left"
           title={`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`}
         >
-          <span>{`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''
-            }`}</span>
+          <span>{`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${
+            row?.family_name || ''
+          }`}</span>
         </Tooltip>
       </Typography>
     );
-    return <Box sx={{ display: "flex", width: "100%", alignItems: "center", gap: 1 }}>
-      <CustomTableCell value={name} />
-      <PatientCompleteProfileRange row={row} />
-    </Box>;
+    return (
+      <Box sx={{ display: 'flex', width: '100%', alignItems: 'center', gap: 1 }}>
+        <CustomTableCell value={name} />
+        <PatientCompleteProfileRange row={row} />
+      </Box>
+    );
   };
 
   const tableColums = [
@@ -113,7 +116,6 @@ const PatientFilesTable = ({
       selector: (row) => {
         `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
       },
-
     },
     {
       name: 'First Name',
@@ -121,7 +123,7 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.first_name || '-',
-      width: "10rem",
+      width: '10rem',
     },
     {
       name: 'Last Name',
@@ -129,7 +131,7 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.family_name || '-',
-      width: "10rem",
+      width: '10rem',
     },
     {
       name: 'Iqama / ID',
@@ -138,7 +140,7 @@ const PatientFilesTable = ({
       grow: 1,
       cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
       selector: (row) => row?.iqama_id_no || '-',
-      width: "10rem"
+      width: '10rem',
     },
     {
       name: 'Gender',
@@ -146,9 +148,14 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.gender || '-',
-      width: "9rem"
+      width: '9rem',
     },
-
+    {
+      name: 'Nationality',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.nationality || '',
+    },
     {
       name: 'Phone',
       sortable: false,
@@ -160,7 +167,7 @@ const PatientFilesTable = ({
         />
       ),
       selector: (row) => row?.phone || '-',
-      width: "9rem"
+      width: '9rem',
     },
     {
       name: 'Email',
@@ -173,7 +180,7 @@ const PatientFilesTable = ({
         />
       ),
       selector: (row) => row?.email || '-',
-      width: "13rem",
+      width: '13rem',
     },
     {
       name: 'Date of birth',
@@ -181,7 +188,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.date_of_birth || '-',
-      width: "13rem"
+      width: '13rem',
     },
     {
       name: 'Bill type',
@@ -202,7 +209,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '9rem',
       selector: (row) => row?.creditor_company || '-',
-      width: "12rem",
+      width: '12rem',
     },
     {
       name: 'Registration Date',
@@ -210,7 +217,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '9rem',
       selector: (row) => moment(row?.registration_date).format('DD-MM-YYYY') || '-',
-      width: "13rem",
+      width: '13rem',
     },
     {
       name: 'Referred By',
@@ -218,27 +225,27 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.referred_by || '-',
-      width: "12rem"
+      width: '12rem',
     },
     {
       name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => <UserStatus info={row} />,
-      width: "15rem"
+      width: '15rem',
     },
     {
-      name: "File Merge",
+      name: 'File Merge',
       sortable: false,
       omit: false,
-      selector: row => row?.merge_file_status ? "Yes" : "No"
+      selector: (row) => (row?.merge_file_status ? 'Yes' : 'No'),
     },
     {
       name: 'Location',
       sortable: false,
       omit: false,
       selector: (row) => row?.location || '-',
-      width: "12rem"
+      width: '12rem',
     },
     {
       name: 'Blood group',
@@ -246,7 +253,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.blood_group || '-',
-      width: "13rem"
+      width: '13rem',
     },
     {
       name: 'Religion',
@@ -260,7 +267,7 @@ const PatientFilesTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.profession} />,
       selector: (row) => row?.profession || '-',
-      width: "12rem"
+      width: '12rem',
     },
     {
       name: 'Language',
