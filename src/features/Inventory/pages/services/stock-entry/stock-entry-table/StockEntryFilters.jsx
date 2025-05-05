@@ -52,7 +52,7 @@ const StockEntryFilters = ({ control, watch, setValue }) => {
       <Grid item xs={12} sx={6} md={6} lg={3}>
         <MuiAutoComplete
           label={t('Status')}
-          name="entry_status"
+          name="status"
           placeholder="Choose"
           disableClearable={true}
           isOptionEqualToValue={(option, value) => option === value}

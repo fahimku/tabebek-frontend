@@ -63,7 +63,7 @@ const StockEntryMain = () => {
       order_by_type: 'desc',
       source_warehouse_id: '',
       target_warehouse_id: '',
-      status: '',
+      status: data?.status || "",
     };
     dispatch(handleFilters(data));
     dispatch(getAllStocks(body))
@@ -82,7 +82,7 @@ const StockEntryMain = () => {
     fetchList(stockListFilters);
   }, []);
 
-  const handleJEFilters = (data) => {
+  const handleJEFilters = (data) => {    
     fetchList({ ...data, start_point: stockListFilters?.start_point, limit: stockListFilters?.limit });
   };
 

@@ -37,7 +37,7 @@ export default function AddEditStock({ isAdd }) {
     // create_time: Yup.string().matches(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)'),
     create_time: Yup.string(),
     business_unit_id: Yup.object(),
-    default_target_warehouse: Yup.object().required('Target Warehouse is required'),
+    // default_target_warehouse: Yup.object().required('Target Warehouse is required'),
     // reference_number: Yup.string().required('Reference Number is required'),
     // remark: Yup.string(),
     // comment: Yup.string(),
@@ -303,10 +303,10 @@ export default function AddEditStock({ isAdd }) {
                         InputLabelProps={{
                           shrink: true,
                         }}
-                        required
-                        error={
-                          formik.touched.default_target_warehouse && Boolean(formik.errors.default_target_warehouse)
-                        }
+                        // required
+                        // error={
+                        //   formik.touched.default_target_warehouse && Boolean(formik.errors.default_target_warehouse)
+                        // }
                       />
                     )}
                   />
