@@ -288,7 +288,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             ledger: stockLedgerArr,
           },
         };
-        console.log(obj, 'obj');
+        // console.log(obj, 'obj');
         // return;
 
         dispatch(!isAdd && id ? updateStock(obj) : addStock(obj))
@@ -335,6 +335,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         costCenter: null,
         dimensionType: 'none',
         dimensions: null,
+        itemCode: null,
+        unit_of_measure: null,
       },
     ]);
     setIsDraft(true);
@@ -602,8 +604,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     }
   };
 
-  console.log(formik.values, 'formik');
-  console.log(editStockData,"editStockData");
+  console.log(formik.touched, 'formik');
+  // console.log(editStockData,"editStockData");
   
 
   return (
