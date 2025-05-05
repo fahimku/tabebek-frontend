@@ -15,6 +15,9 @@ const PaymentGeneralEntryCollapse = () => {
   const { paymentGEList } = useSelector((state) => state.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
+  console.log(paymentGEList,"paymentGEList");
+  
+
   return (
     <>
       <AccordionStyle defaultExpanded>

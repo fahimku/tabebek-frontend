@@ -57,7 +57,7 @@ export default function AddEditStock({ isAdd }) {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      console.log(values,"values"); 
+      // console.log(values,"values"); 
     },
   });
 
@@ -108,7 +108,7 @@ export default function AddEditStock({ isAdd }) {
       <TitleWrapper>
         <GoBack to="/services/stock-entry" />
         <HeadTitle>{t(id ? 'update_stock_entry' : 'add_stock_entry')}</HeadTitle>
-        <Stack direction="row" justifyContent="center" spacing={1.5}>
+        {/* <Stack direction="row" justifyContent="center" spacing={1.5}>
           <IconButton
             onClick={() => setOpenPrint(true)}
             disabled={!editStockData}
@@ -129,7 +129,7 @@ export default function AddEditStock({ isAdd }) {
             }}
             child={<ApprovedPrint invoice={editStockData} userName={userData?.name} />}
           />
-        )}
+        )} */}
       </TitleWrapper>
 
       <Box sx={boxWrapper}>

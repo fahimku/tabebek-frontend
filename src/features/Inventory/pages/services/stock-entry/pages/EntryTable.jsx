@@ -188,35 +188,85 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         var date = formikMain.values.create_date ? moment(formikMain.values.create_date).format('DD-MM-YYYY') : '';
         var itemBalance = 0;
         var itemQuantity = 0;
-        var itemBalance = 0;
+        
         //GeneralLedgerArr
-        var generalLedgerArr = values?.rows?.map((itm, rIndex) => {
-          var lgArr = editStockData?.general_ledger?.ledger;
-          if (Number(itm?.debit) > 0) {
-            itemBalance += Number(itm?.debit);
+        // var generalLedgerArr = values?.rows?.map((itm, rIndex) => {
+        //   var lgArr = editStockData?.general_ledger?.ledger;
+        //   // if (Number(itm?.debit) > 0) {
+        //   //   itemBalance += Number(itm?.debit);
+        //   // }
+        //   // if (Number(itm?.credit) > 0) {
+        //   //   itemBalance -= Number(itm?.credit);
+        //   // }
+        //   return {
+        //     id: !isAdd && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
+        //     reference_id: '',
+        //     reference_section: '',
+        //     against_voucher_type: '',
+        //     against_voucher_id: '',
+        //     account_id: formikMain.values?.default_target_warehouse?.account_id || "",
+        //     warehouse_id: formikMain.values?.default_target_warehouse?.id || "",
+        //     debit: Number(itm?.debit || 0),
+        //     credit: Number(itm?.credit || 0),
+        //     balance: itemBalance,
+        //     description: "",
+        //     party_type: "",
+        //     party_id: "",
+        //     cost_center_id: "",
+        //     dimension_type: "",
+        //     dimension_id: "",
+        //   };
+        // });
+
+        const generalLedgerArr = [];
+
+        values?.rows?.forEach((row) => {
+          const qty = Number(row.quantity || 0);
+          const rate = Number(row.basic_rate || 0);
+          const total = qty * rate;
+          const accountId = row?.target_warehouse_id?.account_id;
+
+          if (accountId && total > 0) {
+            // Debit Entry
+            generalLedgerArr.push({
+              id: '',
+              reference_id: '',
+              reference_section: '',
+              against_voucher_type: '',
+              against_voucher_id: '',
+              account_id: accountId,
+              debit: total,
+              credit: 0,
+              balance: total,
+              party_type: '',
+              party_id: '',
+              description: row.description || '',
+              cost_center_id: '',
+              dimension_type: row.dimensionType || '',
+              dimension_id: row.dimensions || '',
+            });
+
+            // Credit Entry
+            generalLedgerArr.push({
+              id: '',
+              reference_id: '',
+              reference_section: '',
+              against_voucher_type: '',
+              against_voucher_id: '',
+              account_id: accountId,
+              debit: 0,
+              credit: total,
+              balance: 0,
+              party_type: '',
+              party_id: '',
+              description: row.description || '',
+              cost_center_id: '',
+              dimension_type: row.dimensionType || '',
+              dimension_id: row.dimensions || '',
+            });
           }
-          if (Number(itm?.credit) > 0) {
-            itemBalance -= Number(itm?.credit);
-          }
-          return {
-            id: !isAdd && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
-            reference_id: '',
-            reference_section: '',
-            against_voucher_type: '',
-            against_voucher_id: '',
-            account_id: formikMain.values?.default_target_warehouse?.account_id || "",
-            warehouse_id: formikMain.values?.default_target_warehouse?.id || "",
-            debit: Number(itm?.debit || 0),
-            credit: Number(itm?.credit || 0),
-            balance: itemBalance,
-            description: itm?.description || '',
-            party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
-            party_id: itm?.party?.id || '',
-            cost_center_id: itm?.costCenter?.id || '',
-            dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
-            dimension_id: itm?.dimensions?.id || '',
-          };
         });
+
         //stockLedgerArr
         var stockLedgerArr = values?.rows?.map((itm, rIndex) => {
           return {
@@ -1012,10 +1062,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 //   parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
                                                 // []
                                               }
-                                              getOptionLabel={(option) => {
+                                              getOptionLabel={(option) => 
                                                 `${option?.unit_type_id} - ${option?.unit_type}`
-                                              }
-                                                
                                               }
                                               disabled={row.itemCode ? false : true}
                                               // disabled={
