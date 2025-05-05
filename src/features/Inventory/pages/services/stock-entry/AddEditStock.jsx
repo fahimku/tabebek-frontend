@@ -58,7 +58,7 @@ export default function AddEditStock({ isAdd }) {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      console.log(values, 'values');
+      // console.log(values, 'values');
     },
   });
 
@@ -82,6 +82,7 @@ export default function AddEditStock({ isAdd }) {
             formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
             formik.setFieldValue('stock_entry_type', data?.stock_type || '');
             formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
+            formik.setFieldValue('target_warehouse_id', data?.target_warehouse_id || null);
           }
         });
     } else {
@@ -99,6 +100,7 @@ export default function AddEditStock({ isAdd }) {
               formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
               formik.setFieldValue('stock_entry_type', data?.stock_type || '');
               formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
+              formik.setFieldValue('target_warehouse_id', data?.target_warehouse_id || null);
             }
           });
       }
