@@ -271,7 +271,7 @@ const VitalSign = ({ setIsDraft, disabledStatus }) => {
               >
                 o
               </span>
-              F
+              C
             </MuiTextField>
           </Grid>
           <Grid item xs={6} sm={4} md={3}>
@@ -287,7 +287,7 @@ const VitalSign = ({ setIsDraft, disabledStatus }) => {
                 calculateBmi(newValue, vital_sign.weight);
               }}
             >
-              feet
+              cm
             </MuiTextField>
           </Grid>
           <Grid item xs={6} sm={4} md={3}>

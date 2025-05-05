@@ -91,6 +91,7 @@ export default function AddEditStock({ isAdd }) {
           .unwrap()
           .then(({ data: { data, success } }) => {
             if (success) {
+              const pData = data;
               formik.setFieldValue('create_date', data?.posting_date || new Date());
               formik.setFieldValue('create_time', data?.posting_time || '');
               formik.setFieldValue('reference_number', data?.reference_number || '');
@@ -99,8 +100,17 @@ export default function AddEditStock({ isAdd }) {
               setEditStockData(data);
               formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
               formik.setFieldValue('stock_entry_type', data?.stock_type || '');
-              formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
               formik.setFieldValue('target_warehouse_id', data?.target_warehouse_id || null);
+
+              dispatch(getBranchWarehouse(data?.business_unit_id))
+                .unwrap()
+                .then(({ data: { data, success } }) => {
+                  if (success) {
+                    const findOne = data?.find((item) => item?.id === pData?.target_warehouse_information?.id);
+                    console.log({ findOne, data });
+                    formik.setFieldValue('default_target_warehouse', findOne || null);
+                  }
+                });
             }
           });
       }
@@ -108,18 +118,19 @@ export default function AddEditStock({ isAdd }) {
   }, [state?.status, id, row?.id, isAdd, isClone, dispatch]);
 
   useEffect(() => {
-    if (isAdd)
+    if (isAdd) {
       formik.setFieldValue(
         'business_unit_id',
         (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
       );
-    if (logedinBusinessunitList && logedinBusinessunitList.length > 0) {
-      dispatch(getBranchWarehouse(logedinBusinessunitList[0]?.id))
-        .unwrap()
-        .then(({ data: { data, success } }) => {
-          if (success) {
-          }
-        });
+      if (logedinBusinessunitList && logedinBusinessunitList.length > 0) {
+        dispatch(getBranchWarehouse(logedinBusinessunitList[0]?.id))
+          .unwrap()
+          .then(({ data: { data, success } }) => {
+            if (success) {
+            }
+          });
+      }
     }
   }, [logedinBusinessunitList]);
 
