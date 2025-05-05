@@ -18,6 +18,7 @@ const JournalLedgerSlice = createSlice({
       business_unit_id: null,
       status: '',
     },
+    data: {},
   },
   reducers: {
     handleFilters(state, { payload }) {
@@ -38,6 +39,13 @@ const JournalLedgerSlice = createSlice({
         //   state.journalLedgerList[fIndex].data = payload?.newValue;
         // }
       }
+    },
+    appendNestedData: (state, action) => {
+      const { parentId, rows } = action.payload;
+      if (!state.data[parentId]) {
+        state.data[parentId] = [];
+      }
+      state.data[parentId] = [...state.data[parentId], ...rows];
     },
   },
   extraReducers: {
@@ -62,6 +70,6 @@ const JournalLedgerSlice = createSlice({
   },
 });
 
-export const { handleFilters, handleJLNestedData } = JournalLedgerSlice.actions;
+export const { handleFilters, handleJLNestedData, appendNestedData } = JournalLedgerSlice.actions;
 
 export default JournalLedgerSlice.reducer;
