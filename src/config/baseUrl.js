@@ -51,7 +51,7 @@ const dynamicEnvs = {
   },
 };
 
-const currentHost = 'demopanel.tabebek.info';
+const currentHost = 'demo.tabebek.info';
 // const currentHost = window.location.hostname;
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info/apiV1/',
