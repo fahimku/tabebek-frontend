@@ -180,7 +180,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      // console.log(values, 'form');
+      console.log(values, 'values');
 
       // if (Number(values.totalCredit) !== Number(values.totalDebit)) {
       //   return toast.warning("Credit and Debit aren't equal!");
@@ -204,7 +204,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             reference_section: '',
             against_voucher_type: '',
             against_voucher_id: '',
-            account_id: formikMain.values?.default_target_warehouse?.account_id || '',
+            // account_id: formikMain.values?.default_target_warehouse?.account_id || '',
+            account_id: itm?.target_warehouse_id?.account_id || '',
             warehouse_id: itm?.target_warehouse_id?.id || '',
             debit: 0,
             credit: 0,
@@ -227,7 +228,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             reference_section: '',
             against_voucher_type: '',
             against_voucher_id: '',
-            account_id: dAcc?.account_id || '',
+            // account_id: dAcc?.account_id || '',
+            account_id: itm?.target_warehouse_id?.account_id || '',
             warehouse_id: itm?.target_warehouse_id?.id || '',
             debit: 0,
             credit: 0,
@@ -277,7 +279,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           // credit: values.totalDebit || 0,
           // difference: 0,
           comment: values.comment || '',
-          // activity_log: '',
+          activity_log: '',
           status: isDraft ? 'Draft' : 'Approved',
           general_ledger: {
             id: !isAdd && id && editStockData?.general_ledger ? editStockData?.general_ledger?.id : '',
@@ -290,7 +292,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             ledger: stockLedgerArr,
           },
         };
-        // console.log(obj, 'obj');
+        console.log(obj, 'obj');
         // return;
 
         dispatch(!isAdd && id ? updateStock(obj) : addStock(obj))
@@ -425,9 +427,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
       if (editStockData !== null) {
         const partyTypes = [];
         const dimensionTypes = [];
-        const rows = [];
-        var glArr = editStockData?.general_ledger?.ledger;
-        var stockArr = editStockData?.stock_ledger?.ledger;
+        // const rows = [];
+        // var glArr = editStockData?.general_ledger?.ledger;
+        // var stockArr = editStockData?.stock_ledger?.ledger;
 
         // if (glArr && glArr.length > 0) {
         //   for (let i = 0; i < glArr.length; i++) {
@@ -456,35 +458,82 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         //   }
         // }
 
-        if (stockArr && stockArr.length > 0) {
-          for (let i = 0; i < stockArr.length; i++) {
-            const val = stockArr[i];
+        // if (stockArr && stockArr.length > 0) {
+        //   for (let i = 0; i < stockArr.length; i++) {
+        //     const val = stockArr[i];
 
-            const row = {
-              account: val.account_information,
-              debit: val.debit === 0 ? '' : `${val.debit}`,
-              credit: val.credit === 0 ? '' : `${val.credit}`,
-              description: val.description || '',
-              partyType: val.party_type || 'none',
-              party: val.party_type_information || null,
-              costCenter: val.cost_center_information || null,
-              dimensionType: val.dimension_type || 'none',
-              dimensions: val?.dimension_information || null,
-              target_warehouse_id: val?.target_warehouse_information || null,
-              quantity: val?.quantity.toString() || null,
-              basic_rate: val?.incoming_rate.toString() || null,
-              itemCode: val?.reference_section_information || null,
-              unit_of_measure: {
-                unit_type: val?.unit_of_measure_infromation?.representation,
-                unit_type_id: val?.unit_of_measure_infromation?.id,
-              },
-            };
+        //     const row = {
+        //       account: val.account_information,
+        //       debit: val.debit === 0 ? '' : `${val.debit}`,
+        //       credit: val.credit === 0 ? '' : `${val.credit}`,
+        //       description: val.description || '',
+        //       partyType: val.party_type || 'none',
+        //       party: val.party_type_information || null,
+        //       costCenter: val.cost_center_information || null,
+        //       dimensionType: val.dimension_type || 'none',
+        //       dimensions: val?.dimension_information || null,
+        //       target_warehouse_id: val?.target_warehouse_information || null,
+        //       quantity: val?.quantity.toString() || null,
+        //       basic_rate: val?.incoming_rate.toString() || null,
+        //       itemCode: val?.reference_section_information || null,
+        //       unit_of_measure: {
+        //         unit_type: val?.unit_of_measure_infromation?.representation,
+        //         unit_type_id: val?.unit_of_measure_infromation?.id,
+        //       },
+        //     };
 
-            partyTypes.push(val.party_type);
-            dimensionTypes.push(val.dimension_type);
-            rows.push(row);
-          }
-        }
+        //     partyTypes.push(val.party_type);
+        //     dimensionTypes.push(val.dimension_type);
+        //     rows.push(row);
+        //   }
+        // }
+
+        const glArr = editStockData?.general_ledger?.ledger || [];
+        const stockArr = editStockData?.stock_ledger?.ledger || [];
+
+        const rows = [];
+
+        stockArr.forEach(stock => {
+          const glEntry = glArr.find(
+            gl => gl.description === stock.description && gl.debit > 0 
+          );
+
+          const accountInformation = glEntry?.account_information || null;
+          const accountId = glEntry?.account_id || null;
+
+          const targetWarehouse = stock.target_warehouse_information
+            ? {
+                ...stock.target_warehouse_information,
+                account_id: accountId,
+                account_information: accountInformation,
+              }
+            : null;
+
+          const row = {
+            account: accountInformation,
+            target_warehouse_id: targetWarehouse,
+            itemCode: stock.reference_section_information || null,
+            quantity: stock.quantity?.toString() || '',
+            basic_rate: stock.incoming_rate?.toString() || '',
+            credit: '',
+            debit: '',
+            balance: '',
+            description: stock.description || '',
+            partyType: stock.party_type || 'none',
+            party: stock.party_type_information || null,
+            costCenter: stock.cost_center_information || null,
+            dimensionType: stock.dimension_type || 'none',
+            dimensions: stock.dimension_information || null,
+            unit_of_measure: {
+              unit_type: stock.unit_of_measure_infromation?.representation,
+              unit_type_id: stock.unit_of_measure_infromation?.id,
+              price: stock.incoming_rate || null,
+              number: stock.conversion || 1,
+            }
+          };
+
+          rows.push(row);
+        });
 
         formik.setFieldValue('rows', rows);
 
@@ -564,7 +613,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     }
   };
 
-  // console.log(formik.values, 'formik');
+  console.log(formik.values, 'formik');
+  console.log(editStockData,"editStockData");
+  
 
   return (
     <>
