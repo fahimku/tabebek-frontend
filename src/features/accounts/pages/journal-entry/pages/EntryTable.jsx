@@ -249,12 +249,13 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                   (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
                 );
               } else {
-                navigate(`/accounts/journal-entry/${data?.data}`, {
+                navigate(`/accounts/journal-entry/${id || data?.data}`, {
                   state: {
                     status: obj?.status,
                   },
                 });
               }
+              setIsDraft(false);
             }
           });
       }
@@ -395,7 +396,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         }
       }
     });
-  }, []);
+  }, [editJournalData]);
 
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('tableColumns'));

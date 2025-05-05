@@ -628,8 +628,10 @@ const MainRoutes = () => {
             <Route path="create" element={<AddUpdateService />} />
             <Route path="update/:id" element={<AddUpdateService />} />
             <Route path="inventory-setting" element={<InventorySetting />} />
-            <Route path="stock-transaction" element={<StockTransactions />} />
-            <Route path="stock-transaction/add" element={<StockTransactions />} />
+            {/* <Route path="stock-transaction" element={<StockTransactions />} />
+            <Route path="stock-transaction/add" element={<StockTransactions />} /> */}
+            <Route path="stock-transaction" element={<>StockTransactions</>} />
+            <Route path="stock-transaction/add" element={<>StockTransactions</>} />
             <Route path="stock-entry" element={<StockEntryMain />} />
             <Route path="stock-entry/add" element={<AddEditStock isAdd={true} />} />
             <Route path="stock-entry/:id" element={<AddEditStock isAdd={false} />} />

@@ -51,7 +51,7 @@ const dynamicEnvs = {
   },
 };
 
-// const currentHost = 'bellapt.tabebek.com';
+// const currentHost = 'childspark.tabebek.com';
 const currentHost = window.location.hostname;
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'http://localhost/tabebek-workingdirectory/public/apiV1/',
