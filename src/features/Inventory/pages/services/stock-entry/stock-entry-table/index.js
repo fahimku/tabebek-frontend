@@ -276,7 +276,7 @@ const StockEntryTable = ({
     setOmittedColumns((prevColumns) =>
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
-  };  
+  };
   return (
     <>
       <DataTable
@@ -336,29 +336,29 @@ const StockEntryTable = ({
             sx={{ ml: '.5rem' }}
             variant="contained"
             onClick={() => {
-               const obj = {
-                  ...({ id : item.id }),
-                  business_unit_id: item?.business_unit_id,
-                  stock_type: item?.stock_type,
-                  posting_date: item?.posting_date,
-                  posting_time: item?.posting_time,
-                  comment: item?.comment || "",
-                  source_warehouse_id: "",
-                  target_warehouse_id: item?.target_warehouse_id,
-                  status: "Approved",
-                  activity_log: "",
-                  general_ledger: {
-                    id: '',
-                    uuid: item?.general_ledger?.uuid,
-                    ledger: item?.general_ledger?.ledger                  ,
-                  },
-                  stock_ledger: {
-                    id: '',
-                    uuid: item?.stock_ledger?.uuid,
-                    ledger: item?.stock_ledger?.ledger 
-                  },
-               };
-              dispatch(approveStock(obj)).then((data) => {                
+              const obj = {
+                ...{ id: item.id },
+                business_unit_id: item?.business_unit_id,
+                stock_type: item?.stock_type,
+                posting_date: item?.posting_date,
+                posting_time: item?.posting_time,
+                comment: item?.comment || '',
+                source_warehouse_id: '',
+                target_warehouse_id: item?.target_warehouse_id,
+                status: 'Approved',
+                activity_log: '',
+                general_ledger: {
+                  id: '',
+                  uuid: item?.general_ledger?.uuid,
+                  ledger: item?.general_ledger?.ledger,
+                },
+                stock_ledger: {
+                  id: '',
+                  uuid: item?.stock_ledger?.uuid,
+                  ledger: item?.stock_ledger?.ledger,
+                },
+              };
+              dispatch(approveStock(obj)).then((data) => {
                 if (data?.payload?.data?.success) {
                   fetchList(stockListFilters);
                   setShow(!show);

@@ -82,9 +82,6 @@ const CashSOHeaderAction = ({ setValue, currentTab }) => {
     });
   };
 
-  console.log(singleServiceOrderObj, "singleServiceOrderObj");
-
-
   const ReturnSO = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
@@ -114,6 +111,7 @@ const CashSOHeaderAction = ({ setValue, currentTab }) => {
 
   const handleSOPreview = () => {
     const fCalc = cashMultipleFooterCalc(singleServiceOrderObj);
+    console.log(fCalc, 'fCalc');
     const obj = {
       ...singleServiceOrderObj,
       bill_services: cashMultiStaffList,
@@ -238,12 +236,16 @@ const CashSOHeaderAction = ({ setValue, currentTab }) => {
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
-          {isInvCreate && setting?.create_invoice_from_service_order && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
-          {isInvCreate && !setting?.create_invoice_from_service_order && <Tooltip title="This permission is closed by admin" >
-            <span>
-              <MenuItem disabled={true} >Create Invoice</MenuItem>
-            </span>
-          </Tooltip>}
+          {isInvCreate && setting?.create_invoice_from_service_order && (
+            <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
+          )}
+          {isInvCreate && !setting?.create_invoice_from_service_order && (
+            <Tooltip title="This permission is closed by admin">
+              <span>
+                <MenuItem disabled={true}>Create Invoice</MenuItem>
+              </span>
+            </Tooltip>
+          )}
           {isReturnSO && <MenuItem onClick={() => ReturnSO()}>{t('Return')}</MenuItem>}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isCancelSO && (

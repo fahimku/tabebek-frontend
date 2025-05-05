@@ -10,7 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import EntryTable from './pages/EntryTable';
 // other imports
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { getSingleStock, getBranchWarehouse } from './config/StockApi';
+import { getSingleStock, getBranchWarehouse, getApprovedSingleStock } from './config/StockApi';
 import GoBack from 'src/components/ui/GoBack';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import PrintComponent from 'src/components/ui/PrintComponent';
@@ -22,6 +22,7 @@ export default function AddEditStock({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const location = useLocation();
+  const { state } = useLocation();
   const { isClone, row } = location.state || {}; // Destructure the state
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -36,7 +37,7 @@ export default function AddEditStock({ isAdd }) {
     // create_time: Yup.string().matches(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)'),
     create_time: Yup.string(),
     business_unit_id: Yup.object(),
-    default_target_warehouse : Yup.object().required('Target Warehouse is required'),
+    default_target_warehouse: Yup.object().required('Target Warehouse is required'),
     // reference_number: Yup.string().required('Reference Number is required'),
     // remark: Yup.string(),
     // comment: Yup.string(),
@@ -48,7 +49,7 @@ export default function AddEditStock({ isAdd }) {
       create_date: new Date(),
       create_time: currentTime(),
       business_unit_id: null,
-      stock_entry_type: "Material Receipt",
+      stock_entry_type: 'Material Receipt',
       default_target_warehouse: null,
       // reference_number: '',
       // remark: '',
@@ -57,13 +58,13 @@ export default function AddEditStock({ isAdd }) {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      console.log(values,"values"); 
+      console.log(values, 'values');
     },
   });
 
   useEffect(() => {
-    if (!isAdd || isClone) {
-      dispatch(getSingleStock({ id: id || row.id }))
+    if (state?.status === 'Approved') {
+      dispatch(getApprovedSingleStock(id || row?.id))
         .unwrap()
         .then(({ data: { data, success } }) => {
           if (success) {
@@ -72,37 +73,54 @@ export default function AddEditStock({ isAdd }) {
             formik.setFieldValue('reference_number', data?.reference_number || '');
             formik.setFieldValue('remark', data?.remark || '');
             formik.setFieldValue('hasDateAccess', data?.hasDateAccess || false);
-            setEditStockData({
-              ...data,
-              general_ledger: data?.general_ledger?.length > 0 ? data?.general_ledger[0] : null,
-              stock_ledger: data?.stock_ledger?.length > 0 ? data?.stock_ledger[0] : null,
-            });
+            setEditStockData(data);
+            // setEditStockData({
+            //   ...data,
+            //   general_ledger: data?.general_ledger?.length > 0 ? data?.general_ledger[0] : null,
+            //   stock_ledger: data?.stock_ledger?.length > 0 ? data?.stock_ledger[0] : null,
+            // });
             formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
-            formik.setFieldValue('stock_entry_type', data?.stock_type || "");
+            formik.setFieldValue('stock_entry_type', data?.stock_type || '');
             formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
           }
         });
+    } else {
+      if (!isAdd || isClone) {
+        dispatch(getSingleStock({ id: id || row.id }))
+          .unwrap()
+          .then(({ data: { data, success } }) => {
+            if (success) {
+              formik.setFieldValue('create_date', data?.posting_date || new Date());
+              formik.setFieldValue('create_time', data?.posting_time || '');
+              formik.setFieldValue('reference_number', data?.reference_number || '');
+              formik.setFieldValue('remark', data?.remark || '');
+              formik.setFieldValue('hasDateAccess', data?.hasDateAccess || false);
+              setEditStockData(data);
+              formik.setFieldValue('business_unit_id', data?.business_unit_information || null);
+              formik.setFieldValue('stock_entry_type', data?.stock_type || '');
+              formik.setFieldValue('default_target_warehouse', data?.target_warehouse_information || null);
+            }
+          });
+      }
     }
-  }, []);
-  
+  }, [state?.status, id, row?.id, isAdd, isClone, dispatch]);
+
   useEffect(() => {
     if (isAdd)
       formik.setFieldValue(
         'business_unit_id',
         (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
       );
-      if(logedinBusinessunitList && logedinBusinessunitList.length > 0) {
-        dispatch(getBranchWarehouse(logedinBusinessunitList[0]?.id))
+    if (logedinBusinessunitList && logedinBusinessunitList.length > 0) {
+      dispatch(getBranchWarehouse(logedinBusinessunitList[0]?.id))
         .unwrap()
         .then(({ data: { data, success } }) => {
           if (success) {
-            
           }
         });
-      }
-      
+    }
   }, [logedinBusinessunitList]);
-  
+
   return (
     <>
       <TitleWrapper>
@@ -141,7 +159,7 @@ export default function AddEditStock({ isAdd }) {
           }}
         >
           <Grid container spacing={2} marginTop>
-            <Grid item xs={12} md={12}>
+            <Grid item xs={12} md={6}>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <Autocomplete
@@ -157,12 +175,11 @@ export default function AddEditStock({ isAdd }) {
                       formik.setFieldValue('business_unit_id', newValue);
                       formik.setFieldValue('default_target_warehouse', null);
                       dispatch(getBranchWarehouse(newValue?.id))
-                      .unwrap()
-                      .then(({ data: { data, success } }) => {
-                        if (success) {
-                          
-                        }
-                      });
+                        .unwrap()
+                        .then(({ data: { data, success } }) => {
+                          if (success) {
+                          }
+                        });
                       setIsDraft(true);
                     }}
                     renderInput={(params) => (
@@ -171,7 +188,7 @@ export default function AddEditStock({ isAdd }) {
                         {...params}
                         disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                         label="Business Unit"
-                        placeholder='Choose'
+                        placeholder="Choose"
                         variant="outlined"
                         InputLabelProps={{
                           shrink: true,
@@ -180,7 +197,6 @@ export default function AddEditStock({ isAdd }) {
                     )}
                   />
                 </Grid>
-
                 <Grid item xs={12} md={6}>
                   <Autocomplete
                     id="stock_entry_type"
@@ -189,9 +205,7 @@ export default function AddEditStock({ isAdd }) {
                     disableClearable={true}
                     options={['Material Issue', 'Material Receipt', 'Material Transfer']}
                     getOptionLabel={(option) => option}
-                    getOptionDisabled={(option) =>
-                      option === 'Material Issue' || option === 'Material Transfer'
-                    }
+                    getOptionDisabled={(option) => option === 'Material Issue' || option === 'Material Transfer'}
                     value={formik.values.stock_entry_type}
                     onChange={(_, newValue) => {
                       formik.setFieldValue('stock_entry_type', newValue);
@@ -209,6 +223,18 @@ export default function AddEditStock({ isAdd }) {
                         }}
                       />
                     )}
+                  />
+                </Grid>
+                <Grid item xs={12} marginBottom="-4px" marginTop="-4px">
+                  <FormControlLabel
+                    name="isAdmin"
+                    label="Edit date and time?"
+                    disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
+                    control={<Checkbox size="sm" checked={formik.values.hasDateAccess} />}
+                    onChange={() => {
+                      formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
+                      setIsDraft(true);
+                    }}
                   />
                 </Grid>
 
@@ -247,8 +273,11 @@ export default function AddEditStock({ isAdd }) {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                   />
-                </Grid> 
-
+                </Grid>
+              </Grid>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <Autocomplete
                     id="default_target_warehouse"
@@ -262,19 +291,20 @@ export default function AddEditStock({ isAdd }) {
                       formik.setFieldValue('default_target_warehouse', newValue);
                       setIsDraft(true);
                     }}
-                    
                     renderInput={(params) => (
                       <TextField
                         focused
                         {...params}
                         label="Default Target Warehouse"
-                        placeholder='Choose'
+                        placeholder="Choose"
                         variant="outlined"
                         InputLabelProps={{
                           shrink: true,
                         }}
                         required
-                        error={formik.touched.default_target_warehouse && Boolean(formik.errors.default_target_warehouse)}
+                        error={
+                          formik.touched.default_target_warehouse && Boolean(formik.errors.default_target_warehouse)
+                        }
                       />
                     )}
                   />

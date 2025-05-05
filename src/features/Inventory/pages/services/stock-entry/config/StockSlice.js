@@ -31,6 +31,7 @@ const initialState = {
     project: [],
     employee: [],
   },
+  inventoryAccList: [],
 };
 
 const StockSlice = createSlice({
@@ -55,6 +56,12 @@ const StockSlice = createSlice({
         state.stockList = data?.data;
       }
     },
+    ['stock/getChartOfAccounts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        console.log({ data });
+        state.inventoryAccList = data?.data;
+      }
+    },
     ['stock/approveStock/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
@@ -75,7 +82,7 @@ const StockSlice = createSlice({
         state.costCenterList = data?.data;
       }
     },
-    ['stock/addStock/fulfilled']: (state, { payload }) => {      
+    ['stock/addStock/fulfilled']: (state, { payload }) => {
       if (payload.status === 200) {
         toast.success(payload.data.message);
       }

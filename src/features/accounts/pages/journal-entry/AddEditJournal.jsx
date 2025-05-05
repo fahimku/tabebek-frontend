@@ -55,7 +55,6 @@ export default function AddEditJournal({ isAdd }) {
   });
 
   useEffect(() => {
-    console.log({ state, isAdd });
     if (state?.status === 'Approved') {
       dispatch(GetApprovedViewJE(id || row.id))
         .unwrap()
@@ -75,7 +74,6 @@ export default function AddEditJournal({ isAdd }) {
         });
     } else {
       if (!isAdd || isClone) {
-        console.log('sad');
         dispatch(getSingleJournal(id || row.id))
           .unwrap()
           .then(({ data: { data, success } }) => {
@@ -104,8 +102,6 @@ export default function AddEditJournal({ isAdd }) {
         (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
       );
   }, [logedinBusinessunitList]);
-
-  console.log('formik.values.business_unit_id', formik.values.business_unit_id, isClone, editJournalData);
 
   return (
     <>

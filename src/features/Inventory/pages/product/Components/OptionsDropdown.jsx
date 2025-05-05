@@ -8,6 +8,7 @@ import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { exportProduct, importProduct } from '../configs/ProductCategoryApi';
 import i18n from 'src/i18n/i18n';
 import { t } from 'i18next';
+import { randomFixedInteger } from 'src/constants/helper';
 
 const importProductHeader = [
   'Product Type',
@@ -89,30 +90,32 @@ const OptionsDropdown = ({ args }) => {
           description,
           status,
         ]) => {
+          const p_sku = randomFixedInteger(12);
+          const p_barcode = randomFixedInteger(16);
           return {
-            product_type,
-            product_sku,
-            product_name,
-            other_name,
-            generic_name,
-            sfda_code,
-            category,
-            unit_type,
-            valuation_method,
-            tax_id,
-            mininum_order_level,
-            mininum_item_level,
-            barcode,
+            product_type: product_type || '',
+            product_sku: product_sku ? product_sku : p_sku || '',
+            product_name: product_name || '',
+            other_name: other_name || '',
+            generic_name: generic_name || '',
+            sfda_code: sfda_code || '',
+            category: category || '',
+            unit_type: unit_type || '',
+            valuation_method: valuation_method || '',
+            tax_id: tax_id || '',
+            mininum_order_level: mininum_order_level || 0,
+            mininum_item_level: mininum_item_level || 0,
+            barcode: barcode ? barcode : p_barcode || '',
             inventory_item: inventory_item === 'Yes' ? true : false,
             selling_product: selling_product === 'Yes' ? true : false,
-            selling_price,
+            selling_price: selling_price || 0,
             selling_include_vat: selling_include_vat === 'Yes' ? true : false,
             buying_product: buying_product === 'Yes' ? true : false,
-            buying_price,
+            buying_price: buying_price || '',
             buying_include_vat: buying_include_vat === 'Yes' ? true : false,
             pos_product: pos_product === 'Yes' ? true : false,
-            description,
-            status,
+            description: description || '',
+            status: status || '',
           };
         }
       );

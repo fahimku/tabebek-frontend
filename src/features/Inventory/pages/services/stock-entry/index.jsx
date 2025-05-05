@@ -24,7 +24,6 @@ const StockEntryMain = () => {
   // const { journalListFilters } = useSelector((state) => state.JournalSlice);
   const { stockListFilters } = useSelector((state) => state.StockSlice);
 
-
   const { control, watch, setValue, handleSubmit, reset } = useForm({
     defaultValues: {
       start_date: null,
@@ -62,9 +61,9 @@ const StockEntryMain = () => {
       limit: data?.limit,
       order_by: 'posting_date',
       order_by_type: 'desc',
-      source_warehouse_id:"",
-      target_warehouse_id:"",
-      status: "",
+      source_warehouse_id: '',
+      target_warehouse_id: '',
+      status: '',
     };
     dispatch(handleFilters(data));
     dispatch(getAllStocks(body))
@@ -102,9 +101,9 @@ const StockEntryMain = () => {
       order_by_type: 'desc',
       start_point: 0,
       limit: 10,
-      source_warehouse_id:"",
-      target_warehouse_id:"",
-      status: "",
+      source_warehouse_id: '',
+      target_warehouse_id: '',
+      status: '',
     };
     fetchList(refreshObj);
   };
@@ -127,9 +126,9 @@ const StockEntryMain = () => {
       order_by_type: 'desc',
       start_point: 0,
       limit: 10,
-      source_warehouse_id:"",
-      target_warehouse_id:"",
-      status: "",
+      source_warehouse_id: '',
+      target_warehouse_id: '',
+      status: '',
     };
     fetchList(refreshObj);
   };

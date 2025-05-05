@@ -21,6 +21,8 @@ import { provider_types } from 'src/services/shared/SharedObjects';
 import Loading from 'src/components/Loading';
 import { SOCashItemsCalc } from '../cash-service-order/utills';
 import { whatsAppLogo } from 'src/constants/images';
+import InsuranceSODraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/InsuranceSODraftPrint';
+import CreditSODraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/CreditSODraftPrint';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -35,11 +37,9 @@ const SOTableAction = ({ row }) => {
   const [fObj, setFObj] = React.useState(null);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice)
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const businessUnit = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
-
-
 
   const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
 
@@ -184,7 +184,11 @@ const SOTableAction = ({ row }) => {
         }
       });
 
-      const { newArr, footerObj } = SOCashItemsCalc(billArr, newObj?.patient_information?.country_id);
+      const { newArr, footerObj } = SOCashItemsCalc(
+        billArr,
+        newObj?.patient_information?.country_id,
+        newObj?.patient_information?.id_type
+      );
       var obj = {
         staff_id: docItem?.staff_information || '',
         staff_type: dType,
@@ -238,8 +242,16 @@ const SOTableAction = ({ row }) => {
             setPrintableObj(null);
           }}
           child={
-            row.status === 'Draft' ? (
-              <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />
+            row?.status === 'Draft' ? (
+              row?.bill_type === 'Cash' ? (
+                <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />
+              ) : row?.bill_type === 'Insurance' ? (
+                <InsuranceSODraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />
+              ) : row?.bill_type === 'Credit' ? (
+                <CreditSODraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />
+              ) : (
+                ''
+              )
             ) : (
               <ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />
             )
@@ -269,9 +281,16 @@ const SOTableAction = ({ row }) => {
             <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
-            <MenuItem onClick={() => handleWhatsappLink()} disabled={!businessUnit?.respond_ai || !businessUnit?.respond_ai?.status}>
+            <MenuItem
+              onClick={() => handleWhatsappLink()}
+              disabled={!businessUnit?.respond_ai || !businessUnit?.respond_ai?.status}
+            >
               <ListItemIcon>
-                {businessUnit?.respond_ai && businessUnit?.respond_ai?.status ? <img src={whatsAppLogo} width={25} height={25} /> : <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />}
+                {businessUnit?.respond_ai && businessUnit?.respond_ai?.status ? (
+                  <img src={whatsAppLogo} width={25} height={25} />
+                ) : (
+                  <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+                )}
               </ListItemIcon>
               <ListItemText>{t('whatsApp')}</ListItemText>
             </MenuItem>

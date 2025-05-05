@@ -11,7 +11,7 @@ import { symbolSAR } from 'src/constants/images';
 const handleStatusColors = (status) => {
   const colors = {
     color: 'rgb(99, 115, 129)',
-    bgColor: 'rgba(145, 158, 171, 0.16)'
+    bgColor: 'rgba(145, 158, 171, 0.16)',
   };
 
   if (status === 'Approved') {
@@ -93,6 +93,7 @@ const singleTablePrintCell = (item) => {
 };
 
 const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
+  console.log({ printObj, footerTotalObj });
   return (
     <>
       {printObj?.bill_services?.map((multiItems) => {
@@ -180,14 +181,12 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>
-                  {footerTotalObj?.gross_amount.toFixed(2) || 0}
-                </Text>
+                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.gross_amount || 0)}</Text>
               </View>
             </View>
           </View>
@@ -199,14 +198,12 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>
-                  {fNumber(footerTotalObj?.discount || 0) || 0}
-                </Text>
+                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.discount_amount || 0) || 0}</Text>
               </View>
             </View>
           </View>
@@ -218,14 +215,12 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>
-                  {fNumber(footerTotalObj?.net_before_vat || 0) || 0}
-                </Text>
+                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.before_vat || 0) || 0}</Text>
               </View>
             </View>
           </View>
@@ -238,12 +233,13 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.tax || 0) || 0}
+                <Text style={printstyles.titleArabic1}>
+                  {fNumber(footerTotalObj?.tax || footerTotalObj?.vat || 0) || 0}
                 </Text>
               </View>
             </View>
@@ -257,13 +253,12 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.citizen_vat_exemption || 0) || 0}
-                </Text>
+                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.citizen_vat_exemption || 0) || 0}</Text>
               </View>
             </View>
           </View>
@@ -276,13 +271,12 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: "flex-end" }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Image
                   src={symbolSAR}
-                  style={{ marginRight: 3, width: "8px", height: "8px" }} // Adjust pixel value as needed
+                  style={{ marginRight: 3, width: '8px', height: '8px' }} // Adjust pixel value as needed
                 />
-                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.net_amount || 0) || 0}
-                </Text>
+                <Text style={printstyles.titleArabic1}>{fNumber(footerTotalObj?.net_amount || 0) || 0}</Text>
               </View>
             </View>
           </View>
@@ -300,25 +294,29 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
                 Service Order - {printObj?.draft_number || ''}
               </Text>
               {printObj?.status && (
-                <View style={[
-                  {
-                    backgroundColor: handleStatusColors(printObj.status).bgColor,
-                    borderRadius: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                    marginTop: 2
-                  }
-                ]}>
-                  <Text style={{
-                    color: handleStatusColors(printObj.status).color,
-                    fontSize: 10,
-                    fontWeight: 'bold'
-                  }}>
+                <View
+                  style={[
+                    {
+                      backgroundColor: handleStatusColors(printObj.status).bgColor,
+                      borderRadius: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      marginTop: 2,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: handleStatusColors(printObj.status).color,
+                      fontSize: 10,
+                      fontWeight: 'bold',
+                    }}
+                  >
                     {printObj.status}
                   </Text>
                 </View>
@@ -342,8 +340,9 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
               </Text>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${printObj?.patient_information?.family_name || ''
-                }`}</Text>
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
+                printObj?.patient_information?.family_name || ''
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -357,8 +356,9 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.country_information?.name || '-'
-                }`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${
+                printObj?.patient_information?.country_information?.name || '-'
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -409,5 +409,4 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
 
 ServiceOrderDraftPrint.propTypes = {
   printObj: PropTypes.object.isRequired,
-
 };
