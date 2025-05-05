@@ -242,13 +242,19 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
             if (data?.success) {
               if (isClosePage) {
                 navigate('/accounts/journal-entry/');
+                formik.resetForm();
+                formikMain.resetForm();
+                formikMain.setFieldValue(
+                  'business_unit_id',
+                  (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+                );
+              } else {
+                navigate(`/accounts/journal-entry/${data?.data}`, {
+                  state: {
+                    status: obj?.status,
+                  },
+                });
               }
-              formik.resetForm();
-              formikMain.resetForm();
-              formikMain.setFieldValue(
-                'business_unit_id',
-                (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
-              );
             }
           });
       }
@@ -418,6 +424,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
       })
     );
   }
+
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
@@ -429,6 +436,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
 
     formik.setFieldValue('rows', rows);
   };
+
   const isShowButtonBar = () => {
     if (isAdd) {
       return true;
@@ -1034,19 +1042,21 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
               )}
             </Paper>
           </Grid>
-          <Grid item xs={12}>
-            <Button
-              disabled={!isClone && editJournalData && editJournalData?.status === 'Approved'}
-              type="button"
-              variant="outlined"
-              color="primary"
-              onClick={() => handleAddRow()}
-              size="small"
-              startIcon={<AddIcon sx={{ fontSize: '1.25rem' }} />}
-            >
-              Row
-            </Button>
-          </Grid>
+          {editJournalData?.status !== 'Approved' && (
+            <Grid item xs={12}>
+              <Button
+                disabled={!isClone && editJournalData && editJournalData?.status === 'Approved'}
+                type="button"
+                variant="outlined"
+                color="primary"
+                onClick={() => handleAddRow()}
+                size="small"
+                startIcon={<AddIcon sx={{ fontSize: '1.25rem' }} />}
+              >
+                Row
+              </Button>
+            </Grid>
+          )}
           <Grid item xs={12} md={6} lg={8} xl={9} />
           <Grid item xs={12} md={6} lg={4} xl={3}>
             <Grid container spacing={2}>
@@ -1084,7 +1094,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
               <Button
                 type="submit"
                 onClick={() => {
-                  setIsClosePage(true);
+                  if (isAdd || isDraft) setIsClosePage(false);
+                  else setIsClosePage(true);
+
                   formikMain.submitForm();
                 }}
                 variant="contained"

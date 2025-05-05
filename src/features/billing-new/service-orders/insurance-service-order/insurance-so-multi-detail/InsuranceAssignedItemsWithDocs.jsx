@@ -16,6 +16,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 import InsuranceSOSideModal from '../insurance-service-order-side-modal';
 import InsSOMultipleTable from './InsSOMultipleTable';
+import { handleCreditMultiPractitioners } from '../../credit-service-order/config/CreditServiceOrderSlice';
 
 const InsStaff = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -104,7 +105,6 @@ const InsStaff = ({ row, index }) => {
   };
 
   const isDisabled = !soPatient?.patient_id?.assign || soPatient?.patient_id?.expired;
-  console.log({ isDisabled, soPatient });
 
   return (
     <Box>

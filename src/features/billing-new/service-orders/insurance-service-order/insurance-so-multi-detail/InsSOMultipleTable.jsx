@@ -145,7 +145,19 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => `SER - ${row?.code}` || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.bill_type === 'Insurance'
+              ? row?.other_code || row?.nphies_code || `SER - ${row?.code || ''}`
+              : `SER - ${row?.code || ''}`
+          }
+        />
+      ),
+      selector: (row) =>
+        row?.bill_type === 'Insurance'
+          ? row?.other_code || row?.nphies_code || `SER - ${row?.code || ''}`
+          : `SER - ${row?.code || ''}`,
     },
     {
       name: 'Desc.',
@@ -542,11 +554,17 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       omit: false,
       cell: (row) => (
         <CustomTableCell
-          value={row?.bill_type === 'Insurance' ? row?.other_code || row?.nphies_code : `SER - ${row?.code || ''}`}
+          value={
+            row?.bill_type === 'Insurance'
+              ? row?.other_code || row?.nphies_code || `SER - ${row?.code || ''}`
+              : `SER - ${row?.code || ''}`
+          }
         />
       ),
       selector: (row) =>
-        row?.bill_type === 'Insurance' ? row?.other_code || row?.nphies_code : `SER - ${row?.code || ''}`,
+        row?.bill_type === 'Insurance'
+          ? row?.other_code || row?.nphies_code || `SER - ${row?.code || ''}`
+          : `SER - ${row?.code || ''}`,
     },
     {
       name: 'Desc.',

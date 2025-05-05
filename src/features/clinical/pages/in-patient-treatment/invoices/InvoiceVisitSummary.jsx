@@ -191,7 +191,7 @@ export default function InvoiceVisitSummary({
     clinical_allergies_module,
     clinical_medical_history_module,
     clinical_cchpi_module,
-    clinical_investigation_module,
+    clinical_bill_item,
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
@@ -217,7 +217,7 @@ export default function InvoiceVisitSummary({
           printedName={printedName}
         />
       ),
-      hasAccess: clinical_investigation_module?.view,
+      hasAccess: clinical_bill_item?.view,
     },
     {
       component: (

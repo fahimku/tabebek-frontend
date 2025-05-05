@@ -117,7 +117,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     clinical_allergies_module,
     clinical_medical_history_module,
     clinical_cchpi_module,
-    clinical_investigation_module,
+    clinical_bill_item,
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
@@ -135,7 +135,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     },
   });
 
-  const [active, setActive] = useState('vital-signs');
+  const [active, setActive] = useState('');
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -612,15 +612,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     }
   };
 
-  useEffect(() => {
-    setActive(hash?.split('#')[1] || 'invest-proced');
-    navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'invest-proced'}`);
-
-    if (singleNoteId) {
-      setSelectedTemplate(singleTreatmentNoteObj?.content?.sections);
-    }
-  }, [singleNoteId]);
-
   const makeBillingObject = () => {
     var sArr = [];
     var grandQty = 0;
@@ -836,7 +827,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     {
       title: 'Bill Items',
       to: 'invest-proced',
-      role: clinical_investigation_module?.view,
+      role: clinical_bill_item?.view,
       print: (
         // <InvoiceToolbar handleOpen={() => { }}>
         <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
@@ -1038,6 +1029,31 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     //   role: clinical_prescription_medicine_module?.view,
     // },
   ];
+
+  useEffect(() => {
+    var defaultHash = hash?.split('#')[1];
+    if (defaultHash === 'invest-proced') {
+      const findOne = patientTreatmentList?.find((item) => item?.to === defaultHash);
+      if (findOne?.role) {
+        setActive(hash?.split('#')[1] || 'invest-proced');
+        navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'invest-proced'}`);
+      } else {
+        const findOne = patientTreatmentList?.find((item) => item?.role);
+        // console.log({ findOne, hash: hash?.split('#')[1] });
+        setActive(findOne?.to || 'invest-proced');
+        navigate(`/clinical/patient-view/${aptId}/${patientId}#${findOne?.to || 'invest-proced'}`);
+      }
+    } else {
+      const findOne = patientTreatmentList?.find((item) => item?.role);
+      // console.log({ findOne, hash: hash?.split('#')[1] });
+      setActive(findOne?.to || 'invest-proced');
+      navigate(`/clinical/patient-view/${aptId}/${patientId}#${findOne?.to || 'invest-proced'}`);
+    }
+
+    if (singleNoteId) {
+      setSelectedTemplate(singleTreatmentNoteObj?.content?.sections);
+    }
+  }, [singleNoteId]);
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);

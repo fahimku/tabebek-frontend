@@ -88,6 +88,7 @@ const BillsPaymentSlice = createSlice({
               );
               const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
               var newBalance = Number(cumulativeDebit || 0) + deductAmt;
+              if (deductAmt <= 0) return;
 
               const mainAccObj = {
                 id: '',
@@ -116,6 +117,7 @@ const BillsPaymentSlice = createSlice({
                 var vatpercent = Number(item?.mode_of_payment?.tax_information?.precentage || 0);
                 var deductedVat = (deductAmt / 100) * vatpercent;
                 var newBalance = Number(cumulativeDebit || 0) + deductedVat;
+                if (deductedVat <= 0) return;
                 const vatAccObj = {
                   id: '',
                   ref_index: index,
@@ -207,6 +209,7 @@ const BillsPaymentSlice = createSlice({
               );
               const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
               var newBalance = Number(cumulativeDebit || 0) + deductAmt;
+              if (deductAmt <= 0) return;
 
               const mainAccObj = {
                 id: '',
@@ -236,6 +239,7 @@ const BillsPaymentSlice = createSlice({
                 var deductedVat = (deductAmt / 100) * vatpercent;
                 deductedVat = Number(deductedVat.toFixed(6));
                 var newBalance = Number(cumulativeDebit || 0) + deductedVat;
+                if (deductedVat <= 0) return;
                 const vatAccObj = {
                   id: '',
                   ref_index: index,
@@ -408,6 +412,126 @@ const BillsPaymentSlice = createSlice({
           balance: 0,
         };
         totalDebit += glList[glList?.length - 1]?.balance || 0;
+
+        const totalRow = {
+          ref_index: '',
+          account_id: { value: 'Total' },
+          debit: totalDebit || 0,
+          credit: totalCredit,
+          balance: totalDebit - totalCredit || 0,
+        };
+        glList.push(customerCreditRow, totalRow);
+
+        // Update the state
+        state.paymentGEList = glList;
+      } else if (payload?.name === 'payment_on_inv_ledger') {
+        var cstmrAccInfo = payload?.defaultAccList;
+        // var unallocateAmt = state.paymentFooterCalc?.unAllowcated_amt || 0;
+        // var allocateAmt = state.paymentFooterCalc?.allowcated_amt || 0;
+        // Step 1: Add accounts acc. to mode of payment
+        var modeArr = [...state.splitPaymentJson];
+        console.log({ modeArr: current(state.splitPaymentJson) });
+        const glList = [];
+        let cumulativeDebit = 0;
+        var totalDebit = 0;
+        var totalCredit = 0;
+        modeArr?.forEach((item, index) => {
+          if (item?.mode_of_payment) {
+            let modeAmt = Number(item?.amount || 0);
+            const acc1 = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
+            cumulativeDebit += modeAmt;
+            let newObj = {
+              id: '',
+              ref_index: index,
+              account_id: acc1,
+              debit: modeAmt,
+              credit: 0,
+              balance: cumulativeDebit,
+              reference_id: item?.mode_of_payment?.id,
+            };
+            totalDebit += modeAmt;
+            glList.push(newObj);
+
+            const chargeAccount = state.paymentAccLsit?.find(
+              (acc) => acc?.id === item?.mode_of_payment?.charge_account_id
+            );
+            if (chargeAccount) {
+              const creditChargeAcc = state.paymentAccLsit?.find(
+                (acc) => acc?.id === item?.mode_of_payment?.account_id
+              );
+              const deductAmt = calculateChargesAmount(item?.mode_of_payment, modeAmt);
+              var newBalance = Number(cumulativeDebit || 0) + deductAmt;
+              if (deductAmt <= 0) return;
+
+              const mainAccObj = {
+                id: '',
+                ref_index: index,
+                account_id: chargeAccount,
+                debit: deductAmt,
+                credit: 0,
+                balance: newBalance,
+                reference_id: item?.mode_of_payment?.id,
+              };
+              const creditEntryAccObj = {
+                id: '',
+                ref_index: index,
+                account_id: creditChargeAcc,
+                debit: 0,
+                credit: deductAmt,
+                balance: newBalance - deductAmt,
+                reference_id: item?.mode_of_payment?.id,
+              };
+              totalDebit += deductAmt;
+              totalCredit += deductAmt;
+              glList.push(mainAccObj, creditEntryAccObj);
+              const vatAccount = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.tax_account_id);
+              if (vatAccount) {
+                const creditVatAcc = state.paymentAccLsit?.find((acc) => acc?.id === item?.mode_of_payment?.account_id);
+                var vatpercent = Number(item?.mode_of_payment?.tax_information?.precentage || 0);
+                var deductedVat = (deductAmt / 100) * vatpercent;
+                deductedVat = Number(deductedVat.toFixed(6));
+                var newBalance = Number(cumulativeDebit || 0) + deductedVat;
+                if (deductedVat <= 0) return;
+                const vatAccObj = {
+                  id: '',
+                  ref_index: index,
+                  account_id: vatAccount,
+                  debit: deductedVat,
+                  credit: 0,
+                  balance: newBalance,
+                  reference_id: item?.mode_of_payment?.id,
+                };
+                const creditVatAccObj = {
+                  id: '',
+                  ref_index: index,
+                  account_id: creditVatAcc,
+                  debit: 0,
+                  credit: deductedVat,
+                  balance: newBalance - deductedVat,
+                  reference_id: item?.mode_of_payment?.id,
+                };
+                totalDebit += deductedVat;
+                totalCredit += deductedVat;
+                glList.push(vatAccObj, creditVatAccObj);
+              }
+            }
+          }
+        });
+
+        // Step 2: Add final credit row for customer account
+        const getCustomerAcc = cstmrAccInfo?.find((acc) => acc?.keyword === 'Default Receivable Account');
+        const customerAccount = state.paymentAccLsit?.find(
+          (acc) => acc?.id === getCustomerAcc?.account_information?.id
+        );
+
+        const customerCreditRow = {
+          ref_index: 9999,
+          account_id: customerAccount,
+          debit: 0,
+          credit: glList[glList?.length - 1]?.balance || 0,
+          balance: 0,
+        };
+        totalCredit += glList[glList?.length - 1]?.balance || 0;
 
         const totalRow = {
           ref_index: '',
@@ -1095,76 +1219,75 @@ export const handleViewPaymentArrs = (arr1) => {
 
 ////////
 
+// const keywordOrder = [
+//   'Default Sale Account',
+//   'Default Discount Account',
+//   'Default Tax Account',
+//   'Default Tax Exemption Account',
+//   'Default Unbilled/Performa Receivable Account',
+//   'Default Receivable Account',
+// ];
+// var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
+// var ledgerEntries = [];
+// var netBalance = 0;
+// const billType = watch('customer_id')?.bill_type;
 
-      // const keywordOrder = [
-      //   'Default Sale Account',
-      //   'Default Discount Account',
-      //   'Default Tax Account',
-      //   'Default Tax Exemption Account',
-      //   'Default Unbilled/Performa Receivable Account',
-      //   'Default Receivable Account',
-      // ];
-      // var customerAccs = watch('customer_id')?.customer_information?.account_information || [];
-      // var ledgerEntries = [];
-      // var netBalance = 0;
-      // const billType = watch('customer_id')?.bill_type;
+// const pushEntry = (entry, debit = 0, credit = 0) => {
+//   const accountId = entry?.account_information?.id;
+//   const obj = {
+//     id: id ? SOInvData?.general_ledger?.ledger[index]?.id : '',
+//     reference_id: '',
+//     reference_section: '',
+//     against_voucher_type: '',
+//     against_voucher_id: '',
+//     account_id: accountId,
+//     debit,
+//     credit,
+//     balance: 0,
+//     party_type: 'Customer',
+//     party_id: watch('customer_id')?.customer_id,
+//     description: '',
+//     cost_center_id: '',
+//     dimension_type: '',
+//     dimension_id: '',
+//   };
 
-      // const pushEntry = (entry, debit = 0, credit = 0) => {
-      //   const accountId = entry?.account_information?.id;
-      //   const obj = {
-      //     id: id ? SOInvData?.general_ledger?.ledger[index]?.id : '',
-      //     reference_id: '',
-      //     reference_section: '',
-      //     against_voucher_type: '',
-      //     against_voucher_id: '',
-      //     account_id: accountId,
-      //     debit,
-      //     credit,
-      //     balance: 0,
-      //     party_type: 'Customer',
-      //     party_id: watch('customer_id')?.customer_id,
-      //     description: '',
-      //     cost_center_id: '',
-      //     dimension_type: '',
-      //     dimension_id: '',
-      //   };
+//   netBalance += Number(debit) - Number(credit);
+//   obj.balance = netBalance;
+//   ledgerEntries.push(obj);
+// };
 
-      //   netBalance += Number(debit) - Number(credit);
-      //   obj.balance = netBalance;
-      //   ledgerEntries.push(obj);
-      // };
+// keywordOrder.forEach((keyword) => {
+//   customerAccs
+//     .filter((entry) => entry?.keyword === keyword)
+//     .forEach((entry) => {
+//       // --- condition checks ---
+//       if (entry?.keyword === 'Default Sale Account') {
+//         pushEntry(entry, 0, invFooterObj?.gross_amount || 0);
+//       }
 
-      // keywordOrder.forEach((keyword) => {
-      //   customerAccs
-      //     .filter((entry) => entry?.keyword === keyword)
-      //     .forEach((entry) => {
-      //       // --- condition checks ---
-      //       if (entry?.keyword === 'Default Sale Account') {
-      //         pushEntry(entry, 0, invFooterObj?.gross_amount || 0);
-      //       }
+//       if (entry?.keyword === 'Default Discount Account') {
+//         pushEntry(entry, invFooterObj?.discount_amount || 0, 0);
+//       }
 
-      //       if (entry?.keyword === 'Default Discount Account') {
-      //         pushEntry(entry, invFooterObj?.discount_amount || 0, 0);
-      //       }
+//       if (entry?.keyword === 'Default Tax Account') {
+//         pushEntry(entry, 0, invFooterObj?.vat || 0);
+//       }
 
-      //       if (entry?.keyword === 'Default Tax Account') {
-      //         pushEntry(entry, 0, invFooterObj?.vat || 0);
-      //       }
+//       if (entry?.keyword === 'Default Tax Exemption Account' && invFooterObj?.citizen_vat_exemption > 0) {
+//         pushEntry(entry, invFooterObj?.citizen_vat_exemption || 0, 0);
+//       }
 
-      //       if (entry?.keyword === 'Default Tax Exemption Account' && invFooterObj?.citizen_vat_exemption > 0) {
-      //         pushEntry(entry, invFooterObj?.citizen_vat_exemption || 0, 0);
-      //       }
+//       if (entry?.keyword === 'Default Receivable Account') {
+//         pushEntry(entry, getFixedAmount(netAmt) || 0, 0);
+//       }
 
-      //       if (entry?.keyword === 'Default Receivable Account') {
-      //         pushEntry(entry, getFixedAmount(netAmt) || 0, 0);
-      //       }
+//       if (entry?.keyword === 'Default Tax Account' && billType !== 'Cash') {
+//         pushEntry(entry, 0, invFooterObj?.vat_on_insurance_credit_receivable || 0);
+//       }
 
-      //       if (entry?.keyword === 'Default Tax Account' && billType !== 'Cash') {
-      //         pushEntry(entry, 0, invFooterObj?.vat_on_insurance_credit_receivable || 0);
-      //       }
-
-      //       if (entry?.keyword === 'Default Unbilled/Performa Receivable Account' && billType !== 'Cash') {
-      //         pushEntry(entry, invFooterObj?.net_insurance_credit_receivable || 0, 0);
-      //       }
-      //     });
-      // });
+//       if (entry?.keyword === 'Default Unbilled/Performa Receivable Account' && billType !== 'Cash') {
+//         pushEntry(entry, invFooterObj?.net_insurance_credit_receivable || 0, 0);
+//       }
+//     });
+// });

@@ -76,9 +76,9 @@ export const getAllJournals = createAsyncThunk(
 
 export const getSingleJournal = createAsyncThunk(
   'journal/getSingleJournal',
-  async (body) =>
+  async (id) =>
     await apiInstance
-      .get(`view-approve-journal-entry/${body.id}`, body.obj)
+      .get(`view-journal-entry/${id}`)
       .then((response) => {
         return response;
       })
@@ -105,6 +105,19 @@ export const approveJournal = createAsyncThunk(
   async (body) =>
     await apiInstance
       .post('approve-journal-entry', body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+
+export const GetApprovedViewJE = createAsyncThunk(
+  'journal/GetApprovedViewJE',
+  async (id) =>
+    await apiInstance
+      .get(`view-approve-journal-entry/${id}`)
       .then((response) => {
         return response;
       })

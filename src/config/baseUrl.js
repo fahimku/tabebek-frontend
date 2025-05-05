@@ -1,66 +1,66 @@
-// const localWorking = 'http://212.227.240.195/tabebek';
-const localWorking = 'http://localhost/tabebek-workingdirectory/public/apiV1/';
-// const portal = 'https://eradah.tabebek.net/public/apiV1/';
-// const portal = 'https://portal.tabebek.com/public/apiV1/';
-const portalNewServer = 'https://demopanel.tabebek.info/apiV1/';
-// const portal = 'https://demopanel.tabebek.info/public/apiV1/';
-// const portal = 'http://212.227.240.195/tabebek/public/apiV1/';
+// src/config/envConfig.js
 
-const eradah = 'https://app.tabebek.com/public/apiV1/';
-const childsparkpanel = 'https://childsparkpanel.tabebek.com/public/apiV1/';
-const myopanel = 'https://myopanel.tabebek.com/public/apiV1/';
-const movepanel = 'https://movepanel.tabebek.com/public/apiV1/';
-const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
-const bhcfmspanel = 'https://bhcfmspanel.tabebek.info/apiV1/';
-const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
-const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
-const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
-const ercpanel = 'https://ercpanel.tabebek.info/apiV1/';
-const eliteskillspanel = 'https://eliteskillspanel.tabebek.info/apiV1/';
-
-const workingdirectory = portalNewServer;
-
-const getSideImage = () => {
-  var development = '';
-  const location = window.location.origin;
-  var development = workingdirectory;
-  if (location === 'https://bhcfms.tabebek.com') {
-    development = bhcfmspanel;
-  } else if (location === 'https://bellapt.tabebek.com') {
-    development = bellapanel;
-  } else if (location === 'https://move.tabebek.com') {
-    development = movepanel;
-  } else if (location === 'https://aoc.tabebek.com') {
-    development = aocpanel;
-  } else if (location === 'https://sowt.tabebek.com') {
-    development = sowtpanel;
-  } else if (location === 'https://earthy.tabebek.com') {
-    development = earthypanel;
-  } else if (location === 'https://childspark.tabebek.com') {
-    development = childsparkpanel;
-  } else if (location === 'https://myo.tabebek.com') {
-    development = myopanel;
-  } else if (location === 'https://eradah.tabebek.com') {
-    development = eradah;
-  } else if (location === 'https://erc.tabebek.com') {
-    development = ercpanel;
-  } else if (location === 'https://eliteskills.tabebek.com') {
-    development = eliteskillspanel;
-  } else if (location === 'https://demo.tabebek.info') {
-    development = portalNewServer;
-  } else {
-    development = workingdirectory;
-  }
-  return { development };
+const dynamicEnvs = {
+  'eradah.tabebek.com': {
+    api: 'https://app.tabebek.com/public/apiV1/',
+    portal: 'https://app.tabebek.com/public/webptPortal/',
+  },
+  'childspark.tabebek.com': {
+    api: 'https://childsparkpanel.tabebek.com/public/apiV1/',
+    portal: 'https://childsparkpanel.tabebek.com/public/webptPortal/',
+  },
+  'myo.tabebek.com': {
+    api: 'https://myopanel.tabebek.com/public/apiV1/',
+    portal: 'https://myopanel.tabebek.com/public/webptPortal/',
+  },
+  'aoc.tabebek.com': {
+    api: 'https://aocpanel.tabebek.com/public/apiV1/',
+    portal: 'https://aocpanel.tabebek.com/public/webptPortal/',
+  },
+  'bhcfms.tabebek.com': {
+    api: 'https://bhcfmspanel.tabebek.info/apiV1/',
+    portal: 'https://bhcfmspanel.tabebek.info/webptPortal/',
+  },
+  'bellapt.tabebek.com': {
+    api: 'https://bellapanel.tabebek.com/public/apiV1/',
+    portal: 'https://bellapanel.tabebek.com/public/webptPortal/',
+  },
+  'sowt.tabebek.com': {  
+    api: 'https://sowtpanel.tabebek.com/public/apiV1/',
+    portal: 'https://sowtpanel.tabebek.com/public/webptPortal/',
+  },
+  'earthy.tabebek.com': {
+    api: 'https://earthypanel.tabebek.com/public/apiV1/',
+    portal: 'https://earthypanel.tabebek.com/public/webptPortal/',
+  },
+  'erc.tabebek.com': {
+    api: 'https://ercpanel.tabebek.info/apiV1/',
+    portal: 'https://ercpanel.tabebek.info/webptPortal/',
+  },
+  'eliteskills.tabebek.com': {
+    api: 'https://eliteskillspanel.tabebek.info/apiV1/',
+    portal: 'https://eliteskillspanel.tabebek.info/webptPortal/',
+  },
+  'bedaya.tabebek.com': {
+    api: 'https://bedayapanel.tabebek.info/apiV1/',
+    portal: 'https://bedayapanel.tabebek.info/webptPortal/',
+  },
+  'demo.tabebek.info': {
+    api: 'https://demopanel.tabebek.info/apiV1/',
+    portal: 'https://demopanel.tabebek.info/webptPortal/',
+  },
 };
-// export const baseUrl =
-//   process.env.NODE_ENV === "development" ? development : production;
 
-export const downloadFileBaseUrl = `${getSideImage()?.development}/public/invoice_xml/`;
-export const respondIOUrl = `https://api.respond.io/v2`;
+// const currentHost = 'bellapt.tabebek.com';
+const currentHost = window.location.hostname;
+const defaultEnv = {
+  api: process.env.REACT_APP_API_URL || 'http://localhost/tabebek-workingdirectory/public/apiV1/',
+  portal: process.env.REACT_APP_PATIENT_PORTAL_URL || 'http://localhost/tabebek-workingdirectory/public/webptPortal/',
+};
 
-export const baseUrl = `${getSideImage()?.development}/`;
-export const patientPortalBaseUrl = `${getSideImage()?.development}/webptPortal/`;
+const resolvedEnv = dynamicEnvs[currentHost] || defaultEnv;
 
-// export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
-// export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
+export const baseUrl = resolvedEnv.api;
+export const patientPortalBaseUrl = resolvedEnv.portal;
+export const downloadFileBaseUrl = `${baseUrl}public/invoice_xml/`;
+export const respondIOUrl = 'https://api.respond.io/v2';

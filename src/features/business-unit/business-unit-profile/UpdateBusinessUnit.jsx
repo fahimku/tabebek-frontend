@@ -38,14 +38,14 @@ const UpdateBusinessUnit = () => {
 
   const [value, setValue] = useState(0);
 
-  useEffect(() => {
-    dispatch(
-      GetTaxApplied({
-        start_point: 0,
-        limit: 100,
-      })
-    );
-  }, []);
+  // useEffect(() => {
+  //   dispatch(
+  //     GetTaxApplied({
+  //       start_point: 0,
+  //       limit: 100,
+  //     })
+  //   );
+  // }, []);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -64,7 +64,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('gen_settings'),
       content: (
-        <Box >
+        <Box>
           <GeneralSettings />
         </Box>
       ),
@@ -76,7 +76,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('classification'),
       content: (
-        <Box >
+        <Box>
           <Classifications />
         </Box>
       ),
@@ -88,7 +88,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('speciality'),
       content: (
-        <Box >
+        <Box>
           <BusinessUnitSpecialities />
         </Box>
       ),
@@ -123,7 +123,7 @@ const UpdateBusinessUnit = () => {
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
-    }
+    },
   ].filter(Boolean);
 
   return (

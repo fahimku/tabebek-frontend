@@ -83,11 +83,9 @@ const ReferralSettingSlice = createSlice({
             : getFixedAmount(+gross_amount - +item.discount_amount || 0);
         // item.vat_amount = getFixedAmount((net_before_vat * item.tax_information?.precentage) / 100);
         item.net_amount = getFixedAmount(+net_before_vat);
-        console.log(typeof gross_amount);
       } else if (payload?.check === 'DISC_TYPE') {
         item.discount_type = payload?.newValue;
       } else if (payload?.check === 'DISC_AMT') {
-        console.log({ item });
         var gross_amount = Number(getGrossAmount(+item?.price, 1));
         if (item?.discount_type === 'AMT') {
           if (+payload?.newValue > +item?.gross_amount) {
@@ -115,7 +113,6 @@ const ReferralSettingSlice = createSlice({
             item.discount_amount = (+gross_amount * +item?.discount) / 100;
             net_before_vat = getFixedAmount(+gross_amount - (+gross_amount * +item.discount) / 100);
             // item.vat_amount = getFixedAmount((net_before_vat * item.tax_information?.precentage) / 100);
-            console.log({ net_before_vat, gross_amount });
             item.net_amount = getFixedAmount(+net_before_vat);
           }
         }
@@ -126,10 +123,12 @@ const ReferralSettingSlice = createSlice({
     },
     handleAddpackages: (state, { payload }) => {
       let pkg = [...state.selectedpackages];
-      let arr = pkg[payload?.rowIndex]?.services?.map((service) => ({
-        ...service,
-        package_service_id: pkg[payload?.rowIndex]?.id,
-      }));
+      let arr = pkg[payload?.rowIndex]?.services;
+      // Don't need to change package_service_id here by bagicha sir - 05-01-25
+      // ?.map((service) => ({
+      //   ...service,
+      //   package_service_id: pkg[payload?.rowIndex]?.id,
+      // }));
       var net_before_vat = 0;
 
       if (payload?.check === 'ADD_PRICE') {

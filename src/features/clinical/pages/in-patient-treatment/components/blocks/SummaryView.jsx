@@ -74,7 +74,7 @@ const SummaryView = ({ apptId, item }) => {
     clinical_allergies_module,
     clinical_medical_history_module,
     clinical_cchpi_module,
-    clinical_investigation_module,
+    clinical_bill_item,
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
@@ -187,7 +187,7 @@ const SummaryView = ({ apptId, item }) => {
     {
       title: 'Investigation',
       to: 'invest-proced',
-      hasAccess: clinical_investigation_module?.view,
+      hasAccess: clinical_bill_item?.view,
       print: (
         <InvoiceNewToolbar
           handleOpen={() => {
@@ -411,7 +411,7 @@ const SummaryView = ({ apptId, item }) => {
               <CheifComplaintView apptId={apptId} />
             </Box>
           )}
-          {clinical_investigation_module?.view && active === 'invest-proced' && (
+          {clinical_bill_item?.view && active === 'invest-proced' && (
             <Box sx={ListDisplay}>
               <InvestigationView apptId={apptId} />
             </Box>

@@ -106,7 +106,12 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleRec
               </Grid>
               {!viewOnly && (
                 <Grid item xs={12}>
-                  <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+                  <ModesOfPayment
+                    tableData={splitPaymentJson}
+                    viewOnly={viewOnly}
+                    handleAdded={handleAdded}
+                    parentWatch={watch}
+                  />
                 </Grid>
               )}
             </>

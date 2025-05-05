@@ -60,7 +60,6 @@ const JournalEntryMain = () => {
       order_by: 'posting_date',
       order_by_type: 'desc',
     };
-    dispatch(handleFilters(data));
     dispatch(getAllJournals(body))
       .unwrap()
       .then(({ data }) => {
