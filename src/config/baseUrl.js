@@ -51,11 +51,11 @@ const dynamicEnvs = {
   },
 };
 
-// const currentHost = 'childspark.tabebek.com';
-const currentHost = window.location.hostname;
+const currentHost = 'demopanel.tabebek.info';
+// const currentHost = window.location.hostname;
 const defaultEnv = {
-  api: process.env.REACT_APP_API_URL || 'http://localhost/tabebek-workingdirectory/public/apiV1/',
-  portal: process.env.REACT_APP_PATIENT_PORTAL_URL || 'http://localhost/tabebek-workingdirectory/public/webptPortal/',
+  api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info/apiV1/',
+  portal: process.env.REACT_APP_PATIENT_PORTAL_URL || 'https://demopanel.tabebek.info/webptPortal/',
 };
 
 const resolvedEnv = dynamicEnvs[currentHost] || defaultEnv;

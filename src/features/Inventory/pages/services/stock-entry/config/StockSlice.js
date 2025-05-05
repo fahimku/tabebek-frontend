@@ -88,7 +88,7 @@ const StockSlice = createSlice({
       }
     },
     ['stock/updateStock/fulfilled']: (state, { payload }) => {
-      if (payload.status) {
+      if (payload.status === 200) {
         toast.success(payload.data.message);
       }
     },
