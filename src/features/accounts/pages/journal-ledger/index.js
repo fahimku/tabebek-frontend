@@ -8,7 +8,6 @@ import { useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { handleFilters } from './config/JournalLedgeSlice';
 import JLTableHeader from './journal-ledger-table/JLTableHeader';
-import MainTable from './testing/MainTable';
 
 const GeneralLedgerMain = () => {
   const dispatch = useDispatch();
@@ -92,7 +91,7 @@ const GeneralLedgerMain = () => {
             </Grid>
           )}
           <Grid item xs={12}>
-            <MainTable tableData={journalLedgerList} />
+            <JLTable tableData={journalLedgerList} />
           </Grid>
         </Grid>
       </Box>

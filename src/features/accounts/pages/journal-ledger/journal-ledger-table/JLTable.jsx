@@ -76,7 +76,8 @@ const JLTable = ({ tableData }) => {
       name: t('Balance'),
       sortable: false,
       omit: false,
-      selector: (row) => 0,
+      selector: (row) =>
+        fNumber(Number(row?.calculation?.debit_amount || 0) - Number(row?.calculation?.credit_amount || 0)) || 0,
     },
     // {
     //   name: t('Status'),

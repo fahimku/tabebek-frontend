@@ -468,7 +468,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        console.log({ row });
         return (
           <CustomTableCell
             value={
@@ -615,7 +614,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        // console.log({ row });
         return fNumber(row?.vat) || 0;
       },
     },
@@ -624,7 +622,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log(row);
         return fNumber(soPatient?.patient_id?.id_type === 'ID' ? row?.vat : 0) || 0;
       },
     },

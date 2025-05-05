@@ -15,6 +15,7 @@ const JLTableImportExportDropdown = () => {
   const [show, setShow] = useState(null);
 
   const downloadExcel = async () => {
+    return;
     var sDate = soFilterObj.start_date ? moment(soFilterObj.start_date).format('DD-MM-YYYY') : '';
     var eDate = soFilterObj.end_date ? moment(soFilterObj.end_date).format('DD-MM-YYYY') : '';
     const body = {

@@ -115,3 +115,51 @@ export const BranchSOInvestigation = createAsyncThunk('cashso/BranchSOInvestigat
 
   return result;
 });
+
+export const GetBranchSOProducts = createAsyncThunk('cashso/GetBranchSOProducts', async (body) => {
+  let result = await AsyncInstance.post(`branch-product`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBranchSingleSOProduct = createAsyncThunk('cashso/GetBranchSingleSOProduct', async (body) => {
+  let result = await AsyncInstance.post(`view-branch-product`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBranchProductCategories = createAsyncThunk('cashso/GetBranchProductCategories', async (body) => {
+  let result = await AsyncInstance.get(`child-inventory-category`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBranchProductUnitTypes = createAsyncThunk('cashso/GetBranchProductUnitTypes', async (body) => {
+  let result = await AsyncInstance.get(`child-inventory-category`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

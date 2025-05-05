@@ -29,14 +29,14 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
     },
   });
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const buID = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0]?.id : '';
-  const referralInformation = soPatient?.patient_id?.bill_type === "Cash" ? soPatient?.patient_id?.referred_by_information : null;
+  const referralInformation =
+    soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
   const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
-  console.log({ soPatient: soPatient?.patient_id });
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -50,7 +50,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       sub_classification_id: '',
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       unique_id: '',
-      referred_by: expiryOrInActive ? null : soPatient?.patient_id?.referred_by
+      referred_by: expiryOrInActive ? null : soPatient?.patient_id?.referred_by,
     },
   };
 
@@ -82,14 +82,13 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
         newValue,
         index: mainArrIndex,
         type: soPatient?.patient_id?.id_type,
-
       })
     );
     dispatch(
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -157,16 +156,16 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {

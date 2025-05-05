@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { handleCashMultiStaff, handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import ServiceOrderSideModal from '../cash-service-order-side-modal';
 import { toast } from 'react-toastify';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -40,7 +40,7 @@ const CashStaff = ({ row, index }) => {
       toast.warn('Practitioner already selected.');
       setStaffSearch('');
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'STAFF_ID',
           staff_id: null,
           staff_type: index === 0 && provider_types[0],
@@ -52,7 +52,7 @@ const CashStaff = ({ row, index }) => {
       );
     } else if (!newValue) {
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'STAFF_ID',
           staff_id: null,
           staff_type: index === 0 && provider_types[0],
@@ -81,7 +81,7 @@ const CashStaff = ({ row, index }) => {
             subSp = sp?.sub_specialities?.length > 0 ? sp?.sub_specialities[0] : null;
           }
           dispatch(
-            handleCashMultiStaff({
+            handleCashMultiStaffServices({
               check: 'STAFF_ID',
               staff_id: newValue,
               staff_type: index === 0 && provider_types[0],
@@ -144,7 +144,7 @@ const CashSpeciality = ({ row, index }) => {
   const handleSpChange = (newValue) => {
     if (!newValue) {
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'SPECIALITY_ID',
           sp: null,
           subSp: null,
@@ -154,7 +154,7 @@ const CashSpeciality = ({ row, index }) => {
     } else {
       var subSp = newValue?.sub_specialities?.length > 0 ? newValue?.sub_specialities[0] : null;
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'SPECIALITY_ID',
           sp: newValue,
           subSp,
@@ -207,7 +207,7 @@ const CashStaffType = ({ row, index }) => {
 
   const handleStaffTypeChange = (newValue) => {
     dispatch(
-      handleCashMultiStaff({
+      handleCashMultiStaffServices({
         check: 'STAFF_TYPE',
         staff_type: newValue,
         index,
@@ -241,7 +241,6 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
   const viewOnly = state?.isView;
   const { cashMultiStaffList } = useSelector((state) => state?.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
-  console.log(soPatient);
 
   const [show, setShow] = useState(false);
   const [mainArrIndex, setMainArrIndex] = useState();
@@ -254,7 +253,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
     if (isConfirm) {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'DELETE_ITEM',
           index: actionId,
         })
@@ -280,7 +279,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
       return toast.warn('Please select Service or Package.');
     } else {
       dispatch(
-        handleCashMultiStaff({
+        handleCashMultiStaffServices({
           check: 'ADD_ITEM',
         })
       );
@@ -297,8 +296,6 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
     setOpenDelete(true);
     setActionId(index);
   };
-
-  console.log(soPatient?.patient_id)
 
   return (
     <>
@@ -326,7 +323,11 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
                     </Grid>
                   )}
                   <Grid item xs={12}>
-                    <CashSOMultipleTable tableData={row.srAndPkgList || row?.bill_services} mainIndex={index} handleSOView={handleSOView} />
+                    <CashSOMultipleTable
+                      tableData={row.srAndPkgList || row?.bill_services}
+                      mainIndex={index}
+                      handleSOView={handleSOView}
+                    />
                   </Grid>
                   {!viewOnly && (
                     <Grid item xs={12}>

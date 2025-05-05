@@ -26,9 +26,9 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
   const { cashMultiStaffList, singleServiceOrderObj, footerTotalObj, soLoading } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
-
   const { serviceOrderStatus, soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
   var isSaveDisable =
@@ -36,7 +36,6 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
   const referralInformation =
     soPatient?.patient_id?.bill_type === 'Cash' ? soPatient?.patient_id?.referred_by_information : null;
   const expiryOrInActive = referralInformation?.id && isExpiryOrNotActive(referralInformation);
-  console.log({ expiryOrInActive });
 
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
@@ -375,7 +374,6 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       <Grid item xs={12} md={6} lg={4}>
         <CashSOFooter footerCalc={cashMultipleFooterCalc(singleServiceOrderObj)} />
       </Grid>
-      {console.log({ serviceOrderStatus })}
       {!viewOnly && (
         <Grid item xs={12} align="right">
           {!serviceOrderStatus && approve_service_order?.add && !state?.refrral_so_id ? (

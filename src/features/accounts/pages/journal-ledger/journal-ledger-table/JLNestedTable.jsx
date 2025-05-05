@@ -41,7 +41,7 @@ const JLNestedTable = ({ selectedItem }) => {
         business_unit_id: '',
         status: '',
         start_point: 0,
-        limit: 1000,
+        limit: 30,
       },
     };
     dispatch(ViewJLDetail(body))
@@ -116,7 +116,7 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('Balance'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.debit) || 0, //ask
+      selector: (row) => fNumber(Number(row?.debit || 0) - Number(row?.credit || 0)) || 0,
     },
     // {
     //   name: t('Patient'),
