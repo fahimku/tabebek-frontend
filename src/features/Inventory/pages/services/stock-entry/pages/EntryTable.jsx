@@ -330,6 +330,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         costCenter: null,
         dimensionType: 'none',
         dimensions: null,
+        unit_of_measure: null,
+        itemCode: null,
       },
     ]);
     setIsDraft(true);
@@ -1068,7 +1070,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             ) : null}
             {!isAdd && (
               <Box sx={{ mt: isAdd || editStockData?.status !== 'Approved' ? 1 : -1 }}>
-                {/* <StockEntryActivityLogs logsData={editStockData} /> */}
+                <StockEntryActivityLogs logsData={editStockData} />
               </Box>
             )}
           </AccordionDetails>
