@@ -25,8 +25,12 @@ const JLTable = ({ tableData }) => {
       name: t('code'),
       sortable: false,
       omit: false,
+      wrap: true,
+      minWidth: '20rem',
       cell: (row) => {
-        var nameValue = row?.account_code ? `${row?.account_code || ''} - ${row?.account_name || ''}` : '';
+        var nameValue = row?.account_code
+          ? `${row?.account_code || ''} - ${row?.account_name || ''} / ${row?.account_other_name || ''}`
+          : '';
         return <CustomTableCell value={nameValue} />;
       },
     },
@@ -43,15 +47,15 @@ const JLTable = ({ tableData }) => {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.account_other_name} />,
-      selector: (row) => row?.account_other_name || '',
+      selector: (row) => '',
     },
     {
       name: t('Party'),
       sortable: false,
       omit: false,
-      cell: (row) => '',
-      selector: (row) => '',
+      wrap: true,
+      cell: (row) => row?.party_type_information?.name || '',
+      selector: (row) => row?.party_type_information?.name || '',
     },
     {
       name: t('Currency'),

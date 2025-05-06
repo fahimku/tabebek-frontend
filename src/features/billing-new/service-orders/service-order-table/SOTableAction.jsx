@@ -184,11 +184,7 @@ const SOTableAction = ({ row }) => {
         }
       });
 
-      const { newArr, footerObj } = SOCashItemsCalc(
-        billArr,
-        newObj?.patient_information?.country_id,
-        newObj?.patient_information?.id_type
-      );
+      const { newArr, footerObj } = SOCashItemsCalc(billArr, newObj?.patient_information?.id_type);
       var obj = {
         staff_id: docItem?.staff_information || '',
         staff_type: dType,

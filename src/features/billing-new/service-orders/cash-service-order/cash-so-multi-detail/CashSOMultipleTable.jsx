@@ -19,6 +19,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { getItemCode } from 'src/utils/formateStrings';
 
 const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const dispatch = useDispatch();
@@ -51,7 +52,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           index: mainIndex,
           pkgIndex: fIndex,
           itemIndex: index,
-          type: soPatient?.patient_id?.id_type,
         })
       );
 
@@ -89,7 +89,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           index: mainIndex,
           pkgIndex: fIndex,
           itemIndex: index,
-          type: soPatient?.patient_id?.id_type,
         })
       );
 
@@ -125,7 +124,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         index: mainIndex,
         pkgIndex: fIndex,
         itemIndex: index,
-        type: soPatient?.patient_id?.id_type,
       })
     );
 
@@ -292,15 +290,15 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   }, [viewOnly && isChecked]);
 
   const handlePrice = (newValue, index) => {
+    console.log({ newValue });
     if (newValue < 1) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleCashMultiStaffServices({
-        check: 'PRICE_QTY',
+        check: 'MAIN_PRICE',
         value: newValue,
         index: mainIndex,
         itemIndex: index,
-        type: soPatient?.patient_id?.id_type,
       })
     );
 
@@ -320,7 +318,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         check: 'MAIN_QTY',
         value: newValue,
         index: mainIndex,
-        type: soPatient?.patient_id?.id_type,
 
         itemIndex: index,
       })
@@ -354,7 +351,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           value: newValue,
           index: mainIndex,
           itemIndex: index,
-          type: soPatient?.patient_id?.id_type,
         })
       );
 
@@ -388,7 +384,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           check: 'MAIN_DISC_AMOUNT',
           value: newValue,
           index: mainIndex,
-          type: soPatient?.patient_id?.id_type,
 
           itemIndex: index,
         })
@@ -412,7 +407,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           check: 'DELETE',
           index: mainIndex,
           itemIndex: actionId?.index,
-          type: soPatient?.patient_id?.id_type,
         })
       );
       setIsConfirm(false);
@@ -449,7 +443,27 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         value: newValue,
         index: mainIndex,
         itemIndex: index,
+      })
+    );
+
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
         type: soPatient?.patient_id?.id_type,
+      })
+    );
+  };
+
+  const handleUnitType = (newValue, index, row) => {
+    var findOne = row?.unit_types?.find((j) => j?.unit_type === newValue);
+    dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'MAIN_UNIT_TYPE',
+        value: findOne,
+        index: mainIndex,
+        itemIndex: index,
       })
     );
 
@@ -468,60 +482,65 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        return (
-          <CustomTableCell
-            value={
-              row?.type === 'Service' || row?.type === 'Consultation'
-                ? `SER - ${row?.code || ''}`
-                : `PKG - ${row?.code || ''}`
-            }
-          />
-        );
+        return <CustomTableCell value={getItemCode(row?.type || '', row?.code)} />;
       },
-      selector: (row) =>
-        row?.type === 'Service' || row?.type === 'Consultation'
-          ? `SER - ${row?.code || ''}`
-          : `PKG - ${row?.code || ''}`,
+      selector: (row) => getItemCode(row?.type || '', row?.code),
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
-      selector: (row) => row?.english_description || '',
+      wrap: true,
+      // cell: (row) => <CustomTableCell value={row?.english_description || row?.product_name || ''} />,
+      selector: (row) => row?.english_description || row?.product_name || '',
     },
     {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
+      minWidth: '12rem',
+      selector: (row) => (row?.type === 'Package' ? fNumber(row?.gross_amount) : fNumber(row?.price) || 0),
       cell: (row, index) => {
-        return viewOnly ? (
-          row?.price
-        ) : (
-          <TableInputWrapper isStyle={row?.type !== 'Service'}>
+        var IsDisableUT = viewOnly || row?.type !== 'Product';
+        if (row?.type === 'Product') console.log({ row });
+        return (
+          <TableInputWrapper isStyle={IsDisableUT}>
             <MuiTextField
               inputValue={Number(getFixedAmount(row?.price)).toString()}
               type="number"
-              disabled={row?.type !== 'Service'}
+              disabled={row?.type === 'Package'}
               changehandler={(newValue) => handlePrice(newValue, index)}
             />
+            {row?.type === 'Product' && (
+              <Box className="discDropDown">
+                {viewOnly ? (
+                  row?.unit_type?.unit_type
+                ) : (
+                  <MuiSelect
+                    label=""
+                    name="discountType"
+                    disabled={IsDisableUT}
+                    value={row?.unit_type?.unit_type || ''}
+                    changeHandler={(newValue) => handleUnitType(newValue, index, row)}
+                  >
+                    {row?.unit_types?.map((option) => (
+                      <MenuItem key={option?.unit_type_id} value={option?.unit_type}>
+                        {option?.unit_type}
+                      </MenuItem>
+                    ))}
+                  </MuiSelect>
+                )}
+              </Box>
+            )}
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.price || !row?.price) && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => row?.quantity || 0,
       cell: (row, index) => {
         return viewOnly ? (
@@ -537,14 +556,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'Gross',
@@ -556,7 +567,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
-      omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => {
         var IsDisableDisc = !service_order_discount?.add || viewOnly || row?.type === 'Package';
@@ -590,15 +601,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',

@@ -98,6 +98,7 @@ const CashSODetails = () => {
               speciality_name: docItem?.speciality_information?.name,
             };
             const billArr = [];
+            const productArr = [];
             newObj?.bill_services?.forEach((i) => {
               if (i?.type === 'Package' && i?.staff_id?.length > 0) {
                 billArr.push(i);
@@ -105,13 +106,20 @@ const CashSODetails = () => {
                 billArr.push(i);
               }
             });
+            newObj?.products?.forEach((i) => {
+              productArr.push({
+                ...i,
+                unit_type: i?.unit_type_information,
+                type: 'Product',
+              });
+            });
             var obj = {
               staff_id: docItem?.staff_information || '',
               staff_type: dType,
               specialty_id: findSp,
               sub_specialty_id: docItem?.sub_speciality_information,
               spList: [],
-              srAndPkgList: billArr,
+              srAndPkgList: [...billArr, ...productArr],
             };
 
             finalList = [...finalList, obj];
@@ -249,6 +257,7 @@ const CashSODetails = () => {
                   const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
                   const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
                   const billArr = [];
+                  const productArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (
                       i?.staff_id == findDoc?.id ||
@@ -260,7 +269,8 @@ const CashSODetails = () => {
                           discount: i?.implement_discount,
                           discount_amount: i?.implement_discount_amount,
                         });
-                      } else {
+                      }
+                      if (i?.type === 'Package') {
                         var pArr = [];
                         i?.services?.map((pItem) => {
                           pArr.push({
@@ -276,7 +286,22 @@ const CashSODetails = () => {
                           services: pArr,
                         });
                       }
+                      if (i?.type === 'Package') {
+                        billArr.push({
+                          ...i,
+                          services: pArr,
+                        });
+                      }
                     }
+                  });
+
+                  newObj?.products?.forEach((i) => {
+                    var uomObj = i?.unit_types?.find((j) => j?.unit_type_id === i?.unit_type_id);
+                    productArr.push({
+                      ...i,
+                      unit_type: uomObj,
+                      type: 'Product',
+                    });
                   });
 
                   var obj = {
@@ -285,7 +310,7 @@ const CashSODetails = () => {
                     specialty_id: findSp,
                     sub_specialty_id: findSubSp,
                     spList: data?.data,
-                    srAndPkgList: billArr,
+                    srAndPkgList: [...billArr, ...productArr],
                   };
 
                   finalList = [...finalList, obj];

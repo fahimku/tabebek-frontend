@@ -23,7 +23,7 @@ import {
 const SOProducts = ({ mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       business_unit_id: '',
       search: '',
@@ -37,9 +37,11 @@ const SOProducts = ({ mainArrIndex = 0 }) => {
   const [list, setList] = useState([]);
   const [categoryList, setCategoryList] = useState([]);
   const [unitTypeList, setUnitTypeList] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
 
   const fetchList = (page, pagePerRow) => {
+    setLoading(true);
     const body = {
       business_unit_id: logedinBusinessunitList[0]?.id,
       search: watch('search') || '',
@@ -54,7 +56,8 @@ const SOProducts = ({ mainArrIndex = 0 }) => {
         if (data?.success) {
           setList(data?.data);
           setTotalRows(data?.total_rows);
-          setValue('search', '');
+          reset();
+          setLoading(false);
         }
       });
   };
@@ -196,7 +199,7 @@ const SOProducts = ({ mainArrIndex = 0 }) => {
           getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name || ''}` : '')}
           onOpen={() => {
             if (categoryList?.length === 0) {
-              GetBranchProductCategories()
+              dispatch(GetBranchProductCategories())
                 .unwrap()
                 .then(({ data }) => {
                   if (data?.success) {
@@ -219,7 +222,7 @@ const SOProducts = ({ mainArrIndex = 0 }) => {
           getOptionLabel={(option) => option?.unit_type || ''}
           onOpen={() => {
             if (unitTypeList?.length === 0) {
-              GetBranchProductUnitTypes()
+              dispatch(GetBranchProductUnitTypes())
                 .unwrap()
                 .then(({ data }) => {
                   if (data?.success) {
@@ -250,6 +253,7 @@ const SOProducts = ({ mainArrIndex = 0 }) => {
         totalRows={totalRows}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
+        loading={loading}
         direction="auto"
         responsive
         subHeaderAlign="right"
