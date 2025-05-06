@@ -97,7 +97,7 @@ const SalesReport = () => {
     body.end_date = eDate;
     body.service_type = watch('service_type') || '';
     body.zatca_status = watch('zatca_status') === 'All' ? '' : watch('zatca_status') || '';
-    body.section = watch('section') || '';
+    body.section = watch('section') === 'All' ? '' : watch('section') || "";
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
@@ -715,6 +715,19 @@ const SalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          name="section"
+          label={t('section')}
+          list={paymentSectionList}
+          getOptionLabel={(option) => option || ''}
+          // changehandler={(newValue) => handlePaymentMode(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
           selected={watch('start_date')}
@@ -771,6 +784,7 @@ const SalesReport = () => {
 export default SalesReport;
 
 const paymentStatusList = ['All', 'Completed', 'Cancelled'];
+const paymentSectionList = ['All', 'Invoice', 'Credit note'];
 
 {
   /* <Autocomplete

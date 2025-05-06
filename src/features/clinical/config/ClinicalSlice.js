@@ -18,6 +18,7 @@ const ClinicalSlice = createSlice({
       search: '',
       staff_id: null,
       appointment_status: 'Total Patients',
+      start_point: 0,
     },
     vital_sign: {
       temperature: '',

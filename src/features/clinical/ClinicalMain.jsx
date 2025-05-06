@@ -131,17 +131,18 @@ const ClinicalMain = () => {
       start_date: filterObj.start_date || '',
       end_date: filterObj.end_date || '',
       patient_id: filterObj.search || '',
-      start_point: 0,
-      limit: 20,
+      start_point: filterObj?.start_point || 0,
+      limit: 10,
     },
   });
+  
   const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
   const { aptPatientsList, searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
   const clinicalRef = useRef(null);
 
-  const [page1, setPage1] = useState(0);
+  const [page1, setPage1] = useState(filterObj?.start_point || 0);
   const [staff, setStaff] = useState('');
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(null);
@@ -157,7 +158,7 @@ const ClinicalMain = () => {
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
     appointment_status: filterObj?.appointment_status?.id || '',
-    start_point: 0,
+    start_point: filterObj?.start_point || 0,
     limit: rowsPerPage1,
   };
 
@@ -226,6 +227,10 @@ const ClinicalMain = () => {
   const handlePage1 = (newValue) => {
     setPage1(newValue);
     body.start_point = newValue;
+    handleFilter({
+      check: 'start_point',
+      value: newValue,
+    });
     dispatch(GetAptClinic(body));
   };
 
@@ -233,6 +238,10 @@ const ClinicalMain = () => {
     setRowsPerPage1(newValue);
     body.start_point = 0;
     body.limit = newValue;
+    handleFilter({
+      check: 'start_point',
+      value: 0,
+    });
     dispatch(GetAptClinic(body));
   };
 
@@ -268,6 +277,10 @@ const ClinicalMain = () => {
     handleFilter({
       check: 'search',
       value: '',
+    });
+    handleFilter({
+      check: 'start_point',
+      value: 0,
     });
     handleFilter({
       value: 'Total Patients',
