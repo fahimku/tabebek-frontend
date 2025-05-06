@@ -599,6 +599,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                       ? 'Vendors'
                                                       : 'Employee'
                                                 );
+                                                if(newValue?.account_category_information?.account_category ==='Accounts Receivable') {
+                                                  dispatch(getPartyBySearch({ party: "Customer" }));
+                                                }
                                               }
                                             }}
                                             renderInput={(params) => (
