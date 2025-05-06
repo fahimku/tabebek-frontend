@@ -34,6 +34,7 @@ const TemplateSettings = ({ data }) => {
       show_specialist_profession: treatmentNoteObj?.show_specialist_profession || false,
       attach_service: treatmentNoteObj?.attach_service || false,
       attach_diagnosis: treatmentNoteObj?.attach_diagnosis || false,
+      show_attached_appt: treatmentNoteObj?.show_attached_appt || false,
       attach_body_charts: treatmentNoteObj?.attach_body_charts || false,
       print_added_notes: treatmentNoteObj?.print_added_notes || false,
       print_doctor_first_and_last_name: treatmentNoteObj?.print_doctor_first_and_last_name || false,
@@ -305,7 +306,16 @@ const TemplateSettings = ({ data }) => {
               required: false,
             }}
           />
-
+        </Grid>
+        <Grid item xs={12}>
+          <MuiCheckBox
+            name="show_attached_appt"
+            label={t('Show attached appointment')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
         </Grid>
         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <MuiSubmitBtn variant="contained" text={t('save')} />

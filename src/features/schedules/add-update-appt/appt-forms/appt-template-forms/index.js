@@ -50,6 +50,10 @@ const ApptTemplateForms = () => {
     dispatch(ViewPatientTemplate(body));
   }, []);
 
+  console.log(singleApptData,"singleApptData");
+  console.log(selectedTemplateForm,"selectedTemplateForm");
+  
+
   const handleAttSave = () => {
     var tempIds = [];
     selectedTemplateForm?.map((i) => {
@@ -70,6 +74,8 @@ const ApptTemplateForms = () => {
       practitioner_id: singleApptData?.staff_id?.id || '',
       specialty_id: singleApptData?.speciality_information?.id || '',
       business_unit_id: singleApptData?.business_unit_id || '',
+      share_status: '',
+      practitioner_status: '',
       templates: tempIds || [],
     };
 

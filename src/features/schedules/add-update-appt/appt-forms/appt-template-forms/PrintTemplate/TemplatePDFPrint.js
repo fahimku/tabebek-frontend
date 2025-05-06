@@ -7,7 +7,6 @@ import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DynamicFieldPrint from './DynamicFieldPrint';
 import DiagnosisPatientForm from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/DiagnosisPatientForm';
 const TemplatePDFPrint = ({ templateData, created_by }) => {
-  console.log({ templateData });
   const tableColums = [
     {
       name: '#',
@@ -105,7 +104,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
 
         <Stack direction="column" alignItems="end">
           {templateData?.business_unit_information?.image && (
-            <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
+            <img src={templateData?.business_unit_information?.image} width="30%" alt="logoname" />
           )}
           <Typography variant="body2">{templateData?.business_unit_information?.name} </Typography>
         </Stack>
@@ -276,6 +275,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
             )}
           </Box>
         </Grid>
+        {templateData?.template_information?.show_attached_appt &&
         <Grid item xs={12}>
           <StyledDataTable
             title=""
@@ -285,6 +285,7 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
             customStyles={customStyles}
           />
         </Grid>
+        }
       </Grid>
       {/* {templateData?.template_information?.attach_diagnosis && (
         <DiagnosisPatientForm view={true} templateData={templateData} />

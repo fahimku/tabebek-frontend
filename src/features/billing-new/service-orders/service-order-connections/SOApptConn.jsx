@@ -5,6 +5,11 @@ import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const SOApptConn = () => {
   const dispatch = useDispatch();
@@ -16,17 +21,74 @@ const SOApptConn = () => {
   // console.log({ soApptConnections });
 
   const InvText = ({ item }) => {
+    const handleViewAppt = () => {
+      dispatch(setApptModal(true));
+      dispatch(handleAptFrom('apptList'));
+      dispatch(
+        handleCalSlot({
+          check: 'event',
+          sObj: item,
+        })
+      );
+    };
     var secString = `APPT - ${item?.appointment_id}`;
     var cDate = item?.appointment_date ? `Created at: ${moment(item?.appointment_date).format('DD-MM-YYYY')}` : '';
 
     return (
       <>
-        <Box sx={connectionListStyle}>
+        <Box sx={connectionListStyle} className="styledLink" onClick={() => handleViewAppt()}>
           <Typography>{`${secString || ''}, ${cDate} .`}</Typography>
         </Box>
       </>
     );
   };
+
+  // const TableApptType = ({ row }) => {
+  //   const dispatch = useDispatch();
+  //   const handleViewAppt = () => {
+  //     dispatch(setApptModal(true));
+  //     dispatch(handleAptFrom('apptList'));
+  //     dispatch(
+  //       handleCalSlot({
+  //         check: 'event',
+  //         sObj: row,
+  //       })
+  //     );
+  //   };
+
+  //   return (
+  //     <Box
+  //       sx={{
+  //         display: 'flex',
+  //         justifyContent: 'center',
+  //         alignItems: 'center',
+  //       }}
+  //     >
+  //       <Box className="styledLink" onClick={() => handleViewAppt()}>
+  //         {row?.appointment_id}
+  //       </Box>
+  //       {/* <HtmlTooltip
+  //         title={
+  //           <Typography variant="caption" color="inherit">
+  //             {row?.patient_information?.gender}
+  //           </Typography>
+  //         }
+  //       >
+  //         {row?.class_relation_id ? (
+  //           row?.patient_information?.gender === 'Male' ? (
+  //             <GroupsIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+  //           ) : (
+  //             <Groups2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+  //           )
+  //         ) : row?.patient_information?.gender === 'Male' ? (
+  //           <PersonIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+  //         ) : (
+  //           <Person2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+  //         )}
+  //       </HtmlTooltip> */}
+  //     </Box>
+  //   );
+  // };
 
   return (
     <>
@@ -38,7 +100,7 @@ const SOApptConn = () => {
                 return (
                   <ListItem>
                     <UlDot />
-                    <ListItemText primary={<InvText item={item} />} />
+                    <ListItemText primary={<InvText item={item} />} /> 
                   </ListItem>
                 );
               })}
