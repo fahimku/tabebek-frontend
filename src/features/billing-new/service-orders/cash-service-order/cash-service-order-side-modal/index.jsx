@@ -3,9 +3,9 @@ import { Box, Tab, Tabs } from '@mui/material';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import SOAllServices from './SOAllServices';
 import SOAllPackages from './SOAllPackages';
+import SOProducts from './SOProducts';
 import SOAssignedServices from './SOAssignedServices';
 import SOAssignedPackages from './SOAssignedPackages';
-import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
@@ -14,7 +14,6 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
   const [value, setValue] = useState(0);
 
   const firstItem = doctorList[0]?.staff_id;
-  console.log({ doctorList });
 
   var isSimpleSer = firstItem?.allow_service || true;
   var isSimplePkg = firstItem?.allow_package || true;
@@ -45,6 +44,11 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
       label: t('packages'),
       TabPanel: <SOAllPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
       isShow: isSimplePkg,
+    },
+    {
+      label: t('Items'),
+      TabPanel: <SOProducts mainArrIndex={mainArrIndex} />,
+      isShow: true,
     },
   ];
 

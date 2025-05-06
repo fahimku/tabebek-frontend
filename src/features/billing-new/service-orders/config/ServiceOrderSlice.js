@@ -43,7 +43,6 @@ const ServiceOrderSlice = createSlice({
       patient_id: null,
       so_type: 'Single',
     },
-    printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
     soLinkedTrancObj: null,
@@ -62,9 +61,6 @@ const ServiceOrderSlice = createSlice({
       } else if (payload?.check === 'replaceObj') {
         state.soFilterObj = payload?.value;
       }
-    },
-    handlePrintObjectServiceOrderView: (state, { payload }) => {
-      state.printObjectServiceOrderView = payload;
     },
     handleServiceOrderStatus: (state, { payload }) => {
       state.serviceOrderStatus = payload;
@@ -321,7 +317,6 @@ const ServiceOrderSlice = createSlice({
 export const {
   handleSOFilters,
   handleServiceOrderStatus,
-  handlePrintObjectServiceOrderView,
   handleFetchObj,
   handleSOPatient,
   handleSOReset,

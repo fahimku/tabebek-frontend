@@ -7,7 +7,6 @@ import CreditCustomerDetails from './CreditCustomerDetails';
 import { useSelector } from 'react-redux';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import {
-  handlePrintObjectServiceOrderView,
   handleServiceOrderStatus,
   handleSOPatient,
 } from '../../config/ServiceOrderSlice';
@@ -61,7 +60,6 @@ const CreditServiceOrderMain = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handlePrintObjectServiceOrderView(newObj));
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];

@@ -1,24 +1,17 @@
-import { Grid } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
-
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import PrintComponent from 'src/components/ui/PrintComponent';
 import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
 import { GetApprovedServiceOrderView } from '../../service-orders/config/ServiceOrderApi';
-import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
+import { handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
 
 const CashSOSingleDetail = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
 
-  const { practitionerList, singleServiceOrderObj, selectedItemsList, footerTotalObj, soLoading, cashSOLogsArr } =
-    useSelector((state) => state.CashServiceOrderSlice);
-  const { serviceOrderStatus, soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
   const [printableObj, setPrintableObj] = useState(null);
-  const [openPrint, setOpenPrint] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSOView = () => {
@@ -28,7 +21,6 @@ const CashSOSingleDetail = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handlePrintObjectServiceOrderView(newObj));
 
           dispatch(
             handleSOPatient({

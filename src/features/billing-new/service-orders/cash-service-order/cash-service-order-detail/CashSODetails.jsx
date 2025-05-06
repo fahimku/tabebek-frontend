@@ -11,11 +11,7 @@ import { t } from 'i18next';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
-import {
-  handlePrintObjectServiceOrderView,
-  handleSOPatient,
-  handleServiceOrderStatus,
-} from '../../config/ServiceOrderSlice';
+import { handleSOPatient, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import {
   EmptyLogs,
@@ -65,7 +61,6 @@ const CashSODetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
@@ -211,7 +206,6 @@ const CashSODetails = () => {
                       dispatch(
                         handleCashMultiStaffServices({
                           check: 'REPLACE_ARR',
-                          type: newObj?.patient_information?.id_type,
                           value: [obj],
                           fValue: null,
                         })
@@ -227,99 +221,7 @@ const CashSODetails = () => {
                   });
               }
             });
-
-          // let totalQuantity = 0;
-          // let totalGrossAmount = 0;
-          // let totalBeforeVat = 0;
-          // let totalVat = 0;
-          // let totalVatExemption = 0;
-
-          // if (newObj?.services?.length > 0) {
-          //   newObj.services.forEach((service) => {
-          //     const grossAmount = service.price * service.quantity;
-          //     const discountTotal = service.discount_amount * service.quantity;
-          //     const beforeVat = grossAmount - discountTotal;
-          //     const vat = beforeVat * (service.tax_information.precentage / 100);
-          //     const isVatExempt = newObj?.patient_information?.id_type === 'ID';
-          //     totalQuantity += service.quantity;
-          //     totalGrossAmount += grossAmount;
-          //     totalBeforeVat += beforeVat;
-          //     totalVat += vat;
-          //     totalVatExemption += isVatExempt ? vat : 0;
-          //   });
-          // }
-
-          // newObj = {
-          //   ...newObj,
-          //   quantity: totalQuantity,
-          //   gross_amount: totalGrossAmount,
-          //   before_vat: totalBeforeVat,
-          //   vat: totalVat,
-          //   vat_exemption: totalVatExemption,
-          //   tax: 15,
-          //   net_amount: totalBeforeVat + totalVat,
-          // };
-
-          // var finalList = [];
-          // const findSp = {
-          //   ...newObj?.speciality_information,
-          //   speciality_name: newObj?.speciality_information?.name,
-          // };
-          // const billArr = [];
-          // newObj?.services?.forEach((service) => {
-          //   const gross_amount = service.price * service.quantity;
-          //   const discountTotal = service.discount_amount * service.quantity;
-          //   const before_vat = gross_amount - discountTotal;
-          //   const vat = before_vat * (service.tax_information.precentage / 100);
-          //   const isVatExempt = newObj?.patient_information?.id_type === 'ID';
-
-          //   const modifiedService = {
-          //     ...service,
-          //     gross_amount: gross_amount,
-          //     before_vat: before_vat,
-          //     vat: vat,
-          //     vat_exemption: isVatExempt ? vat : 0,
-          //     tax: 15,
-          //     bill_type: 'Cash',
-          //     net_amount: isVatExempt ? before_vat : before_vat + vat,
-          //   };
-
-          //   billArr.push(modifiedService);
-          // });
-
-          // var obj = {
-          //   staff_id: newObj?.to_staff_information || '',
-          //   staff_type: {
-          //     id: 1,
-          //     title: 'Primary provider',
-          //     value: 'primary',
-          //   },
-          //   specialty_id: findSp,
-          //   sub_specialty_id: newObj?.sub_speciality_information,
-          //   spList: [],
-          //   srAndPkgList: billArr,
-          // };
-
-          // finalList = [...finalList, obj];
-          // var fValue = {
-          //   quantity: newObj?.quantity || 0,
-          //   gross_amount: newObj?.gross_amount || 0,
-          //   discount_amount: newObj?.discount_amount || 0,
-          //   before_vat: newObj?.before_vat || 0,
-          //   vat: newObj?.vat || 0,
-          //   citizen_vat_exemption: newObj?.vat_exemption || 0,
-          //   net_amount: newObj?.net_amount || 0,
-          // };
-          // dispatch(
-          //   handleCashMultiStaffServices({
-          //     check: 'REPLACE_ARR',
-          //     type: newObj?.patient_information?.id_type,
-          //     value: finalList,
-          //     fValue,
-          //   })
-          // );
         }
-        // console.log(newObj);
         dispatch(setSOLoading(false));
       });
   };
@@ -389,8 +291,6 @@ const CashSODetails = () => {
                   finalList = [...finalList, obj];
                   dispatch(
                     handleCashMultiStaffServices({
-                      type: newObj?.patient_information?.id_type,
-
                       check: 'REPLACE_ARR',
                       value: finalList,
                       fValue: null,
@@ -422,8 +322,6 @@ const CashSODetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-
-          console.log({ newObj });
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
@@ -474,11 +372,9 @@ const CashSODetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (viewOnly && id) {
-      // console.log(state?.status);
       dispatch(handleCashSOReset());
       handleSOView(id);
     } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
-      // console.log(2);
       dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     } else if (state?.refrral_so_id) {
@@ -491,7 +387,6 @@ const CashSODetails = () => {
           }
         });
     } else if (id && !state?.status) {
-      // console.log(1);
       dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     } else {
@@ -562,81 +457,3 @@ const CashSODetails = () => {
   );
 };
 export default CashSODetails;
-// const handleRefrralApi = (rId) => {
-//   dispatch(GetRefrralServiceOrder(rId))
-//     .unwrap()
-//     .then(({ data }) => {
-//       if (data?.success) {
-//         const newObj = data?.data;
-//         var docId = newObj?.to_staff_information?.id;
-//         const mergedArr = [...newObj?.services, ...newObj?.packages];
-//         dispatch(
-//             check: 'list',
-//             newList: mergedArr,
-//           })
-//         );
-
-//         var cdate = newObj?.referral_date?.split(' ')[0];
-//         var ctime = newObj?.referral_date?.split(' ')[1];
-//         // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
-//         setValue('create_date', new Date(cdate) || new Date());
-//         setValue('create_time', ctime || currentTime());
-
-//         setValue('customer_purchase_order', '');
-//         setValue('warehouses_id', '');
-
-//         dispatch(
-//           handleSOPatient({
-//             check: 'REPLACE_OBJ',
-//             value: {
-//               patient_id:
-//                 {
-//                   ...newObj?.patient_information,
-//                   id: newObj?.patient_id,
-//                   bill_type: newObj?.bill_type,
-//                 } || '',
-//             },
-//           })
-//         );
-
-//         dispatch(GetSOStaff())
-//           .unwrap()
-//           .then(({ data }) => {
-//             if (data?.success) {
-//               var doctorList = [];
-
-//               newObj?.practitioners?.map((docItem) => {
-//                 const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
-//                 dispatch(
-//                   SOStaffSp({
-//                     date: '',
-//                     practitioner_id: findDoc?.id,
-//                     allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-//                   })
-//                 )
-//                   .unwrap()
-//                   .then(({ data }) => {
-//                     if (data?.success && data?.data?.length > 0) {
-//                       const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
-//                       const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
-//                       var obj = {
-//                         staff_id: findDoc || '',
-//                         staff_type: null,
-//                         specialty_id: findSp,
-//                         sub_specialty_id: findSubSp,
-//                         spList: data?.data,
-//                       };
-//                       doctorList = [...doctorList, obj];
-//                       dispatch(
-//                           check: 'REPLACE_ARR',
-//                           value: doctorList,
-//                         })
-//                       );
-//                     }
-//                   });
-//               });
-//             }
-//           });
-//       }
-//     });
-// };
