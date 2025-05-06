@@ -109,19 +109,28 @@ const CashServiceOrderSlice = createSlice({
         const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Product');
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
+          var findOne = payload?.newValue?.unit_types?.find((j) => j?.unit_type === payload?.newValue?.unit_type);
           arr.push({
             ...payload?.newValue,
             quantity: 1,
             actual_quantity: 1,
             appt_qty: 0,
+            unit_type: findOne,
+            price: findOne?.price,
             discount_type: payload?.newValue?.discount_type || '%',
             type: 'Product',
           });
         }
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
-      } else if (payload?.check === 'PRICE_QTY') {
+      } else if (payload?.check === 'MAIN_PRICE') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
         arr[payload?.itemIndex].price = payload?.value;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_UNIT_TYPE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].unit_type = payload?.value;
+        arr[payload?.itemIndex].price = payload?.value?.price;
 
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'MAIN_QTY') {
@@ -180,7 +189,7 @@ const CashServiceOrderSlice = createSlice({
           net_amount: 0,
         };
         arr?.map((secItem, index) => {
-          const { newArr, footerObj } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.c_id, payload?.type);
+          const { newArr, footerObj } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.type);
           combinObj = {
             quantity: combinObj?.quantity + footerObj?.quantity,
             gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,

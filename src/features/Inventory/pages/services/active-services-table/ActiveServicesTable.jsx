@@ -134,15 +134,22 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
 
   const tableColums = [
     {
+      name: '#',
+      sortable: false,
+      omit: false,
+      width: '4rem',
+      selector: (_, index) => <b>{`${index + 1}.`}</b>,
+    },
+    {
       name: t('service_code'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
         <Link className="styledLink" to={`/services/update/${row?.id}`}>
           {'SER - ' + row?.code}
         </Link>
       ),
-      width: '10rem',
     },
     // {
     //   name: 'Nphies Code',
@@ -153,30 +160,29 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
     {
       name: t('service_desc'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('serviceDescription'),
       selector: (row) => row?.english_description || '',
-      width: '12rem',
     },
     {
       name: t('service_type'),
       sortable: false,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
-      width: '10rem',
     },
     {
       name: t('classification'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('classification'),
       selector: (row) => row?.classification_information?.name || '',
-      width: '10rem',
     },
     {
       name: t('sub_classification'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('subClassificationInformation'),
       selector: (row) => row?.sub_classification_information?.name || '',
-      width: '11rem',
     },
     {
       name: t('price'),
@@ -185,17 +191,16 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       selector: (row) => row?.price || '',
     },
     {
-      name: t('discount'),
+      name: t('Disc.(%)'),
       sortable: false,
       omit: isShowColumn('discount'),
       selector: (row) => row?.discount || '0',
     },
     {
-      name: t('discount_amount'),
+      name: t('Disc.(amt)'),
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => row?.discount_amount || '0',
-      width: '12rem',
     },
     {
       name: (

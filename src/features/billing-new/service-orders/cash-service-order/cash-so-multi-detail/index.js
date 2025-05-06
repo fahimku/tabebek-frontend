@@ -39,11 +39,12 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
 
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
+    var itemArr = [];
     selectedItem?.srAndPkgList?.map((i) => {
       var servicePkgObj = {
         id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         code: i?.code,
-        nphies_code: i?.nphies_code,
+        nphies_code: i?.nphies_code || '',
         other_code: i?.other_code || '',
         service_type: i?.service_type,
         patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
@@ -78,7 +79,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
-      } else {
+        billArr.push(servicePkgObj);
+      } else if (i?.type === 'Package') {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
         var pkgGross = 0;
@@ -93,7 +95,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
             code: sI?.code,
             order_item_id: sI?.order_item_id,
             service_order_id: sI?.service_order_id,
-            nphies_code: sI?.nphies_code,
+            nphies_code: sI?.nphies_code || '',
             other_code: sI?.other_code || '',
             service_type: sI?.service_type,
             english_description: sI?.english_description,
@@ -153,13 +155,52 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         servicePkgObj.service_type = uniqueArray?.toString();
         servicePkgObj.expiry_on = i?.expiry_on || '';
         servicePkgObj.expiry_days = i?.expiry_days || '';
+        billArr.push(servicePkgObj);
+      } else if (i?.type === 'Product') {
+        var convRate = Number(i?.unit_type?.number) || 0;
+        var stockQty = Number(i?.quantity) * convRate;
+        itemArr.push({
+          id: i?.product_id ? i?.id : '',
+          patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
+          product_id: i?.product_id ? i?.product_id : i?.id,
+          code: i?.code,
+          product_sku: i?.product_sku,
+          product_name: i?.product_name,
+          other_name: i?.other_name,
+          generic_name: i?.generic_name,
+          description: i?.description,
+          sfda_code: i?.sfda_code,
+          category_id: i?.category_id,
+          unit_type_id: i?.unit_type?.unit_type_id,
+          tax_id: i?.tax_id, // tax_information->id
+          valuation_method: i?.valuation_method,
+          barcode: i?.barcode,
+          price: i?.price,
+          quantity: i?.quantity,
+          conversion: convRate,
+          stock_quantity: stockQty,
+          gross_amount: i?.gross_amount,
+          discount: i?.discount,
+          discount_amount: i?.discount_amount,
+          discount_type: i?.discount_type || '%',
+          before_vat: i?.before_vat,
+          vat: i?.tax_information?.precentage,
+          vat_amount: i?.vat,
+          vat_exemption: i?.vat_exemption,
+          ins_credit_vat_exempt: '',
+          net_amount: i?.net_amount,
+          approval: 'No',
+          approval_status: 'Not Required',
+          lab_status: 'Not Required',
+          staff_id: `${selectedItem?.staff_id?.id}` || '',
+          bill_type: 'Cash',
+        });
       }
-      billArr.push(servicePkgObj);
     });
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
-    return { billArr, getUniqueOrderArr };
+    return { billArr, itemArr, getUniqueOrderArr };
   };
   // console.log({ cashMultiStaffList });
 
@@ -175,9 +216,11 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
     var finalItemsArr = [];
     var finalUniqueArr = [];
     var staffSpIDs = [];
+    var productArr = [];
     var primaryDoc = '';
     cashMultiStaffList?.forEach((secItem, index) => {
-      var { billArr, getUniqueOrderArr } = handleSelectedItems(secItem);
+      var { billArr, itemArr, getUniqueOrderArr } = handleSelectedItems(secItem);
+      productArr = itemArr;
       finalItemsArr = [...finalItemsArr, ...billArr];
       finalUniqueArr = [...finalUniqueArr, ...getUniqueOrderArr];
       staffSpIDs.push(secItem?.specialty_id?.id);
@@ -222,7 +265,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
       grand_total: footerTotalObj?.net_amount,
       quantity: footerTotalObj?.quantity,
-      service_type: finalUniqueArr?.toString(),
+      service_type: finalUniqueArr?.length > 0 ? finalUniqueArr?.toString() : '',
       so_type: 'Cash',
       paid_status: 'Unpaid',
       pending_total: footerTotalObj?.net_amount,
@@ -257,6 +300,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       },
       advance_use: 0,
       bill_services: finalItemsArr,
+      products: productArr,
       customer_id: '',
     };
 

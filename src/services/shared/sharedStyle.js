@@ -526,26 +526,28 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  width: '100%',
+  // width: '100%',
   height: '100%',
-  backgroundColor: isStyle ? '#f3f3f3' : '',
-  // paddingLeft: '1rem',
-  // paddingRight: '1rem',
-  ':hover': {
-    border: isStyle ? '' : '.3px solid #c5c5c5',
+  // backgroundColor: isStyle ? '#f3f3f3' : '',
+  marginLeft: '-1rem',
+  marginRight: '-1rem',
+  '&:focus': {
+    border: '.3px solid #c5c5c5',
+    // border: isStyle ? '' : '.3px solid #c5c5c5',
   },
   '.MuiOutlinedInput-root': {
     paddingRight: '0px',
   },
   '.MuiAutocomplete-root': {
     width: '100%',
+    minWidth: '5rem',
   },
-  // input: {
-  //   width: '100%',
-  //   height: '100%',
-  //   border: 'none',
-  //   outline: 'none',
-  // },
+  input: {
+    width: '100%',
+    height: '100%',
+    border: 'none',
+    outline: 'none',
+  },
 
   fieldset: {
     border: 'none',
@@ -554,11 +556,14 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
     '.MuiOutlinedInput-notchedOutline': {
       borderRadius: '0 4px 4px 0 !important',
     },
+    '.MuiOutlinedInput-input.Mui-disabled': {
+      backgroundColor: isStyle ? '#eeeeee' : '',
+    },
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
     background: '#eeeeee',
     height: '100%',
-    display: 'flex',
-    justifycontent: 'center',
-    alignItems: 'center',
     minWidth: '5rem',
   },
 }));

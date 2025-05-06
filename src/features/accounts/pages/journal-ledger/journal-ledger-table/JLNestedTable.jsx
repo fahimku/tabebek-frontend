@@ -20,6 +20,7 @@ const JLNestedTable = ({ selectedItem }) => {
   const { state } = useLocation();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { jLFilters } = useSelector((state) => state.JournalLedgerSlice);
   console.log({ selectedItem });
 
   const [open, setOpen] = useState(false);
@@ -31,15 +32,15 @@ const JLNestedTable = ({ selectedItem }) => {
     const body = {
       id: selectedItem?.account_id,
       obj: {
-        start_date: '',
-        end_date: '',
+        start_date: jLFilters?.start_date ? moment(jLFilters?.start_date).format('DD-MM-YYYY') : '',
+        end_date: jLFilters?.end_date ? moment(jLFilters?.end_date).format('DD-MM-YYYY') : '',
         patient_id: '',
         account_id: '',
         transaction_number: '',
         party_type: '',
         party_id: '',
-        business_unit_id: '',
-        status: '',
+        business_unit_id: jLFilters?.business_unit_id?.id ? [jLFilters?.business_unit_id?.id] : '',
+        status: jLFilters?.status === 'All' ? '' : jLFilters?.status,
         start_point: 0,
         limit: 30,
       },
@@ -60,15 +61,33 @@ const JLNestedTable = ({ selectedItem }) => {
       });
   }, []);
 
+  const voucherName = (row) => {
+    var str = '';
+    var vInfo = row?.voucher_information;
+    if (row?.voucher_type === 'Receipt') {
+      if (vInfo?.code) str = `REC - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Invoice') {
+      if (vInfo?.performa_number) str = `PRO - ${vInfo?.performa_number}`;
+      else if (vInfo?.code) str = `INV - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Journal Entry') {
+      if (vInfo?.code) str = `JE - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
+    } else {
+      str = '';
+    }
+    return str;
+  };
+
   const tableColums = [
     {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => {
-        var nameValue = row?.account_code ? `${row?.account_code || ''} - ${row?.account_name || ''}` : '';
-        return <CustomTableCell value={nameValue} />;
-      },
+      wrap: true,
+      minWidth: '20rem',
+      cell: (row) => voucherName(row),
     },
     {
       name: t('Date'),
@@ -83,15 +102,16 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.account_other_name} />,
-      selector: (row) => row?.account_other_name || '',
+      cell: (row) => <CustomTableCell value={row?.description || ''} />,
+      selector: (row) => row?.description || '',
     },
     {
       name: t('Party'),
       sortable: false,
       omit: false,
-      cell: (row) => '',
-      selector: (row) => '',
+      wrap: true,
+      cell: (row) => row?.party_type_information?.name || '',
+      selector: (row) => row?.party_type_information?.name || '',
     },
     {
       name: t('Currency'),

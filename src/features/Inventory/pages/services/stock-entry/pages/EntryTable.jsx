@@ -185,7 +185,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         var dAcc = inventoryAccList?.find((item) => item?.keyword === 'Stock Adjustment Account');
         var date = formikMain.values.create_date ? moment(formikMain.values.create_date).format('DD-MM-YYYY') : '';
         var itemBalance = 0;
-        var itemQuantity = 0;
         //GeneralLedgerArr
         var generalLedgerArr = [];
         // console.log(values?.rows);
@@ -255,6 +254,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             stock_quantity: Number(itm?.quantity || 0),
             conversion: Number(itm?.unit_of_measure?.number || 0),
             quantity: Number(itm?.quantity || 0) * Number(itm?.unit_of_measure?.number || 0) || 0,
+            in_qty: Number(itm?.quantity || 0) * Number(itm?.unit_of_measure?.number || 0) || 0,
+            out_qty: 0,
             incoming_rate: Number(itm?.basic_rate || 0),
             balance_value: Number(itm?.quantity) * Number(itm?.basic_rate) || 0,
             cost_center_id: itm?.costCenter?.id || null,
@@ -698,7 +699,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                   border: 'none',
                                                 },
                                               }}
-                                              disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
+                                              disabled={
+                                                !isClone && editStockData && editStockData?.status === 'Approved'
+                                              }
                                               focused
                                               options={
                                                 productList || []
@@ -797,14 +800,14 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 },
                                               }}
                                               focused
-                                              options={
-                                                row?.itemCode?.unit_types || []
-                                              }
+                                              options={row?.itemCode?.unit_types || []}
                                               getOptionLabel={(option) => {
                                                 return `${option?.unit_type_id} - ${option?.unit_type}`;
                                               }}
-                                              disabled={(!isClone && editStockData && editStockData?.status === 'Approved') || (row.itemCode ? false : true)}
-                                              
+                                              disabled={
+                                                (!isClone && editStockData && editStockData?.status === 'Approved') ||
+                                                (row.itemCode ? false : true)
+                                              }
                                               value={row?.unit_of_measure}
                                               onChange={(_, newValue) => {
                                                 formik.setFieldValue(`rows[${index}].unit_of_measure`, newValue);

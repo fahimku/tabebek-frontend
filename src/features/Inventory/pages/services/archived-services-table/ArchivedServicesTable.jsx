@@ -112,7 +112,6 @@ const ArchivedServicesTable = ({
           if (success) {
             setToggleCleared(!toggleCleared);
             setOpenBU(false);
-            
           }
           setIsConfirmBU(false);
         });
@@ -150,15 +149,22 @@ const ArchivedServicesTable = ({
 
   const tableColums = [
     {
+      name: '#',
+      sortable: false,
+      omit: false,
+      width: '4rem',
+      selector: (_, index) => <b>{`${index + 1}.`}</b>,
+    },
+    {
       name: t('service_code'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
         <Link className="styledLink" to={`/services/update/${row?.id}`}>
           {'SER - ' + row?.code}
         </Link>
       ),
-      width: "10rem"
     },
     // {
     //   name: 'Nphies Code',
@@ -169,30 +175,30 @@ const ArchivedServicesTable = ({
     {
       name: t('service_desc'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('serviceDescription'),
       selector: (row) => row?.english_description || '',
-      width: "12rem",
     },
     {
       name: t('service_type'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
-      width: "10rem"
     },
     {
       name: t('classification'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('classification'),
       selector: (row) => row?.classification_information?.name || '',
-      width: "10rem"
     },
     {
       name: t('sub_classification'),
       sortable: false,
+      wrap: true,
       omit: isShowColumn('subClassificationInformation'),
       selector: (row) => row?.sub_classification_information?.name || '',
-      width: "11rem"
     },
     {
       name: t('price'),
@@ -201,17 +207,16 @@ const ArchivedServicesTable = ({
       selector: (row) => row?.price || '',
     },
     {
-      name: t('discount'),
+      name: t('Disc.(%)'),
       sortable: false,
       omit: isShowColumn('discount'),
       selector: (row) => row?.discount || '0',
     },
     {
-      name: t('discount_amount'),
+      name: t('Disc.(amt)'),
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => row?.discount_amount || '0',
-      width: "12rem"
     },
     {
       name: (
@@ -262,11 +267,11 @@ const ArchivedServicesTable = ({
             <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
           )}
         /> */}
-        <Button variant="outlined"  onClick={handleRestoreAll}>
-        {t('restore_all')}
+        <Button variant="outlined" onClick={handleRestoreAll}>
+          {t('restore_all')}
         </Button>
         <Button variant="outlined" onClick={handleDeleteAll}>
-        {t('delete_all')}
+          {t('delete_all')}
         </Button>
       </Box>
     ),
@@ -314,7 +319,7 @@ const ArchivedServicesTable = ({
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('service_code')}</Typography>
+          <Typography>{t('service_code')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('serviceCode')}
@@ -325,7 +330,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('nphies_code')}</Typography>
+          <Typography>{t('nphies_code')}</Typography>
           <Checkbox
             checked={!isShowColumn('nphiesCode')}
             size="small"
@@ -336,7 +341,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('service_desc')}</Typography>
+          <Typography>{t('service_desc')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceDescription')}
             onChange={() => {
@@ -346,7 +351,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('service_type')}</Typography>
+          <Typography>{t('service_type')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceType')}
             onChange={() => {
@@ -356,7 +361,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('classification')}</Typography>
+          <Typography>{t('classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('classification')}
             onChange={() => {
@@ -366,7 +371,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('sub_classification')}</Typography>
+          <Typography>{t('sub_classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('subClassificationInformation')}
             onChange={() => {
@@ -376,7 +381,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('price')}</Typography>
+          <Typography>{t('price')}</Typography>
           <Checkbox
             checked={!isShowColumn('price')}
             onChange={() => {
@@ -386,7 +391,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('discount')}</Typography>
+          <Typography>{t('discount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discount')}
@@ -396,7 +401,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-        <Typography>{t('discount_amount')}</Typography>
+          <Typography>{t('discount_amount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discountAmount')}

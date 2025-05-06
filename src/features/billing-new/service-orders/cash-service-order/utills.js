@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const SOCashItemsCalc = (mainArr, c_id, type) => {
+export const SOCashItemsCalc = (mainArr, type) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -19,37 +19,7 @@ export const SOCashItemsCalc = (mainArr, c_id, type) => {
     var iDiscAmt = parseFloat(i?.discount_amount || 0);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage || 0);
 
-    if (i?.type === 'Service' || i?.type === 'Consultation') {
-      var sGrossAmt = getGrossAmount(iQty, iPrice);
-      const discAmt = sGrossAmt * (Number(iDisc) / 100);
-      // var sDiscAmt = discAmt?.toFixed(6);
-      var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
-      var sNetBeforeVat = sGrossAmt - sDiscAmt;
-      var sVatAmt = (sNetBeforeVat / 100) * iTax;
-      var sVatExmpt = isExempt ? sVatAmt : 0;
-      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-
-      servicePkgObj = {
-        ...i,
-        gross_amount: sGrossAmt,
-        discount: iDisc,
-        discount_amount: sDiscAmt,
-        before_vat: sNetBeforeVat,
-        tax: iTax,
-        vat: sVatAmt,
-        vat_exemption: sVatExmpt,
-        net_amount: sNetAmt,
-        order_type: i?.service_type,
-      };
-
-      grandQty += iQty;
-      grandGross += sGrossAmt;
-      grandDiscAmt += sDiscAmt;
-      grandBeforeVat += sNetBeforeVat;
-      grandVat += sVatAmt;
-      grandVatExempt += sVatExmpt;
-      grandNetAmt += sNetAmt;
-    } else {
+    if (i?.type === 'Package') {
       var pkgPrice = 0;
       var pkgNetAmt = 0;
       var pkgGross = 0;
@@ -124,6 +94,36 @@ export const SOCashItemsCalc = (mainArr, c_id, type) => {
         price: pkgPrice,
         services: pkgServices,
       };
+    } else {
+      var sGrossAmt = getGrossAmount(iQty, iPrice);
+      const discAmt = sGrossAmt * (Number(iDisc) / 100);
+      // var sDiscAmt = discAmt?.toFixed(6);
+      var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
+      var sNetBeforeVat = sGrossAmt - sDiscAmt;
+      var sVatAmt = (sNetBeforeVat / 100) * iTax;
+      var sVatExmpt = isExempt ? sVatAmt : 0;
+      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+
+      servicePkgObj = {
+        ...i,
+        gross_amount: sGrossAmt,
+        discount: iDisc,
+        discount_amount: sDiscAmt,
+        before_vat: sNetBeforeVat,
+        tax: iTax,
+        vat: sVatAmt,
+        vat_exemption: sVatExmpt,
+        net_amount: sNetAmt,
+        order_type: i?.service_type,
+      };
+
+      grandQty += iQty;
+      grandGross += sGrossAmt;
+      grandDiscAmt += sDiscAmt;
+      grandBeforeVat += sNetBeforeVat;
+      grandVat += sVatAmt;
+      grandVatExempt += sVatExmpt;
+      grandNetAmt += sNetAmt;
     }
     newArr.push(servicePkgObj);
   });

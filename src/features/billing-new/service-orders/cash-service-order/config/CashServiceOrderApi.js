@@ -129,7 +129,8 @@ export const GetBranchSOProducts = createAsyncThunk('cashso/GetBranchSOProducts'
 });
 
 export const GetBranchSingleSOProduct = createAsyncThunk('cashso/GetBranchSingleSOProduct', async (body) => {
-  let result = await AsyncInstance.post(`view-branch-product`, body)
+  let result = await apiInstance
+    .post(`view-branch-product`, body)
     .then((response) => {
       return response;
     })

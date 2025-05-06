@@ -213,6 +213,32 @@ const Roster = () => {
     );
   };
 
+  const handleBUChange = (value) => {
+    if (!value?.id) return;
+    setBusiness_unit_id(value);
+    dispatch(HandleClinicalRoster({ name: 'roster', value: [] }));
+    dispatch(GetRosterClinicTiming(value.id))
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        if (success) {
+          setStart_date('');
+          setEnd_date('');
+          handleCreateRoster([], []);
+          setClinic_timing_id(null);
+        }
+      });
+    if (singleRoster?.id) {
+      dispatch(
+        handleRosterActivityLogs({
+          check: 'addUpdate',
+          id: `Business Unit`,
+          newLog: value.name,
+          updatedBy: userData?.name,
+          prevValue: rosterOld?.business_unit_infromation?.name,
+        })
+      );
+    }
+  };
 
   const handleRoster = () => {
     const rosters = singleClinicRoster.roster.map((item) => {
@@ -338,51 +364,60 @@ const Roster = () => {
 
   const tableColumns = [
     {
-      name: "Name",
+      name: 'Name',
       sortable: false,
       omit: false,
-      selector: row => <Box className="styledLink" onClick={() => {
-        handleUpdateRosterView(row?.id);
-        setAddBtn(false);
-      }} >
-        {row?.name}
-      </Box>
+      selector: (row) => (
+        <Box
+          className="styledLink"
+          onClick={() => {
+            handleUpdateRosterView(row?.id);
+            setAddBtn(false);
+          }}
+        >
+          {row?.name}
+        </Box>
+      ),
     },
     {
-      name: "Description",
+      name: 'Description',
       sortable: false,
       omit: false,
-      selector:row => row?.description ||""
+      selector: (row) => row?.description || '',
     },
     {
-      name: "Start Date",
+      name: 'Start Date',
       sortable: false,
       omit: false,
-      selector:row => moment(row?.start_date).format("DD-MM-YYYY"),
+      selector: (row) => moment(row?.start_date).format('DD-MM-YYYY'),
     },
     {
-      name: "End Date",
+      name: 'End Date',
       sortable: false,
       omit: false,
-      selector:row => moment(row?.end_date).format("DD-MM-YYYY"),
+      selector: (row) => moment(row?.end_date).format('DD-MM-YYYY'),
     },
     {
-      name: <IconButton>
-        <Settings />
-      </IconButton>,
+      name: (
+        <IconButton>
+          <Settings />
+        </IconButton>
+      ),
       button: true,
       allowOverflow: true,
-      selector: row => <ActiveTableAction
-        selectedItem={row}
-        singleUserData={singleUserData}
-        id={id}
-        updateRosterFun={() => {
-          handleUpdateRosterView(row?.id);
-          setAddBtn(false);
-        }}
-      />
-    }
-  ]
+      selector: (row) => (
+        <ActiveTableAction
+          selectedItem={row}
+          singleUserData={singleUserData}
+          id={id}
+          updateRosterFun={() => {
+            handleUpdateRosterView(row?.id);
+            setAddBtn(false);
+          }}
+        />
+      ),
+    },
+  ];
 
   return (
     <>
@@ -399,11 +434,12 @@ const Roster = () => {
           </Grid>
         ) : (
           <>
-            <Grid item xs={12}>
+            <Grid item xs={2}>
               <Typography component="span" sx={backIconStyle} onClick={() => setAddBtn(true)}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
             </Grid>
+            <Grid item xs={10} />
             <Grid item xs={12} lg={4}>
               <MuiMultiSelect
                 list={userBusinessUnitList}
@@ -412,33 +448,7 @@ const Roster = () => {
                 value={business_unit_id || userBusinessUnitList[0]}
                 defaultValue={business_unit_id || userBusinessUnitList[0]}
                 getOptionLabel={(option) => option?.name || ''}
-                handleChange={(value) => {
-                  setBusiness_unit_id(value);
-
-                  dispatch(HandleClinicalRoster({ name: 'roster', value: [] }));
-
-                  dispatch(GetRosterClinicTiming(value.id))
-                    .unwrap()
-                    .then(({ data: { data, success } }) => {
-                      if (success) {
-                        handleCreateRoster(data);
-                      }
-                      // setClinic_timing_id(data[0]);
-                      // setStart_date(new Date(data[0]?.start_date));
-                      // setEnd_date(new Date(data[0]?.end_date));
-                    });
-                  if (singleRoster?.id) {
-                    dispatch(
-                      handleRosterActivityLogs({
-                        check: 'addUpdate',
-                        id: `Business Unit`,
-                        newLog: value.name,
-                        updatedBy: userData?.name,
-                        prevValue: rosterOld?.business_unit_infromation?.name,
-                      })
-                    );
-                  }
-                }}
+                handleChange={(value) => handleBUChange(value)}
               />
             </Grid>
 
@@ -667,27 +677,28 @@ const Roster = () => {
                 </Grid>
 
                 <Grid item xs={12} textAlign="right">
-                    <Button 
-                      type="button"
-                      sx={{mr:1}}
+                  <Button
+                    type="button"
+                    sx={{ mr: 1 }}
                     variant="contained"
                     text={rosterMode !== null ? t('update') : t('save')}
                     onClick={() => handleRoster()}
-                    >
-                      {rosterMode !== null ? t('update') : t('save')}
+                  >
+                    {rosterMode !== null ? t('update') : t('save')}
                   </Button>
 
-                    <Button
-                      size="medium"
-                      sx={{ ml: 1, bgcolor:"#FF706F" }}
+                  <Button
+                    size="medium"
+                    sx={{ ml: 1, bgcolor: '#FF706F' }}
                     variant="contained"
-                    
                     endIcon={<FlipCameraAndroidIcon />}
                     onClick={() => {
                       handleReset();
                       setAddBtn(true);
                     }}
-                    >{t('reset')}</Button>
+                  >
+                    {t('reset')}
+                  </Button>
                 </Grid>
               </>
             )}
@@ -696,11 +707,7 @@ const Roster = () => {
 
         {addBtn && (
           <Grid item xs={12}>
-            <DataTable
-              columns={tableColumns}
-              data={rosterList}
-              customStyles={customStyles}
-            />
+            <DataTable columns={tableColumns} data={rosterList} customStyles={customStyles} />
             {/* {rosterList?.length !== 0 ? (
               <MuiTable headlist={rosterTitles}>
                 {rosterList?.map((item) => (
