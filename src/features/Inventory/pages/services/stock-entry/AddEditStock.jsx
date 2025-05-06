@@ -133,7 +133,8 @@ export default function AddEditStock({ isAdd }) {
       }
     }
   }, [logedinBusinessunitList]);
-
+  console.log(editStockData,"editStockData");
+  
   return (
     <>
       <TitleWrapper>
@@ -265,6 +266,7 @@ export default function AddEditStock({ isAdd }) {
                       formik.setFieldValue('create_date', newValue);
                       setIsDraft(true);
                     }}
+                    disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                   />
                 </Grid>
 
@@ -285,6 +287,7 @@ export default function AddEditStock({ isAdd }) {
                     value={formik.values.create_time}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
+                    disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                   />
                 </Grid>
               </Grid>
@@ -304,6 +307,7 @@ export default function AddEditStock({ isAdd }) {
                       formik.setFieldValue('default_target_warehouse', newValue);
                       setIsDraft(true);
                     }}
+                    disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                     renderInput={(params) => (
                       <TextField
                         focused
@@ -314,6 +318,7 @@ export default function AddEditStock({ isAdd }) {
                         InputLabelProps={{
                           shrink: true,
                         }}
+                        
                         // required
                         // error={
                         //   formik.touched.default_target_warehouse && Boolean(formik.errors.default_target_warehouse)

@@ -167,22 +167,23 @@ export default function ApprovedPrint({ invoice, userName }) {
   const isDraftLabel = invoice?.status === 'Approved' ? 'Entry' : 'Draft';
   // const isDraftLabelArabic = invoice?.status === 'Approved' ? 'Entry' : 'Draft';
   const isDraftNumber =
-    invoice?.status === 'Approved' ? `JE - ${invoice?.entry_number || ''}` : `DRFT - ${invoice?.draft_number || ''}`;
+    invoice?.status === 'Approved' ? `SE - ${invoice?.entry_number || ''}` : `DRFT - ${invoice?.draft_number || ''}`;
   var glArr = invoice?.general_ledger?.ledger;
+  var stockArr = invoice?.stock_ledger?.ledger;
 
   return (
     <Document>
       <Page style={styles.page}>
         <View style={styles.gridContainer}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Journal Entry</Text>
-            <Text style={styles.headArabic}>فاتورة مسودة</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Stock Entry</Text>
+            <Text style={styles.headArabic}>دخول المخزون</Text>
           </View>
           <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business_unit_image" />
           {/* <Image source={logoname} style={{ height: 70 }} alt="sdfsdg" /> */}
         </View>
 
-        <View style={[styles.gridContainer, { marginTop: -30 }]}>
+        <View style={[styles.gridContainer, { marginTop: 20 }]}>
           <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
@@ -226,6 +227,72 @@ export default function ApprovedPrint({ invoice, userName }) {
         </View>
 
         <View style={styles.table}>
+          <Text style={styles.titleEng}>Stock Ledger</Text>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Target warehouse</Text>
+                <Text style={styles.titleArabic1}>المستودع المستهدف</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Item Code</Text>
+                <Text style={styles.titleArabic1}>رمز العنصر</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Description</Text>
+                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>UOM</Text>
+                <Text style={styles.titleArabic1}> العدد</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Qty</Text>
+                <Text style={styles.titleArabic1}> الإجمالي</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Basic Rate (as per Stock UO)</Text>
+                <Text style={styles.titleArabic1}> الخصم</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.tableBody}>
+            {stockArr?.map((item, i) => (
+              <View style={styles.tableRow} key={i}>
+                <View style={[styles.tableCell_3, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>
+                    {item?.target_warehouse_information?.code + ' - ' + item?.target_warehouse_information?.name || '-'}
+                  </Text>
+                </View>
+                <View style={[styles.tableCell_3, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>
+                    {item?.reference_section_information?.product_code + ' - ' + item?.reference_section_information?.product_name || '-'}
+                    </Text>
+                </View>
+                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{item?.description || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>
+                    {item?.unit_of_measure_infromation?.id + ' - ' + item?.unit_of_measure_infromation?.representation || '-'}
+                  </Text>
+                </View>
+                <View style={[styles.tableCell_2, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{item?.stock_quantity || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_3, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>
+                  <Text style={styles.titleArabic1}>{item?.incoming_rate || '-'}</Text>
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.table}>
+          <Text style={styles.titleEng}>General Ledger</Text>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
@@ -284,7 +351,7 @@ export default function ApprovedPrint({ invoice, userName }) {
             ))}
           </View>
         </View>
-        <View style={[styles.tableRow1, styles.noBorder]}>
+        {/* <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4} />
 
           <View style={styles.tableCell_5}>
@@ -311,7 +378,7 @@ export default function ApprovedPrint({ invoice, userName }) {
               </View>
             </View>
           </View>
-        </View>
+        </View> */}
 
         <View style={[styles.tableCell_8, { marginTop: 60 }]}>
           <Text style={styles.titleEng1}>
@@ -325,8 +392,9 @@ export default function ApprovedPrint({ invoice, userName }) {
           {invoice?.log?.map((invLog) => {
             var logDate = `${getDateFormate(new Date(invLog?.process_date))}`;
             var logTime = `${new Date(invLog?.process_date).toLocaleTimeString()}`;
+            var logComment = invLog?.comment || "";
 
-            var logStr = `${invLog?.user_information?.name}:  ${invLog?.message || ''}, ${logDate}, ${logTime}.`;
+            var logStr = `${invLog?.user_information?.name}:  ${invLog?.message || ''}, ${logDate}, ${logTime}, ${logComment}.`;
 
             return <Text style={styles.titleArabic1}>{logStr}</Text>;
           })}
