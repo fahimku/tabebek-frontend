@@ -330,6 +330,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         costCenter: null,
         dimensionType: 'none',
         dimensions: null,
+        unit_of_measure: null,
+        itemCode: null,
       },
     ]);
     setIsDraft(true);
@@ -696,6 +698,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                   border: 'none',
                                                 },
                                               }}
+                                              disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                                               focused
                                               options={
                                                 productList || []
@@ -796,20 +799,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                               focused
                                               options={
                                                 row?.itemCode?.unit_types || []
-                                                // (formik?.values?.rows[index]?.partyType &&
-                                                //   parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
-                                                // []
                                               }
                                               getOptionLabel={(option) => {
                                                 return `${option?.unit_type_id} - ${option?.unit_type}`;
                                               }}
-                                              disabled={row.itemCode ? false : true}
-                                              // disabled={
-                                              //   (!isClone &&
-                                              //     editStockData &&
-                                              //     editStockData?.status === 'Approved') ||
-                                              //   formik.values.rows[index].partyType === 'none'
-                                              // }
+                                              disabled={(!isClone && editStockData && editStockData?.status === 'Approved') || (row.itemCode ? false : true)}
+                                              
                                               value={row?.unit_of_measure}
                                               onChange={(_, newValue) => {
                                                 formik.setFieldValue(`rows[${index}].unit_of_measure`, newValue);
@@ -901,6 +896,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 border: 'none',
                                               },
                                             }}
+                                            disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                                             variant="outlined"
                                             fullWidth
                                             size="small"
@@ -953,6 +949,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                             fullWidth
                                             size="small"
                                             type="text"
+                                            disabled={!isClone && editStockData && editStockData?.status === 'Approved'}
                                             value={row?.basic_rate?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || ''}
                                             onChange={(e) => {
                                               e.target.value = e.target.value && e.target.value.replace(/[^0-9.]/g, '');
@@ -1068,7 +1065,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             ) : null}
             {!isAdd && (
               <Box sx={{ mt: isAdd || editStockData?.status !== 'Approved' ? 1 : -1 }}>
-                {/* <StockEntryActivityLogs logsData={editStockData} /> */}
+                <StockEntryActivityLogs logsData={editStockData} />
               </Box>
             )}
           </AccordionDetails>
