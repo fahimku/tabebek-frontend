@@ -133,7 +133,6 @@ export default function AddEditStock({ isAdd }) {
       }
     }
   }, [logedinBusinessunitList]);
-  console.log(editStockData,"editStockData");
   
   return (
     <>
