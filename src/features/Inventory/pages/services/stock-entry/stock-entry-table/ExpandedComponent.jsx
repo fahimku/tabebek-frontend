@@ -37,7 +37,7 @@ const InnerTable = ({ tableData }) => {
       name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.description || 0,
+      selector: (row) => row?.description || "-",
     },
     {
       name: 'Cost Center',
