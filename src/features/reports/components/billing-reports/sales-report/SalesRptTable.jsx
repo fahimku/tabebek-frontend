@@ -153,6 +153,12 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       selector: (row) => row?.appointment_information?.map((i) => i?.service_type_information?.name)?.toString() || '-',
     },
     {
+      name: t('Section'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.section || '-',
+    },
+    {
       name: t('invoice_type'),
       sortable: false,
       omit: false,

@@ -784,7 +784,7 @@ const SalesReport = () => {
 export default SalesReport;
 
 const paymentStatusList = ['All', 'Completed', 'Cancelled'];
-const paymentSectionList = ['All', 'Invoice', 'Credit note'];
+const paymentSectionList = ['All', 'Invoice', 'Credit Note'];
 
 {
   /* <Autocomplete
