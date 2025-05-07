@@ -22,51 +22,7 @@ export const cashItemsCalculation = (mainArr, type) => {
     var iDiscAmt = (reqDiscAmt / reqQty) * iQty;
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage || 0);
 
-    if (i?.type === 'Service' || i?.type === 'Consultation') {
-      var sGrossAmt = getGrossAmount(iQty, iPrice);
-      const discAmt = sGrossAmt * (Number(iDisc) / 100);
-      // var sDiscAmt = discAmt?.toFixed(6);
-      var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
-      var sNetBeforeVat = sGrossAmt - sDiscAmt;
-      var sVatAmt = (sNetBeforeVat / 100) * iTax;
-      var sVatExmpt = isExempt ? sVatAmt : 0;
-      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-      // console.log(
-      //   {
-      //     iDisc,
-      //     iDiscAmt,
-      //     sDiscAmt,
-      //   },
-      //   discAmt?.toFixed(6)
-      // );
-      servicePkgObj = {
-        ...i,
-        gross_amount: sGrossAmt,
-        discount: iDisc,
-        discount_amount: sDiscAmt,
-        before_vat: sNetBeforeVat,
-        tax: iTax,
-        vat: sVatAmt,
-        vat_exemption: sVatExmpt,
-        net_amount: sNetAmt,
-        order_type: i?.service_type,
-        patient_vat_amount: sVatAmt,
-        net_patient_share: sNetAmt,
-        patient_share: sNetBeforeVat,
-        net_ins_credit_share: 0,
-        ins_credit_vat_amount: 0,
-        ins_credit_vat_exempt: 0,
-        credit_insurance_share: 0,
-      };
-
-      grandQty += iQty;
-      grandGross += sGrossAmt;
-      grandDiscAmt += sDiscAmt;
-      grandBeforeVat += sNetBeforeVat;
-      grandVat += sVatAmt;
-      grandVatExempt += sVatExmpt;
-      grandNetAmt += sNetAmt;
-    } else {
+    if (i?.type === 'Package') {
       var pkgPrice = 0;
       var pkgNetAmt = 0;
       var pkgGross = 0;
@@ -147,8 +103,53 @@ export const cashItemsCalculation = (mainArr, type) => {
         price: pkgPrice,
         services: pkgServices,
       };
+      newArr.push(servicePkgObj);
+    } else {
+      var sGrossAmt = getGrossAmount(iQty, iPrice);
+      const discAmt = sGrossAmt * (Number(iDisc) / 100);
+      // var sDiscAmt = discAmt?.toFixed(6);
+      var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
+      var sNetBeforeVat = sGrossAmt - sDiscAmt;
+      var sVatAmt = (sNetBeforeVat / 100) * iTax;
+      var sVatExmpt = isExempt ? sVatAmt : 0;
+      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+      // console.log(
+      //   {
+      //     iDisc,
+      //     iDiscAmt,
+      //     sDiscAmt,
+      //   },
+      //   discAmt?.toFixed(6)
+      // );
+      servicePkgObj = {
+        ...i,
+        gross_amount: sGrossAmt,
+        discount: iDisc,
+        discount_amount: sDiscAmt,
+        before_vat: sNetBeforeVat,
+        tax: iTax,
+        vat: sVatAmt,
+        vat_exemption: sVatExmpt,
+        net_amount: sNetAmt,
+        order_type: i?.service_type,
+        patient_vat_amount: sVatAmt,
+        net_patient_share: sNetAmt,
+        patient_share: sNetBeforeVat,
+        net_ins_credit_share: 0,
+        ins_credit_vat_amount: 0,
+        ins_credit_vat_exempt: 0,
+        credit_insurance_share: 0,
+      };
+
+      grandQty += iQty;
+      grandGross += sGrossAmt;
+      grandDiscAmt += sDiscAmt;
+      grandBeforeVat += sNetBeforeVat;
+      grandVat += sVatAmt;
+      grandVatExempt += sVatExmpt;
+      grandNetAmt += sNetAmt;
+      newArr.push(servicePkgObj);
     }
-    newArr.push(servicePkgObj);
   });
 
   footerObj = {

@@ -93,6 +93,19 @@ export const GetSingleServiceOrder = createAsyncThunk('serviceorder/GetSingleSer
 
   return result;
 });
+// testing print without token
+
+export const DraftSOPrint = createAsyncThunk('serviceorder/DraftSOPrint', async (body) => {
+  let result = await AsyncInstance.post(`billling-draft-so-print`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApprovedServiceOrderView', async (id) => {
   let result = await AsyncInstance.get(`approve-service-order/${id}`)

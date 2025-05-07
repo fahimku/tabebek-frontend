@@ -12,6 +12,7 @@ import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
+import { renderOption } from 'src/utils/formateStrings';
 
 const PatientInsuranceModal = ({ open, close, type }) => {
   const dispatch = useDispatch();
@@ -160,7 +161,7 @@ const PatientInsuranceModal = ({ open, close, type }) => {
             isRequired={true}
             list={patientInsuranceList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
+            getOptionLabel={(option) => renderOption(option) || ''}
             changehandler={(newValue) => handleInsuranceCompany(newValue)}
             onOpen={() => handleOpenInsurance()}
             control={control}

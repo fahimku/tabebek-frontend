@@ -167,6 +167,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => {
         var IsDisableDisc = !service_order_discount?.add || viewOnly;
@@ -198,15 +199,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',

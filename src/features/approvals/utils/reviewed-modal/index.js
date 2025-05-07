@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import ApprovalRemarks from '../../components/ApprovalRemarks';
 import AutoSOInvApprovedModal from './AutoSOInvApprovedModal';
 import ReviewedUnApprovedSerModal from './ReviewedUnApprovedSerModal';
+import { renderOption } from 'src/utils/formateStrings';
 
 const ReviewedModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -318,7 +319,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                       // navigate(`/payers-edit/${pInfo?.id}`);
                     }}
                   >
-                    {pInsInfo?.insurance_name || '-'}
+                    {renderOption(pInsInfo) || pInsInfo?.insurance_name || '-'}
                     <sup>
                       <OpenInNewIcon fontSize="10px" />
                     </sup>

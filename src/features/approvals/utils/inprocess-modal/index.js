@@ -18,6 +18,7 @@ import { handleInprocessApprovals } from '../../config/ApprovalSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ApprovalPkgServices from '../ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
+import { renderOption } from 'src/utils/formateStrings';
 
 const InprocessModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -308,7 +309,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
                     // navigate(`/payers-edit/${pInfo?.id}`);
                   }}
                 >
-                  {pInsInfo?.insurance_name || '-'}
+                  {renderOption(pInsInfo) || pInsInfo?.insurance_name || '-'}
                   <sup>
                     <OpenInNewIcon fontSize="10px" />
                   </sup>

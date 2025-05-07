@@ -12,7 +12,7 @@ import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/ServiceOrderDraftPrint';
-import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/ServiceOrderApi';
+import { DraftSOPrint, GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { t } from 'i18next';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -84,18 +84,29 @@ const SOTableAction = ({ row }) => {
               speciality_name: docItem?.speciality_information?.name,
             };
             const billArr = [];
+            const productArr = [];
             newObj?.bill_services?.forEach((i) => {
               if (i?.staff_id == docItem?.staff_id || i?.staff_id?.length > 0) {
                 billArr.push(i);
               }
             });
+            if (newObj?.products?.length > 0) {
+              newObj?.products?.forEach((i) => {
+                var uomObj = i?.unit_types?.find((j) => j?.unit_type_id === i?.unit_type_id);
+                productArr.push({
+                  ...i,
+                  unit_type: uomObj,
+                  type: 'Product',
+                });
+              });
+            }
             var obj = {
               staff_id: docItem?.staff_information || '',
               staff_type: dType,
               specialty_id: findSp,
               sub_specialty_id: docItem?.sub_speciality_information,
               spList: [],
-              srAndPkgList: billArr,
+              srAndPkgList: [...billArr, ...productArr],
             };
 
             finalList = [...finalList, obj];
@@ -153,6 +164,7 @@ const SOTableAction = ({ row }) => {
     };
     newObj?.practitioners?.map((docItem) => {
       const billArr = [];
+      const productArr = [];
       const dType = provider_types?.find((i) => i?.value === docItem?.type);
       newObj?.bill_services?.forEach((i) => {
         if (
@@ -183,8 +195,18 @@ const SOTableAction = ({ row }) => {
           }
         }
       });
+      if (newObj?.products?.length > 0) {
+        newObj?.products?.forEach((i) => {
+          var uomObj = i?.unit_types?.find((j) => j?.unit_type_id === i?.unit_type_id);
+          productArr.push({
+            ...i,
+            unit_type: uomObj,
+            type: 'Product',
+          });
+        });
+      }
 
-      const { newArr, footerObj } = SOCashItemsCalc(billArr, newObj?.patient_information?.id_type);
+      const { newArr, footerObj } = SOCashItemsCalc([...billArr, ...productArr], newObj?.patient_information?.id_type);
       var obj = {
         staff_id: docItem?.staff_information || '',
         staff_type: dType,
@@ -222,6 +244,11 @@ const SOTableAction = ({ row }) => {
     const printLink = `${window.location.origin}/service-order/${row?.hashId}`;
 
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
+  };
+
+  const handleDraftLink = () => {
+    const printLink = `${window.location.origin}/so-draft/${row?.hashId}`;
+    window.open(`${printLink}`);
   };
 
   const handleDeleteSO = () => {
@@ -276,6 +303,14 @@ const SOTableAction = ({ row }) => {
             </ListItemIcon>
             <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
           </MenuItem>
+          {/* {row?.status === 'Draft' && (
+            <MenuItem onClick={() => handleDraftLink()}>
+              <ListItemIcon>
+                <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+              </ListItemIcon>
+              <ListItemText>{t('print Testing')}</ListItemText>
+            </MenuItem>
+          )} */}
           {row?.status !== 'Draft' && (
             <MenuItem
               onClick={() => handleWhatsappLink()}

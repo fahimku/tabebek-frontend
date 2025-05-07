@@ -206,3 +206,15 @@ export const ApproveCreditNotePdf = createAsyncThunk('billing/ApproveCreditNoteP
 
   return result;
 });
+
+export const GetInvBranchWarehouse = createAsyncThunk('cashInvoice/GetInvBranchWarehouse', async (id) => {
+  let result = await AsyncInstance.get(`branch-warehouse/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

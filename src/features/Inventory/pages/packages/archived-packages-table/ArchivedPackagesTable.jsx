@@ -71,6 +71,13 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
 
   const tableColums = [
     {
+      name: '#',
+      sortable: false,
+      omit: false,
+      width: '4rem',
+      selector: (_, index) => <b>{`${index + 1}.`}</b>,
+    },
+    {
       name: 'Package Code',
       sortable: false,
       omit: false,
@@ -79,14 +86,14 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
           {'PKG - ' + row?.code}
         </Link>
       ),
-      width:"9rem",
+      width: '9rem',
     },
     {
       name: 'Other Code',
       sortable: false,
       omit: false,
       selector: (row) => row?.nphies_code || '',
-      width:"8rem"
+      width: '8rem',
     },
     {
       name: 'Description',
@@ -94,7 +101,7 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
       sortable: false,
       omit: false,
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
-      width:"8rem"
+      width: '8rem',
     },
     {
       name: 'Start Date',
@@ -115,7 +122,7 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
       sortable: false,
       omit: false,
       selector: (row) => row?.classification_information?.name || '',
-      width:"9rem"
+      width: '9rem',
     },
     {
       name: 'Price',
@@ -160,7 +167,7 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '15rem', gap:1, display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ width: '15rem', gap: 1, display: 'flex', justifyContent: 'space-between' }}>
         <Button sx={{ width: '15rem' }} variant="outlined" onClick={handleRestoreAll}>
           Restore All
         </Button>
