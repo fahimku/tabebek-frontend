@@ -373,7 +373,8 @@ const ClinicalTreatmentForm = ({
       specialty_id: SingleAptClinicObj?.speciality_id,
       appointment_id: aptId,
       patient_id: patientId,
-
+      share_status: '',
+      practitioner_status: '',
       templates: [templateObj] || [],
     };
 
