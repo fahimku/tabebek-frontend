@@ -20,6 +20,8 @@ const ServiceSlice = createSlice({
     sharedSubClassficationList: [],
     labInvestigationServicesList: [],
     inventoryInvestigationServicesList: [],
+    serviceGlobalTemplateNoteList: [],
+    selectedServiceTemplateForm: [],
     serviceType: 'Active',
     filtersActiveServices: {
       search: '',
@@ -208,6 +210,13 @@ const ServiceSlice = createSlice({
       } else if (payload.check === 'reset') {
         state.singleServiceInvestigation = [];
         state.totalNetAmount = 0;
+      }
+    },
+    handleServiceApptForm: (state, { payload }) => {
+      if (payload?.check === 'ADD') {
+        state.selectedServiceTemplateForm = [...state.selectedServiceTemplateForm, payload?.newValue];
+      } else if (payload?.check === 'DELETE') {
+        state.selectedServiceTemplateForm = state.selectedServiceTemplateForm?.filter((i) => i?.id !== payload?.id);
       }
     },
   },
@@ -436,6 +445,31 @@ const ServiceSlice = createSlice({
         toast.success(message);
       }
     },
+    ['services/GetServiceTemplateNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedServiceTemplateForm = data?.data;
+      }
+    },
+    ['services/ViewGlobalTemplateNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.serviceGlobalTemplateNoteList = data?.data;
+      }
+    },
+    ['services/AssignServiceTemplateNote/fulfilled']: (state, {payload: {data: { message, data },status,}}) => {
+      if (status === 200) {
+        toast.success(message);
+      }
+    },
+    // ['services/DeleteServiceTemplateNote/fulfilled']: (state, {payload: {data: { message, data }, status,}}) => {
+    //   if (status === 200) {
+    //     toast.success(message);
+    //   }
+    // },
+    ['services/DeleteServiceTemplateNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
@@ -450,6 +484,7 @@ export const {
   handleExpireSFilter,
   handleServiceSingleInvestigation,
   handleFiltersActiveServices,
+  handleServiceApptForm
 } = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;
