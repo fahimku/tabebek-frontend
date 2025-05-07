@@ -447,6 +447,8 @@ const PatientConsentFormData = ({ watch, control, reset, setIsCreate }) => {
       specialty_id: aptsearchObj?.speciality_id || "",
       appointment_id: aptsearchObj?.id || "",
       patient_id: parseInt(id) || "",
+      share_status: '',
+      practitioner_status: '',
       templates: [templateObj] || [],
     };
 

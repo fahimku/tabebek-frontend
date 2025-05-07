@@ -9,7 +9,7 @@ import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
 import AssignedBusinessUnits from './AssignedBusinessUnits';
 import AssignedDiagnosis from './AssignedDiagnosis';
-import AssignedConsentForms from './AssignedConsentForms';
+import AssignedForms from './ServiceForm/AssignedForms';
 import Settings from './Settings';
 
 const AddUpdateService = () => {
@@ -67,11 +67,11 @@ const AddUpdateService = () => {
       Tab: (
         <Tab
           disabled={isServiceClone ? isEnableForClService : !id && !isServiceClone}
-          label={t('assign_consent_forms')}
+          label={t('forms')}
           value={3}
         />
       ),
-      TabPanel: <AssignedConsentForms handleChange={handleChange} />,
+      TabPanel: <AssignedForms handleChange={handleChange} />,
       isAllow: billing_invoices?.view,
     },
     {

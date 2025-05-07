@@ -493,3 +493,55 @@ export const addUpdateInventorySetting = createAsyncThunk('services/addUpdateInv
 
   return result;
 });
+
+export const GetServiceTemplateNote = createAsyncThunk('services/GetServiceTemplateNote', async ({id}) => {  
+  let result = await apiInstance
+    .get(`get-service-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewGlobalTemplateNote = createAsyncThunk('services/ViewGlobalTemplateNote', async (body) => {
+  let result = await apiInstance
+    .post(`global-template-note`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignServiceTemplateNote = createAsyncThunk('services/AssignServiceTemplateNote', async (body) => {
+  let result = await apiInstance
+    .post(`assign-service-template-note`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteServiceTemplateNote = createAsyncThunk('services/DeleteServiceTemplateNote', async (body) => {  
+  let result = await apiInstance
+    .post(`delete-service-template-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
