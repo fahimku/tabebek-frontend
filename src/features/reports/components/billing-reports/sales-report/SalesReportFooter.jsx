@@ -33,12 +33,19 @@ export const invSalesRptFooterCalc = (calcInfo) => {
   const cancelInsNet = calcInfo?.insurance_calculation_Info?.cancelled_net_amount || 0;
 
   // credit note
-  const crdtGrossAmt = calcInfo?.credit_note_calculation_Info?.grossAmount || 0;
-  const crdtDiscAmt = calcInfo?.credit_note_calculation_Info?.discountAmount || 0;
-  const crdtBeforeAmt = calcInfo?.credit_note_calculation_Info?.netBeforeVat || 0;
-  const crdtVatAmt = calcInfo?.credit_note_calculation_Info?.vatAmount || 0;
-  const crdtVatExmptAmt = calcInfo?.cash_credit_note_calculation_Info?.vatExemptionAmount || 0;
-  const crdtNetAmt = calcInfo?.cash_credit_note_calculation_Info?.netAmount || 0;
+  // const crdtGrossAmt = calcInfo?.credit_note_calculation_Info?.grossAmount || 0;
+  // const crdtDiscAmt = calcInfo?.credit_note_calculation_Info?.discountAmount || 0;
+  // const crdtBeforeAmt = calcInfo?.credit_note_calculation_Info?.netBeforeVat || 0;
+  // const crdtVatAmt = calcInfo?.credit_note_calculation_Info?.vatAmount || 0;
+  // const crdtVatExmptAmt = calcInfo?.cash_credit_note_calculation_Info?.vatExemptionAmount || 0;
+  // const crdtNetAmt = calcInfo?.cash_credit_note_calculation_Info?.netAmount || 0;
+
+  const crdAprvCashNet = calcInfo?.cash_credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelCashNet = calcInfo?.cash_credit_note_calculation_Info?.cancelled_net_amount || 0;
+  const crdAprvCreditNet = calcInfo?.credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelCreditNet = calcInfo?.credit_note_calculation_Info?.cancelled_net_amount || 0;
+  const crdAprvInsNet = calcInfo?.insruance_credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelInsNet = calcInfo?.insruance_credit_note_calculation_Info?.cancelled_net_amount || 0;
 
   // calculation
   const totalGrossAmt = aprvGross + cancelGross;
@@ -51,10 +58,12 @@ export const invSalesRptFooterCalc = (calcInfo) => {
 
   const aprvTotalNetAmt = aprvCashNet + aprvCreditNet + aprvInsNet;
   const CanceTotalNetAmt = cancelCashNet + cancelCreditNet + cancelInsNet;
+  const CreditaprvTotalNetAmt = crdAprvCashNet + crdAprvCreditNet + crdAprvInsNet;
+  const CreditCancelTotalNetAmt = crdCancelCashNet + crdCancelCreditNet + crdCancelInsNet;
   const totalNetAmt = aprvTotalNetAmt + CanceTotalNetAmt;
   const totalCancelledAmt = cancelCashNet + cancelCreditNet + cancelInsNet;
-  const totalCreditNetAmt = crdtNetAmt;
   const totalAmt = aprvCashNet + aprvCreditNet + aprvInsNet;
+  const totalCreditNetAmt = CreditaprvTotalNetAmt + CreditCancelTotalNetAmt;
 
   return {
     totalGrossAmt,
@@ -98,12 +107,19 @@ const SalesReportFooter = ({ calcInfo }) => {
   const cancelInsNet = calcInfo?.insurance_calculation_Info?.cancelled_net_amount || 0;
 
   // credit note
-  const crdtGrossAmt = calcInfo?.credit_note_calculation_Info?.grossAmount || 0;
-  const crdtDiscAmt = calcInfo?.credit_note_calculation_Info?.discountAmount || 0;
-  const crdtBeforeAmt = calcInfo?.credit_note_calculation_Info?.netBeforeVat || 0;
-  const crdtVatAmt = calcInfo?.credit_note_calculation_Info?.vatAmount || 0;
-  const crdtVatExmptAmt = calcInfo?.cash_credit_note_calculation_Info?.vatExemptionAmount || 0;
-  const crdtNetAmt = calcInfo?.cash_credit_note_calculation_Info?.netAmount || 0;
+  // const crdtGrossAmt = calcInfo?.credit_note_calculation_Info?.grossAmount || 0;
+  // const crdtDiscAmt = calcInfo?.credit_note_calculation_Info?.discountAmount || 0;
+  // const crdtBeforeAmt = calcInfo?.credit_note_calculation_Info?.netBeforeVat || 0;
+  // const crdtVatAmt = calcInfo?.credit_note_calculation_Info?.vatAmount || 0;
+  // const crdtVatExmptAmt = calcInfo?.cash_credit_note_calculation_Info?.vatExemptionAmount || 0;
+  // const crdtNetAmt = calcInfo?.cash_credit_note_calculation_Info?.netAmount || 0;
+
+  const crdAprvCashNet = calcInfo?.cash_credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelCashNet = calcInfo?.cash_credit_note_calculation_Info?.cancelled_net_amount || 0;
+  const crdAprvCreditNet = calcInfo?.credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelCreditNet = calcInfo?.credit_note_calculation_Info?.cancelled_net_amount || 0;
+  const crdAprvInsNet = calcInfo?.insruance_credit_note_calculation_Info?.approved_net_amount || 0;
+  const crdCancelInsNet = calcInfo?.insruance_credit_note_calculation_Info?.cancelled_net_amount || 0;
 
   // calculation
   const totalGrossAmt = aprvGross + cancelGross;
@@ -113,14 +129,15 @@ const SalesReportFooter = ({ calcInfo }) => {
   const aprvTotalVatExmptAmt = aprvCashVatExmpt + aprvCreditVatExmpt + aprvInsVatExmpt;
   const CanceTotalVatExmptAmt = cancelCashVatExmpt + cancelCreditVatExmpt + cancelInsVatExmpt;
   const totalVatExmptAmt = aprvTotalVatExmptAmt + CanceTotalVatExmptAmt;
-
   const aprvTotalNetAmt = aprvCashNet + aprvCreditNet + aprvInsNet;
   const CanceTotalNetAmt = cancelCashNet + cancelCreditNet + cancelInsNet;
+  const CreditaprvTotalNetAmt = crdAprvCashNet + crdAprvCreditNet + crdAprvInsNet;
+  const CreditCancelTotalNetAmt = crdCancelCashNet + crdCancelCreditNet + crdCancelInsNet;
   const totalNetAmt = aprvTotalNetAmt + CanceTotalNetAmt;
   const totalCancelledAmt = cancelCashNet + cancelCreditNet + cancelInsNet;
-  const totalCreditNetAmt = crdtNetAmt;
+  const totalCreditNetAmt = CreditaprvTotalNetAmt + CreditCancelTotalNetAmt;
   const totalAmt = aprvCashNet + aprvCreditNet + aprvInsNet;
-
+  
   return (
     <>
       <Box sx={calcWrapper}>
