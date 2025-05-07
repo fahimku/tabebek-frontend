@@ -13,6 +13,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { CompletedModalTable } from '../completed-modal/CompletedModalTable';
 import ApprovalRemarks from '../../components/ApprovalRemarks';
+import { renderOption } from 'src/utils/formateStrings';
 
 const RejectedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
@@ -104,7 +105,7 @@ const RejectedModal = ({ open, close, singleCompletedId }) => {
                       // navigate(`/payers-edit/${pInfo?.id}`);
                     }}
                   >
-                    {pInsInfo?.insurance_name || '-'}
+                    {renderOption(pInsInfo) || pInsInfo?.insurance_name || '-'}
                     <sup>
                       <OpenInNewIcon fontSize="10px" />
                     </sup>

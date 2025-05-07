@@ -160,7 +160,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         var convRate = Number(i?.unit_type?.number) || 0;
         var stockQty = Number(i?.quantity) * convRate;
         itemArr.push({
-          id: i?.product_id ? i?.id : '',
+          id: i?.product_id && singleServiceOrderObj?.status !== 'Amend' ? i?.id : '',
           patient_referral_id: expiryOrInActive ? null : referralInformation?.id || null,
           product_id: i?.product_id ? i?.product_id : i?.id,
           code: i?.code,

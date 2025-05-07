@@ -79,6 +79,13 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
 
   const tableColums = [
     {
+      name: '#',
+      sortable: false,
+      omit: false,
+      width: '4rem',
+      selector: (_, index) => <b>{`${index + 1}.`}</b>,
+    },
+    {
       name: t('package_code'),
       sortable: false,
       omit: false,

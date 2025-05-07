@@ -13,6 +13,7 @@ import ReviewedModal from '../utils/reviewed-modal';
 import { handleEmptyData } from '../config/ApprovalSlice';
 import { ViewReviewApr } from '../config/ApprovalApi';
 import { useNavigate } from 'react-router-dom';
+import { renderOption } from 'src/utils/formateStrings';
 
 const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const dispatch = useDispatch();
@@ -110,8 +111,12 @@ const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
       name: 'Insurance Company',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.insurance_information?.insurance_name || ''} />,
-      selector: (row) => row?.insurance_information?.insurance_name || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || ''}
+        />
+      ),
+      selector: (row) => renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || '',
     },
     {
       name: 'Action',

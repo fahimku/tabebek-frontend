@@ -29,7 +29,7 @@ const JLTable = ({ tableData }) => {
       minWidth: '20rem',
       cell: (row) => {
         var nameValue = row?.account_code
-          ? `${row?.account_code || ''} - ${row?.account_name || ''} / ${row?.account_other_name || ''}`
+          ? `${row?.account_code || ''} - ${row?.account_name || ''} (${row?.account_other_name || ''})`
           : '';
         return <CustomTableCell value={nameValue} />;
       },

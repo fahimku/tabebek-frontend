@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useLocation } from 'react-router-dom';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { renderOption } from 'src/utils/formateStrings';
 
 const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
@@ -31,7 +32,7 @@ const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFro
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={watch('customer_id')?.name || selectedPatientInsurance?.insurance_name || ''}
+            inputValue={renderOption(selectedPatientInsurance) || selectedPatientInsurance?.insurance_name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>

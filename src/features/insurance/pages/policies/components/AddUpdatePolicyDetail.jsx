@@ -21,6 +21,7 @@ import {
 import PolicyLogsComponent from './PolicyLogsComponent';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getToday } from 'src/constants/helper';
+import { renderOption } from 'src/utils/formateStrings';
 
 const AddUpdatePolicyDetail = () => {
   const dispatch = useDispatch();
@@ -142,7 +143,7 @@ const AddUpdatePolicyDetail = () => {
           label={t('insurance_company')}
           // list={insuranceCompaniesList}
           list={insuranceList || []}
-          getOptionLabel={(option) => `${option.code ? option?.code + ' - ' : ''} ${option?.name || ''}`}
+          getOptionLabel={(option) => renderOption(option)}
           control={control}
           rules={{
             required: true,

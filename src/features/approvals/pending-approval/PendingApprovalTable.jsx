@@ -12,6 +12,7 @@ import PendingModal from '../utils/PendingModal';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { renderOption } from 'src/utils/formateStrings';
 
 const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
@@ -96,8 +97,12 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Insurance Company',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.insurance_information?.insurance_name || ''} />,
-      selector: (row) => row?.insurance_information?.insurance_name || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || ''}
+        />
+      ),
+      selector: (row) => renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || '',
     },
     {
       name: 'Action',

@@ -15,6 +15,7 @@ import {
   ApproveDraftCashInvoice,
   CreateCashInvoice,
   GetCIAdvancePayments,
+  GetInvBranchWarehouse,
   GetServiceOrderInvData,
   InvDeliveryNotesItems,
   UpdateDraftCashInvoice,
@@ -135,6 +136,135 @@ const CashInvoiceDetails = () => {
           };
           ledgerEntries.push(totalObj);
           dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
+        }
+      });
+  };
+
+  const handleInvFromServiceOrder = () => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
+    dispatch(handlePaymentGE({ check: 'list', listArr: [] }));
+    reset();
+    dispatch(handleCashInvoiceStatus(true));
+    dispatch(
+      GetServiceOrderInvData({
+        id: state?.soId,
+        secType: state?.inv_section,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          const pInfo = newObj?.patient_information;
+          var pName = `${pInfo?.patient_mrn || ''} ${
+            pInfo?.first_name || ''
+          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          // var aprlDate = newObj?.approval_information[0]?.approval_date;
+          setValue('patient_id', pName);
+          setValue('bill_type', newObj?.bill_type);
+          // if (aprlDate) setValue('invoice_date', aprlDate);
+          setValue('patient_gender', pInfo?.gender);
+          setValue('patient_IqamaID', pInfo?.iqama_id_no);
+          setValue('patient_advance_amount', pInfo?.advance_amount);
+          setValue('due_amount', pInfo?.due_amount);
+          setValue('patient_country', pInfo?.country_information?.name);
+          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
+          setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
+          setValue('business_unit_id', newObj?.business_unit_information || '');
+          if (newObj?.business_unit_information?.id) {
+            dispatch(GetInvBranchWarehouse(newObj?.business_unit_information?.id));
+          }
+
+          const soArr = newObj?.services?.map((i) => i?.service_order_id);
+          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
+
+          if (newObj?.bill_type === 'Cash') {
+            setValue('customer_id', newObj?.cusotmers && newObj?.cusotmers[0]);
+            dispatch(
+              handleInvPkgServices({
+                check: 'calc',
+                billType: 'Cash',
+                billType: newObj?.bill_type,
+                type: pInfo?.id_type,
+              })
+            );
+          } else if (newObj?.bill_type === 'Credit') {
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
+            setValue('customer_id', customerObj);
+            dispatch(
+              handleInvPkgServices({
+                check: 'calc',
+                billType: 'Credit',
+                type: pInfo?.id_type,
+                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
+                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
+              })
+            );
+          } else if (newObj?.bill_type === 'Insurance') {
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
+            setValue('customer_id', customerObj);
+            var coInsMax =
+              Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
+            dispatch(
+              handleInvPkgServices({
+                check: 'calc',
+                type: pInfo?.id_type,
+                billType: 'Insurance',
+                co_ins_max: coInsMax || 0,
+                co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
+              })
+            );
+          }
+
+          if (isCashType) {
+            dispatch(setInvCustomers(newObj?.cusotmers));
+          } else {
+            dispatch(setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
+          }
+
+          dispatch(
+            GetCIAdvancePayments({
+              patient_id: newObj?.patient_id,
+              service_order_id: soArr,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                var newArr = [];
+                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.id_type);
+                var netAmt = parseFloat(footerObj?.net_amount) || 0;
+                data?.data?.map((item) => {
+                  const indx = soArr?.findIndex((i) => i === item?.service_order_id);
+                  if (indx > -1) {
+                    Object.freeze(item);
+                    var newValue = { ...item };
+                    var pendingAmt = parseFloat(newValue?.unallocated_amount || 0);
+                    if (netAmt >= pendingAmt) {
+                      newValue.allocate_amount = pendingAmt;
+                      netAmt = netAmt - pendingAmt;
+                    } else {
+                      newValue.allocate_amount = netAmt;
+                      netAmt = 0;
+                    }
+                    newArr.push(newValue);
+                  } else {
+                    newArr.push(item);
+                  }
+                });
+
+                dispatch(
+                  handleCIAdvance({
+                    check: 'list',
+                    newList: newArr,
+                  })
+                );
+              }
+            });
         }
       });
   };
@@ -262,132 +392,6 @@ const CashInvoiceDetails = () => {
       });
   };
 
-  const handleInvFromServiceOrder = () => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
-    dispatch(handlePaymentGE({ check: 'list', listArr: [] }));
-    reset();
-    dispatch(handleCashInvoiceStatus(true));
-    dispatch(
-      GetServiceOrderInvData({
-        id: state?.soId,
-        secType: state?.inv_section,
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const newObj = data?.data;
-          const pInfo = newObj?.patient_information;
-          var pName = `${pInfo?.patient_mrn || ''} ${
-            pInfo?.first_name || ''
-          } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
-          // var aprlDate = newObj?.approval_information[0]?.approval_date;
-          setValue('patient_id', pName);
-          setValue('bill_type', newObj?.bill_type);
-          // if (aprlDate) setValue('invoice_date', aprlDate);
-          setValue('patient_gender', pInfo?.gender);
-          setValue('patient_IqamaID', pInfo?.iqama_id_no);
-          setValue('patient_advance_amount', pInfo?.advance_amount);
-          setValue('due_amount', pInfo?.due_amount);
-          setValue('patient_country', pInfo?.country_information?.name);
-          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
-          setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
-          setValue('business_unit_id', newObj?.business_unit_information || '');
-
-          const soArr = newObj?.services?.map((i) => i?.service_order_id);
-          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
-
-          if (newObj?.bill_type === 'Cash') {
-            setValue('customer_id', newObj?.cusotmers && newObj?.cusotmers[0]);
-            dispatch(
-              handleInvPkgServices({
-                check: 'calc',
-                billType: 'Cash',
-                billType: newObj?.bill_type,
-                type: pInfo?.id_type,
-              })
-            );
-          } else if (newObj?.bill_type === 'Credit') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
-            setValue('customer_id', customerObj);
-            dispatch(
-              handleInvPkgServices({
-                check: 'calc',
-                billType: 'Credit',
-                type: pInfo?.id_type,
-                co_ins_max: newObj?.credit_customer_information?.maximum_payable,
-                co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
-              })
-            );
-          } else if (newObj?.bill_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === newObj?.bill_type);
-            setValue('customer_id', customerObj);
-            var coInsMax =
-              Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-            dispatch(
-              handleInvPkgServices({
-                check: 'calc',
-                type: pInfo?.id_type,
-                billType: 'Insurance',
-                co_ins_max: coInsMax || 0,
-                co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
-              })
-            );
-          }
-
-          if (isCashType) {
-            dispatch(setInvCustomers(newObj?.cusotmers));
-          } else {
-            dispatch(setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
-          }
-
-          dispatch(
-            GetCIAdvancePayments({
-              patient_id: newObj?.patient_id,
-              service_order_id: soArr,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                var newArr = [];
-                const { footerObj } = cashItemsCalculation(newObj?.services, pInfo?.id_type);
-                var netAmt = parseFloat(footerObj?.net_amount) || 0;
-                data?.data?.map((item) => {
-                  const indx = soArr?.findIndex((i) => i === item?.service_order_id);
-                  if (indx > -1) {
-                    Object.freeze(item);
-                    var newValue = { ...item };
-                    var pendingAmt = parseFloat(newValue?.unallocated_amount || 0);
-                    if (netAmt >= pendingAmt) {
-                      newValue.allocate_amount = pendingAmt;
-                      netAmt = netAmt - pendingAmt;
-                    } else {
-                      newValue.allocate_amount = netAmt;
-                      netAmt = 0;
-                    }
-                    newArr.push(newValue);
-                  } else {
-                    newArr.push(item);
-                  }
-                });
-
-                dispatch(
-                  handleCIAdvance({
-                    check: 'list',
-                    newList: newArr,
-                  })
-                );
-              }
-            });
-        }
-      });
-  };
-
   const GetSingleDrftInv = (id) => {
     dispatch(
       handleSplitPaymentMode({
@@ -418,6 +422,10 @@ const CashInvoiceDetails = () => {
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
+
+          if (newObj?.business_unit_information?.id) {
+            dispatch(GetInvBranchWarehouse(newObj?.business_unit_information?.id));
+          }
 
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
@@ -1175,7 +1183,7 @@ const CashInvoiceDetails = () => {
     <>
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
-          <CashInvoicePatient control={control} watch={watch} />
+          <CashInvoicePatient control={control} watch={watch} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12} lg={6}>
           <CashInvoiceCustomer control={control} watch={watch} />
@@ -1260,12 +1268,12 @@ const CashInvoiceDetails = () => {
             <MuiSubmitBtn variant="contained" width="5rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
-        {/* <Grid item xs={12}>
+        <Grid item xs={12}>
           <InvoiceGeneralEntryCollapse />
         </Grid>
         <Grid item xs={12}>
           <PaymentGeneralEntryCollapse />
-        </Grid> */}
+        </Grid>
         <Grid item xs={12}>
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid>

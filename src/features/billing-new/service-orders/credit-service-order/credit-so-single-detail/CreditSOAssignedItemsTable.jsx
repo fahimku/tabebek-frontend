@@ -172,6 +172,7 @@ const InnerPackageServices = ({ selectedItem }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
         viewOnly ? (
@@ -206,14 +207,6 @@ const InnerPackageServices = ({ selectedItem }) => {
             </Box>
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',
@@ -496,14 +489,6 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       //     </TableInputWrapper>
       //   );
       // },
-      // conditionalCellStyles: [
-      //   {
-      //     when: (row) => row?.price && !viewOnly,
-      //     style: {
-      //       padding: '0',
-      //     },
-      //   },
-      // ],
     },
     {
       name: 'Qty',
@@ -523,14 +508,6 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
             />
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'Gross',
@@ -542,6 +519,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
         viewOnly ? (
@@ -578,15 +556,6 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
             )}
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-            minWidth: '10rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',

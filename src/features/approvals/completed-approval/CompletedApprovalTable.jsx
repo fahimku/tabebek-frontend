@@ -16,6 +16,7 @@ import {
   handleCashInvoiceStatus,
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import { renderOption } from 'src/utils/formateStrings';
 const CompletedApprovalTable = ({ tableData, fetchList, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -166,8 +167,12 @@ const CompletedApprovalTable = ({ tableData, fetchList, loading, totalRows, hand
       name: 'Insurance Company',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.insurance_information?.insurance_name || ''} />,
-      selector: (row) => row?.insurance_information?.insurance_name || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || ''}
+        />
+      ),
+      selector: (row) => renderOption(row?.insurance_information) || row?.insurance_information?.insurance_name || '',
     },
     {
       name: 'Action',

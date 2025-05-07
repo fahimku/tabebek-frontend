@@ -131,6 +131,7 @@ const ArchivedServicesTable = ({
         subClassificationInformation: false,
         discount: false,
         discountAmount: false,
+        netAmount: false,
       })
     );
   }
@@ -217,6 +218,12 @@ const ArchivedServicesTable = ({
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => row?.discount_amount || '0',
+    },
+    {
+      name: t('Net Amt.'),
+      sortable: false,
+      omit: isShowColumn('netAmount'),
+      selector: (row) => row?.net_amount || '0',
     },
     {
       name: (
@@ -407,6 +414,16 @@ const ArchivedServicesTable = ({
             checked={!isShowColumn('discountAmount')}
             onChange={() => {
               hideShowTableColumns('discountAmount');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>{t('Net Amount')}</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('netAmount')}
+            onChange={() => {
+              hideShowTableColumns('netAmount');
             }}
           />
         </Box>

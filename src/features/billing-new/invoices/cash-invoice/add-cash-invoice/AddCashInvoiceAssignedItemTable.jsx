@@ -14,16 +14,17 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDiscountAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { getItemCode } from 'src/utils/formateStrings';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const { SOInvData, invBranchWarehouseList, selectedInvServices } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
-  const { selectedInvServices } = useSelector((state) => state.CashInvoiceSlice);
 
   // console.log(selectedInvServices)
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
@@ -72,6 +73,17 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       })
     );
     calcFunc();
+  };
+
+  const handleSelectedWarehouse = (newValue) => {
+    dispatch(handleCashInvoiceStatus(true));
+    dispatch(
+      handleInvPkgServices({
+        check: 'warehouse',
+        value: newValue,
+        index,
+      })
+    );
   };
 
   const handleDiscount = (newValue, row, index) => {
@@ -170,14 +182,17 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: t('code'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell nocolor value={`${row?.code || ''}` || ''} />,
+      cell: (row) => {
+        return <CustomTableCell value={getItemCode(row?.type || '', row?.code)} />;
+      },
+      selector: (row) => getItemCode(row?.type || '', row?.code),
     },
     {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell nocolor value={row?.english_description} />,
-      selector: (row) => row?.english_description || '',
+      wrap: true,
+      selector: (row) => row?.english_description || row?.product_name || '',
     },
     {
       name: t('price'),
@@ -203,14 +218,12 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
             />
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly && !is_so_return,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
+    },
+    {
+      name: 'UOM',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.type === 'Product' ? row?.unit_type?.unit_type || '' : ''),
     },
     {
       name: t('gross_amt'),
@@ -225,67 +238,14 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       selector: (row) =>
         row?.discount_type === '%' ? `${row?.discount} %` : `${fNumber(row?.discount_amount)} Amt.` || 0,
       cell: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${fNumber(row?.discount_amount)} Amt.` || 0),
-      // cell: (row, index) =>
-      //   viewOnly || is_so_return ? (
-      //     row?.discount_type === '%' ? (
-      //       `${row?.discount || 0}(%)`
-      //     ) : (
-      //       `${row?.discount_amount || 0}(AMT)`
-      //     )
-      //   ) : (
-      //     <TableInputWrapper isStyle={row?.type === 'Package'}>
-      //       <MuiTextField
-      //         inputValue={Number(
-      //           getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-      //         ).toString()}
-      //         type="number"
-      //         disabled={row?.type === 'Package'}
-      //         changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-      //       />
-      //       {row?.type !== 'Package' && (
-      //         <Box className="discDropDown">
-      //           <MuiSelect
-      //             label=""
-      //             name="discountType"
-      //             value={row?.discount_type || '%'}
-      //             changeHandler={(newValue) => handleDiscType(newValue, index)}
-      //           >
-      //             {['%', 'AMT'].map((option) => (
-      //               <MenuItem key={option} value={option}>
-      //                 {option}
-      //               </MenuItem>
-      //             ))}
-      //           </MuiSelect>
-      //         </Box>
-      //       )}
-      //     </TableInputWrapper>
-      //   ),
-      // conditionalCellStyles: [
-      //   {
-      //     when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly && is_so_return,
-      //     style: {
-      //       padding: '0',
-      //       minWidth: '12rem',
-      //     },
-      //   },
-      //   {
-      //     when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-      //     style: {
-      //       padding: !is_so_return && '0',
-      //       minWidth: '12rem',
-      //     },
-      //   },
-      // ],
     },
     {
       name: `${t('vat')}(%)`,
       sortable: false,
       omit: false,
       selector: (row) => {
-        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || row?.vat;
-        return row?.type === 'Service' || row?.service_type === 'Service' || row?.service_type === 'Consultation'
-          ? tax
-          : '-';
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || '';
+        return row?.type === 'Package' ? '-' : tax;
       },
     },
     {
@@ -325,6 +285,33 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       omit: SOInvData?.bill_type === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
+    },
+    {
+      name: t('Warehouse'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.warehouse_id?.code ? (
+            `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}`
+          ) : (
+            ''
+          )
+        ) : (
+          <TableInputWrapper isStyle={IsDisableQty(row)}>
+            <MuiAutoComplete
+              name="warehouse_id"
+              label={t('Warehouse')}
+              disabled={viewOnly}
+              list={row?.product_warehouse || []}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
+              inputValue={row?.warehouse_id}
+              changehandler={(newValue) => handleSelectedWarehouse(newValue)}
+            />
+          </TableInputWrapper>
+        ),
     },
     {
       name: (
