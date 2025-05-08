@@ -406,6 +406,12 @@ const ReportsMain = () => {
           name: "External Referrals",
           to: "practitioner-referrals",
           isShow: true
+        },
+        {
+          id: 3,
+          name: t('Practitioner Appointment Clinic Summary'),
+          to: 'practitioner-appointment-clinic-summary',
+          isShow: true,
         }
       ]
     }

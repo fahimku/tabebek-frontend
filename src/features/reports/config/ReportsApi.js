@@ -909,3 +909,16 @@ export const ExportMonthlySalesSummary = createAsyncThunk('reports/ExportMonthly
       downloadFile(blob, 'MonthlySalesSummary');
     });
 });
+
+// Practitioner Appointment Clinic Summary
+export const GetDoctorApptClinicReport = createAsyncThunk('reports/GetDoctorApptClinicReport', async (body) => {
+  let result = await apiInstance
+    .post(`doctor-clinic-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
