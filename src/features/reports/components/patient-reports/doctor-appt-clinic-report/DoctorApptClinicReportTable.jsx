@@ -15,9 +15,6 @@ const DoctorApptClinicReportTable = ({ tableData, filters, loading, buId, subSpI
   const [selectType, setSelectType] = useState('');
   const [selectStaffId, setSelectStaffId] = useState('');
 
-  console.log(tableData,"tableData");
-  
-
   const AddedNoteComp = ({ row }) => {
     return (
       <>

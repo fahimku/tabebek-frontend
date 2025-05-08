@@ -74,6 +74,38 @@ export const multiDownloadXLSX = async (data, fileName) => {
   URL.revokeObjectURL(url);
 };
 
+export const singleDownloadXLSX = async (sheets, fileName) => {
+  const s2ab = (s) => {
+    const buf = new ArrayBuffer(s.length);
+    const view = new Uint8Array(buf);
+    for (let i = 0; i !== s.length; ++i) {
+      view[i] = s.charCodeAt(i) & 0xff;
+    }
+    return buf;
+  };
+
+  // Create a new workbook
+  const workbook = XLSX.utils.book_new();
+
+  // Add each sheet
+  sheets.forEach((sheet) => {
+    const worksheet = XLSX.utils.aoa_to_sheet(sheet.arr); // arr = array of arrays
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheet.name || 'Sheet');
+  });
+
+  // Convert workbook to binary
+  const binaryString = XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
+
+  // Create Blob and download
+  const blob = new Blob([s2ab(binaryString)], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${fileName || 'file'}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
 // var ws_data = [
 //   ["Column 1"],
 //   [1]

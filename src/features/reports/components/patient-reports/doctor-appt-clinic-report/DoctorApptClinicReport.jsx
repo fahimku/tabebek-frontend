@@ -1,6 +1,7 @@
 import {
   Autocomplete,
   Box,
+  Button,
   Checkbox,
   Chip,
   FormControlLabel,
@@ -29,7 +30,7 @@ import DoctorApptClinicReportTable from './DoctorApptClinicReportTable';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { useRef } from 'react';
-import { multiDownloadXLSX } from 'src/utils/fileFunctions';
+import { singleDownloadXLSX } from 'src/utils/fileFunctions';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import DoctorApptClinicReportTableFooter from './DoctorApptClinicReportTableFooter';
 
@@ -55,11 +56,12 @@ const DoctorApptClinicReport = () => {
     selectedStaff,
     docApptClinicSummaryList,
     docApptClinicObj,
-  } = useSelector((state) => state.ReportsSlice);
+  } = useSelector((state) => state.ReportsSlice);  
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
@@ -151,102 +153,89 @@ const DoctorApptClinicReport = () => {
   };
 
   const downloadExcel = async () => {
-    // Flatten the array
-    var docPatientArr = [];
-    var flattenedArray =
-      docApptClinicSummaryList?.data &&
-      docApptClinicSummaryList?.data?.length > 0 &&
-      docApptClinicSummaryList?.data?.reduce((result, row) => {
-        const added_note_performance = (parseFloat(row?.added_note) / (row?.patient_info?.length * 2)) * 100;
-        const added_attended_performance = (parseFloat(row?.attendance_count) / parseFloat(row?.total_count)) * 100;
-
-        result.push([
+    const statusList = docApptClinicSummaryList?.appointment_satus || [];
+    const dataList = docApptClinicSummaryList?.data || [];
+  
+    const docPatientArr = [];
+  
+    const flattenedArray = dataList?.reduce((result, row) => {
+      const notePerformance = (parseFloat(row?.added_note) / (row?.patient_info?.length * 2)) * 100;
+      const attendedPerformance = (parseFloat(row?.attendance_count) / parseFloat(row?.total_appointments)) * 100;
+  
+      const dynamicStatusValues = statusList.map((status) => row?.[status.name] || 0);
+  
+      result.push([
+        row?.doctor_name || '-',
+        row?.patient_info?.length || 0,
+        ...dynamicStatusValues,
+        row?.total_appointments || 0,
+        row?.added_note || 0,
+        parseFloat(row?.total_appointments || 0) - parseFloat(row?.added_note || 0),
+        `${Number(notePerformance ? Math.round(notePerformance) : 0)} %`,
+        `${Number(attendedPerformance ? Math.round(attendedPerformance) : 0)} %`,
+      ]);
+  
+      // Flatten patient info
+      row?.patient_info?.forEach((item) => {
+        const pName = `${item?.patient_mrn || '-'} - ${item?.first_name || ''} ${item?.middle_name || ''} ${item?.family_name || ''}`;
+        docPatientArr.push([
           row?.doctor_name || '-',
-          row?.patient_info?.length || 0,
-          row?.scheduled_count || 0,
-          row?.confirmed_count || 0,
-          row?.arrived_count || 0,
-          row?.visited_count || 0,
-          row?.attendance_count || 0,
-          row?.signature_count || 0,
-          row?.reschedule_count || 0,
-          row?.absent_count || 0,
-          row?.walk_in_count || 0,
-          row?.no_show_count || 0,
-          row?.cancelled_count || 0,
-          row?.total_count || 0,
-          row?.added_note || 0,
-          parseFloat(row?.total_count || 0) - parseFloat(row?.added_note || 0) || 0,
-          `${Number(added_note_performance ? Math.round(added_note_performance) : 0)} %`,
-          `${Number(added_attended_performance ? Math.round(added_attended_performance) : 0)} %`,
+          pName.trim(),
+          item?.iqama_id_no || '-',
+          item?.phone || '-',
+          item?.country_name || '-',
+          item?.total > 1 ? 'YES' : 'NO',
+          item?.total || 0,
+          item?.signature_count || 0,
         ]);
-        row?.patient_info &&
-          row?.patient_info?.length > 0 &&
-          row?.patient_info?.map((item) => {
-            var pName = `${item?.patient_mrn || '-'} - ${item?.first_name || ''} ${item?.middle_name || ''} ${
-              item?.family_name || ''
-            } `;
-            docPatientArr.push([
-              row?.doctor_name || '-',
-              pName || '-',
-              item?.iqama_id_no || '-',
-              item?.phone || '-',
-              item?.country_name || '-',
-              item?.total > 1 ? 'YES' : 'NO' || '-',
-              item?.total || 0,
-              item?.signature_count || 0,
-            ]);
-          });
-
-        return result;
-      }, []);
-    flattenedArray?.push(['']);
-    flattenedArray?.push([
-      'Total',
-      docApptClinicObj?.patientCount,
-      docApptClinicObj?.schdlCount,
-      docApptClinicObj?.ConfirmCount,
-      docApptClinicObj?.arrivCount,
-      docApptClinicObj?.visitCount,
-      docApptClinicObj?.addedAttendanceCount,
-      docApptClinicObj?.addedSignatured,
-      docApptClinicObj?.addedRescheduleCount,
-      docApptClinicObj?.addedAbsentCount,
-      docApptClinicObj?.walkinCount,
-      docApptClinicObj?.noshowCount,
-      docApptClinicObj?.cancelCount,
-      docApptClinicObj?.tatolCount,
-      docApptClinicObj?.addedNoteCount,
-      docApptClinicObj?.missingNoteCount,
-      `${Number(docApptClinicObj?.addedNotePerformancePercent ? docApptClinicObj?.addedNotePerformancePercent : 0)} %`,
-      `${Number(
-        docApptClinicObj?.addedAttendPerformancePercent ? docApptClinicObj?.addedAttendPerformancePercent : 0
-      )} %`,
-    ]);
-
-    var titles = [
+      });
+  
+      return result;
+    }, []);
+  
+    // Build dynamic headers from appointment_satus
+    const titles = [
       'Practitioner',
       '# of patients',
-      'Scheduled',
-      'Confirmed',
-      'Arrived',
-      'Visited',
-      'Attended',
-      'Signatured',
-      'Reschedule',
-      'Absent',
-      'Walk in',
-      'No Show',
-      'Cancelled',
+      ...statusList.map((status) => status.name),
       'Total',
       'Added Note',
       'Missing Note',
       'Notes Performance(%)',
       'Attended Performance(%)',
     ];
-    var docPatientTitles = ['Practitioner', 'Patient', 'Patient ID', 'Phone', 'Nationality', 'Is Duplicate', 'Appointments', 'Signatured'];
-
-    var multiDArr = [
+  
+    // Calculate totals row dynamically
+    const totalPatients = dataList.reduce((acc, row) => acc + (row?.patient_info?.length || 0), 0);
+    const totalAppointments = dataList.reduce((acc, row) => acc + parseFloat(row?.total_appointments || 0), 0);
+    const totalAddedNotes = dataList.reduce((acc, row) => acc + parseFloat(row?.added_note || 0), 0);
+    const totalMissingNotes = dataList.reduce(
+      (acc, row) => acc + ((row?.patient_info?.length * 2 || 0) - parseFloat(row?.added_note || 0)),
+      0
+    );
+    const notePerformance = totalPatients > 0 ? Math.round((totalAddedNotes / (totalPatients * 2)) * 100) : 0;
+    const totalAttendance = dataList.reduce((acc, row) => acc + parseFloat(row?.attendance_count || 0), 0);
+    const attendancePerformance = totalAppointments > 0 ? Math.round((totalAttendance / totalAppointments) * 100) : 0;
+  
+    const statusTotals = statusList.map((status) =>
+      dataList.reduce((acc, row) => acc + parseFloat(row?.[status.name] || 0), 0)
+    );
+  
+    flattenedArray.push(['']);
+    flattenedArray.push([
+      'Total',
+      totalPatients,
+      ...statusTotals,
+      totalAppointments,
+      totalAddedNotes,
+      totalMissingNotes,
+      `${notePerformance} %`,
+      `${attendancePerformance} %`,
+    ]);
+  
+    const docPatientTitles = ['Practitioner', 'Patient', 'Patient ID', 'Phone', 'Nationality', 'Is Duplicate', 'Appointments', 'Signatured'];
+  
+    const multiDArr = [
       {
         name: 'Main',
         arr: [titles, ...(flattenedArray || [])],
@@ -257,7 +246,43 @@ const DoctorApptClinicReport = () => {
       },
     ];
 
-    await multiDownloadXLSX(multiDArr, 'PractitionerApptClinicSummary');
+    console.log(multiDArr,"multiDArr");
+    
+  
+    await singleDownloadXLSX(multiDArr, 'PractitionerApptClinicSummary');
+  };
+  
+  const handleClear = () => {
+    setIsClear(true);
+    setValue('business_unit_id', reportBUList[0]?.id);
+    setValue('sub_specality_ids', '');
+    setValue('staff_ids', [] );
+    setValue('start_date', getToday());
+    setValue('end_date', getToday());
+    setValue('patient_id', '');
+    setValue('speciality_id', '');
+    dispatch(
+      handleSpSubSpStaff({
+        check: 'doc',
+        newData: [],
+      })
+    );
+    setRowsPerPage(10);
+
+    const bodyObj = {
+      business_unit_id: reportBUList[0]?.id,
+      staff_ids: [],
+      sub_specality_ids: '',
+      patient_id: '',
+      start_date: getDateFormate(getToday()),
+      end_date: getDateFormate(getToday()),
+    };
+    dispatch(GetDoctorApptClinicReport(bodyObj))
+      .unwrap()
+      .then(({ data }) => {
+        setLoading(false);
+      });
+    
   };
 
   const filters = (
@@ -355,6 +380,8 @@ const DoctorApptClinicReport = () => {
       </Grid>
       <Grid item xs={12} md={3}>
         <Autocomplete
+          name="staff_ids"
+          control={control}
           multiple
           sx={insuranceStyle}
           limitTags={1}
@@ -385,7 +412,7 @@ const DoctorApptClinicReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear}/>
       </Grid>
       <Grid item xs={6} md={3}>
         <MuiDatePicker
@@ -413,6 +440,18 @@ const DoctorApptClinicReport = () => {
       </Grid>
       <Grid item xs={12} md={3}>
         <MuiSubmitBtn marginLeft="0px" text={t('filter')} />
+        {/* <MuiSubmitBtn 
+          marginLeft="4px" 
+          text={t('clear')}
+          onClick={() => handleClear()}
+        /> */}
+        <Button
+          onClick={handleClear} 
+          variant="outlined" 
+          // color="secondary" 
+          sx={{ ml: 2 }}>
+          {t('clear')}
+      </Button>
       </Grid>
     </Grid>
   );
