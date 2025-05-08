@@ -484,7 +484,7 @@ const DoctorApptClinicReport = () => {
           defaultStart={watch('start_date')}
           defaultEnd={watch('end_date')}
         />
-        <DoctorApptClinicReportTableFooter />
+        {!loading && <DoctorApptClinicReportTableFooter />}
       </Box>
     </>
   );
