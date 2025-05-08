@@ -176,7 +176,7 @@ import InventoryProductMain from 'src/features/Inventory/pages/product';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
- 
+
 // import SpecialityMain from 'src/features/specialities';
 import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
@@ -329,6 +329,7 @@ import PackageRefundReport from 'src/features/reports/components/package-report/
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
 import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appointment-gen-settings';
 import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppApprovePrint';
+import ServiceOrderWhatsAppDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppDraftPrint';
 import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/InvoiceWhatsAppCashPrint';
 import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
 import LaboratoryDashboard from 'src/features/laboratory/LaboratoryDashboard';
@@ -502,6 +503,7 @@ const MainRoutes = () => {
         <Route path="preview-template-form/:id" element={<TemplatePDFPreview />} />
 
         {/* whats app routes are starting over here */}
+        <Route path="so-draft/:id" element={<ServiceOrderWhatsAppDraftPrint />} />
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
         <Route path="payment/:id" element={<ReceiptWhatsAppCashPrint />} />
         <Route path="service-order-payment/:id" element={<ReceiptWhatsAppCashPrint />} />

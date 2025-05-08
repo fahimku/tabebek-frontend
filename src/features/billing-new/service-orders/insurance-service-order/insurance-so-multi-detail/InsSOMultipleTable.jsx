@@ -184,6 +184,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => {
         var IsDisableDisc = !service_order_discount?.add || viewOnly || row?.approval_status === 'Completed';
@@ -215,14 +216,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',
@@ -606,19 +599,12 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       //       </TableInputWrapper>
       //     );
       //   },
-      //   conditionalCellStyles: [
-      //     {
-      //       when: (row) => (row?.price || !row?.price) && !viewOnly,
-      //       style: {
-      //         padding: '0',
-      //       },
-      //     },
-      //   ],
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => row?.quantity || 0,
       cell: (row, index) => {
         return viewOnly ? (
@@ -634,14 +620,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'Gross',
@@ -653,6 +631,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => {
         var IsDisableDisc =
@@ -687,15 +666,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
           </TableInputWrapper>
         );
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',

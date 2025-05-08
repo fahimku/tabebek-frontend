@@ -106,21 +106,21 @@ const CashServiceOrderSlice = createSlice({
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'ADD_PRODUCT') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Product');
-        if (sIndex > -1) arr[sIndex].quantity++;
-        else {
-          var findOne = payload?.newValue?.unit_types?.find((j) => j?.unit_type === payload?.newValue?.unit_type);
-          arr.push({
-            ...payload?.newValue,
-            quantity: 1,
-            actual_quantity: 1,
-            appt_qty: 0,
-            unit_type: findOne,
-            price: findOne?.price,
-            discount_type: payload?.newValue?.discount_type || '%',
-            type: 'Product',
-          });
-        }
+        // const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Product');
+        // if (sIndex > -1) arr[sIndex].quantity++;
+        // else {
+        var findOne = payload?.newValue?.unit_types?.find((j) => j?.unit_type === payload?.newValue?.unit_type);
+        arr.push({
+          ...payload?.newValue,
+          quantity: 1,
+          actual_quantity: 1,
+          appt_qty: 0,
+          unit_type: findOne,
+          price: findOne?.price,
+          discount_type: payload?.newValue?.discount_type || '%',
+          type: 'Product',
+        });
+        // }
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'MAIN_PRICE') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];

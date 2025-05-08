@@ -5,12 +5,18 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
-import { AddUpdatePatientInsurance, GetPatientInsurances, PolicyWithInsuranceId, SinglePatientInsurance } from '../config/PatientApi';
+import {
+  AddUpdatePatientInsurance,
+  GetPatientInsurances,
+  PolicyWithInsuranceId,
+  SinglePatientInsurance,
+} from '../config/PatientApi';
 import { handleSelectedClass } from '../config/PatientSlice';
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
+import { renderOption } from 'src/utils/formateStrings';
 
 const PatientInsuranceInfo = ({ pId }) => {
   const dispatch = useDispatch();
@@ -165,7 +171,7 @@ const PatientInsuranceInfo = ({ pId }) => {
           isRequired={true}
           list={patientInsuranceList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
+          getOptionLabel={(option) => renderOption(option) || ''}
           changehandler={(newValue) => handleInsuranceCompany(newValue)}
           onOpen={() => handleOpenInsurance()}
           control={control}

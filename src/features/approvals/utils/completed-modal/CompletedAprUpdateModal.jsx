@@ -19,6 +19,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ApprovalPkgServices from '../ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
 import ApprovalRemarks from '../../components/ApprovalRemarks';
+import { renderOption } from 'src/utils/formateStrings';
 
 const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -69,7 +70,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
       // );
     }
   }, [singleCompletedApr]);
-  
+
   const handleSubmitPending = () => {
     // if (singleCompletedApr?.order_number) return toast.warn('Approval have linked service order.');
     const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
@@ -78,7 +79,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
     var arr2 = [];
     serviceList?.map((item) => {
       var isTrue = completedSelectedArr?.find((i) => i?.id === item?.id);
-      if (isTrue) { 
+      if (isTrue) {
         if (item?.type === 'Service') {
           arr1.push(item?.id);
         }
@@ -206,7 +207,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
   ];
 
   const handleRowSelected = React.useCallback(
-    (state) => {      
+    (state) => {
       dispatch(
         handleCompletedApprovals({
           check: 'select',
@@ -316,7 +317,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
                       // navigate(`/payers-edit/${pInfo?.id}`);
                     }}
                   >
-                    {pInsInfo?.insurance_name || '-'}
+                    {renderOption(pInsInfo) || pInsInfo?.insurance_name || '-'}
                     <sup>
                       <OpenInNewIcon fontSize="10px" />
                     </sup>

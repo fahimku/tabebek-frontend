@@ -59,6 +59,7 @@ import MuiChip from 'src/components/form/MuiChip';
 import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
 import TableAction from './components/TableAction';
+import { renderOption } from 'src/utils/formateStrings';
 
 const PolicyMain = () => {
   const dispatch = useDispatch();
@@ -145,7 +146,15 @@ const PolicyMain = () => {
   }, []);
 
   const filters = (
-    <Grid container spacing={2} component="form" marginTop noValidate ref={policyRef} onSubmit={handleSubmit((data) => fetchList(loginBusinessUnit))}>
+    <Grid
+      container
+      spacing={2}
+      component="form"
+      marginTop
+      noValidate
+      ref={policyRef}
+      onSubmit={handleSubmit((data) => fetchList(loginBusinessUnit))}
+    >
       {/* <Grid item xs={12} sm={6} md={3}>
         <Autocomplete
           id="business_unit_id"
@@ -286,7 +295,7 @@ const PolicyMain = () => {
 
   const tableColums = [
     {
-      name: "Code",
+      name: 'Code',
       sortable: false,
       omit: false,
       cell: (row) => <TableNameField row={row} />,
@@ -312,7 +321,7 @@ const PolicyMain = () => {
       sortable: false,
       omit: false,
       grow: 4,
-      cell: (row) => <CustomTableCell value={row?.name} />,
+      cell: (row) => <CustomTableCell value={renderOption(row)} />,
       selector: (row) => row?.name || '-',
     },
     {
@@ -365,11 +374,8 @@ const PolicyMain = () => {
     fetchList(loginBusinessUnit);
   }, []);
 
-
-
   const fetchList = (BuID) => {
     setLoading(true);
-
 
     dispatch(GetPolicies(pBody))
       .unwrap()
@@ -390,9 +396,11 @@ const PolicyMain = () => {
       sort_column: 'code', // static
       sort_type: 'asc', // static
     };
-    dispatch(resetPolicyFilters({
-      filter
-    }));
+    dispatch(
+      resetPolicyFilters({
+        filter,
+      })
+    );
     pBody.code = filter?.code;
     pBody.insruance_id = filter?.insruance_id;
     pBody.limit = 10;
@@ -402,8 +410,8 @@ const PolicyMain = () => {
     pBody.sort_type = filter?.sort_type;
     pBody.status = filter?.status;
     pBody.type = filter?.type;
-    fetchList()
-  }
+    fetchList();
+  };
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -417,7 +425,6 @@ const PolicyMain = () => {
 
       // Call the filter and dispatch the API only if a valid business unit is found
       if (firstBusinessUnit) {
-
         dispatch(FindInsurance(firstBusinessUnit.id))
           .unwrap()
           .then(({ data }) => {
@@ -439,7 +446,6 @@ const PolicyMain = () => {
           fetchList(firstBusinessUnit?.id);
         }
       });
-
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));

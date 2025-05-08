@@ -275,18 +275,10 @@ const CashSODetails = () => {
                         i?.services?.map((pItem) => {
                           pArr.push({
                             ...pItem,
-                            // max_discount: pItem?.discount,
-                            // max_discount_amount: pItem?.discount_amount,
                             discount: pItem?.implement_discount,
                             discount_amount: pItem?.implement_discount_amount,
                           });
                         });
-                        billArr.push({
-                          ...i,
-                          services: pArr,
-                        });
-                      }
-                      if (i?.type === 'Package') {
                         billArr.push({
                           ...i,
                           services: pArr,
@@ -299,6 +291,7 @@ const CashSODetails = () => {
                     var uomObj = i?.unit_types?.find((j) => j?.unit_type_id === i?.unit_type_id);
                     productArr.push({
                       ...i,
+                      id: state?.isAmendSO ? '' : i?.id,
                       unit_type: uomObj,
                       type: 'Product',
                     });

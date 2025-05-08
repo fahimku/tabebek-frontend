@@ -23,6 +23,7 @@ const CashInvoiceSlice = createSlice({
     invLinkedTrancObj: null,
     invCustomers: [],
     invLedger: [],
+    invBranchWarehouseList: [],
   },
   reducers: {
     emptyInvLogs: (state, { payload }) => {
@@ -90,6 +91,11 @@ const CashInvoiceSlice = createSlice({
         var arr = [...state?.selectedInvServices];
 
         arr[payload?.index].quantity = Number(payload?.value);
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.selectedInvServices];
+
+        arr[payload?.index].warehouse_id = Number(payload?.value);
         state.selectedInvServices = arr;
       } else if (payload?.check === 'discType') {
         var arr = [...(state?.selectedInvServices || [])];
@@ -276,7 +282,22 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/GetServiceOrderInvData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
-        state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === data?.data?.bill_type);
+        var sArr = data?.data?.services?.filter((i) => i?.bill_type === data?.data?.bill_type);
+        var productArr = [];
+        if (data?.data?.products?.length > 0) {
+          data?.data?.products?.forEach((i) => {
+            productArr.push({
+              ...i,
+              unit_type: i?.unit_type_information,
+              warehouse_id: i?.product_warehouse?.length > 0 ? i?.product_warehouse[0] : null,
+              type: 'Product',
+              tax: i?.vat,
+              vat: i?.vat_amount,
+            });
+          });
+        }
+
+        state.selectedInvServices = [...sArr, ...productArr];
         state.allInvServices = data?.data?.services;
       }
     },
@@ -361,6 +382,11 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/CancelInvoice/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['cashInvoice/GetInvBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.invBranchWarehouseList = data?.data;
       }
     },
   },

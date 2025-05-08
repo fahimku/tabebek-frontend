@@ -14,6 +14,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ApprovalPkgServices from './ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
+import { renderOption } from 'src/utils/formateStrings';
 
 const PendingModal = ({ open, close, id }) => {
   const dispatch = useDispatch();
@@ -246,7 +247,7 @@ const PendingModal = ({ open, close, id }) => {
                     // navigate(`/payers-edit/${pInfo?.id}`);
                   }}
                 >
-                  {pInsInfo?.insurance_name || '-'} {isInsExpired && 'Insurance Expired.'}
+                  {renderOption(pInsInfo) || pInsInfo?.insurance_name || '-'} {isInsExpired && 'Insurance Expired.'}
                   <sup>
                     <OpenInNewIcon fontSize="10px" />
                   </sup>

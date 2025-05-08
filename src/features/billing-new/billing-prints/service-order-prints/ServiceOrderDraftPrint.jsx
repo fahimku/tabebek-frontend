@@ -47,6 +47,9 @@ const singleTablePrintCell = (item) => {
   if (item?.type === 'Service' && (item?.service_type === 'Service' || item?.service_type === 'Consultation')) {
     iCodeStr = 'SER';
     iCodeColor = '';
+  } else if (item?.type === 'Product') {
+    iCodeStr = 'Item';
+    iCodeColor = '';
   } else if (item?.services?.length > 0 && item?.type === 'Package') {
     iCodeStr = 'PKG';
     iCodeColor = '#d9d9d9';
@@ -61,14 +64,21 @@ const singleTablePrintCell = (item) => {
           <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
         </View>
         <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
+          <Text style={printstyles.titleArabic1}>
+            {item?.type === 'Product' ? item?.product_name : item?.english_description || '-'}
+          </Text>
         </View>
         <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.quantity)}</Text>
         </View>
         <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>
-            {item?.type === 'Service' ? fNumber(item?.price) : fNumber(item?.gross_amount)}
+            {item?.type === 'Package' ? fNumber(item?.gross_amount) : fNumber(item?.price)}
+          </Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>
+            {item?.type === 'Product' ? item?.unit_type?.unit_type || item?.unit_type : '-'}
           </Text>
         </View>
         <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
@@ -138,6 +148,10 @@ const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
                   <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>price</Text>
                     <Text style={printstyles.titleArabic1}> سعر الجلسة</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>UOM</Text>
+                    <Text style={printstyles.titleArabic1}> وحدة القياس</Text>
                   </View>
                   <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Gross</Text>
