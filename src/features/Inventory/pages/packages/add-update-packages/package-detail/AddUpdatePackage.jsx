@@ -11,6 +11,7 @@ import PackageDetails from '../PackageDetails';
 import PackageSettings from '../PackageSettings';
 import PackageAssignedBusinessUnits from '../PackageAssignedBusinessUnits';
 import AssignedPackageConsentForms from '../AssignedPackageConsentForms';
+import AssignedForms from '../../../services/add-update-services/ServiceForm/AssignedForms';
 
 const AddUpdatePackage = () => {
   const navigate = useNavigate();
@@ -52,8 +53,8 @@ const AddUpdatePackage = () => {
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isPackageClone} label={t('assign_consent_forms')} value={3} />,
-      TabPanel: <AssignedPackageConsentForms />,
+      Tab: <Tab disabled={!id && !isPackageClone} label={t('forms')} value={3} />,
+      TabPanel: <AssignedForms  type="package"/>,
       isAllow: billing_invoices?.view,
     },
   ];

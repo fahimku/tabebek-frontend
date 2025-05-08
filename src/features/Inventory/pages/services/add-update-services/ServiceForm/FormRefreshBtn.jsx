@@ -5,13 +5,13 @@ import CachedIcon from '@mui/icons-material/Cached';
 import { useDispatch } from 'react-redux';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
-import { GetServiceTemplateNote } from '../../config/ServicesApi';
+import { GetPackageTemplateNote, GetServiceTemplateNote } from '../../config/ServicesApi';
 
-const FormRefreshBtn = () => {
+const FormRefreshBtn = ({type}) => {
     const dispatch = useDispatch();
     const { id } = useParams();
     const handleRefresh = () => {
-        dispatch(GetServiceTemplateNote({id}));
+        dispatch(type === "package" ? GetPackageTemplateNote({id}) : GetServiceTemplateNote({id}));
     };
 
     return (

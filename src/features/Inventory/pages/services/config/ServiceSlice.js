@@ -217,6 +217,8 @@ const ServiceSlice = createSlice({
         state.selectedServiceTemplateForm = [...state.selectedServiceTemplateForm, payload?.newValue];
       } else if (payload?.check === 'DELETE') {
         state.selectedServiceTemplateForm = state.selectedServiceTemplateForm?.filter((i) => i?.id !== payload?.id);
+      } else if (payload.check === 'reset') {
+        state.selectedServiceTemplateForm = [];
       }
     },
   },
@@ -460,12 +462,17 @@ const ServiceSlice = createSlice({
         toast.success(message);
       }
     },
-    // ['services/DeleteServiceTemplateNote/fulfilled']: (state, {payload: {data: { message, data }, status,}}) => {
-    //   if (status === 200) {
-    //     toast.success(message);
-    //   }
-    // },
     ['services/DeleteServiceTemplateNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['services/AssignPackageTemplateNote/fulfilled']: (state, {payload: {data: { message, data },status,}}) => {
+      if (status === 200) {
+        toast.success(message);
+      }
+    },
+    ['services/DeletePackageTemplateNote/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

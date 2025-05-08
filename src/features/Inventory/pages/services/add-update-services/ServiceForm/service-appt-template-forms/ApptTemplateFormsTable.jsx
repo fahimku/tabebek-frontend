@@ -24,11 +24,11 @@ import { Button, Grid, TextField, Checkbox, FormControlLabel } from '@mui/materi
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 import TemplatePDFPrint from './PrintTemplate/TemplatePDFPrint';
 import { handleServiceApptForm } from '../../../config/ServiceSlice';
-import { DeleteServiceTemplateNote } from '../../../config/ServicesApi';
+import { DeletePackageTemplateNote, DeleteServiceTemplateNote } from '../../../config/ServicesApi';
 import { useParams } from 'react-router-dom';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const ApptFormAction = ({ row }) => {
+const ApptFormAction = ({ row, type }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const [menu, setMenu] = useState(null);
@@ -45,8 +45,14 @@ const ApptFormAction = ({ row }) => {
   useEffect(() => {
     if (isConfirm) {
       if (row?.share_status !== 'Draft') {
-        dispatch(DeleteServiceTemplateNote(
-          {
+        dispatch(
+          type === "package" ? 
+          DeletePackageTemplateNote({
+            package_id: id,
+            template_id: row?.id
+        }) 
+        : 
+          DeleteServiceTemplateNote({
             service_id: id,
             template_id: row?.id
           }
@@ -260,7 +266,7 @@ const ApptFormAction = ({ row }) => {
   );
 };
 
-const ApptTemplateFormsTable = ({ listDate }) => {
+const ApptTemplateFormsTable = ({ listDate, type }) => {
   const dispatch = useDispatch();
   const { singleApptData } = useSelector((state) => state.ApptFormsSlice);
 
@@ -301,7 +307,7 @@ const ApptTemplateFormsTable = ({ listDate }) => {
     // },
     {
       name: t('action'),
-      cell: (row, index) => <ApptFormAction row={row} />,
+      cell: (row, index) => <ApptFormAction row={row} type={type}/>,
       allowOverflow: true,
       button: true,
     },

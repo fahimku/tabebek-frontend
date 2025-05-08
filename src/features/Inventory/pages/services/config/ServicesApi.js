@@ -545,3 +545,42 @@ export const DeleteServiceTemplateNote = createAsyncThunk('services/DeleteServic
 
   return result;
 });
+
+export const GetPackageTemplateNote = createAsyncThunk('services/GetServiceTemplateNote', async ({id}) => {  
+  let result = await apiInstance
+    .get(`get-package-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignPackageTemplateNote = createAsyncThunk('services/AssignPackageTemplateNote', async (body) => {
+  let result = await apiInstance
+    .post(`assign-package-template-note`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePackageTemplateNote = createAsyncThunk('services/DeletePackageTemplateNote', async (body) => {  
+  let result = await apiInstance
+    .post(`delete-package-template-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
