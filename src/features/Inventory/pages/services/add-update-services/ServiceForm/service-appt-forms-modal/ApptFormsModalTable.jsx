@@ -13,7 +13,7 @@ import { ViewSingleTreatmentNote } from 'src/features/forms/pages/treatment-note
 import { ViewGlobalTemplateNote } from '../../../config/ServicesApi';
 import { handleServiceApptForm } from '../../../config/ServiceSlice';
 
-const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
+const ApptFormsModalTable = ({ tempType, close, formIdForBulk, type }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   // const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -40,8 +40,6 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
         }
       });
   }, []);
-
-  console.log(selectedServiceTemplateForm,"selectedServiceTemplateForm");
   
   const handleAdd = (item) => {
       dispatch(
