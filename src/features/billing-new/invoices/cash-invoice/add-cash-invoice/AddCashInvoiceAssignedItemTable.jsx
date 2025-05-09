@@ -286,33 +286,33 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       selector: (row) => row?.status || 0,
     },
-    {
-      name: t('Warehouse'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.quantity || 0,
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.warehouse_id?.code ? (
-            `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}`
-          ) : (
-            ''
-          )
-        ) : (
-          <TableInputWrapper isStyle={IsDisableQty(row)}>
-            <MuiAutoComplete
-              name="warehouse_id"
-              label={t('Warehouse')}
-              disabled={viewOnly}
-              list={row?.product_warehouse || []}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
-              inputValue={row?.warehouse_id}
-              changehandler={(newValue) => handleSelectedWarehouse(newValue)}
-            />
-          </TableInputWrapper>
-        ),
-    },
+    // {
+    //   name: t('Warehouse'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.quantity || 0,
+    //   cell: (row, index) =>
+    //     viewOnly ? (
+    //       row?.warehouse_id?.code ? (
+    //         `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}`
+    //       ) : (
+    //         ''
+    //       )
+    //     ) : (
+    //       <TableInputWrapper isStyle={IsDisableQty(row)}>
+    //         <MuiAutoComplete
+    //           name="warehouse_id"
+    //           label={t('Warehouse')}
+    //           disabled={viewOnly}
+    //           list={row?.product_warehouse || []}
+    //           isOptionEqualToValue={(option, value) => option?.id === value?.id}
+    //           getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
+    //           inputValue={row?.warehouse_id}
+    //           changehandler={(newValue) => handleSelectedWarehouse(newValue)}
+    //         />
+    //       </TableInputWrapper>
+    //     ),
+    // },
     {
       name: (
         <>

@@ -44,7 +44,6 @@ const ProjectAddEdit = ({ close, show, setShow, actionId, reload, mode, isCreate
   const [bussinessUnits, setBussinessUnits] = useState([]);
 
   useEffect(() => {
-    console.log('israil')
     ProjectList.length === 0 ? setBussinessUnits(logedinBusinessunitList) : null;
   });
 

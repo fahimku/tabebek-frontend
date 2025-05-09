@@ -16,7 +16,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 import InsuranceSOSideModal from '../insurance-service-order-side-modal';
 import InsSOMultipleTable from './InsSOMultipleTable';
-import { handleCreditMultiPractitioners } from '../../credit-service-order/config/CreditServiceOrderSlice';
+import { handleCreditSOSelectedItems } from '../../credit-service-order/config/CreditServiceOrderSlice';
 
 const InsStaff = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -140,7 +140,7 @@ const InsSpeciality = ({ row, index }) => {
   const handleSpChange = (newValue) => {
     if (!newValue) {
       dispatch(
-        handleCreditMultiPractitioners({
+        handleCreditSOSelectedItems({
           check: 'SPECIALITY_ID',
           sp: null,
           subSp: null,
@@ -150,7 +150,7 @@ const InsSpeciality = ({ row, index }) => {
     } else {
       var subSp = newValue?.sub_specialities?.length > 0 ? newValue?.sub_specialities[0] : null;
       dispatch(
-        handleCreditMultiPractitioners({
+        handleCreditSOSelectedItems({
           check: 'SPECIALITY_ID',
           sp: newValue,
           subSp,
@@ -171,7 +171,7 @@ const InsSpeciality = ({ row, index }) => {
     <Box>
       <MuiAutoComplete
         name="specialty_id"
-        label=""
+        label="Speciality"
         isRequired={true}
         disableClearable={true}
         disabled={viewOnly || !row?.staff_id?.id}
@@ -207,7 +207,7 @@ const InsStaffType = ({ row, index }) => {
     <Box>
       <MuiAutoComplete
         name="staff_type"
-        label=""
+        label="Type"
         isRequired={true}
         disableClearable={true}
         disabled={viewOnly || !row?.staff_id?.id}
@@ -293,51 +293,49 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          {insDocsWithItems &&
-            insDocsWithItems?.length > 0 &&
-            insDocsWithItems?.map((row, index, arr) => (
-              <Box border="1px solid #dcdcdc" borderRadius={1} my={2} pt={2}>
-                <Grid container spacing={2} p={1}>
-                  <Grid item md={3} xs={5}>
-                    <InsStaff row={row} index={index} />
+          {insDocsWithItems?.map((row, index, arr) => (
+            <Box border="1px solid #dcdcdc" borderRadius={1} my={2} pt={2}>
+              <Grid container spacing={2} p={1}>
+                <Grid item md={3} xs={5}>
+                  <InsStaff row={row} index={index} />
+                </Grid>
+                <Grid item md={3} xs={5}>
+                  <InsStaffType row={row} index={index} />
+                </Grid>
+                <Grid item md={3} xs={5}>
+                  <InsSpeciality row={row} index={index} />
+                </Grid>
+                {!viewOnly && (
+                  <Grid item xs={2} display="flex" alignItems="center">
+                    <IconButton disabled={arr?.length === 1} onClick={() => handleDeleteStaff(index)}>
+                      <DeleteIcon />
+                    </IconButton>
                   </Grid>
-                  <Grid item md={3} xs={5}>
-                    <InsSpeciality row={row} index={index} />
-                  </Grid>
-                  <Grid item md={3} xs={5}>
-                    <InsStaffType row={row} index={index} />
-                  </Grid>
-                  {!viewOnly && (
-                    <Grid item xs={2} display="flex" alignItems="center">
-                      <IconButton disabled={arr.length === 1} onClick={() => handleDeleteStaff(index)}>
-                        <DeleteIcon />
-                      </IconButton>
-                    </Grid>
-                  )}
+                )}
+                <Grid item xs={12}>
+                  <InsSOMultipleTable
+                    tableData={row?.srAndPkgList || []}
+                    mainIndex={index}
+                    handleInsSOView={handleInsSOView}
+                  />
+                </Grid>
+                {!viewOnly && (
                   <Grid item xs={12}>
-                    <InsSOMultipleTable
-                      tableData={row?.srAndPkgList || []}
-                      mainIndex={index}
-                      handleInsSOView={handleInsSOView}
+                    <MuiSubmitBtn
+                      text="Item"
+                      variant="text"
+                      type="button"
+                      width="7rem"
+                      height="2.3rem"
+                      disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
+                      startIcon={<AddIcon />}
+                      onClick={() => handleAddserviceBtn(row, index)}
                     />
                   </Grid>
-                  {!viewOnly && (
-                    <Grid item xs={12}>
-                      <MuiSubmitBtn
-                        text="Item"
-                        variant="text"
-                        type="button"
-                        width="7rem"
-                        height="2.3rem"
-                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
-                        startIcon={<AddIcon />}
-                        onClick={() => handleAddserviceBtn(row, index)}
-                      />
-                    </Grid>
-                  )}
-                </Grid>
-              </Box>
-            ))}
+                )}
+              </Grid>
+            </Box>
+          ))}
         </Grid>
         {soPatient?.so_type === 'Multiple' && !viewOnly && (
           <Grid item xs={12}>
