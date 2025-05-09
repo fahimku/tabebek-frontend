@@ -59,7 +59,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
   const [classificationList, setclassificationList] = useState([]);
   const [selectedSubSp, setSelectedSubSp] = useState([]);
 
-  // console.log({ buSpecialityEditObj });  
+  // console.log({ buSpecialityEditObj });
 
   useEffect(() => {
     if (id || singleBusinessUnitData?.id) {
