@@ -477,7 +477,6 @@ const SpecialCaseDialog = ({
         endTime={selectedEndTime ? selectedEndTime : endTime}
         startTime={selectedStartTime ? selectedStartTime : startTime}
         handleSubmitBrkModal={() => {
-          console.log('israil');
         }}
       />
 

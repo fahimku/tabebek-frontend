@@ -67,7 +67,7 @@ const CashSOSingleDetail = () => {
     <>
       <WhatsAppPrint
         child={
-          <ServiceOrderApprovedPrint printObj={printableObj} footerTotalObj={footerTotalObj} printedName={'israil'} />
+          <ServiceOrderApprovedPrint printObj={printableObj} footerTotalObj={footerTotalObj} printedName={''} />
         }
         loading={loading}
       />
