@@ -10,13 +10,9 @@ import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
-const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
+const CreditCustomerDetails = ({ control, viewOnly, watch, setValue, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { singleServiceOrderObj } = useSelector((state) => state.CreditServiceOrderSlice);
-
-  const amendTo = singleServiceOrderObj?.ahmed_to_information;
-  const amendFrom = singleServiceOrderObj?.ahmed_from_information;
 
   return (
     <>
@@ -31,7 +27,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={viewOnly ? watch('customer_id')?.name : selectedPatientCredit?.credit_name || ''}
+            inputValue={watch('customer_id')?.name || selectedPatientCredit?.credit_name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>
@@ -45,7 +41,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} marginBottom="6px">
+        <Grid item xs={12} md={6}>
           <MuiCheckBox
             name="show_time_date"
             disabled={viewOnly}
@@ -53,6 +49,17 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
             control={control}
             rules={{
               required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <CustomDatePicker
+            label={t('Expiry Date')}
+            selected={watch('expiry_date')}
+            disabled={viewOnly}
+            onChange={(date) => {
+              setValue('expiry_date', date);
+              dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>

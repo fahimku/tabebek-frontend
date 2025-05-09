@@ -1073,11 +1073,32 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
   };
 
-  const disabledStatus =
-    noEdit ||
-    (SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
-      !buInfo?.setting?.edit_finilize_clinical_notes &&
-      (!userData?.user_settings?.edit_my_clinic_notes || !userData?.user_settings?.edit_all_clinic_notes));
+  const handleDisableFile = () => {
+    var isDisabled = false;
+    if (noEdit) isDisabled = true;
+    else if (SingleAptClinicObj?.clinic_note_status === 'Finalize') {
+      if (buInfo?.setting?.edit_finilize_clinical_notes) {
+        if (SingleAptClinicObj?.staff_id == userData?.id) {
+          if (userData?.user_settings?.edit_my_clinic_notes) {
+            isDisabled = false;
+          } else {
+            isDisabled = true;
+          }
+        } else {
+          if (userData?.user_settings?.edit_all_clinic_notes) {
+            isDisabled = false;
+          } else {
+            isDisabled = true;
+          }
+        }
+      } else {
+        isDisabled = true;
+      }
+    }
+    return isDisabled;
+  };
+
+  const disabledStatus = handleDisableFile();
 
   const handleViewAppt = () => {
     dispatch(setApptModal(true));

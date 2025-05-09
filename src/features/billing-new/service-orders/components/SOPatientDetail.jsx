@@ -15,7 +15,6 @@ import { useLocation, useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { handleInsSOItemsWithDocs } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { handleCashMultiStaffServices } from '../cash-service-order/config/CashServiceOrderSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
@@ -23,15 +22,14 @@ import moment from 'moment';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
 import PatientReferralExpiryModal from './PatientReferralExpiryModal';
+
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { soPatient, serviceOrderPatientList, singleServiceOrderObj } = useSelector(
-    (state) => state?.ServiceOrderSlice
-  );
+  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
   const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
   const { insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
@@ -195,11 +193,11 @@ const SOPatientDetail = ({ setValue }) => {
       })
     );
     // credit
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleCreditSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
     setValue('comment', '');
   };
 
@@ -239,11 +237,11 @@ const SOPatientDetail = ({ setValue }) => {
         check: 'EMPTY',
       })
     );
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleCreditSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
@@ -437,10 +435,10 @@ const SOPatientDetail = ({ setValue }) => {
             isRequired={false}
             list={soTypeList || []}
             disableClearable={true}
-            disabled={!soPatient?.patient_id?.id || viewOnly}
-            getOptionDisabled={(value) =>
-              value === 'Group' || (value === 'Multiple' && soPatient?.patient_id?.bill_type !== 'Cash')
-            }
+            // disabled={!soPatient?.patient_id?.id || viewOnly}
+            // getOptionDisabled={(value) =>
+            //   value === 'Group' || (value === 'Multiple' && soPatient?.patient_id?.bill_type !== 'Cash')
+            // }
             // disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.so_type === 'Insurance'}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}

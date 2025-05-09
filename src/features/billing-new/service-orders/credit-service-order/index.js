@@ -6,8 +6,7 @@ import Box from '@mui/material/Box';
 import { boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useSelector } from 'react-redux';
-
-import CreditServiceOrderMain from './credit-service-order-detail';
+import CreditSODetails from './credit-service-order-detail/CreditSODetails';
 import CreditSOHeader from './credit-service-order-detail/credit-service-order-header/CreditSOHeader';
 import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 
@@ -31,7 +30,7 @@ const CreditServiceOrder = () => {
   const tabs = [
     {
       label: 'Details',
-      TabPanel: <CreditServiceOrderMain />,
+      TabPanel: <CreditSODetails />,
       isShow: true,
     },
     {
@@ -52,7 +51,6 @@ const CreditServiceOrder = () => {
     {
       label: 'Terms',
       disabled: tabDisabled,
-
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -63,7 +61,6 @@ const CreditServiceOrder = () => {
     {
       label: 'More Info',
       disabled: tabDisabled,
-
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -74,7 +71,6 @@ const CreditServiceOrder = () => {
     {
       label: 'Connections',
       disabled: tabDisabled,
-
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>

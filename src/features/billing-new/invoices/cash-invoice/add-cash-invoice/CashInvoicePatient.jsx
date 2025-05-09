@@ -139,7 +139,7 @@ const CashInvoicePatient = ({ control, watch, viewOnly }) => {
           <MuiAutoComplete
             name="dafault_warehouse_id"
             label={t('Default Warehouse')}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             list={invBranchWarehouseList || []}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}

@@ -51,7 +51,7 @@ const Invoices = () => {
       // business_unit_id: invFilterObj.business_unit_id?.id ? [invFilterObj.business_unit_id?.id] : [],
       business_unit_id: logedInBUObj?.id ? [logedInBUObj?.id] : [],
       customer_id: '',
-      section: invFilterObj?.section ? [invFilterObj?.section] : [],
+      section: invFilterObj?.section?.length > 0 ? [invFilterObj?.section] : [],
       // section: ['Invoice', 'So Return', 'Credit Note'],
     };
 

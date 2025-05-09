@@ -10,21 +10,21 @@ import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleServiceOrderStatus } from '../../../config/ServiceOrderSlice';
-// import { handleSOCreditMultiDocSelectedItems } from '../../config/ServiceOrderSlice';
+// import { handleCreditSOSelectedItems } from '../../config/ServiceOrderSlice';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
-// import { handleSOCreditMultiDocSelectedItems } from '../config/CreditServiceOrderSlice';
-import { handleSOCreditMultiDocSelectedItems } from '../../config/CreditServiceOrderSlice';
+// import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
+import { handleCreditSOSelectedItems } from '../../config/CreditServiceOrderSlice';
 
 const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
   const dispatch = useDispatch();
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
 
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { multiPractitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { creditDocsWithItems } = useSelector((state) => state.CreditServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
@@ -37,11 +37,11 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
 
     if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
     else {
-      var findone = multiPractitionerList?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
+      var findone = creditDocsWithItems?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'discInnerPercent',
           newValue: newValue,
@@ -52,7 +52,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
       );
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
@@ -76,10 +76,10 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
     if (parseFloat(newValue) > totalDiscAmt)
       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {
-      var findone = multiPractitionerList?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
+      var findone = creditDocsWithItems?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'discInnerAmt',
           value: parseFloat(newValue),
@@ -90,7 +90,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
       );
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
@@ -264,7 +264,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
   const handleQty = (row, newValue, index) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
-      handleSOCreditMultiDocSelectedItems({
+      handleCreditSOSelectedItems({
         docId,
         check: 'qty',
         value: newValue,
@@ -274,7 +274,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
     );
 
     dispatch(
-      handleSOCreditMultiDocSelectedItems({
+      handleCreditSOSelectedItems({
         docId,
         check: 'calc',
         c_id: soPatient?.patient_id?.country_id,
@@ -295,7 +295,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'discPercent',
           value: newValue,
@@ -305,7 +305,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
       );
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
@@ -329,7 +329,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'discAmt',
           value: newValue,
@@ -339,7 +339,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
       );
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
@@ -355,7 +355,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
     if (isConfirm && service_order_add_item?.delete) {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'remove',
           index: actionId?.index,
@@ -367,7 +367,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
       setActionId(null);
 
       dispatch(
-        handleSOCreditMultiDocSelectedItems({
+        handleCreditSOSelectedItems({
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,

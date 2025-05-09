@@ -74,10 +74,13 @@ const ApptSOTable = () => {
       name: t('#'),
       sortable: false,
       cell: (row) => {
-        return (
+        var str = row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-';
+        return billing_service_order?.edit || billing_service_order?.view ? (
           <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {str}
           </Box>
+        ) : (
+          str
         );
       },
       // selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `SO - ${row?.draft_number}`),

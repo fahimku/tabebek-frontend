@@ -235,11 +235,6 @@ scrollbar-width: thin; */
   font-size: 12px !important;
 }
 
-.overflowAutoClass .MuiTabs-flexContainer{
+.overflowAutoClass .MuiTabs-flexContainer {
   overflow: auto;
 }
-
-/* Added Overflow Visible for showing to the hidden calender */
-/* #israil .MuiBox-root {
-  overflow: visible !important;
-} */

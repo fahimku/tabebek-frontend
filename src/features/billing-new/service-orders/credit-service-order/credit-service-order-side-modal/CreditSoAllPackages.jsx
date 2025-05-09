@@ -75,13 +75,6 @@ const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          // dispatch(
-          //   handleCreditMultiDocServices({
-          //     check: 'ADD',
-          //     newValue: item,
-          //     index: mainArrIndex,
-          //   })
-          // );
           dispatch(
             handleCreditSOSelectedItems({
               check: 'addPackage',
