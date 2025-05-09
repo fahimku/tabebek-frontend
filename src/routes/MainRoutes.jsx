@@ -423,6 +423,8 @@ import TreatmentNotesMyTemplatesMain from 'src/features/forms/pages/treatment-no
 import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
+import DoctorApptClinicReport from 'src/features/reports/components/patient-reports/doctor-appt-clinic-report/DoctorApptClinicReport';
+
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -966,10 +968,10 @@ const MainRoutes = () => {
             <Route path="patient-status-report" element={<PatientStatusReport />} />
             <Route path="patient-balance" element={<PatientBalanceRpt />} />
             <Route path="patient-balance-2" element={<PatientBalanceTwoRpt />} />
-
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
             <Route path="alrajhi-summary" element={<AlrajhiReport />} />
+            <Route path="practitioner-appointment-clinic-summary" element={<DoctorApptClinicReport />} />
           </Route>
         </Route>
 

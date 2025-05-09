@@ -258,6 +258,7 @@ const ReportsSlice = createSlice({
     patientClinicReportList: [],
     approvalSaleReportList: [],
     patientReferralsRptList: [],
+    docApptClinicSummaryList: [],
     filtersAppointmentCancelationReport: {
       patient_ids: '',
       speciality_ids: [],
@@ -874,6 +875,11 @@ const ReportsSlice = createSlice({
     ['reports/GetInvoiceSummary/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.invoiceSummaryList = data;
+      }
+    },
+    ['reports/GetDoctorApptClinicReport/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.docApptClinicSummaryList = data;
       }
     },
   },

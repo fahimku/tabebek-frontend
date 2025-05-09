@@ -203,7 +203,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       .then(({ data }) => {
         if (data.success) {
           setAttData(data?.data);
-          setIsReadyToPrint(true);
+          // setIsReadyToPrint(true);
         }
       });
   };
