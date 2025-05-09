@@ -64,13 +64,15 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
       });
   }, [classificationEditObj]);
 
-  const handleClassification = (data) => {
+  const handleClassification = (data) => {    
     const body = {
       id: classificationEditObj?.id,
       obj: {
         classification_id: data?.classification_id?.id,
+        classification_name: data?.classification_id?.name,
         sub_classification_id: selectedSubClassfics?.map((i) => i?.id)?.toString(),
         business_unit_id: id || singleBusinessUnitData?.id,
+        activity_log: classificationEditObj?.id && ""
       },
     };
     if (classificationEditObj?.id) {
