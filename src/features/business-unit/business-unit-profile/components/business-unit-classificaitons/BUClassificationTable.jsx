@@ -11,8 +11,10 @@ import { DeleteClassification } from '../../config/BusinessUnitApi';
 import { useDispatch } from 'react-redux';
 import { handleBUClassification } from '../../config/BusinessUnitSlice';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useParams } from 'react-router-dom';
 
 const TableAction = ({ selectedItem, fetchData }) => {
+  const { id } = useParams();
   const dispatch = useDispatch();
   const [menu, setMenu] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -20,7 +22,15 @@ const TableAction = ({ selectedItem, fetchData }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteClassification(selectedItem?.id)).then(() => {
+      dispatch(DeleteClassification(
+        {
+          id: selectedItem?.id,
+          obj: { 
+            classification_name : selectedItem?.classification_information?.name ,
+            business_unit_id : id
+          }
+        }
+      )).then(() => {
         fetchData();
         setIsConfirm(false);
         setOpenDelete(false);
