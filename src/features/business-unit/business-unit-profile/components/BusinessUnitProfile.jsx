@@ -192,6 +192,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
     data.account_start_date = getDateFormate(watch('account_start_date'));
     data.sender_code = '';
     data.business_unit_ids = [];
+    data.activity_log = "";
     // data.tax_applied = taxValue;
     if (id || singleBusinessUnitData?.id) {
       const body = {

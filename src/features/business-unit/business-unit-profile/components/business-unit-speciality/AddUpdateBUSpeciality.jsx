@@ -97,11 +97,20 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
                   setValue('speciality_id', findSp);
                 }
               });
+              dispatch(GetClassification(id || singleBusinessUnitData?.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const findCls = data?.data?.find((i) => i?.id === uObj?.classification_id?.id);
+                  setclassificationList(data?.data);
+                  setValue('classification_id', findCls);
+                }
+              });
             setSelectedSubSp(uObj?.sub_speciality_ids);
-            setValue('classification_id', {
-              classification_id: uObj?.classification_id?.id,
-              classification_information: uObj?.classification_id,
-            });
+            // setValue('classification_id', {
+            //   classification_id: uObj?.classification_id?.id,
+            //   classification_information: uObj?.classification_id,
+            // });
             setValue('assign_service_invoice', uObj?.assign_service_invoice);
             setValue('chief_complaint_required', uObj?.chief_complaint_required);
             setValue('assessment_required', uObj?.assessment_required);
@@ -117,7 +126,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
     setSubSpecialityList(newValue?.sub_speciality);
   };
 
-  const handleSpSave = (data) => {
+  const handleSpSave = (data) => {    
     const body = {
       id: buSpecialityEditObj?.id,
       obj: {
@@ -130,18 +139,23 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
         assessment_required: data?.assessment_required,
         dental_tab_activity_required: data?.dental_tab_activity_required,
         triage_tab_required: data?.triage_tab_required,
+        activity_log: ""
       },
     };
     console.log(body);
     if (buSpecialityEditObj?.id) {
-      dispatch(UpdateBUSpeciality(body)).then(() => {
-        fetchData();
-        handleCancel();
+      dispatch(UpdateBUSpeciality(body)).then(({ data }) => {
+        if (data?.success) {
+          fetchData();
+          handleCancel();
+        }
       });
     } else {
-      dispatch(AddBUSpeciality(body?.obj)).then(() => {
-        fetchData();
-        handleCancel();
+      dispatch(AddBUSpeciality(body?.obj)).then(({ data }) => {
+        if (data?.success) {
+          fetchData();
+          handleCancel();
+        }
       });
     }
   };

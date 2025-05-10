@@ -20,8 +20,7 @@ import PatientConsents from '../utils/patient-documents/patient-consents/Patient
 import PatientDocumentMain from './patient-document/PatientDocumentMain';
 import PatientAttendanceForm from './PatientAttendanceForm';
 import PatientConsentsForm from '../utils/patient-documents/patient-consents/PatientConsents';
-
-
+import PatientDocumentRadiologyMain from './radiology-files/PatientDocumentRadiologyMain';
 
 // const MQ900 = useMediaQuery('(max-width:900px)');
 
@@ -110,7 +109,7 @@ const PatientDocuments = () => {
       isDisabled: false,
       label: t('Radiology Files'),
       // icon: <DescriptionIcon />,
-      content: <RadiologyFiles />,
+      content: <PatientDocumentRadiologyMain type="patient_document" name={true} compType="Patient" />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

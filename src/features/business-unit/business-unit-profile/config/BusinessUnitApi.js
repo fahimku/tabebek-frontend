@@ -152,9 +152,9 @@ export const GetSubClassification = createAsyncThunk('businessUnitProfile/GetSub
   return result;
 });
 
-export const DeleteClassification = createAsyncThunk('businessUnitProfile/DeleteClassification', async (id) => {
+export const DeleteClassification = createAsyncThunk('businessUnitProfile/DeleteClassification', async (body) => {
   let result = await apiInstance
-    .get(`delete-classification/${id}`)
+    .post(`delete-classification/${body.id}`, body.obj)
     .then((response) => {
       return response;
     })

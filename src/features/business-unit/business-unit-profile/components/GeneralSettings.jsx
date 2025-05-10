@@ -44,6 +44,7 @@ const GeneralSettings = () => {
       create_invoice_from_appointment: false,
       auto_invoices_on_approvals: false,
       create_invoice_from_service_order: false,
+      activity_log: "",
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
