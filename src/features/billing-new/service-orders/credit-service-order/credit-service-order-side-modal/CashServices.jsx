@@ -27,13 +27,11 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
     },
   });
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   // console.log();
-
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -47,8 +45,7 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
       sub_classification_id: '',
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       unique_id: '',
-      referred_by: soPatient?.patient_id?.referred_by
-
+      referred_by: soPatient?.patient_id?.referred_by,
     },
   };
 
@@ -73,49 +70,24 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
       });
   }, []);
 
-  const isSingleSO = (item) => {
+  const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleCreditSOSelectedItems({
         check: 'addService',
         item,
-        docId: doctorList && doctorList.length > 0 && doctorList?.map((item) => item?.staff_id?.id).toString(),
+        index: mainArrIndex,
         bill_type: 'Cash',
       })
     );
     dispatch(
       handleCreditSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
+        check: 'CREDIT_CALC',
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
-  };
-
-  const isGroupSO = () => { };
-
-  const isMultipleSO = (newValue) => {
-    // dispatch(
-    //   handleCashMultiStaffServices({
-    //     check: 'ADD_SERVICE',
-    //     newValue,
-    //     index: mainArrIndex,
-    //   })
-    // );
-    // dispatch(
-    //   handleCashMultiStaffServices({
-    //     check: 'CASH_MULTI_CALC',
-    //     c_id: soPatient?.patient_id?.country_id,
-    //   })
-    // );
-  };
-
-  const handleAdd = (item) => {
-    dispatch(handleServiceOrderStatus(true));
-    if (soPatient?.so_type === 'Multiple') isMultipleSO(item);
-    else isSingleSO(item);
   };
 
   const tableColums = [
@@ -163,16 +135,16 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {
@@ -208,7 +180,7 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //  
+          //
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

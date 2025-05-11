@@ -187,7 +187,7 @@ const CreditStaffType = ({ row, index }) => {
   );
 };
 
-const CreditSOAssignedItemsWithDocs = ({ handleInsSOView }) => {
+const CreditSOAssignedItemsWithDocs = ({ handleCreditSOView }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -215,12 +215,9 @@ const CreditSOAssignedItemsWithDocs = ({ handleInsSOView }) => {
       setIsConfirm(false);
       setOpenDelete(false);
       setActionId(null);
-
       dispatch(
         handleCreditSOSelectedItems({
-          docId: selectedStaff?.id,
-          check: 'calc',
-          c_id: soPatient?.patient_id?.country_id,
+          check: 'CREDIT_CALC',
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
           type: soPatient?.patient_id?.id_type,
@@ -281,8 +278,7 @@ const CreditSOAssignedItemsWithDocs = ({ handleInsSOView }) => {
                   <CreditSOMultipleTable
                     tableData={row?.srAndPkgList || []}
                     mainIndex={index}
-                    handleInsSOView={handleInsSOView}
-                    //  viewOnly={viewOnly} docId={row?.staff_id?.id}
+                    handleCreditSOView={handleCreditSOView}
                   />
                 </Grid>
                 {!viewOnly && (
@@ -295,7 +291,7 @@ const CreditSOAssignedItemsWithDocs = ({ handleInsSOView }) => {
                       height="2.3rem"
                       disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
                       startIcon={<AddIcon />}
-                      onClick={() => handleAddserviceBtn(row?.staff_id?.id)}
+                      onClick={() => handleAddserviceBtn(row?.staff_id?.id, index)}
                     />
                   </Grid>
                 )}
@@ -321,10 +317,8 @@ const CreditSOAssignedItemsWithDocs = ({ handleInsSOView }) => {
         <CreditSOSideModal
           open={show}
           close={() => setShow(false)}
-          docId={docId}
-          setDocId={setDocId}
-          //   doctorList={[selectedStaff]}
-          //   mainArrIndex={mainArrIndex}
+          doctorList={[selectedStaff]}
+          mainArrIndex={mainArrIndex}
         />
       )}
 

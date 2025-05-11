@@ -160,9 +160,23 @@ export const customerContact = createAsyncThunk('customers/customerContact', asy
 
   return result;
 });
+
 export const DeleteCustomer = createAsyncThunk('customers/DeleteCustomer', async (id) => {
   let result = await apiInstance
     .get(`delete-customer/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetCustomerLedger = createAsyncThunk('customers/GetCustomerLedger', async (body) => {
+  let result = await apiInstance
+    .post(`customer-ledger`, body)
     .then((response) => {
       return response;
     })

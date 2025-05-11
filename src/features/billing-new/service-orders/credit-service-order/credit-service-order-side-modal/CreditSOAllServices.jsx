@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
-
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -16,9 +15,9 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { GetSOCreditServices } from '../config/CreditServiceOrderApi';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
-const CreditSOAllServices = ({ doctorList }) => {
+const CreditSOAllServices = ({ mainArrIndex }) => {
   const dispatch = useDispatch();
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   // console.log(logedinBusinessunitList?.id)
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -69,17 +68,16 @@ const CreditSOAllServices = ({ doctorList }) => {
       handleCreditSOSelectedItems({
         check: 'addService',
         item,
-        docId: doctorList && doctorList.length > 0 && doctorList.map((item) => item?.staff_id?.id).toString(),
+        index: mainArrIndex,
         bill_type: 'Credit',
       })
     );
     dispatch(
       handleCreditSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
+        check: 'CREDIT_CALC',
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
-        type: soPatient?.patient_id?.id_type
+        type: soPatient?.patient_id?.id_type,
       })
     );
   };
@@ -176,7 +174,7 @@ const CreditSOAllServices = ({ doctorList }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   
+          //
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

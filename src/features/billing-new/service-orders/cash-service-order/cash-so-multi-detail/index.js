@@ -79,6 +79,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.template_ids = i?.template_note_id || i?.template_ids;
         billArr.push(servicePkgObj);
       } else if (i?.type === 'Package') {
         var pkgPrice = 0;
@@ -124,6 +125,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
             ins_credit_vat_exempt: '',
             staff_id: `${selectedItem?.staff_id?.id}` || '',
             bill_type: i?.bill_type || 'Cash',
+            template_ids: sI?.template_note_id || sI?.template_ids,
           };
 
           pkgServices.push(innerServiceObj);
@@ -253,6 +255,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         : null,
       business_unit_id: logedInBUObj?.id,
       comment: watch('comment') || '',
+      term_conditions: watch('term_conditions') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
       create_date: watch('create_date') ? moment(watch('create_date')).format('DD-MM-YYYY') : '',
       expiry_date: watch('expiry_date') ? moment(watch('expiry_date')).format('DD-MM-YYYY') : '',
@@ -326,6 +329,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            setValue('comment', '');
+            setValue('term_conditions', '');
             dispatch(handleServiceOrderStatus(false));
             handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
@@ -359,6 +364,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            setValue('comment', '');
+            setValue('term_conditions', '');
             dispatch(handleServiceOrderStatus(false));
             if (type === 'Draft') {
               handleSODraft(id);
@@ -382,6 +389,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       dispatch(CreateCashServiceOrder(createBody))
         .unwrap()
         .then(({ data }) => {
+          setValue('comment', '');
+          setValue('term_conditions', '');
           if (data?.success) {
             dispatch(handleServiceOrderStatus(false));
             handleSODraft(data?.data);

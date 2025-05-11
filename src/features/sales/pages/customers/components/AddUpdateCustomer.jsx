@@ -1,23 +1,20 @@
 import { Grid, Tab, Tabs, Box } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
-
 import { useParams } from 'react-router-dom';
 import GoBack from '../../../../../components/ui/GoBack';
-
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from '../../../../../services/shared/sharedStyle';
-
 import { TabPanel } from 'src/components/ui/TabPanel';
-
 import UserDetails from './UserDetails';
 import UserAccountSettings from './UserAccountSettings';
 import ContactAndAddress from './ContactAndAddress';
 import Tax from './Tax';
 import SalesTeam from './SalesTeam';
 import Settings from './Settings';
+import CustomerLedger from './CustomerLedger';
 
 const AddUpdateCustomer = () => {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(6);
   const { id } = useParams();
 
   const tabs = [
@@ -47,8 +44,9 @@ const AddUpdateCustomer = () => {
       TabPanel: <Settings />,
     },
     {
-      Tab: <Tab label="General Ladger" value={5} disabled={!id} />,
-      TabPanel: <Box sx={boxWrapper}>Coming Soon</Box>,
+      Tab: <Tab label="General Ladger" value={6} disabled={!id} />,
+      TabPanel: <>coming soon</>,
+      // TabPanel: <CustomerLedger />,
     },
   ];
 

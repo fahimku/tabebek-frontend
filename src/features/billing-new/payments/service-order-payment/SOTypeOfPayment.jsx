@@ -15,6 +15,10 @@ const SOTypeOfPayment = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { billing_date_time_advance_payment } = roleHasPermissionList;
+
   return (
     <>
       <Grid container spacing={2}>
@@ -65,6 +69,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiCheckBox
             name="show_time_date"
             label="Edit date and time?"
+            disabled={!billing_date_time_advance_payment?.edit}
             control={control}
             rules={{
               required: false,

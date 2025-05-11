@@ -1,7 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
-import { invoiceCreditServicesCalc } from 'src/features/billing-new/service-orders/credit-service-order/credit-service-order-detail/utils';
+import { serviceOrderCreditCalc } from 'src/features/billing-new/service-orders/credit-service-order/credit-service-order-detail/utils';
 import { serviceOrderInsCalc } from 'src/features/billing-new/service-orders/insurance-service-order/utils';
 import { fTimeString } from 'src/utils/formatTime';
 import { computeBlockedSlots, dateFormate } from '../../appt-calendar/config/ApptCalendarSlice';
@@ -369,7 +369,7 @@ const AddUpdateApptSlice = createSlice({
             totalCreditVatExmpt,
             totalCreditReceivableVat,
             totalPatientVat,
-          } = invoiceCreditServicesCalc(arr, coInsPatientShare, coInsMax, payload?.pIDType);
+          } = serviceOrderCreditCalc(arr, coInsPatientShare, coInsMax, payload?.pIDType);
           // console.log({
           //   newArr,
           //   totalGrossAmount,

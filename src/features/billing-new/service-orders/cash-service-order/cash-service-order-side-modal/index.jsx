@@ -9,9 +9,13 @@ import SOAssignedPackages from './SOAssignedPackages';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
+import { useSelector } from 'react-redux';
 
 const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) => {
   const [value, setValue] = useState(0);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { service_order_add_product } = roleHasPermissionList;
 
   const firstItem = doctorList[0]?.staff_id;
 
@@ -48,7 +52,7 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
     {
       label: t('Items'),
       TabPanel: <SOProducts mainArrIndex={mainArrIndex} />,
-      isShow: true,
+      isShow: service_order_add_product?.add,
     },
   ];
 

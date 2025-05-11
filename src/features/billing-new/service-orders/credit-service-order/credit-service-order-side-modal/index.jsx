@@ -8,7 +8,7 @@ import CreditSoAllPackages from './CreditSoAllPackages';
 import CashServices from './CashServices';
 import CashPackages from './CashPackages';
 
-const CreditSOSideModal = ({ open, close, doctorList }) => {
+const CreditSOSideModal = ({ open, close, doctorList, mainArrIndex }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -26,16 +26,16 @@ const CreditSOSideModal = ({ open, close, doctorList }) => {
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <CreditSOAllServices doctorList={doctorList} />
+        <CreditSOAllServices mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <CreditSoAllPackages doctorList={doctorList} />
+        <CreditSoAllPackages mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={2} value={value}>
-        <CashServices doctorList={doctorList} />
+        <CashServices doctorList={doctorList} mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={3} value={value}>
-        <CashPackages doctorList={doctorList} />
+        <CashPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />
       </TabPanel>
     </MuiSideModal>
   );

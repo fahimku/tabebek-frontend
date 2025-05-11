@@ -48,11 +48,13 @@ import InvoiceGeneralEntryCollapse from '../invoice-general-entry/InvoiceGeneral
 import PaymentGeneralEntryCollapse from 'src/features/billing-new/payments/components/payment-general-entry/PaymentGeneralEntryCollapse';
 import { GetpaymentAccs } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { prepareDataWithGroupTitlesAndSummary } from 'src/features/billing-new/payments/service-order-payment';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
+  const reactQuillRef = useRef(null);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -71,6 +73,7 @@ const CashInvoiceDetails = () => {
       patient_IqamaID: '',
       staff_id: '',
       comment: '',
+      term_conditions: '',
       cost_center_id: '',
       receipt_amount: 0,
       advance_amount: 0,
@@ -1051,6 +1054,7 @@ const CashInvoiceDetails = () => {
             net_insurance_credit_receivable: invFooterObj?.net_insurance_credit_receivable || 0,
           },
           comment: watch('comment') || '',
+          term_conditions: watch('term_conditions'),
           payment_method: modeArr,
           activity_log: '',
           status: type,
@@ -1061,6 +1065,7 @@ const CashInvoiceDetails = () => {
           section: state?.inv_section || SOInvData?.section || '',
           invoice_type: invType || '',
           origin_url: `${window.location.origin}/invoice/`,
+          default_warehouse_id: '',
           // general_ledger: {
           //   id: id ? SOInvData?.general_ledger?.id : '',
           //   uuid: id ? SOInvData?.general_ledger?.uuid : uuidv4(),
@@ -1271,8 +1276,20 @@ const CashInvoiceDetails = () => {
         <Grid item xs={12}>
           <InvoiceGeneralEntryCollapse />
         </Grid>
+        {paymentGEList?.length > 0 && (
+          <Grid item xs={12}>
+            <PaymentGeneralEntryCollapse />
+          </Grid>
+        )}
         <Grid item xs={12}>
-          <PaymentGeneralEntryCollapse />
+          <TermsAndConditionsDropdown
+            ref={reactQuillRef}
+            inputValue={watch('term_conditions')}
+            handleChange={(val) => {
+              dispatch(handleCashInvoiceStatus(true));
+              setValue('term_conditions', val);
+            }}
+          />
         </Grid>
         <Grid item xs={12}>
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />

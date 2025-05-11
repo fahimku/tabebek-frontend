@@ -27,10 +27,12 @@ import {
 import CashSOMultiDetails from '../cash-so-multi-detail';
 import { toast } from 'react-toastify';
 import { provider_types } from 'src/services/shared/SharedObjects';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const reactQuillRef = useRef(null);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -47,6 +49,7 @@ const CashSODetails = () => {
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
+      term_conditions: '',
       referral_id: '',
       cost_center_id: '',
     },
@@ -436,6 +439,16 @@ const CashSODetails = () => {
           handleSODraft={handleSODraft}
           handleSOView={handleSOView}
         />
+        <Grid item xs={12} mt={2}>
+          <TermsAndConditionsDropdown
+            ref={reactQuillRef}
+            inputValue={watch('term_conditions')}
+            handleChange={(val) => {
+              dispatch(handleServiceOrderStatus(true));
+              setValue('term_conditions', val);
+            }}
+          />
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">

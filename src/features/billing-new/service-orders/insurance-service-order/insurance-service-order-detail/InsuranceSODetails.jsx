@@ -28,11 +28,13 @@ import InsuranceSOCustomerDetail from './InsuranceSOCustomerDetail';
 import InsuranceSOCheifComplaint from './InsuranceSOCheifComplaint';
 import InsuranceProvisionalDiagnosis from './InsuranceProvisionalDiagnosis';
 import { provider_types } from 'src/services/shared/SharedObjects';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
+  const reactQuillRef = useRef(null);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -279,6 +281,7 @@ const InsuranceSODetails = () => {
   useEffect(() => {
     reset();
     setValue('comment', '');
+    setValue('term_conditions', '');
     if (state?.fromStatus) {
       handleInsSOView(id);
     }
@@ -335,6 +338,16 @@ const InsuranceSODetails = () => {
         ) : (
           <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
         )} */}
+        <Grid item xs={12} mt={2}>
+          <TermsAndConditionsDropdown
+            ref={reactQuillRef}
+            inputValue={watch('term_conditions')}
+            handleChange={(val) => {
+              dispatch(handleServiceOrderStatus(true));
+              setValue('term_conditions', val);
+            }}
+          />
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
