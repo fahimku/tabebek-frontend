@@ -192,12 +192,11 @@ const SOPatientDetail = ({ setValue }) => {
         type: soPatient?.patient_id?.id_type,
       })
     );
-    // credit
-    // dispatch(
-    //   handleCreditSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'EMPTY',
+      })
+    );
     setValue('comment', '');
   };
 
@@ -237,11 +236,11 @@ const SOPatientDetail = ({ setValue }) => {
         check: 'EMPTY',
       })
     );
-    // dispatch(
-    //   handleCreditSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'EMPTY',
+      })
+    );
     dispatch(
       handleInsSOItemsWithDocs({
         check: 'EMPTY',
@@ -272,12 +271,11 @@ const SOPatientDetail = ({ setValue }) => {
         type: soPatient?.patient_id?.id_type,
       })
     );
-    // credit
-    // dispatch(
-    //   handleCreditSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'EMPTY',
+      })
+    );
   };
 
   const handleSOType = (newValue) => {
@@ -435,10 +433,10 @@ const SOPatientDetail = ({ setValue }) => {
             isRequired={false}
             list={soTypeList || []}
             disableClearable={true}
-            // disabled={!soPatient?.patient_id?.id || viewOnly}
-            // getOptionDisabled={(value) =>
-            //   value === 'Group' || (value === 'Multiple' && soPatient?.patient_id?.bill_type !== 'Cash')
-            // }
+            disabled={!soPatient?.patient_id?.id || viewOnly}
+            getOptionDisabled={(value) =>
+              value === 'Group' || (value === 'Multiple' && soPatient?.patient_id?.bill_type !== 'Cash')
+            }
             // disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.so_type === 'Insurance'}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}

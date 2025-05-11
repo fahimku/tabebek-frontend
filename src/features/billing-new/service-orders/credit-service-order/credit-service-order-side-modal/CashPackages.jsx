@@ -31,8 +31,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   // console.log(billAllPackagesList);
@@ -50,8 +49,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
       practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       gender: soPatient?.patient_id?.gender || '',
       unique_id: '',
-      referred_by: soPatient?.patient_id?.referred_by
-
+      referred_by: soPatient?.patient_id?.referred_by,
     },
   };
 
@@ -76,63 +74,36 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
       });
   }, []);
 
-  const isSingleSO = (item, packageServices) => {
-    dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'addPackage',
-        item,
-        docId: doctorList && doctorList.length > 0 && doctorList.map((item) => item?.staff_id?.id).toString(),
-        packageServices,
-        bill_type: 'Cash',
-      })
-    );
-
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
-        coInsPatientShare: selectedPatientCredit?.patient_share,
-        coInsMax: selectedPatientCredit?.maximum_payable,
-        type: soPatient?.patient_id?.id_type
-      })
-    );
-  };
-
-  const isGroupSO = () => { };
-
-  const isMultipleSO = (newValue, packageServices) => {
-    // dispatch(
-    //   handleCashMultiStaffServices({
-    //     check: 'ADD_PACKAGE',
-    //     newValue,
-    //     index: mainArrIndex,
-    //     packageServices,
-    //   })
-    // );
-    // dispatch(
-    //   handleCashMultiStaffServices({
-    //     check: 'CASH_MULTI_CALC',
-    //     c_id: soPatient?.patient_id?.country_id,
-    //   })
-    // );
-  };
-
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
       practitioner_id: '',
-      package_id: item.id,
-      referred_by: soPatient?.patient_id?.referred_by
-
+      package_id: item?.id,
+      referred_by: soPatient?.patient_id?.referred_by,
     };
     dispatch(SingleBillingPackageServices(body))
       .unwrap()
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          if (soPatient?.so_type === 'Multiple') isMultipleSO(item, data?.data);
-          else isSingleSO(item, data?.data);
+          dispatch(
+            handleCreditSOSelectedItems({
+              check: 'addPackage',
+              item,
+              index: mainArrIndex,
+              packageServices: data?.data,
+              bill_type: 'Cash',
+            })
+          );
+
+          dispatch(
+            handleCreditSOSelectedItems({
+              check: 'CREDIT_CALC',
+              coInsMax: selectedPatientCredit?.maximum_payable,
+              coInsPatientShare: selectedPatientCredit?.patient_share,
+              type: soPatient?.patient_id?.id_type,
+            })
+          );
         }
       });
   };
@@ -184,16 +155,16 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
 
         var isClasseff = data?.classification_id?.classification_id
           ? item?.classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
           : true;
 
         var isSubClasseff = data?.sub_classification_id?.id
           ? item?.sub_classification_id
-            ?.toString()
-            ?.toLowerCase()
-            .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
           : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {
@@ -229,7 +200,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
             setSubClassff(data?.sub_classification);
           }}
           // onOpen={() => {
-          //   
+          //
           //     .unwrap()
           //     .then(({ data }) => {
           //       if (data?.success) {

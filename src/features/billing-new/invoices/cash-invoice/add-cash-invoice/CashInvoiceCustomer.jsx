@@ -16,6 +16,9 @@ const CashInvoiceCustomer = ({ control, watch }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { invoice_edit_date_time } = roleHasPermissionList;
 
   // console.log(SOInvData);
 
@@ -106,7 +109,10 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-            disabled={SOInvData?.zatca_status_info !== 'Not Reported' && SOInvData?.zatca_status_info}
+            disabled={
+              (SOInvData?.zatca_status_info !== 'Not Reported' && SOInvData?.zatca_status_info) ||
+              !invoice_edit_date_time?.edit
+            }
             label={t('edit_date_and_time')}
             control={control}
             rules={{

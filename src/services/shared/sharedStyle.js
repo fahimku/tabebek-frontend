@@ -880,3 +880,33 @@ export const dataTableStyle = {
     borderRadius: '5px',
   },
 };
+
+export const QuillStyledWrapper = styled(Box)`
+  .ql-toolbar {
+    background-color: #f4f6f8 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+  .quill {
+    transition: box-shadow 0.3s ease;
+    border: 1px dashed #cccccc;
+    border-radius: 5px;
+  }
+  .ql-container.ql-snow {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border: none;
+  }
+
+  & .quill:focus-within {
+    box-shadow: 0 0 0 2px rgba(79, 182, 187, 0.5);
+    border-color: #4fb6bb;
+  }
+  .ql-container,
+  .ql-editor {
+    min-height: auto !important;
+  }
+`;

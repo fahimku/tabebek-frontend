@@ -81,6 +81,7 @@ const ApptBilling = ({ apptRelatedObj, viewOnly }) => {
         servicePkgObj.service_type = i?.service_type;
         servicePkgObj.allow_bulk = true;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.template_ids = i?.template_note_id || i?.template_ids;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -107,6 +108,7 @@ const ApptBilling = ({ apptRelatedObj, viewOnly }) => {
             ins_credit_vat_exempt: sI?.ins_credit_vat_exempt || 0,
             staff_id: apptRelatedObj?.staffId || '',
             bill_type: sI?.bill_type,
+            template_ids: sI?.template_note_id || sI?.template_ids,
           };
 
           pkgServices.push(innerServiceObj);
@@ -256,7 +258,6 @@ const ApptBilling = ({ apptRelatedObj, viewOnly }) => {
         }
       });
   };
-  console.log({ viewOnly, appointment_services });
 
   return (
     <>

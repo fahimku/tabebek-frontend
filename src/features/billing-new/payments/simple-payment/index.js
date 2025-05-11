@@ -57,10 +57,12 @@ import { LoadingButton } from '@mui/lab';
 import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
 import { v4 as uuidv4 } from 'uuid';
 import { prepareDataWithGroupTitlesAndSummary } from '../service-order-payment';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
+  const reactQuillRef = useRef(null);
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
@@ -82,6 +84,7 @@ const AddUpdateSimplePayment = () => {
       account_paid_to: '',
       account_paid_from: '',
       comment: '',
+      term_conditions: '',
       party_type: '',
       party_name: '',
       party_bank_account: '',
@@ -851,6 +854,7 @@ const AddUpdateSimplePayment = () => {
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
+          term_conditions: watch('term_conditions'),
           activity_log: '',
           create_advance_receipt: false,
           receipt_invoice: invArr,
@@ -879,6 +883,7 @@ const AddUpdateSimplePayment = () => {
           .then(({ data }) => {
             if (data?.success) {
               setValue('comment', '');
+              setValue('term_conditions', '');
               GetDataTypeReceive(data?.data?.id);
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
@@ -898,6 +903,7 @@ const AddUpdateSimplePayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 GetDataTypeReceive(id);
               } else {
                 dispatch(setPaymentLoading(false));
@@ -909,6 +915,7 @@ const AddUpdateSimplePayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 dispatch(handleSOPaymentStatus(false));
                 navigate('/billing/receipts');
               }
@@ -923,6 +930,7 @@ const AddUpdateSimplePayment = () => {
           .then(({ data }) => {
             if (data?.success) {
               setValue('comment', '');
+              setValue('term_conditions', '');
               GetDataTypeReceive(data?.data?.id);
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
@@ -958,6 +966,7 @@ const AddUpdateSimplePayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           setValue('comment', '');
+          setValue('term_conditions', '');
           dispatch(handleSOPaymentStatus(false));
           navigate(`/billing/invoices/view-invoice/${singlePaymentObj?.brach_invoice_id}`, {
             state: {
@@ -1100,6 +1109,7 @@ const AddUpdateSimplePayment = () => {
           payment_method: modeArr,
           bill_type: watch('patient_id')?.bill_type || 'Cash',
           comment: watch('comment'),
+          term_conditions: watch('term_conditions'),
           activity_log: '',
           create_advance_receipt: false,
           practitioners: docArr,
@@ -1123,6 +1133,7 @@ const AddUpdateSimplePayment = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('comment', '');
+                  setValue('term_conditions', '');
                   InvDraftViewPayment(id);
                 } else {
                   dispatch(setPaymentLoading(false));
@@ -1134,6 +1145,7 @@ const AddUpdateSimplePayment = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('comment', '');
+                  setValue('term_conditions', '');
                   dispatch(handleSOPaymentStatus(false));
                   navigate('/billing/receipts');
                 }
@@ -1146,6 +1158,7 @@ const AddUpdateSimplePayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 InvDraftViewPayment(data?.data?.id);
                 navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                   state: {
@@ -1275,6 +1288,7 @@ const AddUpdateSimplePayment = () => {
           payment_method: modeArr,
           bill_type: watch('patient_id')?.bill_type,
           comment: watch('comment'),
+          term_conditions: watch('term_conditions'),
           activity_log: '',
           pending_entry: pendingArr,
           general_ledger: {
@@ -1292,6 +1306,7 @@ const AddUpdateSimplePayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 GetDataTypePay(id);
               } else {
                 dispatch(setPaymentLoading(false));
@@ -1305,6 +1320,7 @@ const AddUpdateSimplePayment = () => {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 reset();
                 navigate('/billing/receipts');
               }
@@ -1317,6 +1333,7 @@ const AddUpdateSimplePayment = () => {
           .then(({ data }) => {
             if (data?.success) {
               setValue('comment', '');
+              setValue('term_conditions', '');
               GetDataTypePay(data?.data?.id);
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
@@ -1452,6 +1469,16 @@ const AddUpdateSimplePayment = () => {
           </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse watch={watch} control={control} />
+          </Grid>
+          <Grid item xs={12}>
+            <TermsAndConditionsDropdown
+              ref={reactQuillRef}
+              inputValue={watch('term_conditions')}
+              handleChange={(val) => {
+                dispatch(handleSOPaymentStatus(true));
+                setValue('term_conditions', val);
+              }}
+            />
           </Grid>
           <Grid item xs={12}>
             <SOPaymentActivityLogs control={control} />

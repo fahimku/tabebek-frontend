@@ -16,6 +16,9 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { serviceOrderCustomerList } = useSelector((state) => state.ServiceOrderSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { service_order_edit_date_time } = roleHasPermissionList;
 
   return (
     <>
@@ -52,7 +55,7 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
           <CustomDatePicker
             label={t('delivery_date')}
             selected={watch('delivery_date')}
-            disabled={viewOnly || true}
+            disabled={viewOnly || !service_order_edit_date_time?.edit}
             onChange={(date) => {
               setValue('delivery_date', date);
               dispatch(handleServiceOrderStatus(true));

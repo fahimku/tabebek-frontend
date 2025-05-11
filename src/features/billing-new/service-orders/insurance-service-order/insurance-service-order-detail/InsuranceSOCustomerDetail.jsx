@@ -18,6 +18,9 @@ const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFro
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { service_order_edit_date_time } = roleHasPermissionList;
 
   return (
     <>
@@ -49,7 +52,7 @@ const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFro
         <Grid item xs={12} md={6} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-            disabled={viewOnly}
+            disabled={viewOnly || !service_order_edit_date_time?.edit}
             label="Edit date and time?"
             control={control}
             rules={{

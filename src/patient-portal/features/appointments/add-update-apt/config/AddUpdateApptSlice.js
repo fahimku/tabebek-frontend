@@ -314,50 +314,6 @@ const AddUpdateApptSlice = createSlice({
             net_insurance_credit_receivable: parseFloat(netInsReceivable),
           };
           state.singlePackageServicesList = newArr;
-        } else {
-          var coInsWithVat = 0;
-          var netAmount = 0;
-          var net_credit_receivable = 0;
-
-          const {
-            newArr,
-            totalGrossAmount,
-            totalDiscountAmount,
-            totalBeforeVat,
-            totalVatAmount,
-            totalPatientShare,
-            totalVatExmpt,
-            totalQty,
-
-            totalCreditReceivable,
-            totalCreditVatExmpt,
-            totalCreditReceivableVat,
-            totalPatientVat,
-          } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
-
-          coInsWithVat = totalPatientShare + totalPatientVat;
-          netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-          net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
-          state.apptCalcFooter = {
-            ...state.apptCalcFooter,
-            gross_amount: totalGrossAmount,
-            discount_amount: totalDiscountAmount,
-            net_before_vat: totalBeforeVat,
-            tax: totalVatAmount,
-            // cash_invoice_information
-            citizen_vat_exemption: totalVatExmpt,
-            net_amount: netAmount,
-            quantity: totalQty,
-            co_insurance_with_vat: coInsWithVat,
-            co_insurance: totalPatientShare,
-            vat_on_co_insurance: totalPatientVat,
-            // credit invoice info
-            insurance_credit_receivable: totalCreditReceivable,
-            vat_on_insurance_credit_receivable: totalCreditReceivableVat,
-            vat_exmpt_ins_credit_receivable: totalCreditVatExmpt,
-            net_insurance_credit_receivable: net_credit_receivable,
-          };
-          state.singlePackageServicesList = newArr;
         }
       } else if (payload?.check === 'empty') {
         state.singlePackageServicesList = [];

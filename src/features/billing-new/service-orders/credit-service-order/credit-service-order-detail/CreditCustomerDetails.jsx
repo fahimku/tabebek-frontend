@@ -13,6 +13,9 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 const CreditCustomerDetails = ({ control, viewOnly, watch, setValue, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const { service_order_edit_date_time } = roleHasPermissionList;
 
   return (
     <>
@@ -44,7 +47,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue, amendTo, am
         <Grid item xs={12} md={6}>
           <MuiCheckBox
             name="show_time_date"
-            disabled={viewOnly}
+            disabled={viewOnly || !service_order_edit_date_time?.edit}
             label="Edit date and time?"
             control={control}
             rules={{

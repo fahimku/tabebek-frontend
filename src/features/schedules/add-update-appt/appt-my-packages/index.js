@@ -51,6 +51,7 @@ const ApptMyPackages = ({ apptRelatedObj, viewOnly }) => {
         inv_qty: invQty,
         pending_inv_qty: pendingQty,
         appt_service_id: item?.appt_service_id || '',
+        template_ids: item?.template_ids,
       });
     });
     const body = {

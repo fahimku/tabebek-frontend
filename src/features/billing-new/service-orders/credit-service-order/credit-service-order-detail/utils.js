@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsuranceMaximum, type) => {
+export const serviceOrderCreditCalc = (arr, coinsurancePatientShare, coinsuranceMaximum, type) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;

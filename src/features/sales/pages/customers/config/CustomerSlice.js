@@ -16,8 +16,23 @@ const CustomerSlice = createSlice({
       customer_type: '',
       customer_group_id: '',
     },
+    CLFilters: {
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      account_id: '',
+      transaction_number: '',
+      party_type: '',
+      party_id: '',
+      business_unit_id: null,
+      status: '',
+    },
+    customerLedgerList: [],
   },
   reducers: {
+    handleCLedgerFilters(state, { payload }) {
+      state.CLFilters = payload;
+    },
     handleCustomerFilters: (state, action) => {
       state.customerFilters[action.payload.check] = action.payload.value;
     },
@@ -119,9 +134,14 @@ const CustomerSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['customers/GetCustomerLedger/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.customerLedgerList = data?.data;
+      }
+    },
   },
 });
 
-export const { handleCustomerFilters, resetFilters } = CustomerSlice.actions;
+export const { handleCLedgerFilters, handleCustomerFilters, resetFilters } = CustomerSlice.actions;
 
 export default CustomerSlice.reducer;

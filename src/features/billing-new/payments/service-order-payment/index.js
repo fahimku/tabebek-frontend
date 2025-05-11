@@ -40,6 +40,7 @@ import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
 import SOPaymentHeader from './SOPaymentHeader';
 import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 export const prepareDataWithGroupTitlesAndSummary = (generalLedger) => {
   const flatData = [];
@@ -74,6 +75,7 @@ export const prepareDataWithGroupTitlesAndSummary = (generalLedger) => {
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
+    const reactQuillRef = useRef(null);
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
@@ -94,6 +96,7 @@ const AddUpdateServiceOrderPayment = () => {
       account_paid_to: '',
       account_paid_from: '',
       comment: '',
+      term_conditions: '',
       party_type: '',
       party_name: '',
       party_bank_account: '',
@@ -647,6 +650,7 @@ const AddUpdateServiceOrderPayment = () => {
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
+          term_conditions: watch('term_conditions'),
           service_order: soObj,
           activity_log: '',
           practitioners: docArr,
@@ -672,6 +676,7 @@ const AddUpdateServiceOrderPayment = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('comment', '');
+                  setValue('term_conditions', '');
                   GetSinglePaymentWithId(id);
                 } else {
                   dispatch(setPaymentLoading(false));
@@ -683,6 +688,7 @@ const AddUpdateServiceOrderPayment = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('comment', '');
+                  setValue('term_conditions', '');
                   navigate('/billing/receipts');
                 }
                 dispatch(setPaymentLoading(false));
@@ -694,6 +700,7 @@ const AddUpdateServiceOrderPayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 setValue('comment', '');
+                setValue('term_conditions', '');
                 GetSinglePaymentWithId(data?.data?.id);
                 navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
               } else {
@@ -822,6 +829,16 @@ const AddUpdateServiceOrderPayment = () => {
           </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
+          </Grid>
+          <Grid item xs={12}>
+            <TermsAndConditionsDropdown
+              ref={reactQuillRef}
+              inputValue={watch('term_conditions')}
+              handleChange={(val) => {
+                dispatch(handleSOPaymentStatus(true));
+                setValue('term_conditions', val);
+              }}
+            />
           </Grid>
           <Grid item xs={12}>
             <SOPaymentActivityLogs control={control} />

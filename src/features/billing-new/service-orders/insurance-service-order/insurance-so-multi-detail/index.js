@@ -104,6 +104,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         servicePkgObj.appt_qty = i?.appt_qty || 0;
         servicePkgObj.approval = i?.approval || '';
         servicePkgObj.approval_status = i?.approval_status || '';
+        servicePkgObj.template_ids = i?.template_note_id || i?.template_ids;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -149,6 +150,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             staff_id: `${selectedItem?.staff_id?.id}` || '',
             bill_type: i?.bill_type,
             diagnosis: diagArr || [],
+            template_ids: sI?.template_note_id || sI?.template_ids,
           };
 
           pkgServices.push(innerServiceObj);
@@ -245,6 +247,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       business_unit_id: logedInBUObj?.id || '',
       patient_referral: null,
       comment: watch('comment') || '',
+      term_conditions: watch('term_conditions') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
       create_date: moment(watch('create_date')).format('DD-MM-YYYY') || '',
       expiry_date: watch('expiry_date') ? moment(watch('expiry_date')).format('DD-MM-YYYY') : '',
@@ -450,7 +453,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  console.log({ isSaveDisable, ispendingApproval });
   return (
     <>
       <Grid item xs={12}>

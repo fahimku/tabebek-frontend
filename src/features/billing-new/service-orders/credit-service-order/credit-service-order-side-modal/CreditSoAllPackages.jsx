@@ -16,7 +16,7 @@ import { handleServiceOrderStatus } from 'src/features/billing-new/service-order
 import { BranchCreditPackages, branchInsurancePackagesServices } from '../config/CreditServiceOrderApi';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
-const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
+const CreditSoAllPackages = ({ mainArrIndex }) => {
   const dispatch = useDispatch();
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
@@ -31,7 +31,7 @@ const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   // console.log({ selectedPatientCredit });
 
   const [list, setList] = useState([]);
@@ -79,19 +79,18 @@ const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
             handleCreditSOSelectedItems({
               check: 'addPackage',
               item,
-              docId: doctorList && doctorList.length > 0 && doctorList.map((item) => item?.staff_id?.id).toString(),
               packageServices: data?.data,
+              index: mainArrIndex,
               bill_type: 'Credit',
             })
           );
 
           dispatch(
             handleCreditSOSelectedItems({
-              check: 'calc',
-              c_id: soPatient?.patient_id?.country_id,
-              coInsPatientShare: selectedPatientCredit?.patient_share,
+              check: 'CREDIT_CALC',
               coInsMax: selectedPatientCredit?.maximum_payable,
-              type: soPatient?.patient_id?.id_type
+              coInsPatientShare: selectedPatientCredit?.patient_share,
+              type: soPatient?.patient_id?.id_type,
             })
           );
         }
