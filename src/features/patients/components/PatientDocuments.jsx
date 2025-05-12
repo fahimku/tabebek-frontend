@@ -20,6 +20,8 @@ import PatientConsents from '../utils/patient-documents/patient-consents/Patient
 import PatientDocumentMain from './patient-document/PatientDocumentMain';
 import PatientAttendanceForm from './PatientAttendanceForm';
 import PatientConsentsForm from '../utils/patient-documents/patient-consents/PatientConsents';
+import PatientPolicyForm from '../utils/patient-documents/patient-policy-form/PatientPolicyForm';
+import PatientTreatmentForm from '../utils/patient-documents/patient-treatment-form/PatientTreatmentForm';
 import PatientDocumentRadiologyMain from './radiology-files/PatientDocumentRadiologyMain';
 
 // const MQ900 = useMediaQuery('(max-width:900px)');
@@ -81,9 +83,8 @@ const PatientDocuments = () => {
     },
     {
       isDisabled: false,
-      label: t('Consent Forms'),
-      // icon: <HandshakeIcon />,
-      content: <PatientConsentsForm />,
+      label: t("Attendance Forms"),
+      content: <PatientAttendanceForm />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
@@ -99,8 +100,27 @@ const PatientDocuments = () => {
     },
     {
       isDisabled: false,
-      label: t("Attendance Forms"),
-      content: <PatientAttendanceForm />,
+      label: t('Consent Forms'),
+      // icon: <HandshakeIcon />,
+      content: <PatientConsentsForm />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t('Policy Forms'),
+      // icon: <HandshakeIcon />,
+      content: <PatientPolicyForm />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t('Treatment Forms'),
+      // icon: <HandshakeIcon />,
+      content: <PatientTreatmentForm />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

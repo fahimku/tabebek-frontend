@@ -516,7 +516,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     }
   };
 
-  console.log(formik, 'formik');
+  // console.log(formik, 'formik');
 
   return (
     <>

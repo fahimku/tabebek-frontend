@@ -22,6 +22,12 @@ const TemplateSettings = ({ data }) => {
   const [openModal, setOpenModal] = useState(false);
   const [usersList, setUsersList] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
+  
+  const [signLoading, setSignLoading] = useState(false);
+  const [openSignModal, setOpenSignModal] = useState(false);
+  const [usersSignList, setUsersSignList] = useState([]);
+  const [selectedSignUsers, setSelectedSignUsers] = useState([]);
+
   // const [bulkFormSaved, setBulkFormSaved] = useState(false);
 
   const { handleSubmit, control, watch, setValue } = useForm({
@@ -42,12 +48,15 @@ const TemplateSettings = ({ data }) => {
       default_bulk_appointment_form: treatmentNoteObj?.default_bulk_appointment_form || false,
       business_unit_stamp_print: treatmentNoteObj?.business_unit_stamp_print || false,
       user_stamp_print: treatmentNoteObj?.user_stamp_print || false,
+      user_signature_print: treatmentNoteObj?.user_signature_print || false,
       bg_colour: treatmentNoteObj?.bg_colour || false,
       box_border_color: treatmentNoteObj?.box_border_color || false,
-      user_ids: treatmentNoteObj?.user_ids?.map(u => u.id) || []
+      user_ids: treatmentNoteObj?.user_ids?.map(u => u.id) || [],
+      signature_user_ids: treatmentNoteObj?.signature_user_ids?.map(u => u.id) || []
     },
   });
   const defaultUserIDWatch = watch('user_stamp_print');
+  const defaultUserSignIDWatch = watch('user_signature_print');
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -73,11 +82,36 @@ const TemplateSettings = ({ data }) => {
     }
   }, [usersList, treatmentNoteObj?.user_ids]);
 
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    if (defaultUserSignIDWatch) {
+      openSignModal(true);
+      dispatch(TemplatePermissionUsers(id))
+        .unwrap()
+        .then((res) => {
+          setUsersSignList(res?.data?.data || []);
+        });
+    }
+  }, [defaultUserSignIDWatch]);
+
+  useEffect(() => {
+    if (treatmentNoteObj?.signature_user_ids?.length && usersSignList.length) {
+      const treatmentUserIds = treatmentNoteObj.signature_user_ids.map(u => u.id);
+      const matched = usersSignList.filter(u => treatmentUserIds.includes(u.id));
+      setSelectedSignUsers(matched);
+    }
+  }, [usersSignList, treatmentNoteObj?.signature_user_ids]);
+
   const handleSaveData = (data) => {
     console.log(data, "data");
     const updatedData = {
       ...data,
       user_ids: data?.user_ids?.length ? data?.user_ids?.join(',') : [],
+      signature_user_ids: data?.signature_user_ids?.length ? data?.signature_user_ids?.join(',') : [],
     };
 
     dispatch(TemplateNoteSettingUpdate({ id, ...updatedData }))
@@ -110,7 +144,22 @@ const TemplateSettings = ({ data }) => {
     setOpenModal(false);
   };
 
+  const handleSignClose = (save) => {
+    if (save) {
+      setValue('signature_user_ids', selectedSignUsers.map(user => user.id));
+      setValue('user_signature_print', true);
+    } else {
+      const currentUserIds = selectedSignUsers.map(user => user.id);
+      if (currentUserIds.length === 0) {
+        setValue('user_signature_print', false);
+        setValue('signature_user_ids', []);
+      }
+    }
+    setOpenSignModal(false);
+  };
+
   const enhancedUsersList = [{ id: 'all', name: 'Select All' }, ...usersList];
+  const enhancedSignUsersList = [{ id: 'all', name: 'Select All' }, ...usersSignList];
 
   const handleUserChange = (event, value) => {
     if (value.some(v => v.id === 'all')) {
@@ -122,6 +171,19 @@ const TemplateSettings = ({ data }) => {
       }
     } else {
       setSelectedUsers(value);
+    }
+  };
+
+  const handleSignUserChange = (event, value) => {
+    if (value.some(v => v.id === 'all')) {
+      // If "Select All" is selected, select all (excluding "Select All" from the selection)
+      if (selectedSignUsers.length !== usersSignList.length) {
+        setSelectedSignUsers(usersList);
+      } else {
+        setSelectedSignUsers([]);
+      }
+    } else {
+      setSelectedSignUsers(value);
     }
   };
 
@@ -232,6 +294,46 @@ const TemplateSettings = ({ data }) => {
             </Button>
           )}
         </Grid>
+        {/* <Grid item xs={12}>
+          <MuiCheckBox
+            name="user_signature_print"
+            label={t('user_signature_print')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          {watch('user_signature_print') && (
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={signLoading}
+              loading={signLoading}
+              sx={{ ml: 2 }}
+              onClick={() => {
+                setSignLoading(true);
+
+                dispatch(TemplatePermissionUsers(id))
+                  .unwrap()
+                  .then((res) => {
+                    setSignLoading(false);
+                    const fetchedUsers = res?.data?.data || [];
+                    setUsersSignList(fetchedUsers);
+
+                    const selected = (watch('signature_user_ids') || []).map(id =>
+                      fetchedUsers.find(user => user.id === id)
+                    ).filter(Boolean);
+                    setOpenSignModal(true);
+                    setSelectedSignUsers(selected);
+
+                  })
+              }
+              }
+            >
+              {t('View Signature User')}
+            </Button>
+          )}
+        </Grid> */}
         <Grid item xs={12}>
           <MuiCheckBox
             name="bg_colour"
@@ -369,6 +471,56 @@ const TemplateSettings = ({ data }) => {
           <Button variant="contained" onClick={() => handleClose(true)}>{t('Save')}</Button>
         </DialogActions>
       </Dialog>
+
+      <Dialog
+        open={openSignModal}
+        // onClose={() => handleClose(false)} 
+        onClose={(event, reason) => {
+          if (reason !== 'backdropClick') {
+            handleSignClose(false);
+          }
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Sign Users')}</DialogTitle>
+        <DialogContent>
+          <Autocomplete
+            multiple
+            size="small"
+            sx={userStyle}
+            options={enhancedSignUsersList}
+            getOptionLabel={(option) => option?.name || ''}
+            onChange={handleSignUserChange}
+            value={selectedSignUsers}
+            disableCloseOnSelect
+            getOptionDisabled={(option) => option.id === 'all' && usersSignList.length === 0}
+            renderOption={(props, option, { selected }) => (
+              <li {...props} style={{ alignItems: 'center', display: 'flex' }}>
+                <Checkbox
+                  style={{ marginRight: 8 }}
+                  checked={
+                    option.id === 'all'
+                      ? selectedSignUsers.length === usersSignList.length && usersSignList.length > 0
+                      : selected
+                  }
+                />
+                <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
+                  {option.name}
+                </span>
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField {...params} placeholder="Choose" />
+            )}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => handleSignClose(false)}>{t('Cancel')}</Button>
+          <Button variant="contained" onClick={() => handleSignClose(true)}>{t('Save')}</Button>
+        </DialogActions>
+      </Dialog>
+      
     </>
   );
 };
