@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
-import { MenuItem, FormControl, Select, IconButton, Box, 
-  Typography, 
-  Paper,Table,
+import {
+  MenuItem,
+  FormControl,
+  Select,
+  IconButton,
+  Box,
+  Typography,
+  Paper,
+  Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
-  TableRow } from '@mui/material';
+  TableRow,
+} from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 import MuiModal from 'src/components/ui/MuiModal';
@@ -66,57 +73,57 @@ const InsuranceServiceActiveTable = () => {
   };
 
   const handleDiscount = (newValue, row, index) => {
-      if (newValue < 0) return;
-  
-      // Maximum allowed discount percentage is 100%
-      if (newValue > 100) {
-        toast.warn("Maximum discount cannot exceed 100% of the item price");
-        return;
-      }
-  
-      dispatch(
-        handlePayersSelectedServices({
-          check: 'disc',
-          index,
-          newValue: newValue,
-          price: row?.price,
-        })
-      );
-    };
-  
-    const handleDiscAmount = (newValue, row, index) => {
-      if (newValue < 0) return;
-  
-      const quantity = row?.quantity || 1;
-      const maxAllowed = row.price * quantity;
-  
-      // Ensure discount amount doesn't exceed total price
-      if (newValue > maxAllowed) {
-        toast.warn(`Maximum discount amount cannot exceed ${maxAllowed} (item price x quantity)`);
-        return;
-      }
-  
-      dispatch(
-        handlePayersSelectedServices({
-          check: 'discAmt',
-          index,
-          newValue: newValue,
-          price: row?.price,
-        })
-      );
-    };
-  
-    const handleDiscountWithType = (newValue, row, index) => {
-      if (row?.discount_type === '%') {
-        console.log('%');
-        handleDiscount(newValue, row, index);
-      } else if (row?.discount_type === 'AMT') {
-        console.log('AMT');
-        handleDiscAmount(newValue, row, index);
-      } else {
-        console.log(t('something_went_wrong'));
-      }
-    };
+    if (newValue < 0) return;
+
+    // Maximum allowed discount percentage is 100%
+    if (newValue > 100) {
+      toast.warn('Maximum discount cannot exceed 100% of the item price');
+      return;
+    }
+
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'disc',
+        index,
+        newValue: newValue,
+        price: row?.price,
+      })
+    );
+  };
+
+  const handleDiscAmount = (newValue, row, index) => {
+    if (newValue < 0) return;
+
+    const quantity = row?.quantity || 1;
+    const maxAllowed = row.price * quantity;
+
+    // Ensure discount amount doesn't exceed total price
+    if (newValue > maxAllowed) {
+      toast.warn(`Maximum discount amount cannot exceed ${maxAllowed} (item price x quantity)`);
+      return;
+    }
+
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'discAmt',
+        index,
+        newValue: newValue,
+        price: row?.price,
+      })
+    );
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      console.log('%');
+      handleDiscount(newValue, row, index);
+    } else if (row?.discount_type === 'AMT') {
+      console.log('AMT');
+      handleDiscAmount(newValue, row, index);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
+  };
 
   const tableColums = [
     {
@@ -198,6 +205,7 @@ const InsuranceServiceActiveTable = () => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
         <TableInputWrapper isStyle={row?.type === 'Package'}>
@@ -227,15 +235,6 @@ const InsuranceServiceActiveTable = () => {
           )}
         </TableInputWrapper>
       ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'Discount',
@@ -269,10 +268,10 @@ const InsuranceServiceActiveTable = () => {
       ),
     },
     {
-      name: "Net Amt.",
+      name: 'Net Amt.',
       sortable: false,
       omit: false,
-      selector: row => getFixedAmount(row?.net_amount || 0) || 0 
+      selector: (row) => getFixedAmount(row?.net_amount || 0) || 0,
     },
     // {
     //   name: 'Max Discount',
@@ -405,63 +404,63 @@ const InsuranceServiceActiveTable = () => {
     },
   ];
   const handleInvestigationChange = (row, investigation, field, value) => {
-      const updatedData = creditActiveServicesList?.map((item) => {
-        if (item === row) {
-          // Update the individual lab investigation
-          const updatedInvestigations = item.lab_investigation.map((inv) => {
-            if (inv === investigation) {
-              const newPrice = field === 'price' ? value : inv.price;
-              const newDiscount = field === 'discount' ? value : inv.discount;
-              const newDiscountType = field === 'discType' ? value : inv.discount_type;
-  
-              // Calculate discount_amount based on discount type
-              let newDiscountAmount;
-              if (newDiscountType === '%') {
-                newDiscountAmount = (newDiscount / 100) * newPrice;
-              } else if (newDiscountType === 'AMT') {
-                newDiscountAmount = newDiscount;
-              }
-  
-              const newNetAmount = newPrice - newDiscountAmount;
-  
-              return {
-                ...inv,
-                [field]: value,
-                discount_type: newDiscountType,
-                discount_amount: newDiscountAmount,
-                net_amount: newNetAmount,
-              };
+    const updatedData = creditActiveServicesList?.map((item) => {
+      if (item === row) {
+        // Update the individual lab investigation
+        const updatedInvestigations = item.lab_investigation.map((inv) => {
+          if (inv === investigation) {
+            const newPrice = field === 'price' ? value : inv.price;
+            const newDiscount = field === 'discount' ? value : inv.discount;
+            const newDiscountType = field === 'discType' ? value : inv.discount_type;
+
+            // Calculate discount_amount based on discount type
+            let newDiscountAmount;
+            if (newDiscountType === '%') {
+              newDiscountAmount = (newDiscount / 100) * newPrice;
+            } else if (newDiscountType === 'AMT') {
+              newDiscountAmount = newDiscount;
             }
-            return inv;
-          });
-  
-          // Calculate new totals for the row
-          const totalPrice = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.price), 0);
-          const totalDiscount = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.discount), 0);
-          const totalDiscountAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.discount_amount, 0);
-          const totalNetAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.net_amount, 0);
-  
-          // Return updated row with new totals
-          return {
-            ...item,
-            lab_investigation: updatedInvestigations,
-            price: totalPrice,
-            discount: totalDiscount,
-            discount_amount: totalDiscountAmount,
-            net_amount: parseFloat(totalNetAmount.toFixed(2)),
-          };
-        }
-        return item;
-      });
-  
-      // Dispatch the updated data
-      dispatch(
-        handlePayersSelectedServices({
-          check: 'invPrice',
-          data: updatedData,
-        })
-      );
-    };
+
+            const newNetAmount = newPrice - newDiscountAmount;
+
+            return {
+              ...inv,
+              [field]: value,
+              discount_type: newDiscountType,
+              discount_amount: newDiscountAmount,
+              net_amount: newNetAmount,
+            };
+          }
+          return inv;
+        });
+
+        // Calculate new totals for the row
+        const totalPrice = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.price), 0);
+        const totalDiscount = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.discount), 0);
+        const totalDiscountAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.discount_amount, 0);
+        const totalNetAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.net_amount, 0);
+
+        // Return updated row with new totals
+        return {
+          ...item,
+          lab_investigation: updatedInvestigations,
+          price: totalPrice,
+          discount: totalDiscount,
+          discount_amount: totalDiscountAmount,
+          net_amount: parseFloat(totalNetAmount.toFixed(2)),
+        };
+      }
+      return item;
+    });
+
+    // Dispatch the updated data
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'invPrice',
+        data: updatedData,
+      })
+    );
+  };
   return (
     <>
       <Box>
@@ -508,10 +507,8 @@ const InsuranceServiceActiveTable = () => {
                           )}
                         </TableCell>
 
-                        
-                        
                         <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
-                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "20rem" }}>
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: '20rem' }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -529,7 +526,7 @@ const InsuranceServiceActiveTable = () => {
                             />
                           </Box>
                         </TableCell>
-                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "20rem" }}>
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: '20rem' }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -552,7 +549,7 @@ const InsuranceServiceActiveTable = () => {
                             value={row?.classification_id?.name || row?.classification_information?.name || '-'}
                           />
                         </TableCell>
-                        <TableCell className='tableDiscDropDown' sx={{ minWidth: "10rem" }}>
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: '10rem' }}>
                           <Box sx={tableInputStyle}>
                             <MuiTextField
                               size="small"
@@ -579,7 +576,7 @@ const InsuranceServiceActiveTable = () => {
                           </Box>
                         </TableCell>
                         {/* <TableCell>{row?.max_discount + '%'}</TableCell> */}
-                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "14rem" }} >
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: '14rem' }}>
                           <TableInputWrapper isStyle={row?.type === 'Package' || row.service_type === 'Laboratory'}>
                             <MuiTextField
                               inputValue={Number(
@@ -608,11 +605,9 @@ const InsuranceServiceActiveTable = () => {
                             )}
                           </TableInputWrapper>
                         </TableCell>
-                        <TableCell>
-                          {getFixedAmount(row?.net_amount || 0)}
-                        </TableCell>
+                        <TableCell>{getFixedAmount(row?.net_amount || 0)}</TableCell>
 
-                        <TableCell className="tableDiscDropDown" sx={{ minWidth: "10rem" }}>
+                        <TableCell className="tableDiscDropDown" sx={{ minWidth: '10rem' }}>
                           <FormControl fullWidth>
                             <Select
                               sx={{
@@ -773,18 +768,18 @@ export const ServiceTableStyle = {
       padding: '5px 16px !important',
       // borderBottom: 'none !important',
       // borderColor: '#fff',
-      border: "0.5px solid #eee",
+      border: '0.5px solid #eee',
       fontSize: '13px',
       textTransform: 'Capitalize',
-      minWidth: "7rem",
+      minWidth: '7rem',
     },
-    '& :first-of-type' : {
-        paddingLeft: '5px !important',
-        boxShadow: 'none',
-      },
-      '& :last-of-type' : {
-        boxShadow: 'none',
-      }
+    '& :first-of-type': {
+      paddingLeft: '5px !important',
+      boxShadow: 'none',
+    },
+    '& :last-of-type': {
+      boxShadow: 'none',
+    },
   },
 
   '& .MuiTableBody-root': {
@@ -794,21 +789,21 @@ export const ServiceTableStyle = {
       cursor: 'pointer',
     },
     '& .MuiTableCell-root': {
-      border: "0.5px solid #eee",
+      border: '0.5px solid #eee',
       // borderColor: '#f1f1f1',
       // borderColor: '#fff',
       padding: '4px 16px',
       fontSize: '13px',
     },
     '& .tableDiscDropDown input': {
-        minWidth: "30px",
+      minWidth: '30px',
     },
     '& .tableDiscDropDown > .MuiBox-root': {
-      border: ".3px solid #c5c5c5",
-      borderRadius: "8px"
+      border: '.3px solid #c5c5c5',
+      borderRadius: '8px',
     },
     '& #time-dropdown': {
-      border: ".3px solid #c5c5c5"
-    }
+      border: '.3px solid #c5c5c5',
+    },
   },
 };

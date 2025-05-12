@@ -30,7 +30,6 @@ import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDrop
 const CreditSODetails = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const reactQuillRef = useRef(null);
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { id } = useParams();
@@ -335,11 +334,11 @@ const CreditSODetails = () => {
         />
         <Grid item xs={12} mt={2}>
           <TermsAndConditionsDropdown
-            ref={reactQuillRef}
+            readOnly={viewOnly}
             inputValue={watch('term_conditions')}
             handleChange={(val) => {
-              dispatch(handleServiceOrderStatus(true));
               setValue('term_conditions', val);
+              dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>

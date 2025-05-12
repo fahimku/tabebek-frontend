@@ -2,7 +2,7 @@ import { Box, MenuItem } from '@mui/material';
 import React, { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import {  getFixedAmount } from 'src/constants/helper';
+import { getFixedAmount } from 'src/constants/helper';
 
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { HandleChangeInsuranceActiveServicesOfPackages } from '../../../config/CreditSlice';
@@ -35,17 +35,17 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
   const handleDiscount = useCallback((newValue, index, row) => {
     var val = parseFloat(newValue);
 
-      dispatch(
-        HandleChangeInsuranceActiveServicesOfPackages({
-          check: 'childDisc',
-          index,
-          testInvestigationId: row?.id,
-          price: row?.price,
-          newValue: val,
-          childpkgId: selectedItem?.id,
-          pkgId: pkgId,
-        })
-      );
+    dispatch(
+      HandleChangeInsuranceActiveServicesOfPackages({
+        check: 'childDisc',
+        index,
+        testInvestigationId: row?.id,
+        price: row?.price,
+        newValue: val,
+        childpkgId: selectedItem?.id,
+        pkgId: pkgId,
+      })
+    );
   }, []);
 
   const handleDiscType = (newValue, row, index) => {
@@ -55,7 +55,6 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
         // index,
         // newValue,
         // pkgId: selectedItem?.id,
-
 
         check: 'childDiscountType',
         index,
@@ -71,9 +70,7 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
   const handleDiscAmount = useCallback((newValue, index, row) => {
     if (newValue < 0) return;
     // var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-
     // var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity || 1, row?.price);
-
     // if (newValue > itemMaxDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${itemMaxDiscAmt}.`);
     else {
       dispatch(
@@ -84,7 +81,6 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
           // price: row?.price,
           // quantity: row?.quantity,
           // pkgId: selectedItem?.id,
-
 
           check: 'childDiscAmt',
           index,
@@ -113,7 +109,7 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => "INVG - " + row?.code || row?.service_information?.code || '-',
+      selector: (row) => 'INVG - ' + row?.code || row?.service_information?.code || '-',
     },
     {
       name: 'Title',
@@ -140,6 +136,7 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
         <TableInputWrapper isStyle={row?.type === 'Package'}>
@@ -169,15 +166,6 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
           )}
         </TableInputWrapper>
       ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'Net Amount',
@@ -187,8 +175,7 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
     },
   ];
 
-
-  // const transformedData = selectedItem?.lab_investigation?.flatMap((labItem, labTestIndex) => 
+  // const transformedData = selectedItem?.lab_investigation?.flatMap((labItem, labTestIndex) =>
   //   labItem.test_investigation.map((investigation, testInvestigationIndex) => ({
   //     ...investigation,
   //     lab_test_id: labItem.lab_test_id,
@@ -198,7 +185,7 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
   //   }))
   // );
 
-  // const transformedData = selectedItem?.lab_investigation?.flatMap((labItem, labTestIndex) => 
+  // const transformedData = selectedItem?.lab_investigation?.flatMap((labItem, labTestIndex) =>
   //   labItem.test_investigation.map((investigation, testInvestigationIndex) => ({
   //     ...investigation,
   //     lab_test_id: labItem.lab_test_id,
@@ -209,22 +196,19 @@ const ChildServiceTable = ({ selectedItem, pkgId }) => {
   //     serviceIndex: 0 // Set a constant if there's only one service; otherwise, adjust as needed
   //   }))
   // ) || [];
-  
-  
-  
-  
 
   // console.log(transformedData,"transformedData");
   // Flattened data transformation
-const transformedData = selectedItem?.lab_investigation?.flatMap((labItem) => 
-  labItem.test_investigation.map((investigation) => ({
-    ...investigation,
-    parentLabId: labItem.id,
-    parentlabTestId: labItem.lab_test_id,
-    parentlabTestTitle: labItem.title,
-  })),
-) || [];
-  
+  const transformedData =
+    selectedItem?.lab_investigation?.flatMap((labItem) =>
+      labItem.test_investigation.map((investigation) => ({
+        ...investigation,
+        parentLabId: labItem.id,
+        parentlabTestId: labItem.lab_test_id,
+        parentlabTestTitle: labItem.title,
+      }))
+    ) || [];
+
   return (
     <Box
       sx={{

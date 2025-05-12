@@ -284,6 +284,7 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       cell: (row, index) =>
         viewOnly ? (
           row?.discount_type === '%' ? (
@@ -317,22 +318,6 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
           </TableInputWrapper>
         ),
       selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: t('Before Vat Amt.'),
@@ -364,14 +349,6 @@ const SalesCNSelectedItemsTable = ({ tableData, watch }) => {
           </TableInputWrapper>
         );
       },
-      // conditionalCellStyles: [
-      //   {
-      //     when: (row) => row?.price && !viewOnly,
-      //     style: {
-      //       padding: '0',
-      //     },
-      //   },
-      // ],
       selector: (row) => row?.price || '',
     },
     {

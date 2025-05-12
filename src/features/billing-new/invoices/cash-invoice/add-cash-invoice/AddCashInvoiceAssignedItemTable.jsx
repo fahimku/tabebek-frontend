@@ -96,9 +96,10 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
                 index,
               })
             );
-          } else {
-            handleQty(row?.warehouse_id?.product_quantity, row, index);
-          }
+          } 
+          // else {
+          //   handleQty(row?.warehouse_id?.product_quantity, row, index);
+          // }
         });
     }
   };
@@ -205,7 +206,6 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
           index,
         })
       );
-      if (row?.quantity > newValue?.product_quantity) handleQty(newValue?.product_quantity, row, index);
     };
 
     return viewOnly ? (
@@ -299,7 +299,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       name: 'UOM',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Product' ? row?.unit_type?.unit_type || '' : ''),
+      selector: (row) => (row?.type === 'Product' ? row?.unit_type_information?.unit_type || '' : ''),
     },
     {
       name: t('gross_amt'),

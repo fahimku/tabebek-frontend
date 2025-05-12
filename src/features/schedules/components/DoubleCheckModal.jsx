@@ -8,7 +8,7 @@ const DoubleCheckModal = ({ children, open, close, title }) => {
   return (
     <>
       <MuiDialog open={open} title={title ? title : t('Please Make sure Below Information is correct?')} size="xs">
-        <Grid container>
+        <Grid container spacing={2}>
           {children}
           <Grid
             item

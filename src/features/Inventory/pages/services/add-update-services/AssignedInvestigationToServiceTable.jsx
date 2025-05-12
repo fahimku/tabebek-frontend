@@ -1,5 +1,17 @@
-import React, {useState, useEffect } from 'react';
-import { Box, IconButton, MenuItem,Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  IconButton,
+  MenuItem,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+} from '@mui/material';
 import { HeadTitle, StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
@@ -23,9 +35,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(
-        labInvestigationDeleteServices({id : selectedItem})
-      )
+      dispatch(labInvestigationDeleteServices({ id: selectedItem }))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -35,7 +45,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             //     flag: 'Active',
             //   })
             // );
-            
+
             dispatch(
               handleServiceSingleInvestigation({
                 check: 'delete',
@@ -51,8 +61,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             setSelectedItem();
             setIsConfirm(false);
             setOpenDelete(false);
-          }
-          else {
+          } else {
             setSelectedItem();
             setIsConfirm(false);
             setOpenDelete(false);
@@ -60,7 +69,6 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
         });
     }
   }, [isConfirm]);
-  
 
   const handleServiceDiscount = (item, index, newValue) => {
     if (newValue < 0 || newValue > 100) return;
@@ -145,10 +153,10 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       handleServiceSingleInvestigation({
         check: 'price',
         newValue,
-        id: item.id,  // Use item.id instead of index
+        id: item.id, // Use item.id instead of index
       })
     );
-    
+
     dispatch(
       handleServiceSingleInvestigation({
         check: 'calc',
@@ -176,9 +184,9 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     );
   };
 
-  const handleDeleteRow = (row) => {    
-    if(id) {
-      setSelectedItem(row?.id)
+  const handleDeleteRow = (row) => {
+    if (id) {
+      setSelectedItem(row?.id);
       setOpenDelete(true);
     } else {
       dispatch(
@@ -225,6 +233,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
         <TableInputWrapper isStyle={false}>
@@ -236,31 +245,22 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             disabled={false}
             changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
           />
-            <Box className="discDropDown">
-              <MuiSelect
-                label=""
-                name="discountType"
-                value={row?.discount_type || '%'}
-                changeHandler={(newValue) => handleDiscType(newValue, index, row)}
-              >
-                {['%', 'AMT'].map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Box>
+          <Box className="discDropDown">
+            <MuiSelect
+              label=""
+              name="discountType"
+              value={row?.discount_type || '%'}
+              changeHandler={(newValue) => handleDiscType(newValue, index, row)}
+            >
+              {['%', 'AMT'].map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </MuiSelect>
+          </Box>
         </TableInputWrapper>
       ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount >= 0 || !row?.discount,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: t('net_amt'),
@@ -277,48 +277,49 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       allowOverflow: true,
       button: true,
     },
-  ];  
+  ];
 
   const GroupedTable = ({ data, columns }) => {
     let lastLabTestTitle = null;
     const isEmpty = data?.length === 0;
-  
+
     if (isEmpty) {
       return null;
-    }    
-  
+    }
+
     return (
       <TableContainer component={Paper}>
         <Table stickyHeader>
-            
           <TableBody>
             {data?.map((row, rowIndex) => {
               const isNewSection = row.lab_test_information.title !== lastLabTestTitle;
               lastLabTestTitle = row.lab_test_information.title;
-  
+
               return (
                 <React.Fragment key={row?.id}>
-                  {isNewSection && (<>
-                    <TableRow>
-                      <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
-                        {row?.lab_test_information.title}
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                    {columns?.map((column, index) => (
-                      <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
-                        {column.name}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                  </>
+                  {isNewSection && (
+                    <>
+                      <TableRow>
+                        <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
+                          {row?.lab_test_information.title}
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        {columns?.map((column, index) => (
+                          <TableCell
+                            style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: '20%' }}
+                            key={index}
+                          >
+                            {column.name}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </>
                   )}
-                  
+
                   <TableRow>
                     {columns?.map((column, colIndex) => (
-                      <TableCell key={colIndex}>
-                        {column?.cell ? column?.cell(row) : column?.selector(row)}
-                      </TableCell>
+                      <TableCell key={colIndex}>{column?.cell ? column?.cell(row) : column?.selector(row)}</TableCell>
                     ))}
                   </TableRow>
                 </React.Fragment>
@@ -328,28 +329,28 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
         </Table>
       </TableContainer>
     );
-  };  
+  };
 
   const groupedData = tableData.reduce((acc, item) => {
     const key = item.lab_test_id;
-    
+
     if (!acc[key]) {
       acc[key] = {
         title: item.lab_test_information.title,
-        items: []
+        items: [],
       };
     }
-  
+
     acc[key].items.push(item);
-  
+
     return acc;
   }, {});
-  
+
   return (
     <>
       <Box sx={tableInputStyle}>
-          {/* <GroupedTable data={tableData} columns={tableColums} /> */}
-          {/* <StyledDataTable
+        {/* <GroupedTable data={tableData} columns={tableColums} /> */}
+        {/* <StyledDataTable
           title=""
           columns={tableColums}
           data={tableData}
@@ -362,22 +363,22 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
           pointerOnHover
         /> */}
         {Object.values(groupedData).map((group, index) => (
-        <div key={index}>
-         <HeadTitle style={{ marginTop: '10px', marginBottom: '10px' }}>{group.title}</HeadTitle>
-          <StyledDataTable
-            title=""
-            columns={tableColums}
-            data={group.items}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-          />
-        </div>
-      ))}
+          <div key={index}>
+            <HeadTitle style={{ marginTop: '10px', marginBottom: '10px' }}>{group.title}</HeadTitle>
+            <StyledDataTable
+              title=""
+              columns={tableColums}
+              data={group.items}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+            />
+          </div>
+        ))}
       </Box>
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

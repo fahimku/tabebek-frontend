@@ -306,9 +306,8 @@ const CashInvoiceSlice = createSlice({
             var whouse = i?.product_warehouse?.length > 0 ? i?.product_warehouse[0] : null;
             productArr.push({
               ...i,
-              unit_type: i?.unit_type_information,
+              // unit_type: i?.unit_type_information,
               warehouse_id: whouse,
-              quantity: i?.quantity > whouse?.product_quantity ? whouse?.product_quantity : i?.quantity,
               type: 'Product',
               stock_ledger_price: 0,
               tax: i?.vat,
@@ -339,7 +338,24 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/AppearDraftInv/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
-        state.selectedInvServices = data?.data?.services;
+        var productArr = [];
+        if (data?.data?.products?.length > 0) {
+          data?.data?.products?.forEach((i) => {
+            var whouse =
+              i?.product_warehouse?.length > 0
+                ? i?.product_warehouse?.find((j) => j?.warehouse_id === i?.warehouse_id)
+                : null;
+            productArr.push({
+              ...i,
+              // unit_type: i?.unit_type_information,
+              warehouse_id: whouse,
+              stock_ledger_price: 0,
+              tax: i?.vat,
+              vat: i?.vat_amount,
+            });
+          });
+        }
+        state.selectedInvServices = [...data?.data?.services, ...productArr];
         state.allInvServices = data?.data?.services;
       }
     },
