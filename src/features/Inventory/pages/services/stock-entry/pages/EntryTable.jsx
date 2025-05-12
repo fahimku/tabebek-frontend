@@ -516,7 +516,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     }
   };
 
-  // console.log(formik.values, 'formik');
+  console.log(formik, 'formik');
 
   return (
     <>
@@ -905,12 +905,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                             size="small"
                                             type="text"
                                             value={row?.quantity?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || ''}
-                                            onChange={(e) => {
+                                            onChange={(e) => {                                              
                                               e.target.value = e.target.value && e.target.value.replace(/[^0-9.]/g, '');
-                                              formik.setFieldValue(
-                                                `rows[${index}].quantity`,
-                                                e.target.value > 0 ? e.target.value : 1
-                                              );
+                                              formik.setFieldValue(`rows[${index}].quantity`, e.target.value);
                                               setIsDraft(true);
                                               // if (formik.values.rows[index].credit !== '') {
                                               //   formik.setFieldValue(`rows[${index}].credit`, '');
