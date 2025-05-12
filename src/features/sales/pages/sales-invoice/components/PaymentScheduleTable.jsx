@@ -47,7 +47,6 @@ const PaymentScheduleTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalD
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
 
   const [open, setOpen] = useState(false);
   const [actionIndex, setActionIndex] = useState(null);

@@ -41,7 +41,7 @@ export const getInventoryParentCategories = createAsyncThunk(
 );
 
 export const addInventoryUniteType = createAsyncThunk(
-  'inventory/addUniteType',
+  'inventory/addInventoryUniteType',
   async (body) =>
     await apiInstance
       .post(`inventory-unit-type-add`, body)
@@ -54,7 +54,7 @@ export const addInventoryUniteType = createAsyncThunk(
 );
 
 export const updateInventoryUnitType = createAsyncThunk(
-  'inventory/updateUnitType',
+  'inventory/updateInventoryUnitType',
   async ({ id, ...body }) =>
     await apiInstance
       .post(`inventory-unit-type-update/${id}`, body)

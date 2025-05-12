@@ -713,6 +713,7 @@ const CashInvoiceDetails = () => {
         if (i?.type === 'Product') {
           var convRate = Number(i?.unit_type?.number) || 0;
           var stockQty = Number(i?.quantity) * convRate;
+          console.log({ i });
           itemArr.push({
             id: '',
             // id: i?.product_id && singleServiceOrderObj?.status !== 'Amend' ? i?.id : '',
@@ -756,7 +757,7 @@ const CashInvoiceDetails = () => {
             vat_exemption: i?.vat_exemption,
             ins_credit_vat_exempt: '',
             net_amount: i?.net_amount,
-            staff_id: `${selectedItem?.staff_id?.id}` || '',
+            staff_id: i?.staff_id,
             patient_referral: i?.patient_referral,
             approval: 'No',
             approval_status: 'Not Required',
@@ -823,7 +824,7 @@ const CashInvoiceDetails = () => {
         }
       }
     });
-    return { docArr, soArr, invServiceArr };
+    return { docArr, soArr, invServiceArr, itemArr };
   };
 
   const handlePairTo = (netAmt) => {
@@ -953,7 +954,7 @@ const CashInvoiceDetails = () => {
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
-      const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
+      const { docArr, soArr, invServiceArr, itemArr } = handleSelectedInvItems(netAmt);
 
       const ledgerArr = [];
       var lgArr = SOInvData?.general_ledger?.ledger;
@@ -1125,6 +1126,7 @@ const CashInvoiceDetails = () => {
           invoice_type: invType || '',
           origin_url: `${window.location.origin}/invoice/`,
           default_warehouse_id: '',
+          service_order_product: itemArr,
           // general_ledger: {
           //   id: id ? SOInvData?.general_ledger?.id : '',
           //   uuid: id ? SOInvData?.general_ledger?.uuid : uuidv4(),
@@ -1140,9 +1142,9 @@ const CashInvoiceDetails = () => {
         },
       };
 
-      // console.log({ body, invFooterObj });
+      console.log({ body, invFooterObj });
 
-      // return;
+      return;
 
       dispatch(setInvLoading(true));
       if (id) {

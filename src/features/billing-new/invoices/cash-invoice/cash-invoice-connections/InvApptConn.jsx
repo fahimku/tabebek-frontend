@@ -7,6 +7,11 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const InvApptConn = () => {
   const dispatch = useDispatch();
@@ -21,6 +26,20 @@ const InvApptConn = () => {
     const [openDelete, setOpenDelete] = useState(false);
     const [isConfirm, setIsConfirm] = useState(false);
     var cDate = item?.appt_information?.appointment_date;
+
+    const handleViewAppt = () => {
+      dispatch(setApptModal(true));
+      dispatch(handleAptFrom('apptList'));
+      dispatch(
+        handleCalSlot({
+          check: 'event',
+          sObj: {
+            ...item,
+            id: item?.appt_information?.id,
+          },
+        })
+      );
+    };
 
     useEffect(() => {
       if (isConfirm) {
@@ -47,7 +66,7 @@ const InvApptConn = () => {
 
     return (
       <>
-        <Box sx={connectionListStyle}>
+        <Box sx={connectionListStyle} className="styledLink" onClick={() => handleViewAppt()}>
           <Typography>{`${secString || ''}, Created at: ${cDate ? moment(cDate).format('DD-MM-YYYY') : ''} .`}</Typography>
           {/* <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {` Do you want to unlink ?`}

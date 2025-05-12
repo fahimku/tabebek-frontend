@@ -47,8 +47,6 @@ const AdvancesTable = ({ formik, isAdd, isDraft, setIsDraft }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
-
   const [open, setOpen] = useState(false);
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);

@@ -14,7 +14,7 @@ const InventoryUnitTypesSlice = createSlice({
     },
   },
   extraReducers: {
-    ['inventory/addUniteType/fulfilled']: (state, { payload: { data, status } }) => {
+    ['inventory/addInventoryUniteType/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
@@ -24,11 +24,11 @@ const InventoryUnitTypesSlice = createSlice({
         state.globalInventoryUnitType = data.data;
       }
     },
-    ['inventory/updateUnitType/fulfilled']: (state, action) => {
+    ['inventory/updateInventoryUnitType/fulfilled']: (state, action) => {
       if (action.payload.status === 200) {
         toast.success(action.payload.data?.message);
-        state.inventoryUnitTypes = state?.inventoryUnitTypes.map((val) =>
-          val.id === action.meta.arg.id ? action.meta.arg : val
+        state.inventoryUnitTypes = state?.inventoryUnitTypes?.map((val) =>
+          val?.id === action?.meta?.arg?.id ? action?.meta?.arg : val
         );
       }
     },

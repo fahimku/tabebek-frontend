@@ -27,7 +27,10 @@ const SOApptConn = () => {
       dispatch(
         handleCalSlot({
           check: 'event',
-          sObj: item,
+          sObj: {
+            ...item,
+            id: item?.appt_information?.id,
+          },
         })
       );
     };
@@ -100,7 +103,7 @@ const SOApptConn = () => {
                 return (
                   <ListItem>
                     <UlDot />
-                    <ListItemText primary={<InvText item={item} />} /> 
+                    <ListItemText primary={<InvText item={item} />} />
                   </ListItem>
                 );
               })}

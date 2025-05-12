@@ -18,10 +18,10 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
 
   const validationSchema = Yup.object({
     unit_type: Yup.string().required('English Unite Type is required'),
-    unit_type_arabic: Yup.string().required('Arabic Unite Type is required'),
+    unit_type_arabic: Yup.string(),
     unit_kind: Yup.mixed().required('Unit Kind is required'),
     representation: Yup.string().required('English Unite Type is required'),
-    representation_arabic: Yup.string().required('English Unite Type is required'),
+    representation_arabic: Yup.string(),
   });
 
   const formik = useFormik({
@@ -99,7 +99,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
             <TextField
               focused
               size="small"
-              label="Arabic Unit Type"
+              label="Other Unit Type"
               variant="outlined"
               fullWidth
               name="unit_type_arabic"
@@ -128,7 +128,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               focused
               size="small"
               error={formik.touched.representation_arabic && Boolean(formik.errors.representation_arabic)}
-              label="Arabic Representation"
+              label="Other Representation"
               variant="outlined"
               fullWidth
               name="representation_arabic"

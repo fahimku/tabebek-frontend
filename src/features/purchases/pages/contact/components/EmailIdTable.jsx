@@ -51,8 +51,6 @@ const EmailIdTable = ({ formik, setIsDraft }) => {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
-
   const [open, setOpen] = useState(false);
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
