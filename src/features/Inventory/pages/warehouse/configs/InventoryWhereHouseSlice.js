@@ -6,7 +6,7 @@ const InventoryWhereHouseSlice = createSlice({
   initialState: {
     warehouseList: [],
     activityLogs: [],
-    wareHouseBusinessUnit:[],
+    wareHouseBusinessUnit: [],
     globalInventoryUnitType: [],
     singleRecord: {},
   },
@@ -16,8 +16,8 @@ const InventoryWhereHouseSlice = createSlice({
     },
     handleWarehouseActivityLogs: (state, { payload }) => {
       const arr = [...state.activityLogs];
-      if (payload?.check === "addUpdate") {
-        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }]
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
         state.activityLogs = addOrReplace(arr, payload);
       } else {
         state.activityLogs = [];
@@ -25,7 +25,7 @@ const InventoryWhereHouseSlice = createSlice({
     },
     clearActivityLogs: (state, { payload }) => {
       state.activityLogs = [];
-    }
+    },
   },
   extraReducers: {
     ['inventory/addWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
@@ -48,15 +48,6 @@ const InventoryWhereHouseSlice = createSlice({
         state.warehouseList = data.data;
       }
     },
-    ['inventory/updateUnitType/fulfilled']: (state, action) => {
-      if (action.payload.status === 200) {
-        toast.success(action.payload.data?.message);
-        state.inventoryUnitTypes = state?.inventoryUnitTypes.map((val) =>
-          val.id === action.meta.arg.id ? action.meta.arg : val
-        );
-      }
-    },
-
     ['inventory/updateWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
@@ -66,7 +57,7 @@ const InventoryWhereHouseSlice = createSlice({
       if (status === 200) {
         state.singleRecord = data?.data;
       }
-    }
+    },
   },
 });
 

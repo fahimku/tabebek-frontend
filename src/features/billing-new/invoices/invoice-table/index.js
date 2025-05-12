@@ -15,13 +15,14 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { GetMultipleInvoices } from '../config/InvoiceApi';
+import { GetMultipleInvoices, MultiInvSubmitToZatca } from '../config/InvoiceApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
 import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
+import { toast } from 'react-toastify';
 
 export const ZatcaStatus = ({ status, zatca_status }) => {
   var str = zatca_status;
@@ -398,7 +399,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('Zatca status'),
       sortable: false,
       omit: false,
-      // minWidth: '10rem',
+      minWidth: '10rem',
+      wrap: true,
       cell: (row) => <ZatcaStatus status={row?.zatca_status_info} zatca_status={row?.zatca_information} />,
       selector: (row) => row?.invoice_status,
     },
@@ -406,7 +408,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('Verified status'),
       sortable: false,
       omit: false,
-      // minWidth: '10rem',
+      minWidth: '10rem',
+      wrap: true,
       cell: (row) => (
         <VerifiedStatus
           status={row?.verify_status ? 'Verified' : 'Unverified'}
@@ -427,6 +430,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: t('status'),
       sortable: false,
       omit: false,
+      wrap: true,
       cell: (row) => (
         <Box display="flex" alignItems="center">
           <Box>
@@ -473,6 +477,31 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
   };
 
   const contextActions = React.useMemo(() => {
+    const handleMultiSubmitToZatca = () => {
+      var findOne = selectedRows?.find((i) => i?.section !== 'Invoice' && i?.invoice_status !== 'Draft');
+      if (findOne?.id) toast.warn('Please select only Approved invoices.');
+      else {
+        var arr = [];
+        selectedRows?.map((i) => {
+          if (i?.zatca_status_info !== 'Success' && i?.zatca_status_info !== 'Warning') arr.push(i?.id);
+        });
+        if (arr?.length > 0 && arr?.length <= 10) {
+          const body = {
+            invoice_allid: arr?.toString(),
+          };
+          dispatch(MultiInvSubmitToZatca(body))
+            .unwrap()
+            .then(({ data }) => {
+              setToggleClearRows(!toggledClearRows);
+            });
+        } else if (arr?.length > 10) {
+          toast.warn('Submit only 10 invoices at a time.');
+        } else {
+          toast.warn('All Invoices already submitted to ZATCA.');
+        }
+      }
+    };
+
     const handlePrintAppt = () => {
       dispatch(
         GetMultipleInvoices({
@@ -491,9 +520,13 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     return (
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'flex-end' }}>
-          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
-            {t('print_all')}
-          </MuiSubmitBtn>
+          <MuiSubmitBtn
+            type="button"
+            text={t('Submit to ZATCA')}
+            variant="outlined"
+            onClick={() => handleMultiSubmitToZatca()}
+          />
+          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()} />
         </Box>
       </>
     );

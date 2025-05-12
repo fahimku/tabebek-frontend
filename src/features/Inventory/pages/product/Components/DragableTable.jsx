@@ -124,21 +124,24 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
 
   return (
     <>
-      <form style={{ marginTop: '1rem' }}>
+      <form sx={{ marginTop: '1rem' }}>
         <Paper sx={accountTableStyle}>
           <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>{t('No')}</TableCell>
-                  <TableCell style={{ width: '31.25rem', padding: '0' }}>{t('unit_of')}</TableCell>
-                  <TableCell style={{ width: '6.25rem', padding: '0' }}>{t('number')}</TableCell>
-                  <TableCell style={{ width: '18.75rem', padding: '0' }}>{t('Of Unit')}</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('Of unit_purchase_price')}</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('purchase_price_includes_vat')}</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('unit_selling_price')}</TableCell>
-                  <TableCell style={{ width: '15.625rem', padding: '0' }}>{t('selling_price_includes_vat')}</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('barcode')}</TableCell>
+                  <TableCell align="center">{t('#')}</TableCell>
+                  <TableCell width="4rem">{t('1 unit of')}</TableCell>
+                  <TableCell width=".7rem" align="center">
+                    {t('=')}
+                  </TableCell>
+                  <TableCell width="6.25rem">{t('Number')}</TableCell>
+                  <TableCell width="18.75rem">{t('Of Unit')}</TableCell>
+                  <TableCell width="12.5rem">{t('unit_purchase_price')}</TableCell>
+                  <TableCell width="12.5rem">{t('purchase_price_includes_vat')}</TableCell>
+                  <TableCell width="12.5rem">{t('unit_selling_price')}</TableCell>
+                  <TableCell width="15.625rem">{t('selling_price_includes_vat')}</TableCell>
+                  <TableCell width="12.5rem">{t('barcode')}</TableCell>
                   <TableCell align="center" width={20}>
                     <IconButton
                       onClick={() => {
@@ -159,7 +162,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                         formik.values.rows &&
                         formik.values.rows.length > 0 &&
                         formik.values.rows.map((row, index) => (
-                          <Draggable key={index} draggableId={index.toString()} index={index}>
+                          <Draggable key={index} draggableId={index?.toString()} index={index}>
                             {(provided) => (
                               <TableRow
                                 key={index}
@@ -167,14 +170,18 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 {...provided.dragHandleProps}
+                                sx={{
+                                  '.MuiTableCell-root': {
+                                    padding: '0 16px !important',
+                                  },
+                                }}
                               >
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     border: '0.0625rem solid rgb(231, 231, 231)',
-                                    padding: '0',
+                                    fontWeight: 'bold',
                                   }}
                                   width={80}
-                                  sx={{ fontWeight: 'bold' }}
                                   align="center"
                                 >
                                   <Box
@@ -203,9 +210,8 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
-                                    width: '600px',
-                                    padding: '.25rem .25rem 0 .25rem',
+                                  sx={{
+                                    width: '200px',
                                     outline:
                                       formik.touched.rows?.[index]?.unit_of &&
                                       Boolean(formik.errors.rows?.[index]?.unit_of)
@@ -262,9 +268,19 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
+                                  sx={{
+                                    border: '0.0625rem solid rgb(231, 231, 231)',
+                                    fontWeight: 'bold',
+                                  }}
+                                  width={10}
+                                  align="center"
+                                >
+                                  =
+                                </TableCell>
+
+                                <TableCell
+                                  sx={{
                                     width: '6.25rem',
-                                    padding: '.25em',
                                     outline:
                                       formik.touched.rows?.[index]?.number &&
                                       Boolean(formik.errors.rows?.[index]?.number)
@@ -312,13 +328,10 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  width={'18.75rem'}
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    padding: '.25em',
                                     outline: `0.0625rem solid rgb(231, 231, 231)`,
                                   }}
-                                  textAlign={'center'}
                                 >
                                   <Box p={1}>
                                     {unitType
@@ -328,9 +341,8 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    padding: '.25em',
                                     outline:
                                       formik.touched.rows?.[index]?.unit_purchase_price &&
                                       Boolean(formik.errors.rows?.[index]?.unit_purchase_price)
@@ -377,13 +389,9 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    paddingRight: '0 !important',
-                                    padding: '.25rem',
-                                    marginRight: '0 !important',
                                     outline: `0.0625rem solid rgb(231, 231, 231)`,
-                                    textAlign: 'center',
                                   }}
                                 >
                                   <FormControlLabel
@@ -421,9 +429,8 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   />
                                 </TableCell>
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    padding: '.25rem .25rem 0 .25rem',
                                     outline:
                                       formik.touched.rows?.[index]?.unit_selling_price &&
                                       Boolean(formik.errors.rows?.[index]?.unit_selling_price)
@@ -475,11 +482,9 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    padding: '.25rem .25rem 0 .25rem',
                                     border: '0.0625rem solid rgb(231, 231, 231)',
-                                    textAlign: 'center',
                                   }}
                                 >
                                   <FormControlLabel
@@ -502,9 +507,8 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 </TableCell>
 
                                 <TableCell
-                                  style={{
+                                  sx={{
                                     width: '12.5rem',
-                                    padding: '.25rem .25rem 0 .25rem',
                                     outline:
                                       formik.touched.rows?.[index]?.barcode &&
                                       Boolean(formik.errors.rows?.[index]?.barcode)
@@ -533,7 +537,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
 
                                 <TableCell
                                   align="center"
-                                  style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
+                                  sx={{ border: '0.0625rem solid rgb(231, 231, 231)', padding: '0 16px' }}
                                   width={20}
                                 >
                                   <IconButton onClick={() => handleRemoveRow(index)}>

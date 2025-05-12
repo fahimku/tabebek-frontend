@@ -181,6 +181,18 @@ export const GetMultipleInvoices = createAsyncThunk('invoice/GetMultipleInvoices
   return result;
 });
 
+export const MultiInvSubmitToZatca = createAsyncThunk('invoice/MultiInvSubmitToZatca', async (body) => {
+  let result = await AsyncInstance.post(`zatca-invoice-multisubmit`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const InvoiceDateTime = createAsyncThunk('invoice/InvoiceDateTime', async (body) => {
   let result = await apiInstance
     .post(`inv-date-time/${body?.invoice_id}`, body?.obj)
