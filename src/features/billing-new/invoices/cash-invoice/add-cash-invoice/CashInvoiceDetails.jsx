@@ -43,6 +43,7 @@ import { t } from 'i18next';
 import InvCreditFooter from './InvCreditFooter';
 import InsuranceInvFooter from './InsuranceInvFooter';
 import InvInfoModal from 'src/features/billing-new/components/InvInfoModal';
+import QtyCheckModal from 'src/features/billing-new/components/QtyCheckModal';
 import { v4 as uuidv4 } from 'uuid';
 import InvoiceGeneralEntryCollapse from '../invoice-general-entry/InvoiceGeneralEntryCollapse';
 import PaymentGeneralEntryCollapse from 'src/features/billing-new/payments/components/payment-general-entry/PaymentGeneralEntryCollapse';
@@ -54,7 +55,6 @@ const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
-  const reactQuillRef = useRef(null);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -104,6 +104,8 @@ const CashInvoiceDetails = () => {
     status: false,
     type: 2,
   });
+  const [openQtyBox, setOpenQtyBox] = useState(false);
+  const [qtyBoxData, setQtyBoxData] = useState([]);
 
   const processLedgerEntries = (ledgerArr) => {
     const ledgerEntries = [];
@@ -696,6 +698,7 @@ const CashInvoiceDetails = () => {
     var docArr = [];
     var invServiceArr = [];
     var itemArr = [];
+    var WHqty = [];
     selectedInvServices?.map((i) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
       const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
@@ -711,12 +714,11 @@ const CashInvoiceDetails = () => {
 
       if (i?.service_order_id) {
         if (i?.type === 'Product') {
-          var convRate = Number(i?.unit_type?.number) || 0;
+          var convRate = Number(i?.conversion) || 0;
           var stockQty = Number(i?.quantity) * convRate;
-          console.log({ i });
+          if (i?.quantity > i?.warehouse_id?.product_quantity) WHqty?.push(i);
           itemArr.push({
-            id: '',
-            // id: i?.product_id && singleServiceOrderObj?.status !== 'Amend' ? i?.id : '',
+            id: i?.product_id ? i?.id : '',
             service_order_id: i?.service_order_id,
             warehouse_id: i?.warehouse_id?.warehouse_id,
             so_product_id: i?.id,
@@ -733,7 +735,7 @@ const CashInvoiceDetails = () => {
             valuation_method: i?.valuation_method,
             barcode: i?.barcode,
             category_id: i?.category_id,
-            unit_type_id: i?.unit_type?.unit_type_id,
+            unit_type_id: i?.unit_type_id,
             tax_id: i?.tax_id,
             price: i?.price,
             quantity: i?.quantity,
@@ -752,7 +754,7 @@ const CashInvoiceDetails = () => {
             credit_insurance_vat: 0,
             credit_insurance_vat_exempt: 0,
             net_credit_insurance_share: 0,
-            vat: i?.tax_information?.precentage,
+            vat: i?.tax || i?.tax_information?.precentage,
             vat_amount: i?.vat,
             vat_exemption: i?.vat_exemption,
             ins_credit_vat_exempt: '',
@@ -824,7 +826,7 @@ const CashInvoiceDetails = () => {
         }
       }
     });
-    return { docArr, soArr, invServiceArr, itemArr };
+    return { docArr, soArr, invServiceArr, itemArr, WHqty };
   };
 
   const handlePairTo = (netAmt) => {
@@ -954,7 +956,13 @@ const CashInvoiceDetails = () => {
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
-      const { docArr, soArr, invServiceArr, itemArr } = handleSelectedInvItems(netAmt);
+      const { docArr, soArr, invServiceArr, itemArr, WHqty } = handleSelectedInvItems(netAmt);
+
+      if (WHqty?.length > 0) {
+        setQtyBoxData(WHqty);
+        setOpenQtyBox(true);
+        return;
+      }
 
       const ledgerArr = [];
       var lgArr = SOInvData?.general_ledger?.ledger;
@@ -1344,11 +1352,11 @@ const CashInvoiceDetails = () => {
         )}
         <Grid item xs={12}>
           <TermsAndConditionsDropdown
-            ref={reactQuillRef}
+            readOnly={viewOnly}
             inputValue={watch('term_conditions')}
             handleChange={(val) => {
-              dispatch(handleCashInvoiceStatus(true));
               setValue('term_conditions', val);
+              dispatch(handleCashInvoiceStatus(true));
             }}
           />
         </Grid>
@@ -1377,6 +1385,12 @@ const CashInvoiceDetails = () => {
         }
         data={infoData}
         title="Below information changed in patient file:"
+      />
+      <QtyCheckModal
+        open={openQtyBox}
+        close={() => setOpenQtyBox(false)}
+        data={qtyBoxData}
+        title="Insufficient Stock"
       />
     </>
   );

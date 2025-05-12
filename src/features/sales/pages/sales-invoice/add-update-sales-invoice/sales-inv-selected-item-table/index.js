@@ -130,14 +130,6 @@ const SalesSelectedItemsTable = ({ tableData }) => {
             />
           </TableInputWrapper>
         ),
-      // conditionalCellStyles: [
-      //   {
-      //     when: (row) => row?.english_description && !viewOnly,
-      //     style: {
-      //       padding: '0',
-      //     },
-      //   },
-      // ],
       selector: (row) => row?.english_description || '',
     },
     {

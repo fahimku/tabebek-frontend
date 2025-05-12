@@ -75,7 +75,6 @@ export const prepareDataWithGroupTitlesAndSummary = (generalLedger) => {
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
-    const reactQuillRef = useRef(null);
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
@@ -832,11 +831,11 @@ const AddUpdateServiceOrderPayment = () => {
           </Grid>
           <Grid item xs={12}>
             <TermsAndConditionsDropdown
-              ref={reactQuillRef}
+              readOnly={viewOnly}
               inputValue={watch('term_conditions')}
               handleChange={(val) => {
-                dispatch(handleSOPaymentStatus(true));
                 setValue('term_conditions', val);
+                dispatch(handleSOPaymentStatus(true));
               }}
             />
           </Grid>

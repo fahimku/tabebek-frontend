@@ -128,6 +128,7 @@ const CreditNoteAssignedItemTable = ({ setValue, watch, viewOnly }) => {
       name: viewOnly ? t('Qty.') : t('Refund Qty.'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => row?.quantity || 0,
       cell: (row, index) =>
         viewOnly || is_so_return ? (
@@ -142,14 +143,6 @@ const CreditNoteAssignedItemTable = ({ setValue, watch, viewOnly }) => {
             />
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly && !is_so_return,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: t('gross_amt'),

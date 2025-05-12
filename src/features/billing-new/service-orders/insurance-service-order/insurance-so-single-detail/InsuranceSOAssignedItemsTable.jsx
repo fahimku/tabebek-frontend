@@ -178,6 +178,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
         viewOnly ? (
@@ -212,15 +213,6 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
             </Box>
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',
@@ -578,6 +570,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
       name: 'Qty',
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => row?.quantity || 0,
       cell: (row, index) =>
         viewOnly ? (
@@ -592,14 +585,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
             />
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.quantity && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
     },
     {
       name: 'Gross',
@@ -611,6 +596,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
+      minWidth: '12rem',
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
         viewOnly ? (
@@ -647,15 +633,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
             )}
           </TableInputWrapper>
         ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
     },
     {
       name: 'VAT(%)',

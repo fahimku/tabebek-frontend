@@ -34,7 +34,6 @@ const InsuranceSODetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
-  const reactQuillRef = useRef(true);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -343,17 +342,11 @@ const InsuranceSODetails = () => {
         )} */}
         <Grid item xs={12} mt={2}>
           <TermsAndConditionsDropdown
-            ref={reactQuillRef}
             inputValue={watch('term_conditions')}
             readOnly={viewOnly}
             handleChange={(val) => {
-              console.log(reactQuillRef.current);
-              if (reactQuillRef.current) {
-                reactQuillRef.current = false;
-                return;
-              }
-              dispatch(handleServiceOrderStatus(true));
               setValue('term_conditions', val);
+              dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>
