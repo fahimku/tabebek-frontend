@@ -24,6 +24,7 @@ const CashInvoiceSlice = createSlice({
     invCustomers: [],
     invLedger: [],
     invBranchWarehouseList: [],
+    productValutionObj: null,
   },
   reducers: {
     emptyInvLogs: (state, { payload }) => {
@@ -113,6 +114,22 @@ const CashInvoiceSlice = createSlice({
           Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
         arr[payload.index].discount = (discPercent * 100).toFixed(6);
 
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'invWarehouse') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr[payload?.index].warehouse_id = payload?.value;
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'updateListWarehouse') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr?.map((item, index) => {
+          const findone = item?.product_warehouse?.find((i) => i?.warehouse_id == payload?.value?.id);
+          arr[index].warehouse_id = findone;
+          if (arr[index].quantity > findone?.product_quantity) arr[index].quantity = findone?.product_quantity;
+        });
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'stockLPrice') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr[payload?.index].stock_ledger_price = payload?.value;
         state.selectedInvServices = arr;
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
@@ -286,11 +303,14 @@ const CashInvoiceSlice = createSlice({
         var productArr = [];
         if (data?.data?.products?.length > 0) {
           data?.data?.products?.forEach((i) => {
+            var whouse = i?.product_warehouse?.length > 0 ? i?.product_warehouse[0] : null;
             productArr.push({
               ...i,
               unit_type: i?.unit_type_information,
-              warehouse_id: i?.product_warehouse?.length > 0 ? i?.product_warehouse[0] : null,
+              warehouse_id: whouse,
+              quantity: i?.quantity > whouse?.product_quantity ? whouse?.product_quantity : i?.quantity,
               type: 'Product',
+              stock_ledger_price: 0,
               tax: i?.vat,
               vat: i?.vat_amount,
             });
@@ -387,6 +407,11 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/GetInvBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.invBranchWarehouseList = data?.data;
+      }
+    },
+    ['cashInvoice/GetProductValutionMethod/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.productValutionObj = data?.data;
       }
     },
   },

@@ -218,3 +218,15 @@ export const GetInvBranchWarehouse = createAsyncThunk('cashInvoice/GetInvBranchW
 
   return result;
 });
+
+export const GetProductValutionMethod = createAsyncThunk('cashInvoice/GetProductValutionMethod', async (body) => {
+  let result = await AsyncInstance.post(`product-valuation-method`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

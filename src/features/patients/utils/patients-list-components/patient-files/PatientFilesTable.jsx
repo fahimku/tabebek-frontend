@@ -75,6 +75,8 @@ const PatientFilesTable = ({
         navigate(`update/${row?.id}`);
       }
     };
+    var str1 = `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
+    var str2 = `${row?.patient_mrn} - ${row?.full_name || ''}`;
     const name = (
       <Typography
         component="p"
@@ -88,13 +90,8 @@ const PatientFilesTable = ({
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`}
-        >
-          <span>{`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${
-            row?.family_name || ''
-          }`}</span>
+        <Tooltip placement="left" title={row?.full_name ? str2 : str1}>
+          <span>{row?.full_name ? str2 : str1}</span>
         </Tooltip>
       </Typography>
     );

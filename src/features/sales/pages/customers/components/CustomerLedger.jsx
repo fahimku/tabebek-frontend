@@ -1,27 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { t } from 'i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Box, Grid } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { GetCustomerLedger } from '../config/CustomerApi';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
-import {
-  // CustomerLFilters,
-  CustomerLTable,
-} from '../customer-ledger-table';
+import { CustomerLFilters, CustomerLTable } from '../customer-ledger-table';
 import { useForm } from 'react-hook-form';
 import { handleCLedgerFilters } from '../config/CustomerSlice';
 
 const CustomerLedger = () => {
   const dispatch = useDispatch();
   const fetchData = useRef(false);
+  const { id } = useParams();
   const { state } = useLocation();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { CLFilters } = useSelector((state) => state.JournalLedgerSlice);
-  const { customerLedgerList } = useSelector((state) => state.CustomerSlice);
+  const { CLFilters, customerLedgerList } = useSelector((state) => state.CustomerSlice);
 
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
@@ -52,17 +48,17 @@ const CustomerLedger = () => {
     setLoading(true);
     dispatch(handleCLedgerFilters(data));
     const body = {
+      business_unit_id: data?.business_unit_id?.id ? [data?.business_unit_id?.id] : '',
       start_date: data?.start_date ? moment(data?.start_date).format('DD-MM-YYYY') : '',
       end_date: data?.end_date ? moment(data?.end_date).format('DD-MM-YYYY') : '',
       patient_id: '',
       account_id: '',
-      transaction_number: '',
-      party_type: '',
-      party_id: '',
-      business_unit_id: data?.business_unit_id?.id ? [data?.business_unit_id?.id] : '',
+      transaction_number: data?.transaction_number || '',
+      party_type: 'Customer',
+      party_id: id,
       status: data?.status === 'All' ? '' : data?.status,
       start_point: 0,
-      limit: 30,
+      limit: 100000000000,
     };
     dispatch(GetCustomerLedger(body))
       .unwrap()
@@ -91,27 +87,25 @@ const CustomerLedger = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <Grid container spacing={2}>
-          {isShow && (
-            <Grid item xs={12}>
-              <Grid
-                container
-                spacing={2}
-                component="form"
-                marginTop
-                noValidate
-                onSubmit={handleSubmit((data) => handleCLFilters(data))}
-              >
-                {/* <CustomerLFilters control={control} watch={watch} setValue={setValue} /> */}
-              </Grid>
-            </Grid>
-          )}
+      <Grid container spacing={2}>
+        {isShow && (
           <Grid item xs={12}>
-            <CustomerLTable tableData={customerLedgerList} loading={loading} />
+            <Grid
+              container
+              spacing={2}
+              component="form"
+              marginTop
+              noValidate
+              onSubmit={handleSubmit((data) => handleCLFilters(data))}
+            >
+              <CustomerLFilters control={control} watch={watch} setValue={setValue} />
+            </Grid>
           </Grid>
+        )}
+        <Grid item xs={12}>
+          <CustomerLTable tableData={customerLedgerList} loading={loading} />
         </Grid>
-      </Box>
+      </Grid>
     </>
   );
 };

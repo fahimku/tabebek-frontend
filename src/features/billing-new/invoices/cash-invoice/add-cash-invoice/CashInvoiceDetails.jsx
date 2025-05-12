@@ -75,6 +75,7 @@ const CashInvoiceDetails = () => {
       comment: '',
       term_conditions: '',
       cost_center_id: '',
+      default_warehouse_id: '',
       receipt_amount: 0,
       advance_amount: 0,
     },
@@ -694,6 +695,7 @@ const CashInvoiceDetails = () => {
     var soArr = [];
     var docArr = [];
     var invServiceArr = [];
+    var itemArr = [];
     selectedInvServices?.map((i) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
       const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
@@ -708,17 +710,74 @@ const CashInvoiceDetails = () => {
       }
 
       if (i?.service_order_id) {
-        soArr.push({
-          ...i,
-          delivery_note_id: i?.delivery_note_id || '',
-          patient_share: i?.patient_share || 0,
-          patient_vat_amount: i?.patient_vat_amount || 0,
-          net_patient_share: i?.net_patient_share || 0,
-          credit_insurance_share: i?.credit_insurance_share || 0,
-          ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
-          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
-          net_ins_credit_share: i?.net_ins_credit_share || 0,
-        });
+        if (i?.type === 'Product') {
+          var convRate = Number(i?.unit_type?.number) || 0;
+          var stockQty = Number(i?.quantity) * convRate;
+          itemArr.push({
+            id: '',
+            // id: i?.product_id && singleServiceOrderObj?.status !== 'Amend' ? i?.id : '',
+            service_order_id: i?.service_order_id,
+            warehouse_id: i?.warehouse_id?.warehouse_id,
+            so_product_id: i?.id,
+            product_id: i?.product_id ? i?.product_id : i?.id,
+            patient_referral_id: i?.patient_referral_id,
+            approval_id: i?.approval_id,
+            code: i?.code,
+            product_sku: i?.product_sku,
+            product_name: i?.product_name,
+            other_name: i?.other_name,
+            generic_name: i?.generic_name,
+            description: i?.description,
+            sfda_code: i?.sfda_code,
+            valuation_method: i?.valuation_method,
+            barcode: i?.barcode,
+            category_id: i?.category_id,
+            unit_type_id: i?.unit_type?.unit_type_id,
+            tax_id: i?.tax_id,
+            price: i?.price,
+            quantity: i?.quantity,
+            conversion: convRate,
+            stock_quantity: stockQty,
+            gross_amount: i?.gross_amount,
+            discount: i?.discount,
+            discount_amount: i?.discount_amount,
+            discount_type: i?.discount_type || '%',
+            before_vat: i?.before_vat,
+            patient_share: 0,
+            patient_vat: 0,
+            patient_vat_exempt: 0,
+            net_patient_share: 0,
+            credit_insurance_share: 0,
+            credit_insurance_vat: 0,
+            credit_insurance_vat_exempt: 0,
+            net_credit_insurance_share: 0,
+            vat: i?.tax_information?.precentage,
+            vat_amount: i?.vat,
+            vat_exemption: i?.vat_exemption,
+            ins_credit_vat_exempt: '',
+            net_amount: i?.net_amount,
+            staff_id: `${selectedItem?.staff_id?.id}` || '',
+            patient_referral: i?.patient_referral,
+            approval: 'No',
+            approval_status: 'Not Required',
+            lab_status: 'Not Required',
+            bill_type: 'Cash',
+            type: 'Product',
+            delivery_note_id: '',
+          });
+        } else {
+          soArr.push({
+            ...i,
+            delivery_note_id: i?.delivery_note_id || '',
+            patient_share: i?.patient_share || 0,
+            patient_vat_amount: i?.patient_vat_amount || 0,
+            net_patient_share: i?.net_patient_share || 0,
+            credit_insurance_share: i?.credit_insurance_share || 0,
+            ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
+            ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
+            net_ins_credit_share: i?.net_ins_credit_share || 0,
+          });
+        }
       } else {
         if (i?.service_type === 'Service') {
           invServiceArr.push({

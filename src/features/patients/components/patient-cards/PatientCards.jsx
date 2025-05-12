@@ -16,7 +16,7 @@ const PatientCards = () => {
   const { patientInformationSummary } = useSelector((state) => state.PatientSlice);
   useEffect(() => {
     dispatch(GetPatientInformationSummary());
-  }, [])
+  }, []);
   const userCardList = [
     {
       title: 'All Patients',

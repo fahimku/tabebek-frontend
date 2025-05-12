@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { t } from 'i18next';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { Box } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 const CustomerLTable = ({ tableData, loading }) => {
   console.log({ tableData });
@@ -20,12 +21,18 @@ const CustomerLTable = ({ tableData, loading }) => {
     if (row?.voucher_type === 'Receipt') {
       if (vInfo?.code) str = `REC - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Payment') {
+      if (vInfo?.code) str = `REC - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
     } else if (row?.voucher_type === 'Invoice') {
       if (vInfo?.performa_number) str = `PRO - ${vInfo?.performa_number}`;
       else if (vInfo?.code) str = `INV - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
     } else if (row?.voucher_type === 'Journal Entry') {
       if (vInfo?.code) str = `JE - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Inventory Stock Entry') {
+      if (vInfo?.code) str = `SE - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
     } else {
       str = '';
@@ -35,34 +42,57 @@ const CustomerLTable = ({ tableData, loading }) => {
 
   const tableColums = [
     {
-      name: t('code'),
+      name: t('Type'),
       sortable: false,
       omit: false,
       wrap: true,
       minWidth: '20rem',
-      cell: (row) => voucherName(row),
+      cell: (row) => (row?.total ? <b>{row?.total}</b> : voucherName(row)),
+    },
+    {
+      name: t('Journal'),
+      sortable: false,
+      omit: false,
+      wrap: true,
+      maxWidth: '100px',
+      cell: (row) => row?.transaction_id || '',
+    },
+    {
+      name: t('Account'),
+      sortable: false,
+      omit: false,
+      wrap: true,
+      cell: (row) => {
+        var nameValue = row?.account_code
+          ? `${row?.account_code || ''} - ${row?.account_name || ''} (${row?.account_other_name || ''})`
+          : '';
+        return <CustomTableCell value={nameValue} />;
+      },
     },
     {
       name: t('Date'),
       sortable: false,
       omit: false,
+      wrap: true,
+      maxWidth: '130px',
       cell: (row) => (
         <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
       ),
       selector: (row) => (row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''),
     },
-    {
-      name: t('desc'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.description || ''} />,
-      selector: (row) => row?.description || '',
-    },
+    // {
+    //   name: t('desc'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.description || ''} />,
+    //   selector: (row) => row?.description || '',
+    // },
     {
       name: t('Party'),
       sortable: false,
       omit: false,
       wrap: true,
+      maxWidth: '130px',
       cell: (row) => row?.party_type_information?.name || '',
       selector: (row) => row?.party_type_information?.name || '',
     },
@@ -70,6 +100,8 @@ const CustomerLTable = ({ tableData, loading }) => {
       name: t('Currency'),
       sortable: false,
       omit: false,
+      wrap: true,
+      maxWidth: '130px',
       cell: (row) => '',
       selector: (row) => '',
     },
@@ -77,19 +109,28 @@ const CustomerLTable = ({ tableData, loading }) => {
       name: t('Debit'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.debit) || 0,
+      wrap: true,
+      maxWidth: '130px',
+      selector: (row) => (row?.total ? <b>{fNumber(row?.debit)}</b> : fNumber(row?.debit) || 0),
     },
     {
       name: t('Credit'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.credit) || 0,
+      wrap: true,
+      maxWidth: '130px',
+      selector: (row) => (row?.total ? <b>{fNumber(row?.credit)}</b> : fNumber(row?.credit) || 0),
     },
     {
       name: t('Balance'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(Number(row?.debit || 0) - Number(row?.credit || 0)) || 0,
+      wrap: true,
+      maxWidth: '130px',
+      selector: (row) => {
+        var balance = fNumber(Number(row?.debit || 0) - Number(row?.credit || 0)) || 0;
+        return row?.total ? <b>{fNumber(balance)}</b> : balance;
+      },
     },
     // {
     //   name: t('Patient'),
@@ -148,18 +189,17 @@ const CustomerLTable = ({ tableData, loading }) => {
     //   selector: (row) => row?.status || '-',
     // },
     {
-      name: '',
-      // (
-      //   <>
-      //     <IconButton
-      //       onClick={() => {
-      //         setOpen(!open);
-      //       }}
-      //     >
-      //       <SettingsIcon />
-      //     </IconButton>
-      //   </>
-      // ),
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       omit: false,
       allowOverflow: true,
       button: true,
@@ -174,32 +214,63 @@ const CustomerLTable = ({ tableData, loading }) => {
   };
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
-
   return (
     <>
-      <Box
-        sx={{
-          backgroundColor: 'rgb(244, 246, 248)',
-          borderBottom: '1px solid #eee',
-        }}
-      >
+      {/* <div style={{ position: 'relative', height: '70vh', display: 'flex', flexDirection: 'column' }}> */}
+      <StyledDataTable
+        columns={visibleColumns}
+        data={tableData || []}
+        progressPending={loading}
+        progressComponent={<LinearIndeterminate />}
+        direction="auto"
+        responsive
+        dense
+        fixedHeaderScrollHeight="70vh"
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+      />
+      {/* {tableData?.length > 0 && (
         <StyledDataTable
           columns={visibleColumns}
-          data={tableData || []}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          direction="auto"
+          data={[tableData[tableData?.length - 1]] || []}
           responsive
+          dense
+          noHeader
+          noTableHead
+          customStyles={{
+            expanderCell: {
+              style: {
+                visibility: 'hidden',
+              },
+            },
+          }}
         />
-        <DataTableSettingModal
-          open={open}
-          close={() => setOpen(false)}
-          tableColums={tableColums}
-          omittedColumns={omittedColumns}
-          preDisabled={[t('code'), t('desc'), t('qty'), t('price'), t('discount')]}
-          handleCheckboxChange={handleCheckboxChange}
-        />
-      </Box>
+      )} */}
+
+      {/* <div
+          style={{
+            background: '#f9f9f9',
+            borderTop: '1px solid #ccc',
+            padding: '5px 16px',
+            display: 'flex',
+            marginRight: '6px',
+          }}
+        >
+          <div style={{ flex: 0.91 }}>Total</div>
+          <div style={{ width: 130, textAlign: 'right', fontWeight: 'bold' }}>{12544}</div>
+          <div style={{ width: 130, textAlign: 'right', fontWeight: 'bold' }}>{12544}</div>
+          <div style={{ width: 130, textAlign: 'right', fontWeight: 'bold' }}>{12544}</div>
+        </div>
+      </div> */}
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={[t('code'), t('Journal'), t('Account'), t('Debit'), t('Credit'), t('Balance')]}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };

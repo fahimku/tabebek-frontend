@@ -303,7 +303,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       bill_services: finalItemsArr,
       status: type,
     };
-    console.log(body, 'body');
+    // console.log(body, 'body');
     // return;
     if (insSOObj?.id && state?.isAmendSO) {
       const amendBody = {

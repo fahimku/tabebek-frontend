@@ -462,7 +462,6 @@ const ServiceOrderInsuranceSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
           } = serviceOrderInsCalc(secItem?.srAndPkgList, coInsPatientShare, coInsMax, payload?.type);
-          console.log(payload?.type);
           var coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
 

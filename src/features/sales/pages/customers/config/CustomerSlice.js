@@ -17,6 +17,7 @@ const CustomerSlice = createSlice({
       customer_group_id: '',
     },
     CLFilters: {
+      business_unit_id: '77',
       start_date: null,
       end_date: null,
       patient_id: '',
@@ -24,7 +25,6 @@ const CustomerSlice = createSlice({
       transaction_number: '',
       party_type: '',
       party_id: '',
-      business_unit_id: null,
       status: '',
     },
     customerLedgerList: [],
@@ -136,7 +136,7 @@ const CustomerSlice = createSlice({
     },
     ['customers/GetCustomerLedger/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.customerLedgerList = data?.data;
+        state.customerLedgerList = [...data?.data, { ...data?.calculation, total: 'Total' }];
       }
     },
   },

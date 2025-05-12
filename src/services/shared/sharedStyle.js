@@ -526,7 +526,7 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  // width: '100%',
+  width: '-webkit-fill-available',
   height: '100%',
   // backgroundColor: isStyle ? '#f3f3f3' : '',
   marginLeft: '-1rem',

@@ -14,7 +14,7 @@ import Settings from './Settings';
 import CustomerLedger from './CustomerLedger';
 
 const AddUpdateCustomer = () => {
-  const [value, setValue] = useState(6);
+  const [value, setValue] = useState(0);
   const { id } = useParams();
 
   const tabs = [
@@ -45,8 +45,8 @@ const AddUpdateCustomer = () => {
     },
     {
       Tab: <Tab label="General Ladger" value={6} disabled={!id} />,
-      TabPanel: <>coming soon</>,
-      // TabPanel: <CustomerLedger />,
+      // TabPanel: <>coming soon</>,
+      TabPanel: <CustomerLedger />,
     },
   ];
 

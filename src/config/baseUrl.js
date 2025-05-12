@@ -25,7 +25,7 @@ const dynamicEnvs = {
     api: 'https://bellapanel.tabebek.com/public/apiV1/',
     portal: 'https://bellapanel.tabebek.com/public/webptPortal/',
   },
-  'sowt.tabebek.com': {  
+  'sowt.tabebek.com': {
     api: 'https://sowtpanel.tabebek.com/public/apiV1/',
     portal: 'https://sowtpanel.tabebek.com/public/webptPortal/',
   },

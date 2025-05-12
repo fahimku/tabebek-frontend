@@ -33,8 +33,6 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
   const amendTo = insSOObj?.ahmed_to_information;
   // const amendFrom = insSOObj?.ahmed_from_information;
 
-  console.log({ insDocsWithItems });
-
   const isStatus = insSOObj?.status;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
@@ -165,12 +163,16 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
               <MenuItem disabled={true} >Create Invoice</MenuItem>
             </span>
           </Tooltip>} */}
-          {isInvCreate && setting?.create_invoice_from_service_order && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
-          {isInvCreate && !setting?.create_invoice_from_service_order && <Tooltip title="This permission is closed by admin" >
-            <span>
-              <MenuItem disabled={true} >Create Invoice</MenuItem>
-            </span>
-          </Tooltip>}
+          {isInvCreate && setting?.create_invoice_from_service_order && (
+            <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
+          )}
+          {isInvCreate && !setting?.create_invoice_from_service_order && (
+            <Tooltip title="This permission is closed by admin">
+              <span>
+                <MenuItem disabled={true}>Create Invoice</MenuItem>
+              </span>
+            </Tooltip>
+          )}
           {isCancelSO && (
             <InsuranceSOCancelModal
               selectedId={insSOObj?.id}

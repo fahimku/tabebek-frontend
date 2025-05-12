@@ -34,7 +34,7 @@ const InsuranceSODetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
-  const reactQuillRef = useRef(null);
+  const reactQuillRef = useRef(true);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -51,6 +51,7 @@ const InsuranceSODetails = () => {
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
+      term_conditions: '',
       receipt_amount: 0,
       order_type: '',
       cheifComplaint: '',
@@ -163,6 +164,7 @@ const InsuranceSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
+          setValue('term_conditions', newObj?.term_conditions);
           dispatch(SinglePatientInsurance(newObj?.patient_id));
 
           dispatch(
@@ -207,6 +209,7 @@ const InsuranceSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
+          setValue('term_conditions', newObj?.term_conditions);
           dispatch(SinglePatientInsurance(newObj?.patient_id));
           dispatch(handleInsuranceProvisionalDiagnosis({ check: 'list', value: newObj?.diagnosis }));
           setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
@@ -342,7 +345,13 @@ const InsuranceSODetails = () => {
           <TermsAndConditionsDropdown
             ref={reactQuillRef}
             inputValue={watch('term_conditions')}
+            readOnly={viewOnly}
             handleChange={(val) => {
+              console.log(reactQuillRef.current);
+              if (reactQuillRef.current) {
+                reactQuillRef.current = false;
+                return;
+              }
               dispatch(handleServiceOrderStatus(true));
               setValue('term_conditions', val);
             }}

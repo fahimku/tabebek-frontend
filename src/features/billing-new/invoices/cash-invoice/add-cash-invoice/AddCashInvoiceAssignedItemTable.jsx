@@ -16,6 +16,7 @@ import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getItemCode } from 'src/utils/formateStrings';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetProductValutionMethod } from '../config/CashInvoiceApi';
 
 const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
   const dispatch = useDispatch();
@@ -75,15 +76,31 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
     calcFunc();
   };
 
-  const handleSelectedWarehouse = (newValue) => {
-    dispatch(handleCashInvoiceStatus(true));
-    dispatch(
-      handleInvPkgServices({
-        check: 'warehouse',
-        value: newValue,
-        index,
-      })
-    );
+  const handleQtyBlur = (newValue, row, index) => {
+    if (row?.type === 'Product') {
+      const body = {
+        product_id: row?.product_id,
+        warehouse_id: row?.warehouse_id?.warehouse_id,
+        business_unit_id: watch('business_unit_id')?.id || '',
+        valuation_method: row?.valuation_method,
+        quantity: newValue,
+      };
+      dispatch(GetProductValutionMethod(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleInvPkgServices({
+                check: 'stockLPrice',
+                value: data?.data?.price,
+                index,
+              })
+            );
+          } else {
+            handleQty(row?.warehouse_id?.product_quantity, row, index);
+          }
+        });
+    }
   };
 
   const handleDiscount = (newValue, row, index) => {
@@ -171,6 +188,64 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
     }
   }, [isConfirm]);
 
+  const InvWareHouse = ({ row, index }) => {
+    const [search, setSearch] = useState('');
+    // console.log(row?.warehouse_id);
+
+    useEffect(() => {
+      setSearch(row?.warehouse_id?.code ? `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}` : '');
+    }, [row?.warehouse_id]);
+
+    const handleSelectedWarehouse = (newValue, index) => {
+      dispatch(handleCashInvoiceStatus(true));
+      dispatch(
+        handleInvPkgServices({
+          check: 'invWarehouse',
+          value: newValue,
+          index,
+        })
+      );
+      if (row?.quantity > newValue?.product_quantity) handleQty(newValue?.product_quantity, row, index);
+    };
+
+    return viewOnly ? (
+      row?.warehouse_id?.code ? (
+        `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}`
+      ) : (
+        ''
+      )
+    ) : (
+      <TableInputWrapper isStyle={IsDisableQty(row)}>
+        <MuiAutoComplete
+          name="warehouse_id"
+          label=""
+          disabled={viewOnly}
+          list={row?.product_warehouse || []}
+          isOptionEqualToValue={(option, value) => option?.warehouse_id === value?.warehouse_id}
+          getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
+          inputValue={search}
+          onInputChange={(newValue) => setSearch(newValue)}
+          value={row?.warehouse_id}
+          changehandler={(newValue) => handleSelectedWarehouse(newValue, index)}
+          renderOption={(props, option) => {
+            return (
+              <li {...props}>
+                <Typography component="p" fontSize="14px" fontWeight="500">
+                  {`${option?.code || ''} - ${option?.name}`}
+                  <br />
+                  <Typography
+                    component="span"
+                    fontSize="12px"
+                  >{`Actual Qty : ${option?.product_quantity || 0}`}</Typography>
+                </Typography>
+              </li>
+            );
+          }}
+        />
+      </TableInputWrapper>
+    );
+  };
+
   const IsDisableQty = (row) =>
     (SOInvData?.patient_type === 'Insurance' && row?.approval_status === 'Completed') ||
     viewOnly ||
@@ -215,6 +290,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
               type="number"
               disabled={IsDisableQty(row)}
               changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), row, index)}
+              handleBlur={(newValue) => handleQtyBlur(newValue, row, index)}
             />
           </TableInputWrapper>
         ),
@@ -286,33 +362,14 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       selector: (row) => row?.status || 0,
     },
-    // {
-    //   name: t('Warehouse'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.quantity || 0,
-    //   cell: (row, index) =>
-    //     viewOnly ? (
-    //       row?.warehouse_id?.code ? (
-    //         `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}`
-    //       ) : (
-    //         ''
-    //       )
-    //     ) : (
-    //       <TableInputWrapper isStyle={IsDisableQty(row)}>
-    //         <MuiAutoComplete
-    //           name="warehouse_id"
-    //           label={t('Warehouse')}
-    //           disabled={viewOnly}
-    //           list={row?.product_warehouse || []}
-    //           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-    //           getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
-    //           inputValue={row?.warehouse_id}
-    //           changehandler={(newValue) => handleSelectedWarehouse(newValue)}
-    //         />
-    //       </TableInputWrapper>
-    //     ),
-    // },
+    {
+      name: t('Warehouse'),
+      sortable: false,
+      omit: false,
+      minWidth: '200px',
+      selector: (row) => row?.quantity || 0,
+      cell: (row, index) => <InvWareHouse row={row} index={index} />,
+    },
     {
       name: (
         <>
