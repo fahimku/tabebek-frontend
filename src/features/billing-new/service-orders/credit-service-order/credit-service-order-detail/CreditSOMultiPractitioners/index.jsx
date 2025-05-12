@@ -121,7 +121,7 @@ const CreditSOMultiPractitioners = ({ watch, setValue, handleSODraft, handleCred
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             ins_credit_vat_exempt: sI?.ins_credit_vat_exempt,
-            staff_id: sI?.staff_id?.toString() || '',
+            staff_id: `${selectedItem?.staff_id?.id}` || '',
             bill_type: sI?.bill_type || 'Credit',
             template_ids: sI?.template_note_id || sI?.template_ids,
           };
@@ -178,6 +178,7 @@ const CreditSOMultiPractitioners = ({ watch, setValue, handleSODraft, handleCred
     var primaryDoc = '';
     creditDocsWithItems?.forEach((secItem, index) => {
       var { billArr, getUniqueOrderArr } = handleSelectedItems(secItem);
+      // console.log({ billArr });
       finalItemsArr = [...finalItemsArr, ...billArr];
       finalUniqueArr = [...finalUniqueArr, ...getUniqueOrderArr];
       staffSpIDs.push(secItem?.specialty_id?.id);
@@ -253,7 +254,8 @@ const CreditSOMultiPractitioners = ({ watch, setValue, handleSODraft, handleCred
       advance_use: 0,
       bill_services: finalItemsArr,
     };
-
+    // console.log({ body });
+    // return;
     if (singleCreditSOObj?.id && state?.isAmendSO) {
       const amendBody = {
         id: id || singleCreditSOObj?.id,

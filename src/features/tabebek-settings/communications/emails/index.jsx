@@ -78,7 +78,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: "Assesment Form",
+      label: "Template Form",
       isDisabled: false,
       content: <AssesmentFormEmailSettingsMain />,
       handleTabChange: (e, index) => {

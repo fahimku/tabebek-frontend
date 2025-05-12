@@ -312,7 +312,7 @@ const PackageDetails = ({ handleChange }) => {
       data,
     };
 
-    console.log(body, 'body');
+    // console.log(body, 'body');
 
     if (singlePackageServices?.length !== 0) {
       if (id) {

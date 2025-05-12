@@ -840,7 +840,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     }
   };
   const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
-  console.log(tableData, 'tableData');
 
   return (
     <>

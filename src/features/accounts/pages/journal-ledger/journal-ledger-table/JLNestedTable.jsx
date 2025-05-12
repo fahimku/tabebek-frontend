@@ -67,12 +67,18 @@ const JLNestedTable = ({ selectedItem }) => {
     if (row?.voucher_type === 'Receipt') {
       if (vInfo?.code) str = `REC - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Payment') {
+      if (vInfo?.code) str = `REC - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
     } else if (row?.voucher_type === 'Invoice') {
       if (vInfo?.performa_number) str = `PRO - ${vInfo?.performa_number}`;
       else if (vInfo?.code) str = `INV - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
     } else if (row?.voucher_type === 'Journal Entry') {
       if (vInfo?.code) str = `JE - ${vInfo?.code}`;
+      else str = `DRFT - ${vInfo?.draft_number}`;
+    } else if (row?.voucher_type === 'Inventory Stock Entry') {
+      if (vInfo?.code) str = `SE - ${vInfo?.code}`;
       else str = `DRFT - ${vInfo?.draft_number}`;
     } else {
       str = '';

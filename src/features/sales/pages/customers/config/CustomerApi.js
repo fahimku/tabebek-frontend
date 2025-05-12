@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from '../../../../../config/AxiosInstance';
 import { DownloadImageLink } from '../../../../../constants/helper';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 const config = {
   headers: {
@@ -175,8 +176,7 @@ export const DeleteCustomer = createAsyncThunk('customers/DeleteCustomer', async
 });
 
 export const GetCustomerLedger = createAsyncThunk('customers/GetCustomerLedger', async (body) => {
-  let result = await apiInstance
-    .post(`customer-ledger`, body)
+  let result = await AsyncInstance.post(`customer-ledger`, body)
     .then((response) => {
       return response;
     })

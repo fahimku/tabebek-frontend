@@ -23,7 +23,7 @@ import { PatientCards } from './components/patient-cards';
 const PatientMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { patientsList } = useSelector((state) => state.PatientSlice);
+  const { patientsList, patientInformationSummary } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patient } = roleHasPermissionList;
 
@@ -191,10 +191,16 @@ const PatientMain = () => {
               scrollButtons="auto"
               aria-label="scrollable auto tabs example"
             >
-              <Tab label={`${t('patient_file')}(${patientsList?.total_patient_file || 0})`} value={0} />
-              <Tab label={`${t('temporary_file')}(${patientsList?.total_temporary_file || 0})`} value={1} />
-              <Tab label={`${t('File Requests')}(${patientsList?.total_file_request || 0})`} value={2} />
-              <Tab label={`${t('deletion_request')}(${patientsList?.total_deletion_request || 0})`} value={3} />
+              <Tab label={`${t('patient_file')}(${patientInformationSummary?.total_patient_file || 0})`} value={0} />
+              <Tab
+                label={`${t('temporary_file')}(${patientInformationSummary?.total_temporary_file || 0})`}
+                value={1}
+              />
+              <Tab label={`${t('File Requests')}(${patientInformationSummary?.total_file_request || 0})`} value={2} />
+              <Tab
+                label={`${t('deletion_request')}(${patientInformationSummary?.total_deletion_request || 0})`}
+                value={3}
+              />
             </Tabs>
           </Box>
           <Box marginTop={2}>

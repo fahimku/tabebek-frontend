@@ -22,7 +22,6 @@ export const serviceOrderInsCalc = (arr, coInsPatientShare, coInsMax, type) => {
       if (item?.type === 'Service' || item?.type === 'Consultation') {
         const isExempt = type === 'ID';
 
-        console.log({ isExempt });
         // const isExempt = type === "ID";
         var iDiscAmt = parseFloat(item?.discount_amount || 0);
         var iPrice = parseFloat(item?.price || 0);

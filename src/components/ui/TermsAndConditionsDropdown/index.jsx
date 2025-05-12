@@ -4,7 +4,7 @@ import { AccordionStyle, HeadTitle, QuillStyledWrapper } from 'src/services/shar
 import { quillModules } from 'src/utils/constant';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const TermsAndConditionsDropdown = ({ ref, inputValue, handleChange }) => {
+const TermsAndConditionsDropdown = ({ ref, inputValue, handleChange, readOnly }) => {
   return (
     <>
       <AccordionStyle>
@@ -20,8 +20,8 @@ const TermsAndConditionsDropdown = ({ ref, inputValue, handleChange }) => {
               id={`terms_and_conditions`}
               value={inputValue}
               onChange={(val) => handleChange(val)}
-              // readOnly={true}
-              modules={quillModules}
+              readOnly={readOnly}
+              modules={readOnly ? { toolbar: false } : quillModules}
               sx={{
                 direction: 'ltr',
               }}

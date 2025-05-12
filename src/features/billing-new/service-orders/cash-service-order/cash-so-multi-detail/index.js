@@ -329,9 +329,9 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             setValue('comment', '');
             setValue('term_conditions', '');
-            dispatch(handleServiceOrderStatus(false));
             handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {
@@ -364,9 +364,9 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(false));
             setValue('comment', '');
             setValue('term_conditions', '');
-            dispatch(handleServiceOrderStatus(false));
             if (type === 'Draft') {
               handleSODraft(id);
             } else {

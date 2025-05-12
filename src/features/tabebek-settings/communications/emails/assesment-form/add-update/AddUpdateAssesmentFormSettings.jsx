@@ -331,6 +331,7 @@ export const appointmentStatusList = [
   'Walk In',
 ];
 const orderStatus = [
+  'For All Forms',
   'For Intake Forms',
   'For Progress Notes',
   'For Template Planes',
@@ -342,7 +343,7 @@ const orderStatus = [
   'For Consent',
 ];
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Forms'];
+const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Full Name', 'Other Name', 'Forms'];
 
 const orderList = [
   'ReferenceNumber',

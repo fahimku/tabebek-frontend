@@ -75,6 +75,7 @@ const CashSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('comment', '');
+          setValue('term_conditions', newObj?.term_conditions);
 
           dispatch(
             handleSOPatient({
@@ -353,6 +354,7 @@ const CashSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
+          setValue('term_conditions', newObj?.term_conditions);
 
           if (state?.isAmendSO) dispatch(EmptyLogs());
           dispatch(
@@ -443,9 +445,13 @@ const CashSODetails = () => {
           <TermsAndConditionsDropdown
             ref={reactQuillRef}
             inputValue={watch('term_conditions')}
+            readOnly={viewOnly}
             handleChange={(val) => {
-              dispatch(handleServiceOrderStatus(true));
-              setValue('term_conditions', val);
+              console.log({ val, reactQuillRef });
+              if (val) {
+                // dispatch(handleServiceOrderStatus(true));
+                setValue('term_conditions', val);
+              }
             }}
           />
         </Grid>

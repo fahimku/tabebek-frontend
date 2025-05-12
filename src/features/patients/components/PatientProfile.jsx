@@ -151,6 +151,8 @@ const PatientProfile = () => {
             setValue('salutation', data?.salutation);
             setValue('first_name', data?.first_name || '');
             setValue('middle_name', data?.middle_name || '');
+            setValue('full_name', data?.full_name || '');
+            setValue('other_name', data?.other_name || '');
             setValue('email', data?.email || '');
             setValue('password', data?.password || '');
             setValue('id_type', data?.id_type || '');
@@ -614,6 +616,9 @@ const PatientProfile = () => {
                       })
                     );
                   }}
+                  handleBlur={(newValue) => {
+                    setValue('full_name', `${newValue} ${watch('middle_name')} ${watch('family_name')}`);
+                  }}
                   control={control}
                   rules={{
                     required: patientRequiredFieldsSett?.first_name,
@@ -636,6 +641,9 @@ const PatientProfile = () => {
                         prevValue: singlePatientView?.middle_name,
                       })
                     );
+                  }}
+                  handleBlur={(newValue) => {
+                    setValue('full_name', `${watch('first_name')} ${newValue} ${watch('family_name')}`);
                   }}
                   control={control}
                   rules={{
@@ -660,9 +668,58 @@ const PatientProfile = () => {
                       })
                     );
                   }}
+                  handleBlur={(newValue) => {
+                    setValue('full_name', `${watch('first_name')} ${watch('middle_name')} ${newValue}`);
+                  }}
                   control={control}
                   rules={{
                     required: patientRequiredFieldsSett?.family_name,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Full Name')}
+                  name="full_name"
+                  isRequired={patientRequiredFieldsSett?.full_name}
+                  inputValue={`${watch('full_name')?.charAt(0).toUpperCase()}${watch('full_name')?.slice(1)}`}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Full Name`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.full_name,
+                      })
+                    );
+                  }}
+                  control={control}
+                  rules={{
+                    required: patientRequiredFieldsSett?.full_name || '',
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Other Name')}
+                  name="other_name"
+                  isRequired={patientRequiredFieldsSett?.other_name}
+                  inputValue={`${watch('other_name')?.charAt(0).toUpperCase()}${watch('other_name')?.slice(1)}`}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Other Name`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.other_name || '',
+                      })
+                    );
+                  }}
+                  control={control}
+                  rules={{
+                    required: patientRequiredFieldsSett?.other_name,
                   }}
                 />
               </Grid>

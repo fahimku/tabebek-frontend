@@ -37,6 +37,10 @@ const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRo
       // );
       navigate(`update/${row?.id}`);
     };
+    if (row?.full_name) console.log(row?.full_name);
+
+    var str1 = `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
+    var str2 = `${row?.patient_mrn} - ${row?.full_name || ''}`;
     const name = (
       <Typography
         component="p"
@@ -50,13 +54,8 @@ const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRo
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`}
-        >
-          <span>{`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${
-            row?.family_name || ''
-          }`}</span>
+        <Tooltip placement="left" title={row?.full_name ? str2 : str1}>
+          <span>{row?.full_name ? str2 : str1}</span>
         </Tooltip>
       </Typography>
     );
@@ -67,6 +66,7 @@ const PatientFilesTable = ({ tableData, totalRows, handlePageChange, handlePerRo
       </Box>
     );
   };
+
   const tableColums = [
     {
       name: 'Full Name',

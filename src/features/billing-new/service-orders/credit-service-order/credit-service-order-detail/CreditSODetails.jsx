@@ -78,10 +78,10 @@ const CreditSODetails = () => {
                   const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
                   const billArr = [];
                   newObj?.bill_services?.forEach((i) => {
-                    if (
-                      i?.staff_id == findDoc?.id ||
-                      (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
-                    ) {
+                    // if (
+                    //   i?.staff_id == findDoc?.id ||
+                    //   (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
+                    // ) {
                       if (i?.type === 'Service') {
                         billArr.push({
                           ...i,
@@ -102,7 +102,7 @@ const CreditSODetails = () => {
                           services: pArr,
                         });
                       }
-                    }
+                    // }
                   });
                   var obj = {
                     staff_id: findDoc || '',
@@ -114,6 +114,7 @@ const CreditSODetails = () => {
                   };
 
                   finalList = [...finalList, obj];
+                  console.log({ finalList, billArr });
                   dispatch(
                     handleCreditSOSelectedItems({
                       check: 'LIST',
@@ -156,6 +157,7 @@ const CreditSODetails = () => {
           setValue('customer_purchase_order', '');
           // setValue('order_type', '');
           setValue('warehouses_id', '');
+          setValue('term_conditions', newObj?.term_conditions);
           dispatch(PatientCredit(newObj?.patient_id));
           if (state?.isAmendSO) dispatch(EmptyCreditLogs());
 
@@ -200,6 +202,7 @@ const CreditSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('comment', '');
+          setValue('term_conditions', newObj?.term_conditions);
 
           dispatch(
             handleSOPatient({

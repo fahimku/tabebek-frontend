@@ -1,11 +1,11 @@
+import React from 'react';
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
 import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
+import { handleCashInvoiceStatus, handleInvPkgServices } from '../config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
 
 const CashInvoicePatient = ({ control, watch, viewOnly }) => {
@@ -14,7 +14,14 @@ const CashInvoicePatient = ({ control, watch, viewOnly }) => {
 
   const handleInvDefaultWarehouse = (newValue) => {
     dispatch(handleCashInvoiceStatus(true));
+    dispatch(
+      handleInvPkgServices({
+        check: 'updateListWarehouse',
+        value: newValue,
+      })
+    );
   };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -137,9 +144,9 @@ const CashInvoicePatient = ({ control, watch, viewOnly }) => {
         </Grid>
         <Grid item xs={12} lg={6}>
           <MuiAutoComplete
-            name="dafault_warehouse_id"
+            name="default_warehouse_id"
             label={t('Default Warehouse')}
-            disabled={viewOnly || true}
+            disabled={viewOnly}
             list={invBranchWarehouseList || []}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
