@@ -27,6 +27,8 @@ const PatientSlice = createSlice({
     patientSingleTreatmentNote: {},
     patientSingleTreatmentAttendanceNote: {},
     patientSingleTreatmentConsentNote: {},
+    patientSingleTreatmentPolicyNote: {},
+    patientSingleTreatmentTreatmentNote: {},
     patientAppointmentsList: [],
     singleNoteId: null,
     creditCompanyList: [],
@@ -148,6 +150,26 @@ const PatientSlice = createSlice({
       }
       if (payload.type === 'edit') {
         state.patientSingleTreatmentConsentNote = payload?.singleObj;
+        state.singleNoteId = payload?.id;
+      }
+    },
+    handlePatientTreatmentPolicyForm: (state, { payload }) => {
+      if (payload.type === 'empty') {
+        state.patientSingleTreatmentPolicyNote = payload?.singleObj;
+        state.singleNoteId = null;
+      }
+      if (payload.type === 'edit') {
+        state.patientSingleTreatmentPolicyNote = payload?.singleObj;
+        state.singleNoteId = payload?.id;
+      }
+    },
+    handlePatientTreatmentPlanForm: (state, { payload }) => {
+      if (payload.type === 'empty') {
+        state.patientSingleTreatmentPlanNote = payload?.singleObj;
+        state.singleNoteId = null;
+      }
+      if (payload.type === 'edit') {
+        state.patientSingleTreatmentPlanNote = payload?.singleObj;
         state.singleNoteId = payload?.id;
       }
     },
@@ -499,6 +521,8 @@ export const {
   handlePatientComment,
   handleSinglePatientView,
   handlePatientTreatmentConsentForm,
+  handlePatientTreatmentPolicyForm,
+  handlePatientTreatmentPlanForm,
   handlePatienType,
   handlePatientTreatmentForm,
   handlePatientTreatmentAttendanceForm,

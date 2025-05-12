@@ -111,20 +111,26 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
-  let errorFound = false; // Track if an error is found
+  // let errorFound = false; // Track if an error is found
 
   const onSubmit = async () => {
-    setSubmitting(true);
-    setIsSubmitting((prevSubmitting) => {
-      if (prevSubmitting) {
-        return true; // Prevent further execution if already submitting
-      }
-      return true;
-    });
+    // setSubmitting(true);
+    // setIsSubmitting((prevSubmitting) => {
+    //   if (prevSubmitting) {
+    //     return true; // Prevent further execution if already submitting
+    //   }
+    //   return true;
+    // });
 
-    if (isSubmitting) {
-      return;
-    }
+    // if (isSubmitting) {
+    //   return;
+    // }
+
+    if (isSubmitting) return; // Guard: skip if already submitting
+     setIsSubmitting(true);
+     setSubmitting(true);
+
+    let errorFound = false; // <- move this here
 
 
     // Recursive function to validate questions and sub-sections
@@ -200,7 +206,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
             const isAnyChecked = question.matrixRowsArr.some((row) =>
               row.columns.some((col) => col === true)
             );
-
             if (!isAnyChecked) {
               // toast.warn(
               //   `${questionTitle} requires at least one selection in the matrix.`,
@@ -213,7 +218,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
               return true;
             }
           }
-
 
           // Check for Long Text
           if (question.qType === 'Long Text') {
@@ -289,9 +293,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
 
     if (errorFound) {
-      console.log("Testing")
-      toast.warn("Please , fill all fields");
-      setIsSubmitting(false); // Reset the submitting state if validation fails
+      toast.warn("Please, fill all fields", {
+        toastId: "validation-error",
+      });
+      setIsSubmitting(false);
+      setSubmitting(false);
       return;
     }
 

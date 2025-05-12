@@ -47,7 +47,6 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
     };
 
     useEffect(() => {
-        console.log(doc)
         if (docMode) {
             getFileName(doc.document);
             setValue("title", doc?.title)
@@ -147,7 +146,7 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                             <IconButton sx={{ width: '18px', mr: 1 }} onClick={() => setIsCreate(false)}>
                                 <ArrowBack sx={{ color: '#4fb6bb' }} />
                             </IconButton>
-                            Add new Gen. Doc.
+                            Add New Radiology Files
                             {/* <IconButton onClick={() => handleRefresh()}>
                 <RefreshIcon />
               </IconButton> */}
@@ -206,7 +205,6 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                         name="document"
                         control={control}
                         render={({ field }) => {
-                            console.log(field)
                             return (
                                 <TextField
                                     fullWidth

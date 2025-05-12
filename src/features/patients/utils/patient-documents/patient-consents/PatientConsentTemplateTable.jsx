@@ -49,7 +49,7 @@ const PatientConsentTemplateTable = ({
     {
       name: t('Template Type'),
       sortable: false,
-      selector: (row) => 'For Consent',
+      selector: (row) => `${row?.template_type || '-'}`,
       width: '11rem',
     },
     {
