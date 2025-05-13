@@ -125,14 +125,30 @@ const DoctorApptClinicReportTableFooter = () => {
   const totalPatients = summaryData.reduce((acc, row) => acc + (row?.patient_info?.length || 0), 0);
   const totalAppointments = summaryData.reduce((acc, row) => acc + parseFloat(row?.total_appointments || 0), 0);
   const totalAddedNotes = summaryData.reduce((acc, row) => acc + parseFloat(row?.added_note || 0), 0);
+  // const totalMissingNotes = summaryData.reduce(
+  //   (acc, row) => acc + ((row?.patient_info?.length * 2 || 0) - parseFloat(row?.added_note || 0)),
+  //   0
+  // );
+
   const totalMissingNotes = summaryData.reduce(
-    (acc, row) => acc + ((row?.patient_info?.length * 2 || 0) - parseFloat(row?.added_note || 0)),
+    (acc, row) => acc + parseFloat(row?.total_appointments || 0) - parseFloat(row?.added_note || 0),
     0
   );
-  const notePerformance = totalPatients > 0 ? Math.round((totalAddedNotes / (totalPatients * 2)) * 100) : 0;
 
-  const totalAttendance = summaryData.reduce((acc, row) => acc + parseFloat(row?.attendance_count || 0), 0);
-  const attendancePerformance = totalAppointments > 0 ? Math.round((totalAttendance / totalAppointments) * 100) : 0;
+  const notePerformance = summaryData.reduce(
+    (acc, row) => acc + (parseFloat(row?.added_note) / (row?.patient_info?.length * 2)) * 100,
+    0
+  );
+
+  const attendancePerformance = summaryData.reduce(
+    (acc, row) => acc + (parseFloat(row?.signature_count) / parseFloat(row?.total_appointments)) * 100,
+    0
+  );
+
+  // const notePerformance = totalPatients > 0 ? Math.round((totalAddedNotes / (totalPatients * 2)) * 100) : 0;
+
+  // const totalAttendance = summaryData.reduce((acc, row) => acc + parseFloat(row?.attendance_count || 0), 0);
+  // const attendancePerformance = totalAppointments > 0 ? Math.round((totalAttendance / totalAppointments) * 100) : 0;
 
   return (
     <Box sx={calcWrapper}>
@@ -167,14 +183,16 @@ const DoctorApptClinicReportTableFooter = () => {
       <Box className="calclbl">
         <Box>Total Note Performance (%)</Box>
         <Box className="calcvalue" sx={{ color: notePerformance < 50 ? 'red' : '' }}>
-          {`${notePerformance} %`}
+          {/* {`${notePerformance} %`} */}
+          {`${notePerformance ? Math.round(notePerformance) : 0} %`}
         </Box>
       </Box>
 
       <Box className="calclbl">
         <Box>Total Attended Performance (%)</Box>
         <Box className="calcvalue" sx={{ color: attendancePerformance < 70 ? 'red' : '' }}>
-          {`${attendancePerformance} %`}
+          {/* {`${attendancePerformance} %`} */}
+          {`${attendancePerformance ? Math.round(attendancePerformance) : 0} %`}
         </Box>
       </Box>
     </Box>

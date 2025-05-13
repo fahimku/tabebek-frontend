@@ -15,6 +15,7 @@ const TemplateSettings = ({ data }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const isFirstRender = useRef(true);
+  const isFirstRender1 = useRef(true);
 
   const { treatmentNoteObj } = useSelector((s) => s.TreatmentNotesTemplatesSlice);
 
@@ -75,21 +76,13 @@ const TemplateSettings = ({ data }) => {
   }, [defaultUserIDWatch]);
 
   useEffect(() => {
-    if (treatmentNoteObj?.user_ids?.length && usersList.length) {
-      const treatmentUserIds = treatmentNoteObj.user_ids.map(u => u.id);
-      const matched = usersList.filter(u => treatmentUserIds.includes(u.id));
-      setSelectedUsers(matched);
-    }
-  }, [usersList, treatmentNoteObj?.user_ids]);
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (isFirstRender1.current) {
+      isFirstRender1.current = false;
       return;
     }
 
     if (defaultUserSignIDWatch) {
-      openSignModal(true);
+      setOpenSignModal(true);
       dispatch(TemplatePermissionUsers(id))
         .unwrap()
         .then((res) => {
@@ -97,6 +90,14 @@ const TemplateSettings = ({ data }) => {
         });
     }
   }, [defaultUserSignIDWatch]);
+
+  useEffect(() => {
+    if (treatmentNoteObj?.user_ids?.length && usersList.length) {
+      const treatmentUserIds = treatmentNoteObj.user_ids.map(u => u.id);
+      const matched = usersList.filter(u => treatmentUserIds.includes(u.id));
+      setSelectedUsers(matched);
+    }
+  }, [usersList, treatmentNoteObj?.user_ids]);
 
   useEffect(() => {
     if (treatmentNoteObj?.signature_user_ids?.length && usersSignList.length) {
@@ -185,7 +186,7 @@ const TemplateSettings = ({ data }) => {
     } else {
       setSelectedSignUsers(value);
     }
-  };
+  };  
 
   return (
     <>
@@ -294,7 +295,7 @@ const TemplateSettings = ({ data }) => {
             </Button>
           )}
         </Grid>
-        {/* <Grid item xs={12}>
+        <Grid item xs={12}>
           <MuiCheckBox
             name="user_signature_print"
             label={t('user_signature_print')}
@@ -333,7 +334,7 @@ const TemplateSettings = ({ data }) => {
               {t('View Signature User')}
             </Button>
           )}
-        </Grid> */}
+        </Grid>
         <Grid item xs={12}>
           <MuiCheckBox
             name="bg_colour"
@@ -483,7 +484,7 @@ const TemplateSettings = ({ data }) => {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Sign Users')}</DialogTitle>
+        <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
         <DialogContent>
           <Autocomplete
             multiple

@@ -58,7 +58,6 @@ const StockSlice = createSlice({
     },
     ['stock/getChartOfAccounts/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        console.log({ data });
         state.inventoryAccList = data?.data;
       }
     },

@@ -107,7 +107,6 @@ export default function AddEditStock({ isAdd }) {
                 .then(({ data: { data, success } }) => {
                   if (success) {
                     const findOne = data?.find((item) => item?.id === pData?.target_warehouse_information?.id);
-                    console.log({ findOne, data });
                     formik.setFieldValue('default_target_warehouse', findOne || null);
                   }
                 });
