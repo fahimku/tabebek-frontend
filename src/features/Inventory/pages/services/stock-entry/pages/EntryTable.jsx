@@ -92,6 +92,26 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         target_warehouse_id: Yup.object().required('Target Warehouse is required'),
         itemCode: Yup.object().required('Target Warehouse is required'),
         unit_of_measure: Yup.object().required('Target Warehouse is required'),
+        quantity: Yup.number()
+        .typeError('Quantity must be a number')
+        .required('Quantity is required')
+        .moreThan(0, 'Quantity must be greater than 0'),
+        basic_rate: Yup.string().required('Basic rate is required'),
+        description: Yup.string(),
+        costCenter: Yup.object().nullable(),
+        comment: Yup.string(),
+        dimensionType: Yup.string(),
+        dimensions: Yup.object()
+          .nullable()
+          .test('dimensionsRequired', 'dimensions is required when dimension Type is selected', function (value) {
+            const dimensionType = this.parent.dimensionType;
+
+            if (dimensionType !== 'none' && !value) {
+              return false; // Fail validation if dimensionType is selected and dimensions is not provided
+            }
+
+            return true;
+          }),
         // account: Yup.object().required('Account is required'),
         // credit: Yup.number()
         //   .typeError('Credit must be a number')
@@ -117,7 +137,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
 
         //     return true;
         //   }),
-        description: Yup.string(),
+        
         // partyType: Yup.string(),
         // party: Yup.object()
         //   .nullable()
@@ -130,26 +150,15 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
 
         //     return true;
         //   }),
-        costCenter: Yup.object().nullable(),
-        comment: Yup.string(),
-        dimensionType: Yup.string(),
-        dimensions: Yup.object()
-          .nullable()
-          .test('dimensionsRequired', 'dimensions is required when dimension Type is selected', function (value) {
-            const dimensionType = this.parent.dimensionType;
-
-            if (dimensionType !== 'none' && !value) {
-              return false; // Fail validation if dimensionType is selected and dimensions is not provided
-            }
-
-            return true;
-          }),
+        
       })
     ),
     // totalCredit: Yup.number(),
     // totalDebit: Yup.number(),
     // comment: Yup.string(),
   });
+  console.log(editStockData,"editStockData");
+  
 
   const formik = useFormik({
     initialValues: {
@@ -198,8 +207,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             reference_section: '',
             against_voucher_type: '',
             against_voucher_id: '',
-            account_id:
-              formikMain.values?.default_target_warehouse?.account_id || itm?.target_warehouse_id?.account_id || '',
+            account_id: formikMain.values?.default_target_warehouse?.account_id || itm?.target_warehouse_id?.account_id || '',
             warehouse_id: itm?.target_warehouse_id?.id || '',
             debit: 0,
             credit: 0,
@@ -411,59 +419,70 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
   useEffect(() => {
     handleCalculateTotals();
   }, [formik.values.rows]);
-
+  
   useEffect(() => {
     dispatch(getAllCostCenter());
-    dispatch(GetFilterProduct({ search: '' }));
     dispatch(getChartOfAccounts()).then(() => {});
-    if (editStockData !== null) {
-      const glArr = editStockData?.general_ledger?.ledger || [];
-      const stockArr = editStockData?.stock_ledger?.ledger || [];
+    dispatch(GetFilterProduct({ search: '' })).then((res) => {
+      if(res?.payload?.data?.success) {
+        const filterData = res?.payload?.data?.data;
+        if (editStockData !== null) {
+          const glArr = editStockData?.general_ledger?.ledger || [];
+          const stockArr = editStockData?.stock_ledger?.ledger || [];
+    
+          const rows = [];
+    
+          stockArr.forEach((stock) => {
+            const glEntry = glArr.find((gl) => gl.description === stock?.description && gl.debit > 0);
+    
+            const accountInformation = glEntry?.account_information || null;
+            const accountId = glEntry?.account_id || null;
+    
+            const targetWarehouse = stock?.target_warehouse_information
+              ? {
+                  ...stock?.target_warehouse_information,
+                  account_id: accountId,
+                  account_information: accountInformation,
+                }
+              : null;
 
-      const rows = [];
-
-      stockArr.forEach((stock) => {
-        const glEntry = glArr.find((gl) => gl.description === stock?.description && gl.debit > 0);
-
-        const accountInformation = glEntry?.account_information || null;
-        const accountId = glEntry?.account_id || null;
-
-        const targetWarehouse = stock?.target_warehouse_information
-          ? {
-              ...stock?.target_warehouse_information,
-              account_id: accountId,
-              account_information: accountInformation,
-            }
-          : null;
-
-        const row = {
-          account: accountInformation,
-          target_warehouse_id: targetWarehouse,
-          itemCode: stock?.reference_section_information || null,
-          quantity: stock?.stock_quantity?.toString() || '',
-          basic_rate: stock?.incoming_rate?.toString() || '',
-          credit: '',
-          debit: '',
-          balance: '',
-          description: stock?.description || '',
-          partyType: stock?.party_type || 'none',
-          party: stock?.party_type_information || null,
-          costCenter: stock?.cost_center_information || null,
-          dimensionType: stock?.dimension_type || 'none',
-          dimensions: stock?.dimension_information || null,
-          unit_of_measure: {
-            unit_type: stock?.unit_of_measure_infromation?.representation,
-            unit_type_id: stock?.unit_of_measure_infromation?.id,
-            price: stock?.incoming_rate || null,
-            number: stock?.conversion || 1,
-          },
-        };
-
-        rows.push(row);
-      });
-
-      formik.setFieldValue('rows', rows);
-    }
+              const matchedProduct = filterData.find(
+                (product) => product?.id === stock?.reference_section_information?.id
+              );
+    
+            const row = {
+              account: accountInformation,
+              target_warehouse_id: targetWarehouse,
+              itemCode: {
+                ...stock?.reference_section_information,
+                unit_types: matchedProduct?.unit_types || [],
+              },
+              quantity: stock?.stock_quantity?.toString() || '',
+              basic_rate: stock?.incoming_rate?.toString() || '',
+              credit: '',
+              debit: '',
+              balance: '',
+              description: stock?.description || '',
+              partyType: stock?.party_type || 'none',
+              party: stock?.party_type_information || null,
+              costCenter: stock?.cost_center_information || null,
+              dimensionType: stock?.dimension_type || 'none',
+              dimensions: stock?.dimension_information || null,
+              unit_of_measure: {
+                unit_type: stock?.unit_of_measure_infromation?.representation,
+                unit_type_id: stock?.unit_of_measure_infromation?.id,
+                price: stock?.incoming_rate || null,
+                number: stock?.conversion || 1,
+              },
+            };
+    
+            rows.push(row);
+          });
+    
+          formik.setFieldValue('rows', rows);
+        }
+      }
+    });
   }, [editStockData]);
 
   const isShowColumn = (val) => {
@@ -516,7 +535,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     }
   };
 
-  // console.log(formik, 'formik');
+  console.log(formikMain, 'formikMain');
 
   return (
     <>
@@ -809,9 +828,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 (row.itemCode ? false : true)
                                               }
                                               value={row?.unit_of_measure}
-                                              onChange={(_, newValue) => {
+                                              onChange={(_, newValue) => {                                                
                                                 formik.setFieldValue(`rows[${index}].unit_of_measure`, newValue);
-                                                formik.setFieldValue(`rows[${index}].basic_rate`, `${newValue?.price}`);
+                                                formik.setFieldValue(`rows[${index}].basic_rate`, newValue?.price ? `${newValue?.price}` : "");
                                                 setIsDraft(true);
                                               }}
                                               renderInput={(params) => (
