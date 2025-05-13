@@ -31,6 +31,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const language = templateData?.template_information?.language;
   const bgColour = templateData?.template_information?.bg_colour;
   const boxBorderColor = templateData?.template_information?.box_border_color;
+  const userSignaturePrint =  templateData?.template_information?.user_signature_print
 
   const tableStyles = {
     borderCollapse: 'collapse',
@@ -1869,6 +1870,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
               </Grid>
             )}
             {question.qType === 'Signature' && (
+              userSignaturePrint &&
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
