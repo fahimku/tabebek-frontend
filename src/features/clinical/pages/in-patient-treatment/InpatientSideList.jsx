@@ -174,6 +174,28 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // print: <></>,
     },
     {
+      title: 'Attendance Form',
+      to: 'attendance-form',
+      role: clinical_treatment_forms_module?.view,
+      icon: <Icon icon="fa6-brands:wpforms" />,
+      // print: <></>,
+    },
+    {
+      title: 'Policy  Form',
+      to: 'policy-form',
+      role: clinical_treatment_forms_module?.view,
+      icon: <Icon icon="fa6-brands:wpforms" />,
+      // print: <></>,
+    },
+    {
+      title: 'Consent Forms',
+      to: 'consent-forms',
+      icon: <Icon icon="fa6-brands:wpforms" />,
+      // icon: <Icon icon="mdi:comment-outline" />,
+      role: clinical_consent_forms?.view, // change the permission
+      // print: <></>,
+    },
+    {
       title: 'SOAP Notes',
       to: 'soap-notes',
       // role: clinical_soap_notes?.view,
@@ -225,13 +247,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       role: clinical_comments?.view, // change the permission
       // print:  ,
     },
-    {
-      title: 'Consent Forms',
-      to: 'consent-forms',
-      icon: <Icon icon="mdi:comment-outline" />,
-      role: clinical_consent_forms?.view, // change the permission
-      // print: <></>,
-    },
+    
   ];
 
   const handleClose = () => {

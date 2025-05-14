@@ -10,6 +10,8 @@ const ApptFormsSlice = createSlice({
     selectedTemplateForm: [],
     selectedTemplateTreatmentPlan: [],
     selectedTemplateConsentForm: [],
+    selectedTemplateAttendanceForm: [],
+    selectedTemplatePolicyForm: [],
     shareTemplateForm: [],
     selectedPatientTemplate: null,
     childsParkTemplateForm: []
@@ -74,6 +76,8 @@ const ApptFormsSlice = createSlice({
         state.selectedTemplateForm = data?.data;
         state.selectedTemplateTreatmentPlan = data?.data;
         state.selectedTemplateConsentForm = data?.data;
+        state.selectedTemplateAttendanceForm = data?.data;
+        state.selectedTemplatePolicyForm = data?.data;
       }
     },
     ['apptforms/AssignPatientTemplateToAppt/fulfilled']: (_, { payload: { data, status } }) => {
