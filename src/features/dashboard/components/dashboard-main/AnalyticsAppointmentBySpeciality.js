@@ -1,18 +1,12 @@
 import { merge } from 'lodash';
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
-// material
-import { Box, Card, CardHeader, MenuItem, Select, FormControl, Grid, Typography } from '@material-ui/core';
-// utils
-import { fNumber } from 'src/utils/formatNumber';
-//
-import { BaseOptionChart } from '../../charts';
+import { Box, Card, CardHeader, MenuItem, Select, FormControl, Grid, Typography, IconButton } from '@material-ui/core';
+import { Info } from '@mui/icons-material';
 import styled from '@emotion/styled';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import { Info } from '@mui/icons-material';
-import { IconButton } from '@mui/material';
-
-// ----------------------------------------------------------------------
+import { fNumber } from 'src/utils/formatNumber';
+import { BaseOptionChart } from '../../charts';
 
 const ChartWrapperStyle = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -32,71 +26,57 @@ const ChartWrapperStyle = styled('div')(({ theme }) => ({
   },
 }));
 
-// ----------------------------------------------------------------------
+const filterOptions = {
+  serviceType: {
+    key: 'appointment_by_service_type',
+    title: 'Appointments By Service Type',
+  },
+  doctors: {
+    key: 'appointment_by_doctor',
+    title: 'Appointments By Doctors',
+  },
+  speciality: {
+    key: 'appointment_by_specialities',
+    title: 'Appointments By Speciality',
+  },
+};
 
-export default function AnalyticsAppointmentBySpeciality() {
-  const [selectedFilter, setSelectedFilter] = useState('serviceType'); // State for selected filter
+export default function AnalyticsAppointmentBySpeciality({ dataList }) {
+  const [selectedFilter, setSelectedFilter] = useState('serviceType');
 
-  // Data for the chart based on the selected filter
-  const getChartData = () => {
-    if (selectedFilter === 'serviceType') {
-      return {
-        series: [{ data: [400, 1200] }], // Example data for service type
-        categories: ['Physiotherapy', 'MRI Body'],
-        title: 'Appointments By Service Type', // Dynamic title
-      };
-    } else if (selectedFilter === 'doctors') {
-      return {
-        series: [{ data: [400, 430, 448, 470, 540, 580, 690, 1100, 1200] }], // Example data for doctors
-        categories: [
-          'Admin Doctor',
-          'Ahmed Abdrabou',
-          'Dr. Test',
-          'Dr. Zaid',
-          'Reception',
-          'Abdurhman',
-          'Rizwan ullah',
-          'Mr. Farook',
-          'Tabebek admin',
-        ],
-        title: 'Appointments By Doctors', // Dynamic title
-      };
-    } else if (selectedFilter === 'speciality') {
-      return {
-        series: [{ data: [300, 500, 700] }], // Example data for speciality
-        categories: ['Consultation', 'Treatment', 'Oxygen Therapy'],
-        title: 'Appointments By Speciality', // Dynamic title
-      };
-    }
-    return {
-      series: [],
-      categories: [],
-      title: 'Appointments', // Default title
-    };
-  };
+  const { key, title } = filterOptions[selectedFilter];
+  const chartData = (dataList?.[key] || []).reduce(
+    (acc, item) => {
+      acc.categories.push(item?.name);
+      acc.data.push(item?.total_count);
+      acc.colors.push(item?.font_colour);
+      return acc;
+    },
+    { categories: [], data: [], colors: [] }
+  );
 
-  const { series, categories, title } = getChartData();
+  const totalAppointments = chartData?.data?.reduce((sum, val) => sum + val, 0);
 
-  // Calculate the total number of appointments
-  const totalAppointments = series[0]?.data.reduce((sum, value) => sum + value, 0) || 0;
+  console.log({ SDf: chartData?.categories });
 
-  // Dynamically update chart options
   const chartOptions = merge(BaseOptionChart(), {
+    colors: chartData?.colors,
     chart: {
-      type: 'bar', // Use bar chart type
+      type: 'bar',
+      height: 4000,
       animations: {
         enabled: true,
         easing: 'easeinout',
         speed: 800,
       },
     },
-    stroke: { colors: ['transparent'] }, // Remove stroke for a cleaner look
+    stroke: { colors: ['transparent'] },
     legend: {
-      position: 'bottom', // Ensure legend is at the bottom
-      horizontalAlign: 'center', // Center the legend horizontally
+      position: 'bottom',
+      horizontalAlign: 'center',
       fontSize: '14px',
       labels: { colors: 'text.primary' },
-      itemMargin: { horizontal: 10, vertical: 5 }, // Adjust spacing between legend items
+      itemMargin: { horizontal: 10, vertical: 5 },
     },
     dataLabels: {
       enabled: true,
@@ -112,19 +92,17 @@ export default function AnalyticsAppointmentBySpeciality() {
     },
     plotOptions: {
       bar: {
-        horizontal: true, 
-        barHeight: '60%', 
-        minHeight: "20px",
-        maxHeight:"30px",
-        borderRadius: 2, 
+        horizontal: true,
+        barHeight: '60%',
+        borderRadius: 2,
       },
     },
     xaxis: {
-      categories: categories, // Dynamic categories based on filter
+      categories: chartData?.categories,
       labels: {
         style: {
-          fontSize: '14px', // Increase font size
-          fontWeight: 'bold', // Make font bold
+          fontSize: '14px',
+          fontWeight: 'bold',
         },
       },
     },
@@ -139,73 +117,58 @@ export default function AnalyticsAppointmentBySpeciality() {
     ],
   });
 
-  // Handle filter change
-  const handleFilterChange = (event) => {
-    setSelectedFilter(event.target.value);
-  };
-
   return (
-    <>
-      <Grid item xs={12}>
-        <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
-          <CardHeader
-            title={
-              <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Box>
-                  <Typography variant="h6">{title}</Typography> {/* Dynamic title based on filter */}
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <IconButton size="small" color="primary">
-                      <HtmlTooltip
-                        title={
-                          <Typography variant="caption" color="textSecondary">
-                            Total Appointments: {fNumber(totalAppointments)}
-                          </Typography>
-                        }
-                      >
-                        <Info fontSize="small" />
-                      </HtmlTooltip>
-                    </IconButton>
-                    <Box
-                      sx={{
-                        borderRadius: 2,
-                        p: (t) => t.spacing(1, 2),
-                        border: (t) => `1px solid ${t.palette.grey[100]}`,
-                        fontSize: '12px',
-                      }}
+    <Grid item xs={12}>
+      <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
+        <CardHeader
+          title={
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Typography variant="h6">{title}</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <IconButton size="small" color="primary">
+                    <HtmlTooltip
+                      title={
+                        <Typography variant="caption" color="textSecondary">
+                          Total Appointments: {fNumber(totalAppointments)}
+                        </Typography>
+                      }
                     >
-                      {fNumber(totalAppointments)}
-                    </Box>
+                      <Info fontSize="small" />
+                    </HtmlTooltip>
+                  </IconButton>
+                  <Box
+                    sx={{
+                      borderRadius: 2,
+                      p: (t) => t.spacing(1, 2),
+                      border: (t) => `1px solid ${t.palette.grey[100]}`,
+                      fontSize: '12px',
+                    }}
+                  >
+                    {fNumber(totalAppointments)}
                   </Box>
-                  <FormControl variant="outlined" size="small">
-                    <Select
-                      value={selectedFilter}
-                      onChange={handleFilterChange}
-                      sx={{ minWidth: 120 }} // Adjust width as needed
-                    >
-                      <MenuItem value="serviceType">Service Type</MenuItem>
-                      <MenuItem value="doctors">Doctors</MenuItem>
-                      <MenuItem value="speciality">Speciality</MenuItem>
-                    </Select>
-                  </FormControl>
                 </Box>
+                <FormControl variant="outlined" size="small">
+                  <Select
+                    value={selectedFilter}
+                    onChange={(e) => setSelectedFilter(e.target.value)}
+                    sx={{ minWidth: 120 }}
+                  >
+                    {Object.entries(filterOptions).map(([value, option]) => (
+                      <MenuItem key={value} value={value}>
+                        {option?.title?.split('By ')[1]}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Box>
-            }
-          />
-          <ChartWrapperStyle dir="ltr">
-            {selectedFilter === 'serviceType' && (
-              <ReactApexChart type="bar" series={series} options={chartOptions} height={380} />
-            )}
-            {selectedFilter === 'doctors' && (
-              <ReactApexChart type="bar" series={series} options={chartOptions} height={380} />
-            )}
-            {selectedFilter === 'speciality' && (
-              <ReactApexChart type="bar" series={series} options={chartOptions} height={380} />
-            )}
-          </ChartWrapperStyle>
-        </Card>
-      </Grid>
-    </>
+            </Box>
+          }
+        />
+        <ChartWrapperStyle dir="ltr">
+          <ReactApexChart type="bar" series={[{ data: chartData?.data }]} options={chartOptions} height={380} />
+        </ChartWrapperStyle>
+      </Card>
+    </Grid>
   );
 }

@@ -28,6 +28,7 @@ import {
   emptyInvLogs,
   handleCIAdvance,
   handleCashInvoiceStatus,
+  handleInvGE,
   handleInvPkgServices,
   setInvCustomers,
   setInvLoading,
@@ -107,7 +108,7 @@ const CashInvoiceDetails = () => {
   const [openQtyBox, setOpenQtyBox] = useState(false);
   const [qtyBoxData, setQtyBoxData] = useState([]);
 
-  const processLedgerEntries = (ledgerArr) => {
+  const processLedgerEntries = (lgArr) => {
     const ledgerEntries = [];
     var totalDebit = 0;
     var totalCredit = 0;
@@ -117,7 +118,7 @@ const CashInvoiceDetails = () => {
       .unwrap()
       .then(({ data: accountData }) => {
         if (accountData?.success) {
-          ledgerArr?.map((entry, index) => {
+          lgArr?.map((entry, index) => {
             const account = accountData?.data?.find((acc) => acc?.id === entry?.account_id);
             totalDebit += entry?.debit || 0;
             totalCredit += entry?.credit || 0;
@@ -131,16 +132,18 @@ const CashInvoiceDetails = () => {
               reference_id: entry?.reference_id,
             });
           }) || [];
-          var totalObj = {
-            id: '',
-            ref_index: '',
-            account_id: { value: 'Total' },
-            debit: totalDebit,
-            credit: totalCredit,
-            balance: totalDebit - totalCredit || 0,
-            reference_id: '',
-          };
-          ledgerEntries.push(totalObj);
+          if (totalDebit > 0 || totalCredit > 0) {
+            var totalObj = {
+              id: '',
+              ref_index: '',
+              account_id: { value: 'Total' },
+              debit: totalDebit,
+              credit: totalCredit,
+              balance: totalDebit - totalCredit || 0,
+              reference_id: '',
+            };
+            ledgerEntries.push(totalObj);
+          }
           dispatch(handlePaymentGE({ check: 'list', listArr: ledgerEntries }));
         }
       });
@@ -429,6 +432,21 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
+          var geList = [];
+          newObj?.general_ledger?.ledger?.forEach((pItem) => {
+            var newObj = {
+              ...pItem,
+              account_id: pItem?.account_information || null,
+            };
+            geList.push(newObj);
+          });
+          dispatch(
+            handleInvGE({
+              check: 'list',
+              newValue: geList,
+            })
+          );
+
           if (newObj?.business_unit_information?.id) {
             dispatch(GetInvBranchWarehouse(newObj?.business_unit_information?.id));
           }
@@ -449,7 +467,7 @@ const CashInvoiceDetails = () => {
                 check: 'calc',
                 billType: 'Cash',
                 type: pInfo?.id_type,
-                billType: newObj?.actual_type,
+                id,
               })
             );
           } else if (newObj?.actual_type === 'Credit') {
@@ -462,6 +480,7 @@ const CashInvoiceDetails = () => {
                 billType: 'Credit',
                 co_ins_max: newObj?.credit_customer_information?.maximum_payable,
                 co_ins_patient_share: newObj?.credit_customer_information?.patient_share,
+                id,
               })
             );
           } else if (newObj?.actual_type === 'Insurance') {
@@ -476,6 +495,7 @@ const CashInvoiceDetails = () => {
                 billType: 'Insurance',
                 co_ins_max: coInsMax,
                 co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
+                id,
               })
             );
           }
@@ -646,15 +666,18 @@ const CashInvoiceDetails = () => {
             };
           }
 
+          var combineArr = [...newObj?.services, ...newObj?.products];
           var newArr = [];
-          newObj?.services?.map((item) => {
+          combineArr?.map((item) => {
             newArr.push({
               ...item,
+              type: item?.warehouse_information?.id ? 'Product' : 'Service',
+              warehouse_id: item?.warehouse_information,
               tax: item?.vat,
               vat: item?.vat_amount,
             });
           });
-          const lgArr = prepareDataWithGroupTitlesAndSummary([newObj?.general_ledger]);
+          const lgArr = prepareDataWithGroupTitlesAndSummary(newObj?.general_ledger);
 
           dispatch(
             handleInvPkgServices({
@@ -669,6 +692,9 @@ const CashInvoiceDetails = () => {
   };
 
   useEffect(() => {
+    if (paymentAccLsit?.length === 0) {
+      dispatch(GetpaymentAccs());
+    }
     if (state?.id && !state?.isAmend) {
       GetViewInv(state?.id);
     }
@@ -688,9 +714,6 @@ const CashInvoiceDetails = () => {
         GetSingleDrftInv(id);
       }
     }
-    if (paymentAccLsit?.length === 0) {
-      dispatch(GetpaymentAccs());
-    }
   }, [state]);
 
   const handleSelectedInvItems = (netAmt) => {
@@ -699,7 +722,8 @@ const CashInvoiceDetails = () => {
     var invServiceArr = [];
     var itemArr = [];
     var WHqty = [];
-    selectedInvServices?.map((i) => {
+    var stockLGArr = [];
+    selectedInvServices?.map((i, index) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
       const isDup = docArr.find((i) => i?.staff_id == isDoc?.staff_id);
       if (isDoc?.staff_id && !isDup) {
@@ -716,6 +740,7 @@ const CashInvoiceDetails = () => {
         if (i?.type === 'Product') {
           var convRate = Number(i?.conversion) || 0;
           var stockQty = Number(i?.quantity) * convRate;
+          var balanceValue = stockQty * Number(i?.stock_ledger_price || 0);
           if (i?.quantity > i?.warehouse_id?.product_quantity) WHqty?.push(i);
           itemArr.push({
             id: i?.product_id ? i?.id : '',
@@ -767,6 +792,23 @@ const CashInvoiceDetails = () => {
             bill_type: 'Cash',
             type: 'Product',
             delivery_note_id: '',
+          });
+          stockLGArr.push({
+            description: null,
+            source_warehouse_id: null,
+            target_warehouse_id: i?.warehouse_id?.warehouse_id,
+            reference_id: i?.product_id ? i?.product_id : i?.id,
+            reference_section: 'Product',
+            unit_of_measure_id: i?.unit_type_id, // UOM
+            stock_quantity: -i?.quantity, //
+            conversion: convRate, //filter-product->unit_types->number
+            quantity: -stockQty, // stock_quantity * conversion
+            valuation_method: i?.valuation_method,
+            in_qty: 0,
+            out_qty: 0,
+            incoming_rate: i?.stock_ledger_price,
+            balance_value: balanceValue, // stock_quantity * incoming_rate
+            cost_center_id: null,
           });
         } else {
           soArr.push({
@@ -826,7 +868,7 @@ const CashInvoiceDetails = () => {
         }
       }
     });
-    return { docArr, soArr, invServiceArr, itemArr, WHqty };
+    return { docArr, soArr, invServiceArr, itemArr, WHqty, stockLGArr };
   };
 
   const handlePairTo = (netAmt) => {
@@ -956,7 +998,7 @@ const CashInvoiceDetails = () => {
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
-      const { docArr, soArr, invServiceArr, itemArr, WHqty } = handleSelectedInvItems(netAmt);
+      const { docArr, soArr, invServiceArr, itemArr, WHqty, stockLGArr } = handleSelectedInvItems(netAmt);
 
       if (WHqty?.length > 0) {
         setQtyBoxData(WHqty);
@@ -975,6 +1017,7 @@ const CashInvoiceDetails = () => {
           });
         });
       }
+      // console.log({ ledgerArr });
       // return;
 
       ciAdvancePaymentsList?.map((item) => {
@@ -1135,24 +1178,29 @@ const CashInvoiceDetails = () => {
           origin_url: `${window.location.origin}/invoice/`,
           default_warehouse_id: '',
           service_order_product: itemArr,
-          // general_ledger: {
-          //   id: id ? SOInvData?.general_ledger?.id : '',
-          //   uuid: id ? SOInvData?.general_ledger?.uuid : uuidv4(),
-          //   against_voucher: [],
-          //   ledger: ledgerArr,
-          // },
-          // payment_general_ledger: {
-          //   id: id ? SOInvData?.payment_general_ledger?.id : '',
-          //   uuid: id ? SOInvData?.payment_general_ledger?.uuid : uuidv4(),
-          //   against_voucher: [],
-          //   ledger: jlArr,
-          // },
+          stock_ledger: {
+            id: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.id : '',
+            uuid: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.uuid : uuidv4(),
+            ledger: stockLGArr,
+          },
+          general_ledger: {
+            id: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.id : '',
+            uuid: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.uuid : uuidv4(),
+            against_voucher: [],
+            ledger: ledgerArr,
+          },
+          payment_general_ledger: {
+            id: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.id : '',
+            uuid: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.uuid : uuidv4(),
+            against_voucher: [],
+            ledger: jlArr,
+          },
         },
       };
 
-      console.log({ body, invFooterObj });
+      // console.log({ body, invFooterObj });
 
-      return;
+      // return;
 
       dispatch(setInvLoading(true));
       if (id) {
@@ -1356,7 +1404,7 @@ const CashInvoiceDetails = () => {
             inputValue={watch('term_conditions')}
             handleChange={(val) => {
               setValue('term_conditions', val);
-              dispatch(handleCashInvoiceStatus(true));
+              // dispatch(handleCashInvoiceStatus(true));
             }}
           />
         </Grid>

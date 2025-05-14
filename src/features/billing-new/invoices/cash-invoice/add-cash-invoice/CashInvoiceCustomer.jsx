@@ -7,12 +7,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleCashInvoiceStatus, handleInvPkgServices } from '../config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
 
 const CashInvoiceCustomer = ({ control, watch }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
@@ -52,6 +53,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,
         type: SOInvData?.patient_information?.id_type,
+        id,
       })
     );
   };

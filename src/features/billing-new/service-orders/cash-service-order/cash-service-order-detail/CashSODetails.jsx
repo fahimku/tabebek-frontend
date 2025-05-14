@@ -446,7 +446,7 @@ const CashSODetails = () => {
             readOnly={viewOnly}
             handleChange={(val) => {
               setValue('term_conditions', val);
-              dispatch(handleServiceOrderStatus(true));
+              // dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>

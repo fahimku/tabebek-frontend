@@ -1,7 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashItemsCalculation, invoiceCreditItemsCalc, invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
-import { cashInvGE, creditInvGE, insuranceInvGE } from '../utils';
+import { cashInvGE, creditInvGE, handleProductGL, insuranceInvGE } from '../utils';
 
 const CashInvoiceSlice = createSlice({
   name: 'cashInvoice',
@@ -50,6 +50,14 @@ const CashInvoiceSlice = createSlice({
         state.ciAdvancePaymentsList = payload?.newList;
       } else {
         state.ciAdvancePaymentsList = [];
+      }
+    },
+    handleInvGE: (state, { payload }) => {
+      if (payload?.check === 'Acc') {
+        var arr = [...state.invLedger];
+        arr[payload?.index].account_id = payload?.newValue;
+      } else if (payload?.check === 'list') {
+        state.invLedger = payload?.newValue;
       }
     },
     handleInvPkgServices: (state, { payload }) => {
@@ -122,9 +130,11 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'updateListWarehouse') {
         var arr = [...(state?.selectedInvServices || [])];
         arr?.map((item, index) => {
-          const findone = item?.product_warehouse?.find((i) => i?.warehouse_id == payload?.value?.id);
-          arr[index].warehouse_id = findone;
-          if (arr[index].quantity > findone?.product_quantity) arr[index].quantity = findone?.product_quantity;
+          if (item?.type === 'Product') {
+            const findone = item?.product_warehouse?.find((i) => i?.warehouse_id == payload?.value?.id);
+            arr[index].warehouse_id = findone;
+            arr[index].quantity = findone?.product_quantity;
+          }
         });
         state.selectedInvServices = arr;
       } else if (payload?.check === 'stockLPrice') {
@@ -137,8 +147,22 @@ const CashInvoiceSlice = createSlice({
           const { newArr, footerObj } = cashItemsCalculation(arr, payload?.type);
           state.selectedInvServices = newArr;
           state.invFooterObj = footerObj;
+          var pArr = [];
+          // if (payload?.id) {
+          //   const { glList } = handleProductGL(newArr);
+          //   const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
+          //   pArr = glList;
+          //   state.invLedger = [...pArr, ...ledgerEntries];
+          // } else {
+          //   const { glList } = handleProductGL(newArr);
+          //   const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
+          //   pArr = glList;
+          //   state.invLedger = [...pArr, ...ledgerEntries];
+          // }
+          const { glList } = handleProductGL(newArr);
           const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
-          state.invLedger = ledgerEntries;
+          // pArr = glList;
+          state.invLedger = [...glList, ...ledgerEntries];
         } else if (payload?.billType === 'Credit') {
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
@@ -309,7 +333,7 @@ const CashInvoiceSlice = createSlice({
               // unit_type: i?.unit_type_information,
               warehouse_id: whouse,
               type: 'Product',
-              stock_ledger_price: 0,
+              stock_ledger_price: whouse?.valuation_price || 0,
               tax: i?.vat,
               vat: i?.vat_amount,
             });
@@ -317,7 +341,7 @@ const CashInvoiceSlice = createSlice({
         }
 
         state.selectedInvServices = [...sArr, ...productArr];
-        state.allInvServices = data?.data?.services;
+        state.allInvServices = [...sArr, ...productArr];
       }
     },
     ['cashInvoice/CreateCashInvoice/fulfilled']: (_, { payload: { data, status } }) => {
@@ -349,21 +373,33 @@ const CashInvoiceSlice = createSlice({
               ...i,
               // unit_type: i?.unit_type_information,
               warehouse_id: whouse,
-              stock_ledger_price: 0,
+              stock_ledger_price: whouse?.valuation_price || 0,
               tax: i?.vat,
               vat: i?.vat_amount,
             });
           });
         }
         state.selectedInvServices = [...data?.data?.services, ...productArr];
-        state.allInvServices = data?.data?.services;
+        state.allInvServices = [...data?.data?.services, ...productArr];
       }
     },
     ['cashInvoice/ViewInvoice/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
-        state.selectedInvServices = data?.data?.services;
-        state.allInvServices = data?.data?.services;
+        // var productArr = [];
+        // if (data?.data?.products?.length > 0) {
+        //   data?.data?.products?.forEach((i) => {
+        //     productArr.push({
+        //       ...i,
+        //       warehouse_id: i?.warehouse_information,
+        //       stock_ledger_price: 0,
+        //       tax: i?.vat,
+        //       vat: i?.vat_amount,
+        //     });
+        //   });
+        // }
+        // state.selectedInvServices = [...data?.data?.services, ...productArr];
+        // state.allInvServices = [...data?.data?.services, ...productArr];
       }
     },
     ['cashInvoice/GetCIAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -437,6 +473,7 @@ export const {
   emptyInvLogs,
   setInvCustomers,
   setInvLoading,
+  handleInvGE,
   handleCashInvoiceStatus,
   handleCIAdvance,
   handleInvPkgServices,

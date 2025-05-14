@@ -391,29 +391,29 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
     }
   };
 
-  useEffect(() => {
-    if (isConfirm && service_order_add_item?.delete) {
-      dispatch(handleServiceOrderStatus(true));
-      dispatch(
-        handleCashMultiStaffServices({
-          check: 'DELETE',
-          index: mainIndex,
-          itemIndex: actionId?.index,
-        })
-      );
-      setIsConfirm(false);
-      setOpenDelete(false);
-      setActionId(null);
+  // useEffect(() => {
+  //   if (isConfirm && service_order_add_item?.delete) {
+  //     dispatch(handleServiceOrderStatus(true));
+  //     dispatch(
+  //       handleCashMultiStaffServices({
+  //         check: 'DELETE',
+  //         index: mainIndex,
+  //         itemIndex: actionId?.index,
+  //       })
+  //     );
+  //     setIsConfirm(false);
+  //     setOpenDelete(false);
+  //     setActionId(null);
 
-      dispatch(
-        handleCashMultiStaffServices({
-          check: 'CASH_MULTI_CALC',
-          c_id: soPatient?.patient_id?.country_id,
-          type: soPatient?.patient_id?.id_type,
-        })
-      );
-    }
-  }, [isConfirm]);
+  //     dispatch(
+  //       handleCashMultiStaffServices({
+  //         check: 'CASH_MULTI_CALC',
+  //         c_id: soPatient?.patient_id?.country_id,
+  //         type: soPatient?.patient_id?.id_type,
+  //       })
+  //     );
+  //   }
+  // }, [isConfirm]);
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
@@ -454,6 +454,25 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       handleCashMultiStaffServices({
         check: 'MAIN_UNIT_TYPE',
         value: findOne,
+        index: mainIndex,
+        itemIndex: index,
+      })
+    );
+
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        type: soPatient?.patient_id?.id_type,
+      })
+    );
+  };
+
+  const handleDeleteRow = (row, index) => {
+    dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'DELETE',
         index: mainIndex,
         itemIndex: index,
       })
@@ -639,16 +658,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       ),
       omit: viewOnly,
       cell: (row, index) => (
-        <IconButton
-          disabled={viewOnly}
-          onClick={() => {
-            setActionId({
-              index,
-              row,
-            });
-            setOpenDelete(true);
-          }}
-        >
+        <IconButton disabled={viewOnly} onClick={() => handleDeleteRow(row, index)}>
           <DeleteIcon />
         </IconButton>
       ),
@@ -793,11 +803,11 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
         handleCheckboxChange={handleCheckboxChange}
       />
-      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+      {/* <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('delete_confirmation_msg')}
         </Typography>
-      </MuiModal>
+      </MuiModal> */}
     </>
   );
 };

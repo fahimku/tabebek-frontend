@@ -108,7 +108,18 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.description || ''} />,
+      cell: (row) => {
+        var str = [];
+        if (row?.description) str = str.push(row?.description || '');
+        else if (row?.against_voucher?.length > 0) {
+          row?.against_voucher?.forEach((i) => {
+            str.push(
+              `Voucher: ${i?.against_voucher_id} - ${i?.against_voucher_type} / DRFT - ${i?.against_voucher_information?.draft_number}`
+            );
+          });
+        }
+        return <CustomTableCell value={str?.toString()} />;
+      },
       selector: (row) => row?.description || '',
     },
     {
@@ -116,15 +127,23 @@ const JLNestedTable = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       wrap: true,
-      cell: (row) => row?.party_type_information?.name || '',
+      cell: (row) => {
+        var str = '';
+        if (row?.party_type_information?.name) {
+          str = row?.party_type_information?.name || '';
+        } else {
+          str = fPatientName(row?.patient_information);
+        }
+        return str;
+      },
       selector: (row) => row?.party_type_information?.name || '',
     },
     {
       name: t('Currency'),
       sortable: false,
       omit: false,
-      cell: (row) => '',
-      selector: (row) => '',
+      cell: (row) => 'SAR',
+      selector: (row) => 'SAR',
     },
     {
       name: t('Debit'),

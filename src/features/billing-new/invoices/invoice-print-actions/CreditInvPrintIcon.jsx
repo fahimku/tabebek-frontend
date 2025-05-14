@@ -170,27 +170,3 @@ const CreditInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
 };
 
 export default CreditInvPrintIcon;
-// if (newObj?.actual_type === 'Cash') {
-// } else if (newObj?.actual_type === 'Credit') {
-//   dispatch(
-//     handleInvPkgServices({
-//       check: 'calc',
-//       c_id: pInfo?.country_id,
-//       billType: 'Credit',
-//       co_ins_max: customerObj?.patient_credit_information?.maximum_payable,
-//       co_ins_patient_share: customerObj?.patient_credit_information?.patient_share,
-//     })
-//   );
-// } else if (newObj?.actual_type === 'Insurance') {
-//   var coInsMax =
-//     Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-//   dispatch(
-//     handleInvPkgServices({
-//       check: 'calc',
-//       c_id: pInfo?.country_id,
-//       billType: 'Insurance',
-//       co_ins_max: coInsMax,
-//       co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
-//     })
-//   );
-// }

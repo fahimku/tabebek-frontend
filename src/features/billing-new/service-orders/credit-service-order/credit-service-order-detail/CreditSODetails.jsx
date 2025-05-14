@@ -338,7 +338,7 @@ const CreditSODetails = () => {
             inputValue={watch('term_conditions')}
             handleChange={(val) => {
               setValue('term_conditions', val);
-              dispatch(handleServiceOrderStatus(true));
+              // dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>

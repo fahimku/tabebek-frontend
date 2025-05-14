@@ -42,6 +42,7 @@ const SalesInvoiceMain = () => {
       invoice_status: invFilterObj?.invoice_status || '',
       business_unit_id: invFilterObj?.business_unit_id?.id || '',
       customer_id: '',
+      module: 'Sales Section',
       section: invFilterObj?.section?.length > 0 ? [invFilterObj?.section] : [],
       module: 'Tax Invoice',
     };
@@ -113,6 +114,7 @@ const SalesInvoiceMain = () => {
       invoice_status: '',
       appointment_number: '',
       business_unit_id: '',
+      module: 'Sales Section',
       section: [],
       module: 'Tax Invoice',
     };

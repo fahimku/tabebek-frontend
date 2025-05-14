@@ -3,6 +3,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import styled from '@emotion/styled';
 
+const RootStyle = styled(Card)(({ theme }) => ({
+  boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
+  textAlign: 'center',
+  borderRadius: '16px',
+  padding: theme.spacing(5, 0),
+  color: theme.palette.success.darker, // Updated text color
+  border: '2px solid #E8F5E9',
+  //   backgroundColor: '#E8F5E9', // Updated background color (light green)
+  height: '100%',
+}));
+
 const StyledChartWrapper = styled(Box)(({ theme }) => ({
   position: 'relative',
   height: '100%',
@@ -17,7 +28,7 @@ const StyledChartWrapper = styled(Box)(({ theme }) => ({
     position: 'relative !important',
     justifyContent: 'center !important',
     bottom: '16px !important',
-    overflow:"hidden !important"
+    overflow: 'hidden !important',
   },
 }));
 
@@ -134,13 +145,7 @@ const AnalyticsSchedualeHours = () => {
   };
 
   return (
-    <Card
-      sx={{
-        boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
-        borderRadius: '16px',
-        height: '100%',
-      }}
-    >
+    <RootStyle sx={{}}>
       <CardHeader title="Scheduled vs Booked Hours" />
       <StyledChartWrapper ref={chartRef} mt={3} mb={3}>
         <ReactApexChart
@@ -150,7 +155,7 @@ const AnalyticsSchedualeHours = () => {
           height={dynamicHeight}
         />
       </StyledChartWrapper>
-    </Card>
+    </RootStyle>
   );
 };
 
