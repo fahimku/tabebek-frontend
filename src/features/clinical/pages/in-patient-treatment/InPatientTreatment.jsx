@@ -68,6 +68,8 @@ import {
 import InvoiceAssessmentForm from './invoices/InvoiceAssessmentForm';
 import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 import { toast } from 'react-toastify';
+import ClinicalTreatmentPlan from './components/clinical-forms/ClinicalTreatmentPlan';
+import ClinicaConsentForm from './components/clinical-forms/ClinicaConsentForm';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -1242,7 +1244,20 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 <AddUpdateInventigation setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
               )}
               {active === 'consent-forms' && (
-                <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+                // <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+                <ClinicaConsentForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
+                />
               )}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && (
                 <VitalSigns setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
@@ -1276,7 +1291,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 />
               )}
               {active === 'treatment-plan' && (
-                <ClinicalTreatmentForm
+                <ClinicalTreatmentPlan
                   watch={watch}
                   control={control}
                   reset={reset}
@@ -1287,7 +1302,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
-                  isPlan={true}
+                  // isPlan={true}
                   disabledStatus={disabledStatus}
                 />
               )}
