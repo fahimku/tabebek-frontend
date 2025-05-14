@@ -57,6 +57,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,
         type: SOInvData?.patient_information?.id_type,
+        id,
       })
     );
   };
@@ -96,7 +97,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
                 index,
               })
             );
-          } 
+          }
           // else {
           //   handleQty(row?.warehouse_id?.product_quantity, row, index);
           // }
@@ -219,7 +220,7 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
         <MuiAutoComplete
           name="warehouse_id"
           label=""
-          disabled={viewOnly}
+          disabled={viewOnly || row?.type !== 'Product'}
           list={row?.product_warehouse || []}
           isOptionEqualToValue={(option, value) => option?.warehouse_id === value?.warehouse_id}
           getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
@@ -367,7 +368,6 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       minWidth: '200px',
-      selector: (row) => row?.quantity || 0,
       cell: (row, index) => <InvWareHouse row={row} index={index} />,
     },
     {

@@ -656,8 +656,8 @@ const AddUpdateServiceOrderPayment = () => {
           customer_id: id ? singleSOPaymentObj?.customer_information?.id : singleSOPaymentObj?.cusotmers?.customer_id,
           customer_advance_account: '',
           general_ledger: {
-            id: id ? singleSOPaymentObj?.general_ledger?.id : '',
-            uuid: id ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
+            id: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.id : '',
+            uuid: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
             ledger: jlArr,
           },
         },
@@ -835,7 +835,7 @@ const AddUpdateServiceOrderPayment = () => {
               inputValue={watch('term_conditions')}
               handleChange={(val) => {
                 setValue('term_conditions', val);
-                dispatch(handleSOPaymentStatus(true));
+                // dispatch(handleSOPaymentStatus(true));
               }}
             />
           </Grid>

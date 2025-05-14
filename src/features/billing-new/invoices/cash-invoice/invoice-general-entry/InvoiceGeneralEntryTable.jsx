@@ -7,7 +7,7 @@ import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { GetpaymentAccs } from '../../../payments/config/BillsPaymentApi';
 import { useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { handlePaymentGE } from '../../../payments/config/BillsPaymentSlice';
+import { handleCashInvoiceStatus, handleInvGE } from '../config/CashInvoiceSlice';
 
 const InvoiceAccountDropDown = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -29,12 +29,13 @@ const InvoiceAccountDropDown = ({ row, index }) => {
   const handleAccChange = (newValue) => {
     setAccSearch(nameValue(newValue));
     dispatch(
-      handlePaymentGE({
+      handleInvGE({
         check: 'Acc',
         index,
         newValue,
       })
     );
+    dispatch(handleCashInvoiceStatus(true));
   };
 
   return (

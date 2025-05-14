@@ -294,22 +294,36 @@ const CreditSOMultipleTable = ({ tableData, mainIndex, handleCreditSOView, docId
     );
   };
 
-  useEffect(() => {
-    if (isConfirm && service_order_add_item?.delete) {
+  // useEffect(() => {
+  //   if (isConfirm && service_order_add_item?.delete) {
+  //     dispatch(handleServiceOrderStatus(true));
+  //     dispatch(
+  //       handleCreditSOSelectedItems({
+  //         check: 'DELETE',
+  //         index: mainIndex,
+  //         itemIndex: actionId?.index,
+  //       })
+  //     );
+  //     setIsConfirm(false);
+  //     setOpenDelete(false);
+  //     setActionId(null);
+  //     handleCreditCalc();
+  //   }
+  // }, [isConfirm]);
+
+  const handleDeleteRow = (row, index) => {
+    if (service_order_add_item?.delete) {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleCreditSOSelectedItems({
           check: 'DELETE',
           index: mainIndex,
-          itemIndex: actionId?.index,
+          itemIndex: index,
         })
       );
-      setIsConfirm(false);
-      setOpenDelete(false);
-      setActionId(null);
       handleCreditCalc();
     }
-  }, [isConfirm]);
+  };
 
   const handleQty = (newValue, index) => {
     if (newValue <= 0) return;
@@ -558,16 +572,7 @@ const CreditSOMultipleTable = ({ tableData, mainIndex, handleCreditSOView, docId
       ),
       omit: viewOnly,
       cell: (row, index) => (
-        <IconButton
-          disabled={viewOnly}
-          onClick={() => {
-            setActionId({
-              index,
-              row,
-            });
-            setOpenDelete(true);
-          }}
-        >
+        <IconButton disabled={viewOnly} onClick={() => handleDeleteRow(row, index)}>
           <DeleteIcon />
         </IconButton>
       ),
@@ -724,11 +729,11 @@ const CreditSOMultipleTable = ({ tableData, mainIndex, handleCreditSOView, docId
         preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
         handleCheckboxChange={handleCheckboxChange}
       />
-      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+      {/* <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('delete_confirmation_msg')}
         </Typography>
-      </MuiModal>
+      </MuiModal> */}
     </>
   );
 };

@@ -325,20 +325,44 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
     setToggleClearRows(!toggledClearRows);
   }, [viewOnly && isChecked]);
 
-  useEffect(() => {
-    if (isConfirm && service_order_add_item?.delete) {
-      if (actionId?.row?.approval_status === 'Completed') return toast.warn('This Service have linked approval.');
+  // useEffect(() => {
+  //   if (isConfirm && service_order_add_item?.delete) {
+  //     if (actionId?.row?.approval_status === 'Completed') return toast.warn('This Service have linked approval.');
+  //     dispatch(handleServiceOrderStatus(true));
+  //     dispatch(
+  //       handleInsSOItemsWithDocs({
+  //         check: 'DELETE',
+  //         index: mainIndex,
+  //         itemIndex: actionId?.index,
+  //       })
+  //     );
+  //     setIsConfirm(false);
+  //     setOpenDelete(false);
+  //     setActionId(null);
+
+  //     dispatch(
+  //       handleInsSOItemsWithDocs({
+  //         check: 'INS_MULTI_CALC',
+  //         c_id: soPatient?.patient_id?.country_id,
+  //         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+  //         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+  //         type: soPatient?.patient_id?.id_type,
+  //       })
+  //     );
+  //   }
+  // }, [isConfirm]);
+
+  const handleDeleteRow = (row, index) => {
+    if (service_order_add_item?.delete) {
+      if (row?.approval_status === 'Completed') return toast.warn('This Service have linked approval.');
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleInsSOItemsWithDocs({
           check: 'DELETE',
           index: mainIndex,
-          itemIndex: actionId?.index,
+          itemIndex: index,
         })
       );
-      setIsConfirm(false);
-      setOpenDelete(false);
-      setActionId(null);
 
       dispatch(
         handleInsSOItemsWithDocs({
@@ -350,7 +374,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         })
       );
     }
-  }, [isConfirm]);
+  };
 
   const handlePrice = (newValue, index) => {
     if (newValue < 1) return;
@@ -707,13 +731,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       cell: (row, index) => (
         <IconButton
           disabled={viewOnly || row?.approval_status === 'Completed'}
-          onClick={() => {
-            setActionId({
-              index,
-              row,
-            });
-            setOpenDelete(true);
-          }}
+          onClick={() => handleDeleteRow(row, index)}
         >
           <DeleteIcon />
         </IconButton>
@@ -870,11 +888,11 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
         preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
         handleCheckboxChange={handleCheckboxChange}
       />
-      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+      {/* <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('delete_confirmation_msg')}
         </Typography>
-      </MuiModal>
+      </MuiModal> */}
     </>
   );
 };

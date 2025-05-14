@@ -26,6 +26,7 @@ const TermsAndConditionsDropdown = ({ inputValue, handleChange, readOnly }) => {
               id={`terms_and_conditions`}
               value={inputValue}
               onChange={(val) => {
+                console.log(ref.current && val);
                 if (!ref.current && val !== '<p><br></p>') handleChange(val);
               }}
               readOnly={readOnly}

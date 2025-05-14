@@ -859,8 +859,8 @@ const AddUpdateSimplePayment = () => {
           receipt_invoice: invArr,
           advance_use: advanceArr,
           general_ledger: {
-            id: id ? singlePaymentObj?.general_ledger?.id : '',
-            uuid: id ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
+            id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
+            uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
             against_voucher: agnstVchrArr,
             ledger: jlArr,
           },
@@ -1115,8 +1115,8 @@ const AddUpdateSimplePayment = () => {
           receipt_invoice: invObj,
           advance_use: advanceArr,
           general_ledger: {
-            id: id ? singlePaymentObj?.general_ledger?.id : '',
-            uuid: id ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
+            id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
+            uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
             against_voucher: agnstVchrArr,
             ledger: jlArr,
           },
@@ -1291,8 +1291,11 @@ const AddUpdateSimplePayment = () => {
           activity_log: '',
           pending_entry: pendingArr,
           general_ledger: {
-            id: id ? draftRefundSinglePayment?.general_ledger?.id : '',
-            uuid: id ? draftRefundSinglePayment?.general_ledger?.uuid : uuidv4(),
+            id: id && draftRefundSinglePayment?.general_ledger ? draftRefundSinglePayment?.general_ledger?.id : '',
+            uuid:
+              id && draftRefundSinglePayment?.general_ledger
+                ? draftRefundSinglePayment?.general_ledger?.uuid
+                : uuidv4(),
             against_voucher: agnstVchrArr,
             ledger: jlArr,
           },
@@ -1475,7 +1478,7 @@ const AddUpdateSimplePayment = () => {
               inputValue={watch('term_conditions')}
               handleChange={(val) => {
                 setValue('term_conditions', val);
-                dispatch(handleSOPaymentStatus(true));
+                // dispatch(handleSOPaymentStatus(true));
               }}
             />
           </Grid>

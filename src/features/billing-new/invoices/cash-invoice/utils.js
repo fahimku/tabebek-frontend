@@ -1,3 +1,5 @@
+import { current } from '@reduxjs/toolkit';
+
 // Process ledger entries
 const cashKeywordOrder = [
   'Default Sale Account',
@@ -73,9 +75,79 @@ const creditKeywordOrder = [
   },
 ];
 
-export const cashInvGE = (customersArr, invFooterObj) => {
+export const handleInvUpdateGE = (GElist) => {
+  var geList = [];
+  GElist?.forEach((pItem) => {
+    var newObj = {
+      ...pItem,
+      account_id: pItem?.account_information || null,
+    };
+    geList.push(newObj);
+  });
+  return { geList };
+};
+
+export const handleProductGL = (newArr) => {
+  var glList = [];
+  var itemBalance = 0;
+  newArr?.forEach((pItem) => {
+    if (pItem?.type === 'Product') {
+      var rateAmt = Number(pItem?.net_amount) || 0;
+      var debitObj = {
+        id: '',
+        reference_id: '',
+        reference_section: '',
+        against_voucher_type: '',
+        against_voucher_id: '',
+        account_id: pItem?.warehouse_id?.account_information || null,
+        warehouse_id: pItem?.warehouse_id?.warehouse_id || '',
+        debit: 0,
+        credit: 0,
+        balance: 0,
+        description: pItem?.description || '',
+        party_type: '',
+        party_id: '',
+        cost_center_id: '',
+        dimension_type: '',
+        dimension_id: '',
+      };
+      debitObj.credit = rateAmt;
+      debitObj.debit = 0;
+      itemBalance -= rateAmt;
+      debitObj.balance = itemBalance;
+
+      var creditObj = {
+        id: '',
+        reference_id: '',
+        reference_section: '',
+        against_voucher_type: '',
+        against_voucher_id: '',
+        account_id: pItem?.cogs_account_information || null,
+        warehouse_id: pItem?.warehouse_id?.warehouse_id || '',
+        debit: 0,
+        credit: 0,
+        balance: 0,
+        description: '',
+        party_type: '',
+        party_id: '',
+        cost_center_id: '',
+        dimension_type: '',
+        dimension_id: '',
+      };
+      creditObj.credit = 0;
+      creditObj.debit = rateAmt;
+      itemBalance += rateAmt;
+      creditObj.balance = itemBalance;
+      glList.push(debitObj, creditObj);
+    }
+  });
+  return { glList };
+};
+
+export const cashInvGE = (customersArr, invFooterObj, list) => {
   var ledgerEntries = [];
   var netBalance = 0;
+  list?.forEach((item) => {});
 
   const pushEntry = (entry, debit = 0, credit = 0, CID) => {
     const obj = {

@@ -61,8 +61,8 @@ const JLTable = ({ tableData }) => {
       name: t('Currency'),
       sortable: false,
       omit: false,
-      cell: (row) => '',
-      selector: (row) => '',
+      cell: (row) => 'SAR',
+      selector: (row) => 'SAR',
     },
     {
       name: t('Debit'),
@@ -80,8 +80,7 @@ const JLTable = ({ tableData }) => {
       name: t('Balance'),
       sortable: false,
       omit: false,
-      selector: (row) =>
-        fNumber(Number(row?.calculation?.debit || 0) - Number(row?.calculation?.credit || 0)) || 0,
+      selector: (row) => fNumber(Number(row?.calculation?.debit || 0) - Number(row?.calculation?.credit || 0)) || 0,
     },
     // {
     //   name: t('Status'),
