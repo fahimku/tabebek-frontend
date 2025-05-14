@@ -174,14 +174,14 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // print: <></>,
     },
     {
-      title: 'Attendance Form',
+      title: 'Attendance Forms',
       to: 'attendance-form',
       role: clinical_treatment_forms_module?.view,
       icon: <Icon icon="fa6-brands:wpforms" />,
       // print: <></>,
     },
     {
-      title: 'Policy  Form',
+      title: 'Policy  Forms',
       to: 'policy-form',
       role: clinical_treatment_forms_module?.view,
       icon: <Icon icon="fa6-brands:wpforms" />,
