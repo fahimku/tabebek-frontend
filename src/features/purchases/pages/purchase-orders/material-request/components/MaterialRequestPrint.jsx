@@ -261,6 +261,10 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
                   <Text style={styles.subtitle2}>UOM</Text>
                   <Text style={styles.titleArabic1}>وحدة القياس</Text>
                 </View>
+                <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Rate</Text>
+                  <Text style={styles.titleArabic1}>وحدة القياس</Text>
+                </View>
               </View>
             </View>
             {invoice?.items &&
@@ -282,13 +286,16 @@ export default function MaterialRequestPrint({ invoice, printerName }) {
                     <Text style={styles.titleArabic1}>{`${item?.product_sku || item?.reference_information?.product_sku} - ${item?.product_name || item?.reference_information?.product_name}` || '-'} </Text>
                   </View>
                   <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.quantity || '-'} </Text>
+                    <Text style={styles.titleArabic1}>{item?.stock_quantity || '-'} </Text>
                   </View>
                   <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.target_warehouse_information?.name || '-'} </Text>
                   </View>
                   <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.unit_of_measure_infromation?.unit_type || '-'} </Text>
+                    <Text style={styles.titleArabic1}>{item?.unit_type || '-'} </Text>
+                  </View>
+                  <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                    <Text style={styles.titleArabic1}>{item?.price || '-'} </Text>
                   </View>
                 </View>
               ))}

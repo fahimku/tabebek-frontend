@@ -68,6 +68,10 @@ import {
 import InvoiceAssessmentForm from './invoices/InvoiceAssessmentForm';
 import InvoiceNewToolbar from '../../../patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceNewToolbar';
 import { toast } from 'react-toastify';
+import ClinicalTreatmentPlan from './components/clinical-forms/ClinicalTreatmentPlan';
+import ClinicaConsentForm from './components/clinical-forms/ClinicaConsentForm';
+import ClinicalAttendanceForm from './components/clinical-forms/ClinicalAttendanceForm';
+import ClinicalPolicyForm from './components/clinical-forms/ClinicalPolicyForm';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -1241,9 +1245,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               {active === 'invest-proced' && (
                 <AddUpdateInventigation setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
               )}
-              {active === 'consent-forms' && (
-                <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
-              )}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && (
                 <VitalSigns setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
               )}
@@ -1260,6 +1261,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 <PrescriptionMedicine setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
               )}
               {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'medicines' && <>Medicines</>}
+              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'referral' && <Referral setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'comments' && <Comments setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'treatment-forms' && (
                 <ClinicalTreatmentForm
                   watch={watch}
@@ -1276,7 +1283,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 />
               )}
               {active === 'treatment-plan' && (
-                <ClinicalTreatmentForm
+                <ClinicalTreatmentPlan
                   watch={watch}
                   control={control}
                   reset={reset}
@@ -1287,16 +1294,56 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
-                  isPlan={true}
+                  // isPlan={true}
                   disabledStatus={disabledStatus}
                 />
               )}
-              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
-              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
-              {active === 'medicines' && <>Medicines</>}
-              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
-              {active === 'referral' && <Referral setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
-              {active === 'comments' && <Comments setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'attendance-form' && (
+                <ClinicalAttendanceForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
+                />
+              )}
+              {active === 'policy-form' && (
+                <ClinicalPolicyForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
+                />
+              )}
+              {active === 'consent-forms' && (
+                // <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+                <ClinicaConsentForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
+                />
+              )}
             </Box>
           </Box>
         </Grid>

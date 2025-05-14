@@ -66,16 +66,16 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
       Tab: <Tab label="Details" value={0} />,
       TabPanel: <MaterialRequestDetails isViewOnly={isViewOnly} />,
     },
-    {
-      Tab: <Tab label="Terms" value={1} />,
-      // TabPanel: <Terms />,
-      TabPanel: <>Coming Soon</>,
-    },
-    {
-      Tab: <Tab label="More Info" value={2} />,
-      // TabPanel: <MoreInfo />,
-      TabPanel: <>Coming Soon</>,
-    },
+    // {
+    //   Tab: <Tab label="Terms" value={1} />,
+    //   // TabPanel: <Terms />,
+    //   TabPanel: <>Coming Soon</>,
+    // },
+    // {
+    //   Tab: <Tab label="More Info" value={2} />,
+    //   // TabPanel: <MoreInfo />,
+    //   TabPanel: <>Coming Soon</>,
+    // },
   ];
 
   const handleChange = (_, newValue) => {
