@@ -678,7 +678,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           <MuiSubmitBtn
             text="Row"
             variant="text"
-            disabled={isViewOnly}
+            disabled={isViewOnly || !watch('set_target_warehouse')}
             type="button"
             width="7rem"
             height="2.3rem"
