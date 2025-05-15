@@ -1,6 +1,6 @@
 import { Delete, Settings } from '@mui/icons-material'
 import { IconButton, TextField } from '@mui/material'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete'
@@ -9,20 +9,18 @@ import { handleAddQuantity, handleDeleteProductMaterialItem, handleRequestQuotat
 import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
 import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, setIsDraft }) => {
+const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, setIsDraft, tableData, productList }) => {
     const dispatch = useDispatch();
 
     const id = useParams()
-
-
-
     const { userData } = useSelector((state) => state.AuthSlice);
-
     const { productsMaterialAdded, singleRequestQuotation } = useSelector(state => state.RequestQuotationSlice);
     const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
 
-
+    const [open, setOpen] = useState(false);
+    const [omittedColumns, setOmittedColumns] = useState([]);  
 
     useEffect(() => {
         if (watch("business_unit_id")) {
@@ -30,37 +28,168 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
         }
     }, [watch("business_unit_id")])
 
-
-
     const handleDeleteItem = (row, index) => {
         dispatch(handleDeleteProductMaterialItem(row));
         remove(index)
         setIsDraft(true)
     }
+    
     const tableColumns = [
+        // {
+        //     name: "#",
+        //     sortable: false,
+        //     omit: false,
+        //     selector: (row, index) => row?.reference_information
+        //     ? `${row?.type === "Material Request Product" ? `MR - ${row?.reference_information?.material_code}` : `Item - ${row?.reference_information?.product_code}`}`
+        //     : `${row?.type === "Material Request Product" ? `MR - ${row?.material_code}` : `Item - ${row?.product_code}`}`,
+        //     width: "6rem"
+        // },
+
+        // {
+        //     name: "Description",
+        //     sortable: false,
+        //     omit: false,
+        //     selector: (row, index) => {
+        //         return row?.reference_information?.product_name ? `${row?.reference_information?.product_code} - ${row?.reference_information?.product_name}`:  row?.product_name ? `${row?.product_code} - ${row?.product_name}` : "-"
+        //     }
+        // },
+        // {
+        //     name: "Type",
+        //     sortable: false,
+        //     omit: false,
+        //     selector: (row) => `${row?.type}` || "-"
+        // },
         {
-            name: "#",
+            name: '#',
             sortable: false,
             omit: false,
-            selector: (row, index) => row?.reference_information
-            ? `${row?.type === "Material Request Product" ? `MR - ${row?.reference_information?.material_code}` : `Item - ${row?.reference_information?.product_code}`}`
-            : `${row?.type === "Material Request Product" ? `MR - ${row?.material_code}` : `Item - ${row?.product_code}`}`,
-            width: "6rem"
+            selector: (row, index) => index + 1 + ".",
+            width: '4rem',
         },
-
         {
-            name: "Description",
+            name: "Target Warehouse",
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                return row?.reference_information?.product_name ? `${row?.reference_information?.product_code} - ${row?.reference_information?.product_name}`:  row?.product_name ? `${row?.product_code} - ${row?.product_name}` : "-"
-            }
+                return (
+                    <MuiAutoComplete
+                        disabled={isViewOnly}
+                        isTable
+                        name={`items[${index}].target_warehouse_id`}
+                        list={wareHouseBusinessUnit || []}
+                        getOptionLabel={(option) => option?.name || ''}
+                        changehandler={newValue => {
+                            setIsDraft(true)
+                            if (id) {
+                                dispatch(
+                                    handleRequestQuotationActivityLogs({
+                                        check: "addUpdate",
+                                        id: `Target Warehouse`,
+                                        newLog: newValue?.name,
+                                        updatedBy: userData?.name,
+                                        prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
+                                        singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
+                                    })
+                                )
+                            }
+                        }}
+
+                        sx={{
+                            fieldset: {
+                                border: 'none',
+                            },
+                            background: "red !important"
+                        }}
+                        control={control}
+                    />
+                )
+            },
+            // width: "12rem"
         },
         {
-            name: "Type",
+            name: 'Item Code',
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.type}` || "-"
+            selector: (row, index) => {
+                return (
+                    <MuiAutoComplete
+                        disabled={isViewOnly}
+                        isTable
+                        name={`items[${index}].item_code`}
+                        list={productList || []}
+                        getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
+                        isOptionEqualToValue={(option, value) => option.name === value?.name}
+                        changehandler={newValue => {
+                            setIsDraft(true)
+                            setValue(`items[${index}].price`, 0);
+                            setValue(`items[${index}].unit_of_measure_id`, null);
+                            if (id) {
+                                // dispatch(
+                                //     handleRequestQuotationActivityLogs({
+                                //         check: "addUpdate",
+                                //         id: `Target Warehouse`,
+                                //         newLog: newValue?.name,
+                                //         updatedBy: userData?.name,
+                                //         prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
+                                //         singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
+                                //     })
+                                // )
+                            }
+                        }}
+
+                        sx={{
+                            fieldset: {
+                                border: 'none',
+                            },
+                            background: "red !important"
+                        }}
+                        control={control}
+                    />
+                )
+            },
+            // width: "10rem"
+        },  
+        {
+            name: "UOM",
+            sortable: false,
+            omit: false,
+            // width: '8rem',
+            selector: (row, index) => {
+                return (
+                    <MuiAutoComplete
+                        disabled={(isViewOnly) || (row?.item_code ? false : true)}
+                        isTable
+                        name={`items[${index}].unit_of_measure_id`}
+                        getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+                        list={row?.item_code?.unit_types || []}
+                        value={row?.item_code}
+                        changehandler={newValue => {
+                            setIsDraft(true);
+                            setValue(`items[${index}].price`, newValue?.price ? `${newValue?.price}` : "");
+                            if (id) {
+                                // dispatch(
+                                //     handleRequestQuotationActivityLogs({
+                                //         check: "addUpdate",
+                                //         id: `Target Warehouse`,
+                                //         newLog: newValue?.name,
+                                //         updatedBy: userData?.name,
+                                //         prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
+                                //         singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
+                                //     })
+                                // )
+                            }
+                        }}
+
+                        sx={{
+                            fieldset: {
+                                border: 'none',
+                            },
+                            background: "red !important"
+                        }}
+                        control={control}
+                    />
+                )
+            },
         },
         {
             name: "Required Date",
@@ -71,8 +200,12 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                     isTable
                     label={""}
                     disabled={isViewOnly}
-                    name={`items[${index}].required_by`}
-                    selected={watch(`items[${index}].required_by`)}
+                    readonly={isViewOnly}
+                    control={control}
+                    // name={`items[${index}].required_by`}
+                    name={`items.${index}.required_by`}
+                    // selected={watch(`items[${index}].required_by`)}
+                    selected={watch(`items.${index}.required_by`)}
                     onChange={newValue => {
                         setValue(`items[${index}].required_by`, newValue);
                         setIsDraft(true)
@@ -89,7 +222,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                             )
                         }
                     }}
-                    control={control}
+                    
                 />
             ),
             width: "12rem"
@@ -135,84 +268,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             )
         },
         {
-            name: "Target Warehouse",
-            sortable: false,
-            omit: false,
-            selector: (row, index) => {
-                return (
-                    <MuiAutoComplete
-                        disabled={isViewOnly}
-                        isTable
-                        name={`items[${index}].target_warehouse_id`}
-                        list={wareHouseBusinessUnit || []}
-                        getOptionLabel={(option) => option?.name || ''}
-                        changehandler={newValue => {
-                            setIsDraft(true)
-                            if (id) {
-                                dispatch(
-                                    handleRequestQuotationActivityLogs({
-                                        check: "addUpdate",
-                                        id: `Target Warehouse`,
-                                        newLog: newValue?.name,
-                                        updatedBy: userData?.name,
-                                        prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
-                                        singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
-                                    })
-                                )
-                            }
-                        }}
-
-                        sx={{
-                            fieldset: {
-                                border: 'none',
-                            },
-                            background: "red !important"
-                        }}
-                        control={control}
-                    />
-                )
-            },
-            width: "20rem"
-        },
-        {
-            name: "UOM",
-            sortable: false,
-            omit: false,
-            width: '6rem',
-            selector: (row) =>
-              row?.unit_type_information?.representation || row?.unit_of_measure_infromation?.representation || '-'
-            // selector: (row, index) => {
-            //     return (
-            //         <MuiAutoComplete
-            //             isTable
-            //             disabled={isViewOnly}
-            //             name={`items[${index}].unit_of_measure_id`}
-            //             list={row?.product_variation || row?.reference_information?.product_variation || []}
-            //             getOptionLabel={(option) => option.unit_of_information?.unit_type || option?.unit_type || ""}
-            //             changehandler={newValue => {
-            //                 setIsDraft(true);
-            //                 if (id) {
-            //                     dispatch(
-            //                         handleRequestQuotationActivityLogs({
-            //                             check: "addUpdate",
-            //                             id: `unit of measure`,
-            //                             newLog: newValue?.name,
-            //                             updatedBy: userData?.name,
-            //                             prevValue: singleRequestQuotation?.items[index]?.unit_of_measure_information?.unit_type
-            //                         })
-            //                     )
-            //                 }
-            //             }}
-            //             control={control}
-
-            //         />
-
-            //     )
-            // },
-            // width: "15rem",
-        },
-        {
-            name: "Price",
+            name: "Basic Rate (as per Stock UO)",
             sortable: false,
             omit: false,
             selector: (row, index) => (
@@ -252,26 +308,46 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             )
         },
         {
-            name: <IconButton disabled={true} >
+            name: <IconButton 
+            onClick={() => {
+              setOpen(!open);
+            }}>
                 <Settings />
             </IconButton>,
             button: true,
             selector: (row, index) => (
-
-                isViewOnly ? "" : <IconButton IconButton onClick={() => handleDeleteItem(row, index)} >
-                    <Delete />
+                isViewOnly ? "" : 
+                <IconButton IconButton 
+                    onClick={() => handleDeleteItem(row, index)} 
+                >
+                <Delete />
                 </IconButton>
             )
         }
     ]
 
-
-
+    const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+    const handleCheckboxChange = (columnName) => {
+        // Toggle the visibility of the column
+        setOmittedColumns((prevColumns) =>
+        prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+        );
+    };
     return (
+        <>
         <StyledDataTable
-            data={productsMaterialAdded}
-            columns={tableColumns}
+            data={tableData}
+            columns={visibleColumns}
         />
+        <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={[]}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+      </>
     )
 }
 
