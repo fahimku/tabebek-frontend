@@ -109,7 +109,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
 
-  const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
+  const { 
+    selectedTemplateForm, 
+    selectedTemplateTreatmentPlan, 
+    selectedTemplateAttendanceForm,
+    selectedTemplatePolicyForm,
+    selectedTemplateConsentForm
+  } = useSelector((state) => state.ApptFormsSlice);
 
   const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
     SingleAptClinicObj?.patient_file_credential_status,
@@ -957,7 +963,61 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       title: 'Treatment Plans',
       to: 'treatment-plan',
       role: clinical_treatment_forms_module?.view,
-      print: <></>,
+      print: (
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
+          <InvoiceAssessmentForm
+            invoice={SingleAptClinicObj}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={selectedTemplateTreatmentPlan || []}
+            printedName={userData?.name}
+          />
+        </InvoiceNewToolbar>
+      ),
+    },
+    {
+      title: 'Attendance Forms',
+      to: 'attendance-form',
+      role: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
+          <InvoiceAssessmentForm
+            invoice={SingleAptClinicObj}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={selectedTemplateAttendanceForm || []}
+            printedName={userData?.name}
+          />
+        </InvoiceNewToolbar>
+      ),
+    },
+    {
+      title: 'Policy Forms',
+      to: 'policy-form',
+      role: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
+          <InvoiceAssessmentForm
+            invoice={SingleAptClinicObj}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={selectedTemplatePolicyForm || []}
+            printedName={userData?.name}
+          />
+        </InvoiceNewToolbar>
+      ),
+    },
+    {
+      title: 'Consent Forms',
+      to: 'consent-forms',
+      role: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceNewToolbar documentTitle={userData?.name} handleOpen={() => {}}>
+          <InvoiceAssessmentForm
+            invoice={SingleAptClinicObj}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={selectedTemplateConsentForm || []}
+            printedName={userData?.name}
+          />
+        </InvoiceNewToolbar>
+      ),
     },
     {
       title: 'SOAP Notes',
