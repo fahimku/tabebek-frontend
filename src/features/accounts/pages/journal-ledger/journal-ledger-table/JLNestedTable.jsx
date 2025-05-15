@@ -21,7 +21,6 @@ const JLNestedTable = ({ selectedItem }) => {
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { jLFilters } = useSelector((state) => state.JournalLedgerSlice);
-  console.log({ selectedItem });
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -86,6 +85,36 @@ const JLNestedTable = ({ selectedItem }) => {
     return str;
   };
 
+  const handleDesc = (row) => {
+    var str = [];
+    if (row?.description) str.push(row?.description || '');
+    else if (row?.against_voucher?.length > 0) {
+      row?.against_voucher?.forEach((i) => {
+        var vInfo = i?.against_voucher_information || null;
+        if (i?.against_voucher_type === 'Receipt') {
+          if (vInfo?.code) str.push(`REC - ${vInfo?.code}`);
+          else str.push(`DRFT - ${vInfo?.draft_number}`);
+        } else if (i?.against_voucher_type === 'Payment') {
+          if (vInfo?.code) str.push(`REC - ${vInfo?.code}`);
+          else str.push(`DRFT - ${vInfo?.draft_number}`);
+        } else if (i?.against_voucher_type === 'Invoice') {
+          if (vInfo?.sec_code) str.push(`PRO - ${vInfo?.sec_code}`);
+          else if (vInfo?.code) str.push(`INV - ${vInfo?.code}`);
+          else str.push(`DRFT - ${vInfo?.draft_number}`);
+        } else if (i?.against_voucher_type === 'Journal Entry') {
+          if (vInfo?.code) str.push(`JE - ${vInfo?.code}`);
+          else str.push(`DRFT - ${vInfo?.draft_number}`);
+        } else if (i?.against_voucher_type === 'Inventory Stock Entry') {
+          if (vInfo?.code) str.push(`SE - ${vInfo?.code}`);
+          else str.push(`DRFT - ${vInfo?.draft_number}`);
+        } else {
+          str = [];
+        }
+      });
+    }
+    return <CustomTableCell value={str?.toString()} />;
+  };
+
   const tableColums = [
     {
       name: t('code'),
@@ -108,19 +137,7 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => {
-        var str = [];
-        if (row?.description) str = str.push(row?.description || '');
-        else if (row?.against_voucher?.length > 0) {
-          row?.against_voucher?.forEach((i) => {
-            str.push(
-              `Voucher: ${i?.against_voucher_id} - ${i?.against_voucher_type} / DRFT - ${i?.against_voucher_information?.draft_number}`
-            );
-          });
-        }
-        return <CustomTableCell value={str?.toString()} />;
-      },
-      selector: (row) => row?.description || '',
+      cell: (row) => handleDesc(row),
     },
     {
       name: t('Party'),

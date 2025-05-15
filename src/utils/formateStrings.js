@@ -9,14 +9,11 @@ export function getItemCode(type, code) {
 export function renderOption(option) {
   var str = '';
   if (option?.tpa_information) {
-    str = option?.tpa_information?.customer_code
-      ? `${option?.tpa_information?.customer_code} - ${option?.tpa_information?.name || ''} - (${option.code || option?.insurance_code || ''} - ${option?.name || option?.insurance_name || ''})`
+    str = option?.tpa_information?.name
+      ? `${option?.tpa_information?.name || ''} - (${option?.name || option?.insurance_name || ''})`
       : '';
   } else {
-    str =
-      option?.code || option?.insurance_code
-        ? `${option.code || option?.insurance_code || ''} - ${option?.name || option?.insurance_name || ''}`
-        : '';
+    str = option?.name ? `${option?.name || option?.insurance_name || ''}` : '';
   }
   return str;
 }

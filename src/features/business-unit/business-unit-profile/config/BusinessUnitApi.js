@@ -669,3 +669,16 @@ export const UpdatePatientSettings = createAsyncThunk('users/UpdatePatientSettin
 
   return result;
 });
+
+export const GetBULogs = createAsyncThunk('users/GetBULogs', async (id) => {
+  let result = await apiInstance
+    .get(`business-unit-log/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

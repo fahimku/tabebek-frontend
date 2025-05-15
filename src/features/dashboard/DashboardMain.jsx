@@ -44,6 +44,7 @@ import AnalyticsAppointmentBySpeciality from './components/dashboard-main/Analyt
 import AnalyticsTotalSession from './components/dashboard-main/AnalyticsTotalSession';
 import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
 import { useNavigate } from 'react-router-dom';
+import Loading from '../../components/Loading';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
@@ -1298,86 +1299,58 @@ const DashboardMain = () => {
         </Typography>
       </Box>
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticstotalInvoice dataObj={dashboardObj?.total_revenue} />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticsWeeklySales dataObj={dashboardObj?.total_invoice} />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticsNewUsers dataObj={dashboardObj?.total_receipt} />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticsBugReports dataObj={dashboardObj?.total_speciality} />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticsItemOrders dataObj={dashboardObj?.total_specialist} />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3} xl={2}>
-          <AnalyticsTotalPayment dataObj={dashboardObj?.total_appointments} />
-        </Grid>
         {loading ? (
-          <Grid container spacing={2}>
-            {[1]?.map((item) => (
-              <Grid item xs={12} sm={6} md={4} lg={2} key={item}>
-                <Skeleton
-                  variant="rectangular"
-                  height={400}
-                  sx={{
-                    borderRadius: '1rem',
-                  }}
-                />
-              </Grid>
-            ))}
+          <Grid item xs={12} sm={6} lg={3} xl={2}>
+            <Loading text="Loading" />
           </Grid>
         ) : (
           <>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticstotalInvoice dataObj={dashboardObj?.total_revenue} />
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticsWeeklySales dataObj={dashboardObj?.total_invoice} />
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticsNewUsers dataObj={dashboardObj?.total_receipt} />
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticsBugReports dataObj={dashboardObj?.total_speciality} />
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticsItemOrders dataObj={dashboardObj?.total_specialist} />
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3} xl={2}>
+              <AnalyticsTotalPayment dataObj={dashboardObj?.total_appointments} />
+            </Grid>
             <Grid item xs={12} md={12} lg={8}>
               <AnalyticsAppointmentBySpeciality dataList={dashboardObj} />
             </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsSchedualeHours />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentVisits />
+            </Grid>
+
+            <Grid item xs={12} md={12} lg={8}>
+              <AnalyticsRevenueSpeciality />
+            </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsTotalSession />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsClinicalNotes />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsPatientFileCompletetion />
+            </Grid>
           </>
         )}
-
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsSchedualeHours />
-        </Grid>
-
-        {/* <Grid item xs={12} lg={6} xl={4}>
-                <AnalyticsRevenueServiceType />
-              </Grid>
-              <Grid item xs={12} lg={6} xl={4}>
-                <AnalyticsConversionRates />
-              </Grid> */}
-
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsCurrentVisits />
-        </Grid>
-
-        <Grid item xs={12} md={12} lg={8}>
-          <AnalyticsRevenueSpeciality />
-        </Grid>
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsTotalSession />
-        </Grid>
-
-        {/* <Grid item xs={12} md={8} lg={4}>
-                <AnalyticsRevenueDoctors />
-              </Grid>
-              <Grid item xs={12} md={8} lg={4}>
-                <AnalyticsAppointmentsServiceType />
-
-              </Grid> */}
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsClinicalNotes />
-        </Grid>
-
-        {/* <Grid item xs={12} md={8} lg={8}>
-              <AnalyticsNewsUpdate />
-
-              </Grid> */}
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsPatientFileCompletetion />
-        </Grid>
 
         {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsPatientsGender />

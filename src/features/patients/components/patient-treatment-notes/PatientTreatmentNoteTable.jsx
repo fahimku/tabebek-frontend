@@ -204,7 +204,6 @@ const PatientTreatmentNoteTable = ({
       omit: false,
       selector: (row) => `${row?.appointment_information?.appointment_id || '-'}`,
       width: '9rem',
-
     },
     {
       name: 'Appt. Date',
@@ -242,6 +241,17 @@ const PatientTreatmentNoteTable = ({
         </Tooltip>
       ),
       width: '11rem',
+    },
+    {
+      name: 'Speciality',
+      sortable: false,
+      omit: false,
+      wrap: true,
+      selector: (row) => (
+        <Tooltip placement="left" title={row?.specialty_information?.name || ''}>
+          <span>{row?.specialty_information?.name || ''}</span>
+        </Tooltip>
+      ),
     },
     {
       name: 'Created By',

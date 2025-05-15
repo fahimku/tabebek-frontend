@@ -40,21 +40,21 @@ const PayerPackagesMain = () => {
         let disc = 0;
         let discountAmount = 0;
         let netAmount = 0;
-        val.services.map((value) => {
+        val?.services.map((value) => {
           disc += value?.discount;
           discountAmount += value?.discount_amount;
           netAmount += value?.net_amount;
         });
         return {
           ...val,
-          other_code: val.nphies_code,
+          other_code: val?.nphies_code || '',
           discount: disc,
           discount_amount: discountAmount,
           net_amount: netAmount,
         };
       }),
     };
-    
+
     dispatch(AssignInsuranceCreditorPackages(body))
       .unwrap()
       .then(({ data }) => {});

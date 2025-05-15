@@ -631,6 +631,15 @@ const AddUpdateServiceOrderPayment = () => {
         }
       });
 
+      const generalGLObj =
+        jlArr?.length > 0
+          ? {
+              id: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.id : '',
+              uuid: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
+              ledger: jlArr,
+            }
+          : null;
+
       const body = {
         id,
         obj: {
@@ -655,11 +664,7 @@ const AddUpdateServiceOrderPayment = () => {
           practitioners: docArr,
           customer_id: id ? singleSOPaymentObj?.customer_information?.id : singleSOPaymentObj?.cusotmers?.customer_id,
           customer_advance_account: '',
-          general_ledger: {
-            id: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.id : '',
-            uuid: id && singleSOPaymentObj?.general_ledger ? singleSOPaymentObj?.general_ledger?.uuid : uuidv4(),
-            ledger: jlArr,
-          },
+          general_ledger: generalGLObj,
         },
       };
       // console.log({ body });

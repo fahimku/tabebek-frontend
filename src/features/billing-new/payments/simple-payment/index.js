@@ -833,6 +833,16 @@ const AddUpdateSimplePayment = () => {
         }
       });
 
+      const generalGLObj =
+        jlArr?.length > 0
+          ? {
+              id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
+              uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
+              against_voucher: agnstVchrArr,
+              ledger: jlArr,
+            }
+          : null;
+
       const body = {
         id,
         obj: {
@@ -858,12 +868,7 @@ const AddUpdateSimplePayment = () => {
           create_advance_receipt: false,
           receipt_invoice: invArr,
           advance_use: advanceArr,
-          general_ledger: {
-            id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
-            uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
-            against_voucher: agnstVchrArr,
-            ledger: jlArr,
-          },
+          general_ledger: generalGLObj,
         },
       };
       // console.log({ body });
@@ -1093,6 +1098,15 @@ const AddUpdateSimplePayment = () => {
           });
         }
       });
+      const generalGLObj =
+        jlArr?.length > 0
+          ? {
+              id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
+              uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
+              against_voucher: agnstVchrArr,
+              ledger: jlArr,
+            }
+          : null;
 
       const body = {
         id,
@@ -1114,12 +1128,7 @@ const AddUpdateSimplePayment = () => {
           practitioners: docArr,
           receipt_invoice: invObj,
           advance_use: advanceArr,
-          general_ledger: {
-            id: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.id : '',
-            uuid: id && singlePaymentObj?.general_ledger ? singlePaymentObj?.general_ledger?.uuid : uuidv4(),
-            against_voucher: agnstVchrArr,
-            ledger: jlArr,
-          },
+          general_ledger: generalGLObj,
         },
       };
       if (rAmt === 0) {
@@ -1271,6 +1280,18 @@ const AddUpdateSimplePayment = () => {
           });
         }
       });
+      const generalGLObj =
+        jlArr?.length > 0
+          ? {
+              id: id && draftRefundSinglePayment?.general_ledger ? draftRefundSinglePayment?.general_ledger?.id : '',
+              uuid:
+                id && draftRefundSinglePayment?.general_ledger
+                  ? draftRefundSinglePayment?.general_ledger?.uuid
+                  : uuidv4(),
+              against_voucher: agnstVchrArr,
+              ledger: jlArr,
+            }
+          : null;
 
       const body = {
         id,
@@ -1290,15 +1311,7 @@ const AddUpdateSimplePayment = () => {
           term_conditions: watch('term_conditions'),
           activity_log: '',
           pending_entry: pendingArr,
-          general_ledger: {
-            id: id && draftRefundSinglePayment?.general_ledger ? draftRefundSinglePayment?.general_ledger?.id : '',
-            uuid:
-              id && draftRefundSinglePayment?.general_ledger
-                ? draftRefundSinglePayment?.general_ledger?.uuid
-                : uuidv4(),
-            against_voucher: agnstVchrArr,
-            ledger: jlArr,
-          },
+          general_ledger: generalGLObj,
         },
       };
       if (id) {
