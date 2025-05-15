@@ -44,7 +44,6 @@ const SalesInvoiceMain = () => {
       customer_id: '',
       module: 'Sales Section',
       section: invFilterObj?.section?.length > 0 ? [invFilterObj?.section] : [],
-      module: 'Tax Invoice',
     };
 
     dispatch(GetNewInvoices(body))
@@ -116,7 +115,6 @@ const SalesInvoiceMain = () => {
       business_unit_id: '',
       module: 'Sales Section',
       section: [],
-      module: 'Tax Invoice',
     };
     dispatch(
       handleInvFilters({

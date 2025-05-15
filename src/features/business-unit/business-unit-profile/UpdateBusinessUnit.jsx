@@ -18,6 +18,7 @@ import BusinessUnitSpecialities from './components/business-unit-speciality';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import BussinessUnitAttachment from './components/BussinessUnitAttachment';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
+import BUActivityLogs from './components/BUActivityLogs';
 
 const UpdateBusinessUnit = () => {
   const MQ900 = useMediaQuery('(max-width:900px');
@@ -119,7 +120,7 @@ const UpdateBusinessUnit = () => {
     business_unit_porfile?.edit && {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('Logs'),
-      content: <h2>Logos</h2>,
+      content: <BUActivityLogs />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

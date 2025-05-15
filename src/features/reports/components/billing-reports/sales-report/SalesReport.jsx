@@ -47,7 +47,7 @@ const SalesReport = () => {
       service_type: '',
       status: '',
       zatca_status: '',
-      section: '',
+      section: 'All',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -65,7 +65,6 @@ const SalesReport = () => {
   const [selectedServiceType, setSelectedServiceType] = useState([]);
   const [data, setData] = useState(null);
 
-  console.log({ footerDataInformation5: footerDataInformation });
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
@@ -97,7 +96,7 @@ const SalesReport = () => {
     body.end_date = eDate;
     body.service_type = watch('service_type') || '';
     body.zatca_status = watch('zatca_status') === 'All' ? '' : watch('zatca_status') || '';
-    body.section = watch('section') === 'All' ? '' : watch('section') || "";
+    body.section = watch('section') === 'All' ? '' : watch('section') || '';
     body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
@@ -134,7 +133,7 @@ const SalesReport = () => {
             end_date: getDateFormate(getToday()),
             service_type: watch('service_type') || '',
             zatca_status: watch('zatca_status') || '',
-            section: watch('section') || '',
+            section: watch('section') === 'All' ? '' : watch('section') || '',
             status: watch('status') || '',
           };
           dispatch(GetSalesReport(body))
@@ -190,6 +189,7 @@ const SalesReport = () => {
       type: watch('type') || '',
       start_date: sDate,
       end_date: eDate,
+      section: watch('section') === 'All' ? '' : watch('section') || '',
       status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
       service_type: watch('service_type') || '',
     };

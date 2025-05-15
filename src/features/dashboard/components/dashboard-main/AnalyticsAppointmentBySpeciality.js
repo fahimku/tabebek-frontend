@@ -1,174 +1,179 @@
-import { merge } from 'lodash';
-import React, { useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
-import { Box, Card, CardHeader, MenuItem, Select, FormControl, Grid, Typography, IconButton } from '@material-ui/core';
+import React, { useMemo, useState } from 'react';
+import merge from 'lodash/merge';
+import {
+  Box,
+  Card,
+  CardHeader,
+  Typography,
+  FormControl,
+  Select,
+  MenuItem,
+  IconButton,
+} from '@mui/material';
 import { Info } from '@mui/icons-material';
+import ReactApexChart from 'react-apexcharts';
 import styled from '@emotion/styled';
+
+import { BaseOptionChart } from '../../charts';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { BaseOptionChart } from '../../charts';
 
 const ChartWrapperStyle = styled('div')(({ theme }) => ({
   position: 'relative',
   height: '100%',
   padding: theme.spacing(0, 2),
-  '& .apexcharts-canvas svg': {
-    height: 'auto !important',
-    overflow: 'visible',
-  },
-  '& .apexcharts-legend': {
-    padding: theme.spacing(4, 0),
-    borderTop: `solid 1px ${theme.palette.divider}`,
-    position: 'relative !important',
-    justifyContent: 'center !important',
-    bottom: '16px !important',
-    height: 48,
-  },
 }));
-
-const filterOptions = {
-  serviceType: {
-    key: 'appointment_by_service_type',
-    title: 'Appointments By Service Type',
-  },
-  doctors: {
-    key: 'appointment_by_doctor',
-    title: 'Appointments By Doctors',
-  },
-  speciality: {
-    key: 'appointment_by_specialities',
-    title: 'Appointments By Speciality',
-  },
-};
 
 export default function AnalyticsAppointmentBySpeciality({ dataList }) {
   const [selectedFilter, setSelectedFilter] = useState('serviceType');
 
-  const { key, title } = filterOptions[selectedFilter];
-  const chartData = (dataList?.[key] || []).reduce(
-    (acc, item) => {
-      acc.categories.push(item?.name);
-      acc.data.push(item?.total_count);
-      acc.colors.push(item?.font_colour);
-      return acc;
-    },
-    { categories: [], data: [], colors: [] }
-  );
+  // Always define chartData even if dataList is null or undefined
+  const chartData = useMemo(() => {
+    if (!dataList) {
+      return {
+        title: '',
+        categories: [],
+        series: [],
+        colors: [],
+        total: 0,
+      };
+    }
 
-  const totalAppointments = chartData?.data?.reduce((sum, val) => sum + val, 0);
+    const currentData =
+      selectedFilter === 'serviceType'
+        ? dataList?.appointment_by_service_type
+        : selectedFilter === 'doctors'
+        ? dataList?.appointment_by_doctor
+        : dataList?.appointment_by_specialities;
 
-  console.log({ SDf: chartData?.categories });
+    const categories = [];
+    const seriesData = [];
+    const colors = [];
 
-  const chartOptions = merge(BaseOptionChart(), {
-    colors: chartData?.colors,
-    chart: {
-      type: 'bar',
-      height: 4000,
-      animations: {
+    currentData?.forEach((item) => {
+      categories.push(item?.name);
+      seriesData.push(item?.total_count);
+      colors.push(item?.font_colour || '#00AB55');
+    });
+
+    const titleMap = {
+      serviceType: 'Appointments By Service Type',
+      doctors: 'Appointments By Doctors',
+      speciality: 'Appointments By Speciality',
+    };
+
+    return {
+      title: titleMap[selectedFilter],
+      categories,
+      series: [{ name: 'Appointments', data: seriesData }],
+      colors,
+      total: seriesData.reduce((sum, val) => sum + val, 0),
+    };
+  }, [selectedFilter, dataList]);
+
+  const chartOptions = useMemo(() => {
+    return merge({}, BaseOptionChart(), {
+      chart: {
+        type: 'bar',
+        height: 400,
+        toolbar: { show: false },
+      },
+      colors: chartData.colors,
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: '45%',
+          borderRadius: 4,
+        },
+      },
+      dataLabels: {
         enabled: true,
-        easing: 'easeinout',
-        speed: 800,
+        style: { fontSize: '12px', fontWeight: 600 },
       },
-    },
-    stroke: { colors: ['transparent'] },
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'center',
-      fontSize: '14px',
-      labels: { colors: 'text.primary' },
-      itemMargin: { horizontal: 10, vertical: 5 },
-    },
-    dataLabels: {
-      enabled: true,
-      style: { fontSize: '12px' },
-      dropShadow: { enabled: false },
-    },
-    tooltip: {
-      fillSeriesColor: false,
-      y: {
-        formatter: (val) => fNumber(val),
-        title: { formatter: () => '' },
-      },
-    },
-    plotOptions: {
-      bar: {
-        horizontal: true,
-        barHeight: '60%',
-        borderRadius: 2,
-      },
-    },
-    xaxis: {
-      categories: chartData?.categories,
-      labels: {
-        style: {
-          fontSize: '14px',
-          fontWeight: 'bold',
+      xaxis: {
+        categories: chartData.categories,
+        labels: {
+          rotate: -45,
+          style: { fontSize: '12px' },
         },
       },
-    },
-    responsive: [
-      {
-        breakpoint: 480,
-        options: {
-          chart: { width: '100%' },
-          legend: { fontSize: '12px' },
+      tooltip: {
+        fillSeriesColor: false,
+        y: {
+          formatter: (val) => fNumber(val),
         },
       },
-    ],
-  });
+    });
+  }, [chartData]);
+
+  // Now render check is safe because hooks already executed
+  if (!dataList) {
+    return (
+      <Typography variant="body2" sx={{ p: 2 }}>
+        Loading chart data...
+      </Typography>
+    );
+  }
 
   return (
-    <Grid item xs={12}>
-      <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
-        <CardHeader
-          title={
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="h6">{title}</Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <IconButton size="small" color="primary">
-                    <HtmlTooltip
-                      title={
-                        <Typography variant="caption" color="textSecondary">
-                          Total Appointments: {fNumber(totalAppointments)}
-                        </Typography>
-                      }
-                    >
-                      <Info fontSize="small" />
-                    </HtmlTooltip>
+    <Card variant="outlined" sx={{ borderRadius: '12px', height: '100%' }}>
+      <CardHeader
+        title={
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography variant="h6">{chartData.title}</Typography>
+
+            <Box display="flex" alignItems="center" gap={2}>
+              <Box display="flex" alignItems="center" gap={1}>
+                <HtmlTooltip
+                  title={
+                    <Typography variant="caption" color="textSecondary">
+                      Total Appointments: {fNumber(chartData.total)}
+                    </Typography>
+                  }
+                >
+                  <IconButton size="small">
+                    <Info fontSize="small" />
                   </IconButton>
-                  <Box
-                    sx={{
-                      borderRadius: 2,
-                      p: (t) => t.spacing(1, 2),
-                      border: (t) => `1px solid ${t.palette.grey[100]}`,
-                      fontSize: '12px',
-                    }}
-                  >
-                    {fNumber(totalAppointments)}
-                  </Box>
+                </HtmlTooltip>
+                <Box
+                  sx={{
+                    px: 2,
+                    py: 1,
+                    border: '1px solid',
+                    borderColor: 'grey.300',
+                    borderRadius: 2,
+                    fontSize: '12px',
+                  }}
+                >
+                  {fNumber(chartData.total)}
                 </Box>
-                <FormControl variant="outlined" size="small">
-                  <Select
-                    value={selectedFilter}
-                    onChange={(e) => setSelectedFilter(e.target.value)}
-                    sx={{ minWidth: 120 }}
-                  >
-                    {Object.entries(filterOptions).map(([value, option]) => (
-                      <MenuItem key={value} value={value}>
-                        {option?.title?.split('By ')[1]}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
               </Box>
+
+              <FormControl variant="outlined" size="small">
+                <Select
+                  value={selectedFilter}
+                  onChange={(e) => setSelectedFilter(e.target.value)}
+                  sx={{ minWidth: 140 }}
+                >
+                  <MenuItem value="serviceType">Service Type</MenuItem>
+                  <MenuItem value="doctors">Doctors</MenuItem>
+                  <MenuItem value="speciality">Speciality</MenuItem>
+                </Select>
+              </FormControl>
             </Box>
-          }
+          </Box>
+        }
+      />
+
+      <ChartWrapperStyle>
+        <ReactApexChart
+          key={selectedFilter}
+          type="bar"
+          series={chartData.series}
+          options={chartOptions}
+          height={400}
         />
-        <ChartWrapperStyle dir="ltr">
-          <ReactApexChart type="bar" series={[{ data: chartData?.data }]} options={chartOptions} height={380} />
-        </ChartWrapperStyle>
-      </Card>
-    </Grid>
+      </ChartWrapperStyle>
+    </Card>
   );
 }

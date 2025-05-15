@@ -9,7 +9,7 @@ const RootStyle = styled(Card)(({ theme }) => ({
   borderRadius: '16px',
   padding: theme.spacing(5, 0),
   color: theme.palette.success.darker, // Updated text color
-  border: '2px solid #E8F5E9',
+  // border: '2px solid #E8F5E9',
   //   backgroundColor: '#E8F5E9', // Updated background color (light green)
   height: '100%',
 }));

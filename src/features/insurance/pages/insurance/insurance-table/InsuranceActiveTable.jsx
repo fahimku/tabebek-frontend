@@ -10,6 +10,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import InsuranceActiveTableAction from './InsuranceActiveTableAction';
 import MuiChip from 'src/components/form/MuiChip';
+import { renderOption } from 'src/utils/formateStrings';
 
 const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange, fetchList, handlePerRowsChange }) => {
   const dispatch = useDispatch();
@@ -75,14 +76,11 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       omit: false,
       grow: 4,
       cell: (row) => {
-        return (
-          <CustomTableCell
-            value={
-              `${row?.insurance_information?.name || ''} ${row?.tpa_information?.name ? ` - (${row?.tpa_information?.name})` : ''}` ||
-              ''
-            }
-          />
-        );
+        const newObj = {
+          name: row?.insurance_information?.name,
+          tpa_information: row?.tpa_information,
+        };
+        return <CustomTableCell value={renderOption(newObj)} />;
       },
       selector: (row) => row?.name || '-',
     },
