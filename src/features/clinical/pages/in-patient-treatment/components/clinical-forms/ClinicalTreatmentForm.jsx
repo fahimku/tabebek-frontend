@@ -144,6 +144,7 @@ const ClinicalTreatmentForm = ({
       template_type: "",
       start_date: "",
       end_date: "",
+      not_in_template_type: ["For Policy", "For Treatment Plans"],
       start_point: 0,
       limit: 100000
     }));
@@ -304,6 +305,7 @@ const ClinicalTreatmentForm = ({
       template_type: "",
       start_date: "",
       end_date: "",
+      not_in_template_type: ["For Policy", "For Treatment Plans"],
       start_point: 0,
       limit: 100000
     }));
@@ -391,6 +393,7 @@ const ClinicalTreatmentForm = ({
           template_type: "",
           start_date: "",
           end_date: "",
+          not_in_template_type: ["For Policy", "For Treatment Plans"],
           start_point: 0,
           limit: 100000
         }));
@@ -411,6 +414,7 @@ const ClinicalTreatmentForm = ({
       template_type: "",
       start_date: "",
       end_date: "",
+      not_in_template_type: ["For Policy", "For Treatment Plans"],
       start_point: 0,
       limit: 100000
     }));
