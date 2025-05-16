@@ -76,7 +76,7 @@ const AddUpdateUserClinicalRole = () => {
   const [selectedSpeciality, setSelectedSpeciality] = useState([]);
   const [selectedSubSpeciality, setSelectedSubSpeciality] = useState([]);
 
-  console.log(selectedSubSpeciality)
+  console.log(selectedSubSpeciality);
 
   useEffect(() => {
     dispatch(
@@ -86,35 +86,39 @@ const AddUpdateUserClinicalRole = () => {
     );
   }, []);
 
-
   useEffect(() => {
-    dispatch(handleClinicalRole({
-      check: "usersp",
-      value: selectedSpeciality
-    }))
-  }, [selectedSpeciality])
-
+    dispatch(
+      handleClinicalRole({
+        check: 'usersp',
+        value: selectedSpeciality,
+      })
+    );
+  }, [selectedSpeciality]);
 
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     setLoading(true);
-    dispatch(GetApptServiceType('Service Type')).unwrap().then(({ data }) => {
-      if (data?.success) {
-        setValue('allow_service_type', singleClinicalRole?.allow_service_type);
-        const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
-        const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
-        setSelectedServiceType(filteredItemServiceType);
-      }
-    })
-    dispatch(GetApptStatus('Appointment Listing in Patient')).unwrap().then(({ data }) => {
-      if (data?.success) {
-        setValue('allow_appointment_status', singleClinicalRole?.allow_appointment_status);
-        const idArraysStatus = watch('allow_appointment_status')?.split(',')?.map(Number);
-        const filteredItemsStatus = data?.data?.filter((item) => idArraysStatus?.includes(item.id));
-        setSelectedStatus(filteredItemsStatus);
-      }
-    })
+    dispatch(GetApptServiceType('Service Type'))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('allow_service_type', singleClinicalRole?.allow_service_type);
+          const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
+          const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
+          setSelectedServiceType(filteredItemServiceType);
+        }
+      });
+    dispatch(GetApptStatus('Appointment Listing in Patient'))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('allow_appointment_status', singleClinicalRole?.allow_appointment_status);
+          const idArraysStatus = watch('allow_appointment_status')?.split(',')?.map(Number);
+          const filteredItemsStatus = data?.data?.filter((item) => idArraysStatus?.includes(item.id));
+          setSelectedStatus(filteredItemsStatus);
+        }
+      });
     if (singleClinicalRole?.id) {
       // dispatch(GetApptServiceType('Service Type'));
       // dispatch(GetApptStatus('Appointment Listing in Patient'));
@@ -122,10 +126,13 @@ const AddUpdateUserClinicalRole = () => {
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
       setValue('room_id', singleClinicalRole?.room_information);
-      setValue("speciality_id", singleClinicalRole?.speciality_information?.map((appt) => ({
-        speciality_id: appt.id, // Set speciality_id
-        sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
-      })));
+      setValue(
+        'speciality_id',
+        singleClinicalRole?.speciality_information?.map((appt) => ({
+          speciality_id: appt.id, // Set speciality_id
+          sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
+        }))
+      );
       setValue('default_status', singleClinicalRole?.default_status);
       setValue('allow_service', singleClinicalRole?.allow_service);
       setValue('allow_package', singleClinicalRole?.allow_package);
@@ -135,10 +142,11 @@ const AddUpdateUserClinicalRole = () => {
       const filteredItemsStatus = apptStatusList.filter((item) => idArraysStatus?.includes(item.id));
       const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
       const filteredItemServiceType = apptServiceTypeList.filter((item) => idArraysServiceType?.includes(item.id));
-      setSelectedSpeciality(singleClinicalRole?.speciality_information?.filter(item => item?.checkbox_status));
+      setSelectedSpeciality(singleClinicalRole?.speciality_information?.filter((item) => item?.checkbox_status));
       setSelectedSubSpeciality(
-        singleClinicalRole?.speciality_information.filter(item => item?.checkbox_status)
-          ?.flatMap(item => item?.sub_specialities)
+        singleClinicalRole?.speciality_information
+          .filter((item) => item?.checkbox_status)
+          ?.flatMap((item) => item?.sub_specialities)
       );
       console.log(apptStatusList, apptServiceTypeList);
       setSelectedStatus(filteredItemsStatus);
@@ -205,10 +213,9 @@ const AddUpdateUserClinicalRole = () => {
       );
     }
     setLoading(false);
-
   }, [singleClinicalRole?.id]);
 
-  console.log({ selectedSpeciality, selectedSubSpeciality })
+  console.log({ selectedSpeciality, selectedSubSpeciality });
 
   const handleBU = (newValue) => {
     dispatch(
@@ -362,7 +369,7 @@ const AddUpdateUserClinicalRole = () => {
         user_id: singleUserData?.id || id,
         default_status: watch('default_status'),
         business_unit_id: watch('business_unit_id'),
-        speciality_list: watch("speciality_id"),
+        speciality_list: watch('speciality_id'),
         permission_id: watch('permission_id') || {},
         room_id: watch('room_id') || {},
         room_id: watch('room_id')?.id || {},
@@ -374,7 +381,6 @@ const AddUpdateUserClinicalRole = () => {
         package_permission: packageArr,
       },
     };
-
 
     dispatch(AddUserClinicalRole(body.clinicObj))
       .unwrap()
@@ -537,7 +543,7 @@ const AddUpdateUserClinicalRole = () => {
         spacing={2}
         component="form"
         noValidate
-      // onSubmit={handleSubmit(handleAddClinicalRole)}
+        // onSubmit={handleSubmit(handleAddClinicalRole)}
       >
         <Grid item xs={12}>
           <TitleWrapper>
@@ -585,18 +591,22 @@ const AddUpdateUserClinicalRole = () => {
             name="speciality_id"
             label={t('Specilaity Name')}
             hideAfter={3}
-            options={userSpecialitiesList && userSpecialitiesList?.length > 0 ? userSpecialitiesList?.map(({ speciality_name }) => speciality_name) : []}
+            options={
+              userSpecialitiesList && userSpecialitiesList?.length > 0
+                ? userSpecialitiesList?.map(({ speciality_name }) => speciality_name)
+                : []
+            }
             selected={selectedSpeciality.map(({ speciality_name }) => speciality_name || '') || []}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option || ''}
             control={control}
-
             setSelected={(value) => {
-
-              dispatch(handleClinicalRole({
-                check: "usersp",
-                value: selectedSpeciality
-              }))
+              dispatch(
+                handleClinicalRole({
+                  check: 'usersp',
+                  value: selectedSpeciality,
+                })
+              );
 
               const updateStatus = userSpecialitiesList
                 .filter((appt) => value?.includes(appt.speciality_name)) // Filter matching specialities
@@ -605,44 +615,45 @@ const AddUpdateUserClinicalRole = () => {
                   sub_speciality_id: appt.sub_specialities.map((sub) => sub.id), // Get sub_speciality_id as an array
                 }));
 
-              setSelectedSpeciality(userSpecialitiesList
-                .filter((appt) => value?.includes(appt.speciality_name)));
-              setSelectedSubSpeciality(userSpecialitiesList
-                .filter((appt) => value?.includes(appt.speciality_name))
-                ?.flatMap(item => item?.sub_specialities))
-              setValue("speciality_id", updateStatus);
+              setSelectedSpeciality(userSpecialitiesList.filter((appt) => value?.includes(appt.speciality_name)));
+              setSelectedSubSpeciality(
+                userSpecialitiesList
+                  .filter((appt) => value?.includes(appt.speciality_name))
+                  ?.flatMap((item) => item?.sub_specialities)
+              );
+              setValue('speciality_id', updateStatus);
             }}
             optionLabel={'Specilaity Name'}
             rules={{
               required: false,
             }}
           />
-
         </Grid>
         <Grid item xs={12} lg={4}>
           <MultiSelectDropDown
             name="subS"
             label={t('Sub Speciality Name')}
             hideAfter={3}
-            options={userSubSpecialitiesList && userSubSpecialitiesList?.length > 0 ? userSubSpecialitiesList?.map(({ name }) => name) : []}
+            options={
+              userSubSpecialitiesList && userSubSpecialitiesList?.length > 0
+                ? userSubSpecialitiesList?.map(({ name }) => name)
+                : []
+            }
             selected={selectedSubSpeciality.map(({ name }) => name || '') || []}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option || ''}
             control={control}
             setSelected={(value) => {
-              const updateStatus = userSubSpecialitiesList
-                .filter((appt) => value?.includes(appt.name));
+              const updateStatus = userSubSpecialitiesList.filter((appt) => value?.includes(appt.name));
 
               setSelectedSubSpeciality(updateStatus);
-              setValue("subSpeciality", updateStatus);
-
+              setValue('subSpeciality', updateStatus);
             }}
             optionLabel={'Specilaity Name'}
             rules={{
               required: false,
             }}
           />
-
         </Grid>
         <Grid item xs={12} lg={4}>
           <MuiAutoComplete
@@ -730,7 +741,7 @@ const AddUpdateUserClinicalRole = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={4}>
+        {/* <Grid item xs={12} lg={4}>
           <MultiSelectDropDown
             name="allow_service_type"
             label={t('Service Type')}
@@ -758,7 +769,7 @@ const AddUpdateUserClinicalRole = () => {
               required: false,
             }}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12}>
           <MuiCheckBox
             name="default_status"

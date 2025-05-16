@@ -30,6 +30,8 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
 
   const pInfo = singleCompletedApr?.patient_information;
   const pInsInfo = singleCompletedApr?.insurance_information;
+  const pPolicyInfo = singleCompletedApr?.policy_information;
+  const pClassInfo = singleCompletedApr?.class_information;
 
   const pMrn = pInfo?.patient_mrn || '';
   const fName = pInfo?.first_name || '';
@@ -37,7 +39,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
   const lName = pInfo?.family_name || '';
   const pName = `${pMrn} ${fName} ${mName} ${lName}`;
   const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
-  const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
+  // const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
   const chiefInfo =
     singleCompletedApr?.chief_complaints?.length > 0 ? singleCompletedApr?.chief_complaints[0]?.chief_complaint : '';
   const diagnosisInfo = singleCompletedApr?.diagnosis;
@@ -108,7 +110,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
       patient_id: singleCompletedApr?.patient_id,
       staff_id: singleCompletedApr?.staff_id || '',
       insurance_company_id: pInsInfo?.insurance_id || '',
-      policy_id: pInsInfo?.policy_id || '',
+      policy_id: pPolicyInfo?.id || '',
       class_id: pInsInfo?.class_id || '',
       approval_status: status === 'Approved' ? 'Completed' : status || '',
       approval_number: approval_no,
@@ -330,10 +332,10 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
                   <Box
                     className="styledLink"
                     onClick={() => {
-                      window.open(`/insurance/policy/update/${pInsInfo?.policy_id}`, '_blank');
+                      window.open(`/insurance/policy/update/${pPolicyInfo?.id}`, '_blank');
                     }}
                   >
-                    {pInsInfo?.policy_holder_name || '-'}
+                    {pPolicyInfo?.policy_holder_name || '-'}
                     <sup>
                       <OpenInNewIcon fontSize="10px" />
                     </sup>
@@ -342,27 +344,27 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
               </CollapseStyle>
               <CollapseStyle>
                 <Typography className="title">{t('policy_number')}:</Typography>
-                <Typography className="content">{pInsInfo?.policy_number || '-'}</Typography>
+                <Typography className="content">{pPolicyInfo?.policy_number || '-'}</Typography>
               </CollapseStyle>
               <CollapseStyle>
                 <Typography className="title">{t('Member ID')}:</Typography>
-                <Typography className="content">{pInsInfo?.member_id}</Typography>
+                <Typography className="content">{singleCompletedApr?.member_id}</Typography>
               </CollapseStyle>
-              <CollapseStyle>
+              {/* <CollapseStyle>
                 <Typography className="title">{t('expiry_date')}:</Typography>
                 <Typography className="content">{policyExpDate}</Typography>
-              </CollapseStyle>
+              </CollapseStyle> */}
               <CollapseStyle>
                 <Typography className="title">{t('class')}:</Typography>
-                <Typography className="content">{pInsInfo?.class_name}</Typography>
+                <Typography className="content">{pClassInfo?.class_name}</Typography>
               </CollapseStyle>
               <CollapseStyle>
                 <Typography className="title">{t('co_insurance')}(%):</Typography>
-                <Typography className="content">{`${pInsInfo?.coinsurance_patient_share}(%)`}</Typography>
+                <Typography className="content">{`${pClassInfo?.coinsurance_patient_share || 0}(%)`}</Typography>
               </CollapseStyle>
               <CollapseStyle>
                 <Typography className="title">{t('co_insurance_max')}:</Typography>
-                <Typography className="content">{`${pInsInfo?.coinsurance_maximum}(SAR)`}</Typography>
+                <Typography className="content">{`${pClassInfo?.coinsurance_maximum || 0}(SAR)`}</Typography>
               </CollapseStyle>
             </Grid>
           </Grid>

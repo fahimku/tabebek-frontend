@@ -553,7 +553,7 @@ export const GetReportBUInsurance = createAsyncThunk(
 export const GetReportBUCredit = createAsyncThunk(
   'reports/GetReportBUCredit',
   async (id) =>
-    await AsyncInstance.get(`business-unit-insuarnce-credit-company/${id}/Credit`)
+    await AsyncInstance.get(`business-unit-insuarnce-credit-company/${id}/Creditor`)
       .then((response) => response)
       .catch((error) => error.response)
 );

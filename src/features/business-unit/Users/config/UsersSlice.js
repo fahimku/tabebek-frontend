@@ -15,6 +15,10 @@ export const initSingleClinicRoster = {
   start_date: null,
   user_id: null,
 };
+const stServiceObj = {
+  service_type: null,
+  serviceObj: null,
+};
 
 const UsersSlice = createSlice({
   name: 'users',
@@ -32,7 +36,6 @@ const UsersSlice = createSlice({
     userClassificationList: [],
     userSubClassificationList: [],
     selectedBU: null,
-
     selectedUserSpecialities: [],
     selectedUserSubSpecialities: [],
     selectedUserClassification: [],
@@ -70,8 +73,14 @@ const UsersSlice = createSlice({
     clinicalRoleOld: null,
     quickSettingOld: null,
     rosterOld: null,
+    serviceTypeServicesList: [stServiceObj],
   },
   reducers: {
+    handleSTServicesTable: (state, { payload }) => {
+      if (payload?.check === 'ADD_ROW') {
+        state.serviceTypeServicesList = [...state.serviceTypeServicesList, stServiceObj];
+      }
+    },
     storeUserInfoOld: (state, { payload }) => {
       state.userInfoOld = payload;
     },
@@ -822,6 +831,7 @@ const UsersSlice = createSlice({
 });
 
 export const {
+  handleSTServicesTable,
   SetRoleShowForm,
   handleClinicalRole,
   handleSelectedBU,

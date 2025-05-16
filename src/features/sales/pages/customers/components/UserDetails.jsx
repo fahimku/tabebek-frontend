@@ -590,6 +590,14 @@ const UserDetails = () => {
               />
             </Grid>
 
+            <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                label={t('Show Cash Services')}
+                name="shwo_cash_services"
+                control={control}
+              />
+            </Grid>
+
             <Grid item xs={12} textAlign="right">
               <MuiSubmitBtn
                 width="8.75rem !important"

@@ -1116,6 +1116,32 @@ const CashInvoiceDetails = () => {
       }
       // console.log({ jlArr });
       // return;
+      const stockGLObj =
+        stockLGArr?.length > 0
+          ? {
+              id: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.id : '',
+              uuid: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.uuid : uuidv4(),
+              ledger: stockLGArr,
+            }
+          : null;
+      const generalGLObj =
+        ledgerArr?.length > 0
+          ? {
+              id: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.id : '',
+              uuid: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.uuid : uuidv4(),
+              against_voucher: [],
+              ledger: ledgerArr,
+            }
+          : null;
+      const paymentGLObj =
+        jlArr?.length > 0
+          ? {
+              id: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.id : '',
+              uuid: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.uuid : uuidv4(),
+              against_voucher: [],
+              ledger: jlArr,
+            }
+          : null;
 
       const body = {
         id,
@@ -1178,23 +1204,9 @@ const CashInvoiceDetails = () => {
           origin_url: `${window.location.origin}/invoice/`,
           default_warehouse_id: '',
           service_order_product: itemArr,
-          stock_ledger: {
-            id: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.id : '',
-            uuid: id && SOInvData?.stock_ledger ? SOInvData?.stock_ledger?.uuid : uuidv4(),
-            ledger: stockLGArr,
-          },
-          general_ledger: {
-            id: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.id : '',
-            uuid: id && SOInvData?.general_ledger ? SOInvData?.general_ledger?.uuid : uuidv4(),
-            against_voucher: [],
-            ledger: ledgerArr,
-          },
-          payment_general_ledger: {
-            id: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.id : '',
-            uuid: id && SOInvData?.payment_general_ledger ? SOInvData?.payment_general_ledger?.uuid : uuidv4(),
-            against_voucher: [],
-            ledger: jlArr,
-          },
+          stock_ledger: stockGLObj,
+          general_ledger: generalGLObj,
+          payment_general_ledger: paymentGLObj,
         },
       };
 

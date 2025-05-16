@@ -3,7 +3,8 @@ import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
 export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOverview', async () => {
-  let result = await AsyncInstance.get(`dashboard`)
+  let result = await apiInstance
+    .get(`dashboard`)
     .then((response) => {
       return response;
     })

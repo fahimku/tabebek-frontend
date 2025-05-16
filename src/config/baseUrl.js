@@ -41,7 +41,7 @@ const dynamicEnvs = {
     api: 'https://eliteskillspanel.tabebek.info/apiV1/',
     portal: 'https://eliteskillspanel.tabebek.info/webptPortal/',
   },
-  'bedaya.tabebek.com': {
+  'bedayah.tabebek.com': {
     api: 'https://bedayapanel.tabebek.info/apiV1/',
     portal: 'https://bedayapanel.tabebek.info/webptPortal/',
   },
@@ -51,7 +51,7 @@ const dynamicEnvs = {
   },
 };
 
-// const currentHost = 'demo.tabebek.info';
+// const currentHost = 'eradah.tabebek.com';
 const currentHost = window.location.hostname;
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info/apiV1/',

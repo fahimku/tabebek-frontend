@@ -44,6 +44,14 @@ const ServiceSettings = ({ addedRecord }) => {
             required: false,
           }}
         />
+        <MuiCheckBox
+          name="allow_duration"
+          label={t('Allow Duration')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
 
         <Box textAlign="right">
           <MuiSubmitBtn variant="contained" text={t('save')} />

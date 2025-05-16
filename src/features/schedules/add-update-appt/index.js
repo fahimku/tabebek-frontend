@@ -621,7 +621,7 @@ const AddUpdateAppt = () => {
       isShow: singleApptData?.id,
     },
     {
-      label: t('activity_logs'),
+      label: t('Logs'),
       TabPanel: <ApptLogs />,
       isShow: isActivityLog,
     },
