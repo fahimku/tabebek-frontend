@@ -353,6 +353,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         .then(({ data }) => {
           if (data?.success) {
             dispatch(handleResetAllMtReq());
+            setValue('comment', "");
             setIsDraft(false);
             viewApiCall(data?.id);
             if (data.success) {

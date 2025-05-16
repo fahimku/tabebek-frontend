@@ -48,8 +48,6 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
         fetchList();
     }, [page1, rowsPerPage])
 
-
-
     const handlePageChange = useCallback((page) => {
         body.start_point = page - 1;
         fetchList();
@@ -62,9 +60,6 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
         setRowsPerPage(newPerPage);
         fetchList();
     }, []);
-
-
-
 
     const handleAddMaterialRequest = (row) => {
         dispatch(AddProductMaterialRequestQuotation(row?.id)).unwrap()

@@ -91,7 +91,9 @@ const RequestQuotationSlice = createSlice({
         }
       } else if (payload?.check === 'price') {
         const newPrice = payload?.price;
-        arr[existingIndex].price = newPrice;
+        if (existingIndex !== -1) {
+          arr[existingIndex].price = newPrice;
+        }
       }
       state.productsMaterialAdded = arr;
     },
