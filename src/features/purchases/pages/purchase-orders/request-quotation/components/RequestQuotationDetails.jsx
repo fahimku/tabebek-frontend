@@ -392,9 +392,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       })
   };
 
-  console.log(watch(),"watch");
-  console.log(isDraft,"isDraft");
-  
+  console.log(watch(),"watch");  
   
   return (
     <>
