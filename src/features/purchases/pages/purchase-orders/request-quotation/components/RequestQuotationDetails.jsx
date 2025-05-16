@@ -213,35 +213,63 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
   };
 
   const handleAddUpdate = (data) => {
+    const businessUnitId = watch("business_unit_id"); // Get business unit ID
+    if (!businessUnitId) {
+      toast.warn("Please, select a business unit first.");
+      return;
+    }
     if (suppliersAdded.length === 0) {
       toast.warning("Please , Add  at least one of vendors")
       return;
     }
+
+    const checkForErrors = () => {
+    // Validate inner table fields
+    const items = watch('items'); // Get the items array from the form
+    for (let i = 0; i < items.length; i++) {
+      const { quantity, unit_of_measure_id, required_by, target_warehouse_id, price } = items[i];
+      const missingField =
+      !target_warehouse_id ? 'Target Warehouse' :
+        !unit_of_measure_id ? 'Unit of Measure' :
+          !required_by ? 'Required By Date' :
+            !quantity ? 'Quantity' :
+              !price ? 'Rate' :
+                null;
+
+      if (missingField) {
+        toast.warn(`Item ${i + 1}: ${missingField} is required.`);
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // Check for errors and return if any are found
+  if (checkForErrors()) {
+    return;
+  }
+
     // if (productsMaterialAdded.length === 0) {
     //   toast.warning("Please , Add  at least one of items")
     //   return;
     // }
 
+    // const items = watch("items") || []; // Watch items array
 
-    const businessUnitId = watch("business_unit_id"); // Get business unit ID
-    const items = watch("items") || []; // Watch items array
-
-    const allFieldsFilled = items.every((item, index) => {
-      return (
-        productsMaterialAdded[index]?.quantity > 0 &&
-        item.target_warehouse_id &&
-        item.unit_of_measure_id
-      );
-    });
-    if (!businessUnitId) {
-      toast.warn("Please, select a business unit first.");
-      return;
-    }
-
-    if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
-      toast.warn("Please, fill all fields in the items.");
-      return;
-    }
+    // const allFieldsFilled = items.every((item, index) => {
+    //   return (
+    //     productsMaterialAdded[index]?.quantity > 0 &&
+    //     item.target_warehouse_id &&
+    //     item.unit_of_measure_id &&
+    //     item.required_by
+    //   );
+    // });
+          
+    // if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
+    //   toast.warn("Please, fill all fields in the items.");
+    //   return;
+    // }
 
     const obj = {
       id,
@@ -271,7 +299,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" 
           ? (productsMaterialAdded[index]?.material_request_item_id || productsMaterialAdded[index]?.id) : "",
           // reference_section: item?.type || productsMaterialAdded[index].type,
-          required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
+          required_by: item?.required_by ? moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') : "",
           target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
           unit_of_measure_id: item.unit_of_measure_id?.unit_type_id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_type_id,
           price: Number(item?.price || 0),

@@ -35,30 +35,6 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
     }
     
     const tableColumns = [
-        // {
-        //     name: "#",
-        //     sortable: false,
-        //     omit: false,
-        //     selector: (row, index) => row?.reference_information
-        //     ? `${row?.type === "Material Request Product" ? `MR - ${row?.reference_information?.material_code}` : `Item - ${row?.reference_information?.product_code}`}`
-        //     : `${row?.type === "Material Request Product" ? `MR - ${row?.material_code}` : `Item - ${row?.product_code}`}`,
-        //     width: "6rem"
-        // },
-
-        // {
-        //     name: "Description",
-        //     sortable: false,
-        //     omit: false,
-        //     selector: (row, index) => {
-        //         return row?.reference_information?.product_name ? `${row?.reference_information?.product_code} - ${row?.reference_information?.product_name}`:  row?.product_name ? `${row?.product_code} - ${row?.product_name}` : "-"
-        //     }
-        // },
-        // {
-        //     name: "Type",
-        //     sortable: false,
-        //     omit: false,
-        //     selector: (row) => `${row?.type}` || "-"
-        // },
         {
             name: '#',
             sortable: false,
@@ -70,9 +46,12 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Target Warehouse",
             sortable: false,
             omit: false,
+            width: '200px',
+            allowOverflow: true,
             selector: (row, index) => {
                 return (
                     <MuiAutoComplete
+                        fullWidth
                         disabled={isViewOnly}
                         isTable
                         name={`items[${index}].target_warehouse_id`}
@@ -110,6 +89,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: 'Item Code',
             sortable: false,
             omit: false,
+            width: '250px',
+            allowOverflow: true,
             selector: (row, index) => {
                 return (
                     <MuiAutoComplete
@@ -154,6 +135,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             sortable: false,
             omit: false,
             // width: '8rem',
+            width: '200px',
+            allowOverflow: true,
             selector: (row, index) => {
                 return (
                     <MuiAutoComplete
@@ -195,6 +178,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Required Date",
             sortable: false,
             omit: false,
+            width: "12rem",
+            allowOverflow: true,
             cell: (row, index) => (
                 <CustomDatePickerFrmHok
                     isTable
@@ -225,7 +210,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                     
                 />
             ),
-            width: "12rem"
+            
         },
         {
             name: "Quantity",
