@@ -18,10 +18,10 @@ const AddProductMaterialRequest = ({ open, title, setValue: setvalue, setOpenPro
 
 
     const tabs = [
-        {
-            label: t('items'),
-            TabPanel: <AddNewProductTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,
-        },
+        // {
+        //     label: t('items'),
+        //     TabPanel: <AddNewProductTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,
+        // },
         {
             label: t('Material Request'),
             TabPanel: <AddNewMaterialTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,

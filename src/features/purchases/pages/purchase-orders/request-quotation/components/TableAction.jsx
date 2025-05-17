@@ -30,13 +30,16 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
             setOpenDelete(false);
             fetchList();
           }
+          else {
+            setIsConfirm(false);
+          }
         });
     }
   }, [isConfirm]);
 
 
   const handleEdit = () => {
-    navigate(`/buying/request-for-quotation/${row?.id}`);
+    navigate(`/buying/request-for-quotation/${selectedItem?.id}`);
 
     setMenu(null);
   };
