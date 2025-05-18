@@ -5,6 +5,7 @@ import { Card, CardHeader, Grid, useTheme, MenuItem, Select, FormControl, Box } 
 import { fNumber } from 'src/utils/formatNumber';
 import { BaseOptionChart } from '../../charts';
 import styled from '@emotion/styled';
+import { formattedKeys } from 'src/utils/formateStrings';
 
 const ChartWrapperStyle = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -40,10 +41,10 @@ const ChartWrapperStyle = styled('div')(({ theme }) => ({
   },
 }));
 
-const COUNTRY_DATA = [430, 545];
-const GENDER_DATA = [300, 200];
+// const COUNTRY_DATA = [430, 545];
+// const GENDER_DATA = [300, 200];
 
-export default function AnalyticsCurrentVisits() {
+export default function AnalyticsCurrentVisits({ dataList }) {
   const theme = useTheme();
   const [selectedFilter, setSelectedFilter] = useState('nationality');
 
@@ -133,7 +134,7 @@ export default function AnalyticsCurrentVisits() {
                 label: 'Total',
                 color: theme.palette.text.primary,
                 fontSize: '18px',
-                formatter: () => data.reduce((a, b) => a + b, 0),
+                formatter: () => (data?.length > 0 ? data?.reduce((a, b) => a + b, 0) : 0),
               },
             },
           },
@@ -141,16 +142,20 @@ export default function AnalyticsCurrentVisits() {
       },
     });
 
+  var COUNTRY_DATA = dataList?.patient_by_nationality ? Object.values(dataList?.patient_by_nationality || null) : [];
+
+  var GENDER_DATA = dataList?.patient_by_gender ? Object.values(dataList?.patient_by_gender || null) : [];
+
   const countryChartOptions = chartOptionsConfig(
     ['rgb(0, 171, 85)', 'rgb(45, 153, 255)'],
-    ['Saudi', 'Non-Saudi'],
-    COUNTRY_DATA
+    formattedKeys(dataList?.patient_by_nationality),
+    COUNTRY_DATA ? COUNTRY_DATA : []
   );
 
   const genderChartOptions = chartOptionsConfig(
-    ['rgb(255, 99, 132)', 'rgb(54, 162, 235)'],
-    ['Male', 'Female'],
-    GENDER_DATA
+    ['rgb(54, 162, 235)', 'rgb(255, 99, 132)'],
+    formattedKeys(dataList?.patient_by_gender),
+    GENDER_DATA ? GENDER_DATA : []
   );
 
   const handleFilterChange = (event) => {
@@ -174,18 +179,12 @@ export default function AnalyticsCurrentVisits() {
           }
         />
         <ChartWrapperStyle dir="ltr">
-          {selectedFilter === 'nationality'  && <ReactApexChart
-            type="donut"
-            series={ COUNTRY_DATA }
-            options={countryChartOptions }
-            height={380}
-          />}
-          {selectedFilter === 'gender' && <ReactApexChart
-            type="donut"
-            series={ GENDER_DATA}
-            options={  genderChartOptions}
-            height={380}
-          />}
+          {selectedFilter === 'nationality' && (
+            <ReactApexChart type="donut" series={COUNTRY_DATA} options={countryChartOptions} height={380} />
+          )}
+          {selectedFilter === 'gender' && (
+            <ReactApexChart type="donut" series={GENDER_DATA} options={genderChartOptions} height={380} />
+          )}
         </ChartWrapperStyle>
       </Card>
     </Grid>

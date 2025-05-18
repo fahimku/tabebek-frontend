@@ -4,6 +4,9 @@ import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/
 import { debounceFunc } from 'src/constants/helper';
 import { FindPatient } from 'src/features/billing/config/BillingApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { t } from 'i18next';
+import { fPatientName } from 'src/utils/formatPatientName';
+import Label from 'src/components/Label';
 
 const FindPatientInput = ({ name, label, setPatient, control }) => {
   const dispatch = useDispatch();
@@ -42,13 +45,6 @@ const FindPatientInput = ({ name, label, setPatient, control }) => {
     []
   );
 
-  const handlePatientName = (option) =>
-    option
-      ? `${option?.patient_mrn || ''} ${option?.first_name || ''} ${option?.middle_name || ''} ${
-          option?.family_name || ''
-        }`
-      : '';
-
   return (
     <>
       <MuiAutoComplete
@@ -56,11 +52,32 @@ const FindPatientInput = ({ name, label, setPatient, control }) => {
         name={name}
         label={label}
         isRequired={true}
-        placeholder="Search patient by name/ MRN/ Phone/ ID"
+        placeholder={t('search_patient_by_placeholder')}
         loading={loading}
         list={searchList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
-        getOptionLabel={(option) => handlePatientName(option)}
+        getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
+        getOptionLabel={(option) => fPatientName(option)}
+        renderOption={(props, option, { inputValue }) => {
+          return (
+            <li {...props} key={option?.id}>
+              <div>
+                <div>
+                  {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}
+                  {option?.family_name || ''}
+                </div>
+                <div>
+                  {option?.iqama_id_no || ''} | {option?.phone || ''}
+                  {option?.patient_settings?.in_active && (
+                    <Label variant="outlined" color="error" className="lableStyle">
+                      Inactive
+                    </Label>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        }}
         inputValue={search || ''}
         onInputChange={(newValue) => {
           searchRef.current = newValue;

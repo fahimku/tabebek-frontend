@@ -1,15 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import merge from 'lodash/merge';
-import {
-  Box,
-  Card,
-  CardHeader,
-  Typography,
-  FormControl,
-  Select,
-  MenuItem,
-  IconButton,
-} from '@mui/material';
+import { Box, Card, CardHeader, Typography, FormControl, Select, MenuItem, IconButton } from '@mui/material';
 import { Info } from '@mui/icons-material';
 import ReactApexChart from 'react-apexcharts';
 import styled from '@emotion/styled';
@@ -43,18 +34,19 @@ export default function AnalyticsAppointmentBySpeciality({ dataList }) {
       selectedFilter === 'serviceType'
         ? dataList?.appointment_by_service_type
         : selectedFilter === 'doctors'
-        ? dataList?.appointment_by_doctor
-        : dataList?.appointment_by_specialities;
+          ? dataList?.appointment_by_doctor
+          : dataList?.appointment_by_specialities;
 
     const categories = [];
     const seriesData = [];
     const colors = [];
-
-    currentData?.forEach((item) => {
-      categories.push(item?.name);
-      seriesData.push(item?.total_count);
-      colors.push(item?.font_colour || '#00AB55');
-    });
+    if (Array.isArray(currentData)) {
+      currentData?.forEach((item) => {
+        categories.push(item?.name);
+        seriesData.push(item?.total_count);
+        colors.push(item?.font_colour || '#00AB55');
+      });
+    }
 
     const titleMap = {
       serviceType: 'Appointments By Service Type',
@@ -65,7 +57,7 @@ export default function AnalyticsAppointmentBySpeciality({ dataList }) {
     return {
       title: titleMap[selectedFilter],
       categories,
-      series: [{ name: 'Appointments', data: seriesData }],
+      series: [{ name: 'Appointments', data: Array.isArray(seriesData) ? seriesData : [] }],
       colors,
       total: seriesData.reduce((sum, val) => sum + val, 0),
     };
@@ -166,13 +158,7 @@ export default function AnalyticsAppointmentBySpeciality({ dataList }) {
       />
 
       <ChartWrapperStyle>
-        <ReactApexChart
-          key={selectedFilter}
-          type="bar"
-          series={chartData.series}
-          options={chartOptions}
-          height={400}
-        />
+        <ReactApexChart key={selectedFilter} type="bar" series={chartData.series} options={chartOptions} height={400} />
       </ChartWrapperStyle>
     </Card>
   );

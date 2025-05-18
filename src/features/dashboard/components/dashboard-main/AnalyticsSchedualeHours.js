@@ -32,7 +32,7 @@ const StyledChartWrapper = styled(Box)(({ theme }) => ({
   },
 }));
 
-const AnalyticsSchedualeHours = () => {
+const AnalyticsSchedualeHours = ({ dataList }) => {
   const theme = useTheme();
   const chartRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -49,9 +49,6 @@ const AnalyticsSchedualeHours = () => {
 
     return () => observer.disconnect();
   }, []);
-
-  // Calculate dynamic height based on container width
-  const dynamicHeight = containerWidth > 0 ? Math.min(400, containerWidth * 0.75) : 300;
 
   const chartOptions = {
     chart: {
@@ -144,16 +141,97 @@ const AnalyticsSchedualeHours = () => {
     ],
   };
 
+  const [state, setState] = React.useState({
+    series: [75],
+    options: {
+      chart: {
+        height: 300,
+        type: 'radialBar',
+        toolbar: {
+          show: true,
+        },
+      },
+      plotOptions: {
+        radialBar: {
+          startAngle: -135,
+          endAngle: 225,
+          hollow: {
+            margin: 0,
+            size: '50%',
+            background: '#fff',
+            image: undefined,
+            imageOffsetX: 0,
+            imageOffsetY: 0,
+            position: 'front',
+            dropShadow: {
+              enabled: false,
+              top: 0,
+              left: 0,
+              blur: 4,
+              opacity: 0.5,
+            },
+          },
+          track: {
+            background: '#fff',
+            strokeWidth: '100%',
+            margin: 0, // margin is in pixels
+            dropShadow: {
+              enabled: true,
+              top: 0,
+              left: 0,
+              blur: 4,
+              opacity: 0.5,
+            },
+          },
+
+          dataLabels: {
+            show: true,
+            name: {
+              offsetY: -10,
+              show: true,
+              color: '#888',
+              fontSize: '17px',
+            },
+            value: {
+              formatter: function (val) {
+                return parseInt(val);
+              },
+              color: '#111',
+              fontSize: '36px',
+              show: true,
+            },
+          },
+        },
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shade: 'dark',
+          type: 'horizontal',
+          shadeIntensity: 0.1,
+          gradientToColors: ['#ABE5A1'],
+          inverseColors: true,
+          opacityFrom: 1,
+          opacityTo: 1,
+          stops: [0, 100],
+        },
+      },
+      stroke: {
+        lineCap: 'round',
+      },
+      labels: ['Percent'],
+    },
+  });
   return (
     <RootStyle sx={{}}>
       <CardHeader title="Scheduled vs Booked Hours" />
       <StyledChartWrapper ref={chartRef} mt={3} mb={3}>
-        <ReactApexChart
+        <ReactApexChart options={state.options} series={state.series} type="radialBar" height={250} />
+        {/* <ReactApexChart
           series={[70, 80, 90, 60, 50, 40]} // Example data (percentages)
           options={chartOptions}
           type="radialBar" // Set chart type to radialBar
-          height={dynamicHeight}
-        />
+        /> */}
       </StyledChartWrapper>
     </RootStyle>
   );

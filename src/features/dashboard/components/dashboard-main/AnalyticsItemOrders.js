@@ -46,7 +46,7 @@ export default function AnalyticsItemOrders({ dataObj }) {
       </IconWrapperStyle>
       <Typography variant="h3">{fShortenNumber(dataObj || 0)}</Typography>
       <Typography variant="subtitle2" sx={{ opacity: 0.72 }}>
-        Total Specialist
+        Total Specialists
       </Typography>
     </RootStyle>
   );

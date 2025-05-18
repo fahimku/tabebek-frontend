@@ -7,16 +7,16 @@ const PatientCompleteProfileRange = ({ row }) => {
   const [completeProfileRange, setCompleteProfileRange] = useState(100);
   const [missingFields, setMissingFields] = useState([]);
   const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
-  console.log({ patientRequiredFieldsSett });
   // Field mapping configuration
+
   const fieldConfig = {
-    nationality: { key: 'nationality', label: 'Nationality' },
+    country_id: { key: 'country_id', label: 'Nationality' },
     language: { key: 'language', label: 'Language' },
     first_name: { key: 'first_name', label: 'First Name' },
     middle_name: { key: 'middle_name', label: 'Middle Name' },
     family_name: { key: 'family_name', label: 'Family Name' },
     gender: { key: 'gender', label: 'Gender' },
-    title: { key: 'salutation', label: 'Title (Salutation)' },
+    salutation: { key: 'salutation', label: 'Title (Salutation)' },
     date_of_birth: { key: 'date_of_birth', label: 'Date of Birth' },
     phone_number: { key: 'phone', label: 'Phone Number' },
     email: { key: 'email', label: 'Email' },
