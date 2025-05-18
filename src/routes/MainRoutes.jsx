@@ -57,6 +57,7 @@ import Customers from '../pages/Customers';
 import AddUpdateCustomer from '../features/sales/pages/customers/components/AddUpdateCustomer';
 import CustomerView from '../features/sales/pages/customers/components/CustomerView';
 import InsuranceOutlet from '../outlet/InsuranceOutlet';
+import NphiesOutlet from '../outlet/NphiesOutlet';
 import Insurance from '../pages/Insurance';
 import AddUpdateInsurance from '../features/insurance/pages/insurance/components/AddUpdateInsurance';
 import PolicyOutlet from '../outlet/PolicyOutlet';
@@ -424,7 +425,8 @@ import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
 import DoctorApptClinicReport from 'src/features/reports/components/patient-reports/doctor-appt-clinic-report/DoctorApptClinicReport';
-
+import Eligibility from "src/pages/Eligibility"
+import EligibilityCheckForm from "src/features/insurance/pages/nphies/eligibility/components/EligibilityCheckForm"
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -772,6 +774,10 @@ const MainRoutes = () => {
           <Route path="payers" element={<PayerMain />} />
           <Route path="payers-add" element={<AddUpdateInsurance />} />
           <Route path="payers-edit/:id" element={<AddUpdateInsurance />} />
+          <Route path="nphies" element={<NphiesOutlet />}>
+            <Route path="eligibility-list" element={<Eligibility />} />
+            <Route path="eligibility-check" element={<EligibilityCheckForm />} />
+          </Route>
           <Route path="insurance" element={<InsuranceOutlet />}>
             <Route path="create" element={<AddUpdateInsurance />} />
             <Route path="update/:id" element={<AddUpdateInsurance />} />

@@ -27,48 +27,63 @@ const Insurance = () => {
           redirect: '/insurance/policy',
           hasPermission: packages?.view,
         },
-        // {
-        //   label: 'Classes',
-        //   redirect: '/products',
-        //   hasPermission: services?.view,
-        // },
       ],
     },
-    reportsAndMasters: {
-      title: 'Payers & Policies',
-      data: [
-        {
-          label: 'Sellings',
-          hasPermission: services?.view,
-          child: [
-            {
-              title: 'Payers',
-              redirect: '/payers',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Policies',
-              redirect: '/insurance/policy',
-              hasPermission: packages?.view,
-            },
-            {
-              title: 'creditors',
-              redirect: '/credits',
-              hasPermission: packages?.view,
-            },
-            // {
-            //   title: 'Classes',
-            //   redirect: '/products',
-            //   hasPermission: services?.view,
-            // },
-          ],
-        },
-      ],
-    },
+    reportsAndMasters: [
+      {
+        title: 'Payers & Policies',
+        data: [
+          {
+            label: 'Sellings',
+            hasPermission: services?.view,
+            child: [
+              {
+                title: 'Payers',
+                redirect: '/payers',
+                hasPermission: services?.view,
+              },
+              {
+                title: 'Policies',
+                redirect: '/insurance/policy',
+                hasPermission: packages?.view,
+              },
+              {
+                title: 'creditors',
+                redirect: '/credits',
+                hasPermission: packages?.view,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Nphies',
+        data: [
+          {
+            label: '',
+            hasPermission: true,
+            child: [
+              {
+                title: 'Eligibility',
+                redirect: '/nphies/eligibility-list',
+                hasPermission: true,
+              },
+              {
+                title: 'Preauthorization',
+                redirect: '/nphies/preauthorization',
+                hasPermission: true,
+              },
+            ],
+          },
+        ],
+      },
+    ],
   };
+
   return (
     <Page title="Tabebek | Insurance">
       <Box sx={boxWrapper}>
+        {/* Shortcuts Section */}
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
@@ -76,8 +91,8 @@ const Insurance = () => {
             </TitleWrapper>
           </Grid>
           {data?.shortCuts?.data?.map((item, index) => (
-            <PermissionsGate access={item.hasPermission}>
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+            <PermissionsGate access={item.hasPermission} key={index}>
+              <Grid item xs={12} sm={6} md={4} lg={3}>
                 <Link to={item.redirect} style={{ textDecoration: 'none' }}>
                   <Box
                     sx={{
@@ -94,65 +109,71 @@ const Insurance = () => {
           ))}
         </Grid>
 
-        <Grid container marginTop spacing={2}>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>{data.reportsAndMasters.title}</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-          {data.reportsAndMasters?.data.map((item, index) => (
-            <PermissionsGate access={item.hasPermission}>
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                    color: '#7f7f7f',
-                    marginBottom: '1rem',
-                    fontSize: '1.1rem !important',
-                    '.MuiSvgIcon-root': {
-                      marginRight: '10px',
-                      fontSize: '1.3rem',
-                    },
-                  }}
-                >
-                  <DescriptionIcon color="primary" />
-                  <Typography variant="p">{item.label}</Typography>
-                </Box>
-                <Box component={'ul'}>
-                  {item.child.map((val) =>
-                    val.hasPermission ? (
-                      <Link to={val?.redirect} style={{ textDecoration: 'none' }}>
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            justifyContent: 'flex-start',
-                            alignItems: 'center',
-                            padding: '.5rem 0',
-                            color: '#7f7f7f',
-                            fontSize: '14px !important',
-                            '&:hover': { color: '#0e8fa9' },
-                            '.MuiSvgIcon-root': {
-                              marginRight: '10px',
-                              backgroundColor: '#f6f6f6',
-                              padding: '5px',
-                              borderRadius: '5px',
-                            },
-                          }}
-                        >
-                          <StarBorderIcon color={'primary'} />
-                          <Typography variant="p">{val.title}</Typography>
-                        </Box>
-                      </Link>
-                    ) : (
-                      <></>
-                    )
+        {/* Reports and Masters: Single Row for All Sections */}
+        <Grid container spacing={2} marginTop>
+          {data.reportsAndMasters.map((section, sectionIndex) =>
+            section.data.map((item, itemIndex) => (
+              <PermissionsGate access={item.hasPermission} key={`${sectionIndex}-${itemIndex}`}>
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                  <TitleWrapper>
+                    <HeadTitle>{section.title}</HeadTitle>
+                  </TitleWrapper>
+
+                  {/* Optional label like "Sellings" */}
+                  {item.label && (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        color: '#7f7f7f',
+                        marginBottom: '1rem',
+                        marginTop: '1rem',
+                        fontSize: '1.1rem !important',
+                        '.MuiSvgIcon-root': {
+                          marginRight: '10px',
+                          fontSize: '1.3rem',
+                        },
+                      }}
+                    >
+                      <DescriptionIcon color="primary" />
+                      <Typography variant="p">{item.label}</Typography>
+                    </Box>
                   )}
-                </Box>
-              </Grid>
-            </PermissionsGate>
-          ))}
+
+                  {/* Child Items */}
+                  <Box component="ul">
+                    {item.child.map((val, idx) =>
+                      val.hasPermission ? (
+                        <Link to={val.redirect} style={{ textDecoration: 'none' }} key={idx}>
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'flex-start',
+                              alignItems: 'center',
+                              padding: '.5rem 0',
+                              color: '#7f7f7f',
+                              fontSize: '14px !important',
+                              '&:hover': { color: '#0e8fa9' },
+                              '.MuiSvgIcon-root': {
+                                marginRight: '10px',
+                                backgroundColor: '#f6f6f6',
+                                padding: '5px',
+                                borderRadius: '5px',
+                              },
+                            }}
+                          >
+                            <StarBorderIcon color="primary" />
+                            <Typography variant="p">{val.title}</Typography>
+                          </Box>
+                        </Link>
+                      ) : null
+                    )}
+                  </Box>
+                </Grid>
+              </PermissionsGate>
+            ))
+          )}
         </Grid>
       </Box>
     </Page>
