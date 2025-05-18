@@ -312,6 +312,7 @@ const ReportsSlice = createSlice({
       service_type: '',
     },
     filtersPatientDemographics: {
+      business_unit_id: '',
       patient_id: '',
       created_by_id: '',
       gender: '',
