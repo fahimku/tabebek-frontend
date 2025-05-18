@@ -4,44 +4,44 @@ import { AnalyticsWeeklySales } from './components/dashboard-main';
 import AnalyticsNewUsers from './components/dashboard-main/AnalyticsNewUsers';
 import AnalyticsItemOrders from './components/dashboard-main/AnalyticsItemOrders';
 import AnalyticsBugReports from './components/dashboard-main/AnalyticsBugReports';
-import AnalyticsWebsiteVisits from './components/dashboard-main/AnalyticsWebsiteVisits';
+// import AnalyticsWebsiteVisits from './components/dashboard-main/AnalyticsWebsiteVisits';
 import AnalyticsCurrentVisits from './components/dashboard-main/AnalyticsCurrentVisits';
-import AnalyticsConversionRates from './components/dashboard-main/AnalyticsConversionRates';
-import AnalyticsCurrentSubject from './components/dashboard-main/AnalyticsCurrentSubject';
-import AnalyticsNewsUpdate from './components/dashboard-main/AnalyticsNewsUpdate';
-import AnalyticsOrderTimeline from './components/dashboard-main/AnalyticsOrderTimeline';
-import AnalyticsTrafficBySite from './components/dashboard-main/AnalyticsTrafficBySite';
+// import AnalyticsConversionRates from './components/dashboard-main/AnalyticsConversionRates';
+// import AnalyticsCurrentSubject from './components/dashboard-main/AnalyticsCurrentSubject';
+// import AnalyticsNewsUpdate from './components/dashboard-main/AnalyticsNewsUpdate';
+// import AnalyticsOrderTimeline from './components/dashboard-main/AnalyticsOrderTimeline';
+// import AnalyticsTrafficBySite from './components/dashboard-main/AnalyticsTrafficBySite';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   GetDashboardOverview,
-  ManageApptAtt,
-  ManagePreviousApptAtt,
-  SubmitApptAtt,
-  SubmitPreviousApptAtt,
+  // ManageApptAtt,
+  // ManagePreviousApptAtt,
+  // SubmitApptAtt,
+  // SubmitPreviousApptAtt,
 } from './config/DashboardApi';
 import { useRef } from 'react';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
-import axios from 'axios';
+// import { boxWrapper } from 'src/services/shared/sharedStyle';
+// import axios from 'axios';
 // import AdapterJalali from './HijriDatePicker';
 // import Demo from 'src/components/form/Demo/Demo';
 // import TestUse from 'src/fireBase/TestUse';
-import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
+// import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
 import useSettings from 'src/hooks/useSettings';
 import { toast } from 'react-toastify';
 import AnalyticsSchedualeHours from './components/dashboard-main/AnalyticsSchedualeHours';
-import AnalyticsAppointmentsServiceType from './components/dashboard-main/AnalyticsAppointmentsServiceType';
-import AnalyticsAppointmentStatus from './components/dashboard-main/AnalyticsAppointmentStatus';
-import AnalyticsRevenueServiceType from './components/dashboard-main/AnalyticsRevenueServiceType';
-import AnalyticspatientsBillType from './components/dashboard-main/AnalyticspatientsBillType';
-import AnalyticsRevenueDoctors from './components/dashboard-main/AnalyticsRevenueDoctors';
-import AnalyticsRevenueSpeciality from './components/dashboard-main/AnalyticsRevenueSpeciality';
-import AnalyticsPatientFileCompletetion from './components/dashboard-main/AnalyticsPatientFileCompletetion';
-import AnalyticsPatientsGender from './components/dashboard-main/AnalyticsPatientsGender';
-import AnalyticsPatientServiceOrders from './components/dashboard-main/AnalyticsPatientServiceOrders';
+// import AnalyticsAppointmentsServiceType from './components/dashboard-main/AnalyticsAppointmentsServiceType';
+// import AnalyticsAppointmentStatus from './components/dashboard-main/AnalyticsAppointmentStatus';
+// import AnalyticsRevenueServiceType from './components/dashboard-main/AnalyticsRevenueServiceType';
+// import AnalyticspatientsBillType from './components/dashboard-main/AnalyticspatientsBillType';
+// import AnalyticsRevenueDoctors from './components/dashboard-main/AnalyticsRevenueDoctors';
+// import AnalyticsRevenueSpeciality from './components/dashboard-main/AnalyticsRevenueSpeciality';
+// import AnalyticsPatientFileCompletetion from './components/dashboard-main/AnalyticsPatientFileCompletetion';
+// import AnalyticsPatientsGender from './components/dashboard-main/AnalyticsPatientsGender';
+// import AnalyticsPatientServiceOrders from './components/dashboard-main/AnalyticsPatientServiceOrders';
 import AnalyticstotalInvoice from './components/dashboard-main/AnlayticsTotalInvoice';
 import AnalyticsTotalPayment from './components/dashboard-main/AnalyticsTotalPayment';
 import AnalyticsAppointmentBySpeciality from './components/dashboard-main/AnalyticsAppointmentBySpeciality';
-import AnalyticsTotalSession from './components/dashboard-main/AnalyticsTotalSession';
+// import AnalyticsTotalSession from './components/dashboard-main/AnalyticsTotalSession';
 import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
 import { useNavigate } from 'react-router-dom';
 import Loading from '../../components/Loading';
@@ -1300,10 +1300,11 @@ const DashboardMain = () => {
       </Box>
       <Grid container spacing={3}>
         {loading ? (
-          <Grid item xs={12} sm={6} lg={3} xl={2}>
-            <Loading text="Loading" />
-          </Grid>
+          <></>
         ) : (
+          // <Grid item xs={12} sm={6} lg={3} xl={2}>
+          //   <Loading text="Loading" />
+          // </Grid>
           <>
             <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticstotalInvoice dataObj={dashboardObj?.total_revenue} />
@@ -1324,31 +1325,31 @@ const DashboardMain = () => {
               <AnalyticsTotalPayment dataObj={dashboardObj?.total_appointments} />
             </Grid>
             <Grid item xs={12} md={12} lg={8}>
-              <AnalyticsAppointmentBySpeciality dataList={dashboardObj} />
+              {dashboardObj && <AnalyticsAppointmentBySpeciality dataList={dashboardObj} />}
             </Grid>
 
             <Grid item xs={12} md={6} lg={4}>
-              <AnalyticsSchedualeHours />
+              <AnalyticsSchedualeHours dataList={dashboardObj} />
             </Grid>
 
             <Grid item xs={12} md={6} lg={4}>
-              <AnalyticsCurrentVisits />
+              {dashboardObj && <AnalyticsCurrentVisits dataList={dashboardObj} />}
             </Grid>
 
-            <Grid item xs={12} md={12} lg={8}>
+            {/* <Grid item xs={12} md={12} lg={8}>
               <AnalyticsRevenueSpeciality />
             </Grid>
             <Grid item xs={12} md={6} lg={4}>
               <AnalyticsTotalSession />
-            </Grid>
+            </Grid> */}
 
             <Grid item xs={12} md={6} lg={4}>
-              <AnalyticsClinicalNotes />
+              {dashboardObj && <AnalyticsClinicalNotes dataList={dashboardObj} />}
             </Grid>
 
-            <Grid item xs={12} md={6} lg={4}>
+            {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsPatientFileCompletetion />
-            </Grid>
+            </Grid> */}
           </>
         )}
 

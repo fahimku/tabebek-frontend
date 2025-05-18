@@ -18,6 +18,8 @@ import {
   handleSplitPaymentMode,
 } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
+import Label from 'src/components/Label';
+import { fPatientName } from 'src/utils/formatPatientName';
 
 const PatientInfo = ({ watch, control, setValue }) => {
   const dispatch = useDispatch();
@@ -130,13 +132,6 @@ const PatientInfo = ({ watch, control, setValue }) => {
     );
   };
 
-  const handlePatientName = (option) =>
-    option
-      ? `${option?.patient_mrn || ''} ${option?.first_name || ''} ${option?.middle_name || ''} ${
-          option?.family_name || ''
-        }`
-      : '';
-
   return (
     <>
       <Grid item xs={12} md={6}>
@@ -148,9 +143,30 @@ const PatientInfo = ({ watch, control, setValue }) => {
           label={t('patient_name')}
           disableClearable={true}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          placeholder="Search patient by name/ MRN/ Phone/ ID"
+          getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
+          placeholder={t('search_patient_by_placeholder')}
           list={paymentPatientList || []}
-          getOptionLabel={(option) => handlePatientName(option)}
+          getOptionLabel={(option) => fPatientName(option)}
+          renderOption={(props, option, { inputValue }) => {
+            return (
+              <li {...props} key={option?.id}>
+                <div>
+                  <div>
+                    {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}
+                    {option?.family_name || ''}
+                  </div>
+                  <div>
+                    {option?.iqama_id_no || ''} | {option?.phone || ''}
+                    {option?.patient_settings?.in_active && (
+                      <Label variant="outlined" color="error" className="lableStyle">
+                        Inactive
+                      </Label>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          }}
           onInputChange={(newValue) => {
             patientRef.current = newValue;
           }}

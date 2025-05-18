@@ -585,12 +585,12 @@ const PatientProfile = () => {
                 <MuiSelect
                   name="salutation"
                   label={t('Title')}
-                  isRequired={patientRequiredFieldsSett?.title}
+                  isRequired={patientRequiredFieldsSett?.salutation}
                   defaultValue={updatePatientData?.salutation || titlesList[0]}
                   changeHandler={(newValue) => handlePatientTitle(newValue)}
                   control={control}
                   rules={{
-                    required: patientRequiredFieldsSett?.title,
+                    required: patientRequiredFieldsSett?.salutation,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -725,7 +725,7 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiSelect
-                  isRequired={patientRequiredFieldsSett?.iqama_no_id}
+                  isRequired={patientRequiredFieldsSett?.iqama_id_no}
                   label={t('id_type')}
                   name="id_type"
                   changeHandler={(newValue) => {
@@ -742,7 +742,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: patientRequiredFieldsSett?.iqama_no_id,
+                    required: patientRequiredFieldsSett?.iqama_id_no,
                   }}
                 >
                   <MenuItem value="">Choose</MenuItem>
@@ -789,7 +789,7 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   name="country_id"
                   label={t('country')}
-                  isRequired={patientRequiredFieldsSett?.nationality}
+                  isRequired={patientRequiredFieldsSett?.country_id}
                   defaultValue={country_list[0]}
                   list={country_list}
                   isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -820,7 +820,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: patientRequiredFieldsSett?.nationality,
+                    required: patientRequiredFieldsSett?.country_id,
                   }}
                 />
               </Grid>
@@ -946,12 +946,13 @@ const PatientProfile = () => {
                   }}
                 />
               </Grid>
+              {console.log(patientRequiredFieldsSett)}
               <Grid item xs={12} md={3}>
                 <MuiPhoneNumberField
                   name="phone"
                   defaultValue={watch('phone')}
                   label="Phone Number"
-                  required={patientRequiredFieldsSett?.phone_number}
+                  required={patientRequiredFieldsSett?.phone}
                   onChangeCallback={(phone, data) => {
                     setValue('phone', data?.inputValue);
                     if (id) {

@@ -4,7 +4,7 @@ import { UlDot } from 'src/services/shared/sharedStyle';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import {
   GetPatientSettings,
@@ -14,93 +14,44 @@ import BadgeCom from 'src/components/shared/BadgeCom';
 
 const RequiredFieldsMain = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { control, handleSubmit, setValue, watch } = useForm({
     defaultValues: {
-      nationality: true,
       language: false,
-      first_name: true,
       middle_name: false,
-      title: false,
+      salutation: false,
       family_name: false,
       gender: false,
       date_of_birth: false,
-      phone_number: false,
+      phone: false,
       email: false,
       marital_status: false,
       location: false,
-      iqama_no_id: true,
+      iqama_id_no: true,
       bill_type: true,
+      country_id: true,
+      first_name: true,
     },
   });
 
   const booleanFields = [
-    'nationality',
+    'country_id',
     'language',
     'first_name',
     'middle_name',
-    'title',
+    'salutation',
     'family_name',
     'gender',
     'date_of_birth',
-    'phone_number',
+    'phone',
     'email',
     'marital_status',
     'location',
-    'iqama_no_id',
+    'iqama_id_no',
     'bill_type',
   ];
 
-  const handleRequiredFields = (data) => {
-    dispatch(
-      UpdatePatientSettings({
-        keyword: 'required_field',
-        value: {
-          nationality: data?.nationality || false,
-          language: data?.language || false,
-          first_name: data?.first_name || false,
-          middle_name: data?.middle_name || false,
-          family_name: data?.family_name || false,
-          gender: data?.gender || false,
-          title: data?.title || false,
-          date_of_birth: data?.date_of_birth || false,
-          phone_number: data?.phone_number || false,
-          email: data?.email || false,
-          marital_status: data?.marital_status || false,
-          location: data?.location || false,
-          iqama_no_id: data?.iqama_no_id || false,
-          bill_type: data?.bill_type || false,
-        },
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        dispatch(
-          GetPatientSettings({
-            keyword: 'required_field',
-          })
-        )
-          .unwrap()
-          .then(({ data }) => {
-            const newObj = data?.data?.value;
-            setValue('language', newObj?.language);
-            setValue('nationality', newObj?.nationality);
-            setValue('first_name', newObj?.first_name);
-            setValue('middle_name', newObj?.middle_name);
-            setValue('family_name', newObj?.family_name);
-            setValue('title', newObj?.title);
-            setValue('gender', newObj?.gender);
-            setValue('date_of_birth', newObj?.date_of_birth);
-            setValue('phone_number', newObj?.phone_number);
-            setValue('email', newObj?.email);
-            setValue('marital_status', newObj?.marital_status);
-            setValue('location', newObj?.location);
-            setValue('iqama_no_id', newObj?.iqama_no_id);
-            setValue('bill_type', newObj?.bill_type);
-          });
-      });
-  };
-
-  useEffect(() => {
+  const fetchData = () => {
     dispatch(
       GetPatientSettings({
         keyword: 'required_field',
@@ -110,22 +61,52 @@ const RequiredFieldsMain = () => {
       .then(({ data }) => {
         const newObj = data?.data?.value;
         setValue('language', newObj?.language);
-        setValue('nationality', newObj?.nationality);
-        setValue('first_name', newObj?.first_name);
         setValue('middle_name', newObj?.middle_name);
         setValue('family_name', newObj?.family_name);
-        setValue('title', newObj?.title);
+        setValue('salutation', newObj?.salutation);
         setValue('gender', newObj?.gender);
         setValue('date_of_birth', newObj?.date_of_birth);
-        setValue('phone_number', newObj?.phone_number);
+        setValue('phone', newObj?.phone);
         setValue('email', newObj?.email);
         setValue('marital_status', newObj?.marital_status);
         setValue('location', newObj?.location);
-        setValue('iqama_no_id', newObj?.iqama_no_id);
-        setValue('bill_type', newObj?.bill_type);
+        setValue('iqama_id_no', true);
+        setValue('bill_type', true);
+        setValue('country_id', true);
+        setValue('first_name', true);
       });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchData();
   }, []);
   const watchedBooleanFields = watch(booleanFields);
+
+  const handleRequiredFields = (data) => {
+    dispatch(
+      UpdatePatientSettings({
+        keyword: 'required_field',
+        value: {
+          language: data?.language || false,
+          middle_name: data?.middle_name || false,
+          family_name: data?.family_name || false,
+          gender: data?.gender || false,
+          salutation: data?.salutation || false,
+          date_of_birth: data?.date_of_birth || false,
+          phone: data?.phone || false,
+          email: data?.email || false,
+          marital_status: data?.marital_status || false,
+          location: data?.location || false,
+          iqama_id_no: true,
+          bill_type: true,
+          country_id: true,
+          first_name: true,
+        },
+      })
+    );
+  };
 
   useEffect(() => {
     const allChecked = watchedBooleanFields.every((value) => value === true);
@@ -134,7 +115,7 @@ const RequiredFieldsMain = () => {
 
   const handleCheckAll = (e) => {
     const isChecked = e.target.checked;
-    const defaultCheckedFields = ['nationality', 'first_name', 'iqama_no_id', 'bill_type'];
+    const defaultCheckedFields = ['country_id', 'first_name', 'iqama_id_no', 'bill_type'];
     booleanFields.forEach((field) => {
       if (defaultCheckedFields.includes(field)) {
         // Always keep these fields checked
@@ -168,7 +149,7 @@ const RequiredFieldsMain = () => {
         </Box>
 
         <MuiSwitch
-          name="nationality"
+          name="country_id"
           disabled={true}
           control={control}
           rules={{
@@ -196,7 +177,7 @@ const RequiredFieldsMain = () => {
           <Typography variant="body">{t('Title')}</Typography>
         </Box>
         <MuiSwitch
-          name="title"
+          name="salutation"
           control={control}
           rules={{
             required: false,
@@ -235,7 +216,7 @@ const RequiredFieldsMain = () => {
       <Grid item xs={12} md={6} sx={itemStyle}>
         <Box sx={childStyle}>
           <BadgeCom>9</BadgeCom>
-          <Typography variant="body">{t('Last Name')}</Typography>
+          <Typography variant="body">{t('Family Name')}</Typography>
         </Box>
 
         <MuiSwitch
@@ -281,7 +262,7 @@ const RequiredFieldsMain = () => {
         </Box>
 
         <MuiSwitch
-          name="phone_number"
+          name="phone"
           control={control}
           rules={{
             required: false,
@@ -337,7 +318,7 @@ const RequiredFieldsMain = () => {
         </Box>
 
         <MuiSwitch
-          name="iqama_no_id"
+          name="iqama_id_no"
           disabled={true}
           control={control}
           rules={{

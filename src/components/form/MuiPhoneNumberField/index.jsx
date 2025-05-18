@@ -34,7 +34,7 @@ export const MuiPhoneNumberField = ({
           if (required && !value) {
             return 'Phone number is required';
           }
-          if (value && !/^(\+?\d{1,4}[-.\s]?)?[1-9]\d{2,}[-.\s]?\d{3,}[-.\s]?\d{3,}$/.test(value)) {
+          if (required && value && !/^(\+?\d{1,4}[-.\s]?)?[1-9]\d{2,}[-.\s]?\d{3,}[-.\s]?\d{3,}$/.test(value)) {
             return 'Invalid phone number';
           }
           return true; // Validation passed

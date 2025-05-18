@@ -5,6 +5,7 @@ import { Card, CardHeader, Grid, useTheme, MenuItem, Select, FormControl, Box } 
 import { fNumber } from 'src/utils/formatNumber';
 import { BaseOptionChart } from '../../charts';
 import styled from '@emotion/styled';
+import { formattedKeys } from 'src/utils/formateStrings';
 
 const ChartWrapperStyle = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -35,17 +36,13 @@ const ChartWrapperStyle = styled('div')(({ theme }) => ({
       flexDirection: 'row',
       borderTop: `solid 1px ${theme.palette.divider}`,
       overflow: 'hidden !important',
-      display:"none",
+      display: 'none',
       height: 48,
     },
   },
 }));
 
-const CLINICAL_DATA = [430, 545];
-const BILL_TYPE_DATA = [966, 158, 213];
-const STATUS_DATA = [966, 158, 213, 625, 13, 678, 123, 549];
-
-export default function AnalyticsClinicalNotes() {
+export default function AnalyticsClinicalNotes({ dataList }) {
   const theme = useTheme();
   const [selectedFilter, setSelectedFilter] = useState('clinicalNote');
 
@@ -101,32 +98,36 @@ export default function AnalyticsClinicalNotes() {
       },
     });
 
+  const CLINICAL_DATA = dataList?.appointments_by_clinical_notes
+    ? Object.values(dataList?.appointments_by_clinical_notes || null).map(Number)
+    : [];
+  const BILL_TYPE_DATA = dataList?.appointments_by_bill_type
+    ? Object.values(dataList?.appointments_by_bill_type || null)
+    : [];
+  var STATUS_DATA = [];
+  var statusKeysArr = [];
+  var statusClrsArr = [];
+  dataList?.appointments_by_status?.length > 0
+    ? dataList?.appointments_by_status?.map((i) => {
+        STATUS_DATA.push(i?.total_count);
+        statusKeysArr.push(i?.name);
+        statusClrsArr.push(i?.colour);
+      })
+    : [];
+
   const clinicalNoteOptions = chartOptionsConfig(
     ['rgb(0, 171, 85)', 'rgb(45, 153, 255)'],
-    ['Clinical', 'Not Clinical'],
+    formattedKeys(dataList?.appointments_by_clinical_notes),
     CLINICAL_DATA
   );
 
   const billTypeOptions = chartOptionsConfig(
     ['rgb(255, 99, 132)', 'rgb(54, 162, 235)', 'rgb(255, 205, 86)'],
-    ['Cash', 'Insurance', 'Credit'],
+    formattedKeys(dataList?.appointments_by_bill_type),
     BILL_TYPE_DATA
   );
 
-  const statusTypeOptions = chartOptionsConfig(
-    [
-      'rgb(255, 99, 132)',
-      'rgb(54, 162, 235)',
-      'rgb(75, 192, 192)',
-      'rgb(153, 102, 255)',
-      'rgb(255, 159, 64)',
-      'rgb(201, 203, 207)',
-      'rgb(123, 123, 245)',
-      'rgb(63, 191, 63)',
-    ],
-    ['Scheduled', 'Confirmed', 'Arrived', 'No Show', 'Rescheduled', 'MRI Checkup', 'Test', 'Completed'],
-    STATUS_DATA
-  );
+  const statusTypeOptions = chartOptionsConfig(statusClrsArr, statusKeysArr, STATUS_DATA);
 
   const handleFilterChange = (event) => {
     setSelectedFilter(event.target.value);

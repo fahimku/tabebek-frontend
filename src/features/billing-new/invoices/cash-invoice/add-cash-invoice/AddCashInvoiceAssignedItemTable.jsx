@@ -259,9 +259,9 @@ const AddCashInvoiceAssignedItemTable = ({ setValue, watch }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        return <CustomTableCell value={getItemCode(row?.type || '', row?.code)} />;
+        return <CustomTableCell value={getItemCode(row?.type || '', row?.code, SOInvData?.actual_type)} />;
       },
-      selector: (row) => getItemCode(row?.type || '', row?.code),
+      selector: (row) => getItemCode(row?.type || '', row?.code, SOInvData?.actual_type),
     },
     {
       name: t('desc'),
