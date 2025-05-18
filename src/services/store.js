@@ -17,6 +17,7 @@ import CustomerSlice from '../features/sales/pages/customers/config/CustomerSlic
 import InsuranceSlice from 'src/features/insurance/pages/insurance/config/InsuranceSlice';
 import CreditSlice from 'src/features/insurance/pages/credits/config/CreditSlice';
 import PolicySlice from '../features/insurance/pages/policies/config/PolicySlice';
+import EligibilitySlice from '../features/insurance/pages/nphies/eligibility/config/EligibilitySlice';
 import PatientSlice from '../features/patients/config/PatientSlice';
 import AppointmentSlice from '../features/schedules/pages/appointments/config/AppointmentSlice';
 import ApptCalendarSlice from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
@@ -192,6 +193,7 @@ const reducers = combineReducers({
   PatientPaymentsSlice,
   PatientServiceOrderSlice,
   JournalLedgerSlice,
+  EligibilitySlice,
   MaterialRequestSlice,
   CreditNoteSlice,
   SalesCNSlice,
