@@ -52,6 +52,7 @@ const PatientDemographics = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
+      business_unit_id: '',
       patient_id: '',
       speciality_ids: [],
       sub_speciality_ids: [],
@@ -65,7 +66,7 @@ const PatientDemographics = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { filtersPatientDemographics } = useSelector((state) => state.ReportsSlice);
+  const { filtersPatientDemographics, reportBUList } = useSelector((state) => state.ReportsSlice);
   const { calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
 
   const [show, setShow] = useState(false);
@@ -99,6 +100,8 @@ const PatientDemographics = () => {
   );
 
   const body = {
+    business_unit_id:
+      (filtersPatientDemographics.business_unit_id && filtersPatientDemographics.business_unit_id?.id) || '',
     patient_id: (filtersPatientDemographics.patient_id && filtersPatientDemographics.patient_id?.id) || '',
     start_date: filtersPatientDemographics.start_date || '',
     end_date: filtersPatientDemographics.end_date || '',
@@ -113,6 +116,8 @@ const PatientDemographics = () => {
   const fetchList = () => {
     setLoading(true);
 
+    body.business_unit_id =
+      (filtersPatientDemographics.business_unit_id && filtersPatientDemographics.business_unit_id?.id) || '';
     body.patient_id = (filtersPatientDemographics.patient_id && filtersPatientDemographics.patient_id?.id) || '';
     body.start_date = getDateFormate(filtersPatientDemographics.start_date) || '';
     body.end_date = getDateFormate(filtersPatientDemographics.end_date) || '';
@@ -133,6 +138,7 @@ const PatientDemographics = () => {
   };
 
   useEffect(() => {
+    dispatch(GetReportBUApi(userData?.id));
     dispatch(getPatientRegisterUser())
       .unwrap()
       .then(({ data }) => {
@@ -172,8 +178,11 @@ const PatientDemographics = () => {
       codeArr,
     };
   };
+
   const downloadExcel = async () => {
     const body = {
+      business_unit_id:
+        (filtersPatientDemographics.business_unit_id && filtersPatientDemographics.business_unit_id?.id) || '',
       patient_id: (filtersPatientDemographics.patient_id && filtersPatientDemographics.patient_id?.id) || '',
       start_date: filtersPatientDemographics.start_date || '',
       end_date: filtersPatientDemographics.end_date || '',
@@ -265,10 +274,11 @@ const PatientDemographics = () => {
             ],
             'Patient-By-Users'
           );
-          setLoading(false)
+          setLoading(false);
         }
       });
   };
+
   // const pName = (option) =>
   //   option?.patient_mrn
   //     ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
@@ -277,8 +287,9 @@ const PatientDemographics = () => {
   //     : '';
   const pName = (option) =>
     option?.patient_mrn
-      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${option?.family_name || ''
-      } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
+      ? `${option?.patient_mrn || ''} | ${option?.first_name || ''}${option?.middle_name || ' '}${
+          option?.family_name || ''
+        } | ${option?.iqama_id_no || ''} | ${option?.phone || ''} `
       : '';
 
   const handleFilter = (args) => {
@@ -293,6 +304,24 @@ const PatientDemographics = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          size="small"
+          fullWidth
+          sx={insuranceStyle}
+          options={reportBUList}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.name || ''}
+          value={filtersPatientDemographics.business_unit_id}
+          onChange={(_, newValue) => {
+            handleFilter({
+              check: 'business_unit_id',
+              value: newValue,
+            });
+          }}
+          renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder={t('Choose')} />}
+        />
+      </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           size="small"

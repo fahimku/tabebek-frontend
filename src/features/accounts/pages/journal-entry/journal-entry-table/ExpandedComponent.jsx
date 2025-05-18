@@ -1,4 +1,5 @@
 import { Box, Typography, Grid } from '@mui/material';
+import moment from 'moment';
 import React from 'react';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { CollapseStyle, StyledDataTable } from 'src/services/shared/sharedStyle';
@@ -85,7 +86,15 @@ export default function ExpandedComponent({ selectedItem }) {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Approved By:</Typography>
-            <Typography className="content">{selectedItem?.approved_date || '-'}</Typography>
+            <Typography className="content">
+              {selectedItem?.approved_information?.name || '-'}
+            </Typography>
+          </CollapseStyle>
+          <CollapseStyle>
+            <Typography className="title">Approved Date:</Typography>
+            <Typography className="content">
+              {selectedItem?.approved_date ? moment(selectedItem?.approved_date).format('DD-MM-YYYY') : '-'}
+            </Typography>
           </CollapseStyle>
         </Grid>
         <Grid item xs={12}>
@@ -96,7 +105,7 @@ export default function ExpandedComponent({ selectedItem }) {
               borderRadius: '10px',
             }}
           >
-            <InnerTable tableData={selectedItem?.items} />
+            <InnerTable tableData={selectedItem?.general_ledger?.ledger} />
           </Box>
         </Grid>
       </Grid>

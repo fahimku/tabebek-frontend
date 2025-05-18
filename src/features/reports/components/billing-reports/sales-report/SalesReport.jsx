@@ -31,6 +31,7 @@ import { GetApptServiceType } from 'src/features/schedules/add-update-appt/confi
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import { handleSetFooterData } from 'src/features/reports/config/ReportsSlice';
 import { handleServiceArr } from 'src/features/schedules/pages/appointment-classes/add-update-appt-class';
+import { GetBusinessUnitSpecialities } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -41,6 +42,7 @@ const SalesReport = () => {
       staff_id: '',
       credit_company_id: '',
       insurance_company_id: '',
+      speciality_id: '',
       patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
@@ -50,6 +52,7 @@ const SalesReport = () => {
       section: 'All',
     },
   });
+  const { businessUnitSpecialitiesList } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, salesReportList, reportBUCreditList, reportBUInsuranceList, footerDataInformation } =
     useSelector((state) => state.ReportsSlice);
@@ -70,6 +73,7 @@ const SalesReport = () => {
     credit_company_id: watch('credit_company_id') || '',
     staff_id: watch('staff_id') || '',
     insurance_company_id: watch('insurance_company_id') || '',
+    speciality_id: watch('speciality_id')?.id ? [watch('speciality_id')?.id] : [],
     patient_id: watch('patient_id'),
     type: watch('type'),
     start_point: 0,
@@ -88,6 +92,7 @@ const SalesReport = () => {
     const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.business_unit_id = watch('business_unit_id')?.id || '';
     body.insurance_company_id = watch('insurance_company_id')?.id || '';
+    body.speciality_id = watch('speciality_id')?.id ? [watch('speciality_id')?.id] : [];
     body.credit_company_id = watch('credit_company_id')?.id || '';
     body.staff_id = watch('staff_id') || '';
     body.patient_id = watch('patient_id') || '';
@@ -119,12 +124,14 @@ const SalesReport = () => {
           setValue('business_unit_id', data[0]);
           dispatch(GetReportBUCredit(buId));
           dispatch(GetReportBUInsurance(buId));
+          dispatch(GetBusinessUnitSpecialities(buId));
 
           const body = {
             business_unit_id: buId,
             credit_company_id: watch('credit_company_id') || '',
             staff_id: watch('staff_id') || '',
             insurance_company_id: watch('insurance_company_id') || '',
+            speciality_id: watch('speciality_id')?.id ? [watch('speciality_id')?.id] : [],
             start_point: 0,
             patient_id: watch('patient_id') || '',
             limit: 10,
@@ -185,6 +192,7 @@ const SalesReport = () => {
       credit_company_id: watch('credit_company_id')?.id || '',
       staff_id: watch('staff_id') || '',
       insurance_company_id: watch('insurance_company_id')?.id || '',
+      speciality_id: watch('speciality_id')?.id ? [watch('speciality_id')?.id] : [],
       patient_id: watch('patient_id') || '',
       type: watch('type') || '',
       start_date: sDate,
@@ -543,9 +551,11 @@ const SalesReport = () => {
           getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
           changehandler={(newValue) => {
             setValue('insurance_company_id', '');
+            setValue('speciality_id', '');
             setValue('credit_company_id', '');
             dispatch(GetReportBUCredit(newValue?.id));
             dispatch(GetReportBUInsurance(newValue?.id));
+            dispatch(GetBusinessUnitSpecialities(newValue?.id));
           }}
           control={control}
           rules={{
@@ -604,6 +614,24 @@ const SalesReport = () => {
             setValue('staff_id', selectedDoctorIds);
           }}
           optionLabel={'name'}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          name="speciality_id"
+          label={t('Speciality')}
+          list={businessUnitSpecialitiesList}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          onOpen={() => {
+            if (businessUnitSpecialitiesList?.length === 0) {
+              dispatch(GetBusinessUnitSpecialities(watch('business_unit_id')?.id || reportBUList[0]?.id));
+            }
+          }}
+          control={control}
           rules={{
             required: false,
           }}

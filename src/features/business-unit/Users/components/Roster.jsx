@@ -539,6 +539,7 @@ const Roster = () => {
                 )}
               />
             </Grid>
+            {console.log({ clinic_timing_id })}
 
             {clinic_timing_id?.start_date && clinic_timing_id?.end_date && (
               <>
