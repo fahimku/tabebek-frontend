@@ -25,12 +25,13 @@ import { handleStatus } from 'src/features/billing-new/service-orders/service-or
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi.js';
+import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 
 const RequestQuotationDetails = ({ isViewOnly }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { suppliersAdded, productsMaterialAdded, singleRequestQuotation, activityLogs } = useSelector(state => state.RequestQuotationSlice)
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { productList } = useSelector((state) => state.StockSlice);
+  const { productList } = useSelector((state) => state.StockSlice);  
   const { state } = useLocation();
   const [isDraft, setIsDraft] = useState(false);
 
@@ -237,18 +238,28 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             
           }
         });
+         if (userData?.id) {
+              dispatch(GetReportBUApi(userData?.id))
+                .unwrap()
+                .then(({ data: { data } }) => {
+                  var buId = data?.length > 0 ? data[0]?.id : '';
+                  setValue('business_unit_id', buId && data[0]);
+                
+                });
+             
+            }
   }, []);
 
-   useEffect(() => {
-      if (!id) {
-        const items = watch("items");
-        if (watch("required_by")) {
-          items.forEach((_, index) => {
-            setValue(`items.${index}.required_by`, watch("required_by"))
-          })
-        }
-      }
-    }, [fields, watch("items"), watch("required_by"), ])
+  //  useEffect(() => {
+  //     if (!id) {
+  //       const items = watch("items");
+  //       if (watch("required_by")) {
+  //         items.forEach((_, index) => {
+  //           setValue(`items.${index}.required_by`, watch("required_by"))
+  //         })
+  //       }
+  //     }
+  //   }, [fields, watch("items"), watch("required_by"), ])
 
   const handleAddNewItems = () => {
     // setOpenProductMaterialModal(true);
@@ -414,6 +425,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
             value={watch('business_unit_id') || ''}
+            disableClearable={true}
             changehandler={(newValue) => {
               setValue('business_unit_id', newValue)
               setIsDraft(true)
