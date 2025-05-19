@@ -309,7 +309,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const onClose = () => {
     setOpenDialog(false);
   };
-
+  
   const handleSave = (status) => {
     var vitalArr = [];
     var newArr = [];
@@ -409,85 +409,73 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     const proVisiionalDiagnosis = provisional_diagnosis?.map((i) => ({ diagnosis_id: i?.id, type: i?.status?.type }));
     const finalDiagnosis = final_diagnosis?.map((i) => ({ diagnosis_id: i?.id, type: i?.status?.type }));
     const diagnosis_medical_history =
-      medicalHistory?.diagnosis_medical_history !== null
-        ? {
+      medicalHistory?.diagnosis_medical_history !== null 
+        ? medicalHistory?.diagnosis_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.diagnosis_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.diagnosis_medical_history || '',
+                medicalHistory?.diagnosis_medical_history || '',
           }
         : null;
 
     const chief_complaint_medical_history =
       medicalHistory?.chief_complaint_medical_history !== null
-        ? {
+        ? medicalHistory?.chief_complaint_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.chief_complaint_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.chief_complaint_medical_history || '',
+             medicalHistory?.chief_complaint_medical_history || '',
           }
         : null;
 
     const patient_history_medical_history =
       medicalHistory?.patient_history_medical_history !== null
-        ? {
+        ?  medicalHistory?.patient_history_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.patient_history_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.patient_history_medical_history || '',
+              medicalHistory?.patient_history_medical_history || '',
           }
         : null;
     const patient_illness_medical_history =
       medicalHistory?.patient_illness_medical_history !== null
-        ? {
+        ? medicalHistory?.patient_illness_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.patient_illness_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.patient_illness_medical_history || '',
+               medicalHistory?.patient_illness_medical_history || '',
           }
         : null;
 
     const physical_examination_medical_history =
       medicalHistory?.physical_examination_medical_history !== null
-        ? {
+        ? medicalHistory?.physical_examination_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.physical_examination_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.physical_examination_medical_history || '',
+               medicalHistory?.physical_examination_medical_history || '',
           }
         : null;
 
     const treatment_plan_medical_history =
       medicalHistory?.treatment_plan_medical_history !== null
-        ? {
+        ? medicalHistory?.treatment_plan_medical_history === '<p><br></p>' ? null : {
             title:
-              medicalHistory?.treatment_plan_medical_history === '<p><br></p>'
-                ? ''
-                : medicalHistory?.treatment_plan_medical_history || '',
+              medicalHistory?.treatment_plan_medical_history || '',
           }
         : null;
 
     const subjective_soap =
       soapNoteObj?.subjective_soap !== null
-        ? {
+        ? soapNoteObj?.subjective_soap === '<p><br></p>' ? null : {
             title: soapNoteObj?.subjective_soap,
           }
         : null;
     const objective_soap =
       soapNoteObj?.objective_soap !== null
-        ? {
+        ? soapNoteObj?.objective_soap === '<p><br></p>' ? null : {
             title: soapNoteObj?.objective_soap,
           }
         : null;
     const assessment_soap =
       soapNoteObj?.assessment_soap !== null
-        ? {
+        ? soapNoteObj?.assessment_soap === '<p><br></p>' ? null : {
             title: soapNoteObj?.assessment_soap,
           }
         : null;
     const plan_soap =
       soapNoteObj?.plan_soap !== null
-        ? {
+        ? soapNoteObj?.plan_soap === '<p><br></p>' ? null : {
             title: soapNoteObj?.plan_soap,
           }
         : null;
@@ -527,7 +515,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       // template_note: tempArr || [],
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
-      clinic_comment: clinic_comment.title === '<p><br></p>' ? { title: '' } : clinic_comment,
+      clinic_comment: clinic_comment?.title === '<p><br></p>' || clinic_comment?.title === '' ? null : clinic_comment,
+      activity_log: ""
     };
 
     dispatch(CreateAptNotes(body)).then(() => {

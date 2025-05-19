@@ -347,7 +347,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
         close={() => setOpen(false)}
         tableColums={tableColumns}
         omittedColumns={omittedColumns}
-        preDisabled={[]}
+        preDisabled={['#', 'Target Warehouse', 'Item Code', 'UOM']}
         handleCheckboxChange={handleCheckboxChange}
       />
       </>
