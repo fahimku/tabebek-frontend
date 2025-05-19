@@ -10,7 +10,7 @@ const EligibilityCheckAction = () => {
             <IconButton onClick={(event) => handleOpen(event)}>
                 <MoreVert />
             </IconButton>
-            <DropDown ddlist={[]} control={anchorEl} setAnchorEl={setAnchorEl} >
+            <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl} >
                 <MenuItem>
                     <ListItemIcon>
                         <RemoveRedEye fontSize="small" />
