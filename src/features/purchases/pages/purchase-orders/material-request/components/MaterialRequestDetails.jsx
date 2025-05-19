@@ -674,7 +674,6 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
 
-
         <Grid item xs={12}>
           <MuiSubmitBtn
             text="Row"

@@ -75,7 +75,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
     business_unit_id: buIds || "",
     specialty_id: spIds || [],
     template_type: selectedStatus,
-    not_in_template_type: ["For Policy", "For Treatment Plans"],
+    not_in_template_type: ["For Policy", "For Treatment Plans", "For Attendance", "For Consent"],
     limit: rowsPerPage
   };
 
