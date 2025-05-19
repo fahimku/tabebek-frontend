@@ -45,6 +45,7 @@ import AnalyticsAppointmentBySpeciality from './components/dashboard-main/Analyt
 import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
 import { useNavigate } from 'react-router-dom';
 import Loading from '../../components/Loading';
+import ApptByServicetype from './components/dashboard-main/ApptByServicetype';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
@@ -1324,17 +1325,15 @@ const DashboardMain = () => {
             <Grid item xs={12} sm={6} lg={3} xl={2}>
               <AnalyticsTotalPayment dataObj={dashboardObj?.total_appointments} />
             </Grid>
-            <Grid item xs={12} md={12} lg={8}>
-              {dashboardObj && <AnalyticsAppointmentBySpeciality dataList={dashboardObj} />}
-            </Grid>
+            <ApptByServicetype chartData={dashboardObj || null} />
 
-            <Grid item xs={12} md={6} lg={4}>
+            {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsSchedualeHours dataList={dashboardObj} />
             </Grid>
 
             <Grid item xs={12} md={6} lg={4}>
               {dashboardObj && <AnalyticsCurrentVisits dataList={dashboardObj} />}
-            </Grid>
+            </Grid> */}
 
             {/* <Grid item xs={12} md={12} lg={8}>
               <AnalyticsRevenueSpeciality />
@@ -1343,9 +1342,9 @@ const DashboardMain = () => {
               <AnalyticsTotalSession />
             </Grid> */}
 
-            <Grid item xs={12} md={6} lg={4}>
+            {/* <Grid item xs={12} md={6} lg={4}>
               {dashboardObj && <AnalyticsClinicalNotes dataList={dashboardObj} />}
-            </Grid>
+            </Grid> */}
 
             {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsPatientFileCompletetion />
@@ -1405,6 +1404,7 @@ const DashboardMain = () => {
         )} */}
       {/* </Box> */}
       {/* </Container> */}
+      {/* {dashboardObj && <AnalyticsAppointmentBySpeciality dataList={dashboardObj} />} */}
     </>
   );
 };

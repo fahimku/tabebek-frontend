@@ -8,6 +8,7 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import { t } from 'i18next';
 import MsegatGatewayIntegerations from './MsegatGateway/MsegatGatewayIntegerations';
 import RespondAIIntegerations from './RespondAI/RespondAIIntegerations';
+import NphiesIntegration from './Nphies/NphiesIntegration';
 
 const TabebekIntegerationsSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -30,6 +31,13 @@ const TabebekIntegerationsSettingsMain = () => {
     {
       label: t('Respond AI'),
       content: <RespondAIIntegerations />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: t('Nphies'),
+      content: <NphiesIntegration />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
