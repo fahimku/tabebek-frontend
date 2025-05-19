@@ -125,10 +125,6 @@ const ApptDetails = () => {
               required: false,
             }}
           />
-          {/* {singleAppointment?.id ? (
-          ) : (
-            <SearchAptPatient consultationService={consultationService} />
-          )} */}
         </Grid>
         <PatientSection item xs={12} md={4}>
           {plusButton}

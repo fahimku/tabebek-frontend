@@ -5,11 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import MuiTextField from 'src/components/form/MuiTextField';
-import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
-import { currentTime, getDateFormate, getDiscountPercent, getToday } from 'src/constants/helper';
+import { currentTime, getDiscountPercent, getToday } from 'src/constants/helper';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import {
   ApproveTaxInvoice,
@@ -30,8 +26,10 @@ import { ar } from 'date-fns/locale';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../config/SalesInvoiceSlice';
 import SaleinvActivityLogs from './SaleinvActivityLogs';
 import moment from 'moment';
+import SalesBranchDetails from './SalesBranchDetails';
+import SalesCustomerDetails from './SalesCustomerDetails';
 
-const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
+const AddupdateSalesInvoiceDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
@@ -57,14 +55,11 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { buUserList, selectedInvsList, saleInvStatus, isSaleInvLoading, salesFooterObj, saleInvIds, taxInvObj } =
     useSelector((state) => state.SalesInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
-
-  console.log(watch('supply_date'));
 
   const [open, setOpen] = useState(false);
 
@@ -335,11 +330,11 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
                   check: 'reset',
                 })
               );
-              handleApproveViewProformaInv(data?.data?.id)
+              handleApproveViewProformaInv(data?.data?.id);
               navigate(`/sales/sales-invoices/${data?.data?.id}`, {
                 state: {
-                  isView: true
-                }
+                  isView: true,
+                },
               });
             }
           });
@@ -388,138 +383,10 @@ const AddupdateSalesInvoiceDetails = ({ isViewOnly }) => {
     <>
       <Grid container spacing={2} marginTop noValidate>
         <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
-            <Grid item xs={6} md={6}>
-              <MuiAutoComplete
-                name="business_unit_id"
-                label={t('branch')}
-                disabled={viewOnly}
-                disableClearable={true}
-                list={reportBUList || []}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                value={watch('business_unit_id') || ''}
-                getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
-                changehandler={(newValue) => handleInvBUChange(newValue)}
-                isRequired={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-                placeholder={t('choose')}
-              />
-            </Grid>
-            <Grid item xs={6} md={6}>
-              <MuiAutoComplete
-                name="customer_id"
-                label={t('Customer')}
-                disabled={viewOnly}
-                list={buUserList || []}
-                // onOpen={() => handleUseropen()}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                value={watch('customer_id') || ''}
-                getOptionLabel={(option) => option?.customer_information?.name || ''}
-                changehandler={(newValue) => handleChangeUser(newValue)}
-                isRequired={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-                placeholder={t('choose')}
-              />
-            </Grid>
-            <Grid item xs={6} md={6}>
-              <MuiTextField
-                label={t('advance_amt')}
-                disabled={true}
-                inputValue={0}
-                sx={{
-                  '& .MuiOutlinedInput-input.Mui-disabled': {
-                    color: 'green',
-                    WebkitTextFillColor: 'green',
-                  },
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} md={6}>
-              <MuiTextField
-                label={t('due_amt')}
-                disabled={true}
-                inputValue={0}
-                sx={{
-                  '& .MuiOutlinedInput-input.Mui-disabled': {
-                    color: 'red',
-                    WebkitTextFillColor: 'red',
-                  },
-                }}
-              />
-            </Grid>
-
-          </Grid>
+          <SalesBranchDetails control={control} watch={watch} errors={errors} />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} marginBottom="6px">
-              <MuiCheckBox
-                name="show_time_date"
-                disabled={viewOnly}
-                label={t('edit_date_and_time')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <CustomDatePickerFrmHok
-                name={'invoice_date'}
-                control={control}
-                label="Date"
-                disabled={!watch('show_time_date')}
-                errors={errors}
-                selected={watch('invoice_date')}
-                onChange={(newValue) => {
-                  dispatch(handleSaleInvStatus(true));
-                }}
-                isRequired={true}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <MuiTextField
-                name="invoice_time"
-                label={t('time')}
-                required={false}
-                type="time"
-                disabled={!watch('show_time_date')}
-                onChange={(newValue) => {
-                  dispatch(handleSaleInvStatus(true));
-                }}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <CustomDatePickerFrmHok
-                name="supply_date"
-                label={t('Supply Date')}
-                disabled={viewOnly}
-                selected={watch('supply_date')}
-                onChange={(newValue) => {
-                  dispatch(handleSaleInvStatus(true));
-                }}
-                errors={errors}
-                isRequired={true}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-          </Grid>
+          <SalesCustomerDetails control={control} watch={watch} errors={errors} />
         </Grid>
         <Grid item xs={12}>
           <SalesSelectedItemsTable tableData={selectedInvsList} />

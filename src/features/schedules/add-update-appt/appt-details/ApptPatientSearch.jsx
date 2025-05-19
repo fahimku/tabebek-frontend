@@ -68,11 +68,12 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
     isPatientavailed(newValue?.id);
 
     if (!newValue) return setValue('patient_id', null);
-    else if (!newValue?.iqama_id_no || !newValue?.phone) {
-      setEmptyPatientId(newValue?.id);
-      setValue('patient_id', '');
-      setShow(true);
-    } else {
+    // else if (!newValue?.iqama_id_no || !newValue?.phone) {
+    //   setEmptyPatientId(newValue?.id);
+    //   setValue('patient_id', '');
+    //   setShow(true);
+    // }
+    else {
       if (newValue?.bill_type === 'Insurance') {
         if (current_date > exp_date) {
           setValue('patient_type', 'Cash');
@@ -198,7 +199,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
           required: !tempPatient,
         }}
       />
-      {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
+      {/* {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />} */}
       <ShowBtnComment watch={watch} setOpen={setOpen} open={open} onClick={handleGetAllComment} />
 
       <StyledDialog open={open} setOpen={setOpen}>

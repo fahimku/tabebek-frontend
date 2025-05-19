@@ -29,7 +29,6 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import AddPatientUpdateApt from './add-update-apt';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();

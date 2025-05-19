@@ -39,7 +39,6 @@ import {
   toHoursAndMinutes,
   toSeconds,
 } from 'src/constants/helper';
-import SearchAptPatient from './SearchAptPatient';
 import { TempRandomMrn } from '../../../temporary-appointments/config/TemporaryAptApi';
 import { handleOnlineRequestList } from '../../../temporary-appointments/config/TemporaryAptSlice';
 import WantToCreateInvoiceModal from './blocks/WantToCreateInvoiceModal';
@@ -130,7 +129,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     appointment_id: singleAppointment?.id || '',
     appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
     patient_id: appointmentData?.patient_id?.id,
-    staff_id: watch("staff_id")?.id || ""
+    staff_id: watch('staff_id')?.id || '',
   };
   const isPatientavailed = () => {
     if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id) {
@@ -920,13 +919,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} md={8}>
-          {singleAppointment?.id ? (
-            <MuiTextField label={t('patient_name')} inputValue={appointmentData?.patient_id?.name} disabled={true} />
-          ) : (
-            <SearchAptPatient consultationService={consultationService} />
-          )}
-        </Grid>
+        <Grid item xs={12} md={8}></Grid>
         <PatientSection item xs={12} md={4}>
           {plusButton}
           <IconButton
@@ -1117,15 +1110,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           <MuiTextField
             label={t('resource')}
             name="resource"
-          // inputValue={appointmentData?.resource}
-          // changehandler={(newValue) =>
-          //   dispatch(
-          //     handleAppointmentData({
-          //       check: 'resource',
-          //       value: newValue,
-          //     })
-          //   )
-          // }
+            // inputValue={appointmentData?.resource}
+            // changehandler={(newValue) =>
+            //   dispatch(
+            //     handleAppointmentData({
+            //       check: 'resource',
+            //       value: newValue,
+            //     })
+            //   )
+            // }
           />
         </Grid>
         <Grid item xs={12} md={4}>

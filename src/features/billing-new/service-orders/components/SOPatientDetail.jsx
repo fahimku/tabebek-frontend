@@ -9,7 +9,6 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc, isExpiryOrNotActive } from 'src/constants/helper';
 import { ServiceOrderPatients } from '../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
-import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useLocation, useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
@@ -22,6 +21,7 @@ import moment from 'moment';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
 import PatientReferralExpiryModal from './PatientReferralExpiryModal';
+import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -447,7 +447,7 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
       </Grid>
-      <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
+      <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('by_changing_typ_will_be_remove_below_data')}
