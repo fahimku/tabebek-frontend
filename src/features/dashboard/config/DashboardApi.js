@@ -2,9 +2,8 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOverview', async () => {
-  let result = await apiInstance
-    .get(`dashboard`)
+export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOverview', async (body) => {
+  let result = await AsyncInstance.post(`dashboard`, body)
     .then((response) => {
       return response;
     })
