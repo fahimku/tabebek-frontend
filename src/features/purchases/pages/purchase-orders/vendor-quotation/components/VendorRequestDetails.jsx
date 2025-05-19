@@ -18,25 +18,24 @@ import AddProductMaterialRequestQoutation from './AddProductMaterialRequestQouta
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import CalculationItems from './CalculationItems';
-import { ClearItems, handleAddProductVendorQoutation, handleVendorQoutationActivityLogs } from '../config/VendorQoutationSlice';
+import { ClearItems, handleVendorQoutationActivityLogs } from '../config/VendorQoutationSlice';
 import VendorQoutationLogs from './VendorQoutationLogs';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
-import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi';
 
 const VendorRequestDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate()
-  const { id } = useParams();
-
   const { allVendors, productMaterialRequestQoutationVendor, updatedItem, activityLogs } = useSelector(state => state.VendorQoutationSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { productList } = useSelector((state) => state.StockSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
 
+  const navigate = useNavigate()
 
   const [isDraft, setIsDraft] = useState(false);
   const [openNewItemModal, setOpenNewItemModal] = useState(false);
+
+  const { id } = useParams();
+
+  const { userData } = useSelector((state) => state.AuthSlice);
+
 
   const { handleSubmit, control, setValue, watch, formState: { errors } } = useForm({
     defaultValues: {
@@ -80,14 +79,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       })
     }
   }, [])
-
-  useEffect(() => {
-    dispatch(GetFilterProduct({ search: '' })).then((res) => {
-      if(res?.payload?.data?.success) {
-        
-      }
-    });
-  }, []);
 
   const handleAddUpdate = () => {
     if (productMaterialRequestQoutationVendor?.length === 0) {
@@ -139,42 +130,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       setOpenNewItemModal(true)
     }
   }
-
-  const handleAddNewRow = () => {
-    setIsDraft(true)
-    const data = {
-      quantity: "",
-      id: "",
-      product_id: "",
-      unit_of_measure_id: "",
-      gross_amount: "",
-      discount_amount: "",
-      net_before_vat: "",
-      vat_amount: "",
-      net_amount: "",
-    }
-    dispatch(handleAddProductVendorQoutation({
-        check: "ADD_NEW_PRODUCT",
-        newValue: "",
-        // index
-    }));
-    // append({
-    //   id: "",
-    //   product_id: "",
-    //   reference_section: "",
-    //   material_request_id: "",
-    //   material_request_item_id: "",
-    //   required_by: "",
-    //   quantity: 1,
-    //   target_warehouse_id: "",
-    //   unit_of_measure_id: "",
-    //   price: 0
-    // });
-  };
-
-  console.log(watch(),"watch"); 
-  console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
-  
 
   return (
     <>
@@ -312,25 +267,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
-          <ProductMaterialRequestQoutationTable 
-            setIsDraft={setIsDraft} 
-            isViewOnly={isViewOnly} 
-            watch={watch}
-            setValue={setValue} 
-            control={control}
-            productList={productList}
-          />
+          <ProductMaterialRequestQoutationTable setIsDraft={setIsDraft} isViewOnly={isViewOnly} />
           {!isViewOnly && <Box sx={{ mt: 2, ml: -1 }} >
-            <MuiSubmitBtn
-              text="Row"
-              variant="text"
-              type="button"
-              width="7rem"
-              height="2.3rem"
-              startIcon={<Add />}
-              onClick={handleAddNewRow}
-              // disabled={!watch("business_unit_id")}
-            />
             <MuiSubmitBtn
               text="Item"
               variant="text"
@@ -342,20 +280,11 @@ const VendorRequestDetails = ({ isViewOnly }) => {
               onClick={handleAddNewItem}
             />
           </Box>}
+
         </Grid>
 
-        <CalculationItems 
-          watch={watch} 
-          setValue={setValue} 
-          isViewOnly={isViewOnly} 
-        />
-        <AddProductMaterialRequestQoutation 
-          open={openNewItemModal} 
-          setIsDraft={setIsDraft} 
-          watch={watch} 
-          setOpenNewItemModal={setOpenNewItemModal} 
-          title="Add New Items" 
-        />
+        <CalculationItems watch={watch} setValue={setValue} isViewOnly={isViewOnly} />
+        <AddProductMaterialRequestQoutation open={openNewItemModal} setIsDraft={setIsDraft} watch={watch} setOpenNewItemModal={setOpenNewItemModal} title="Add New Items" />
 
         <Grid item xs={12} textAlign="right">
           {!isViewOnly && <Button
@@ -365,19 +294,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>}
-        </Grid>
-        <Grid item xs={12}>
-          <TermsAndConditionsDropdown
-            readOnly={isViewOnly}
-            inputValue={watch('term_conditions')}
-            handleChange={(val) => {
-              console.log(val,"val");
-              
-              setValue('term_conditions', val);
-              // setIsDraft(true)
-              // dispatch(handleCashInvoiceStatus(true));
-            }}
-          />
         </Grid>
         <Grid item xs={12}>
           <AccordionStyle>

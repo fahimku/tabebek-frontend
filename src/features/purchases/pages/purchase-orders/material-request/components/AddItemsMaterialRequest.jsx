@@ -42,13 +42,13 @@ const AddItemsMaterialRequest = ({
       sortable: false,
       omit: false,
       selector: (row, index) => index + 1 + ".",
-      width: '4rem',
+      minWidth: '4rem',
     },
     {
       name: 'Target Warehouse',
       sortable: false,
       omit: false,
-      width: '270px',
+      width: '12rem',
       cell: (row, index) => (
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -98,7 +98,7 @@ const AddItemsMaterialRequest = ({
       name: 'Item Code',
       sortable: false,
       omit: false,
-      // selector: (row) => row?.product_name || row?.product_information?.product_name || '-'
+      minWidth: '15rem',
       cell: (row, index) => (
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -150,8 +150,7 @@ const AddItemsMaterialRequest = ({
       name: 'UOM',
       sortable: false,
       omit: false,
-      // width: '8rem',
-      // selector: (row) => row?.unit_type_information?.representation || row?.unit_of_measure_infromation?.representation || '-'
+      minWidth: '12rem',
       cell: (row, index) => (<>        
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -192,7 +191,6 @@ const AddItemsMaterialRequest = ({
         </Box>
         </>
       ),
-      // minWidth: '12rem',
     },
     {
       name: 'Required Date',
@@ -382,6 +380,7 @@ const AddItemsMaterialRequest = ({
       name: (
         <>
           <IconButton
+            disabled={isViewOnly}
             onClick={() => {
               setOpen(!open);
             }}
@@ -392,7 +391,7 @@ const AddItemsMaterialRequest = ({
       ),
       cell: (row, index) => (
         <IconButton
-          disabled={tableData.length === 1}
+          disabled={(tableData.length === 1) || isViewOnly}
           onClick={() => {
             if (id) {
               dispatch(
@@ -404,8 +403,8 @@ const AddItemsMaterialRequest = ({
                   prevValue: '',
                 })
               );
+              dispatch(handleDeleteRow(row?.id));
             }
-            dispatch(handleDeleteRow(row?.id));
             setIsDraft(true);
             remove(index);
           }}
@@ -428,13 +427,13 @@ const AddItemsMaterialRequest = ({
   
   return (
     <>
-      <StyledDataTable data={tableData} columns={visibleColumns} customStyles={customStyles} />
+      <StyledDataTable  keyField="id" data={tableData} columns={visibleColumns} customStyles={customStyles} />
       <DataTableSettingModal
         open={open}
         close={() => setOpen(false)}
         tableColums={tableColumns}
         omittedColumns={omittedColumns}
-        preDisabled={[]}
+        preDisabled={['#', 'Target Warehouse', 'Item Code', 'UOM']}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
