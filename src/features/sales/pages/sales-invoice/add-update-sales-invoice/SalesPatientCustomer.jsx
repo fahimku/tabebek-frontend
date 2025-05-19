@@ -8,12 +8,12 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
 import { ServiceOrderPatients } from '../../../../billing-new/service-orders/config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
-import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useLocation, useParams } from 'react-router-dom';
 import { PatientCredit } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
+import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
 const SalesPatientCustomer = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -141,7 +141,7 @@ const SalesPatientCustomer = ({ setValue }) => {
           }}
         />
       </Grid>
-      <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
+      <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
     </>
   );
 };

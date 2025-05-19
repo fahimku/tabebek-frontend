@@ -8,7 +8,8 @@ import SalesPatientCustomer from './SalesPatientCustomer';
 const SalesBranchDetails = ({ control, watch, errors }) => {
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { buUserList } = useSelector((state) => state.SalesInvoiceSlice);
-  const viewOnly = useLocation();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   return (
     <>
       <Grid container spacing={2}>
