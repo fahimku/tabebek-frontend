@@ -385,6 +385,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             //   }
             // })
           } else {
+            setValue('comment', "");
             navigate(`/buying/request-for-quotation-view/${data?.id}`);
             dispatch(ViewSingleDraftRequestQuotation(data?.id))
           }

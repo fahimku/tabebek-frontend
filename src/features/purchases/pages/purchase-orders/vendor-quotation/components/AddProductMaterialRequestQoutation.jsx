@@ -16,10 +16,10 @@ const AddProductMaterialRequestQoutation = ({open, setOpenNewItemModal , title ,
     }
 
     const tabs = [
-        {
-            label: t("Products"),
-            TabPanel: <AddNewProductTable setIsDraft={setIsDraft} />
-        },
+        // {
+        //     label: t("Products"),
+        //     TabPanel: <AddNewProductTable setIsDraft={setIsDraft} />
+        // },
         {
             label: t("Material Request"),
             TabPanel: <AddNewMaterialRequestTable setIsDraft={setIsDraft} />

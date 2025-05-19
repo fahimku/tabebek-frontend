@@ -40,12 +40,12 @@ const VendorQoutationSlice = createSlice({
         const sIndex = arr.findIndex((item) => item.product_name === payload?.newValue?.product_name);
         if (sIndex > -1) {
           arr[sIndex].quantity++;
-          item.gross_amount = getGrossAmount(arr[sIndex].quantity, item?.price);
+          item.gross_amount = getGrossAmount(arr[sIndex]?.quantity, item?.price);
           item.net_before_vat =
             item?.discount_type === '%'
               ? item?.discount === 0 || item?.discount_amount === 0
                 ? item?.gross_amount
-                : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100)
+                : getFixedAmount(item?.gross_amount - (item?.gross_amount * item?.discount) / 100)
               : getFixedAmount(item.gross_amount - item.discount_amount);
           item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
           item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
@@ -218,6 +218,31 @@ const VendorQoutationSlice = createSlice({
             });
           }
         });
+      } else if (payload?.check === 'ADD_NEW_PRODUCT') {        
+          arr.push({
+            id: '',
+            item_id: payload?.newValue?.id,
+            product_id: payload?.newValue?.id,
+            product_name: payload?.newValue?.product_name,
+            code:payload?.newValue?.product_code || "-",
+            reference_id: '',
+            reference_item_id: '',
+            reference_section: 'Product',
+            unit_of_measure_id: payload?.newValue?.unit_type_information?.id,
+            target_warehouse_id: '', //!discuss with Rizwan & Bagicha
+            price: payload?.newValue?.price || 0,
+            quantity: payload?.newValue?.quantity || 1,
+            gross_amount: getGrossAmount(item?.price || 0, item?.quantity),
+            discount: payload?.newValue?.discount || 0,
+            discount_amount: payload?.newValue?.discount_amount || 0,
+            vat: payload?.newValue?.tax_information?.precentage || 0,
+            discount_type: payload?.newValue?.discount_type || '%',
+            net_before_vat: fNumber(item?.gross_amount - item?.discount_amount),
+            vat_amount: getFixedAmount((item?.net_before_vat * item?.vat) / 100),
+            tax_id: payload?.newValue?.tax_information?.id,
+            net_amount: fNumber(item?.net_before_vat + item?.vat_amount),
+            cost_center_id: '',
+          });
       }
       state.productMaterialRequestQoutationVendor = arr;
     },

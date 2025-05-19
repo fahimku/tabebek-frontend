@@ -609,15 +609,16 @@ export const EditPatientDocument = createAsyncThunk('patient/EditPatientDocument
     return result;
   }
   const formData = new FormData();
-  formData.append('id', body.id);
-  formData.append('title', body.title);
+  formData.append('id', body?.id || "");
+  formData.append('title', body.title || "");
   formData.append('document', typeof body.document === 'string' ? null : body.document);
-  formData.append('staff_id', body.staff_id);
-  formData.append('patient_id', body.patient_id);
-  formData.append('clinic_note_id', body.clinic_note_id);
-  formData.append('appointment_id', body?.appointment_id);
-  formData.append('status', body?.status);
-  formData.append('activity_logs', body?.activity_logs);
+  formData.append('staff_id', body.staff_id || "");
+  formData.append('patient_id', body.patient_id || "");
+  formData.append('clinic_note_id', body.clinic_note_id || "");
+  formData.append('appointment_id', body?.appointment_id || "");
+  formData.append('status', body?.status || "");
+  formData.append('activity_logs', body?.activity_logs || "");
+  formData.append('type', body?.type || "");
 
   let result = await apiInstance
     .post(`update-patient-document/${id}`, formData, config)
