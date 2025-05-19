@@ -1,17 +1,20 @@
 import React from 'react';
-import { Grid, Typography, Box } from '@mui/material';
+import { Grid, Typography, Box, IconButton } from '@mui/material';
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import DescriptionIcon from '@mui/icons-material/Description';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 import Page from 'src/components/Page';
+import { Add } from '@mui/icons-material';
 
 const Insurance = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { services, packages } = roleHasPermissionList;
+
+  const navigate = useNavigate();
 
   const data = {
     shortCuts: {
@@ -70,7 +73,7 @@ const Insurance = () => {
               },
               {
                 title: 'Preauthorization',
-                redirect: '/nphies/preauthorization',
+                redirect: '/nphies/preauthorization-list',
                 hasPermission: true,
               },
             ],
@@ -145,28 +148,47 @@ const Insurance = () => {
                   <Box component="ul">
                     {item.child.map((val, idx) =>
                       val.hasPermission ? (
-                        <Link to={val.redirect} style={{ textDecoration: 'none' }} key={idx}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              justifyContent: 'flex-start',
-                              alignItems: 'center',
-                              padding: '.5rem 0',
-                              color: '#7f7f7f',
-                              fontSize: '14px !important',
-                              '&:hover': { color: '#0e8fa9' },
-                              '.MuiSvgIcon-root': {
-                                marginRight: '10px',
-                                backgroundColor: '#f6f6f6',
-                                padding: '5px',
-                                borderRadius: '5px',
-                              },
-                            }}
-                          >
-                            <StarBorderIcon color="primary" />
-                            <Typography variant="p">{val.title}</Typography>
-                          </Box>
-                        </Link>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Link to={val.redirect} style={{ textDecoration: 'none' }} key={idx}>
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'flex-start',
+                                alignItems: 'center',
+                                padding: '.5rem 0',
+                                color: '#7f7f7f',
+                                fontSize: '14px !important',
+                                '&:hover': { color: '#0e8fa9' },
+                                '.MuiSvgIcon-root': {
+                                  marginRight: '10px',
+                                  backgroundColor: '#f6f6f6',
+                                  padding: '5px',
+                                  borderRadius: '5px',
+                                },
+                              }}
+                            >
+                              <StarBorderIcon color="primary" />
+                              <Typography variant="p">{val.title}</Typography>
+                            </Box>
+                          </Link>
+                          {val.title === 'Eligibility' && (
+                            <IconButton
+                              onClick={() => navigate('/nphies/eligibility-check')}
+                              sx={{ ml: 0.5, width: '1.5625rem', height: '1.5625rem' }}
+                            >
+                              <Add color="primary" />
+                            </IconButton>
+                          )}
+
+                          {val.title === 'Preauthorization' && (
+                            <IconButton
+                              onClick={() => navigate('/nphies/preauthorization')}
+                              sx={{ ml: 0.5, width: '1.5625rem', height: '1.5625rem' }}
+                            >
+                              <Add color="primary" />
+                            </IconButton>
+                          )}
+                        </Box>
                       ) : null
                     )}
                   </Box>

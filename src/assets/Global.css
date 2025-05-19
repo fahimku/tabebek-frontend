@@ -238,3 +238,11 @@ scrollbar-width: thin; */
 .overflowAutoClass .MuiTabs-flexContainer {
   overflow: auto;
 }
+
+
+.benefits .css-llfdp-MuiTableCell-root:last-of-type {
+  padding-right: 0 !important;
+}
+.benefits .css-llfdp-MuiTableCell-root:first-of-type {
+  padding-left: 0 !important;
+}

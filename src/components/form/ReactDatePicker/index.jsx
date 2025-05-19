@@ -80,7 +80,7 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable, language})
     pointerEvents: 'none !important',
     color: `${color || theme.palette.primary.main} !important`,
     fontWeight: theme.typography.fontWeightBold,
-    zIndex: '998 !important',
+    zIndex: '1 !important',
     background: 'white !important',
     paddingLeft: '5px !important',
     paddingRight: '5px !important',
