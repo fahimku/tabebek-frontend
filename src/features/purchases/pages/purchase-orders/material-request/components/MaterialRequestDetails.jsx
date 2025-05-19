@@ -77,12 +77,12 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       term_conditions: '',
       items: [
         {
-          id: '',
+          id: Date.now(),
           product_id: '',
           item_code: '',
           reference_id: '',
           required_by: '',
-          quantity: 0,
+          quantity: 1,
           target_warehouse: '',
           UOM: '',
           rate: '',
@@ -96,49 +96,44 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
     name: 'items',
   });
 
-  // const { remove } = useFieldArray({
-  //   control,
-  //   name: 'items',
-  // });
+  // useEffect(() => {
+  //   fields &&
+  //     fields.length > 0 &&
+  //     fields.forEach((item, index) => {
+  //       const currentItem = watch(`items[${index}]`);
 
-  useEffect(() => {
-    fields &&
-      fields.length > 0 &&
-      fields.forEach((item, index) => {
-        const currentItem = watch(`items[${index}]`);
+  //       // Only update if it's a new blank row (e.g., missing product_id)
+  //       if (!currentItem?.product_id && !currentItem?.id) {
+  //         setValue(`items.${index}.id`, '');
+  //         setValue(`items.${index}.product_id`, '');
+  //       }
+  //       if (index === fields.length - 1) {
+  //         setValue(`items[${index}].quantity`, item?.quantity || 1);
+  //       }
+  //       // if (item?.product_id) {
+  //       //   setValue(`items.${index}.id`, item?.id)
+  //       //   setValue(`items.${index}.product_id`, item?.product_id)
+  //       // } else {
+  //       //   setValue(`items.${index}.product_id`, item?.id)
+  //       //   setValue(`items.${index}.id`, "")
+  //       // }
+  //       // setValue(`items.${index}.UOM`, item?.unit_of_measure_infromation?.representation || item?.unit_type_information?.representation)
+  //     });
 
-        // Only update if it's a new blank row (e.g., missing product_id)
-        if (!currentItem?.product_id && !currentItem?.id) {
-          setValue(`items.${index}.id`, '');
-          setValue(`items.${index}.product_id`, '');
-        }
-        if (index === fields.length - 1) {
-          setValue(`items[${index}].quantity`, item?.quantity || 1);
-        }
-        // if (item?.product_id) {
-        //   setValue(`items.${index}.id`, item?.id)
-        //   setValue(`items.${index}.product_id`, item?.product_id)
-        // } else {
-        //   setValue(`items.${index}.product_id`, item?.id)
-        //   setValue(`items.${index}.id`, "")
-        // }
-        // setValue(`items.${index}.UOM`, item?.unit_of_measure_infromation?.representation || item?.unit_type_information?.representation)
-      });
+  //   const items = watch("items");
 
-    const items = watch("items");
+  //   if (watch("required_by")) {
+  //     items.forEach((_, index) => {
+  //       setValue(`items.${index}.required_by`, watch("required_by"))
+  //     })
+  //   }
 
-    if (watch("required_by")) {
-      items.forEach((_, index) => {
-        setValue(`items.${index}.required_by`, watch("required_by"))
-      })
-    }
-
-    if (watch("set_target_warehouse")) {
-      items.forEach((_, index) => {
-        setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
-      })
-    }
-  }, [fields, watch('items')]);
+  //   if (watch("set_target_warehouse")) {
+  //     items.forEach((_, index) => {
+  //       setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
+  //     })
+  //   }
+  // }, [fields, watch('items')]);
 
   const viewApiCall = (ID) => {
     dispatch(GetSingleMaterialRequest(id || ID))
@@ -167,7 +162,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                 setValue(`items[${index}].rate`, item?.price);
 
                 const matchedUOM = item?.unit_types.find(
-                  (unit) => unit?.unit_type_id === item?.unit_type_id
+                  (unit) => unit?.unit_type_id === item?.unit_of_measure_id
                 );
                 setValue(`items[${index}].UOM`, matchedUOM);
                 setValue(`items[${index}].item_code`, 
@@ -196,26 +191,26 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
   }, []);
 
   useEffect(() => {
-    if (!id) {
-      const items = watch("items");
-      if (watch("required_by")) {
-        items.forEach((_, index) => {
-          setValue(`items.${index}.required_by`, watch("required_by"))
-        })
-      }
+    // if (!id) {
+      // const items = watch("items");
+      // if (watch("required_by")) {
+      //   items.forEach((_, index) => {
+      //     setValue(`items.${index}.required_by`, watch("required_by"))
+      //   })
+      // }
 
-      if (watch("set_target_warehouse")) {
-        items.forEach((_, index) => {
-          setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
-        })
-      }
-      if (watch("items")) {
-        fields?.forEach((row, index) => {
-          // setValue(`items.${index}.UOM`, row?.unit_type_information?.representation)
-          // setValue(`items.${index}.id`, row?.id)
-        })
-      }
-    }
+      // if (watch("set_target_warehouse")) {
+      //   items.forEach((_, index) => {
+      //     setValue(`items.${index}.target_warehouse`, watch("set_target_warehouse"))
+      //   })
+      // }
+      // if (watch("items")) {
+      //   fields?.forEach((row, index) => {
+      //     // setValue(`items.${index}.UOM`, row?.unit_type_information?.representation)
+      //     // setValue(`items.${index}.id`, row?.id)
+      //   })
+      // }
+    // }
     // }, [watch("required_by"), watch("set_target_warehouse")])
   }, [fields, watch("items"), watch("required_by"), watch("set_target_warehouse")])
 
@@ -295,7 +290,6 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           !UOM ? 'Unit of Measure' :
             !required_by ? 'Required By Date' :
               !quantity ? 'Quantity' :
-                !rate ? 'Rate' :
                   null;
 
         if (missingField) {
@@ -333,7 +327,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       create_time: moment(new Date()).format('hh-ss'),
       term_conditions: watch('term_conditions') || "",
       items: watch('items').map((item, index) => ({
-        id: id ? item.id : "",
+        id: id && !item.isNew ? item.id : "",
         product_id: item?.item_code?.product_id || "",
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
         target_warehouse_id: item?.target_warehouse?.id || '',
@@ -368,6 +362,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
+            setValue('comment', "");
             dispatch(handleResetAllMtReq());
             setIsDraft(false);
             viewApiCall(data?.id);
@@ -379,18 +374,23 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
 
   const handleAddRow = () => {
     setIsDraft(true)
+    const requiredBy = watch("required_by");
+    const targetWarehouse = watch("set_target_warehouse");
     append({
-      id: '',
+      id: Date.now(),
       product_id: '',
       item_code: '',
       reference_id: '',
-      required_by: '',
-      quantity: 0,
-      target_warehouse: '',
+      required_by: requiredBy || '',
+      quantity: 1,
+      target_warehouse: targetWarehouse || '',
       UOM: '',
       rate: '',
+      isNew: true,
     });
   };
+
+  console.log(watch(),"watch");
   
   return (
     <>
@@ -610,7 +610,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             disabled={isViewOnly}
             isOptionEqualToValue={(option, value) => option?.name === value?.name}
             getOptionLabel={(option) => option?.name || ''}
-            isRequired={true}
+            // isRequired={true}
             changehandler={(newValue) => {
               if(newValue === null) {
                 setValue('items', [
@@ -643,9 +643,9 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
               setIsDraft(true);
             }}
             control={control}
-            rules={{
-              required: true,
-            }}
+            // rules={{
+            //   required: true,
+            // }}
           />
         </Grid>
 
@@ -665,7 +665,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             isViewOnly={isViewOnly}
             warehouseList={warehouseList || []}
             remove={remove}
-            tableData={watch('set_target_warehouse') ? watch('items') : []}
+            tableData={watch('items') || []}
             register={register}
             setValue={setValue}
             watch={watch}
@@ -674,12 +674,11 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
 
-
         <Grid item xs={12}>
           <MuiSubmitBtn
             text="Row"
             variant="text"
-            disabled={isViewOnly || !watch('set_target_warehouse')}
+            disabled={isViewOnly}
             type="button"
             width="7rem"
             height="2.3rem"

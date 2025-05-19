@@ -425,6 +425,11 @@ const PatientSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['patient/EditPatientDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['patient/EditPatientalDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
       if (status === 200) {
         toast.success(data.message);

@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 
-const PatientDocumentMainRadiologyAction = ({ row, handleEdit, isConfirm, setLoading, setIsConfirm, body, isCreate, reset }) => {
+const PatientDocumentMainRadiologyAction = ({ row, handleEdit, isConfirm, setLoading, setIsConfirm, body, isCreate, reset}) => {
 
     const dispatch = useDispatch();
 

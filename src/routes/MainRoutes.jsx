@@ -426,6 +426,7 @@ import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-form
 import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
 import DoctorApptClinicReport from 'src/features/reports/components/patient-reports/doctor-appt-clinic-report/DoctorApptClinicReport';
 import Eligibility from "src/pages/Eligibility"
+import Preauthorization from "src/pages/Preauthorization"
 import EligibilityCheckForm from "src/features/insurance/pages/nphies/eligibility/components/EligibilityCheckForm"
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -777,6 +778,7 @@ const MainRoutes = () => {
           <Route path="nphies" element={<NphiesOutlet />}>
             <Route path="eligibility-list" element={<Eligibility />} />
             <Route path="eligibility-check" element={<EligibilityCheckForm />} />
+            <Route path="preauthorization-list" element={<Preauthorization />} />
           </Route>
           <Route path="insurance" element={<InsuranceOutlet />}>
             <Route path="create" element={<AddUpdateInsurance />} />

@@ -201,7 +201,6 @@ const PatientDocumentRadiologyMain = ({ type, idFromCom, compType, name }) => {
     };
   }, []);
 
-
   return !isCreate ? (
     <>
       <TitleWrapper>
@@ -320,6 +319,7 @@ const PatientDocumentRadiologyMain = ({ type, idFromCom, compType, name }) => {
       docMode={docMode}
       setDocMode={setDocMode}
       setOpenDelete={setOpenDelete}
+      setDoc={setDoc}
     />
   );
 };

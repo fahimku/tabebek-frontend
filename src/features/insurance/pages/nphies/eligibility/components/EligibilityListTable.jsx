@@ -193,7 +193,7 @@ const EligibilityListTable = ({ loading, totalRows, handlePageChange , handlePer
     };
   
     return (
-      <Grid item xs={12} marginTop>
+      <Grid item xs={12}>
           <DataTable
               title=""
                 columns={visibleColumns}
