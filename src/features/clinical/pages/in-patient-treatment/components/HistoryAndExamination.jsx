@@ -25,7 +25,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const reactQuillRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
-    const [addPreviousModal, setAddPreviousModal] = useState(false);
+  const [addPreviousModal, setAddPreviousModal] = useState(false);
   
   useEffect(() => {
     let stopApiCall = false;
