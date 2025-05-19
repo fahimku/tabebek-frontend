@@ -1,5 +1,5 @@
 import { Grid, IconButton, TextField } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -14,7 +14,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { toast } from 'react-toastify';
 
-const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setOpenDelete, setIsConfirm, setIsCreate }) => {
+const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setOpenDelete, setIsConfirm, setIsCreate, setDoc }) => {
     const dispatch = useDispatch();
     const { id } = useParams();
     const { handleSubmit, control, reset, setValue, watch } = useForm({
@@ -29,37 +29,64 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
     const [newUploadFile, setNewUploadFile] = useState(null);
     const isCompType = compType !== 'insurance' && compType !== 'Patient';
     const documentFile = docMode ? newUploadFile || '' : customerDoc;
-
-
-
+    const fileInputRef = useRef();
     const getFileName = (url) => {
         const fileName = url?.split('patientDocument/')[1];
-        const fileInput = document.querySelector('input[type="file"]');
-        const myFile = new File(['Hello World!'], fileName, {
-            type: 'text/plan',
+        const myFile = new File(['Dummy content'], fileName, {
+            type: 'image/plan',
             lastModified: new Date(),
         });
+
         const dataTransfer = new DataTransfer();
-        dataTransfer?.items?.add(myFile);
+        dataTransfer.items.add(myFile);
+
+        const fileInput = document.querySelector('input[type="file"]');
         if (fileInput) {
-            fileInput.files = dataTransfer?.files;
+            fileInput.files = dataTransfer.files;
+
+            // Set state correctly depending on mode
+            if (docMode) {
+                setNewUploadFile(myFile); // For edit mode
+            } else {
+                setCustomerDoc(myFile);   // For add mode
+            }
         }
     };
+
+    // const getFileName = (url) => {
+    //     const fileName = url?.split('patientDocument/')[1];
+    //     const fileInput = document.querySelector('input[type="file"]');
+    //     const myFile = new File(['Hello World!'], fileName, {
+    //         type: 'text/plan',
+    //         lastModified: new Date(),
+    //     });
+    //     const dataTransfer = new DataTransfer();
+    //     dataTransfer?.items?.add(myFile);
+    //     if (fileInput) {
+    //         fileInput.files = dataTransfer?.files;
+    //     }
+    // };
 
     useEffect(() => {
         if (docMode) {
             getFileName(doc.document);
             setValue("title", doc?.title)
             setValue("expiry_date", doc?.expiry_date);
-            setValue("type", "Radiology Files")
+            setValue("type", "Radiology Files");
         }
     }, [])
 
-    const handleCustomerDocs = (data) => {
-        if (!customerDoc) {
+    const handleCustomerDocs = (data) => {        
+        if (!documentFile) {
             toast.warn('Please add a document');
             return;
         }
+
+        if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
+            toast.warning('Please, add valid extension file');
+            return;
+        }
+        
         const obj = {
             id: docMode || '',
             title: data?.title,
@@ -71,13 +98,6 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
             activity_logs: '',
             type: watch("type") || "",
         };
-
-
-
-        if (documentFile?.name?.toLowerCase().endsWith('.zip')) {
-            toast.warning('Please, add valid extension file');
-            return;
-        }
 
         if (docMode) {
             dispatch(EditPatientDocument(obj))
@@ -109,6 +129,7 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
             }
         }
     };
+
 
     const handleReset = () => {
         const body = {
@@ -143,17 +164,26 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                 <Grid item xs={12}>
                     <TitleWrapper>
                         <HeadTitle>
-                            <IconButton sx={{ width: '18px', mr: 1 }} onClick={() => setIsCreate(false)}>
-                                <ArrowBack sx={{ color: '#4fb6bb' }} />
+                            <IconButton 
+                            sx={{ width: '18px', mr: 1 }} 
+                            onClick={() => {
+                                document.querySelector('input[type="file"]').value = '';
+                                setDocMode(null);
+                                setDoc(null);
+                                setCustomerDoc(null);
+                                reset();
+                                setIsCreate(false)
+                            }}
+                            >
+                            <ArrowBack sx={{ color: '#4fb6bb' }} />
                             </IconButton>
-                            Add New Radiology Files
+                            {docMode ? "Update Radiology Files" : "Add New Radiology Files"}
                             {/* <IconButton onClick={() => handleRefresh()}>
                 <RefreshIcon />
               </IconButton> */}
                         </HeadTitle>
                     </TitleWrapper>
                 </Grid>
-
 
                 <Grid item xs={12} md={4}>
                     <MuiTextField
@@ -201,7 +231,7 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                 )}
 
                 <Grid item xs={12} md={4}>
-                    <Controller
+                    {/* <Controller
                         name="document"
                         control={control}
                         render={({ field }) => {
@@ -215,19 +245,34 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                                     label={t('upload_file')}
                                     type="file"
                                     value={field.value}
-                                    error={Boolean(field.value)}
+                                    // error={Boolean(field.value)}
+                                    // onChange={(e) => {
+                                    //     const file = e.target.value;
+                                    //     if (!file) {
+                                    //         toast.warn('Please add a document');
+                                    //         return;
+                                    //     }
+                                    //     if (docMode) {
+                                    //         field.onChange(file);
+                                    //         setNewUploadFile(e.target.files[0]);
+                                    //     } else {
+                                    //         field.onChange(file);
+                                    //         setCustomerDoc(e.target.files[0]);
+                                    //     }
+                                    // }}
                                     onChange={(e) => {
-                                        const file = e.target.value;
+                                        const file = e.target.files[0];                                        
                                         if (!file) {
-                                            toast.warn('Please add a document');
+                                            // User cancelled the file dialog
                                             return;
                                         }
+
+                                        // Update form state and internal state
+                                        field.onChange('');
                                         if (docMode) {
-                                            field.onChange(file);
-                                            setNewUploadFile(e.target.files[0]);
+                                            setNewUploadFile(file);
                                         } else {
-                                            field.onChange(file);
-                                            setCustomerDoc(e.target.files[0]);
+                                            setCustomerDoc(file);
                                         }
                                     }}
                                 />
@@ -236,6 +281,34 @@ const FormPatientDocumentRadiology = ({ compType, docMode, doc, setDocMode, setO
                         rules={{
                             required: false,
                         }}
+                    /> */}
+                    <Controller
+                        name="document"
+                        control={control}
+                        render={({ field }) => (
+                            <TextField
+                                fullWidth
+                                inputRef={fileInputRef}
+                                size="small"
+                                required={false}
+                                focused
+                                label={t('upload_file')}
+                                type="file"
+                                inputProps={{ accept: ".png,.jpg,.jpeg,.pdf" }} // optional: limit types
+                                onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (!file) return; // cancel case
+
+                                    // Set to local state, NOT field.value
+                                    if (docMode) {
+                                        setNewUploadFile(file);
+                                    } else {
+                                        setCustomerDoc(file);
+                                    }
+                                }}
+                            />
+                        )}
+                        rules={{ required: false }}
                     />
                 </Grid>
                 {/* <Grid item xs={12} md={4} >
