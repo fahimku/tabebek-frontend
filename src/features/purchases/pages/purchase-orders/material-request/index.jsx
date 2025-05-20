@@ -41,9 +41,33 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleMtReqStatus } from './components/AddUpdateMaterialRequest';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import MuiSelect from 'src/components/form/MuiSelect';
-
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
+import MuiChip from 'src/components/form/MuiChip';
+
+export const ViewStatus = ({status}) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Pending') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <>
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={status} />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 
 const MaterialRequest = () => {
   const dispatch = useDispatch();
@@ -185,12 +209,11 @@ const MaterialRequest = () => {
       selector: (row) => row?.scan_barcode || '-',
       cell: (row) => <CustomTableCell value={row?.scan_barcode || '-'} />,
     },
-
     {
       name: t('status'),
       sortable: false,
       width: '7.25rem',
-      selector: (row) => handleMtReqStatus(row?.status) || '-',
+      selector: (row) => <ViewStatus status={row?.status} />,
     },
 
     {
