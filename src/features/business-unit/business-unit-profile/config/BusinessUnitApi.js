@@ -645,7 +645,6 @@ export const BUSignatureImage = createAsyncThunk('users/BUSignatureImage', async
 
 //! patient settings
 export const GetPatientSettings = createAsyncThunk('users/GetPatientSettings', async (body) => {
-  console.log({ body });
   let result = await apiInstance
     .post(`patient-gen-settings`, body)
     .then((response) => {

@@ -1,6 +1,7 @@
 import { varAlpha } from 'minimal-shared/utils';
 
 import { useTheme } from '@mui/material/styles';
+import { alpha } from '@mui/material';
 
 import { Chart, useChart } from 'src/components/chart';
 
@@ -31,6 +32,7 @@ export function ChartStrokedGauge({ chart }) {
         track: {
           margin: -24,
           strokeWidth: '100%',
+          background: alpha(theme.palette.grey[500], 0.08),
           // background: varAlpha(theme.palette.grey['500Channel'], 0.08),
         },
         dataLabels: {
@@ -48,11 +50,6 @@ export function ChartStrokedGauge({ chart }) {
   });
 
   return (
-    <Chart
-      type="radialBar"
-      series={chart.series}
-      options={chartOptions}
-      sx={{ mx: 'auto', width: 260, height: 260 }}
-    />
+    <Chart type="radialBar" series={chart.series} options={chartOptions} sx={{ mx: 'auto', width: 260, height: 260 }} />
   );
 }

@@ -4,6 +4,7 @@ import { usePopover } from 'minimal-shared/hooks';
 import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import ButtonBase from '@mui/material/ButtonBase';
+import { alpha } from '@mui/material';
 
 import { Iconify } from '../../iconify';
 import { CustomPopover } from '../../custom-popover';
@@ -46,19 +47,15 @@ export function ChartSelect({ options, value, onChange, slotProps, ...other }) {
             borderRadius: 1,
             typography: 'subtitle2',
             // border: `solid 1px ${varAlpha(theme.palette.grey['500Channel'], 0.24)}`,
+            background: alpha(theme.palette.grey[500], 0.24),
           }),
-          ...(Array.isArray(slotProps?.button?.sx)
-            ? (slotProps?.button?.sx ?? [])
-            : [slotProps?.button?.sx]),
+          ...(Array.isArray(slotProps?.button?.sx) ? (slotProps?.button?.sx ?? []) : [slotProps?.button?.sx]),
         ]}
         {...other}
       >
         {value}
 
-        <Iconify
-          width={16}
-          icon={open ? 'eva:arrow-ios-upward-fill' : 'eva:arrow-ios-downward-fill'}
-        />
+        <Iconify width={16} icon={open ? 'eva:arrow-ios-upward-fill' : 'eva:arrow-ios-downward-fill'} />
       </ButtonBase>
 
       {renderMenuActions()}

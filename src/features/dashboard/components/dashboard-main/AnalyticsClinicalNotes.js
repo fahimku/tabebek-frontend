@@ -1,174 +1,157 @@
-import { merge } from 'lodash';
-import React, { useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
-import { Card, CardHeader, Grid, useTheme, MenuItem, Select, FormControl, Box } from '@mui/material';
-import { fNumber } from 'src/utils/formatNumber';
-import { BaseOptionChart } from '../../charts';
-import styled from '@emotion/styled';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import CardHeader from '@mui/material/CardHeader';
+import { useTheme, alpha as hexAlpha } from '@mui/material/styles';
+
+import { fNumber } from 'src/utils/format-number';
+
+import { Chart, useChart, ChartLegends } from 'src/components/chart';
+import { Box, FormControl, MenuItem, Select } from '@mui/material';
+import { useEffect, useState } from 'react';
 import { formattedKeys } from 'src/utils/formateStrings';
 
-const ChartWrapperStyle = styled('div')(({ theme }) => ({
-  position: 'relative',
-  height: '100%',
-  padding: theme.spacing(1, 2),
-  '& .apexcharts-canvas svg': {
-    height: 'auto !important',
-    overflow: 'visible',
-  },
-  '& .apexcharts-legend': {
-    padding: theme.spacing(4, 0),
-    borderTop: `solid 1px ${theme.palette.divider}`,
-    position: 'relative !important',
-    justifyContent: 'center !important',
-    [theme.breakpoints.up('lg')]: {
-      position: 'absolute !important',
-      right: 0,
-      top: '0 !important',
-      transform: 'translateY(0)',
-      flexDirection: 'column',
-      borderTop: 'none',
-      padding: theme.spacing(0, 2),
-    },
-    [theme.breakpoints.down('lg')]: {
-      position: 'relative !important',
-      bottom: '16px !important',
-      justifyContent: 'center !important',
-      flexDirection: 'row',
-      borderTop: `solid 1px ${theme.palette.divider}`,
-      overflow: 'hidden !important',
-      display: 'none',
-      height: 48,
-    },
-  },
-}));
+// ----------------------------------------------------------------------
 
-export default function AnalyticsClinicalNotes({ dataList }) {
+export default function AnalyticsClinicalNotes({ chartData }) {
   const theme = useTheme();
   const [selectedFilter, setSelectedFilter] = useState('clinicalNote');
+  const [c1, setC1] = useState([]);
+  const [s1, setS1] = useState([]);
+  console.log(c1);
 
-  const sharedOptions = {
-    chart: {
-      parentHeightOffset: 0,
-      animations: {
-        enabled: true,
-        easing: 'easeinout',
-        speed: 800,
-      },
-    },
-    stroke: { colors: [theme.palette.background.paper] },
-    legend: {
-      fontSize: '14px',
-      labels: { colors: theme.palette.text.primary },
-      position: 'right',
-      horizontalAlign: 'center',
-      itemMargin: { horizontal: 10, vertical: 5 },
-    },
-    dataLabels: {
-      enabled: true,
-      style: { fontSize: '12px' },
-    },
-    tooltip: {
-      fillSeriesColor: false,
-      y: {
-        formatter: (val) => `${val}`,
-        title: { formatter: () => '' },
-      },
-    },
-  };
+  const chartColors = [theme.palette.success.dark, theme.palette.warning.main, hexAlpha(theme.palette.grey[500], 0.24)];
 
-  const chartOptionsConfig = (colors, labels, data) =>
-    merge(BaseOptionChart(), sharedOptions, {
-      colors,
-      labels,
-      plotOptions: {
-        pie: {
-          donut: {
-            labels: {
-              show: true,
-              total: {
-                show: true,
-                label: 'Total',
-                color: theme.palette.text.primary,
-                fontSize: '18px',
-                formatter: () => data.reduce((a, b) => a + b, 0),
-              },
-            },
-          },
-        },
-      },
-    });
-
-  const CLINICAL_DATA = dataList?.appointments_by_clinical_notes
-    ? Object.values(dataList?.appointments_by_clinical_notes || null).map(Number)
-    : [];
-  const BILL_TYPE_DATA = dataList?.appointments_by_bill_type
-    ? Object.values(dataList?.appointments_by_bill_type || null)
-    : [];
-  var STATUS_DATA = [];
-  var statusKeysArr = [];
-  var statusClrsArr = [];
-  dataList?.appointments_by_status?.length > 0
-    ? dataList?.appointments_by_status?.map((i) => {
-        STATUS_DATA.push(i?.total_count);
-        statusKeysArr.push(i?.name);
-        statusClrsArr.push(i?.colour);
-      })
-    : [];
-
-  const clinicalNoteOptions = chartOptionsConfig(
-    ['rgb(0, 171, 85)', 'rgb(45, 153, 255)'],
-    formattedKeys(dataList?.appointments_by_clinical_notes),
-    CLINICAL_DATA
-  );
-
-  const billTypeOptions = chartOptionsConfig(
-    ['rgb(255, 99, 132)', 'rgb(54, 162, 235)', 'rgb(255, 205, 86)'],
-    formattedKeys(dataList?.appointments_by_bill_type),
-    BILL_TYPE_DATA
-  );
-
-  const statusTypeOptions = chartOptionsConfig(statusClrsArr, statusKeysArr, STATUS_DATA);
+  useEffect(() => {
+    if (selectedFilter === 'clinicalNote') {
+      setC1(formattedKeys(chartData?.appointments_by_clinical_notes));
+      setS1(
+        chartData?.appointments_by_clinical_notes
+          ? Object.values(chartData?.appointments_by_clinical_notes || null).map(Number)
+          : []
+      );
+    } else if (selectedFilter === 'billType') {
+      setC1(formattedKeys(chartData?.appointments_by_bill_type));
+      setS1(chartData?.appointments_by_bill_type ? Object.values(chartData?.appointments_by_bill_type || null) : []);
+    } else if (selectedFilter === 'status') {
+      var STATUS_DATA = [];
+      var statusKeysArr = [];
+      var statusClrsArr = [];
+      chartData?.appointments_by_status?.length > 0
+        ? chartData?.appointments_by_status?.map((i) => {
+            STATUS_DATA.push(i?.total_count);
+            statusKeysArr.push(i?.name);
+            statusClrsArr.push(i?.colour);
+          })
+        : [];
+      setC1(statusKeysArr);
+      setS1(STATUS_DATA);
+    }
+  }, [selectedFilter]);
 
   const handleFilterChange = (event) => {
     setSelectedFilter(event.target.value);
   };
 
+  const chartOptions = useChart({
+    chart: { sparkline: { enabled: true } },
+    colors: chartColors,
+    labels: c1,
+    stroke: { width: 0 },
+    tooltip: {
+      y: {
+        formatter: (value) => fNumber(value),
+        title: { formatter: (seriesName) => `${seriesName}` },
+      },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: '72%',
+          labels: {
+            value: { formatter: (value) => fNumber(value) },
+            total: {
+              formatter: (w) => {
+                const sum = w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                return fNumber(sum);
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
   return (
-    <Grid item xs={12}>
-      <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
-        <CardHeader
-          title={
-            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
-              <Box>
-                Appointments By{' '}
-                {selectedFilter === 'clinicalNote'
-                  ? 'Clinical Notes'
-                  : selectedFilter === 'billType'
-                    ? 'Bill Type'
-                    : 'Status'}
-              </Box>
-              <FormControl variant="outlined" size="small">
-                <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
-                  <MenuItem value="clinicalNote">Clinical Notes</MenuItem>
-                  <MenuItem value="billType">Bill Type</MenuItem>
-                  <MenuItem value="status">Status</MenuItem>
-                </Select>
-              </FormControl>
+    <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
+      <CardHeader
+        title={
+          <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
+            <Box>
+              Appointments By
+              {selectedFilter === 'clinicalNote'
+                ? ' Clinical Notes'
+                : selectedFilter === 'billType'
+                  ? ' Bill Type'
+                  : ' Status'}
             </Box>
-          }
+            <FormControl variant="outlined" size="small">
+              <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
+                <MenuItem value="clinicalNote">Clinical Notes</MenuItem>
+                <MenuItem value="billType">Bill Type</MenuItem>
+                <MenuItem value="status">Status</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+        }
+      />
+      {selectedFilter === 'clinicalNote' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
         />
-        <ChartWrapperStyle dir="ltr">
-          {selectedFilter === 'clinicalNote' && (
-            <ReactApexChart type="donut" series={CLINICAL_DATA} options={clinicalNoteOptions} height={380} />
-          )}
-          {selectedFilter === 'billType' && (
-            <ReactApexChart type="donut" series={BILL_TYPE_DATA} options={billTypeOptions} height={380} />
-          )}
-          {selectedFilter === 'status' && (
-            <ReactApexChart type="donut" series={STATUS_DATA} options={statusTypeOptions} height={380} />
-          )}
-        </ChartWrapperStyle>
-      </Card>
-    </Grid>
+      )}
+      {selectedFilter === 'billType' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
+        />
+      )}
+
+      {selectedFilter === 'status' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
+        />
+      )}
+
+      <Divider sx={{ borderStyle: 'dashed' }} />
+
+      <ChartLegends
+        labels={chartOptions?.labels}
+        colors={chartOptions?.colors}
+        sx={{ p: 3, justifyContent: 'center' }}
+      />
+    </Card>
   );
 }

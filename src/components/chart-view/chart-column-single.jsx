@@ -14,9 +14,9 @@ export function ChartColumnSingle({ chart }) {
     stroke: { width: 0 },
     xaxis: { categories: chart.categories },
     tooltip: {
-      y: { formatter: (value) => `${value} thousands`, title: { formatter: () => '' } },
+      y: { formatter: (value) => `${value} ${chart?.label || ''}`, title: { formatter: () => '' } },
     },
-    plotOptions: { bar: { columnWidth: '40%' } },
+    plotOptions: { bar: { columnWidth: '10%' } },
   });
 
   return <Chart type="bar" series={chart.series} options={chartOptions} sx={{ height: 320 }} />;

@@ -163,7 +163,6 @@ export default function AnalyticsCurrentVisits({ dataList }) {
   };
 
   return (
-    <Grid item xs={12}>
       <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
         <CardHeader
           title={
@@ -187,6 +186,5 @@ export default function AnalyticsCurrentVisits({ dataList }) {
           )}
         </ChartWrapperStyle>
       </Card>
-    </Grid>
   );
 }

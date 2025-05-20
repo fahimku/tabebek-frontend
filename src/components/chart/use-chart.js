@@ -1,4 +1,4 @@
-import { useTheme } from '@mui/material';
+import { useTheme, alpha } from '@mui/material';
 import { merge } from 'es-toolkit';
 import { varAlpha } from 'minimal-shared/utils';
 
@@ -176,6 +176,7 @@ const baseChartOptions = (theme) => {
           strokeWidth: '50%',
           background: 'red',
           // background: varAlpha(theme.palette.grey['500Channel'], 0.16),
+          background: alpha(theme.palette.grey[500], 0.16),
         },
         dataLabels: { value: { ...LABEL_VALUE }, total: { ...LABEL_TOTAL } },
       },

@@ -1,6 +1,7 @@
 import { varAlpha } from 'minimal-shared/utils';
 
 import { useTheme } from '@mui/material/styles';
+import { alpha } from '@mui/material';
 
 import { fNumber } from 'src/utils/format-number';
 
@@ -34,7 +35,11 @@ export function ChartRadialBar({ chart }) {
     plotOptions: {
       radialBar: {
         hollow: { margin: 14, size: '32%' },
-        // track: { margin: 14, background: varAlpha(theme.palette.grey['500Channel'], 0.08) },
+        track: {
+          margin: 14,
+          background: alpha(theme.palette.grey[500], 0.08),
+          //background: varAlpha(theme.palette.grey['500Channel'], 0.08)
+        },
         dataLabels: {
           total: { formatter: () => fNumber(2324) },
           value: { offsetY: 2, fontSize: theme.typography.h5.fontSize },

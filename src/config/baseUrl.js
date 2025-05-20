@@ -51,8 +51,8 @@ const dynamicEnvs = {
   },
 };
 
-// const currentHost = 'eliteskills.tabebek.com';
-const currentHost = window.location.hostname;
+const currentHost = 'demo.tabebek.info';
+// const currentHost = window.location.hostname;
 
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info/apiV1/',
@@ -65,3 +65,4 @@ export const baseUrl = resolvedEnv.api;
 export const patientPortalBaseUrl = resolvedEnv.portal;
 export const downloadFileBaseUrl = `${baseUrl}public/invoice_xml/`;
 export const respondIOUrl = 'https://api.respond.io/v2';
+ 

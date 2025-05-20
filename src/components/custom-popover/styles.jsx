@@ -1,6 +1,7 @@
 import { varAlpha } from 'minimal-shared/utils';
 
 import { styled } from '@mui/material/styles';
+import { alpha } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -49,10 +50,10 @@ export const Arrow = styled('span', {
     borderBottomLeftRadius: size / 4,
     clipPath: 'polygon(0% 0%, 100% 100%, 0% 100%)',
     backgroundColor: theme.palette.background.paper,
-    // border: `solid 1px ${varAlpha(theme.palette.grey['500Channel'], 0.12)}`,
-    // ...theme.applyStyles('dark', {
-    //   border: `solid 1px ${varAlpha(theme.palette.common.blackChannel, 0.12)}`,
-    // }),
+    border: `solid 1px ${alpha(theme.palette.grey[500], 0.12)}`,
+    ...theme.applyStyles('dark', {
+      border: `solid 1px ${alpha(theme.palette.grey[500], 0.12)}`,
+    }),
 
     variants: [
       /**
