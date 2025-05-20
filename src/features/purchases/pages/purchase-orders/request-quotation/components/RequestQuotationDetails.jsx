@@ -125,7 +125,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].reference_section`, item?.reference_section);
               setValue(`items[${index}].price`, item?.price);
               const matchedUOM = item?.unit_types.find(
-                  (unit) => unit?.unit_type_id === item?.unit_type_id
+                  (unit) => unit?.unit_type_id === item?.unit_of_measure_id
                 );
                 setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
                 setValue(`items[${index}].item_code`, 
