@@ -263,18 +263,21 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
 
   const handleAddNewItems = () => {
     // setOpenProductMaterialModal(true);
-    setIsDraft(true)
+     setIsDraft(true)
+    const requiredBy = watch("required_by");
+    // const targetWarehouse = watch("set_target_warehouse");
     append({
-      id: "",
+      id: Date.now(),
       product_id: "",
       reference_section: "",
       material_request_id: "",
       material_request_item_id: "",
-      required_by: "",
+      required_by: requiredBy || '',
       quantity: 1,
-      target_warehouse_id: "",
+      target_warehouse_id: '',
       unit_of_measure_id: "",
-      price: 0
+      price: 0,
+      isNew: true,
     });
   };
 

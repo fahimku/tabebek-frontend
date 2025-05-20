@@ -10,6 +10,7 @@ import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/wareh
 import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
 const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, setIsDraft, tableData, productList }) => {
     const dispatch = useDispatch();
@@ -46,7 +47,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Target Warehouse",
             sortable: false,
             omit: false,
-            width: '200px',
+            width: '13rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -83,13 +84,12 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                     />
                 )
             },
-            // width: "12rem"
         },
         {
             name: 'Item Code',
             sortable: false,
             omit: false,
-            width: '250px',
+            width: '15rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -135,7 +135,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             sortable: false,
             omit: false,
             // width: '8rem',
-            width: '200px',
+            width: '12rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -216,6 +216,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Quantity",
             sortable: false,
             omit: false,
+            width: '6.25rem',
             selector: (row, index) => (
                 <TextField
                     variant="outlined"
@@ -265,6 +266,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Basic Rate (as per Stock UO)",
             sortable: false,
             omit: false,
+            width: '6.25rem',
             selector: (row, index) => (
                 <TextField
                     name={`items[${index}].price`}
@@ -339,8 +341,10 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
     return (
         <>
         <StyledDataTable
+            keyField="id"
             data={tableData}
             columns={visibleColumns}
+            customStyles={customStyles}
         />
         <DataTableSettingModal
         open={open}
