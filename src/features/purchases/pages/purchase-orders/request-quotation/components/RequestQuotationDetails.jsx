@@ -125,7 +125,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].reference_section`, item?.reference_section);
               setValue(`items[${index}].price`, item?.price);
               const matchedUOM = item?.unit_types.find(
-                  (unit) => unit?.unit_type_id === item?.unit_type_id
+                  (unit) => unit?.unit_type_id === item?.unit_of_measure_id
                 );
                 setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
                 setValue(`items[${index}].item_code`, 
@@ -146,21 +146,37 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     } else if (state?.material_id) {
       dispatch(GetSingleMaterialRequest(state?.material_id)).unwrap().then(({ data }) => {
         if (data?.success) {
-          dispatch(handleCreateRFQFromMR(data?.data));
-          setValue("business_unit_id", data?.data?.business_unit_information);
-          setValue("required_by", data?.data?.required_by || "")
+          // dispatch(handleCreateRFQFromMR(data?.data));
+          // setValue("business_unit_id", data?.data?.business_unit_information);
+          // setValue("required_by", data?.data?.required_by || "")
           data?.data?.map((item, index) => {
+            setValue("required_by", item?.required_by || "")
             setValue(`items[${index}].id`, item?.id)
             setValue(`items[${index}].required_by`, item.required_by);
-            setValue(`items[${index}].quantity`, item.quantity);
+            setValue(`items[${index}].quantity`, item.stock_quantity);
             setValue(`items[${index}].type`, item?.reference_section);
             setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
-            setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
-            setValue(`items[${index}].product_id`, item?.reference_information?.id);
-            setValue(`items[${index}].material_request_id`, '');
-            setValue(`items[${index}].material_request_item_id`, '')
+            setValue(`items[${index}].product_id`, item?.product_id);
+            setValue(`items[${index}].material_request_id`, item?.material_id || "");
+            setValue(`items[${index}].material_request_item_id`, item?.id || "")
             setValue(`items[${index}].reference_section`, item?.reference_section);
             setValue(`items[${index}].price`, item?.price);
+            const matchedUOM = item?.unit_types.find(
+              (unit) => unit?.unit_type_id === item?.unit_of_measure_id
+            );
+            setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
+            setValue(`items[${index}].item_code`, 
+              {
+                buying_price: item?.buying_price || "",
+                id: item?.product_code || "",
+                product_code: item?.product_code || "",
+                product_id: item?.product_id || "",
+                product_name: item?.product_name || "",
+                unit_type: item?.unit_type || "",
+                unit_type_id: item?.unit_type_id || "",
+                unit_types : item?.unit_types || [],
+              }
+            );
           })
         }
       })
@@ -215,7 +231,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         required_by: item?.required_by || "",
         quantity: item?.stock_quantity || 0,
         target_warehouse_id: item?.target_warehouse_information || "",
-        unit_of_measure_id: item?.unit_types.find(u => u.unit_type_id === item?.unit_type_id) || null,
+        unit_of_measure_id: item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id) || null,
         price: item?.price || 0,
         item_code: {
           buying_price: item?.buying_price || "",
@@ -263,18 +279,21 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
 
   const handleAddNewItems = () => {
     // setOpenProductMaterialModal(true);
-    setIsDraft(true)
+     setIsDraft(true)
+    const requiredBy = watch("required_by");
+    // const targetWarehouse = watch("set_target_warehouse");
     append({
-      id: "",
+      id: Date.now(),
       product_id: "",
       reference_section: "",
       material_request_id: "",
       material_request_item_id: "",
-      required_by: "",
+      required_by: requiredBy || '',
       quantity: 1,
-      target_warehouse_id: "",
+      target_warehouse_id: '',
       unit_of_measure_id: "",
-      price: 0
+      price: 0,
+      isNew: true,
     });
   };
 
@@ -346,7 +365,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       body: {
         id: id || "",
         create_date: moment(new Date()).format('DD-MM-YYYY'),
-        create_time: moment(new Date()).format('HH:mm'),
+        create_time: moment(new Date()).format('HH:mm:ss'),
         request_date: moment(watch(`date`)).format('DD-MM-YYYY') || '',
         business_unit_id: watch("business_unit_id")?.id,
         required_by: watch(`required_by`) ? moment(watch(`required_by`)).format('DD-MM-YYYY') : '',
@@ -357,7 +376,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         ...(id && { activity_log: activityLogs ?? "" }),
         items: watch("items").map((item, index) => {
          return({
-          id: !productsMaterialAdded[index]?.new_item_added ? (item?.id || productsMaterialAdded[index]?.id) : "",
+          id: id && !item.isNew ? !productsMaterialAdded[index]?.new_item_added ? (item?.id || productsMaterialAdded[index]?.id): "" : "",
           product_id: item?.item_code?.product_id || "",
           // product_id: item?.product_id ? item?.product_id :
           //   (productsMaterialAdded[index]?.type === "Product"
