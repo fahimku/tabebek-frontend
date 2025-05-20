@@ -3,6 +3,7 @@ import { Grid, List, ListItem } from '@mui/material';
 import { t } from 'i18next';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useSelector } from 'react-redux';
 
 const ApptInValidPatientModal = ({ open, close, emptyPatientId }) => {
   const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
