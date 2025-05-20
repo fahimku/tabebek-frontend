@@ -146,21 +146,37 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     } else if (state?.material_id) {
       dispatch(GetSingleMaterialRequest(state?.material_id)).unwrap().then(({ data }) => {
         if (data?.success) {
-          dispatch(handleCreateRFQFromMR(data?.data));
-          setValue("business_unit_id", data?.data?.business_unit_information);
-          setValue("required_by", data?.data?.required_by || "")
+          // dispatch(handleCreateRFQFromMR(data?.data));
+          // setValue("business_unit_id", data?.data?.business_unit_information);
+          // setValue("required_by", data?.data?.required_by || "")
           data?.data?.map((item, index) => {
+            setValue("required_by", item?.required_by || "")
             setValue(`items[${index}].id`, item?.id)
             setValue(`items[${index}].required_by`, item.required_by);
-            setValue(`items[${index}].quantity`, item.quantity);
+            setValue(`items[${index}].quantity`, item.stock_quantity);
             setValue(`items[${index}].type`, item?.reference_section);
             setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
-            setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
-            setValue(`items[${index}].product_id`, item?.reference_information?.id);
-            setValue(`items[${index}].material_request_id`, '');
-            setValue(`items[${index}].material_request_item_id`, '')
+            setValue(`items[${index}].product_id`, item?.product_id);
+            setValue(`items[${index}].material_request_id`, item?.material_id || "");
+            setValue(`items[${index}].material_request_item_id`, item?.id || "")
             setValue(`items[${index}].reference_section`, item?.reference_section);
             setValue(`items[${index}].price`, item?.price);
+            const matchedUOM = item?.unit_types.find(
+              (unit) => unit?.unit_type_id === item?.unit_of_measure_id
+            );
+            setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
+            setValue(`items[${index}].item_code`, 
+              {
+                buying_price: item?.buying_price || "",
+                id: item?.product_code || "",
+                product_code: item?.product_code || "",
+                product_id: item?.product_id || "",
+                product_name: item?.product_name || "",
+                unit_type: item?.unit_type || "",
+                unit_type_id: item?.unit_type_id || "",
+                unit_types : item?.unit_types || [],
+              }
+            );
           })
         }
       })
