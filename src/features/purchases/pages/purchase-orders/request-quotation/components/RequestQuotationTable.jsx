@@ -29,12 +29,12 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
         {
             name: 'Request Date',
             sortable: false,
-            selector: (row) => moment(row?.request_date).format("DD-MM-YYYY") || '-',
+            selector: (row) => row?.request_date ? moment(row?.request_date).format("DD-MM-YYYY") : '-',
         },
         {
             name: 'Required Date',
             sortable: false,
-            selector: (row) => moment(row?.required_by).format("DD-MM-YYYY") || '-',
+            selector: (row) => row?.required_by ? moment(row?.required_by).format("DD-MM-YYYY") : '-',
         },
         {
             name: 'Status',
