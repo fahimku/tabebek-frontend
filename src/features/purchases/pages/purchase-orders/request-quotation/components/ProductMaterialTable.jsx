@@ -178,7 +178,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Type",
             sortable: false,
             omit: false,
-            selector: (row, index) => row?.reference_section ? row?.reference_section : "-"
+            selector: (row, index) => row?.material_request_id ? "Material Request Product" : row?.reference_section ? row?.reference_section : "-"
         },
         {
             name: "Required Date",

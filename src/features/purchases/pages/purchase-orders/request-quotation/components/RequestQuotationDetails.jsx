@@ -360,7 +360,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         ...(id && { activity_log: activityLogs ?? "" }),
         items: watch("items").map((item, index) => {
          return({
-          id: !productsMaterialAdded[index]?.new_item_added ? (item?.id || productsMaterialAdded[index]?.id) : "",
+          id: id && !item.isNew ? !productsMaterialAdded[index]?.new_item_added ? (item?.id || productsMaterialAdded[index]?.id): "" : "",
           product_id: item?.item_code?.product_id || "",
           // product_id: item?.product_id ? item?.product_id :
           //   (productsMaterialAdded[index]?.type === "Product"
