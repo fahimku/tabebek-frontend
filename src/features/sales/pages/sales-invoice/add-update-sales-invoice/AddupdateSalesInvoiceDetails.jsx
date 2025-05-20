@@ -188,51 +188,6 @@ const AddupdateSalesInvoiceDetails = () => {
   //     });
   // };
 
-  const handleChangeUser = (newValue) => {
-    setValue('customer_id', newValue);
-    dispatch(handleSaleInvStatus(true));
-    dispatch(
-      handleSalesInvTableData({
-        check: 'reset',
-      })
-    );
-    // dispatch(
-    //   GetStaffWarehouse({
-    //     customer_id: newValue ? newValue?.id : '',
-    //     business_unit_id: watch('business_unit_id') ? watch('business_unit_id')?.id : '',
-    //   })
-    // )
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //       const Twh = warehouseList.find((v) => Number(v?.id) === Number(data?.data?.room_id));
-    //       setValue('set_target_warehouse', Twh || '');
-    //     }
-    //   });
-    // if (id) {
-    //   dispatch(
-    //     handleMtReqActivityLogs({
-    //       check: 'addUpdate',
-    //       id: `User`,
-    //       newLog: newValue?.name || 'N/A',
-    //       updatedBy: userData?.name,
-    //       prevValue: singleMtReq?.user_information?.name || ' N/A',
-    //     })
-    //   );
-    // }
-  };
-
-  const handleInvBUChange = (newValue) => {
-    dispatch(handleSaleInvStatus(true));
-    setValue('customer_id', null);
-    setValue('business_unit_id', newValue);
-    dispatch(
-      handleSalesInvTableData({
-        check: 'reset',
-      })
-    );
-  };
-
   const handleAddItems = () => {
     if (!watch('business_unit_id')?.id) toast.warn('Please select Business Unit first.');
     else if (!watch('customer_id')?.customer_id) toast.warn('Please select customer first.');
@@ -383,7 +338,7 @@ const AddupdateSalesInvoiceDetails = () => {
     <>
       <Grid container spacing={2} marginTop noValidate>
         <Grid item xs={12} lg={6}>
-          <SalesBranchDetails control={control} watch={watch} errors={errors} />
+          <SalesBranchDetails control={control} watch={watch} setValue={setValue} errors={errors} />
         </Grid>
         <Grid item xs={12} lg={6}>
           <SalesCustomerDetails control={control} watch={watch} errors={errors} />

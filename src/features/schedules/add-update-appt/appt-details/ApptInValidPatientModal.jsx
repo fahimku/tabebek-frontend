@@ -5,6 +5,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const ApptInValidPatientModal = ({ open, close, emptyPatientId }) => {
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   return (
     <>
       <MuiDialog open={open} title={t('please_complete_patient_file_first')} size="xs">

@@ -1,0 +1,119 @@
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import CardHeader from '@mui/material/CardHeader';
+import { useTheme, alpha as hexAlpha } from '@mui/material/styles';
+
+import { fNumber } from 'src/utils/format-number';
+
+import { Chart, useChart, ChartLegends } from 'src/components/chart';
+import { Box, FormControl, MenuItem, Select } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { formattedKeys } from 'src/utils/formateStrings';
+
+// ----------------------------------------------------------------------
+
+export default function PatientByGenderAndCountry({ chartData }) {
+  const theme = useTheme();
+  const [selectedFilter, setSelectedFilter] = useState('nationality');
+  const [c1, setC1] = useState([]);
+  const [s1, setS1] = useState([]);
+
+  const chartColors = [theme.palette.success.dark, theme.palette.warning.main];
+
+  useEffect(() => {
+    if (selectedFilter === 'nationality') {
+      setC1(formattedKeys(chartData?.patient_by_nationality));
+      setS1(chartData?.patient_by_nationality ? Object.values(chartData?.patient_by_nationality || null) : []);
+    } else {
+      setC1(formattedKeys(chartData?.patient_by_gender));
+      setS1(chartData?.patient_by_gender ? Object.values(chartData?.patient_by_gender || null) : []);
+    }
+  }, [selectedFilter]);
+
+  const handleFilterChange = (event) => {
+    setSelectedFilter(event.target.value);
+  };
+
+  const chartOptions = useChart({
+    chart: { sparkline: { enabled: true } },
+    colors: chartColors,
+    labels: c1,
+    stroke: { width: 0 },
+    tooltip: {
+      y: {
+        formatter: (value) => fNumber(value),
+        title: { formatter: (seriesName) => `${seriesName}` },
+      },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: '72%',
+          labels: {
+            value: { formatter: (value) => fNumber(value) },
+            total: {
+              formatter: (w) => {
+                const sum = w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                return fNumber(sum);
+              },
+            },
+          },
+        },
+      },
+    },
+    ...(c1 || []),
+  });
+
+  return (
+    <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
+      <CardHeader
+        title={
+          <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
+            <Box>Patients By {selectedFilter === 'nationality' ? 'Nationality' : 'Gender'}</Box>
+            <FormControl variant="outlined" size="small">
+              <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
+                <MenuItem value="nationality">Nationality</MenuItem>
+                <MenuItem value="gender">Gender</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+        }
+      />
+
+      {selectedFilter === 'nationality' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
+        />
+      )}
+      {selectedFilter === 'gender' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
+        />
+      )}
+
+      <Divider sx={{ borderStyle: 'dashed' }} />
+
+      <ChartLegends
+        labels={chartOptions?.labels}
+        colors={chartOptions?.colors}
+        sx={{ p: 3, justifyContent: 'center' }}
+      />
+    </Card>
+  );
+}

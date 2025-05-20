@@ -425,11 +425,12 @@ import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
 import DoctorApptClinicReport from 'src/features/reports/components/patient-reports/doctor-appt-clinic-report/DoctorApptClinicReport';
-import Eligibility from "src/pages/Eligibility"
-import Preauthorization from "src/pages/Preauthorization"
-import EligibilityCheckForm from "src/features/insurance/pages/nphies/eligibility/components/EligibilityCheckForm"
+import Eligibility from 'src/pages/Eligibility';
+import Preauthorization from 'src/pages/Preauthorization';
+import EligibilityCheckForm from 'src/features/insurance/pages/nphies/eligibility/components/EligibilityCheckForm';
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
+import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -442,6 +443,7 @@ const MainRoutes = () => {
   const { isReschModal } = useSelector((state) => state.RescheduleApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { pathname } = useLocation();
   // console.log({ pathname, token, userData });
 
@@ -452,6 +454,13 @@ const MainRoutes = () => {
     dataFetchedRef.current = true;
     if (userData?.id && logedinBusinessunitList?.length === 0) {
       dispatch(GetLogedinBusinessUnits(userData?.id));
+    }
+    if (userData?.id && patientRequiredFieldsSett?.length === 0) {
+      dispatch(
+        GetPatientSettings({
+          keyword: 'required_field',
+        })
+      );
     }
   }, []);
 
