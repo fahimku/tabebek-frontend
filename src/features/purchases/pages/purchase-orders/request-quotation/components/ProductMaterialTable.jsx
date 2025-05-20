@@ -30,7 +30,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
     }, [watch("business_unit_id")])
 
     const handleDeleteItem = (row, index) => {
-        dispatch(handleDeleteProductMaterialItem(row));
+        // dispatch(handleDeleteProductMaterialItem(row));
         remove(index)
         setIsDraft(true)
     }
@@ -173,6 +173,12 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                     />
                 )
             },
+        },
+        {
+            name: "Type",
+            sortable: false,
+            omit: false,
+            selector: (row, index) => row?.reference_section ? row?.reference_section : "-"
         },
         {
             name: "Required Date",
