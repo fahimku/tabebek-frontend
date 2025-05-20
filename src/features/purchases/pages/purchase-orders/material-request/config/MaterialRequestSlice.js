@@ -92,7 +92,7 @@ const MaterialRequestSlice = createSlice({
   extraReducers: {
     ['materialRequest/GetMaterialRequests/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.materialRequestList = data?.data;
+        state.materialRequestList = data;
       }
     },
     ['materialRequest/SearchProductList/fulfilled']: (state, { payload: { data, status } }) => {

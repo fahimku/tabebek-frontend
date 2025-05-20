@@ -41,6 +41,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleMtReqStatus } from './components/AddUpdateMaterialRequest';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
@@ -82,7 +83,7 @@ const MaterialRequest = () => {
   const body = {
     start_point: page,
     limit: rowsPerPage,
-  };
+  };  
 
   const fetchList = () => {
     const obj = {
@@ -104,6 +105,7 @@ const MaterialRequest = () => {
         }
       });
   };
+
   const handleMtRqFilter = (args) => {
     dispatch(handleMaterialRequestFilter(args));
   };
@@ -300,6 +302,28 @@ const MaterialRequest = () => {
           <IconButton
             onClick={() => {
               dispatch(resetMaterialRequestFilters());
+              setLoading(true);
+              const obj2 = {
+                ...body,
+                user_id:  '',
+                transaction_date:  '',
+                required_by:  '',
+                business_unit_id: '',
+                target_warehouse_id:  '',
+                status:  '',
+                code:  '',
+                draft_number: '',
+              };
+              dispatch(GetMaterialRequests(obj2))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data.success) {
+                    setLoading(false);
+                  }
+                  else {
+                    setLoading(false);
+                  }
+                });
             }}
           >
             <FilterAltOffIcon />
@@ -419,6 +443,25 @@ const MaterialRequest = () => {
                 />
               </Grid>
               <Grid item xs={6} md={4}>
+                <Autocomplete
+                  options={list || []}
+                  size="small"
+                  value={materialRequestFilters?.status || ''}
+                  getOptionLabel={(option) => option || ''}
+                  onChange={(_, value) => handleMtRqFilter({ check: 'status', value })}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label={t('Status')}
+                      placeholder={t('Choose')}
+                      variant="outlined"
+                      fullWidth
+                      focused
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={6} md={4}>
                 <CustomDatePicker
                   label={t('transaction_data')}
                   selected={materialRequestFilters?.transaction_date}
@@ -443,10 +486,10 @@ const MaterialRequest = () => {
             <DataTable
               // title={' '}
               columns={visibleColumns}
-              data={materialRequestList}
+              data={materialRequestList?.data || []}
               pagination
               paginationServer
-              // paginationTotalRows={materialRequestList?.total_rows || 0}
+              paginationTotalRows={materialRequestList?.total_rows || 0}
               paginationComponent={CustomTablePagination}
               progressPending={loading}
               progressComponent={<LinearIndeterminate />}
@@ -484,3 +527,4 @@ const MaterialRequest = () => {
 };
 
 export default MaterialRequest;
+const list = ['Draft', 'Pending', 'Approved'];
