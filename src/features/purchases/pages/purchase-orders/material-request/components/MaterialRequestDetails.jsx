@@ -320,7 +320,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       required_by: moment(watch('required_by')).format('DD-MM-YYYY'),
       business_unit_id: watch('business_unit_id')?.id,
       scan_barcode: watch('scan_barcode'),
-      target_warehouse_id: watch('set_target_warehouse')?.id,
+      target_warehouse_id: watch('set_target_warehouse')?.id || "",
       comment: watch('comment'),
       status: isDraft ? 'Draft' : 'Approved',
       create_date: moment(new Date()).format('DD-MM-YYYY'),
@@ -612,21 +612,21 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             getOptionLabel={(option) => option?.name || ''}
             // isRequired={true}
             changehandler={(newValue) => {
-              if(newValue === null) {
-                setValue('items', [
-                  {
-                    id: '',
-                    product_id: '',
-                    item_code: '',
-                    reference_id: '',
-                    required_by: watch('required_by') || '',
-                    quantity: 0,
-                    target_warehouse: watch('set_target_warehouse') || '',
-                    UOM: '',
-                    rate: '',
-                  },
-                ]);
-              }
+              // if(newValue === null) {
+              //   setValue('items', [
+              //     {
+              //       id: '',
+              //       product_id: '',
+              //       item_code: '',
+              //       reference_id: '',
+              //       required_by: watch('required_by') || '',
+              //       quantity: 0,
+              //       target_warehouse: watch('set_target_warehouse') || '',
+              //       UOM: '',
+              //       rate: '',
+              //     },
+              //   ]);
+              // }
               
               if (id) {
                 dispatch(
