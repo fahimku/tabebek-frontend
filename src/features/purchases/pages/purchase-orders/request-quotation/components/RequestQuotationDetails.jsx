@@ -215,7 +215,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         required_by: item?.required_by || "",
         quantity: item?.stock_quantity || 0,
         target_warehouse_id: item?.target_warehouse_information || "",
-        unit_of_measure_id: item?.unit_types.find(u => u.unit_type_id === item?.unit_type_id) || null,
+        unit_of_measure_id: item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id) || null,
         price: item?.price || 0,
         item_code: {
           buying_price: item?.buying_price || "",
