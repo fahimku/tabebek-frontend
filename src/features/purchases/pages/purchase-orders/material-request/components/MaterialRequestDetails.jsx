@@ -324,7 +324,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       comment: watch('comment'),
       status: isDraft ? 'Draft' : 'Approved',
       create_date: moment(new Date()).format('DD-MM-YYYY'),
-      create_time: moment(new Date()).format('hh-ss'),
+      create_time: moment(new Date()).format('HH:mm:ss'),
       term_conditions: watch('term_conditions') || "",
       items: watch('items').map((item, index) => ({
         id: id && !item.isNew ? item.id : "",
