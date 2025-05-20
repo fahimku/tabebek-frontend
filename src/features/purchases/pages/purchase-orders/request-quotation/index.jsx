@@ -45,13 +45,12 @@ const RequestQuotation = () => {
   const [loading, setLoading] = useState(true);
   const [totalRows, setTotalRows] = useState(10);
 
-
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
     create_date: getDateFormate(filtersRequestQuotation?.create_date) ||"",
     required_by: getDateFormate(filtersRequestQuotation?.required_by) || "",
-    business_unit_id: filtersRequestQuotation?.business_unit_id || null,
+    business_unit_id: filtersRequestQuotation?.business_unit_id ? [filtersRequestQuotation?.business_unit_id] : "",
     status: filtersRequestQuotation?.status,
     code: "",
     draft_number:filtersRequestQuotation?.draft_number
@@ -73,8 +72,6 @@ const RequestQuotation = () => {
     fetchList();
   }, [page1, rowsPerPage1]);
 
-
-
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     fetchList();
@@ -88,7 +85,6 @@ const RequestQuotation = () => {
     fetchList();
   }, []);
 
-
   const handleRefresh = () => {
     const body = {
       start_point: 0,
@@ -100,6 +96,7 @@ const RequestQuotation = () => {
       code: "",
       draft_number: ""
     }
+    reset();
     dispatch(handleRequestQuotationFilters({ check:"REPLACE_OBJ", value:body}))
     dispatch(GetRequsetQuotation(body))
       .unwrap()
@@ -110,7 +107,6 @@ const RequestQuotation = () => {
         }
       });
   }
-
 
   const downloadExcel = async () => {
     const body = {
@@ -159,13 +155,11 @@ const RequestQuotation = () => {
             'Request Qoutation'
           );
         });
-    };
+  };
 
   const handleFilters = () => {
     fetchList();
   };
-
-  
 
   return (
     <>

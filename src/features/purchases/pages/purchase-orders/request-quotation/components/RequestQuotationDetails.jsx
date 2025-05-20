@@ -349,7 +349,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       body: {
         id: id || "",
         create_date: moment(new Date()).format('DD-MM-YYYY'),
-        create_time: moment(new Date()).format('HH:mm'),
+        create_time: moment(new Date()).format('HH:mm:ss'),
         request_date: moment(watch(`date`)).format('DD-MM-YYYY') || '',
         business_unit_id: watch("business_unit_id")?.id,
         required_by: watch(`required_by`) ? moment(watch(`required_by`)).format('DD-MM-YYYY') : '',
