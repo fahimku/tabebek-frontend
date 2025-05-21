@@ -78,7 +78,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         setOpen(false);
         setUpdateData(null);
       }}
-      title={`${updateData ? 'Update' : 'Add'} Sub Service Type`}
+      title={`${updateData ? 'Update' : 'Add'} Service Sub Type`}
       size="sm"
     >
       <Grid

@@ -198,7 +198,7 @@
   "service_desc_english": "Service Description (English)",
   "service_desc_arabic": "Service Description (Arabic)",
   "service_type": "Service Type",
-  "sub_service_type": "Sub Service Type",
+  "sub_service_type": "Service Sub Type",
   "service_duration": "Service Duration",
   "discount_amount": "Discount Amount",
   "classification": "Classification",

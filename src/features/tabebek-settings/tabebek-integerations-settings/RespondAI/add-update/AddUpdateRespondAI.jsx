@@ -91,7 +91,7 @@ const AddUpdateRespondAI = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="assess_token"
-                label={t('Assess Token')}
+                label={t('Access Token')}
                 isRequired={true}
                 changehandler={(newValue) => setIsChanged(true)}
                 control={control}

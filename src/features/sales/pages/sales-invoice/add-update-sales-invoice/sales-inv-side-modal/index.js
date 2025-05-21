@@ -13,6 +13,8 @@ const SalesInvSideModal = ({ open, close, watch }) => {
     setValue(newValue);
   };
 
+  console.log(watch('customer_id'),);
+
   const tabs = [
     {
       label: t('Proforma Invoices'),
