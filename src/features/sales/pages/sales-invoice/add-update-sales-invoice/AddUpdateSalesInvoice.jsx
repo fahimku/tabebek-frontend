@@ -6,13 +6,13 @@ import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import AddupdateSalesInvoiceDetails from './AddupdateSalesInvoiceDetails';
 import AddressAndContacts from './AddressAndContacts';
 import MuiChip from 'src/components/form/MuiChip';
 import Terms from './Terms';
 import Payments from './Payments';
 import { useSelector } from 'react-redux';
 import StatusChip from '../sales-invoice-table/StatusChip';
+import SalesInvoiceDetails from './sales-inv-details/SalesInvoiceDetails';
 
 const AddUpdateSalesInvoice = () => {
   const { id } = useParams();
@@ -37,7 +37,7 @@ const AddUpdateSalesInvoice = () => {
     {
       label: t('details'),
       isShow: true,
-      TabPanel: <AddupdateSalesInvoiceDetails />,
+      TabPanel: <SalesInvoiceDetails />,
     },
     {
       label: 'Payments',

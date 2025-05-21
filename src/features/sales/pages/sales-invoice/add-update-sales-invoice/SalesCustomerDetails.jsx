@@ -5,13 +5,33 @@ import { useLocation, useParams } from 'react-router-dom';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiTextField from 'src/components/form/MuiTextField';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
-import { handleSaleInvStatus } from '../config/SalesInvoiceSlice';
+import { handleSaleInvStatus, handleSalesInvTableData } from '../config/SalesInvoiceSlice';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetSalesBranchWarehouse } from '../config/SalesInvoiceApi';
+import { useSelector } from 'react-redux';
 
 const SalesCustomerDetails = ({ control, watch, errors }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { salesWarehousList } = useSelector((state) => state.SalesInvoiceSlice);
+
+  const handleWarehouseOpen = () => {
+    if (watch('business_unit_id')?.id && salesWarehousList?.length === 0) {
+      dispatch(GetSalesBranchWarehouse(watch('business_unit_id')?.id));
+    }
+  };
+
+  const handleInvDefaultWarehouse = (newValue) => {
+    dispatch(handleSaleInvStatus(true));
+    dispatch(
+      handleSalesInvTableData({
+        check: 'updateListWarehouse',
+        value: newValue,
+      })
+    );
+  };
 
   return (
     <>
@@ -71,6 +91,22 @@ const SalesCustomerDetails = ({ control, watch, errors }) => {
             onChange={(newValue) => {
               dispatch(handleSaleInvStatus(true));
             }}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <MuiAutoComplete
+            name="default_warehouse_id"
+            label={t('Default Warehouse')}
+            disabled={viewOnly}
+            list={salesWarehousList || []}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
+            changehandler={(newValue) => handleInvDefaultWarehouse(newValue)}
+            onOpen={() => handleWarehouseOpen()}
             control={control}
             rules={{
               required: false,

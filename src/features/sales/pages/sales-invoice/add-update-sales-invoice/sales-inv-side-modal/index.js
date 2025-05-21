@@ -5,17 +5,29 @@ import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
 import ProformaInvTable from './ProformaInvTable';
+import SalesGobalServices from './SalesGobalServices';
+import SalesGlobalProducts from './SalesGlobalProducts';
 
 const SalesInvSideModal = ({ open, close, watch }) => {
+  const companyType = watch('customer_id')?.company_type;
+  const patientInfo = watch('patient_id');
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
-  console.log(watch('customer_id'),);
-
   const tabs = [
+    {
+      label: t('services'),
+      TabPanel: <SalesGobalServices companyType={companyType} patientInfo={patientInfo} />,
+      isShow: companyType === 'Cash',
+    },
+    {
+      label: t('Items'),
+      TabPanel: <SalesGlobalProducts companyType={companyType} patientInfo={patientInfo} />,
+      isShow: companyType === 'Cash',
+    },
     {
       label: t('Proforma Invoices'),
       TabPanel: (
@@ -25,23 +37,8 @@ const SalesInvSideModal = ({ open, close, watch }) => {
           close={close}
         />
       ),
-      isShow: true,
+      isShow: companyType === 'Insurance',
     },
-    // {
-    //   label: t('assigned_packages'),
-    //   TabPanel: <SOAssignedPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-    //   isShow: isAssignPkg,
-    // },
-    // {
-    //   label: t('services'),
-    //   TabPanel: <SOAllServices doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-    //   isShow: isSimpleSer,
-    // },
-    // {
-    //   label: t('packages'),
-    //   TabPanel: <SOAllPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-    //   isShow: isSimplePkg,
-    // },
   ];
 
   return (

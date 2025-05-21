@@ -99,7 +99,7 @@ const SalesBranchDetails = ({ control, watch, setValue, errors }) => {
             placeholder={t('choose')}
           />
         </Grid>
-        {watch('customer_id')?.company_type === 'Cash' && <SalesPatientCustomer />}
+        {watch('customer_id')?.company_type === 'Cash' && <SalesPatientCustomer watch={watch} setValue={setValue} />}
       </Grid>
     </>
   );
