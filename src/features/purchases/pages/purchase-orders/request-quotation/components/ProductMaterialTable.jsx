@@ -58,6 +58,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         name={`items[${index}].target_warehouse_id`}
                         list={wareHouseBusinessUnit || []}
                         getOptionLabel={(option) => option?.name || ''}
+                        isOptionEqualToValue={(option, value) => option.name === value?.name}
                         changehandler={newValue => {
                             setIsDraft(true)
                             if (id) {
@@ -99,7 +100,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         name={`items[${index}].item_code`}
                         list={productList || []}
                         getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
-                        isOptionEqualToValue={(option, value) => option.name === value?.name}
+                        isOptionEqualToValue={(option, value) => option.product_name === value?.product_name}
                         changehandler={newValue => {
                             setIsDraft(true)
                             setValue(`items[${index}].price`, 0);
@@ -146,6 +147,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
                         list={row?.item_code?.unit_types || []}
                         value={row?.item_code}
+                        isOptionEqualToValue={(option, value) => option.unit_type_id === value?.unit_type_id}
                         changehandler={newValue => {
                             setIsDraft(true);
                             setValue(`items[${index}].price`, newValue?.price ? `${newValue?.price}` : "");

@@ -626,8 +626,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             readOnly={isViewOnly}
             inputValue={watch('term_conditions')}
             handleChange={(val) => {
-              console.log(val,"val");
-              
               setValue('term_conditions', val);
               // setIsDraft(true)
               // dispatch(handleCashInvoiceStatus(true));
