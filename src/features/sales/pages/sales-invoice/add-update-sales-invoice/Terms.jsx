@@ -9,7 +9,6 @@ import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import PaymentScheduleTable from '../components/PaymentScheduleTable';
 
 const Terms = () => {
   const [isDraft, setIsDraft] = useState(false);
@@ -165,7 +164,6 @@ const Terms = () => {
           <TitleWrapper>
             <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Payment Schedule')}</HeadTitle>
           </TitleWrapper>
-          <PaymentScheduleTable formik={formikTable} setIsDraft={setIsDraft} />
         </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
