@@ -505,10 +505,16 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             selected={watch("required_by")}
             onChange={newValue => {
               setValue("required_by", newValue);
-              const items = watch("items");
-              items.forEach((_, index) => {
-                setValue(`items.${index}.required_by`, newValue)
-              })
+              // const items = watch("items");
+              // items.forEach((_, index) => {
+              //   setValue(`items.${index}.required_by`, newValue)
+              // })
+              if (newValue) {
+                const items = watch("items");
+                items.forEach((_, index) => {
+                  setValue(`items.${index}.required_by`, watch(`items.${index}.required_by`) ? watch(`items.${index}.required_by`) : newValue)
+                })
+              }
               
               setIsDraft(true);
               if (id) {
