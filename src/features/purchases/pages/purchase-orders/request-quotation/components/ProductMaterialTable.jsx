@@ -320,6 +320,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
         },
         {
             name: <IconButton 
+            disabled={isViewOnly}
             onClick={() => {
               setOpen(!open);
             }}>
@@ -327,8 +328,9 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             </IconButton>,
             button: true,
             selector: (row, index) => (
-                isViewOnly ? "" : 
+                // isViewOnly ? "" : 
                 <IconButton 
+                    disabled={isViewOnly}
                     IconButton 
                     onClick={() => handleDeleteItem(row, index)} 
                 >
