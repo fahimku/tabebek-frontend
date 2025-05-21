@@ -114,7 +114,7 @@ const AddItemsMaterialRequest = ({
               getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
               isRequired={false}
               disabled={isViewOnly}
-              isOptionEqualToValue={(option, value) => option?.name === value?.name}
+              isOptionEqualToValue={(option, value) => option.product_name === value?.product_name}
               value={`items.${index}.item_code`}
               changehandler={(newValue) => {
                 setValue(`items[${index}].rate`, "");
@@ -159,6 +159,7 @@ const AddItemsMaterialRequest = ({
               fullWidth
               name={`items[${index}].UOM`}
               getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+              isOptionEqualToValue={(option, value) => option.unit_type_id === value?.unit_type_id}
               list={row?.item_code?.unit_types || []}
               value={row?.item_code}
               isRequired={false}
