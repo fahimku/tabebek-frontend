@@ -243,6 +243,12 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         })
       );
     }
+    if (newValue) {
+      const items = watch("items");
+      items.forEach((_, index) => {
+        setValue(`items.${index}.required_by`, watch(`items.${index}.required_by`) ? watch(`items.${index}.required_by`) : newValue)
+      })
+    }
     setIsDraft(true);
     setValue('required_by', newValue);
   };
@@ -638,6 +644,12 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
                     prevValue: singleMtReq?.target_warehouse_information?.name || 'N/A',
                   })
                 );
+              }
+              if (newValue) {
+                const items = watch("items");
+                items.forEach((_, index) => {
+                  setValue(`items.${index}.target_warehouse`, watch(`items.${index}.target_warehouse`) ? watch(`items.${index}.target_warehouse`) : newValue)
+                })
               }
               setValue('set_target_warehouse', newValue);
               setIsDraft(true);
