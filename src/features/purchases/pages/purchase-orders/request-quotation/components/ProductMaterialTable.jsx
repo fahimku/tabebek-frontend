@@ -239,7 +239,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         if (!regex.test(value)) {
                             return; // Exit if the value doesn't match the regex
                         }
-                        dispatch(handleAddQuantity({ check: "qty", value: row, qty: value }))
+                        // dispatch(handleAddQuantity({ check: "qty", value: row, qty: value }))
                         setValue(`items[${index}].quantity`, value);
                         setIsDraft(true);
                         if (id) {
@@ -299,7 +299,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         if (!regex.test(value)) {
                             return; // Exit if the value doesn't match the regex
                         }
-                        dispatch(handleAddQuantity({ check: "price", value: row, price: value }))
+                        // dispatch(handleAddQuantity({ check: "price", value: row, price: value }))
                         setValue(`items[${index}].price`, value);
                         setIsDraft(true);
                         if (id) {

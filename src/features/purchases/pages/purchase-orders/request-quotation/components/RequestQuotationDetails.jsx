@@ -292,7 +292,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       quantity: 1,
       target_warehouse_id: '',
       unit_of_measure_id: "",
-      price: 0,
+      price: "",
       isNew: true,
     });
   };
