@@ -1,7 +1,6 @@
 import { CircularProgress, Grid } from '@mui/material';
 import React, { useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -10,22 +9,20 @@ import { ServiceOrderPatients } from '../../../../billing-new/service-orders/con
 import { useSelector } from 'react-redux';
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useLocation, useParams } from 'react-router-dom';
-import { PatientCredit } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
-import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
+// import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
-const SalesPatientCustomer = ({ setValue }) => {
+const SalesPatientCustomer = ({ watch, setValue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
-  const [emptyPatientId, setEmptyPatientId] = useState('');
   const [pSearch, setPSearch] = useState('');
 
   //  call debounce callback for search
@@ -45,17 +42,9 @@ const SalesPatientCustomer = ({ setValue }) => {
     []
   );
 
-  const pCash = () => {
-    // dispatch(ServiceOrderCustomers());
+  const handlePatient = (newValue) => {
+    setValue('patient_id', newValue);
   };
-
-  const pIns = (pID, newValue) => {};
-
-  const pCredit = (pID) => {
-    dispatch(PatientCredit(pID));
-  };
-
-  const handlePatient = (newValue) => {};
 
   return (
     <>
@@ -96,30 +85,30 @@ const SalesPatientCustomer = ({ setValue }) => {
             setPSearch(newValue);
             patientRef.current = newValue;
           }}
-          value={soPatient?.patient_id}
+          value={watch('patient_id')}
           changehandler={(newValue) => handlePatient(newValue)}
           handleKeyDown={(e) => handlePatientSearch(e)}
           endIcon={loading && <CircularProgress color="inherit" size={20} />}
         />
       </Grid>
       <Grid item xs={12} md={6}>
-        <MuiTextField label={t('gender')} disabled={true} inputValue={soPatient?.patient_id?.gender || ''} />
+        <MuiTextField label={t('gender')} disabled={true} inputValue={watch('patient_id')?.gender || ''} />
       </Grid>
       <Grid item xs={12} md={6}>
-        <MuiTextField label={t('id_iqama_no')} disabled={true} inputValue={soPatient?.patient_id?.iqama_id_no || ''} />
+        <MuiTextField label={t('id_iqama_no')} disabled={true} inputValue={watch('patient_id')?.iqama_id_no || ''} />
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
           label={t('country')}
           disabled={true}
-          inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
+          inputValue={watch('patient_id')?.country_information?.name || watch('patient_id')?.name || ''}
         />
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
           label={t('advance_amt')}
           disabled={true}
-          inputValue={fNumber(soPatient?.patient_id?.advance_amount || 0)}
+          inputValue={fNumber(watch('patient_id')?.advance_amount || 0)}
           sx={{
             '& .MuiOutlinedInput-input.Mui-disabled': {
               color: 'green',
@@ -132,7 +121,7 @@ const SalesPatientCustomer = ({ setValue }) => {
         <MuiTextField
           label={t('due_amt')}
           disabled={true}
-          inputValue={fNumber(soPatient?.patient_id?.due_amount || 0)}
+          inputValue={fNumber(watch('patient_id')?.due_amount || 0)}
           sx={{
             '& .MuiOutlinedInput-input.Mui-disabled': {
               color: 'red',
@@ -141,7 +130,7 @@ const SalesPatientCustomer = ({ setValue }) => {
           }}
         />
       </Grid>
-      <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
+      {/* <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} /> */}
     </>
   );
 };

@@ -4,8 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import AddIcon from '@mui/icons-material/Add';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { currentTime, getDiscountPercent, getToday } from 'src/constants/helper';
+import { currentTime, getToday } from 'src/constants/helper';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import {
   ApproveTaxInvoice,
@@ -14,25 +16,23 @@ import {
   UpdateTaxInvoice,
   ViewApprovedTaxInvoice,
   ViewTaxInvoice,
-} from '../config/SalesInvoiceApi';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import AddIcon from '@mui/icons-material/Add';
-import SalesInvSideModal from './sales-inv-side-modal';
-import SalesSelectedItemsTable from './sales-inv-selected-item-table';
-import { toast } from 'react-toastify';
-import SalesInvFooter from './SalesInvFooter';
+} from '../../config/SalesInvoiceApi';
 import { LoadingButton } from '@mui/lab';
-import { ar } from 'date-fns/locale';
-import { handleSaleInvStatus, handleSalesInvTableData } from '../config/SalesInvoiceSlice';
-import SaleinvActivityLogs from './SaleinvActivityLogs';
-import moment from 'moment';
-import SalesBranchDetails from './SalesBranchDetails';
-import SalesCustomerDetails from './SalesCustomerDetails';
+import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
+import SaleinvActivityLogs from '../SaleinvActivityLogs';
+import SalesBranchDetails from '../SalesBranchDetails';
+import SalesCustomerDetails from '../SalesCustomerDetails';
+import SalesCashInvDetails from './SalesCashInvDetails';
+import SalesInsInvDetails from './SalesInsInvDetails';
+import SalesInsInvoiceFooter from '../sales-inv-footer/SalesInsInvoiceFooter';
+import SalesCashInvoiceFooter from '../sales-inv-footer/SalesCashInvoiceFooter';
+import SalesInvSideModal from '../sales-inv-side-modal';
+import { toast } from 'react-toastify';
 
-const AddupdateSalesInvoiceDetails = () => {
+const SalesInvoiceDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const fetchRef = useRef(false);
+  const childRef = useRef(null);
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -46,6 +46,7 @@ const AddupdateSalesInvoiceDetails = () => {
     defaultValues: {
       business_unit_id: '',
       customer_id: '',
+      patient_id: '',
       show_time_date: false,
       invoice_time: currentTime(),
       invoice_date: getToday(),
@@ -54,12 +55,11 @@ const AddupdateSalesInvoiceDetails = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { buUserList, selectedInvsList, saleInvStatus, isSaleInvLoading, salesFooterObj, saleInvIds, taxInvObj } =
-    useSelector((state) => state.SalesInvoiceSlice);
+  const { selectedInvsList, saleInvStatus, isSaleInvLoading, taxInvObj } = useSelector(
+    (state) => state.SalesInvoiceSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
-  const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [open, setOpen] = useState(false);
 
@@ -178,100 +178,10 @@ const AddupdateSalesInvoiceDetails = () => {
     }
   }, []);
 
-  // const handleUseropen = () => {
-  //   dispatch(GetBranchUsersMtReq(watch('business_unit_id')?.id || ''))
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data.success) {
-  //         setUsersList(data?.data || []);
-  //       }
-  //     });
-  // };
-
-  const handleAddItems = () => {
-    if (!watch('business_unit_id')?.id) toast.warn('Please select Business Unit first.');
-    else if (!watch('customer_id')?.customer_id) toast.warn('Please select customer first.');
-    else setOpen(true);
-    // dispatch(handleSalesInvTableData({ check: 'add', newobj: {} }));
-  };
-
-  const handleSelectedArr = () => {
-    var invArr = [];
-    selectedInvsList?.map((i) => {
-      var discPercent = getDiscountPercent(i?.discount_amount, i?.quantity, i?.price);
-      invArr.push({
-        service_package_id: '',
-        type: '',
-        code: '',
-        nphies_code: '',
-        english_description: 'Medical Service',
-        arabic_description: '',
-        classification: '',
-        sub_classification: '',
-        service_type: '',
-        quantity: i?.quantity,
-        price: i?.gross_amount,
-        gross_amount: i?.gross_amount,
-        discount: discPercent,
-        discount_amount: i?.discount_amount,
-        discount_type: 'Amt',
-        before_vat: i?.net_before_vat,
-        tax: '15',
-        vat: i?.tax,
-        patient_share: i?.co_insurance,
-        credit_insurance_share: i?.insurance_credit_receivable,
-        vat_exemption: i?.vat_exemption_co_insurance,
-        ins_credit_vat_exempt: i?.vat_exemption_insurance_credit_receivable,
-        net_amount: i?.net_insurance_credit_receivable,
-        service_duration: '',
-        no_of_session: '',
-        patient_vat_amount: i?.patient_vat_amount,
-        net_patient_share: i?.net_patient_share,
-        ins_credit_vat_amount: i?.ins_credit_vat_amount,
-        net_ins_credit_share: i?.net_ins_credit_share,
-      });
-    });
-    return { invArr };
-  };
-
   const handleAddupdateSaleInv = (type) => {
-    const { invArr } = handleSelectedArr();
-    const insObj = {
-      gross_amount: salesFooterObj?.gross_amount,
-      discount_amount: salesFooterObj?.discount_amount,
-      net_before_vat: salesFooterObj?.net_before_vat,
-      tax: salesFooterObj?.tax,
-      co_insurance: salesFooterObj?.co_insurance,
-      supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
-      supply_time: moment().format('h:mm A'),
-      vat_on_co_insurance: salesFooterObj?.vat_on_co_insurance,
-      citizen_vat_exemption: salesFooterObj?.vat_exemption_co_insurance,
-      net_amount: salesFooterObj?.net_amount,
-      insurance_credit_receivable: salesFooterObj?.insurance_credit_receivable,
-      vat_on_insurance_credit_receivable: salesFooterObj?.vat_on_insurance_credit_receivable,
-      vat_exemption_insurance_credit_receivable: salesFooterObj?.vat_exemption_insurance_credit_receivable,
-      net_insurance_credit_receivable: salesFooterObj?.net_insurance_credit_receivable,
-      credit_id: '',
-      insurance_id: watch('customer_id')?.id,
-      paid_status: 'Unpaid',
-    };
-    const body = {
-      id,
-      obj: {
-        invoice_date: watch('invoice_date') ? moment(watch('invoice_date')).format('DD-MM-YYYY') : getToday(),
-        invoice_time: watch('invoice_time'),
-        business_unit_id: watch('business_unit_id')?.id,
-        invoice_type: 'Insurance',
-        invoice_ids: saleInvIds,
-        comment: watch('comment') || '',
-        supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
-        supply_time: moment().format('h:mm'),
-        activity_log: '',
-        invoice_service: invArr,
-        invoice_information: insObj,
-        customer_id: watch('customer_id')?.customer_id,
-      },
-    };
+    const body = childRef.current?.getData();
+    console.log(body);
+    return;
     if (id) {
       if (type === 'Approved') {
         body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
@@ -294,7 +204,6 @@ const AddupdateSalesInvoiceDetails = () => {
             }
           });
       }
-
       if (type === 'Draft') {
         body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
         dispatch(UpdateTaxInvoice(body))
@@ -334,6 +243,15 @@ const AddupdateSalesInvoiceDetails = () => {
     }
   };
 
+  const handleAddItems = () => {
+    if (!watch('business_unit_id')?.id) toast.warn('Please select Business Unit first.');
+    else if (!watch('customer_id')?.customer_id) toast.warn('Please select customer first.');
+    else if (watch('customer_id')?.company_type === 'Cash' && !watch('patient_id')?.id)
+      toast.warn('Please select Patient first.');
+    else setOpen(true);
+    // dispatch(handleSalesInvTableData({ check: 'add', newobj: {} }));
+  };
+
   return (
     <>
       <Grid container spacing={2} marginTop noValidate>
@@ -343,9 +261,10 @@ const AddupdateSalesInvoiceDetails = () => {
         <Grid item xs={12} lg={6}>
           <SalesCustomerDetails control={control} watch={watch} errors={errors} />
         </Grid>
-        <Grid item xs={12}>
-          <SalesSelectedItemsTable tableData={selectedInvsList} />
-        </Grid>
+        {(!watch('customer_id') || watch('customer_id')?.company_type === 'Cash') && (
+          <SalesCashInvDetails watch={watch} ref={childRef} />
+        )}
+        {watch('customer_id')?.company_type === 'Insurance' && <SalesInsInvDetails watch={watch} ref={childRef} />}
         <Grid item xs={12}>
           <MuiSubmitBtn
             text="new"
@@ -358,7 +277,8 @@ const AddupdateSalesInvoiceDetails = () => {
             onClick={() => handleAddItems()}
           />
         </Grid>
-        <SalesInvFooter />
+        {(!watch('customer_id') || watch('customer_id')?.company_type === 'Cash') && <SalesCashInvoiceFooter />}
+        {watch('customer_id')?.company_type === 'Insurance' && <SalesInsInvoiceFooter />}
 
         {!viewOnly && (
           <Grid item xs={12} align="right">
@@ -393,9 +313,9 @@ const AddupdateSalesInvoiceDetails = () => {
           <SaleinvActivityLogs control={control} viewOnly={viewOnly} />
         </Grid>
       </Grid>
-      <SalesInvSideModal open={open} close={() => setOpen(false)} watch={watch} />
+      {open && <SalesInvSideModal open={open} close={() => setOpen(false)} watch={watch} />}
     </>
   );
 };
 
-export default AddupdateSalesInvoiceDetails;
+export default SalesInvoiceDetails;

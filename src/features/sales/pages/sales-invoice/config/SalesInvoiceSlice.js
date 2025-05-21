@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { cashSalesItemsCalc } from '../utills';
 
 const SalesInvoiceSlice = createSlice({
   name: 'salesInvoice',
@@ -44,6 +45,8 @@ const SalesInvoiceSlice = createSlice({
     isSaleInvLoading: false,
     saleInvIds: [],
     taxInvObj: null,
+    globalSalesServices: [],
+    salesWarehousList: [],
   },
   reducers: {
     handleInvFilters: (state, { payload }) => {
@@ -87,8 +90,73 @@ const SalesInvoiceSlice = createSlice({
     handleSalesInvTableData: (state, { payload }) => {
       if (payload.check === 'add') {
         state.selectedInvsList = [...state.selectedInvsList, payload.newobj];
+      } else if (payload.check === 'add_service') {
+        var arr = [...state.selectedInvsList];
+        const sIndex = arr.findIndex((item) => item?.code === payload?.newobj?.code && item?.type === 'Service');
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.newobj,
+            quantity: 1,
+            actual_quantity: 1,
+            discount_type: payload?.newobj?.discount_type || '%',
+            type: 'Service',
+          });
+        }
+        state.selectedInvsList = arr;
+      } else if (payload?.check === 'add_product') {
+        var arr = [...state.selectedInvsList];
+        var findOne = payload?.newobj?.unit_types?.find((j) => j?.unit_type === payload?.newobj?.unit_type);
+        arr.push({
+          ...payload?.newobj,
+          quantity: 1,
+          actual_quantity: 1,
+          unit_type: findOne,
+          price: findOne?.price,
+          warehouse_id: null,
+          discount_type: payload?.newobj?.discount_type || '%',
+          type: 'Product',
+        });
+        state.selectedInvsList = arr;
       } else if (payload.check === 'desc') {
         state.selectedInvsList[payload.index].english_description = payload.value || '';
+      } else if (payload.check === 'price') {
+        state.selectedInvsList[payload.index].price = payload.value || '';
+      } else if (payload.check === 'qty') {
+        state.selectedInvsList[payload.index].quantity = payload.value || '';
+      } else if (payload?.check === 'disc_type') {
+        state.selectedInvsList[payload.index].discount_type = payload.value || '';
+      } else if (payload?.check === 'disc') {
+        state.selectedInvsList[payload.index].discount = payload.value || '';
+      } else if (payload?.check === 'disc_amt') {
+        var newObj = state.selectedInvsList[payload.index];
+        state.selectedInvsList[payload.index].discount_amount = payload.value || '';
+        const discPercent = Number(payload.value) / (Number(newObj?.price) * Number(newObj?.quantity));
+        state.selectedInvsList[payload.index].discount = (discPercent * 100).toFixed(2);
+      } else if (payload?.check === 'unit_type') {
+        state.selectedInvsList[payload.index].unit_type = payload.value || '';
+      } else if (payload?.check === 'invWarehouse') {
+        state.selectedInvsList[payload.index].warehouse_id = payload?.value;
+      } else if (payload?.check === 'updateListWarehouse') {
+        var arr = [...(state?.selectedInvsList || [])];
+        arr?.map((item, index) => {
+          if (item?.type === 'Product') {
+            const findone = item?.product_warehouse?.find((i) => i?.warehouse_id == payload?.value?.id);
+            arr[index].warehouse_id = findone;
+            arr[index].quantity = findone?.product_quantity;
+          }
+        });
+        state.selectedInvsList = arr;
+      } else if (payload.check === 'salesCalc') {
+        var arr = [...state?.selectedInvsList];
+        if (payload.companyType === 'Cash') {
+          const { newArr, footerObj } = cashSalesItemsCalc(arr, payload?.type);
+          state.selectedInvsList = newArr;
+          state.salesFooterObj = footerObj;
+          // const { glList } = handleProductGL(newArr);
+          // const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
+          // state.invLedger = [...glList, ...ledgerEntries];
+        }
       } else if (payload.check === 'proformaItem') {
         var invObj = {
           gross_amount: 0,
@@ -337,6 +405,16 @@ const SalesInvoiceSlice = createSlice({
     ['salesInvoice/DeleteTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['salesInvoice/SalesGlobalServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.globalSalesServices = data?.data;
+      }
+    },
+    ['salesInvoice/GetSalesBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.salesWarehousList = data?.data;
       }
     },
   },
