@@ -12,11 +12,11 @@ export function ChartColumnSingle({ chart }) {
   const chartOptions = useChart({
     colors: chartColors,
     stroke: { width: 0 },
-    xaxis: { categories: chart.categories },
+    xaxis: { categories: chart?.categories },
     tooltip: {
       y: { formatter: (value) => `${value} ${chart?.label || ''}`, title: { formatter: () => '' } },
     },
-    plotOptions: { bar: { columnWidth: '10%' } },
+    plotOptions: { bar: { columnWidth: '20%' } },
   });
 
   return <Chart type="bar" series={chart.series} options={chartOptions} sx={{ height: 320 }} />;

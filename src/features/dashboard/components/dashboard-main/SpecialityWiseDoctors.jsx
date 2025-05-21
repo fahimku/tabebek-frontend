@@ -8,15 +8,16 @@ import { Chart, useChart } from 'src/components/chart';
 
 // ----------------------------------------------------------------------
 
-export default function SpecialityWiseInvCount({ chartData }) {
+export default function SpecialityWiseDoctors({ chartData }) {
   const theme = useTheme();
 
   const chartColors = [theme.palette.primary.dark, hexAlpha(theme.palette.primary.dark, 0.24)];
   var categories = chartData?.speciality_wise_invoice_count?.map((i) => i?.name);
-  var series = chartData?.speciality_wise_invoice_count?.map((i) => ({
-    name: 'invoice count',
-    data: [i?.invoice_count],
-  }));
+  var sArr = chartData?.speciality_wise_invoice_count?.map((i) => i?.invoice_count);
+  // console.log({
+  //   sArr,
+  //   categories,
+  // });
 
   const chartOptions = useChart({
     colors: chartColors,
@@ -47,11 +48,12 @@ export default function SpecialityWiseInvCount({ chartData }) {
 
   return (
     <Card variant="outlined" sx={{ height: '100%', borderRadius: '12px' }}>
-      <CardHeader title="Speciality By Invoice Count" />
+      <CardHeader title="Invoices By Speciality" />
 
       <Chart
         type="bar"
-        series={series}
+        sArr
+        series={[{ name: 'Invoices', data: sArr }]}
         options={chartOptions}
         slotProps={{ loading: { p: 2.5 } }}
         sx={{

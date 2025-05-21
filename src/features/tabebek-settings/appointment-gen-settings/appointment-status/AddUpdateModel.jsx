@@ -10,6 +10,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { AddAppointmentSettings, UpdateAppointmentSettings } from '../config/ApptSettingApi';
 import { t } from 'i18next';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
+import ApptGenSettingLogs from '../ApptGenSettingLogs';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -279,6 +280,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             height="2.2rem"
             text={updateData ? t('update') : t('save')}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <ApptGenSettingLogs logsData={updateData?.log} />
         </Grid>
       </Grid>
     </MuiDialog>

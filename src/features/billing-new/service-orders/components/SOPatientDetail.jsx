@@ -155,10 +155,12 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    } else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no) {
-      setEmptyPatientId(newValue?.id);
-      setShow2(true);
-    } else {
+    }
+    // else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no) {
+    //   setEmptyPatientId(newValue?.id);
+    //   setShow2(true);
+    // }
+    else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleSOPatient({
@@ -447,7 +449,7 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
       </Grid>
-      <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
+      {/* <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} /> */}
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('by_changing_typ_will_be_remove_below_data')}

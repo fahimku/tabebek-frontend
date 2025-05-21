@@ -9,22 +9,30 @@ const PatientCompleteProfileRange = ({ row }) => {
   const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   // Field mapping configuration
 
-  const fieldConfig = {
-    country_id: { key: 'country_id', label: 'Nationality' },
-    language: { key: 'language', label: 'Language' },
-    first_name: { key: 'first_name', label: 'First Name' },
-    middle_name: { key: 'middle_name', label: 'Middle Name' },
-    family_name: { key: 'family_name', label: 'Family Name' },
-    gender: { key: 'gender', label: 'Gender' },
-    salutation: { key: 'salutation', label: 'Title (Salutation)' },
-    date_of_birth: { key: 'date_of_birth', label: 'Date of Birth' },
-    phone_number: { key: 'phone', label: 'Phone Number' },
-    email: { key: 'email', label: 'Email' },
-    marital_status: { key: 'marital_status', label: 'Marital Status' },
-    location: { key: 'location', label: 'Location' },
-    iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
-    bill_type: { key: 'bill_type', label: 'Bill Type' },
-  };
+  const fieldConfig = patientRequiredFieldsSett
+    ? {
+        country_id: { key: 'country_id', label: 'Nationality' },
+        language: { key: 'language', label: 'Language' },
+        first_name: { key: 'first_name', label: 'First Name' },
+        middle_name: { key: 'middle_name', label: 'Middle Name' },
+        family_name: { key: 'family_name', label: 'Family Name' },
+        gender: { key: 'gender', label: 'Gender' },
+        salutation: { key: 'salutation', label: 'Title (Salutation)' },
+        date_of_birth: { key: 'date_of_birth', label: 'Date of Birth' },
+        phone_number: { key: 'phone', label: 'Phone Number' },
+        email: { key: 'email', label: 'Email' },
+        marital_status: { key: 'marital_status', label: 'Marital Status' },
+        location: { key: 'location', label: 'Location' },
+        iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
+        bill_type: { key: 'bill_type', label: 'Bill Type' },
+      }
+    : {
+        first_name: { key: 'first_name', label: 'First Name' },
+        iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
+        bill_type: { key: 'bill_type', label: 'Bill Type' },
+      };
+
+  console.log(patientRequiredFieldsSett);
 
   useEffect(() => {
     if (row && patientRequiredFieldsSett) {

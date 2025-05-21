@@ -31,7 +31,7 @@ function getUniqueRandomColors(count) {
 
 export default function RevenueBySpecialityAndClassification({ chartData }) {
   const theme = useTheme();
-  const [selectedFilter, setSelectedFilter] = useState('Classification');
+  const [selectedFilter, setSelectedFilter] = useState('Speciality');
 
   var c1 = [];
   var s1 = [];
@@ -81,8 +81,8 @@ export default function RevenueBySpecialityAndClassification({ chartData }) {
             <Box>Revenue By {selectedFilter === 'Classification' ? 'Classification' : 'Speciality'}</Box>
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
-                <MenuItem value="Classification">Classification</MenuItem>
                 <MenuItem value="Speciality">Speciality</MenuItem>
+                <MenuItem value="Classification">Classification</MenuItem>
               </Select>
             </FormControl>
           </Box>
