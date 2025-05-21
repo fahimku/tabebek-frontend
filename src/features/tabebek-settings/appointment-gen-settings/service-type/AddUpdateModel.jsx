@@ -11,6 +11,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { AddAppointmentSettings, UpdateAppointmentSettings } from '../config/ApptSettingApi';
 import { t } from 'i18next';
+import ApptGenSettingLogs from '../ApptGenSettingLogs';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -23,7 +24,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       status: false,
       is_allow_colour: false,
       is_blink: false,
-      is_consultation: false
+      is_consultation: false,
     },
   });
 
@@ -54,9 +55,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_consultation: data?.is_consultation || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
-      is_consumed: "",
+      is_consumed: '',
       view_list: '',
-      show_signature: data?.show_signature || false
+      show_signature: data?.show_signature || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -162,6 +163,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             height="2.2rem"
             text={updateData ? t('update') : t('save')}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <ApptGenSettingLogs logsData={updateData?.log} />
         </Grid>
       </Grid>
     </MuiDialog>

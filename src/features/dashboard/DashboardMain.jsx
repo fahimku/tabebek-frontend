@@ -1,12 +1,13 @@
 import { Box, Grid, Skeleton, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import AnalyticsCurrentVisits from './components/dashboard-main/AnalyticsCurrentVisits';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetDashboardOverview } from './config/DashboardApi';
 import { useRef } from 'react';
 import AnalyticsClinicalNotes from './components/dashboard-main/AnalyticsClinicalNotes';
 import { useNavigate } from 'react-router-dom';
 import ApptSingleBarChart from './components/dashboard-main/ApptSingleBarChart';
+import RoleWiseUsers from './components/dashboard-main/RoleWiseUsers';
+import DoctorsByServiceOrders from './components/dashboard-main/DoctorsByServiceOrders';
 import RevenueByDoctors from './components/dashboard-main/RevenueByDoctors';
 import moment from 'moment';
 import Loading from 'src/components/Loading';
@@ -14,8 +15,11 @@ import ApptByServiceTypeAndSpeciality from './components/dashboard-main/ApptBySe
 import RevenueBySpecialityAndClassification from './components/dashboard-main/RevenueBySpecialityAndClassification';
 import TotalCountSummary from './components/dashboard-main/TotalCountSummary';
 import PatientByGenderAndCountry from './components/dashboard-main/PatientByGenderAndCountry';
+import GenderWiseUsers from './components/dashboard-main/GenderWiseUsers';
+import SpecialityWiseInvAndGenderDoc from './components/dashboard-main/SpecialityWiseInvAndGenderDoc';
 import PatientFileCompletion from './components/dashboard-main/PatientFileCompletion';
-import SpecialityWiseInvCount from './components/dashboard-main/SpecialityWiseInvCount';
+import SpecialityWiseDoctors from './components/dashboard-main/SpecialityWiseDoctors';
+import ServiceOrderStatuses from './components/dashboard-main/ServiceOrderStatuses';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
@@ -168,25 +172,22 @@ const DashboardMain = () => {
             </Grid>
             {dashboardObj && <RevenueByDoctors chartData={dashboardObj || null} />}
             <Grid item xs={12} sm={6} xl={8}>
-              {dashboardObj && (
-                <SpecialityWiseInvCount
-                  chartData={dashboardObj || null}
-                  title="Conversion rates"
-                  subheader="(+43%) than last year"
-                  chart={{
-                    categories: ['Italy', 'Japan', 'China', 'Canada', 'France'],
-                    series: [{ name: '2022', data: [44, 55, 41, 64, 22] }],
-                  }}
-                />
-              )}
+              {dashboardObj && <SpecialityWiseInvAndGenderDoc chartData={dashboardObj || null} />}
+            </Grid>
+            <Grid item xs={12} sm={6} xl={4}>
+              {dashboardObj && <SpecialityWiseDoctors chartData={dashboardObj || null} />}
+            </Grid>
+            {dashboardObj && <RoleWiseUsers chartData={dashboardObj || null} />}
+            <Grid item xs={12} sm={6} xl={4}>
+              {dashboardObj && <GenderWiseUsers chartData={dashboardObj || null} />}
+            </Grid>
+            {dashboardObj && <DoctorsByServiceOrders chartData={dashboardObj || null} />}
+            <Grid item xs={12} sm={6} xl={4}>
+              {dashboardObj && <ServiceOrderStatuses chartData={dashboardObj || null} />}
             </Grid>
 
             {/* <Grid item xs={12} md={6} lg={4}>
               <AnalyticsSchedualeHours dataList={dashboardObj} />
-            </Grid> */}
-
-            {/* <Grid item xs={12} md={6} lg={4}>
-              {dashboardObj && <AnalyticsCurrentVisits dataList={dashboardObj} />}
             </Grid> */}
           </>
         )}

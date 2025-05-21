@@ -29,7 +29,7 @@ const RequiredFieldsMain = () => {
       location: false,
       iqama_id_no: true,
       bill_type: true,
-      country_id: true,
+      country_id: false,
       first_name: true,
     },
   });
@@ -72,7 +72,7 @@ const RequiredFieldsMain = () => {
         setValue('location', newObj?.location);
         setValue('iqama_id_no', true);
         setValue('bill_type', true);
-        setValue('country_id', true);
+        setValue('country_id', newObj?.country_id);
         setValue('first_name', true);
       });
   };
@@ -101,7 +101,7 @@ const RequiredFieldsMain = () => {
           location: data?.location || false,
           iqama_id_no: true,
           bill_type: true,
-          country_id: true,
+          country_id: data?.country_id,
           first_name: true,
         },
       })
@@ -115,7 +115,7 @@ const RequiredFieldsMain = () => {
 
   const handleCheckAll = (e) => {
     const isChecked = e.target.checked;
-    const defaultCheckedFields = ['country_id', 'first_name', 'iqama_id_no', 'bill_type'];
+    const defaultCheckedFields = ['first_name', 'iqama_id_no', 'bill_type'];
     booleanFields.forEach((field) => {
       if (defaultCheckedFields.includes(field)) {
         // Always keep these fields checked
@@ -150,7 +150,6 @@ const RequiredFieldsMain = () => {
 
         <MuiSwitch
           name="country_id"
-          disabled={true}
           control={control}
           rules={{
             required: false,

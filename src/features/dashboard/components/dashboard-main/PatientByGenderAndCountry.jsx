@@ -14,7 +14,7 @@ import { formattedKeys } from 'src/utils/formateStrings';
 
 export default function PatientByGenderAndCountry({ chartData }) {
   const theme = useTheme();
-  const [selectedFilter, setSelectedFilter] = useState('nationality');
+  const [selectedFilter, setSelectedFilter] = useState('billType');
   const [c1, setC1] = useState([]);
   const [s1, setS1] = useState([]);
 
@@ -24,7 +24,18 @@ export default function PatientByGenderAndCountry({ chartData }) {
     if (selectedFilter === 'nationality') {
       setC1(formattedKeys(chartData?.patient_by_nationality));
       setS1(chartData?.patient_by_nationality ? Object.values(chartData?.patient_by_nationality || null) : []);
-    } else {
+    }
+    if (selectedFilter === 'billType') {
+      var s1 = [];
+      var c1 = [];
+      chartData?.patient_by_patient_type?.map((i) => {
+        c1.push(i?.bill_type);
+        s1.push(i?.patient_count);
+      });
+      setC1(c1);
+      setS1(s1);
+    }
+    if (selectedFilter === 'gender') {
       setC1(formattedKeys(chartData?.patient_by_gender));
       setS1(chartData?.patient_by_gender ? Object.values(chartData?.patient_by_gender || null) : []);
     }
@@ -69,9 +80,15 @@ export default function PatientByGenderAndCountry({ chartData }) {
       <CardHeader
         title={
           <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
-            <Box>Patients By {selectedFilter === 'nationality' ? 'Nationality' : 'Gender'}</Box>
+            <Box>
+              Patients By{' '}
+              {(selectedFilter === 'nationality' && 'Nationality') ||
+                (selectedFilter === 'gender' && 'Gender') ||
+                (selectedFilter === 'billType' && 'Bill Type')}
+            </Box>
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
+                <MenuItem value="billType">Bill Type</MenuItem>
                 <MenuItem value="nationality">Nationality</MenuItem>
                 <MenuItem value="gender">Gender</MenuItem>
               </Select>
@@ -94,6 +111,19 @@ export default function PatientByGenderAndCountry({ chartData }) {
         />
       )}
       {selectedFilter === 'gender' && (
+        <Chart
+          type="donut"
+          series={s1}
+          options={chartOptions}
+          sx={{
+            my: 5,
+            mx: 'auto',
+            width: { xs: 220, xl: 240 },
+            height: { xs: 220, xl: 240 },
+          }}
+        />
+      )}
+      {selectedFilter === 'billType' && (
         <Chart
           type="donut"
           series={s1}
