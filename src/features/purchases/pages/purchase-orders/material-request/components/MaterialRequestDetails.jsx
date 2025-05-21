@@ -140,7 +140,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setValue('transaction_date', data?.data?.transaction_date ? new Date(data?.data?.transaction_date) : getToday());
+          setValue('transaction_date', data?.data?.transaction_date ? new Date(data?.data?.transaction_date) : "");
           setValue('term_conditions', data?.data?.term_conditions);
           setValue('purpose', data?.data?.purpose);
           setValue('required_by', data?.data?.required_by ? new Date(data?.data?.required_by) : '');
@@ -315,9 +315,9 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
     const obj = {
       id: id || '',
       user_id: watch('user_id')?.id || '', // need to confirm with rizwanbhai
-      transaction_date: moment(watch('transaction_date')).format('DD-MM-YYYY'),
+      transaction_date: watch('transaction_date') ? moment(watch('transaction_date')).format('DD-MM-YYYY') : "",
       purpose: watch('purpose'),
-      required_by: moment(watch('required_by')).format('DD-MM-YYYY'),
+      required_by: watch('required_by') ? moment(watch('required_by')).format('DD-MM-YYYY') : "",
       business_unit_id: watch('business_unit_id')?.id,
       scan_barcode: watch('scan_barcode'),
       target_warehouse_id: watch('set_target_warehouse')?.id || "",
