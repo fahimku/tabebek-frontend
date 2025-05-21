@@ -47,7 +47,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Target Warehouse",
             sortable: false,
             omit: false,
-            width: '13rem',
+            // width: '13rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -89,7 +89,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: 'Item Code',
             sortable: false,
             omit: false,
-            width: '15rem',
+            // width: '15rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -135,7 +135,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             sortable: false,
             omit: false,
             // width: '8rem',
-            width: '12rem',
+            // width: '12rem',
             allowOverflow: true,
             selector: (row, index) => {
                 return (
@@ -184,7 +184,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Required Date",
             sortable: false,
             omit: false,
-            width: "12rem",
+            // width: "12rem",
             allowOverflow: true,
             cell: (row, index) => (
                 <CustomDatePickerFrmHok
@@ -222,7 +222,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Quantity",
             sortable: false,
             omit: false,
-            width: '6.25rem',
+            // width: '6.25rem',
             selector: (row, index) => (
                 <TextField
                     variant="outlined"
@@ -239,7 +239,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         if (!regex.test(value)) {
                             return; // Exit if the value doesn't match the regex
                         }
-                        dispatch(handleAddQuantity({ check: "qty", value: row, qty: value }))
+                        // dispatch(handleAddQuantity({ check: "qty", value: row, qty: value }))
                         setValue(`items[${index}].quantity`, value);
                         setIsDraft(true);
                         if (id) {
@@ -272,7 +272,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Basic Rate (as per Stock UO)",
             sortable: false,
             omit: false,
-            width: '6.25rem',
+            // width: '6.25rem',
             selector: (row, index) => (
                 <TextField
                     name={`items[${index}].price`}
@@ -299,7 +299,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         if (!regex.test(value)) {
                             return; // Exit if the value doesn't match the regex
                         }
-                        dispatch(handleAddQuantity({ check: "price", value: row, price: value }))
+                        // dispatch(handleAddQuantity({ check: "price", value: row, price: value }))
                         setValue(`items[${index}].price`, value);
                         setIsDraft(true);
                         if (id) {
@@ -328,7 +328,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             button: true,
             selector: (row, index) => (
                 isViewOnly ? "" : 
-                <IconButton IconButton 
+                <IconButton 
+                    IconButton 
                     onClick={() => handleDeleteItem(row, index)} 
                 >
                 <Delete />

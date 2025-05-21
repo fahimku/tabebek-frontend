@@ -42,13 +42,13 @@ const AddItemsMaterialRequest = ({
       sortable: false,
       omit: false,
       selector: (row, index) => index + 1 + ".",
-      minWidth: '4rem',
+      width: '4rem',
     },
     {
       name: 'Target Warehouse',
       sortable: false,
       omit: false,
-      width: '12rem',
+      // width: '12rem',
       cell: (row, index) => (
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -64,7 +64,7 @@ const AddItemsMaterialRequest = ({
               getOptionLabel={(option) => option?.name || ''}
               isRequired={false}
               disabled={isViewOnly}
-              isOptionEqualToValue={(option, value) => option.name === value?.name}
+              isOptionEqualToValue={(option, value) => option?.name === value?.name}
               value={`items.${index}.target_warehouse`}
               changehandler={(newValue) => {
                 if (id && !row.newAdded) {
@@ -98,7 +98,7 @@ const AddItemsMaterialRequest = ({
       name: 'Item Code',
       sortable: false,
       omit: false,
-      minWidth: '15rem',
+      // minWidth: '15rem',
       cell: (row, index) => (
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -114,7 +114,7 @@ const AddItemsMaterialRequest = ({
               getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
               isRequired={false}
               disabled={isViewOnly}
-              isOptionEqualToValue={(option, value) => option.name === value?.name}
+              isOptionEqualToValue={(option, value) => option?.name === value?.name}
               value={`items.${index}.item_code`}
               changehandler={(newValue) => {
                 setValue(`items[${index}].rate`, "");
@@ -150,7 +150,7 @@ const AddItemsMaterialRequest = ({
       name: 'UOM',
       sortable: false,
       omit: false,
-      minWidth: '12rem',
+      // minWidth: '12rem',
       cell: (row, index) => (<>        
         <Box width={'100%'}>
           <TableInputWrapper isStyle={isViewOnly}>
@@ -195,7 +195,7 @@ const AddItemsMaterialRequest = ({
     {
       name: 'Required Date',
       sortable: false,
-      width: '12.5rem',
+      // width: '12.5rem',
       omit: false,
       cell: (row, index) => (
         <Box>
@@ -231,13 +231,13 @@ const AddItemsMaterialRequest = ({
         </Box>
       ),
       allowOverflow: true,
-      minWidth: '12.5rem',
+      // minWidth: '12.5rem',
     },
     {
       name: 'Qty.',
       sortable: false,
       omit: false,
-      width: '6.25rem',
+      // width: '6.25rem',
 
       cell: (row, index) => (
         <Box>
@@ -294,7 +294,7 @@ const AddItemsMaterialRequest = ({
     {
       name: 'Basic Rate (as per Stock UO)',
       sortable: false,
-      width: '6.25rem',
+      // width: '6.25rem',
       omit: false,
       cell: (row, index) => (
         <Box>

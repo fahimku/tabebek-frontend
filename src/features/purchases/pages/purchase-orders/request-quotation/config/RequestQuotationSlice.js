@@ -52,7 +52,7 @@ const RequestQuotationSlice = createSlice({
       const existingItem = state.suppliersAdded.find((item) => item.id === payload.id);
 
       if (existingItem) {
-        toast.warning('Item already selected. Please select a different item.');
+        toast.warning('Vendor already selected. Please select a different Vendor.');
       } else {
         // Add the new item
         state.suppliersAdded = [...state.suppliersAdded, payload];

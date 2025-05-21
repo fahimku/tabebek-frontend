@@ -132,4 +132,4 @@ const RequestQuotationFilters = ({control}) => {
 
 export default RequestQuotationFilters
 
-const statusList = ["Draft","Approved"]
+const statusList = ["Draft","Pending", "Approved"]
