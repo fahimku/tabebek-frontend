@@ -395,8 +395,6 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       isNew: true,
     });
   };
-
-  console.log(watch(),"watch");
   
   return (
     <>

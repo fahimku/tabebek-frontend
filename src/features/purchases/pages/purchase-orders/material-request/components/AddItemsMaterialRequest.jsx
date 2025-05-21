@@ -64,7 +64,7 @@ const AddItemsMaterialRequest = ({
               getOptionLabel={(option) => option?.name || ''}
               isRequired={false}
               disabled={isViewOnly}
-              isOptionEqualToValue={(option, value) => option.name === value?.name}
+              isOptionEqualToValue={(option, value) => option?.name === value?.name}
               value={`items.${index}.target_warehouse`}
               changehandler={(newValue) => {
                 if (id && !row.newAdded) {
@@ -114,7 +114,7 @@ const AddItemsMaterialRequest = ({
               getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
               isRequired={false}
               disabled={isViewOnly}
-              isOptionEqualToValue={(option, value) => option.name === value?.name}
+              isOptionEqualToValue={(option, value) => option?.name === value?.name}
               value={`items.${index}.item_code`}
               changehandler={(newValue) => {
                 setValue(`items[${index}].rate`, "");
