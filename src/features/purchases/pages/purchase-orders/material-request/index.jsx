@@ -137,7 +137,7 @@ const MaterialRequest = () => {
   useEffect(() => {
     setLoading(true);
     fetchList();
-  }, [page, rowsPerPage]);
+  }, [page]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -236,8 +236,27 @@ const MaterialRequest = () => {
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
-  }, []);
+    // fetchList();
+    const obj = {
+      start_point: page - 1,
+      limit: rowsPerPage,
+      user_id: materialRequestFilters?.user_id || '', // custom date picker
+      transaction_date: materialRequestFilters?.transaction_date || '', // custom date picker
+      required_by: materialRequestFilters?.required_by || '',
+      business_unit_id: materialRequestFilters?.business_unit_id?.id || '', // dropdown loggedin
+      target_warehouse_id: materialRequestFilters?.target_warehouse_id?.id || '', // dropdown
+      status: materialRequestFilters?.status || '',
+      code: materialRequestFilters?.code || '', // input number
+      draft_number: materialRequestFilters?.draft_number || '', // input number
+    };
+    dispatch(GetMaterialRequests(obj))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setLoading(false);
+        }
+      });
+  }, [materialRequestFilters]);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
     page = 0;
