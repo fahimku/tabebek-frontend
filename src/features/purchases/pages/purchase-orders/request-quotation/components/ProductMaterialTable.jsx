@@ -99,7 +99,7 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
                         isTable
                         name={`items[${index}].item_code`}
                         list={productList || []}
-                        getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
+                        getOptionLabel={(option) => option?.product_name ? option?.product_code ? `${option?.product_code} - ${option?.product_name}` : option?.product_name : ""}
                         isOptionEqualToValue={(option, value) => option.product_name === value?.product_name}
                         changehandler={newValue => {
                             setIsDraft(true)

@@ -34,7 +34,6 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
         }
     }, [logedinBusinessunitList])
 
-
     const handleBranchChange = newValue => {
         dispatch(
             handleVendorQoutationFilters({
@@ -107,7 +106,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
 
   return (
       isShowFilters && (<>
-          <Grid item xs={12} sm={6} md={3} lg={2} >
+        <Grid item xs={12} sm={6} md={3} lg={3} >
               <MuiAutoComplete
                 name="business_unit_id"
                 label={t('Business Unit')}
@@ -124,7 +123,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
                 }}
             />
         </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <MuiAutoComplete
                 size="small"
                 name="vendor_id"
@@ -143,32 +142,32 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
                     required:false
                 }}
             />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <CustomDatePicker
                   name="start_date"
                   label={t("Start Date")}
                   selected={filtersVendorQoutation.start_date}
                   onChange={newValue => handleStartDate(newValue)}
               />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <CustomDatePicker
                   name="end_date"
                   label={t("End Date")}
                   selected={filtersVendorQoutation.end_date}
                   onChange={newValue => handleEndDate(newValue)}
               />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <CustomDatePicker
                   name="valid_till"
                   label={t("Valid Till")}
                   selected={filtersVendorQoutation.valid_till}
                   onChange={newValue => handleValidTill(newValue)}
               />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <MuiSelect
                   name="status"
                   label={t('status')}
@@ -181,8 +180,8 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
                       <MenuItem value={item}>{item}</MenuItem>
                   ))}
               </MuiSelect>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3} xl={3}>
               <MuiTextField
                     name="draft_number"
                     label={t("Draft Number")}
@@ -190,7 +189,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
                     changehandler={newValue => handleDraftNumber(newValue)}
                     placeholder="123456"
                 />
-          </Grid>
+        </Grid>
 
           <Grid item xs={12} sm={6} md={3} xl={2}>
               <MuiSubmitBtn variant='outlined' text="Filters"/>

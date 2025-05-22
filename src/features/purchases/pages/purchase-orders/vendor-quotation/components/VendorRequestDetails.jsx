@@ -5,7 +5,7 @@ import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
@@ -18,24 +18,28 @@ import AddProductMaterialRequestQoutation from './AddProductMaterialRequestQouta
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import CalculationItems from './CalculationItems';
-import { ClearItems, handleVendorQoutationActivityLogs } from '../config/VendorQoutationSlice';
+import { ClearItems, handleAddProductVendorQoutation, handleVendorQoutationActivityLogs } from '../config/VendorQoutationSlice';
 import VendorQoutationLogs from './VendorQoutationLogs';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
+import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi.js';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
+import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
+import { fNumber } from 'src/utils/formatNumber';
 
 const VendorRequestDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate()
+  const { id } = useParams();
+
   const { allVendors, productMaterialRequestQoutationVendor, updatedItem, activityLogs } = useSelector(state => state.VendorQoutationSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-
-  const navigate = useNavigate()
+  const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
+  const { productList } = useSelector((state) => state.StockSlice);  
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [isDraft, setIsDraft] = useState(false);
   const [openNewItemModal, setOpenNewItemModal] = useState(false);
-
-  const { id } = useParams();
-
-  const { userData } = useSelector((state) => state.AuthSlice);
-
 
   const { handleSubmit, control, setValue, watch, formState: { errors } } = useForm({
     defaultValues: {
@@ -51,17 +55,30 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       vat_amount: "",
       net_amount: "",
       comment: '',
+      term_conditions: "",
+      items: []
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+      control,
+      name: 'items',
   });
 
   useEffect(() => {
     if (watch("business_unit_id")?.id) {
       const body = { search: '' }
       dispatch(GetAllVendors(body));
+      dispatch(GetWarehouseWithBusinessUnit(watch("business_unit_id")?.id))       
     }
   }, [watch("business_unit_id")])
 
   useEffect(() => {
+    dispatch(GetFilterProduct({ search: '' })).then((res) => {
+      if(res?.payload?.data?.success) {
+        
+      }
+    });
     if (id) {
       dispatch(ViewVendorQoutation(id)).unwrap().then(({ data }) => {
         if (data?.success) {
@@ -75,51 +92,213 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           setValue("net_before_vat", data?.data?.net_before_vat);
           setValue("vat_amount", data?.data?.vat_amount);
           setValue("net_amount", data?.data?.net_amount);
+          setValue("term_conditions", data?.data?.term_conditions || "");
+          data?.data?.items.map((item, index) => {
+              setValue(`items[${index}].id`, item?.id)
+              setValue(`items[${index}].item_id`, item?.id)
+              setValue(`items[${index}].product_id`, item?.product_id);
+              setValue(`items[${index}].product_name`, item?.product_name);
+              setValue(`items[${index}].code`, item?.product_code);
+              setValue(`items[${index}].reference_id`, item?.reference_id);
+              setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
+              setValue(`items[${index}].reference_section`, item?.reference_section);
+              setValue(`items[${index}].price`, item?.price);
+              setValue(`items[${index}].quantity`, item?.stock_quantity);
+              setValue(`items[${index}].gross_amount`, item?.gross_amount);
+              setValue(`items[${index}].discount`, item?.discount);
+              setValue(`items[${index}].discount_amount`, item?.discount_amount);
+              setValue(`items[${index}].vat`, item?.vat);
+              setValue(`items[${index}].discount_type`, item?.discount_type);
+              setValue(`items[${index}].net_before_vat`, item?.net_before_vat);
+              setValue(`items[${index}].vat_amount`, item?.vat_amount);
+              setValue(`items[${index}].tax_id`, item?.tax_id);
+              setValue(`items[${index}].net_amount`, item?.net_amount);
+              setValue(`items[${index}].cost_center_id`, item?.cost_center_id);
+
+              setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information);
+              setValue(`items[${index}].material_request_id`, item?.material_request_id || "");
+              setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id || "")
+              const matchedUOM = item?.unit_types.find(
+                  (unit) => unit?.unit_type_id === item?.unit_of_measure_id
+                );
+                setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
+                setValue(`items[${index}].item_code`, 
+                  {
+                    buying_price: item?.buying_price || "",
+                    id: item?.product_code || "",
+                    product_code: item?.product_code || "",
+                    product_id: item?.product_id || "",
+                    product_name: item?.product_name || "",
+                    unit_type: item?.unit_type || "",
+                    unit_type_id: item?.unit_type_id || "",
+                    unit_types : item?.unit_types || [],
+                  }
+                );
+            })
         }
       })
     }
+   
   }, [])
 
-  const handleAddUpdate = () => {
-    if (productMaterialRequestQoutationVendor?.length === 0) {
-      toast.warning("Please , add some item first");
-      return;
-    }
-    const obj = {
-      id: id || "",
-      create_date: moment(watch("date")).format("DD-MM-YYYY"),
-      create_time: moment(new Date()).format("HH:mm"),
-      valid_till: moment(watch("valid_till")).format("DD-MM-YYYY"),
-      business_unit_id: watch("business_unit_id")?.id,
-      vendor_id: watch("vendor_id")?.id,
-      quantity: watch("quantity"),
-      gross_amount: watch("gross_amount"),
-      discount_amount: watch("discount_amount"),
-      net_before_vat: watch("net_before_vat"),
-      vat_amount: watch("vat_amount"),
-      net_amount: watch("net_amount"),
-      comment: watch("comment"),
-      status: isDraft ? "Draft" : "Approved",
-      ...(id && { activity_log: activityLogs ?? "" }),
-      items: productMaterialRequestQoutationVendor
-    }
-    dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
-      if (data?.success) {
-        dispatch(ClearItems());
-        if (isDraft) {
-          navigate(`/buying/vendor-quotations/${data?.id}`);
-          dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
-            if (data?.success) {
-              setIsDraft(false);
-            }
-          })
-        } else {
-          navigate(`/buying/vendor-quotations-view/${data?.id}`);
-          dispatch(ViewVendorQoutation(data?.id))
-        }
+  useEffect(() => {
+      if (!id && productMaterialRequestQoutationVendor.length > 0) {
+        productMaterialRequestQoutationVendor?.forEach((item) => {
+        append({
+            id: item?.id || "",
+            item_id: item?.id || "",
+            product_id: item?.product_id || "",
+            product_name: item?.product_name || "",
+            code: item?.product_code || "-",
+            reference_id: '',
+            reference_item_id: '',
+            reference_section: item?.material_id ? "Material Request Product" : item?.material_request_id ? "Request For Quotation" : "Product",
+            price: item?.price || "",
+            quantity: item?.stock_quantity || 0,
+            gross_amount: getGrossAmount(item?.price || 0, item?.quantity),
+            discount: item?.discount || 0,
+            discount_amount: item?.discount_amount || 0,
+            vat: item?.tax_information?.precentage || 0,
+            discount_type: item?.discount_type || '%',
+            net_before_vat: fNumber(item?.gross_amount - item?.discount_amount),
+            vat_amount: item?.net_before_vat ? getFixedAmount((item?.net_before_vat * item?.vat) / 100) : "",
+            tax_id: item?.tax_information?.id || "",
+            net_amount: item?.net_before_vat ? fNumber(item?.net_before_vat + item?.vat_amount) : "",
+            cost_center_id: '',
+            material_request_id: item?.material_id || item?.material_request_id || "",
+            material_request_item_id: item?.material_request_item_id || item?.id || "",
+
+            target_warehouse_id: item?.target_warehouse_information || "",
+            unit_of_measure_id: item?.unit_types ? item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id) : "",
+            item_code: {
+              buying_price: item?.buying_price || "",
+              id: item?.product_code || "",
+              product_code: item?.product_code || "",
+              product_id: item?.product_id || "",
+              product_name: item?.product_name || "",
+              unit_type: item?.unit_type || "",
+              unit_type_id: item?.unit_type_id || "",
+              unit_types : item?.unit_types || [],
+            },
+        });
+        });
       }
-    })
+    }, [productMaterialRequestQoutationVendor])
+
+    const handleAddUpdate = () => {
+  const items = watch('items') || [];
+
+  if (items.length === 0) {
+    toast.warning("Please, add some item first");
+    return;
+  }
+
+  const formattedItems = items.map((item) => {
+    const uom = item.unit_of_measure_id;
+    return {
+      id: id && !item.isNew ? item?.id : "",
+      product_id: item?.product_id || item?.item_code?.product_id || "",
+      reference_id: item?.reference_id || "",
+      reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
+      reference_section: item?.reference_section || "Product",
+      unit_of_measure_id: uom?.unit_type_id || "",
+      target_warehouse_id: item?.target_warehouse_id?.id || "",
+      price: Number(item?.price || 0),
+      stock_quantity: Number(item?.quantity || 0),
+      conversion: Number(uom?.number || 1),
+      quantity: Number(item?.quantity || 0) * Number(uom?.number || 1),
+      gross_amount: Number(item?.gross_amount || 0),
+      discount: Number(item?.discount || 0),
+      discount_amount: Number(item?.discount_amount || 0),
+      discount_type: item?.discount_type || "%",
+      net_before_vat: Number(item?.net_before_vat || 0),
+      vat: Number(item?.vat || 0),
+      vat_amount: Number(item?.vat_amount || 0),
+      tax_id: item?.tax_id || "",
+      net_amount: Number(item?.net_amount || 0),
+      cost_center_id: item?.cost_center_id || "",
+    };
+  });
+
+  const obj = {
+    id: id || "",
+    create_date: moment(watch("date")).format("DD-MM-YYYY"),
+    create_time: moment(new Date()).format("HH:mm"),
+    valid_till: moment(watch("valid_till")).format("DD-MM-YYYY"),
+    business_unit_id: watch("business_unit_id")?.id,
+    vendor_id: watch("vendor_id")?.id,
+    quantity: watch("quantity"),
+    gross_amount: watch("gross_amount"),
+    discount_amount: watch("discount_amount"),
+    net_before_vat: watch("net_before_vat"),
+    vat_amount: watch("vat_amount"),
+    net_amount: watch("net_amount"),
+    comment: watch("comment"),
+    term_conditions: watch("term_conditions"),
+    status: isDraft ? "Draft" : "Approved",
+    ...(id && { activity_log: activityLogs ?? "" }),
+    items: formattedItems,
   };
+
+  dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
+    if (data?.success) {
+      dispatch(ClearItems());
+      if (isDraft) {
+        navigate(`/buying/vendor-quotations/${data?.id}`);
+        dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+          if (data?.success) {
+            setIsDraft(false);
+          }
+        });
+      } else {
+        navigate(`/buying/vendor-quotations-view/${data?.id}`);
+        dispatch(ViewVendorQoutation(data?.id));
+      }
+    }
+  });
+};
+
+  // const handleAddUpdate = () => {
+  //   if (watch('items')?.length === 0) {
+  //     toast.warning("Please , add some item first");
+  //     return;
+  //   }
+  //   const obj = {
+  //     id: id || "",
+  //     create_date: moment(watch("date")).format("DD-MM-YYYY"),
+  //     create_time: moment(new Date()).format("HH:mm"),
+  //     valid_till: moment(watch("valid_till")).format("DD-MM-YYYY"),
+  //     business_unit_id: watch("business_unit_id")?.id,
+  //     vendor_id: watch("vendor_id")?.id,
+  //     quantity: watch("quantity"),
+  //     gross_amount: watch("gross_amount"),
+  //     discount_amount: watch("discount_amount"),
+  //     net_before_vat: watch("net_before_vat"),
+  //     vat_amount: watch("vat_amount"),
+  //     net_amount: watch("net_amount"),
+  //     comment: watch("comment"),
+  //     term_conditions: watch("term_conditions"),
+  //     status: isDraft ? "Draft" : "Approved",
+  //     ...(id && { activity_log: activityLogs ?? "" }),
+  //     items: productMaterialRequestQoutationVendor
+  //   }
+  //   dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
+  //     if (data?.success) {
+  //       dispatch(ClearItems());
+  //       if (isDraft) {
+  //         navigate(`/buying/vendor-quotations/${data?.id}`);
+  //         dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+  //           if (data?.success) {
+  //             setIsDraft(false);
+  //           }
+  //         })
+  //       } else {
+  //         navigate(`/buying/vendor-quotations-view/${data?.id}`);
+  //         dispatch(ViewVendorQoutation(data?.id))
+  //       }
+  //     }
+  //   })
+  // };
 
   const handleAddNewItem = () => {
     if (!watch("business_unit_id")) {
@@ -131,6 +310,82 @@ const VendorRequestDetails = ({ isViewOnly }) => {
     }
   }
 
+  const handleAddRow = () => {
+     setIsDraft(true)
+     append({
+      id: Date.now(),
+      item_id: "",
+      product_id: "",
+      product_name: "",
+      code: "",
+      reference_id: '',
+      reference_item_id: '',
+      reference_section: 'Product',
+      unit_of_measure_id: "",
+      target_warehouse_id: '',
+      price: "",
+      quantity: 1,
+      gross_amount: "",
+      discount: 0,
+      discount_amount: 0,
+      vat:  0,
+      discount_type: '%',
+      net_before_vat: "",
+      vat_amount: "",
+      tax_id: "",
+      net_amount: "",
+      cost_center_id: '',
+      isNew: true,
+    });
+    //  dispatch(handleAddProductVendorQoutation({
+    //       check: "ADD_PRODUCT",
+    //       newValue: {
+    //         id: Date.now(),
+    //         item_id: "",
+    //         product_id: "",
+    //         product_name: "",
+    //         code: "",
+    //         reference_id: '',
+    //         reference_item_id: '',
+    //         reference_section: 'Product',
+    //         unit_of_measure_id: "",
+    //         target_warehouse_id: '',
+    //         price: 0,
+    //         quantity: 1,
+    //         gross_amount: "",
+    //         discount: 0,
+    //         discount_amount: 0,
+    //         vat:  0,
+    //         discount_type: '%',
+    //         net_before_vat: "",
+    //         vat_amount: "",
+    //         tax_id: "",
+    //         net_amount: "",
+    //         cost_center_id: '',
+    //         isNew: true,
+    //       }
+    //   }));
+    //  dispatch(handleAddProductVendorQoutation({
+    //       check: "ADD_NEW_PRODUCT",
+    //       newValue: {
+    //         id: Date.now(),
+    //         // product_name: `New Product ${Date.now()}`,
+    //         // product_code: `CODE-${Date.now()}`,
+    //         // unit_type_information: { id: '1' },
+    //         price: 0,
+    //         quantity: 1,
+    //         discount: 0,
+    //         discount_amount: 0,
+    //         discount_type: '%',
+    //         tax_information: "",
+    //         isNew: true,
+    //       }
+    //   }));
+  };
+
+  console.log(watch(),"watch");
+  console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
+  
   return (
     <>
       <Grid
@@ -267,8 +522,29 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
-          <ProductMaterialRequestQoutationTable setIsDraft={setIsDraft} isViewOnly={isViewOnly} />
+          <ProductMaterialRequestQoutationTable 
+            setIsDraft={setIsDraft} 
+            isViewOnly={isViewOnly} 
+            wareHouseBusinessUnit={wareHouseBusinessUnit || []}
+            control={control}
+            productList={productList}
+            tableData={watch('items') || []}
+            remove={remove}
+            setValue={setValue}
+            watch={watch} 
+          />
           {!isViewOnly && <Box sx={{ mt: 2, ml: -1 }} >
+            <MuiSubmitBtn
+              disabled={!watch("business_unit_id")}
+              text="Row"
+              variant="text"
+              type="button"
+              width="7rem"
+              marginLeft={0}
+              height="2.3rem"
+              startIcon={<Add />}
+              onClick={handleAddRow}
+            />
             <MuiSubmitBtn
               text="Item"
               variant="text"
@@ -295,6 +571,17 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>}
         </Grid>
+        <Grid item xs={12}>
+            <TermsAndConditionsDropdown
+              readOnly={isViewOnly}
+              inputValue={watch('term_conditions')}
+              handleChange={(val) => {
+                setValue('term_conditions', val);
+                setIsDraft(true)
+                // dispatch(handleCashInvoiceStatus(true));
+              }}
+            />
+          </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
