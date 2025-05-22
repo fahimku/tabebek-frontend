@@ -51,7 +51,7 @@ const dynamicEnvs = {
   },
 };
 
-const currentHost = 'demo.tabebek.info';
+const currentHost = 'eliteskills.tabebek.com';
 // const currentHost = window.location.hostname;
 
 const defaultEnv = {

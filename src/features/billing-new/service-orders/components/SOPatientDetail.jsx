@@ -22,6 +22,7 @@ import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
 import PatientReferralExpiryModal from './PatientReferralExpiryModal';
 import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
+import { pGenSettingFunc } from '../../../schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -32,6 +33,7 @@ const SOPatientDetail = ({ setValue }) => {
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
   const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
   const { insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
@@ -146,6 +148,8 @@ const SOPatientDetail = ({ setValue }) => {
   };
 
   const handlePatient = (newValue) => {
+    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+    const missing = checks.filter(({ exists }) => !exists).map(({ label }) => label);
     if (!newValue) {
       patientRef.current = '';
       dispatch(
@@ -155,12 +159,13 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    }
-    // else if (!newValue?.phone || !newValue?.id_type || !newValue?.iqama_id_no) {
-    //   setEmptyPatientId(newValue?.id);
-    //   setShow2(true);
-    // }
-    else {
+    } else if (missing?.length > 0) {
+      setEmptyPatientId({
+        pId: newValue?.id,
+        filterReqList: missing,
+      });
+      setShow2(true);
+    } else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleSOPatient({
@@ -449,7 +454,7 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
       </Grid>
-      {/* <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} /> */}
+      {show2 && <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />}
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('by_changing_typ_will_be_remove_below_data')}

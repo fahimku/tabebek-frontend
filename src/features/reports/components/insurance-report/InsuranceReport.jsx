@@ -81,6 +81,7 @@ const tArr1 = [
   'EmergencyDepartmentDisposition',
   'IntendedLengthOfStay',
   'EstimatedLengthOfStay',
+  'SnomedCode',
 ];
 const tArr2 = [
   'Claim_Seq_No',
@@ -209,7 +210,7 @@ const InsuranceReport = () => {
       start_date: getDateFormate(watch('start_date')),
       end_date: getDateFormate(watch('end_date')),
       start_point: 0,
-      limit: totalRows
+      limit: totalRows,
     };
 
     dispatch(GetInsuranceReport(body))
@@ -237,14 +238,14 @@ const InsuranceReport = () => {
         // 3. Assign sequential numbers to sorted groups
         let currentSeq = 1;
         let lastPerforma = null;
-        const finalSortedData = sortedData.map(item => {
+        const finalSortedData = sortedData.map((item) => {
           if (item.performa_number && item.performa_number !== lastPerforma) {
             lastPerforma = item.performa_number;
             currentSeq++;
           }
           return {
             ...item,
-            seq: item.performa_number ? currentSeq - 1 : '' // Start sequence from 1
+            seq: item.performa_number ? currentSeq - 1 : '', // Start sequence from 1
           };
         });
 
@@ -291,7 +292,7 @@ const InsuranceReport = () => {
             fEpisode || '',
             row?.performa_number || '',
             fInvDate || '',
-            row?.practitioners?.map(item => item?.license_no) || '',
+            row?.practitioners?.map((item) => item?.license_no) || '',
             row?.practitioners[0]?.name || '',
             row?.practitioners[0]?.speciality?.name || '',
             row?.chief_complaints[0]?.chief_complaint || '',
@@ -325,14 +326,14 @@ const InsuranceReport = () => {
             row?.medicalHistory?.patient_history || '',
             row?.medicalHistory?.physical_examination || '',
             row?.medicalHistory?.present_illness || '',
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
           ];
         };
 
@@ -371,14 +372,18 @@ const InsuranceReport = () => {
             '',
             '',
             'Service Management',
-            "",
-            "",
+            '',
+            '',
           ];
         };
 
         const processDiagnosisSheet = (row) => [
           row.seq,
-          row?.performa_number || '', row?.global_diagnosis[0]?.icd_code || '', '1', '', ""
+          row?.performa_number || '',
+          row?.global_diagnosis[0]?.icd_code || '',
+          '1',
+          '',
+          '',
         ];
 
         // Generate sorted arrays
@@ -399,7 +404,7 @@ const InsuranceReport = () => {
 
         XLSX.writeFile(wb, 'Insurance-Summary.xlsx');
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Excel Generation Error:', error);
         // Add error handling UI/UX here
       });
@@ -408,7 +413,6 @@ const InsuranceReport = () => {
     body.start_date = 0;
     body.limit = 10;
   };
-
 
   const filters = (
     <Grid
@@ -454,8 +458,8 @@ const InsuranceReport = () => {
         <CustomDatePicker
           name="start_date"
           label={t('Start date')}
-          selected={watch("start_date")}
-          onChange={newValue => setValue("start_date", newValue)}
+          selected={watch('start_date')}
+          onChange={(newValue) => setValue('start_date', newValue)}
           control={control}
           rules={{
             required: false,
@@ -466,8 +470,8 @@ const InsuranceReport = () => {
         <CustomDatePicker
           name="end_date"
           label={t('End Date')}
-          selected={watch("end_date")}
-          onChange={newValue => setValue("end_date", newValue)}
+          selected={watch('end_date')}
+          onChange={(newValue) => setValue('end_date', newValue)}
           control={control}
           rules={{
             required: false,
@@ -475,7 +479,11 @@ const InsuranceReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn marginLeft="0px" text={t('filter')} disabled={!watch("business_unit_id") || !watch("insurance_id")} />
+        <MuiSubmitBtn
+          marginLeft="0px"
+          text={t('filter')}
+          disabled={!watch('business_unit_id') || !watch('insurance_id')}
+        />
       </Grid>
     </Grid>
   );

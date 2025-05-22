@@ -2,6 +2,7 @@ import { Info } from '@mui/icons-material';
 import { Box, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { pGenSettingFunc } from '../../../../schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
 const PatientCompleteProfileRange = ({ row }) => {
   const [completeProfileRange, setCompleteProfileRange] = useState(100);
@@ -9,51 +10,9 @@ const PatientCompleteProfileRange = ({ row }) => {
   const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   // Field mapping configuration
 
-  const fieldConfig = patientRequiredFieldsSett
-    ? {
-        country_id: { key: 'country_id', label: 'Nationality' },
-        language: { key: 'language', label: 'Language' },
-        first_name: { key: 'first_name', label: 'First Name' },
-        middle_name: { key: 'middle_name', label: 'Middle Name' },
-        family_name: { key: 'family_name', label: 'Family Name' },
-        gender: { key: 'gender', label: 'Gender' },
-        salutation: { key: 'salutation', label: 'Title (Salutation)' },
-        date_of_birth: { key: 'date_of_birth', label: 'Date of Birth' },
-        phone_number: { key: 'phone', label: 'Phone Number' },
-        email: { key: 'email', label: 'Email' },
-        marital_status: { key: 'marital_status', label: 'Marital Status' },
-        location: { key: 'location', label: 'Location' },
-        iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
-        bill_type: { key: 'bill_type', label: 'Bill Type' },
-      }
-    : {
-        first_name: { key: 'first_name', label: 'First Name' },
-        iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
-        bill_type: { key: 'bill_type', label: 'Bill Type' },
-      };
-
-  console.log(patientRequiredFieldsSett);
-
   useEffect(() => {
     if (row && patientRequiredFieldsSett) {
-      // Get required fields that are set to true
-      const requiredFields = Object.entries(patientRequiredFieldsSett)
-        .filter(([_, isRequired]) => isRequired)
-        .map(([fieldKey]) => fieldKey);
-
-      // Check each required field's existence in row data
-      const checks = requiredFields
-        .map((fieldKey) => {
-          const config = fieldConfig[fieldKey];
-          if (!config) return null; // Skip undefined configurations
-
-          const value = row[config.key];
-          return {
-            label: config.label,
-            exists: !!value, // Convert to boolean
-          };
-        })
-        .filter(Boolean);
+      const checks = pGenSettingFunc(patientRequiredFieldsSett, row);
 
       // Calculate missing fields
       const missing = checks.filter(({ exists }) => !exists).map(({ label }) => label);
