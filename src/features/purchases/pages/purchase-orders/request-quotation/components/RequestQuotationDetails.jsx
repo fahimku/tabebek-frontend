@@ -180,6 +180,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           })
         }
       })
+      navigate(location.pathname, { replace: true });
     } else {
 
       reset();
@@ -188,38 +189,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
   }, [id]);
 
   useEffect(() => {
-    // productsMaterialAdded?.map((item, index) => {
-    //   // if (item?.type !== "Product") {
-    //   //   setValue(`items[${index}].target_warehouse_id`, item?.type !== "Product" && item?.target_warehouse_information);
-    //   //   setValue(`items[${index}].unit_of_measure_id`, item?.type !== "Product" && item?.unit_of_measure_infromation);
-    //   //   setValue(`items[${index}].required_by`, item?.type !== "Product" && item?.required_by ? item.required_by : "");
-    //   //   setValue(`items[${index}].price`, item?.type !== "Product" && item?.price !== null ? item.price : 0);
-    //   // } else {
-    //     // setValue(`items[${index}].unit_of_measure_id`, item?.unit_of_measure_infromation || item?.unit_type_information || "");
-    //     setValue(`items.[${index}].target_warehouse_id`, item?.target_warehouse_information || "");
-    //     setValue(`items.[${index}].required_by`, item?.required_by || "");
-    //     setValue(`items.[${index}].price`, item?.price|| 0);
-    //     setValue(`items.[${index}].quantity`, item?.stock_quantity|| 0);
-    //     setValue(`items.[${index}].product_id`, item?.product_id || "");
-    //     const matchedUOM = item?.unit_types.find(
-    //         (unit) => unit?.unit_type_id === item?.unit_type_id
-    //       );
-    //       setValue(`items.[${index}].unit_of_measure_id`, matchedUOM);
-    //       setValue(`items.[${index}].item_code`, 
-    //         {
-    //           buying_price: item?.buying_price || "",
-    //           id: item?.product_code || "",
-    //           product_code: item?.product_code || "",
-    //           product_id: item?.product_id || "",
-    //           product_name: item?.product_name || "",
-    //           unit_type: item?.unit_type || "",
-    //           unit_type_id: item?.unit_type_id || "",
-    //           unit_types : item?.unit_types || [],
-    //         }
-    //       );
-    //     // setValue(`items[${index}].product_id`, item?.product_id || '');
-    //   // }
-    // })
     if (!id && productsMaterialAdded.length > 0) {
       productsMaterialAdded?.forEach((item) => {
       append({
@@ -278,7 +247,6 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
   //   }, [fields, watch("items"), watch("required_by"), ])
 
   const handleAddNewItems = () => {
-    // setOpenProductMaterialModal(true);
      setIsDraft(true)
     const requiredBy = watch("required_by");
     // const targetWarehouse = watch("set_target_warehouse");
@@ -335,31 +303,11 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     return false;
   };
 
-  // Check for errors and return if any are found
-  if (checkForErrors()) {
-    return;
-  }
+    // Check for errors and return if any are found
+    if (checkForErrors()) {
+      return;
+    }
 
-    // if (productsMaterialAdded.length === 0) {
-    //   toast.warning("Please , Add  at least one of items")
-    //   return;
-    // }
-
-    // const items = watch("items") || []; // Watch items array
-
-    // const allFieldsFilled = items.every((item, index) => {
-    //   return (
-    //     productsMaterialAdded[index]?.quantity > 0 &&
-    //     item.target_warehouse_id &&
-    //     item.unit_of_measure_id &&
-    //     item.required_by
-    //   );
-    // });
-          
-    // if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
-    //   toast.warn("Please, fill all fields in the items.");
-    //   return;
-    // }
     const obj = {
       id,
       body: {

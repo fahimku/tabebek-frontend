@@ -111,7 +111,7 @@ const AddItemsMaterialRequest = ({
               }}
               name={`items.${index}.item_code`}
               list={productList || []}
-              getOptionLabel={(option) => option?.product_name ? `${option?.product_code} - ${option?.product_name}` : ""}
+              getOptionLabel={(option) => option?.product_name ? option?.product_code ? `${option?.product_code} - ${option?.product_name}` : option?.product_name : ""}
               isRequired={false}
               disabled={isViewOnly}
               isOptionEqualToValue={(option, value) => option.product_name === value?.product_name}
