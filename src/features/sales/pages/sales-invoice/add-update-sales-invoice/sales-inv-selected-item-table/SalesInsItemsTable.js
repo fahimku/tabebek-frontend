@@ -13,7 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 
-const SalesSelectedItemsTable = ({ tableData }) => {
+const SalesInsItemsTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -282,4 +282,4 @@ const SalesSelectedItemsTable = ({ tableData }) => {
   );
 };
 
-export default SalesSelectedItemsTable;
+export default SalesInsItemsTable;

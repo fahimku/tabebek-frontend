@@ -147,3 +147,28 @@ export const DeleteTaxInvoice = createAsyncThunk('salesInvoice/DeleteTaxInvoice'
 
   return result;
 });
+
+export const SalesGlobalServices = createAsyncThunk('salesInvoice/SalesGlobalServices', async (body) => {
+  let result = await apiInstance
+    .post(`global-services`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSalesBranchWarehouse = createAsyncThunk('salesInvoice/GetSalesBranchWarehouse', async (id) => {
+  let result = await AsyncInstance.get(`branch-warehouse/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

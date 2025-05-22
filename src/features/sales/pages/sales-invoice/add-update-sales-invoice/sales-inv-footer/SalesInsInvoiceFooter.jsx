@@ -3,7 +3,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 
-const SalesInvFooter = () => {
+const SalesInsInvoiceFooter = () => {
   const { salesFooterObj } = useSelector((state) => state.SalesInvoiceSlice);
 
   return (
@@ -87,4 +87,4 @@ const SalesInvFooter = () => {
   );
 };
 
-export default SalesInvFooter;
+export default SalesInsInvoiceFooter;
