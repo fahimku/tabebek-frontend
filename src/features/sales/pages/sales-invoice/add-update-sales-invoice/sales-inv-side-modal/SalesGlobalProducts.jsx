@@ -18,7 +18,7 @@ import {
 } from '../../../../../billing-new/service-orders/cash-service-order/config/CashServiceOrderApi';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 
-const SalesGlobalProducts = ({ companyType, patientInfo }) => {
+const SalesGlobalProducts = ({ companyType, patientInfo, customerArr }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch, reset } = useForm({
@@ -86,6 +86,7 @@ const SalesGlobalProducts = ({ companyType, patientInfo }) => {
           dispatch(
             handleSalesInvTableData({
               check: 'salesCalc',
+              customerArr: [customerArr],
               companyType,
               type: patientInfo?.id_type,
             })

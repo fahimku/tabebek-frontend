@@ -1202,7 +1202,7 @@ const CashInvoiceDetails = () => {
           section: state?.inv_section || SOInvData?.section || '',
           invoice_type: invType || '',
           origin_url: `${window.location.origin}/invoice/`,
-          default_warehouse_id: '',
+          default_warehouse_id: watch('default_warehouse_id')?.id,
           service_order_product: itemArr,
           stock_ledger: stockGLObj,
           general_ledger: generalGLObj,

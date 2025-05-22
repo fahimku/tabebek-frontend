@@ -16,8 +16,9 @@ import MuiSelect from 'src/components/form/MuiSelect';
 import { getItemCode } from 'src/utils/formateStrings';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetProductValutionMethod } from '../../../../../billing-new/invoices/cash-invoice/config/CashInvoiceApi';
 
-const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
+const SalesCashItemsTable = ({ tableData, watch }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,6 +28,9 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
   //   const { service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
+  const companyType = watch('customer_id')?.company_type;
+  const patientInfo = watch('patient_id');
+
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
@@ -35,6 +39,7 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
     dispatch(
       handleSalesInvTableData({
         check: 'salesCalc',
+        customerArr: [watch('customer_id')],
         companyType,
         type: patientInfo?.id_type,
       })
@@ -161,7 +166,6 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
 
   const InvWareHouse = ({ row, index }) => {
     const [search, setSearch] = useState('');
-    console.log({ row });
 
     useEffect(() => {
       setSearch(row?.warehouse_id?.code ? `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}` : '');
@@ -216,6 +220,38 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
     );
   };
 
+  const handleQtyBlur = (newValue, row, index) => {
+    if (row?.type === 'Product') {
+      if (!row?.warehouse_id?.warehouse_id) toast.warn("This product don't have warehouse");
+      else if (!row?.valuation_method) toast.warn("This product don't have Valuation method");
+      else {
+        const body = {
+          product_id: row?.product_id || row?.id,
+          warehouse_id: row?.warehouse_id?.warehouse_id,
+          business_unit_id: watch('business_unit_id')?.id || '',
+          valuation_method: row?.valuation_method,
+          quantity: newValue,
+        };
+        dispatch(GetProductValutionMethod(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleSalesInvTableData({
+                  check: 'stockLPrice',
+                  value: data?.data?.price,
+                  index,
+                })
+              );
+            }
+            // else {
+            //   handleQty(row?.warehouse_id?.product_quantity, row, index);
+            // }
+          });
+      }
+    }
+  };
+
   const tableColums = [
     {
       name: 'Code',
@@ -241,7 +277,6 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
       selector: (row) => fNumber(row?.price) || 0,
       cell: (row, index) => {
         var IsDisableUT = viewOnly || row?.type !== 'Product';
-        if (row?.type === 'Product') console.log({ row });
         return (
           <TableInputWrapper isStyle={IsDisableUT}>
             <MuiTextField
@@ -291,6 +326,7 @@ const SalesCashItemsTable = ({ tableData, companyType, patientInfo }) => {
               type="number"
               disabled={false}
               changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
+              handleBlur={(newValue) => handleQtyBlur(newValue, row, index)}
             />
           </TableInputWrapper>
         );
