@@ -214,56 +214,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
     }
   }, [productMaterialRequestQoutationVendor, productList]);
 
-
-  // useEffect(() => {
-  //     if (!id && productMaterialRequestQoutationVendor.length > 0) {
-  //       productMaterialRequestQoutationVendor?.forEach((item) => {
-  //       append({
-  //           id: item?.id || "",
-  //           item_id: item?.id || "",
-  //           product_id: item?.product_id || "",
-  //           product_name: item?.product_name || "",
-  //           code: item?.product_code || "-",
-  //           reference_id: '',
-  //           reference_item_id: '',
-  //           reference_code: item?.reference_code || "",
-  //           reference_section: item?.material_id ? "Material Request Product" : item?.material_request_id ? "Request For Quotation" : "Product",
-  //           price: item?.price || "",
-  //           quantity: item?.stock_quantity || 0,
-  //           gross_amount: getGrossAmount(item?.stock_quantity, item?.price),
-  //           discount: item?.discount || 0,
-  //           discount_amount: item?.discount_amount || 0,
-  //           vat: item?.tax_information?.precentage || 0,
-  //           discount_type: item?.discount_type || '%',
-  //           vat_amount: getFixedAmount((item?.net_before_vat * item?.vat) / 100),
-  //           tax_id: item?.tax_information?.id || "",
-  //           net_amount: getFixedAmount(item?.net_before_vat + item?.vat_amount),
-  //           cost_center_id: '',
-  //           material_request_id: item?.material_id || item?.material_request_id || "",
-  //           material_request_item_id: item?.material_request_item_id || item?.id || "",
-  //           net_before_vat: 
-  //           item.discount_type === "%" ? 
-  //           item?.discount === 0 || item?.discount_amount === 0 ? item?.gross_amount : getFixedAmount(item?.gross_amount - (item?.gross_amount * item?.discount) / 100)
-  //           :
-  //            getFixedAmount(item?.gross_amount - item?.discount_amount),
-
-  //           target_warehouse_id: item?.target_warehouse_information || "",
-  //           unit_of_measure_id: item?.unit_types ? item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id) : "",
-  //           item_code: {
-  //             buying_price: item?.buying_price || "",
-  //             id: item?.product_code || "",
-  //             product_code: item?.product_code || "",
-  //             product_id: item?.product_id || "",
-  //             product_name: item?.product_name || "",
-  //             unit_type: item?.unit_type || "",
-  //             unit_type_id: item?.unit_type_id || "",
-  //             unit_types : item?.unit_types || [],
-  //           },
-  //       });
-  //       });
-  //     }
-  //   }, [productMaterialRequestQoutationVendor])
-
   const handleAddUpdate = () => {
   const items = watch('items') || [];
 
@@ -335,49 +285,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       }
     }
   });
-};
-
-  // const handleAddUpdate = () => {
-  //   if (watch('items')?.length === 0) {
-  //     toast.warning("Please , add some item first");
-  //     return;
-  //   }
-  //   const obj = {
-  //     id: id || "",
-  //     create_date: moment(watch("date")).format("DD-MM-YYYY"),
-  //     create_time: moment(new Date()).format("HH:mm"),
-  //     valid_till: moment(watch("valid_till")).format("DD-MM-YYYY"),
-  //     business_unit_id: watch("business_unit_id")?.id,
-  //     vendor_id: watch("vendor_id")?.id,
-  //     quantity: watch("quantity"),
-  //     gross_amount: watch("gross_amount"),
-  //     discount_amount: watch("discount_amount"),
-  //     net_before_vat: watch("net_before_vat"),
-  //     vat_amount: watch("vat_amount"),
-  //     net_amount: watch("net_amount"),
-  //     comment: watch("comment"),
-  //     term_conditions: watch("term_conditions"),
-  //     status: isDraft ? "Draft" : "Approved",
-  //     ...(id && { activity_log: activityLogs ?? "" }),
-  //     items: productMaterialRequestQoutationVendor
-  //   }
-  //   dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
-  //     if (data?.success) {
-  //       dispatch(ClearItems());
-  //       if (isDraft) {
-  //         navigate(`/buying/vendor-quotations/${data?.id}`);
-  //         dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
-  //           if (data?.success) {
-  //             setIsDraft(false);
-  //           }
-  //         })
-  //       } else {
-  //         navigate(`/buying/vendor-quotations-view/${data?.id}`);
-  //         dispatch(ViewVendorQoutation(data?.id))
-  //       }
-  //     }
-  //   })
-  // };
+  };
 
   const handleAddNewItem = () => {
     if (!watch("business_unit_id")) {
@@ -464,7 +372,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
-  console.log(productList,"productList");
   
   return (
     <>
