@@ -113,8 +113,10 @@ const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
                 list={logedinBusinessunitList}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   disableClearable={true}
-                getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name}
-                value={filtersVendorQoutation?.business_unit_id || logedinBusinessunitList[0]}
+                // getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name}
+                getOptionLabel={(option) => option.name || ""}
+                // value={filtersVendorQoutation?.business_unit_id || logedinBusinessunitList[0]}
+                value={filtersVendorQoutation?.business_unit_id || ""}
                 changehandler={newValue =>handleBranchChange(newValue)}
                 
                 control={control}
@@ -203,5 +205,6 @@ export default VendorQoutationFilters
 
 const statusList = [
     "Draft",
+    "Pending",
     "Approved"
 ]
