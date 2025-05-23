@@ -152,10 +152,11 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             code: item?.product_code || "-",
             reference_id: '',
             reference_item_id: '',
+            reference_code: item?.reference_code || "",
             reference_section: item?.material_id ? "Material Request Product" : item?.material_request_id ? "Request For Quotation" : "Product",
             price: item?.price || "",
             quantity: item?.stock_quantity || 0,
-            gross_amount: getGrossAmount(item?.price || 0, item?.quantity),
+            gross_amount: getGrossAmount(item?.price || 0, item?.stock_quantity),
             discount: item?.discount || 0,
             discount_amount: item?.discount_amount || 0,
             vat: item?.tax_information?.precentage || 0,
@@ -185,7 +186,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       }
     }, [productMaterialRequestQoutationVendor])
 
-    const handleAddUpdate = () => {
+  const handleAddUpdate = () => {
   const items = watch('items') || [];
 
   if (items.length === 0) {

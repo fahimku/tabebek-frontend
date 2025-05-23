@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react';
 import { Delete, Settings } from "@mui/icons-material";
 import { Box, IconButton, MenuItem } from "@mui/material";
 import DataTable from "react-data-table-component"
@@ -20,6 +21,40 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
     // const { productMaterialRequestQoutationVendor } = useSelector(state => state.VendorQoutationSlice);
     const { userData } = useSelector((state) => state.AuthSlice);
     const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
+
+    useEffect(() => {
+        const totals = calculateTotals(watch("items"));
+        console.log(totals,"totals");
+        
+        setValue("discount_amount", totals.discount_amount);
+        setValue("net_amount", totals.net_amount);
+        setValue("net_before_vat", totals.net_before_vat);
+        setValue("quantity", totals.quantity);
+        setValue("vat_amount", totals.vat_amount);
+        setValue("gross_amount", totals.gross_amount);
+    }, [watch("items")]); 
+
+    const calculateTotals = (items) => {
+        return items.reduce(
+            (totals, item) => {
+            totals.discount_amount += parseFloat(item.discount_amount || 0);
+            totals.net_amount += parseFloat(item.net_amount || 0);
+            totals.net_before_vat += parseFloat(item.net_before_vat || 0);
+            totals.quantity += parseFloat(item.quantity || 0);
+            totals.vat_amount += parseFloat(item.vat_amount || 0);
+            totals.gross_amount += parseFloat(item.gross_amount || 0);
+            return totals;
+            },
+            {
+            discount_amount: 0,
+            net_amount: 0,
+            net_before_vat: 0,
+            quantity: 0,
+            vat_amount: 0,
+            gross_amount: 0,
+            }
+        );
+    };
 
     const handleQty = (index, newValue) => {
         // dispatch(handleAddProductVendorQoutation({
@@ -62,28 +97,6 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
         updateItemCalculation({ index, field: "discount_type", value: newValue, watch, setValue, userMaxDisc });
         setIsDraft(true);
     }
-
-    const calculateTotals = (items) => {
-    return items.reduce(
-        (totals, item) => {
-        totals.discount_amount += parseFloat(item.discount_amount || 0);
-        totals.net_amount += parseFloat(item.net_amount || 0);
-        totals.net_before_vat += parseFloat(item.net_before_vat || 0);
-        totals.quantity += parseFloat(item.quantity || 0);
-        totals.vat_amount += parseFloat(item.vat_amount || 0);
-        totals.gross_amount += parseFloat(item.gross_amount || 0);
-        return totals;
-        },
-        {
-        discount_amount: 0,
-        net_amount: 0,
-        net_before_vat: 0,
-        quantity: 0,
-        vat_amount: 0,
-        gross_amount: 0,
-        }
-    );
-    };
 
     const updateItemCalculation = ({ index, field, value, watch, setValue, userMaxDisc }) => {
     const items = [...watch("items")];
@@ -132,33 +145,6 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
         setIsDraft(true);
     }
 
-    // const handleTargetWarehouse = (index, newValue) => {
-    //     console.log(newValue,"newValue");
-    //     if (newValue < 0) return;
-    //     dispatch(handleAddProductVendorQoutation({
-    //         check: "TARGETWAREHOUSE", newValue, index
-    //     }));
-    //     setIsDraft(true);
-    // }
-
-    // const handleItemCode = (index, newValue) => {
-    //     console.log(newValue,"ItemCode");
-    //     if (newValue < 0) return;
-    //     dispatch(handleAddProductVendorQoutation({
-    //         check: "ITEMCODE", newValue, index
-    //     }));
-    //     setIsDraft(true);
-    // }
-
-    // const handleUnitOfMeasureId = (index, newValue) => {
-    //     console.log(newValue,"unit_of_measure_id");
-    //     if (newValue < 0) return;
-    //     dispatch(handleAddProductVendorQoutation({
-    //         check: "UNITOFMEASURE", newValue, index
-    //     }));
-    //     setIsDraft(true);
-    // }
-
     const tableColumns = [
         {
             name: '#',
@@ -171,8 +157,9 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
             name: "Type",
             sortable: false,
             omit: false,
-            width: '8rem',
-            cell: row => row?.reference_section || "-",
+            width: '10rem',
+            allowOverflow: true,
+            cell: row => row?.reference_code ? row?.reference_code + " - " + row?.reference_section : row?.reference_section,
         },
         {
             name: "Target Warehouse",

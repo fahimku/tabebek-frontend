@@ -14,6 +14,7 @@ const AddProductMaterialRequestQoutation = ({open, setOpenNewItemModal , title ,
     const handleChange = (e, newValue) => {
         setValue(newValue);
     }
+    
 
     const tabs = [
         
@@ -25,10 +26,10 @@ const AddProductMaterialRequestQoutation = ({open, setOpenNewItemModal , title ,
             label: t("Request For Qoutation"),
             TabPanel: <AddNewRequestForQoutationTable watch={watch} setIsDraft={setIsDraft} />
         },
-        {
-            label: t("Products"),
-            TabPanel: <AddNewProductTable setIsDraft={setIsDraft} />
-        },
+        // {
+        //     label: t("Products"),
+        //     TabPanel: <AddNewProductTable setIsDraft={setIsDraft} />
+        // },
     ]
 
   return (
