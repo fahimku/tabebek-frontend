@@ -23,9 +23,7 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
     const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
     useEffect(() => {
-        const totals = calculateTotals(watch("items"));
-        console.log(totals,"totals");
-        
+        const totals = calculateTotals(watch("items"));        
         setValue("discount_amount", totals.discount_amount);
         setValue("net_amount", totals.net_amount);
         setValue("net_before_vat", totals.net_before_vat);
@@ -99,51 +97,122 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
     }
 
     const updateItemCalculation = ({ index, field, value, watch, setValue, userMaxDisc }) => {
-    const items = [...watch("items")];
-    const item = items[index];
-    if (!item) return;
+        const items = [...watch("items")];
+        const item = items[index];
+        if (!item) return;
 
-    if (field === "price") {
-        item.price = value;
-    } else if (field === "quantity") {
-        item.quantity = value;
-    } else if (field === "discount") {
-        item.discount = value;
-        item.discount_amount = (item.gross_amount * value) / 100;
-    } else if (field === "discount_amount") {
-        if (value > (userMaxDisc * item.gross_amount) / 100) {
-        toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
-        return;
+        // Update field
+        if (field === "price") {
+            item.price = value || 0;
+        } else if (field === "quantity") {
+            item.quantity = value || 0;
+        } else if (field === "discount") {
+            item.discount = value || 0;
+            item.discount_amount = (item.gross_amount * item.discount) / 100;
+        } else if (field === "discount_amount") {
+            if (value > (userMaxDisc * item.gross_amount) / 100) {
+            toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
+            return;
+            }
+            item.discount_amount = value;
+            item.discount = (+value / +item.gross_amount) * 100;
+        } else if (field === "discount_type") {
+            item.discount_type = value;
         }
-        item.discount_amount = value;
-        item.discount = (+value / +item.gross_amount) * 100;
-    } else if (field === "discount_type") {
-        item.discount_type = value;
-    }
 
-    // Always recalculate
-    item.gross_amount = getGrossAmount(item.quantity || 1, item.price || 0);
+        // Recalculate all derived values
+        item.gross_amount = getGrossAmount(item.quantity || 0, item.price || 0);
 
-    if (item.discount_type === "%") {
-        item.net_before_vat =
-        item.discount === 0 || item.discount_amount === 0
-            ? item.gross_amount
-            : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100);
-    } else {
-        item.net_before_vat = getFixedAmount(item.gross_amount - item.discount_amount);
-    }
+        if (item.discount_type === "%") {
+            item.net_before_vat =
+            item.discount === 0 || item.discount_amount === 0
+                ? item.gross_amount
+                : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100);
+        } else {
+            item.net_before_vat = getFixedAmount(item.gross_amount - item.discount_amount);
+        }
 
-    item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-    item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+        item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
+        item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
 
-    setValue(`items[${index}]`, item);
+        // Force react-hook-form to recognize the array change
+        const updatedItems = [...items];
+        updatedItems[index] = item;
+        setValue("items", updatedItems);
     };
+
+    // const updateItemCalculation = ({ index, field, value, watch, setValue, userMaxDisc }) => {
+    // const items = [...watch("items")];
+    // const item = items[index];
+    // if (!item) return;
+
+    // if (field === "price") {
+    //     item.price = value;
+    // } else if (field === "quantity") {
+    //     item.quantity = value;
+    // } else if (field === "discount") {
+    //     item.discount = value;
+    //     item.discount_amount = (item.gross_amount * value) / 100;
+    // } else if (field === "discount_amount") {
+    //     if (value > (userMaxDisc * item.gross_amount) / 100) {
+    //     toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
+    //     return;
+    //     }
+    //     item.discount_amount = value;
+    //     item.discount = (+value / +item.gross_amount) * 100;
+    // } else if (field === "discount_type") {
+    //     item.discount_type = value;
+    // }
+
+    // // Always recalculate
+    // item.gross_amount = getGrossAmount(item.quantity || 1, item.price || 0);
+
+    // if (item.discount_type === "%") {
+    //     item.net_before_vat =
+    //     item.discount === 0 || item.discount_amount === 0
+    //         ? item.gross_amount
+    //         : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100);
+    // } else {
+    //     item.net_before_vat = getFixedAmount(item.gross_amount - item.discount_amount);
+    // }
+
+    // item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
+    // item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+
+    // // setValue(`items[${index}]`, item);
+    // const updatedItems = [...watch("items")];
+    // updatedItems[index] = item;
+    // setValue("items", updatedItems);
+    // };
 
     const removeItem = (row, index) => {
         // dispatch(RemoveItems(row?.item_id));
         remove(index)
         setIsDraft(true);
     }
+
+    const resetSingleItemFields = (index, watch, setValue) => {
+        const items = [...watch("items")];
+
+        const item = items[index];
+        if (!item) return;
+
+        item.price = 0;
+        item.quantity = 1;
+        item.gross_amount = 0;
+        item.discount = 0;
+        item.discount_amount = 0;
+        item.vat = 0;
+        item.vat_amount = 0;
+        item.net_before_vat = 0;
+        item.net_amount = 0;
+        item.tax_id = "";
+        item.unit_of_measure_id = null;
+
+        items[index] = item;
+
+        setValue("items", items);
+    };
 
     const tableColumns = [
         {
@@ -220,24 +289,49 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
                         getOptionLabel={(option) => option?.product_name ? option?.product_code ? `${option?.product_code} - ${option?.product_name}` : option?.product_name : ""}
                         isOptionEqualToValue={(option, value) => option.product_name === value?.product_name}
                         // changehandler={(newValue) => handleItemCode(index, newValue)}
+                        // changehandler={newValue => {
+                        //     setIsDraft(true)
+                        //     setValue(`items[${index}].price`, 0);
+                        //     setValue(`items[${index}].unit_of_measure_id`, null);
+                        //     setValue(`items[${index}].tax_id`, newValue?.tax_information?.id) || "";
+                        //     setValue(`items[${index}].vat`, newValue?.tax_information?.precentage || "");
+                        //     if (id) {
+                        //         // dispatch(
+                        //         //     handleRequestQuotationActivityLogs({
+                        //         //         check: "addUpdate",
+                        //         //         id: `Target Warehouse`,
+                        //         //         newLog: newValue?.name,
+                        //         //         updatedBy: userData?.name,
+                        //         //         prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
+                        //         //         singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
+                        //         //     })
+                        //         // )
+                        //     }
+                        // }}
                         changehandler={newValue => {
-                            setIsDraft(true)
-                            setValue(`items[${index}].price`, 0);
+                        setIsDraft(true);
+
+                        if (!newValue) {
+                            // If item_code is removed, reset all calculation-related fields
+                            setValue(`items[${index}].price`, "");
                             setValue(`items[${index}].unit_of_measure_id`, null);
-                            setValue(`items[${index}].tax_id`, newValue?.tax_information?.id) || "";
-                            setValue(`items[${index}].vat`, newValue?.tax_information?.precentage || "");
-                            if (id) {
-                                // dispatch(
-                                //     handleRequestQuotationActivityLogs({
-                                //         check: "addUpdate",
-                                //         id: `Target Warehouse`,
-                                //         newLog: newValue?.name,
-                                //         updatedBy: userData?.name,
-                                //         prevValue: singleRequestQuotation?.items?.[index]?.target_warehouse_information ??
-                                //         singleRequestQuotation?.[index]?.target_warehouse_information ?? "-",
-                                //     })
-                                // )
-                            }
+                            setValue(`items[${index}].tax_id`, "");
+                            setValue(`items[${index}].vat`, 0);
+                            setValue(`items[${index}].gross_amount`, 0);
+                            setValue(`items[${index}].discount`, 0);
+                            setValue(`items[${index}].discount_amount`, 0);
+                            setValue(`items[${index}].net_before_vat`, 0);
+                            setValue(`items[${index}].vat_amount`, 0);
+                            setValue(`items[${index}].net_amount`, 0);
+                            resetSingleItemFields(index, watch, setValue);
+                            return;
+                        }
+
+                        // If a new item_code is selected, reset UOM and VAT but keep structure
+                        setValue(`items[${index}].price`, 0);
+                        setValue(`items[${index}].unit_of_measure_id`, null);
+                        setValue(`items[${index}].tax_id`, newValue?.tax_information?.id || "");
+                        setValue(`items[${index}].vat`, newValue?.tax_information?.precentage || "");
                         }}
 
                         sx={{
@@ -271,6 +365,7 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
                         changehandler={newValue => {
                             setIsDraft(true);
                             setValue(`items[${index}].price`, newValue?.price ? `${newValue?.price}` : "");
+                            updateItemCalculation({ index, field: "price", value: newValue?.price || 0, watch, setValue, userMaxDisc });
                             
                         }}
 
