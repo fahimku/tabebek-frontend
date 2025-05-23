@@ -285,7 +285,7 @@ const VendorQuotation = () => {
               );
             });
   }
-  
+
   return (
     <>
       <TitleWrapper>
