@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import SalesInsItemsTable from '../sales-inv-selected-item-table/SalesInsItemsTable';
 import { getDiscountPercent, getToday } from 'src/constants/helper';
 import moment from 'moment';
-import { forwardRef } from 'react';
+import { forwardRef, useImperativeHandle } from 'react';
 
 const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
   const { selectedInvsList, salesFooterObj, saleInvIds } = useSelector((state) => state.SalesInvoiceSlice);
@@ -69,21 +69,23 @@ const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
       paid_status: 'Unpaid',
     };
     const body = {
-      id,
-      obj: {
-        invoice_date: watch('invoice_date') ? moment(watch('invoice_date')).format('DD-MM-YYYY') : getToday(),
-        invoice_time: watch('invoice_time'),
-        business_unit_id: watch('business_unit_id')?.id,
-        invoice_type: 'Insurance',
-        invoice_ids: saleInvIds,
-        comment: watch('comment') || '',
-        supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
-        supply_time: moment().format('h:mm'),
-        activity_log: '',
-        invoice_service: invArr,
-        invoice_information: insObj,
-        customer_id: watch('customer_id')?.customer_id,
-      },
+      invoice_date: watch('invoice_date') ? moment(watch('invoice_date')).format('DD-MM-YYYY') : getToday(),
+      invoice_time: watch('invoice_time'),
+      business_unit_id: watch('business_unit_id')?.id,
+      invoice_type: 'Insurance',
+      invoice_ids: saleInvIds,
+      comment: watch('comment') || '',
+      supply_date: watch('supply_date') ? moment(watch('supply_date')).format('DD-MM-YYYY') : getToday(),
+      supply_time: moment().format('h:mm'),
+      activity_log: '',
+      patient_id: '',
+      term_conditions: watch('term_conditions') || '',
+      invoice_service: invArr,
+      invoice_product: [],
+      invoice_information: insObj,
+      customer_id: watch('customer_id')?.customer_id,
+      stock_ledger: null,
+      general_ledger: null,
     };
     return body;
   };

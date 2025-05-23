@@ -13,12 +13,13 @@ import {
   ApproveTaxInvoice,
   DraftTaxInvoice,
   GetBuUsers,
+  GetSalesBranchWarehouse,
   UpdateTaxInvoice,
   ViewApprovedTaxInvoice,
   ViewTaxInvoice,
 } from '../../config/SalesInvoiceApi';
 import { LoadingButton } from '@mui/lab';
-import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
+import { handleInvSaleGE, handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 import SaleinvActivityLogs from '../SaleinvActivityLogs';
 import SalesBranchDetails from '../SalesBranchDetails';
 import SalesCustomerDetails from '../SalesCustomerDetails';
@@ -28,6 +29,9 @@ import SalesInsInvoiceFooter from '../sales-inv-footer/SalesInsInvoiceFooter';
 import SalesCashInvoiceFooter from '../sales-inv-footer/SalesCashInvoiceFooter';
 import SalesInvSideModal from '../sales-inv-side-modal';
 import { toast } from 'react-toastify';
+import SaleInvGeneralEntryCollapse from './sale-inv-general-entry/SaleInvGeneralEntryCollapse';
+import { prepareDataWithGroupTitlesAndSummary } from 'src/features/billing-new/payments/service-order-payment';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 
 const SalesInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -47,10 +51,12 @@ const SalesInvoiceDetails = () => {
       business_unit_id: '',
       customer_id: '',
       patient_id: '',
+      default_warehouse_id: '',
       show_time_date: false,
       invoice_time: currentTime(),
       invoice_date: getToday(),
       comment: '',
+      term_conditions: '',
       supply_date: getToday(),
     },
   });
@@ -63,92 +69,221 @@ const SalesInvoiceDetails = () => {
 
   const [open, setOpen] = useState(false);
 
-  const handleDraftViewProformaInv = (pId) => {
+  const handleCashDraftData = (viewObj) => {
+    dispatch(GetBuUsers(viewObj?.business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const findOne = data?.data?.find((i) => i?.customer_id == viewObj?.cusotmers[0]?.customer_id);
+          setValue('customer_id', findOne);
+          setValue('patient_id', viewObj?.patient_information);
+        }
+      });
+    // var geList = [];
+    // viewObj?.general_ledger?.ledger?.forEach((pItem) => {
+    //   var viewObj = {
+    //     ...pItem,
+    //     account_id: pItem?.account_information || null,
+    //   };
+    //   geList.push(viewObj);
+    // });
+    // dispatch(
+    //   handleInvSaleGE({
+    //     check: 'list',
+    //     newValue: geList,
+    //   })
+    // );
+    if (viewObj?.business_unit_information?.id) {
+      dispatch(GetSalesBranchWarehouse(viewObj?.business_unit_information?.id));
+    }
+    dispatch(
+      handleSalesInvTableData({
+        check: 'salesCalc',
+        companyType: 'Cash',
+        customerArr: [viewObj?.cusotmers[0]],
+        isDraftUpdate: true,
+        type: viewObj?.patient_information?.id_type,
+      })
+    );
+  };
+
+  const handleInsDraftData = (viewObj) => {
+    dispatch(GetBuUsers(viewObj?.business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
+          setValue('customer_id', findOne);
+        }
+      });
+    var newObj = {
+      gross_amount: viewObj?.gross_amount,
+      discount_amount: viewObj?.discount_amount,
+      net_before_vat: viewObj?.net_before_vat,
+      tax: viewObj?.tax,
+      co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+      vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+      vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+      insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+      vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+      vat_exemption_insurance_credit_receivable:
+        viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+      supply_date: viewObj?.create_date,
+      net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+      net_amount: viewObj?.performa_invoice_information?.net_amount,
+    };
+    dispatch(
+      handleSalesInvTableData({
+        check: 'list',
+        newList: viewObj?.services,
+        newObj,
+      })
+    );
+  };
+
+  const handleDraftViewSalesInv = (pId) => {
     dispatch(ViewTaxInvoice(pId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const viewObj = data?.data;
           dispatch(GetReportBUApi(viewObj?.business_unit_id));
+          var cdate = viewObj?.create_date?.split(' ')[0];
+          var ctime = viewObj?.create_date?.split(' ')[1];
+          setValue('invoice_date', new Date(cdate) || getToday());
+          setValue('invoice_time', ctime || currentTime());
           setValue('business_unit_id', viewObj?.business_unit_information);
           setValue('supply_date', viewObj?.month_supply_date);
-          setValue('invoice_date', viewObj?.create_date);
-          dispatch(GetBuUsers(viewObj?.business_unit_id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
-                setValue('customer_id', findOne);
-              }
-            });
-          var newObj = {
-            gross_amount: viewObj?.gross_amount,
-            discount_amount: viewObj?.discount_amount,
-            net_before_vat: viewObj?.net_before_vat,
-            tax: viewObj?.tax,
-            co_insurance: viewObj?.performa_invoice_information?.co_insurance,
-            vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
-            vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
-            insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
-            vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
-            vat_exemption_insurance_credit_receivable:
-              viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
-            supply_date: viewObj?.create_date,
-            net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
-            net_amount: viewObj?.performa_invoice_information?.net_amount,
-          };
-          dispatch(
-            handleSalesInvTableData({
-              check: 'list',
-              newList: viewObj?.services,
-              newObj,
-            })
-          );
+          setValue('term_conditions', viewObj?.term_conditions);
+          if (viewObj?.invoice_type === 'Cash') {
+            handleCashDraftData(viewObj);
+          } else if (viewObj?.invoice_type === 'Insurance') {
+            handleInsDraftData(viewObj);
+          }
         }
       });
   };
 
-  const handleApproveViewProformaInv = (pId) => {
+  const handleCashApproveData = (viewObj) => {
+    const cuObj = viewObj?.cusotmers?.length > 0 ? viewObj?.cusotmers[0] : null;
+    setValue('customer_id', {
+      ...cuObj,
+      company_type: 'Cash',
+    });
+    setValue('patient_id', viewObj?.patient_information);
+
+    var fObj = {
+      gross_amount: viewObj?.gross_amount,
+      discount_amount: viewObj?.discount_amount,
+      before_vat: viewObj?.net_before_vat,
+      vat: viewObj?.tax,
+      // cash_invoice_information
+      citizen_vat_exemption: viewObj?.cash_invoice_information?.citizen_vat_exemption,
+      net_amount: viewObj?.cash_invoice_information?.net_amount,
+      co_insurance_with_vat: viewObj?.cash_invoice_information?.net_amount,
+      co_insurance: viewObj?.cash_invoice_information?.co_insurance,
+      vat_on_co_insurance: viewObj?.cash_invoice_information?.vat_on_co_insurance,
+      // credit invoice info
+      insurance_credit_receivable: 0,
+      vat_on_insurance_credit_receivable: 0,
+      citizen_vat_exemption_insurance_credit_receivable: 0,
+      net_insurance_credit_receivable: 0,
+    };
+    var combineArr = [...viewObj?.services, ...viewObj?.products];
+    var newArr = [];
+    combineArr?.map((item) => {
+      newArr.push({
+        ...item,
+        type: item?.warehouse_information?.id ? 'Product' : 'Service',
+        warehouse_id: item?.warehouse_information,
+        tax: item?.vat,
+        vat: item?.vat_amount,
+      });
+    });
+    const lgArr = prepareDataWithGroupTitlesAndSummary(viewObj?.general_ledger);
+
+    dispatch(
+      handleSalesInvTableData({
+        check: 'list',
+        newList: newArr,
+        newObj: fObj,
+        ledgerList: lgArr,
+      })
+    );
+  };
+
+  const handleInsApproveData = (viewObj) => {
+    dispatch(GetBuUsers(viewObj?.business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
+          setValue('customer_id', findOne);
+        }
+      });
+    var newObj = {
+      gross_amount: viewObj?.gross_amount,
+      discount_amount: viewObj?.discount_amount,
+      net_before_vat: viewObj?.net_before_vat,
+      tax: viewObj?.tax,
+      co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+      vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+      vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+      insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+      vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+      vat_exemption_insurance_credit_receivable:
+        viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+      net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+      net_amount: viewObj?.performa_invoice_information?.net_amount,
+    };
+    var arr = [];
+    viewObj?.services?.map((i) => {
+      var voci = (i?.vat / 100) * i?.deductible_co_insurance_amount;
+      var voicr = (i?.vat / 100) * i?.deductible_credit_insurance_amount;
+      var nicr = i?.deductible_credit_insurance_amount + voicr - i?.ins_credit_vat_exempt;
+      arr.push({
+        ...i,
+        id: i?.id,
+        english_description: i?.service_description_english,
+        tax: i?.vat_amount,
+        co_insurance: i?.deductible_co_insurance_amount,
+        vat_on_co_insurance: voci,
+        vat_exemption_co_insurance: i?.vat_exemption,
+        insurance_credit_receivable: i?.deductible_credit_insurance_amount,
+        vat_on_insurance_credit_receivable: voicr,
+        vat_exemption_insurance_credit_receivable: i?.ins_credit_vat_exempt,
+        net_insurance_credit_receivable: nicr,
+      });
+    });
+    dispatch(
+      handleSalesInvTableData({
+        check: 'list',
+        newList: arr,
+        newObj,
+        ledgerList: [],
+      })
+    );
+  };
+
+  const handleApproveViewSalesInv = (pId) => {
     dispatch(ViewApprovedTaxInvoice(pId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const viewObj = data?.data;
-          dispatch(GetReportBUApi(viewObj?.business_unit_id));
-          setValue('business_unit_id', viewObj?.business_unit_information);
-          setValue('invoice_date', viewObj?.approved_date);
+          const buInfo = JSON.parse(viewObj?.invoice_information?.business_unit_info || null);
+          var cdate = viewObj?.create_date?.split(' ')[0];
+          var ctime = viewObj?.create_date?.split(' ')[1];
+          setValue('invoice_date', new Date(cdate) || getToday());
+          setValue('invoice_time', ctime || currentTime());
+          setValue('business_unit_id', buInfo);
           setValue('supply_date', viewObj?.month_supply_date);
-          console.log({ viewObj });
-          dispatch(GetBuUsers(viewObj?.business_unit_id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
-                setValue('customer_id', findOne);
-              }
-            });
-          var newObj = {
-            gross_amount: viewObj?.gross_amount,
-            discount_amount: viewObj?.discount_amount,
-            net_before_vat: viewObj?.net_before_vat,
-            tax: viewObj?.tax,
-            co_insurance: viewObj?.performa_invoice_information?.co_insurance,
-            vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
-            vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
-            insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
-            vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
-            vat_exemption_insurance_credit_receivable:
-              viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
-            net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
-            net_amount: viewObj?.performa_invoice_information?.net_amount,
-          };
-          dispatch(
-            handleSalesInvTableData({
-              check: 'list',
-              newList: viewObj?.services,
-              newObj,
-            })
-          );
+          setValue('term_conditions', viewObj?.term_conditions);
+          if (viewObj?.invoice_type === 'Cash') {
+            handleCashApproveData(viewObj);
+          } else if (viewObj?.invoice_type === 'Insurance') {
+            handleInsApproveData(viewObj);
+          }
         }
       });
   };
@@ -156,9 +291,9 @@ const SalesInvoiceDetails = () => {
   useEffect(() => {
     if (id) {
       if (viewOnly) {
-        handleApproveViewProformaInv(id);
+        handleApproveViewSalesInv(id);
       } else {
-        handleDraftViewProformaInv(id);
+        handleDraftViewSalesInv(id);
       }
     } else {
       if (userData?.id) {
@@ -179,12 +314,19 @@ const SalesInvoiceDetails = () => {
   }, []);
 
   const handleAddupdateSaleInv = (type) => {
-    const body = childRef.current?.getData();
-    console.log(body);
-    return;
+    const obj = childRef.current?.getData();
+    // console.log({ obj });
+    // return;
     if (id) {
       if (type === 'Approved') {
-        body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
+        const body = {
+          id,
+          obj: {
+            ...obj,
+            performa_invoice_id: taxInvObj?.performa_invoice_information?.id,
+            type,
+          },
+        };
         dispatch(ApproveTaxInvoice(body))
           .unwrap()
           .then(({ data }) => {
@@ -195,7 +337,7 @@ const SalesInvoiceDetails = () => {
                   check: 'reset',
                 })
               );
-              handleApproveViewProformaInv(data?.data?.id);
+              handleApproveViewSalesInv(data?.data?.id);
               navigate(`/sales/sales-invoices/${data?.data?.id}`, {
                 state: {
                   isView: true,
@@ -205,7 +347,13 @@ const SalesInvoiceDetails = () => {
           });
       }
       if (type === 'Draft') {
-        body.obj.performa_invoice_id = taxInvObj?.performa_invoice_information?.id;
+        const body = {
+          id,
+          obj: {
+            ...obj,
+            performa_invoice_id: taxInvObj?.performa_invoice_information?.id,
+          },
+        };
         dispatch(UpdateTaxInvoice(body))
           .unwrap()
           .then(({ data }) => {
@@ -216,16 +364,15 @@ const SalesInvoiceDetails = () => {
                   check: 'reset',
                 })
               );
-              handleDraftViewProformaInv(data?.data?.id);
+              handleDraftViewSalesInv(data?.data?.id);
               navigate(`/sales/sales-invoices/${data?.data?.id}`);
               dispatch(handleSaleInvStatus(false));
             }
           });
       }
     } else {
-      console.log({ body });
       // return;
-      dispatch(DraftTaxInvoice(body.obj))
+      dispatch(DraftTaxInvoice(obj))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -235,7 +382,7 @@ const SalesInvoiceDetails = () => {
                 check: 'reset',
               })
             );
-            handleDraftViewProformaInv(data?.data?.id);
+            handleDraftViewSalesInv(data?.data?.id);
             navigate(`/sales/sales-invoices/${data?.data?.id}`);
             dispatch(handleSaleInvStatus(false));
           }
@@ -309,6 +456,21 @@ const SalesInvoiceDetails = () => {
             )}
           </Grid>
         )}
+        {(!watch('customer_id') || watch('customer_id')?.company_type === 'Cash') && (
+          <Grid item xs={12}>
+            <SaleInvGeneralEntryCollapse />
+          </Grid>
+        )}
+        <Grid item xs={12}>
+          <TermsAndConditionsDropdown
+            readOnly={viewOnly}
+            inputValue={watch('term_conditions')}
+            handleChange={(val) => {
+              setValue('term_conditions', val);
+              // dispatch(handleCashInvoiceStatus(true));
+            }}
+          />
+        </Grid>
         <Grid item xs={12}>
           <SaleinvActivityLogs control={control} viewOnly={viewOnly} />
         </Grid>

@@ -14,7 +14,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { SalesGlobalServices } from '../../config/SalesInvoiceApi';
 import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 
-const SalesGobalServices = ({ companyType, patientInfo }) => {
+const SalesGobalServices = ({ companyType, patientInfo, customerArr }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -74,6 +74,7 @@ const SalesGobalServices = ({ companyType, patientInfo }) => {
     dispatch(
       handleSalesInvTableData({
         check: 'salesCalc',
+        customerArr: [customerArr],
         companyType,
         type: patientInfo?.id_type,
       })

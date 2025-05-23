@@ -20,12 +20,16 @@ const SalesInvSideModal = ({ open, close, watch }) => {
   const tabs = [
     {
       label: t('services'),
-      TabPanel: <SalesGobalServices companyType={companyType} patientInfo={patientInfo} />,
+      TabPanel: (
+        <SalesGobalServices companyType={companyType} patientInfo={patientInfo} customerArr={watch('customer_id')} />
+      ),
       isShow: companyType === 'Cash',
     },
     {
       label: t('Items'),
-      TabPanel: <SalesGlobalProducts companyType={companyType} patientInfo={patientInfo} />,
+      TabPanel: (
+        <SalesGlobalProducts companyType={companyType} patientInfo={patientInfo} customerArr={watch('customer_id')} />
+      ),
       isShow: companyType === 'Cash',
     },
     {

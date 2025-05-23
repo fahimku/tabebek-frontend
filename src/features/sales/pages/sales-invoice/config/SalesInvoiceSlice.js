@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashSalesItemsCalc } from '../utills';
+import { cashInvGE, handleProductGL } from 'src/features/billing-new/invoices/cash-invoice/utils';
 
 const SalesInvoiceSlice = createSlice({
   name: 'salesInvoice',
@@ -47,6 +48,7 @@ const SalesInvoiceSlice = createSlice({
     taxInvObj: null,
     globalSalesServices: [],
     salesWarehousList: [],
+    invSaleLedger: [],
   },
   reducers: {
     handleInvFilters: (state, { payload }) => {
@@ -87,6 +89,14 @@ const SalesInvoiceSlice = createSlice({
       });
       state.pendingInvoiceList = arr;
     },
+    handleInvSaleGE: (state, { payload }) => {
+      if (payload?.check === 'Acc') {
+        var arr = [...state.invSaleLedger];
+        arr[payload?.index].account_id = payload?.newValue;
+      } else if (payload?.check === 'list') {
+        state.invSaleLedger = payload?.newValue;
+      }
+    },
     handleSalesInvTableData: (state, { payload }) => {
       if (payload.check === 'add') {
         state.selectedInvsList = [...state.selectedInvsList, payload.newobj];
@@ -107,13 +117,15 @@ const SalesInvoiceSlice = createSlice({
       } else if (payload?.check === 'add_product') {
         var arr = [...state.selectedInvsList];
         var findOne = payload?.newobj?.unit_types?.find((j) => j?.unit_type === payload?.newobj?.unit_type);
+        var whouse = payload?.newobj?.product_warehouse?.length > 0 ? payload?.newobj?.product_warehouse[0] : null;
         arr.push({
           ...payload?.newobj,
           quantity: 1,
           actual_quantity: 1,
           unit_type: findOne,
           price: findOne?.price,
-          warehouse_id: null,
+          warehouse_id: whouse,
+          stock_ledger_price: whouse?.valuation_price || 0,
           discount_type: payload?.newobj?.discount_type || '%',
           type: 'Product',
         });
@@ -147,15 +159,22 @@ const SalesInvoiceSlice = createSlice({
           }
         });
         state.selectedInvsList = arr;
+      } else if (payload?.check === 'stockLPrice') {
+        var arr = [...(state?.selectedInvsList || [])];
+        arr[payload?.index].stock_ledger_price = payload?.value;
+        state.selectedInvsList = arr;
       } else if (payload.check === 'salesCalc') {
         var arr = [...state?.selectedInvsList];
         if (payload.companyType === 'Cash') {
           const { newArr, footerObj } = cashSalesItemsCalc(arr, payload?.type);
           state.selectedInvsList = newArr;
           state.salesFooterObj = footerObj;
-          // const { glList } = handleProductGL(newArr);
-          // const { ledgerEntries } = cashInvGE(state.SOInvData?.cusotmers, footerObj);
-          // state.invLedger = [...glList, ...ledgerEntries];
+          // if (payload?.isDraftUpdate) {
+          // } else {
+          const { glList } = handleProductGL(newArr);
+          const { ledgerEntries } = cashInvGE(payload?.customerArr, footerObj);
+          state.invSaleLedger = [...glList, ...ledgerEntries];
+          // }
         }
       } else if (payload.check === 'proformaItem') {
         var invObj = {
@@ -321,27 +340,9 @@ const SalesInvoiceSlice = createSlice({
         var newArr = state.selectedInvsList?.filter((_, index) => index !== payload?.index);
         state.selectedInvsList = newArr;
       } else if (payload.check === 'list') {
-        var arr = [];
-        payload?.newList?.map((i) => {
-          var voci = (i?.vat / 100) * i?.deductible_co_insurance_amount;
-          var voicr = (i?.vat / 100) * i?.deductible_credit_insurance_amount;
-          var nicr = i?.deductible_credit_insurance_amount + voicr - i?.ins_credit_vat_exempt;
-          arr.push({
-            ...i,
-            id: i?.id,
-            english_description: i?.service_description_english,
-            tax: i?.vat_amount,
-            co_insurance: i?.deductible_co_insurance_amount,
-            vat_on_co_insurance: voci,
-            vat_exemption_co_insurance: i?.vat_exemption,
-            insurance_credit_receivable: i?.deductible_credit_insurance_amount,
-            vat_on_insurance_credit_receivable: voicr,
-            vat_exemption_insurance_credit_receivable: i?.ins_credit_vat_exempt,
-            net_insurance_credit_receivable: nicr,
-          });
-        });
-        state.selectedInvsList = arr;
+        state.selectedInvsList = payload?.newList;
         state.salesFooterObj = payload?.newObj;
+        state.invSaleLedger = payload?.ledgerList || [];
       } else if (payload.check === 'reset') {
         state.selectedInvsList = [];
         state.salesFooterObj = {
@@ -385,6 +386,37 @@ const SalesInvoiceSlice = createSlice({
       if (status === 200) {
         state.taxInvObj = data?.data;
         state.saleInvIds = data?.data?.invoice_ids;
+        var productArr = [];
+        var serviceArr = [];
+        if (data?.data?.product?.length > 0) {
+          data?.data?.product?.forEach((i) => {
+            var whouse =
+              i?.product_warehouse?.length > 0
+                ? i?.product_warehouse?.find((j) => j?.warehouse_id === i?.warehouse_id)
+                : null;
+            productArr.push({
+              ...i,
+              unit_type: i?.unit_types?.find((j) => j?.unit_type_id === i?.unit_type_id),
+              warehouse_id: whouse,
+              stock_ledger_price: whouse?.valuation_price || 0,
+              tax: i?.vat,
+              vat: i?.vat_amount,
+            });
+          });
+        }
+        if (data?.data?.services?.length > 0) {
+          data?.data?.services?.forEach((i) => {
+            serviceArr.push({
+              ...i,
+              tax: i?.vat,
+              vat: i?.vat_amount,
+              code: i?.service_code,
+              english_description: i?.service_description_english || '',
+              type: 'Service',
+            });
+          });
+        }
+        state.selectedInvsList = [...serviceArr, ...productArr];
       }
     },
     ['salesInvoice/UpdateTaxInvoice/fulfilled']: (_, { payload: { data, status } }) => {
@@ -426,6 +458,7 @@ export const {
   handleInvActivityLogs,
   handleSaleInvStatus,
   handleAllCheckBox,
+  handleInvSaleGE,
   handleSalesInvTableData,
 } = SalesInvoiceSlice.actions;
 

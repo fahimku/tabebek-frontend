@@ -144,10 +144,9 @@ export const handleProductGL = (newArr) => {
   return { glList };
 };
 
-export const cashInvGE = (customersArr, invFooterObj, list) => {
+export const cashInvGE = (customersArr, invFooterObj) => {
   var ledgerEntries = [];
   var netBalance = 0;
-  list?.forEach((item) => {});
 
   const pushEntry = (entry, debit = 0, credit = 0, CID) => {
     const obj = {

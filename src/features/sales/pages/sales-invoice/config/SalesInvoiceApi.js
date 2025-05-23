@@ -124,7 +124,7 @@ export const ApproveTaxInvoice = createAsyncThunk('salesInvoice/ApproveTaxInvoic
 
 export const ViewApprovedTaxInvoice = createAsyncThunk('salesInvoice/ViewApprovedTaxInvoice', async (id) => {
   let result = await apiInstance
-    .get(`view-approve-tax-invoice/${id}`)
+    .get(`view-invoice/${id}`) //view-approve-tax-invoice
     .then((response) => {
       return response;
     })
