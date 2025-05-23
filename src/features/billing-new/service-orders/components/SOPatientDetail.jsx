@@ -148,8 +148,8 @@ const SOPatientDetail = ({ setValue }) => {
   };
 
   const handlePatient = (newValue) => {
-    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
-    const missing = checks.filter(({ exists }) => !exists).map(({ label }) => label);
+    // const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+    // const missing = checks.filter(({ exists }) => !exists).map(({ label }) => label);
     if (!newValue) {
       patientRef.current = '';
       dispatch(
@@ -159,13 +159,15 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    } else if (missing?.length > 0) {
-      setEmptyPatientId({
-        pId: newValue?.id,
-        filterReqList: missing,
-      });
-      setShow2(true);
-    } else {
+    }
+    // else if (missing?.length > 0) {
+    //   setEmptyPatientId({
+    //     pId: newValue?.id,
+    //     filterReqList: missing,
+    //   });
+    //   setShow2(true);
+    // }
+    else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleSOPatient({
@@ -454,7 +456,7 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
       </Grid>
-      {show2 && <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />}
+      {/* {show2 && <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />} */}
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('by_changing_typ_will_be_remove_below_data')}
