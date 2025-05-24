@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Delete, Settings } from "@mui/icons-material";
 import { Box, IconButton, MenuItem } from "@mui/material";
 import DataTable from "react-data-table-component"
@@ -14,6 +14,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete'
 import { useParams } from 'react-router-dom'
 import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHouseBusinessUnit, control, productList, tableData, remove, setValue, watch }) => {
     const dispatch = useDispatch();
@@ -21,7 +22,9 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
     // const { productMaterialRequestQoutationVendor } = useSelector(state => state.VendorQoutationSlice);
     const { userData } = useSelector((state) => state.AuthSlice);
     const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-
+    const [open, setOpen] = useState(false);
+    const [omittedColumns, setOmittedColumns] = useState([]);  
+    
     useEffect(() => {
         const totals = calculateTotals(watch("items"));        
         setValue("discount_amount", totals.discount_amount);
@@ -187,8 +190,11 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
 
     const removeItem = (row, index) => {
         // dispatch(RemoveItems(row?.item_id));
-        remove(index)
-        setIsDraft(true);
+        if(!isViewOnly) {
+            remove(index)
+            setIsDraft(true);
+        }
+        
     }
 
     const resetSingleItemFields = (index, watch, setValue) => {
@@ -503,24 +509,54 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
             selector: (row) => fNumber(row?.net_amount) || 0,
         },
         {
-            name: <IconButton disabled={isViewOnly}>
+            name: <IconButton 
+                disabled={isViewOnly}
+                onClick={() => {
+                setOpen(!open);
+                }}
+            >
                 <Settings />
             </IconButton>,
             button: true,
+            // selector: (row, index) => (
+            //     isViewOnly ? "" : (<IconButton onClick={() => removeItem(row, index)}>
+            //         <Delete />
+            //     </IconButton>)
+            // )
             selector: (row, index) => (
-                isViewOnly ? "" : (<IconButton onClick={() => removeItem(row, index)}>
-                    <Delete />
-                </IconButton>)
+                <IconButton 
+                    disabled={isViewOnly}
+                    IconButton 
+                    onClick={() => removeItem(row, index)} 
+                >
+                <Delete />
+                </IconButton>
             )
         }
     ]
+
+    const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+    const handleCheckboxChange = (columnName) => {
+        // Toggle the visibility of the column
+        setOmittedColumns((prevColumns) =>
+        prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+        );
+    };
     return (
         <Box sx={tableInputStyle}>
             <StyledDataTable
                 title={""}
                 keyField="id"
                 data={tableData}
-                columns={tableColumns}
+                columns={visibleColumns}
+            />
+            <DataTableSettingModal
+                open={open}
+                close={() => setOpen(false)}
+                tableColums={tableColumns}
+                omittedColumns={omittedColumns}
+                preDisabled={['#', 'Target Warehouse', 'Item Code', 'UOM', "Type"]}
+                handleCheckboxChange={handleCheckboxChange}
             />
         </Box>
     )

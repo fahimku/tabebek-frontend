@@ -34,26 +34,51 @@ import moment from 'moment';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
-export const handleVendorQoutationStatus = (status) => {
+// export const handleVendorQoutationStatus = (status) => {
+//   var color = '';
+//   var bgColor = '';
+//   if (status === 'Approved') {
+//     color = 'rgb(17, 141, 87)';
+//     bgColor = 'rgba(34, 197, 94, 0.16)';
+//   } else {
+//     color = 'rgb(99, 115, 129)';
+//     bgColor = 'rgba(145, 158, 171, 0.16)';
+//   }
+//   return (
+//       <>
+//         {status ? (
+//           <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
+//         ) : (
+//           ''
+//         )}
+//       </>
+//     );
+// }
+
+export const ViewStatus = ({status}) => {
   var color = '';
   var bgColor = '';
   if (status === 'Approved') {
     color = 'rgb(17, 141, 87)';
     bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Pending') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
   } else {
     color = 'rgb(99, 115, 129)';
     bgColor = 'rgba(145, 158, 171, 0.16)';
   }
+
   return (
-      <>
-        {status ? (
-          <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
-        ) : (
-          ''
-        )}
-      </>
-    );
-}
+    <>
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={status} />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 
 const VendorQuotation = () => {
   const dispatch = useDispatch();
@@ -166,9 +191,15 @@ const VendorQuotation = () => {
       selector: (row) => moment(row?.valid_till).format("DD-MM-YYYY") || '-',
     },
     {
+      name: t('Vendor'),
+      sortable: false,
+      selector: (row) => row?.vendor_information?.name || '-',
+    },
+    {
       name: t('status'),
       sortable: false,
-      selector: (row) => handleVendorQoutationStatus(row?.status) || '-',
+      selector: (row) => <ViewStatus status={row?.status} />,
+      // selector: (row) => handleVendorQoutationStatus(row?.status) || '-',
     },
 
     {
