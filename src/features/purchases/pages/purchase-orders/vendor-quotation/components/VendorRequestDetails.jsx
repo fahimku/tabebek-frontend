@@ -277,9 +277,11 @@ const VendorRequestDetails = ({ isViewOnly }) => {
         dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
           if (data?.success) {
             setIsDraft(false);
+            setValue('comment', "");
           }
         });
       } else {
+        setValue('comment', "");
         navigate(`/buying/vendor-quotations-view/${data?.id}`);
         dispatch(ViewVendorQoutation(data?.id));
       }
@@ -324,50 +326,6 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       cost_center_id: '',
       isNew: true,
     });
-    //  dispatch(handleAddProductVendorQoutation({
-    //       check: "ADD_PRODUCT",
-    //       newValue: {
-    //         id: Date.now(),
-    //         item_id: "",
-    //         product_id: "",
-    //         product_name: "",
-    //         code: "",
-    //         reference_id: '',
-    //         reference_item_id: '',
-    //         reference_section: 'Product',
-    //         unit_of_measure_id: "",
-    //         target_warehouse_id: '',
-    //         price: 0,
-    //         quantity: 1,
-    //         gross_amount: "",
-    //         discount: 0,
-    //         discount_amount: 0,
-    //         vat:  0,
-    //         discount_type: '%',
-    //         net_before_vat: "",
-    //         vat_amount: "",
-    //         tax_id: "",
-    //         net_amount: "",
-    //         cost_center_id: '',
-    //         isNew: true,
-    //       }
-    //   }));
-    //  dispatch(handleAddProductVendorQoutation({
-    //       check: "ADD_NEW_PRODUCT",
-    //       newValue: {
-    //         id: Date.now(),
-    //         // product_name: `New Product ${Date.now()}`,
-    //         // product_code: `CODE-${Date.now()}`,
-    //         // unit_type_information: { id: '1' },
-    //         price: 0,
-    //         quantity: 1,
-    //         discount: 0,
-    //         discount_amount: 0,
-    //         discount_type: '%',
-    //         tax_information: "",
-    //         isNew: true,
-    //       }
-    //   }));
   };
 
   console.log(watch(),"watch");
