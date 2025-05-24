@@ -142,7 +142,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
   }, [])
 
   useEffect(() => {
-    if (!id && productMaterialRequestQoutationVendor.length > 0) {
+    // if (!id && productMaterialRequestQoutationVendor.length > 0) {
+    if (productMaterialRequestQoutationVendor.length > 0) {
       productMaterialRequestQoutationVendor.forEach((item) => {
         // Find the matching product
         const matchedProduct = productList.find(p => p.id === item.product_id);
@@ -215,78 +216,78 @@ const VendorRequestDetails = ({ isViewOnly }) => {
   }, [productMaterialRequestQoutationVendor, productList]);
 
   const handleAddUpdate = () => {
-  const items = watch('items') || [];
+    const items = watch('items') || [];
 
-  if (items.length === 0) {
-    toast.warning("Please, add some item first");
-    return;
-  }
-
-  const formattedItems = items.map((item) => {
-    const uom = item.unit_of_measure_id;
-    return {
-      id: id && !item.isNew ? item?.id : "",
-      product_id: item?.product_id || item?.item_code?.product_id || "",
-      reference_id: item?.reference_id || "",
-      reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
-      reference_section: item?.reference_section || "Product",
-      unit_of_measure_id: uom?.unit_type_id || "",
-      target_warehouse_id: item?.target_warehouse_id?.id || "",
-      price: Number(item?.price || 0),
-      stock_quantity: Number(item?.quantity || 0),
-      conversion: Number(uom?.number || 1),
-      quantity: Number(item?.quantity || 0) * Number(uom?.number || 1),
-      gross_amount: Number(item?.gross_amount || 0),
-      discount: Number(item?.discount || 0),
-      discount_amount: Number(item?.discount_amount || 0),
-      discount_type: item?.discount_type || "%",
-      net_before_vat: Number(item?.net_before_vat || 0),
-      vat: Number(item?.vat || 0),
-      vat_amount: Number(item?.vat_amount || 0),
-      tax_id: item?.tax_id || "",
-      net_amount: Number(item?.net_amount || 0),
-      cost_center_id: item?.cost_center_id || "",
-    };
-  });
-
-  const obj = {
-    id: id || "",
-    create_date: watch("date") ? moment(watch("date")).format("DD-MM-YYYY") : "",
-    create_time: moment(new Date()).format("HH:mm"),
-    valid_till: watch("valid_till") ? moment(watch("valid_till")).format("DD-MM-YYYY") : "",
-    business_unit_id: watch("business_unit_id")?.id,
-    vendor_id: watch("vendor_id")?.id || "",
-    quantity: watch("quantity") || 0,
-    gross_amount: watch("gross_amount") || 0,
-    discount_amount: watch("discount_amount") || 0,
-    net_before_vat: watch("net_before_vat") || 0,
-    vat_amount: watch("vat_amount") || 0,
-    net_amount: watch("net_amount") || 0,
-    comment: watch("comment") || "",
-    term_conditions: watch("term_conditions") || "",
-    status: isDraft ? "Draft" : "Approved",
-    ...(id && { activity_log: activityLogs ?? "" }),
-    items: formattedItems,
-  };
-
-  dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
-    if (data?.success) {
-      dispatch(ClearItems());
-      if (isDraft) {
-        navigate(`/buying/vendor-quotations/${data?.id}`);
-        dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
-          if (data?.success) {
-            setIsDraft(false);
-            setValue('comment', "");
-          }
-        });
-      } else {
-        setValue('comment', "");
-        navigate(`/buying/vendor-quotations-view/${data?.id}`);
-        dispatch(ViewVendorQoutation(data?.id));
-      }
+    if (items.length === 0) {
+      toast.warning("Please, add some item first");
+      return;
     }
-  });
+
+    const formattedItems = items.map((item) => {
+      const uom = item.unit_of_measure_id;
+      return {
+        id: id && !item.isNew ? item?.id : "",
+        product_id: item?.product_id || item?.item_code?.product_id || "",
+        reference_id: item?.reference_id || "",
+        reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
+        reference_section: item?.reference_section || "Product",
+        unit_of_measure_id: uom?.unit_type_id || "",
+        target_warehouse_id: item?.target_warehouse_id?.id || "",
+        price: Number(item?.price || 0),
+        stock_quantity: Number(item?.quantity || 0),
+        conversion: Number(uom?.number || 1),
+        quantity: Number(item?.quantity || 0) * Number(uom?.number || 1),
+        gross_amount: Number(item?.gross_amount || 0),
+        discount: Number(item?.discount || 0),
+        discount_amount: Number(item?.discount_amount || 0),
+        discount_type: item?.discount_type || "%",
+        net_before_vat: Number(item?.net_before_vat || 0),
+        vat: Number(item?.vat || 0),
+        vat_amount: Number(item?.vat_amount || 0),
+        tax_id: item?.tax_id || "",
+        net_amount: Number(item?.net_amount || 0),
+        cost_center_id: item?.cost_center_id || "",
+      };
+    });
+
+    const obj = {
+      id: id || "",
+      create_date: watch("date") ? moment(watch("date")).format("DD-MM-YYYY") : "",
+      create_time: moment(new Date()).format("HH:mm"),
+      valid_till: watch("valid_till") ? moment(watch("valid_till")).format("DD-MM-YYYY") : "",
+      business_unit_id: watch("business_unit_id")?.id,
+      vendor_id: watch("vendor_id")?.id || "",
+      quantity: watch("quantity") || 0,
+      gross_amount: watch("gross_amount") || 0,
+      discount_amount: watch("discount_amount") || 0,
+      net_before_vat: watch("net_before_vat") || 0,
+      vat_amount: watch("vat_amount") || 0,
+      net_amount: watch("net_amount") || 0,
+      comment: watch("comment") || "",
+      term_conditions: watch("term_conditions") || "",
+      status: isDraft ? "Draft" : "Approved",
+      ...(id && { activity_log: activityLogs ?? "" }),
+      items: formattedItems,
+    };
+
+    dispatch(id ? UpdateVendorQoutation(obj) : CreateVendorQoutation(obj)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        dispatch(ClearItems());
+        if (isDraft) {
+          navigate(`/buying/vendor-quotations/${data?.id}`);
+          dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+              setIsDraft(false);
+              setValue('comment', "");
+            }
+          });
+        } else {
+          setValue('comment', "");
+          navigate(`/buying/vendor-quotations-view/${data?.id}`);
+          dispatch(ViewVendorQoutation(data?.id));
+        }
+      }
+    });
   };
 
   const handleAddNewItem = () => {
