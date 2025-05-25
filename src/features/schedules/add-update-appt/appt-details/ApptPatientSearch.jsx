@@ -5,7 +5,7 @@ import { CircularProgress, Divider, Typography } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
-import ApptInValidPatientModal from './ApptInValidPatientModal';
+import ApptInValidPatientModal, { pGenSettingFunc } from './ApptInValidPatientModal';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
@@ -18,6 +18,7 @@ import ShowBtnComment from './ShowBtnComment';
 const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { selectedPatientInsurance, patientCommentsList } = useSelector((state) => state.PatientSlice);
   const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData, apptStatusList, apptModal } =
     useSelector((state) => state.AddUpdateApptSlice);
@@ -29,7 +30,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
-  const [emptyPatientId, setEmptyPatientId] = useState('');
+  const [emptyPatientId, setEmptyPatientId] = useState(null);
   const [allComments, setAllComments] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -61,6 +62,8 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   };
 
   const handlePatient = (newValue) => {
+    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+    const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
     setLoading(false);
     var current_date = new Date(watch('date')).getTime();
     var exp_date = new Date(selectedPatientInsurance?.expiry_date).getTime();
@@ -68,8 +71,11 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
     isPatientavailed(newValue?.id);
 
     if (!newValue) return setValue('patient_id', null);
-    // else if (!newValue?.iqama_id_no || !newValue?.phone) {
-    //   setEmptyPatientId(newValue?.id);
+    // else if (missing?.length > 0) {
+    //   setEmptyPatientId({
+    //     pId: newValue?.id,
+    //     filterReqList: missing,
+    //   });
     //   setValue('patient_id', '');
     //   setShow(true);
     // }
@@ -199,7 +205,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
           required: !tempPatient,
         }}
       />
-      {/* {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />} */}
+      {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
       <ShowBtnComment watch={watch} setOpen={setOpen} open={open} onClick={handleGetAllComment} />
 
       <StyledDialog open={open} setOpen={setOpen}>

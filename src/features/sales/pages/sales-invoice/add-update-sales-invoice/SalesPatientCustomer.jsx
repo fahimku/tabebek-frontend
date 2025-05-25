@@ -11,7 +11,9 @@ import { fPatientName } from 'src/utils/formatPatientName';
 import { useLocation, useParams } from 'react-router-dom';
 import Label from 'src/components/Label';
 import { fNumber } from 'src/utils/formatNumber';
-// import ApptInValidPatientModal from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
+import ApptInValidPatientModal, {
+  pGenSettingFunc,
+} from 'src/features/schedules/add-update-appt/appt-details/ApptInValidPatientModal';
 
 const SalesPatientCustomer = ({ watch, setValue }) => {
   const dispatch = useDispatch();
@@ -19,11 +21,13 @@ const SalesPatientCustomer = ({ watch, setValue }) => {
   const patientRef = useRef('');
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [pSearch, setPSearch] = useState('');
+  const [emptyPatientId, setEmptyPatientId] = useState(null);
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -43,7 +47,21 @@ const SalesPatientCustomer = ({ watch, setValue }) => {
   );
 
   const handlePatient = (newValue) => {
-    setValue('patient_id', newValue);
+    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+    const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
+    setLoading(false);
+    if (!newValue) return setValue('patient_id', null);
+    // else if (missing?.length > 0) {
+    //   setEmptyPatientId({
+    //     pId: newValue?.id,
+    //     filterReqList: missing,
+    //   });
+    //   setValue('patient_id', '');
+    //   setShow2(true);
+    // }
+    else {
+      setValue('patient_id', newValue);
+    }
   };
 
   return (
@@ -130,7 +148,7 @@ const SalesPatientCustomer = ({ watch, setValue }) => {
           }}
         />
       </Grid>
-      {/* <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} /> */}
+      {show2 && <ApptInValidPatientModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />}
     </>
   );
 };

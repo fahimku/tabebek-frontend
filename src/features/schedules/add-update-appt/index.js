@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import moment from 'moment';
 import {
   handleApptData,
+  handleApptServiceType,
   handleApptStaff,
   handleAptFrom,
   handleStaffRosterBreak,
@@ -81,6 +82,7 @@ const AddUpdateAppt = () => {
       end_time: '',
       resource: '',
       service_type: '',
+      service_sub_type: '',
       consent_form: '',
       reminder_profile: '',
       comment: '',
@@ -251,11 +253,11 @@ const AddUpdateAppt = () => {
       .then(({ data }) => {
         setValue('appointment_status', data?.data[0] || null);
       });
-    dispatch(GetApptServiceType())
-      ?.unwrap()
-      .then(({ data }) => {
-        setValue('service_type', data?.data[0] || null);
-      });
+    // dispatch(GetApptServiceType())
+    //   ?.unwrap()
+    //   .then(({ data }) => {
+    //     setValue('service_type', data?.data[0] || null);
+    //   });
 
     if (aptViewFrom === 'apptList') {
       dispatch(GetApptStaff())
@@ -304,6 +306,16 @@ const AddUpdateAppt = () => {
         .then((response) => {
           const data = response?.result?.data || null;
           if (data?.success) {
+            var sType = data?.user_service_type?.length > 0 ? data?.user_service_type[0] : null;
+            dispatch(
+              handleApptServiceType({
+                check: 'list',
+                newList: data?.user_service_type,
+              })
+            );
+            var subST = sType?.services?.length > 0 ? sType?.services[0] : null;
+            setValue('service_type', sType);
+            setValue('service_sub_type', subST);
             // console.log({ data });
             setValue('speciality_id', data?.data[0]);
             // dispatch(

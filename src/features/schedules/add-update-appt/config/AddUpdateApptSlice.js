@@ -116,6 +116,7 @@ const AddUpdateApptSlice = createSlice({
     apptStatusList: [],
     apptTypeList: [],
     apptServiceTypeList: [],
+    apptSubServiceTypeList: [],
     apptSoList: [],
     waitingReqData: null,
     singleBlockSlots: null,
@@ -128,6 +129,11 @@ const AddUpdateApptSlice = createSlice({
     },
     resetAptRecurringWeek: (state, payload) => {
       state.aptRecurringweek = recurWeek;
+    },
+    handleApptServiceType: (state, { payload }) => {
+      if (payload?.check === 'list') {
+        state.apptServiceTypeList = payload.newList;
+      }
     },
     handleNote: (state, { payload }) => {
       var arr = [...state.notes];
@@ -1027,6 +1033,11 @@ const AddUpdateApptSlice = createSlice({
         state.apptServiceTypeList = data?.data;
       }
     },
+    ['apptAddUpdate/GetApptSubServiceType/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptSubServiceTypeList = data?.data;
+      }
+    },
     ['apptAddUpdate/CancelApptUsedService/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
@@ -1139,6 +1150,7 @@ export const {
   handleApptBulk,
   handleAppointmentRepeatSaving,
   resetAptRecurringWeek,
+  handleApptServiceType,
   handleChangeAppointmentStatus,
   handleNote,
 } = AddUpdateApptSlice.actions;
