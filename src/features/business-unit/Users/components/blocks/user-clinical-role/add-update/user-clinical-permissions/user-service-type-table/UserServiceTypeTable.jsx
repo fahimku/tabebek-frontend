@@ -10,43 +10,62 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleSTServicesTable } from 'src/features/business-unit/Users/config/UsersSlice';
+import { GetClassificationServices } from 'src/features/business-unit/Users/config/UsersApi';
 
 const UserServiceTypeTable = ({ dataTable }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { selectedBU, userClassificationList, userSubClassificationList, classificationServicesList } = useSelector(
+    (state) => state.UsersSlice
+  );
+  const { apptServiceTypeList, apptSubServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
+  console.log({ classificationServicesList });
 
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
-  const handleQty = (newValue, row, index) => {
+  const handleQty = (newValue, index) => {
     if (newValue < 1) return;
-
-    // dispatch(
-    //   handleInvPkgServices({
-    //     check: 'qty',
-    //     value: newValue <= row?.actual_quantity ? newValue : 1,
-    //     index,
-    //   })
-    // );
+    dispatch(
+      handleSTServicesTable({
+        check: 'qty',
+        value: newValue,
+        index,
+      })
+    );
   };
 
   const UserServiceType = ({ row, index }) => {
     const [search, setSearch] = useState('');
-    // console.log(row?.warehouse_id);
 
     useEffect(() => {
-      setSearch(row?.warehouse_id?.code ? `${row?.warehouse_id?.code || ''} - ${row?.warehouse_id?.name}` : '');
-    }, [row?.warehouse_id]);
+      setSearch(row?.service_type?.name || '');
+    }, [row?.service_type?.name]);
 
-    const handleSelectedWarehouse = (newValue, index) => {
-      //   dispatch(
-      //     handleInvPkgServices({
-      //       check: 'invWarehouse',
-      //       value: newValue,
-      //       index,
-      //     })
-      //   );
+    const handleSelectedSType = (newValue, index) => {
+      dispatch(
+        handleSTServicesTable({
+          check: 'service_type',
+          value: newValue,
+          index,
+        })
+      );
+      if (classificationServicesList?.length === 0) {
+        var arr1 = userClassificationList?.map((item) => item?.parent_classifiction_id) || [];
+        var arr2 = userSubClassificationList?.map((item) => item?.id) || [];
+
+        const body = {
+          buId: selectedBU?.id,
+          obj: {
+            search: '',
+            classification_id: arr1,
+            sub_classification_id: arr2,
+            practitioner_id: '',
+          },
+        };
+        dispatch(GetClassificationServices(body));
+      }
     };
 
     return (
@@ -56,17 +75,120 @@ const UserServiceTypeTable = ({ dataTable }) => {
           label=""
           list={apptServiceTypeList || []}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => `${option?.name}` || ''}
+          getOptionLabel={(option) => option?.name || ''}
           inputValue={search}
           onInputChange={(newValue) => setSearch(newValue)}
-          value={row?.service_type}
-          changehandler={(newValue) => handleSelectedWarehouse(newValue, index)}
+          value={row?.service_type || null}
+          changehandler={(newValue) => handleSelectedSType(newValue, index)}
         />
       </TableInputWrapper>
     );
   };
 
-  const handleDeleteRow = (row, index) => {};
+  const UserSubServiceType = ({ row, index }) => {
+    const [search, setSearch] = useState('');
+
+    useEffect(() => {
+      setSearch(row?.serviceObj?.sub_service_type?.name || '');
+    }, [row?.serviceObj?.sub_service_type?.name]);
+
+    const handleSelectedSType = (newValue, index) => {
+      dispatch(
+        handleSTServicesTable({
+          check: 'sub_service_type',
+          value: newValue,
+          index,
+        })
+      );
+    };
+
+    return (
+      <TableInputWrapper isStyle={false}>
+        <MuiAutoComplete
+          name="sub_service_type"
+          label=""
+          list={apptSubServiceTypeList || []}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionDisabled={(option) => {
+            return dataTable?.some((item) => Number(item?.serviceObj?.sub_service_type?.id) === Number(option?.id));
+          }}
+          getOptionLabel={(option) => option?.name || ''}
+          inputValue={search}
+          onInputChange={(newValue) => setSearch(newValue)}
+          value={row?.serviceObj?.sub_service_type || null}
+          changehandler={(newValue) => handleSelectedSType(newValue, index)}
+        />
+      </TableInputWrapper>
+    );
+  };
+
+  const UserServiceDropdown = ({ row, index }) => {
+    const [search, setSearch] = useState('');
+
+    useEffect(() => {
+      //row?.serviceObj?.code ? `${row?.serviceObj?.code || ''} -
+      setSearch(row?.serviceObj?.english_description || '');
+    }, [row?.serviceObj]);
+
+    const handleOpenSBox = () => {
+      var arr1 = userClassificationList?.map((item) => item?.parent_classifiction_id) || [];
+      var arr2 = userSubClassificationList?.map((item) => item?.id) || [];
+
+      const body = {
+        buId: selectedBU?.id,
+        obj: {
+          search: '',
+          classification_id: arr1,
+          sub_classification_id: arr2,
+          practitioner_id: '',
+        },
+      };
+      dispatch(GetClassificationServices(body));
+      // .unwrap()
+      // .then(({ data }) => {
+      //   if (data?.success) {
+      //     setOpen(true);
+      //   }
+      // });
+    };
+
+    const handleSelectedService = (newValue, index) => {
+      dispatch(
+        handleSTServicesTable({
+          check: 'service_dropdown',
+          value: newValue,
+          index,
+        })
+      );
+    };
+
+    return (
+      <TableInputWrapper isStyle={false}>
+        <MuiAutoComplete
+          name="service_dropdown"
+          label=""
+          disabled={!row?.serviceObj?.sub_service_type?.id}
+          list={classificationServicesList || []}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.english_description || ''}
+          inputValue={search}
+          onInputChange={(newValue) => setSearch(newValue)}
+          value={row?.serviceObj || null}
+          changehandler={(newValue) => handleSelectedService(newValue, index)}
+          // onOpen={() => handleOpenSBox()}
+        />
+      </TableInputWrapper>
+    );
+  };
+
+  const handleDeleteRow = (index) => {
+    dispatch(
+      handleSTServicesTable({
+        check: 'delete_row',
+        index,
+      })
+    );
+  };
 
   const tableColums = [
     {
@@ -77,54 +199,61 @@ const UserServiceTypeTable = ({ dataTable }) => {
       cell: (row, index) => <UserServiceType row={row} index={index} />,
     },
     {
+      name: t('Service Sub Type'),
+      sortable: false,
+      omit: false,
+      minWidth: '200px',
+      cell: (row, index) => <UserSubServiceType row={row} index={index} />,
+    },
+    {
       name: t('Service'),
       sortable: false,
       omit: false,
       minWidth: '200px',
-      cell: (row, index) => '<InvWareHouse row={row} index={index} />',
+      cell: (row, index) => <UserServiceDropdown row={row} index={index} />,
     },
-    // {
-    //   name: t('code'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => `SER - ${row?.service_information?.code || row?.code || '-'}`,
-    // },
+    {
+      name: t('code'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.serviceObj?.code ? `SER - ${row?.serviceObj?.code || ''}` : ''),
+    },
     {
       name: t('desc'),
       sortable: false,
       omit: false,
       wrap: true,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row?.serviceObj?.english_description || '',
     },
     {
       name: t('price'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.price) || 0,
+      selector: (row) => fNumber(row?.serviceObj?.price || 0) || 0,
     },
-    {
-      name: t('qty'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.quantity || 0,
-      cell: (row, index) => {
-        return (
-          <TableInputWrapper isStyle={false}>
-            <MuiTextField
-              inputValue={parseInt(Math.floor(row?.quantity))}
-              type="number"
-              disabled={false}
-              changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), row, index)}
-            />
-          </TableInputWrapper>
-        );
-      },
-    },
+    // {
+    //   name: t('qty'),
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.serviceObj?.quantity || 0,
+    //   cell: (row, index) => {
+    //     return (
+    //       <TableInputWrapper isStyle={false}>
+    //         <MuiTextField
+    //           inputValue={parseInt(Math.floor(row?.serviceObj?.quantity))}
+    //           type="number"
+    //           disabled={!row?.serviceObj?.id}
+    //           changehandler={(newValue) => handleQty(parseInt(Math.floor(newValue)), index)}
+    //         />
+    //       </TableInputWrapper>
+    //     );
+    //   },
+    // },
     {
       name: t('net_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.net_amount) || 0,
+      selector: (row) => fNumber(row?.serviceObj?.net_amount || 0) || 0,
     },
     {
       name: (
@@ -140,7 +269,7 @@ const UserServiceTypeTable = ({ dataTable }) => {
       ),
       omit: false,
       cell: (row, index) => (
-        <IconButton onClick={() => handleDeleteRow(row, index)}>
+        <IconButton onClick={() => handleDeleteRow(index)}>
           <DeleteIcon />
         </IconButton>
       ),

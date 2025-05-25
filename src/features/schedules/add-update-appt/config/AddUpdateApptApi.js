@@ -437,6 +437,22 @@ export const GetApptServiceType = createAsyncThunk('apptAddUpdate/GetApptService
   return result;
 });
 
+export const GetApptSubServiceType = createAsyncThunk('apptAddUpdate/GetApptSubServiceType', async () => {
+  const body = {
+    section: 'Service Sub Type',
+    module: '',
+  };
+  let result = await AsyncInstance.post(`appointment-dropdown`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const CancelApptUsedService = createAsyncThunk('apptAddUpdate/CancelApptUsedService', async (body) => {
   let result = await apiInstance
     .post(`appt-inv-ser-delete`, body)

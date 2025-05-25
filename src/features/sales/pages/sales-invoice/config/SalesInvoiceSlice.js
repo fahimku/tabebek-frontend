@@ -169,12 +169,12 @@ const SalesInvoiceSlice = createSlice({
           const { newArr, footerObj } = cashSalesItemsCalc(arr, payload?.type);
           state.selectedInvsList = newArr;
           state.salesFooterObj = footerObj;
-          // if (payload?.isDraftUpdate) {
-          // } else {
-          const { glList } = handleProductGL(newArr);
-          const { ledgerEntries } = cashInvGE(payload?.customerArr, footerObj);
-          state.invSaleLedger = [...glList, ...ledgerEntries];
-          // }
+          if (payload?.isDraftUpdate) {
+          } else {
+            const { glList } = handleProductGL(newArr);
+            const { ledgerEntries } = cashInvGE(payload?.customerArr, footerObj);
+            state.invSaleLedger = [...glList, ...ledgerEntries];
+          }
         }
       } else if (payload.check === 'proformaItem') {
         var invObj = {

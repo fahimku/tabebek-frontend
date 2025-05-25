@@ -17,7 +17,9 @@ export const initSingleClinicRoster = {
 };
 const stServiceObj = {
   service_type: null,
-  serviceObj: null,
+  serviceObj: {
+    sub_service_type: null,
+  },
 };
 
 const UsersSlice = createSlice({
@@ -79,6 +81,22 @@ const UsersSlice = createSlice({
     handleSTServicesTable: (state, { payload }) => {
       if (payload?.check === 'ADD_ROW') {
         state.serviceTypeServicesList = [...state.serviceTypeServicesList, stServiceObj];
+      } else if (payload?.check === 'service_type') {
+        state.serviceTypeServicesList[payload.index].service_type = payload?.value;
+      } else if (payload?.check === 'sub_service_type') {
+        state.serviceTypeServicesList[payload.index].serviceObj.sub_service_type = payload?.value;
+      } else if (payload?.check === 'service_dropdown') {
+        state.serviceTypeServicesList[payload.index].serviceObj = {
+          ...payload?.value,
+          quantity: 1,
+          sub_service_type: state.serviceTypeServicesList[payload.index].serviceObj?.sub_service_type || null,
+        };
+      } else if (payload?.check === 'qty') {
+        state.serviceTypeServicesList[payload.index].serviceObj.quantity = payload?.value;
+      } else if (payload?.check === 'delete_row') {
+        state.serviceTypeServicesList = state.serviceTypeServicesList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'list') {
+        state.serviceTypeServicesList = payload?.newList;
       }
     },
     storeUserInfoOld: (state, { payload }) => {

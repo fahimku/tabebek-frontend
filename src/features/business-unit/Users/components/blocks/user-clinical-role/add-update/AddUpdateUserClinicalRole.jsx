@@ -17,6 +17,7 @@ import {
   handleClinicalRole,
   handleSelectedRolePackages,
   handleSelectedRoleServices,
+  handleSTServicesTable,
   SetRoleShowForm,
   storeClinicalRoleOld,
 } from 'src/features/business-unit/Users/config/UsersSlice';
@@ -30,7 +31,11 @@ import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import UserClinicalPermissions from './user-clinical-permissions/UserClinicalPermissions';
-import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import {
+  GetApptServiceType,
+  GetApptStatus,
+  GetApptSubServiceType,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
 import { MapSharp } from '@mui/icons-material';
@@ -61,6 +66,7 @@ const AddUpdateUserClinicalRole = () => {
     userSpecialitiesList,
     userSubSpecialitiesList,
     selectedUserSpecialities,
+    serviceTypeServicesList,
     selectedUserSubSpecialities,
     userPermissionsList,
     userRoomList,
@@ -75,8 +81,6 @@ const AddUpdateUserClinicalRole = () => {
   const [selectedServiceType, setSelectedServiceType] = useState([]);
   const [selectedSpeciality, setSelectedSpeciality] = useState([]);
   const [selectedSubSpeciality, setSelectedSubSpeciality] = useState([]);
-
-  console.log(selectedSubSpeciality);
 
   useEffect(() => {
     dispatch(
@@ -99,14 +103,52 @@ const AddUpdateUserClinicalRole = () => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     setLoading(true);
+    dispatch(GetApptSubServiceType());
     dispatch(GetApptServiceType('Service Type'))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setValue('allow_service_type', singleClinicalRole?.allow_service_type);
-          const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
-          const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
-          setSelectedServiceType(filteredItemServiceType);
+          // const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
+          // const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
+          // setSelectedServiceType(filteredItemServiceType);
+          var stArr = [];
+          singleClinicalRole?.service_type?.forEach((item) => {
+            const findone = data?.data?.find((i) => i?.id === item?.service_type_id);
+            var newObj = {
+              id: item?.id,
+              service_type: findone || null,
+            };
+            if (item?.services?.length > 0) {
+              item?.services?.forEach((sItem) => {
+                newObj = {
+                  ...newObj,
+                  serviceObj: {
+                    ...sItem,
+                    sub_service_type: sItem?.service_sub_type_information,
+                    code: sItem?.service_information?.code,
+                    english_description: sItem?.service_information?.english_description,
+                    arabic_description: sItem?.service_information?.arabic_description,
+                  },
+                };
+                stArr.push(newObj);
+              });
+            } else {
+              stArr.push({
+                ...newObj,
+                serviceObj: {
+                  sub_service_type: null,
+                },
+              });
+            }
+          });
+          console.log({ stArr });
+          dispatch(
+            handleSTServicesTable({
+              check: 'list',
+              newList: stArr,
+            })
+          );
         }
       });
     dispatch(GetApptStatus('Appointment Listing in Patient'))
@@ -215,8 +257,6 @@ const AddUpdateUserClinicalRole = () => {
     setLoading(false);
   }, [singleClinicalRole?.id]);
 
-  console.log({ selectedSpeciality, selectedSubSpeciality });
-
   const handleBU = (newValue) => {
     dispatch(
       handleClinicalRole({
@@ -269,6 +309,37 @@ const AddUpdateUserClinicalRole = () => {
     dispatch(SetRoleShowForm(false));
   };
 
+  const handleSTArr = () => {
+    const stypeArr = [];
+
+    serviceTypeServicesList?.forEach((item) => {
+      const serviceTypeId = item?.service_type?.id || '';
+
+      const existing = stypeArr.find((stype) => stype.service_type_id === serviceTypeId);
+
+      const newService = {
+        id: item?.serviceObj?.id,
+        service_sub_type_id: item?.serviceObj?.sub_service_type?.id || '',
+        price: item?.serviceObj?.price,
+        discount: item?.serviceObj?.discount,
+        discount_amount: item?.serviceObj?.discount_amount,
+        discount_type: item?.serviceObj?.discount_type,
+        net_amount: item?.serviceObj?.net_amount,
+      };
+
+      if (existing) {
+        existing.services.push(newService);
+      } else {
+        stypeArr.push({
+          id: item?.id || '',
+          service_type_id: serviceTypeId,
+          services: item?.serviceObj?.id ? [newService] : [],
+        });
+      }
+    });
+    return stypeArr;
+  };
+
   const handleAddClinicalRole = () => {
     var serviceArr = [];
     var packageArr = [];
@@ -303,7 +374,7 @@ const AddUpdateUserClinicalRole = () => {
         discount_type: '',
       });
     });
-    console.log(selectedRolePackages);
+    // console.log(selectedRolePackages);
 
     selectedRolePackages?.map((item) => {
       var newArr1 = [];
@@ -363,6 +434,8 @@ const AddUpdateUserClinicalRole = () => {
       });
     });
 
+    const stypeArr = handleSTArr();
+
     const body = {
       id: singleClinicalRole?.id,
       clinicObj: {
@@ -379,6 +452,7 @@ const AddUpdateUserClinicalRole = () => {
         allow_service_type: watch('allow_service_type') || '',
         service_permission: serviceArr,
         package_permission: packageArr,
+        service_type: stypeArr,
       },
     };
 
@@ -484,6 +558,10 @@ const AddUpdateUserClinicalRole = () => {
       });
     });
 
+    const stypeArr = handleSTArr();
+    // console.log({ stypeArr });
+    // return;
+
     const body = {
       id: singleClinicalRole?.id,
       clinicObj: {
@@ -506,6 +584,7 @@ const AddUpdateUserClinicalRole = () => {
         allow_service_type: watch('allow_service_type') || '',
         comment: '',
         activity_log: clinical_activity_log,
+        service_type: stypeArr,
       },
     };
 

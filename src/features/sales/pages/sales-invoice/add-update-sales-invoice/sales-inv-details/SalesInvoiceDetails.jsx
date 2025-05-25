@@ -79,20 +79,20 @@ const SalesInvoiceDetails = () => {
           setValue('patient_id', viewObj?.patient_information);
         }
       });
-    // var geList = [];
-    // viewObj?.general_ledger?.ledger?.forEach((pItem) => {
-    //   var viewObj = {
-    //     ...pItem,
-    //     account_id: pItem?.account_information || null,
-    //   };
-    //   geList.push(viewObj);
-    // });
-    // dispatch(
-    //   handleInvSaleGE({
-    //     check: 'list',
-    //     newValue: geList,
-    //   })
-    // );
+    var geList = [];
+    viewObj?.general_ledger?.ledger?.forEach((pItem) => {
+      var viewObj = {
+        ...pItem,
+        account_id: pItem?.account_information || null,
+      };
+      geList.push(viewObj);
+    });
+    dispatch(
+      handleInvSaleGE({
+        check: 'list',
+        newValue: geList,
+      })
+    );
     if (viewObj?.business_unit_information?.id) {
       dispatch(GetSalesBranchWarehouse(viewObj?.business_unit_information?.id));
     }
