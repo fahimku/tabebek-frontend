@@ -45,7 +45,7 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
     
     const tableColums = [
         {
-            name: '#',
+            name: 'Code',
             sortable: false,
             selector: (row, index) => (
                 <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/request-for-quotation-view/${row?.id}` : `/buying/request-for-quotation/${row?.id}`)} >
@@ -123,7 +123,7 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
               close={() => setOpen(false)}
               tableColums={tableColums}
               omittedColumns={omittedColumns}
-              preDisabled={['#', "Request Date","Required Date","Status","Draft Number"]}
+              preDisabled={["Code", "Request Date","Required Date","Status","Draft Number"]}
               handleCheckboxChange={handleCheckboxChange}
           />
       </> 

@@ -171,7 +171,7 @@ const VendorQuotation = () => {
 
   const tableColums = [
     {
-      name:"#",
+      name:"Code",
       sortable: false,
       omit: false,
       selector: (row, index) => (
@@ -387,7 +387,7 @@ const VendorQuotation = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['#', "Date","Valid Till", "Status"]}
+        preDisabled={['#', "Date","Valid Till", "Status","Code"]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
