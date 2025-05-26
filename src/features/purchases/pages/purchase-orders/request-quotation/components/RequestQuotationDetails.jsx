@@ -122,8 +122,14 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].product_id`, item?.product_id);
               setValue(`items[${index}].material_request_id`, item?.material_request_id);
               setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
-              setValue(`items[${index}].reference_section`, item?.reference_section);
-              setValue(`items[${index}].price`, item?.price);
+              // setValue(`items[${index}].reference_section`, item?.reference_section);
+              setValue(`items[${index}].price`, item?.price),
+
+              setValue(`items[${index}].reference_code`, item?.material_request_id ? item?.material_reqeust_information?.code : "");
+              setValue(`items[${index}].reference_section`, item?.material_request_id
+                  ? "Material Request Product"
+                  : "Product");
+              
               const matchedUOM = item?.unit_types.find(
                   (unit) => unit?.unit_type_id === item?.unit_of_measure_id
                 );
@@ -194,7 +200,12 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
       append({
         id: item?.id || "",
         product_id: item?.product_id || "",
-        reference_section: item?.reference_section || item?.type || "",
+        reference_code: item?.material_request_id ? item?.material_reqeust_information?.code : "",
+        reference_section: item?.material_request_id
+            ? "Material Request Product"
+            : "Product",
+        // reference_code: item?.reference_code || "",
+        // reference_section: item?.reference_section || item?.type || "",
         material_request_id: item?.material_id || item?.material_request_id || "",
         material_request_item_id: item?.material_request_item_id || item?.id || "",
         required_by: item?.required_by || "",
@@ -253,7 +264,8 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
     append({
       id: Date.now(),
       product_id: "",
-      reference_section: "",
+      reference_section: 'Product',
+      reference_code: "",
       material_request_id: "",
       material_request_item_id: "",
       required_by: requiredBy || '',
@@ -372,6 +384,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");  
+  // console.log(productsMaterialAdded,"productsMaterialAdded");  
   
   return (
     <>

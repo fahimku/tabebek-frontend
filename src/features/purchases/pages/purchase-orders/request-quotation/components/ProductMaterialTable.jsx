@@ -47,7 +47,8 @@ const ProductMaterialTable = ({ control, setValue, watch, isViewOnly, remove, se
             name: "Type",
             sortable: false,
             omit: false,
-            selector: (row, index) => row?.material_request_id ? row?.material_request_id + " - Material Request Product" : row?.reference_section ? row?.reference_section : "-"
+            cell: row => row?.reference_code ? row?.reference_code + " - " + row?.reference_section : row?.reference_section,
+            // selector: (row, index) => row?.material_request_id ? row?.material_request_id + " - Material Request Product" : row?.reference_section ? row?.reference_section : "-"
         },
         {
             name: "Target Warehouse",

@@ -174,7 +174,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           product_id: item?.product_id || "",
           product_name: item?.product_name || "",
           code: item?.product_code || "-",
-          reference_id: '',
+          reference_id: item?.reference_id || "",
           reference_item_id: '',
           reference_code: item?.reference_code || "",
           reference_section: item?.material_id
