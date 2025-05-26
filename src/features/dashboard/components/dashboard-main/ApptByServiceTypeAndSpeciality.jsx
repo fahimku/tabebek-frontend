@@ -8,6 +8,7 @@ import { fNumber } from 'src/utils/format-number';
 import { Chart, useChart, ChartLegends } from 'src/components/chart';
 import { useState } from 'react';
 import { Box, FormControl, MenuItem, Select } from '@mui/material';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -31,9 +32,26 @@ function getUniqueRandomColors(count) {
 
 export default function ApptByServiceTypeAndSpeciality({ chartData }) {
   const theme = useTheme();
-  const [selectedFilter, setSelectedFilter] = useState('Service Type');
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { main_dashboard_appointment_by_service_type, main_dashboard_appointment_by_Speciality } =
+    roleHasPermissionList;
+  const selectArr = [
+    {
+      title: 'Service Type',
+      value: 'Type',
+      isShow: main_dashboard_appointment_by_service_type?.view,
+    },
+    {
+      title: 'Speciality',
+      value: 'Speciality',
+      isShow: main_dashboard_appointment_by_Speciality?.view,
+    },
+  ];
+  const [selectedFilter, setSelectedFilter] = useState(() => {
+    const firstVisible = selectArr.find((item) => item.isShow);
+    return firstVisible ? firstVisible.value : '';
+  });
 
-  console.log({ chartData });
   var c1 = [];
   var s1 = [];
   if (selectedFilter === 'Service Type') {
@@ -45,7 +63,6 @@ export default function ApptByServiceTypeAndSpeciality({ chartData }) {
     c1 = chartData?.appointment_by_specialities?.map((i) => i?.name);
     s1 = chartData?.appointment_by_specialities?.map((i) => i?.total_count);
   }
-  console.log({ c1, s1 });
 
   const chartColors = getUniqueRandomColors(s1?.length);
   // [
@@ -83,8 +100,9 @@ export default function ApptByServiceTypeAndSpeciality({ chartData }) {
             <Box>Appointments By {selectedFilter === 'Service Type' ? 'Service Type' : 'Speciality'}</Box>
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
-                <MenuItem value="Service Type">Service Type</MenuItem>
-                <MenuItem value="Speciality">Speciality</MenuItem>
+                {selectArr?.map((item) => {
+                  return item?.isShow && <MenuItem value={item?.value}>{item?.title}</MenuItem>;
+                })}
               </Select>
             </FormControl>
           </Box>

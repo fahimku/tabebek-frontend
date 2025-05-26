@@ -293,7 +293,7 @@ const SOTableAction = ({ row }) => {
             </ListItemIcon>
             <ListItemText>{t('view')}</ListItemText>
           </MenuItem>
-          <MenuItem
+          {/* <MenuItem
             onClick={() => {
               row.status === 'Draft' ? handleSODraft(row?.id) : handleSOView(row?.id);
             }}
@@ -302,15 +302,23 @@ const SOTableAction = ({ row }) => {
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
             <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
-          </MenuItem>
-          {/* {row?.status === 'Draft' && (
+          </MenuItem> */}
+          {row?.status !== 'Draft' && (
+            <MenuItem onClick={() => handleSOView(row?.id)}>
+              <ListItemIcon>
+                <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+              </ListItemIcon>
+              <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
+            </MenuItem>
+          )}
+          {row?.status === 'Draft' && (
             <MenuItem onClick={() => handleDraftLink()}>
               <ListItemIcon>
                 <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>
-              <ListItemText>{t('print Testing')}</ListItemText>
+              <ListItemText>{t('Print')}</ListItemText>
             </MenuItem>
-          )} */}
+          )}
           {row?.status !== 'Draft' && (
             <MenuItem
               onClick={() => handleWhatsappLink()}

@@ -93,9 +93,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
         itemCode: Yup.object().required('Target Warehouse is required'),
         unit_of_measure: Yup.object().required('Target Warehouse is required'),
         quantity: Yup.number()
-        .typeError('Quantity must be a number')
-        .required('Quantity is required')
-        .moreThan(0, 'Quantity must be greater than 0'),
+          .typeError('Quantity must be a number')
+          .required('Quantity is required')
+          .moreThan(0, 'Quantity must be greater than 0'),
         basic_rate: Yup.string().required('Basic rate is required'),
         description: Yup.string(),
         costCenter: Yup.object().nullable(),
@@ -137,7 +137,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
 
         //     return true;
         //   }),
-        
+
         // partyType: Yup.string(),
         // party: Yup.object()
         //   .nullable()
@@ -150,15 +150,13 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
 
         //     return true;
         //   }),
-        
       })
     ),
     // totalCredit: Yup.number(),
     // totalDebit: Yup.number(),
     // comment: Yup.string(),
   });
-  console.log(editStockData,"editStockData");
-  
+  console.log(editStockData, 'editStockData');
 
   const formik = useFormik({
     initialValues: {
@@ -207,7 +205,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
             reference_section: '',
             against_voucher_type: '',
             against_voucher_id: '',
-            account_id: formikMain.values?.default_target_warehouse?.account_id || itm?.target_warehouse_id?.account_id || '',
+            account_id:
+              formikMain.values?.default_target_warehouse?.account_id || itm?.target_warehouse_id?.account_id || '',
             warehouse_id: itm?.target_warehouse_id?.id || '',
             debit: 0,
             credit: 0,
@@ -419,25 +418,25 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
   useEffect(() => {
     handleCalculateTotals();
   }, [formik.values.rows]);
-  
+
   useEffect(() => {
     dispatch(getAllCostCenter());
     dispatch(getChartOfAccounts()).then(() => {});
     dispatch(GetFilterProduct({ search: '' })).then((res) => {
-      if(res?.payload?.data?.success) {
+      if (res?.payload?.data?.success) {
         const filterData = res?.payload?.data?.data;
         if (editStockData !== null) {
           const glArr = editStockData?.general_ledger?.ledger || [];
           const stockArr = editStockData?.stock_ledger?.ledger || [];
-    
+
           const rows = [];
-    
+
           stockArr.forEach((stock) => {
             const glEntry = glArr.find((gl) => gl.description === stock?.description && gl.debit > 0);
-    
+
             const accountInformation = glEntry?.account_information || null;
             const accountId = glEntry?.account_id || null;
-    
+
             const targetWarehouse = stock?.target_warehouse_information
               ? {
                   ...stock?.target_warehouse_information,
@@ -446,10 +445,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                 }
               : null;
 
-              const matchedProduct = filterData.find(
-                (product) => product?.id === stock?.reference_section_information?.id
-              );
-    
+            const matchedProduct = filterData.find(
+              (product) => product?.id === stock?.reference_section_information?.id
+            );
+
             const row = {
               account: accountInformation,
               target_warehouse_id: targetWarehouse,
@@ -475,10 +474,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                 number: stock?.conversion || 1,
               },
             };
-    
+
             rows.push(row);
           });
-    
+
           formik.setFieldValue('rows', rows);
         }
       }
@@ -497,20 +496,20 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('tableColumns')) {
+  useEffect(() => {
     localStorage.setItem(
       'tableColumns',
       JSON.stringify({
         targetWarehouse: true,
         itemCode: true,
-        description: false,
+        description: true,
         unitOfMeasurement: true,
-        costCenter: false,
+        costCenter: true,
         quantity: true,
         basicRate: true,
       })
     );
-  }
+  }, []);
 
   const handleDragEnd = (result) => {
     if (!result.destination) {
@@ -828,9 +827,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                                 (row.itemCode ? false : true)
                                               }
                                               value={row?.unit_of_measure}
-                                              onChange={(_, newValue) => {                                                
+                                              onChange={(_, newValue) => {
                                                 formik.setFieldValue(`rows[${index}].unit_of_measure`, newValue);
-                                                formik.setFieldValue(`rows[${index}].basic_rate`, newValue?.price ? `${newValue?.price}` : "");
+                                                formik.setFieldValue(
+                                                  `rows[${index}].basic_rate`,
+                                                  newValue?.price ? `${newValue?.price}` : ''
+                                                );
                                                 setIsDraft(true);
                                               }}
                                               renderInput={(params) => (
@@ -924,7 +926,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
                                             size="small"
                                             type="text"
                                             value={row?.quantity?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || ''}
-                                            onChange={(e) => {                                              
+                                            onChange={(e) => {
                                               e.target.value = e.target.value && e.target.value.replace(/[^0-9.]/g, '');
                                               formik.setFieldValue(`rows[${index}].quantity`, e.target.value);
                                               setIsDraft(true);
@@ -1104,6 +1106,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           <Typography>Target Warehouse</Typography>
           <Checkbox
             checked={isShowColumn('targetWarehouse')}
+            disabled={true}
             onChange={() => {
               hideShowTableColumns('targetWarehouse');
             }}
@@ -1113,6 +1116,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           <Typography>Item Code</Typography>
           <Checkbox
             checked={isShowColumn('itemCode')}
+            disabled={true}
             onChange={() => {
               hideShowTableColumns('itemCode');
             }}
@@ -1149,6 +1153,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           <Typography>Quantity</Typography>
           <Checkbox
             checked={isShowColumn('quantity')}
+            disabled={true}
             onChange={() => {
               hideShowTableColumns('quantity');
             }}
@@ -1158,6 +1163,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editStockData }) =
           <Typography>Basic Rate (as per Stock UO)</Typography>
           <Checkbox
             checked={isShowColumn('basicRate')}
+            disabled={true}
             onChange={() => {
               hideShowTableColumns('basicRate');
             }}

@@ -119,7 +119,7 @@ const AddEditProduct = () => {
     sfda_code: Yup.string(),
     product_category: Yup.object().required('Item Category is required'),
     unit_type: Yup.object().required('Unit Type is required'),
-    valuation_method: Yup.string(),
+    valuation_method: Yup.string().required('Valuation method is required'),
     tax: Yup.object().nullable().required('Tax is required'),
     selling_account: Yup.object().nullable(),
     cogs_account: Yup.object().nullable(),
@@ -970,6 +970,7 @@ const AddEditProduct = () => {
               <Autocomplete
                 id="tax"
                 name="tax"
+                // disabled={productID || viewOnly}
                 options={['FIFO', 'Average', 'LIFO']}
                 getOptionLabel={(option) => option}
                 onChange={(event, newValue) => {
@@ -997,7 +998,7 @@ const AddEditProduct = () => {
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Valuation Method"
+                    label="Valuation Method *"
                     error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
                   />
                 )}

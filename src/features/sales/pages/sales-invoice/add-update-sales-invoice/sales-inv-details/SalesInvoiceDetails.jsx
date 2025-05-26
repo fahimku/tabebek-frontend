@@ -116,29 +116,49 @@ const SalesInvoiceDetails = () => {
           setValue('customer_id', findOne);
         }
       });
-    var newObj = {
-      gross_amount: viewObj?.gross_amount,
-      discount_amount: viewObj?.discount_amount,
-      net_before_vat: viewObj?.net_before_vat,
-      tax: viewObj?.tax,
-      co_insurance: viewObj?.performa_invoice_information?.co_insurance,
-      vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
-      vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
-      insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
-      vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
-      vat_exemption_insurance_credit_receivable:
-        viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
-      supply_date: viewObj?.create_date,
-      net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
-      net_amount: viewObj?.performa_invoice_information?.net_amount,
-    };
-    dispatch(
-      handleSalesInvTableData({
-        check: 'list',
-        newList: viewObj?.services,
-        newObj,
-      })
-    );
+    // var sArr = [];
+    // viewObj?.services?.forEach((item) => {
+    //   sArr.push({
+    //     ...item,
+    //     tax: item?.vat,
+    //     co_insurance: 0,
+    //     vat_on_co_insurance: 0,
+    //     vat_exemption_co_insurance: 0,
+    //     insurance_credit_receivable: 0,
+    //     vat_on_insurance_credit_receivable: 0,
+    //     vat_exemption_insurance_credit_receivable: 0,
+    //     net_insurance_credit_receivable: 0,
+    //     patient_vat_amount: 0,
+    //     net_patient_share: 0,
+    //     ins_credit_vat_amount: 0,
+    //     net_ins_credit_share: 0,
+    //   });
+    // });
+
+    // var newObj = {
+    //   gross_amount: viewObj?.gross_amount,
+    //   discount_amount: viewObj?.discount_amount,
+    //   net_before_vat: viewObj?.net_before_vat,
+    //   tax: viewObj?.tax,
+    //   co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+    //   vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+    //   vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+    //   insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+    //   vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+    //   vat_exemption_insurance_credit_receivable:
+    //     viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+    //   supply_date: viewObj?.create_date,
+    //   net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+    //   net_amount: viewObj?.performa_invoice_information?.net_amount,
+    // };
+    // dispatch(
+    //   handleSalesInvTableData({
+    //     check: 'list',
+    //     newList: viewObj?.services,
+    //     newObj,
+    //   })
+    // );
+    dispatch(handleSalesInvTableData({ check: 'proformaItem', pArr: viewObj?.services }));
   };
 
   const handleDraftViewSalesInv = (pId) => {

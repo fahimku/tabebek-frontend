@@ -27,7 +27,6 @@ export const pGenSettingFunc = (reqFieldJson, pObj) => {
         iqama_id_no: { key: 'iqama_id_no', label: 'ID (Iqama ID No)' },
         bill_type: { key: 'bill_type', label: 'Bill Type' },
       };
-
   // Get required fields that are set to true
   const requiredFields = Object.entries(reqFieldJson)
     .filter(([_, isRequired]) => isRequired)
@@ -37,7 +36,6 @@ export const pGenSettingFunc = (reqFieldJson, pObj) => {
     .map((fieldKey) => {
       const config = fieldConfig[fieldKey];
       if (!config) return null; // Skip undefined configurations
-
       const value = pObj[config.key];
       return {
         label: config.label,

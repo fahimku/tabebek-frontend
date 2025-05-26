@@ -410,7 +410,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('tableColumns')) {
+  useEffect(() => {
     localStorage.setItem(
       'tableColumns',
       JSON.stringify({
@@ -424,7 +424,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
         dimension: false,
       })
     );
-  }
+  }, []);
 
   const handleDragEnd = (result) => {
     if (!result.destination) {
@@ -599,8 +599,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                       ? 'Vendors'
                                                       : 'Employee'
                                                 );
-                                                if(newValue?.account_category_information?.account_category ==='Accounts Receivable') {
-                                                  dispatch(getPartyBySearch({ party: "Customer" }));
+                                                if (
+                                                  newValue?.account_category_information?.account_category ===
+                                                  'Accounts Receivable'
+                                                ) {
+                                                  dispatch(getPartyBySearch({ party: 'Customer' }));
                                                 }
                                               }
                                             }}
