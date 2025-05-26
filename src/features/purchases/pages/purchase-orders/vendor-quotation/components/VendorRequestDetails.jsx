@@ -139,7 +139,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       })
     }
    
-  }, [])
+  }, [id])
 
   useEffect(() => {
     // if (!id && productMaterialRequestQoutationVendor.length > 0) {
@@ -210,10 +210,11 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             unit_type_id: item?.unit_type_id || "",
             unit_types: item?.unit_types || [],
           },
+          isNew: true,
         });
       });
     }
-  }, [productMaterialRequestQoutationVendor, productList]);
+  }, [productMaterialRequestQoutationVendor]);
 
   const handleAddUpdate = () => {
     const items = watch('items') || [];
@@ -302,12 +303,14 @@ const VendorRequestDetails = ({ isViewOnly }) => {
         dispatch(ClearItems());
         if (isDraft) {
           navigate(`/buying/vendor-quotations/${data?.id}`);
-          dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
-            if (data?.success) {
-              setIsDraft(false);
-              setValue('comment', "");
-            }
-          });
+          setIsDraft(false);
+          setValue('comment', "");
+          // dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+          //   if (data?.success) {
+          //     setIsDraft(false);
+          //     setValue('comment', "");
+          //   }
+          // });
         } else {
           setValue('comment', "");
           navigate(`/buying/vendor-quotations-view/${data?.id}`);

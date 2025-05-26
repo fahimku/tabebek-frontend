@@ -13,6 +13,7 @@ const VendorQoutationSlice = createSlice({
     materialRequestVendorQoutation: [],
     requestForQoutationVendorQoutation: [],
     productMaterialRequestQoutationVendor: [],
+    ViewProductMaterialRequestQoutationVendor: [],
     updatedItem: [],
     activityLogs: [],
     filtersVendorQoutation: {
@@ -406,7 +407,7 @@ const VendorQoutationSlice = createSlice({
       if (status === 200) {
         state.updatedItem = data?.data;
 
-        state.productMaterialRequestQoutationVendor = [
+        state.ViewProductMaterialRequestQoutationVendor = [
           ...data?.data?.items.map((item) => ({
             id: item?.id || '',
             item_id: item?.id || '',
