@@ -160,15 +160,13 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    }
-    //  else if (missing?.length > 0) {
-    //   setEmptyPatientId({
-    //     pId: newValue?.id,
-    //     filterReqList: missing,
-    //   });
-    //   setShow2(true);
-    // } 
-    else {
+    } else if (missing?.length > 0) {
+      setEmptyPatientId({
+        pId: newValue?.id,
+        filterReqList: missing,
+      });
+      setShow2(true);
+    } else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleSOPatient({

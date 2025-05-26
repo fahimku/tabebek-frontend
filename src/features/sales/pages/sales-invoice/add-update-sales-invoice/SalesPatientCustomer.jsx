@@ -51,15 +51,14 @@ const SalesPatientCustomer = ({ watch, setValue }) => {
     const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
     setLoading(false);
     if (!newValue) return setValue('patient_id', null);
-    // else if (missing?.length > 0) {
-    //   setEmptyPatientId({
-    //     pId: newValue?.id,
-    //     filterReqList: missing,
-    //   });
-    //   setValue('patient_id', '');
-    //   setShow2(true);
-    // }
-    else {
+    else if (missing?.length > 0) {
+      setEmptyPatientId({
+        pId: newValue?.id,
+        filterReqList: missing,
+      });
+      setValue('patient_id', '');
+      setShow2(true);
+    } else {
       setValue('patient_id', newValue);
     }
   };

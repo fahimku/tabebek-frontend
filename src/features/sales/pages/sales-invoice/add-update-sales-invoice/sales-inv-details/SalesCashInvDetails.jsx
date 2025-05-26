@@ -193,7 +193,7 @@ const SalesCashInvDetails = forwardRef(({ watch }, ref) => {
         net_amount: salesFooterObj?.net_amount,
         receipt_amount: 0,
         credit_applied: 0,
-        pending_amount: 0,
+        pending_amount: salesFooterObj?.net_amount,
         // insruance/credit section caluclation
         insurance_credit_receivable: 0,
         vat_on_insurance_credit_receivable: 0,

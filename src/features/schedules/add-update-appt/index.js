@@ -38,6 +38,7 @@ import ApptForms from './appt-forms';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
 import { handleNotify } from 'src/services/shared/SharedSlice';
+import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -133,6 +134,17 @@ const AddUpdateAppt = () => {
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
+
+          var sType = newObj?.user_service_type?.find((i) => i?.id === newObj?.service_type);
+          var subST = sType?.services?.find((i) => i?.service_sub_type_id === newObj?.service_sub_type);
+          dispatch(
+            handleApptServiceType({
+              check: 'list',
+              newList: newObj?.user_service_type,
+            })
+          );
+          setValue('service_type', sType);
+          setValue('service_sub_type', subST);
           // setValue('comment', newObj?.comment);
           // if (newObj?.patient_information?.comment) {
           //   setOpenSnack(true);
@@ -156,12 +168,12 @@ const AddUpdateAppt = () => {
                 setValue('appointment_status', newObj?.appt_status_information || null);
               }
             });
-          dispatch(GetApptServiceType())
-            ?.unwrap()
-            .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id == newObj?.service_type);
-              setValue('service_type', selected || null);
-            });
+          // dispatch(GetApptServiceType())
+          //   ?.unwrap()
+          //   .then(({ data }) => {
+          //     var selected = data?.data?.find((i) => i?.id == newObj?.service_type);
+          //     setValue('service_type', selected || null);
+          //   });
 
           if (newObj?.patient_type === 'Insurance') {
             dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
@@ -253,6 +265,8 @@ const AddUpdateAppt = () => {
       .then(({ data }) => {
         setValue('appointment_status', data?.data[0] || null);
       });
+
+    dispatch(GetCashCustomers());
     // dispatch(GetApptServiceType())
     //   ?.unwrap()
     //   .then(({ data }) => {

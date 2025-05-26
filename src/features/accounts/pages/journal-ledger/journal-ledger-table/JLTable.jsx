@@ -11,6 +11,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { fNumber } from 'src/utils/formatNumber';
 import JLNestedTable from './JLNestedTable';
+import { symbolSAR } from 'src/constants/images';
 
 const JLTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -38,6 +39,8 @@ const JLTable = ({ tableData }) => {
       name: t('Date'),
       sortable: false,
       omit: false,
+      wrap: true,
+      maxWidth: '7rem',
       cell: (row) => (
         <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
       ),
@@ -61,8 +64,14 @@ const JLTable = ({ tableData }) => {
       name: t('Currency'),
       sortable: false,
       omit: false,
-      cell: (row) => 'SAR',
-      selector: (row) => 'SAR',
+      wrap: true,
+      maxWidth: '4rem',
+      cell: (row) => {
+        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+      },
+      selector: (row) => {
+        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+      },
     },
     {
       name: t('Debit'),

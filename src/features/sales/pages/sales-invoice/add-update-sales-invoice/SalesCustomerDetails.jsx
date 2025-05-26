@@ -97,22 +97,24 @@ const SalesCustomerDetails = ({ control, watch, errors }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={6}>
-          <MuiAutoComplete
-            name="default_warehouse_id"
-            label={t('Default Warehouse')}
-            disabled={viewOnly}
-            list={salesWarehousList || []}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
-            changehandler={(newValue) => handleInvDefaultWarehouse(newValue)}
-            onOpen={() => handleWarehouseOpen()}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
+        {watch('customer_id')?.company_type === 'Cash' && (
+          <Grid item xs={12} lg={6}>
+            <MuiAutoComplete
+              name="default_warehouse_id"
+              label={t('Default Warehouse')}
+              disabled={viewOnly}
+              list={salesWarehousList || []}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => (option?.code ? `${option?.code || ''} - ${option?.name}` : '')}
+              changehandler={(newValue) => handleInvDefaultWarehouse(newValue)}
+              onOpen={() => handleWarehouseOpen()}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+        )}
       </Grid>
     </>
   );

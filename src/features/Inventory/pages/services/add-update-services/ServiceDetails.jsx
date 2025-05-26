@@ -38,7 +38,17 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const { handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors, formState:{errors} } = useForm({
+  const {
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    watch,
+    getValues,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm({
     defaultValues: {
       english_description: '',
       arabic_description: '',
@@ -381,9 +391,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   };
 
   const handleAddUpdateService = (data) => {
-
     if (data?.end_date && !data?.start_date) {
-      toast.warning("Please , select the start date");
+      toast.warning('Please , select the start date');
       return;
     }
 
@@ -606,7 +615,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               defaultValue={watch('service_duration')}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             >
               <MenuItem value="">{t('choose')}</MenuItem>
@@ -830,7 +839,6 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               onChange={(date) => {
                 setValue('start_date', date);
               }}
-              
             />
           </Grid>
           <Grid item xs={12} md={3}>
@@ -839,13 +847,13 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               label={t('end_date')}
               selected={watch('end_date')}
               control={control}
-              isRequired={watch("start_date") || false}
+              isRequired={watch('start_date') || false}
               errors={errors}
               rules={{
-                required:watch("start_date") || false
+                required: watch('start_date') || false,
               }}
               // maxDate={searchApptFilterObj?.end_date}
-              
+
               onChange={(date) => {
                 setValue('end_date', date);
               }}

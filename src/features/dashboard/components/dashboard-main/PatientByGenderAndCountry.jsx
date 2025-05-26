@@ -9,12 +9,36 @@ import { Chart, useChart, ChartLegends } from 'src/components/chart';
 import { Box, FormControl, MenuItem, Select } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { formattedKeys } from 'src/utils/formateStrings';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
 export default function PatientByGenderAndCountry({ chartData }) {
   const theme = useTheme();
-  const [selectedFilter, setSelectedFilter] = useState('billType');
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { main_dashboard_patients_by_nationality, main_dashboard_patients_by_gender } = roleHasPermissionList;
+  const selectArr = [
+    {
+      title: 'Bill Type',
+      value: 'billType',
+      isShow: main_dashboard_patients_by_nationality?.view,
+    },
+    {
+      title: 'Nationality',
+      value: 'nationality',
+      isShow: main_dashboard_patients_by_nationality?.view,
+    },
+    {
+      title: 'Gender',
+      value: 'gender',
+      isShow: main_dashboard_patients_by_gender?.view,
+    },
+  ];
+  const [selectedFilter, setSelectedFilter] = useState(() => {
+    const firstVisible = selectArr.find((item) => item.isShow);
+    return firstVisible ? firstVisible.value : '';
+  });
+
   const [c1, setC1] = useState([]);
   const [s1, setS1] = useState([]);
 
@@ -81,16 +105,16 @@ export default function PatientByGenderAndCountry({ chartData }) {
         title={
           <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
             <Box>
-              Patients By{' '}
+              Patients By
               {(selectedFilter === 'nationality' && 'Nationality') ||
                 (selectedFilter === 'gender' && 'Gender') ||
                 (selectedFilter === 'billType' && 'Bill Type')}
             </Box>
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
-                <MenuItem value="billType">Bill Type</MenuItem>
-                <MenuItem value="nationality">Nationality</MenuItem>
-                <MenuItem value="gender">Gender</MenuItem>
+                {selectArr?.map((item) => {
+                  return item?.isShow && <MenuItem value={item?.value}>{item?.title}</MenuItem>;
+                })}
               </Select>
             </FormControl>
           </Box>

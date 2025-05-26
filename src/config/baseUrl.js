@@ -65,4 +65,3 @@ export const baseUrl = resolvedEnv.api;
 export const patientPortalBaseUrl = resolvedEnv.portal;
 export const downloadFileBaseUrl = `${baseUrl}public/invoice_xml/`;
 export const respondIOUrl = 'https://api.respond.io/v2';
- 

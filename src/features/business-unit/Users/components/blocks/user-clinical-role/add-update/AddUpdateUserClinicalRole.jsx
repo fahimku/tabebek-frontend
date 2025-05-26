@@ -142,7 +142,6 @@ const AddUpdateUserClinicalRole = () => {
               });
             }
           });
-          console.log({ stArr });
           dispatch(
             handleSTServicesTable({
               check: 'list',

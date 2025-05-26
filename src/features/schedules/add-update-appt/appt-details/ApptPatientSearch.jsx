@@ -71,15 +71,14 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
     isPatientavailed(newValue?.id);
 
     if (!newValue) return setValue('patient_id', null);
-    // else if (missing?.length > 0) {
-    //   setEmptyPatientId({
-    //     pId: newValue?.id,
-    //     filterReqList: missing,
-    //   });
-    //   setValue('patient_id', '');
-    //   setShow(true);
-    // }
-    else {
+    else if (missing?.length > 0) {
+      setEmptyPatientId({
+        pId: newValue?.id,
+        filterReqList: missing,
+      });
+      setValue('patient_id', '');
+      setShow(true);
+    } else {
       if (newValue?.bill_type === 'Insurance') {
         if (current_date > exp_date) {
           setValue('patient_type', 'Cash');
