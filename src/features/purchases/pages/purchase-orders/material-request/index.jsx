@@ -561,7 +561,7 @@ const MaterialRequest = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Name']}
+        preDisabled={["Code", "Purpose", "Request Date","Required Date","Status","Target Warehouse"]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
