@@ -22,6 +22,7 @@ const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
         classification: '',
         sub_classification: '',
         service_type: '',
+        bill_type: 'Insurance',
         quantity: i?.quantity,
         price: i?.gross_amount,
         gross_amount: i?.gross_amount,
@@ -65,9 +66,11 @@ const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
       vat_exemption_insurance_credit_receivable: salesFooterObj?.vat_exemption_insurance_credit_receivable,
       net_insurance_credit_receivable: salesFooterObj?.net_insurance_credit_receivable,
       credit_id: '',
+      pending_amount: salesFooterObj?.net_amount,
       insurance_id: watch('customer_id')?.id,
       paid_status: 'Unpaid',
     };
+
     const body = {
       invoice_date: watch('invoice_date') ? moment(watch('invoice_date')).format('DD-MM-YYYY') : getToday(),
       invoice_time: watch('invoice_time'),
@@ -79,6 +82,8 @@ const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
       supply_time: moment().format('h:mm'),
       activity_log: '',
       patient_id: '',
+      default_warehouse_id: '',
+      origin_url: `${window.location.origin}/invoice/`,
       term_conditions: watch('term_conditions') || '',
       invoice_service: invArr,
       invoice_product: [],
@@ -86,6 +91,7 @@ const SalesInsInvDetails = forwardRef(({ watch }, ref) => {
       customer_id: watch('customer_id')?.customer_id,
       stock_ledger: null,
       general_ledger: null,
+      payment_general_ledger: null,
     };
     return body;
   };

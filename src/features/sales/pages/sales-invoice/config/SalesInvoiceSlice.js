@@ -147,6 +147,7 @@ const SalesInvoiceSlice = createSlice({
         state.selectedInvsList[payload.index].discount = (discPercent * 100).toFixed(2);
       } else if (payload?.check === 'unit_type') {
         state.selectedInvsList[payload.index].unit_type = payload.value || '';
+        state.selectedInvsList[payload.index].price = payload.value?.price || 0;
       } else if (payload?.check === 'invWarehouse') {
         state.selectedInvsList[payload.index].warehouse_id = payload?.value;
       } else if (payload?.check === 'updateListWarehouse') {

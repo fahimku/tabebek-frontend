@@ -33,6 +33,7 @@ import {
   resetAptRecurringWeek,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
+import { CreateCashServiceOrder } from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderApi';
 import { fTime24, fTimeString, timeToMinutes } from 'src/utils/formatTime';
 import CancelApptModal from '../components/CancelApptModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
@@ -50,6 +51,7 @@ import EditNotesTable from './EditNotesTable';
 import { Add, ExpandMore } from '@mui/icons-material';
 import NxtPrevAppts from './NxtPrevAppts';
 import { provider_types } from 'src/services/shared/SharedObjects';
+import { getGrossAmount } from '../../../../constants/helper';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly, updateApptApi }) => {
   const dispatch = useDispatch();
@@ -74,6 +76,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { calSlotObj, selectedDay, viewType, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { cashCustomerObj } = useSelector((state) => state?.ServiceOrderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
@@ -327,44 +330,60 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   };
 
   const handleApptServiceOrder = (apptID, apptObj) => {
-    var billArr = [];
-    watch('service_sub_type')?.services?.map((i) => {
-      var servicePkgObj = {
-        ...i,
-        id: i?.id,
-        other_code: i?.other_code || '',
-        classification: i?.classification_information?.name || i?.classification,
-        sub_classification: i?.sub_classification_information?.name || i?.sub_classification,
-        vat: i?.vat_amount,
-        patient_referral_id: null,
-        tax: i?.tax_information?.precentage || i?.tax || '',
-        discount_type: i?.discount_type || '%',
-        approval: i?.approval || '',
-        approval_status: i?.approval_status || '',
-        allow_bulk: true,
-        ins_credit_vat_exempt: 0,
-        staff_id: watch('staff_id')?.id || '',
-        bill_type: 'Cash',
-      };
+    var nObj = watch('service_sub_type');
+    var grossAmt = getGrossAmount(1, nObj?.price);
+    const isExempt = apptObj?.patient_id?.id_type === 'ID';
+    const taxValue = parseFloat(nObj?.tax_information?.precentage);
+    const discAmt = grossAmt * (Number(nObj?.discount) / 100);
+    var sDiscAmt = nObj?.discount_type === 'AMT' ? nObj?.discount_amount : parseFloat(discAmt?.toFixed(2));
+    var beforeVatAmt = grossAmt - sDiscAmt;
+    var vatAmount = (beforeVatAmt / 100) * taxValue;
+    var vatExmpt = isExempt ? vatAmount : 0;
+    var netAmt = beforeVatAmt + vatAmount - vatExmpt;
 
-      if (i?.type === 'Service') {
-        servicePkgObj.order_item_id = i?.order_item_id;
-        servicePkgObj.service_order_id = i?.service_order_id;
-        servicePkgObj.service_type = i?.service_type;
-        servicePkgObj.allow_bulk = true;
-        servicePkgObj.appt_qty = i?.appt_qty || 0;
-        servicePkgObj.template_ids = i?.template_note_id || i?.template_ids;
-      }
-
-      billArr.push(servicePkgObj);
-    });
-    var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
-    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+    var servicePkgObj = {
+      id: nObj?.id,
+      code: nObj?.code || '',
+      other_code: nObj?.other_code || '',
+      nphies_code: nObj?.nphies_code || '',
+      english_description: nObj?.english_description || '',
+      arabic_description: nObj?.arabic_description || '',
+      classification: nObj?.classification_information?.name || nObj?.classification,
+      sub_classification: nObj?.sub_classification_information?.name || nObj?.sub_classification,
+      price: nObj?.price,
+      gross_amount: grossAmt,
+      vat: vatAmount,
+      patient_referral_id: null,
+      tax: nObj?.tax_information?.precentage || nObj?.tax || '',
+      quantity: 1,
+      discount: nObj?.discount || 0,
+      discount_amount: nObj?.discount_amount || 0,
+      discount_type: nObj?.discount_type || '%',
+      before_vat: beforeVatAmt || 0,
+      net_amount: netAmt,
+      vat_exemption: vatExmpt,
+      approval: nObj?.approval || '',
+      approval_status: nObj?.approval_status || '',
+      allow_bulk: true,
+      ins_credit_vat_exempt: 0,
+      staff_id: apptObj?.staff_id || '',
+      bill_type: 'Cash',
+      no_of_session: nObj?.no_of_session,
+      service_duration: nObj?.service_duration,
+      type: 'Service',
+      order_item_id: nObj?.order_item_id || '',
+      service_order_id: nObj?.service_order_id || '',
+      service_type: nObj?.service_type || '',
+      allow_bulk: true,
+      appt_qty: nObj?.appt_qty || 0,
+      template_ids: nObj?.template_note_id || nObj?.template_ids || [],
+    };
+    var billArr = [servicePkgObj];
 
     const staffObj = {
-      staff_id: apptObj?.id || '',
+      staff_id: apptObj?.staff_id || '',
       specialty_id: apptObj?.specialty_id,
-      sub_specialty_id: singleApptData?.sub_specialty_id,
+      sub_specialty_id: apptObj?.sub_specialty_id,
       type: provider_types?.length > 0 ? provider_types[0]?.value : '',
     };
     const body = {
@@ -380,17 +399,17 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       delivery_date: apptObj?.appointment_date ? moment(apptObj?.appointment_date).format('DD-MM-YYYY') : '',
       create_time: apptObj?.start_time || '',
       allow_bulk: buObj?.setting?.allow_bulk,
-      gross_amt: apptCalcFooter?.gross_amount,
-      discount_amt: apptCalcFooter?.discount_amount,
-      before_vat_amt: apptCalcFooter?.net_before_vat,
-      vat_amt: apptCalcFooter?.tax || 0,
-      vat_exempt_amt: apptCalcFooter?.citizen_vat_exemption,
-      grand_total: apptCalcFooter?.net_amount,
-      quantity: apptCalcFooter?.quantity,
-      service_type: getUniqueOrderArr?.toString(),
+      gross_amt: grossAmt,
+      discount_amt: nObj?.discount_amount,
+      before_vat_amt: beforeVatAmt,
+      vat_amt: vatAmount || 0,
+      vat_exempt_amt: vatExmpt,
+      grand_total: netAmt,
+      quantity: 1,
+      service_type: 'Service',
       so_type: 'Cash',
       paid_status: 'Unpaid',
-      pending_total: apptCalcFooter?.net_amount,
+      pending_total: netAmt,
       paid_total: 0,
       credit_invoice_id: '', //singleCreditSOObj?.creidt_so_information?.id,
       so_section: 'Single',
@@ -398,28 +417,27 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       ins_credit_customer_id: '',
       expiry_date: '',
       so_information: {
-        net_before_vat: apptCalcFooter?.net_before_vat,
-        tax: apptCalcFooter?.tax || 0,
-        citizen_vat_exemption: apptCalcFooter?.citizen_vat_exemption,
-        net_amount: apptCalcFooter?.net_amount,
+        net_before_vat: beforeVatAmt,
+        tax: vatAmount || 0,
+        citizen_vat_exemption: vatExmpt,
+        net_amount: netAmt,
         credit_applied: 0,
         receipt_amount: 0,
-        pending_amount: apptCalcFooter?.net_amount,
+        pending_amount: netAmt,
         // patient obj
-        co_insurance: apptCalcFooter?.co_insurance || '',
-        vat_on_co_insurance: apptCalcFooter?.vat_on_co_insurance || '',
-
+        co_insurance: beforeVatAmt,
+        vat_on_co_insurance: vatAmount,
         // credit obj
-        insurance_credit_receivable: apptCalcFooter?.insurance_credit_receivable || '',
-        vat_on_insurance_credit_receivable: apptCalcFooter?.vat_on_insurance_credit_receivable || '',
-        citizen_vat_exemption_insurance_credit_receivable: apptCalcFooter?.vat_exmpt_ins_credit_receivable || '',
-        net_insurance_credit_receivable: apptCalcFooter?.net_insurance_credit_receivable || '',
+        insurance_credit_receivable: '',
+        vat_on_insurance_credit_receivable: '',
+        citizen_vat_exemption_insurance_credit_receivable: '',
+        net_insurance_credit_receivable: '',
         coInsurance: 0,
         coInsuranceMax: 0,
-        credit_id: apptRelatedObj?.pCreditInfo?.credit_id || '',
-        insurance_id: apptRelatedObj?.pType === 'Insurance' ? apptRelatedObj?.pInsInfo?.insurance_id : '',
-        policy_id: apptRelatedObj?.pType === 'Insurance' ? apptRelatedObj?.pInsInfo?.policy_id : '',
-        class_id: apptRelatedObj?.pType === 'Insurance' ? apptRelatedObj?.pInsInfo?.class_id : '',
+        credit_id: '',
+        insurance_id: '',
+        policy_id: '',
+        class_id: '',
         credit_by_id: '',
         credit_company_id: '',
       },
@@ -427,19 +445,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       bill_services: billArr,
       is_so: false,
     };
+    // console.log({ body });
     // return;
-    dispatch(CreateCashServiceOrder(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(
-            handleBillPackageService({
-              check: 'empty',
-            })
-          );
-          dispatch(GetapptSos(apptRelatedObj?.apptID));
-        }
-      });
+    dispatch(CreateCashServiceOrder(body));
   };
 
   const handleRecurringArr = () => {
@@ -493,6 +501,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   // };
 
   const handleAppointment = (data) => {
+    const apptDataObj = data;
     if (!apptStaffRoster?.roster?.available_status) {
       toast.warn('Practitioner not available.');
       return;
@@ -599,6 +608,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         duration: data?.duration || '',
         end_time: fTime24(data?.end_time) || '',
         service_type: data?.service_type?.id || '',
+        service_sub_type: data?.service_sub_type?.service_sub_type_id || '',
         appointment_type: data?.appointment_type?.id || '',
         reminder_profile: '',
         staff_id: data?.staff_id?.id || '',
@@ -618,11 +628,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         allow_whatsapp: data?.send_whatsapp || false,
       },
     };
+
     if (singleApptData?.id) {
       dispatch(UpdateAppt(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            // if (apptDataObj?.service_sub_type?.id) {
+            //   handleApptServiceOrder(singleApptData?.id, body?.apptObj);
+            // }
             dispatch(ViewSingleAppt(singleApptData?.id))
               .unwrap()
               .then(({ data }) => {
@@ -658,7 +672,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 })
               );
             }
-            handleApptServiceOrder(singleApptData?.id, body);
             // handleClose();
           }
         });
@@ -711,6 +724,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              if (apptDataObj?.service_sub_type?.id) {
+                handleApptServiceOrder(data?.data?.id, cbody);
+              }
               setValue('comment', '');
               dispatch(ViewSingleAppt(data?.data?.id));
 
@@ -720,7 +736,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
-              handleApptServiceOrder(data?.data?.id, body);
               // handleClose();
               // if (window.location.origin === 'https://earthy.tabebek.com') {
               //   const apptData = data?.data;
@@ -1056,7 +1071,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 }}
               />
             </Grid>
-            {console.log(watch('service_sub_type'))}
             {watch('service_type')?.services?.length > 0 && (
               <Grid item xs={12} md={4}>
                 <MuiAutoComplete

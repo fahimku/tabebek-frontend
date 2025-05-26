@@ -12,8 +12,8 @@ import { fNumber } from 'src/utils/formatNumber';
 import { ViewJLDetail } from '../config/JournalLedgerApi';
 import { handleJLNestedData } from '../config/JournalLedgeSlice';
 import moment from 'moment';
-import { fPatientName } from 'src/utils/formatPatientName';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { symbolSAR } from 'src/constants/images';
 
 const JLNestedTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -115,6 +115,14 @@ const JLNestedTable = ({ selectedItem }) => {
     return <CustomTableCell value={str?.toString()} />;
   };
 
+  const FPName = (option) => {
+    return option
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        }  ${option?.iqama_id_no || ''}`
+      : '';
+  };
+
   const tableColums = [
     {
       name: t('code'),
@@ -128,6 +136,8 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('Date'),
       sortable: false,
       omit: false,
+      wrap: true,
+      maxWidth: '7rem',
       cell: (row) => (
         <CustomTableCell value={row?.posting_date ? moment(row?.posting_date).format('DD-MM-YYYY') : ''} />
       ),
@@ -149,7 +159,7 @@ const JLNestedTable = ({ selectedItem }) => {
         if (row?.party_type_information?.name) {
           str = row?.party_type_information?.name || '';
         } else {
-          str = fPatientName(row?.patient_information);
+          str = FPName(row?.patient_information);
         }
         return str;
       },
@@ -159,8 +169,14 @@ const JLNestedTable = ({ selectedItem }) => {
       name: t('Currency'),
       sortable: false,
       omit: false,
-      cell: (row) => 'SAR',
-      selector: (row) => 'SAR',
+      wrap: true,
+      maxWidth: '4rem',
+      cell: (row) => {
+        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+      },
+      selector: (row) => {
+        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+      },
     },
     {
       name: t('Debit'),

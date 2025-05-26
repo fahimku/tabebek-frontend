@@ -8,6 +8,7 @@ import { fNumber } from 'src/utils/format-number';
 import { Chart, useChart, ChartLegends } from 'src/components/chart';
 import { useState } from 'react';
 import { Box, FormControl, MenuItem, Select } from '@mui/material';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -31,7 +32,24 @@ function getUniqueRandomColors(count) {
 
 export default function RevenueBySpecialityAndClassification({ chartData }) {
   const theme = useTheme();
-  const [selectedFilter, setSelectedFilter] = useState('Speciality');
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { main_dashboard_revenue_by_classification, main_dashboard_revenue_by_speciality } = roleHasPermissionList;
+  const selectArr = [
+    {
+      title: 'Speciality',
+      value: 'Speciality',
+      isShow: main_dashboard_revenue_by_speciality?.view,
+    },
+    {
+      title: 'Classification',
+      value: 'Classification',
+      isShow: main_dashboard_revenue_by_classification?.view,
+    },
+  ];
+  const [selectedFilter, setSelectedFilter] = useState(() => {
+    const firstVisible = selectArr.find((item) => item.isShow);
+    return firstVisible ? firstVisible.value : '';
+  });
 
   var c1 = [];
   var s1 = [];
@@ -81,8 +99,9 @@ export default function RevenueBySpecialityAndClassification({ chartData }) {
             <Box>Revenue By {selectedFilter === 'Classification' ? 'Classification' : 'Speciality'}</Box>
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
-                <MenuItem value="Speciality">Speciality</MenuItem>
-                <MenuItem value="Classification">Classification</MenuItem>
+                {selectArr?.map((item) => {
+                  return item?.isShow && <MenuItem value={item?.value}>{item?.title}</MenuItem>;
+                })}
               </Select>
             </FormControl>
           </Box>
