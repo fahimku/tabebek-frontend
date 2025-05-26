@@ -223,6 +223,33 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       return;
     }
 
+    const checkForErrors = () => {
+      // Validate inner table fields
+      const items = watch('items'); // Get the items array from the form
+      for (let i = 0; i < items.length; i++) {
+        const { quantity, unit_of_measure_id, item_code ,target_warehouse_id, price } = items[i];
+        const missingField =
+        !target_warehouse_id ? 'Target Warehouse' :
+          !item_code ? 'Item Code' :
+            !unit_of_measure_id ? 'Unit of Measure' :
+              !quantity ? 'Quantity' :
+                !price ? 'Rate' :
+                  null;
+  
+        if (missingField) {
+          toast.warn(`Item ${i + 1}: ${missingField} is required.`);
+          return true;
+        }
+      }
+  
+      return false;
+    };
+    
+    // Check for errors and return if any are found
+    if (checkForErrors()) {
+      return;
+    }
+
     const formattedItems = items.map((item) => {
       const uom = item.unit_of_measure_id;
       return {

@@ -48,13 +48,13 @@ const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
             name: "Phone",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.phone ?? "-"}` || "-"
+            selector: (row) => row?.phone ? `${row?.phone ?? "-"}` : "-"
         },
         {
             name: "Email", 
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.email ?? "-"}` || "-"
+            selector: (row) => row?.email ? `${row?.email ?? "-"}` : "-"
         },
         {
             name: "Send Email",
