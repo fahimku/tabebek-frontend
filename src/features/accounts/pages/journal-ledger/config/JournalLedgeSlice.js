@@ -27,6 +27,7 @@ const JournalLedgerSlice = createSlice({
     },
     handleJLNestedData: (state, { payload }) => {
       if (payload?.check === 'newData') {
+        console.log(payload?.newValue, 'payload?.newValue');
         var fIndex = state.journalLedgerList?.findIndex((item) => item?.id === payload?.id);
         var preData = state.journalLedgerList[fIndex]?.data;
         state.journalLedgerList[fIndex].data = payload?.newValue;

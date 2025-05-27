@@ -52,7 +52,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
       obj: {
         account_category: data?.category_eng.trim(),
         arabic_account_category: data?.category_arb.trim(),
-        parent_category_id: data?.parent_category_id?.id === 0 ? '' : data?.parent_category_id?.id ?? '',
+        parent_category_id: data?.parent_category_id?.id === 0 ? '' : (data?.parent_category_id?.id ?? ''),
       },
     };
     if (item?.id && mode === 'Edit') {

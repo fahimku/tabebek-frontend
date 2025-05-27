@@ -97,7 +97,11 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleRec
                   label={t('receipt_amt')}
                   type="number"
                   disabled={viewOnly}
+                  // inputValue={Number(getFixedAmount(watch('receipt_amount'))).toString()}
                   changehandler={(newValue) => handleReceiptAmt(newValue)}
+                  handleBlur={(newValue) => {
+                    if (!newValue) setValue('receipt_amount', 0);
+                  }}
                   control={control}
                   rules={{
                     required: false,

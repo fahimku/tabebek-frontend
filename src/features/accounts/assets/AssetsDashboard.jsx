@@ -208,16 +208,3 @@ const AssetsDashboard = () => {
 };
 
 export default AssetsDashboard;
-
-// import React from 'react';
-// import ChartOfAccount from './pages/chart-of-account/ChartOfAccount';
-
-// const AssetsDashboard = () => {
-//   return (
-//     <>
-//       <ChartOfAccount />
-//     </>
-//   );
-// };
-
-// export default AssetsDashboard;

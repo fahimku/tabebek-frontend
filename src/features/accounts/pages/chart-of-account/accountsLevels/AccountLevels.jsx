@@ -60,7 +60,6 @@ const AccountLevels = () => {
       }
     });
     setData(newArr);
-    console.log('newArr', newArr);
   };
 
   const filters = (
@@ -78,29 +77,27 @@ const AccountLevels = () => {
 
   return (
     <>
+      <TitleWrapper>
+        <GoBack to="/accounts/chart-of-account" />
+        <HeadTitle>{t('Account Levels')}</HeadTitle>
+        <Wrapper>
+          <MuiSubmitBtn
+            text="new"
+            type="button"
+            width="5rem"
+            height="2rem"
+            textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setShow(true);
+            }}
+          />
+        </Wrapper>
+      </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <TitleWrapper>
-              <GoBack to="/accounts" />
-              <HeadTitle>{t('Account Levels')}</HeadTitle>
-              <Wrapper>
-                <MuiSubmitBtn
-                  text="new"
-                  type="button"
-                  width="5rem"
-                  height="2rem"
-                  textSize="16px"
-                  startIcon={<AddIcon />}
-                  onClick={() => {
-                    setShow(true);
-                  }}
-                />
-              </Wrapper>
-            </TitleWrapper>
-            <Grid item xs={12}>
-              {data?.length !== 0 ? <LevelTable filters={filters} tableData={data} /> : ''}
-            </Grid>
+            {data?.length !== 0 ? <LevelTable filters={filters} tableData={data} /> : ''}
           </Grid>
         </Grid>
       </Box>

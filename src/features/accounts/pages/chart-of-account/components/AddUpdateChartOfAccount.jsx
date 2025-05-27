@@ -39,15 +39,15 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
 
   useEffect(() => {
     if (item?.id && mode === 'Edit') {
-      dispatch(GetAccountTypes(item?.account_type_id))
+      dispatch(GetAccountTypes(!item?.account_id ? '' : item?.parent_account_information?.account_type_id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             const typeData = data?.data;
-            const typeIndex = typeData?.findIndex((i) => i?.account_type_id === item?.account_type_id);
-            console.log({ typeIndex, typeData, selected: item?.account_type_id, item });
+            const findOne = typeData?.find((i) => i?.id === item?.account_type_id);
+            console.log({ findOne, typeData, selected: item?.account_type_id, item });
             setValue('account_id', item?.parent_account_information);
-            setValue('account_type_id', typeData[typeIndex]);
+            setValue('account_type_id', findOne?.id);
             setValue('english_name', item?.english_name);
             setValue('other_name', item?.other_name);
             setValue('account_code', item?.account_code);
@@ -55,7 +55,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
             setValue('balance_type', item?.balance_type);
             setValue('description', item?.description);
             setValue('accept_payments', item?.accept_payments);
-            setValue('enable_status', item?.enable_status);
+            setValue('enable_status', !item?.enable_status);
           }
         });
     }
@@ -68,21 +68,25 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
   };
 
   const handleAddUpdateAccount = (data) => {
-    console.log(data,"dataupdate");
-    
+    console.log('data', data, addChildAccount);
+    // return;
     const body = {
       id: item?.id,
       obj: {
-        account_id: data?.account_id?.id === 0 ? '' : data?.account_id?.id || addChildAccount?.account_id,
+        account_id: addChildAccount?.account_id
+          ? addChildAccount?.account_id
+          : data?.account_id?.id === 0
+            ? ''
+            : data?.account_id?.id,
         account_type_id: data?.account_type_id || data?.account_id?.account_type_id || addChildAccount?.account_type_id,
         account_code: data?.account_code,
         english_name: data?.english_name,
-        other_name: data?.other_name,
+        other_name: data?.other_name || '',
         description: data?.description || '',
         accept_payments: data?.accept_payments ?? false,
         opening_balance: data?.opening_balance || 0,
         balance_type: data?.balance_type ?? null,
-        enable_status: data?.enable_status || false,
+        enable_status: !data?.enable_status || false,
       },
     };
 

@@ -1,89 +1,91 @@
-import React, { useState } from 'react';
-import { TextField, Grid, IconButton } from '@mui/material';
-import { styled } from '@mui/material/styles';
-import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
-import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import React, { useEffect, useState } from 'react';
+import MuiTextField from 'src/components/form/MuiTextField';
 
-const ChartOfAccountSearch = ({ expandAll, setExpandAll, data, onSearch, sx, setExpandedRows, placeholder }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  //   const [expandAll, setExpandAll] = useState(false);
+export const searchAccountsTree = (tree, searchTerm) => {
+  const lowerSearch = searchTerm.toLowerCase();
+  const matchingIds = new Set(); // to store expanded row ids
 
-  const handleSearchChange = (event) => {
-    const term = event.target.value;
-    setSearchTerm(term);
+  const recursiveSearch = (nodes, parentPath = []) => {
+    const result = [];
 
-    if (onSearch) {
-      const results = performSearch(data, term);
-      onSearch(results);
+    for (const node of nodes) {
+      const valuesToSearch = [
+        node.account_code,
+        node.english_name,
+        node.description,
+        node?.account_category_information?.account_category,
+      ];
+
+      const isMatch = valuesToSearch.some((val) =>
+        String(val || '')
+          .toLowerCase()
+          .includes(lowerSearch)
+      );
+
+      const children = node.children_recursive || [];
+      const matchedChildren = recursiveSearch(children, [...parentPath, node.id]);
+
+      if (isMatch || matchedChildren.length > 0) {
+        result.push({
+          ...node,
+          children_recursive: matchedChildren,
+        });
+
+        // Expand current and parent path if there's a match
+        [...parentPath, node.id].forEach((id) => matchingIds.add(id));
+      }
     }
-    if (term.length === 0) setExpandedRows({});
+
+    return result;
   };
 
-  // Recursive search function
-  const performSearch = (items, term) => {
-    let results = [];
+  const filteredData = recursiveSearch(tree);
+  return {
+    filteredData,
+    expandedIds: Array.from(matchingIds),
+  };
+};
 
-    items.forEach((item) => {
-      // Check if the item matches the search term
-      if (
-        item?.english_name?.toLowerCase().includes(term.toLowerCase()) ||
-        item?.account_code?.toString().includes(term.toLowerCase())
-      ) {
-        results.push(item);
-      }
+const ChartOfAccountSearch = ({ data, setSearchResults, setExpandedRows, refresh }) => {
+  const [query, setQuery] = useState('');
 
-      // Recursively search in child items
-      if (item.children && item.children.length > 0) {
-        const childResults = performSearch(item.children, term);
-        results = results.concat(childResults);
-      }
+  useEffect(() => {
+    if (refresh) {
+      setQuery('');
+      setSearchResults(data); // Reset search results to full data
+      setExpandedRows({}); // Reset expanded rows
+    }
+  }, [refresh, data, setSearchResults, setExpandedRows]);
+
+  const handleSearch = (newValue) => {
+    const searchTerm = newValue?.toString() || ''; // Ensure it's a string
+    setQuery(searchTerm);
+    if (!searchTerm || searchTerm.trim() === '') {
+      setSearchResults([]);
+      setExpandedRows({});
+      return;
+    }
+
+    const { filteredData, expandedIds } = searchAccountsTree(data, searchTerm);
+
+    const updatedExpanded = {};
+    expandedIds.forEach((id) => {
+      updatedExpanded[id] = true;
     });
 
-    return results;
+    setSearchResults(filteredData); // show only matching tree
+    setExpandedRows(updatedExpanded); // expand all matched paths
   };
-
-  const expandCheckChanged = (value) => {
-    setExpandAll(value);
-  };
-
-  const Button = styled(IconButton)(({ theme }) => ({
-    color: theme.palette.grey[300],
-    backgroundColor: `${theme.palette.primary.main} !important`,
-    borderRadius: '5px',
-    padding: '10px',
-  }));
 
   return (
     <>
-      <Grid item xs={10} md={11}>
-        <TextField
-          label="Search"
-          variant="outlined"
-          size="small"
-          placeholder={placeholder}
-          sx={sx}
-          fullWidth
-          value={searchTerm}
-          onChange={handleSearchChange}
-          InputLabelProps={{
-            shrink: true,
-          }}
-        />
-      </Grid>
-      <Grid
-        item
-        xs={2}
-        md={1}
-        sx={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          alignItems: 'center',
-        }}
-      >
-        <Button onClick={() => expandCheckChanged(!expandAll)} size="small">
-          {expandAll ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
-        </Button>
-      </Grid>
+      <MuiTextField
+        name="search"
+        label="Search"
+        placeholder="Search accounts by name, code or description..."
+        inputValue={query}
+        changehandler={(newValue) => handleSearch(newValue)}
+      />
     </>
   );
 };

@@ -18,7 +18,7 @@ const TabebekSettingMain = () => {
   const mainJsonArr = [
     {
       id: 1,
-      image: '/assets/images/covers/cover_25.jpg',
+      image: '/assets/images/covers/cover_36.jpeg',
       title: t('business_unit'),
       menuList: [
         {
@@ -45,7 +45,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 1,
-      image: '/assets/images/covers/cover_26.jpg',
+      image: '/assets/images/covers/cover_37.jpeg',
       title: t('communications'),
       menuList: [
         {
@@ -60,7 +60,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 2,
-      image: '/assets/images/covers/cover_26.jpg',
+      image: '/assets/images/covers/cover_31.jpeg',
       title: t('notifications'),
       menuList: [
         {
@@ -71,7 +71,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 3,
-      image: '/assets/images/covers/cover_27.jpg',
+      image: '/assets/images/covers/cover_39.jpeg',
       title: t('appointments'),
       menuList: [
         {
@@ -85,7 +85,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 5,
-      image: '/assets/images/covers/cover_28.jpg',
+      image: '/assets/images/covers/cover_31.jpeg',
       title: t('tabebek_application'),
       menuList: [
         {
@@ -96,7 +96,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 6,
-      image: '/assets/images/covers/cover_28.jpg',
+      image: '/assets/images/covers/cover_32.jpeg',
       title: t('gen_settings'),
       menuList: [
         {
@@ -107,7 +107,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 6,
-      image: '/assets/images/covers/cover_28.jpg',
+      image: '/assets/images/covers/cover_38.jpeg',
       title: t('billing'),
       menuList: [
         {
@@ -118,7 +118,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 6,
-      image: '/assets/images/covers/cover_28.jpg',
+      image: '/assets/images/covers/cover_34.jpeg',
       title: t('patients'),
       menuList: [
         {
@@ -133,7 +133,7 @@ const TabebekSettingMain = () => {
     },
     {
       id: 7,
-      image: '/assets/images/covers/cover_28.jpg',
+      image: '/assets/images/covers/cover_35.jpeg',
       title: t('tabebek_portal'),
       menuList: [
         {

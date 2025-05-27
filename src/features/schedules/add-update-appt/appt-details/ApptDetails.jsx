@@ -1057,6 +1057,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                   if (newValue?.services?.length === 0) {
                     setValue('service_sub_type', null);
                     handleDurationBlur('15');
+                  } else {
+                    setValue('service_sub_type', newValue?.services[0]);
                   }
                 }}
                 // getOptionDisabled={(option) => {

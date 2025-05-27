@@ -55,6 +55,7 @@ const AddUpdatePatient = () => {
     patient_dependents,
     patient_medical_records,
     patient_notes,
+    patient_medical_history,
   } = roleHasPermissionList;
 
   const [value, setValue] = useState(1);
@@ -190,7 +191,7 @@ const AddUpdatePatient = () => {
       label: 'Medical History',
       disabled: tabDisabled,
       TabPanel: <PatientMedicalHistory />,
-      isShow: patient_medical_records?.view,
+      isShow: patient_medical_history?.view,
     },
     {
       label: 'Notes',

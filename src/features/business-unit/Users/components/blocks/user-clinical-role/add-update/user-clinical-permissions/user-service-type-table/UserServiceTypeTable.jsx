@@ -20,7 +20,7 @@ const UserServiceTypeTable = ({ dataTable }) => {
     (state) => state.UsersSlice
   );
   const { apptServiceTypeList, apptSubServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
-  console.log({ classificationServicesList });
+  // console.log({ classificationServicesList });
 
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -48,6 +48,22 @@ const UserServiceTypeTable = ({ dataTable }) => {
         handleSTServicesTable({
           check: 'service_type',
           value: newValue,
+          index,
+        })
+      );
+      dispatch(
+        handleSTServicesTable({
+          check: 'sub_service_type',
+          value: null,
+          index,
+        })
+      );
+      dispatch(
+        handleSTServicesTable({
+          check: 'service_dropdown',
+          value: {
+            sub_service_type: null,
+          },
           index,
         })
       );
@@ -100,6 +116,38 @@ const UserServiceTypeTable = ({ dataTable }) => {
           index,
         })
       );
+      if (!newValue) {
+        dispatch(
+          handleSTServicesTable({
+            check: 'service_dropdown',
+            value: {
+              sub_service_type: null,
+            },
+            index,
+          })
+        );
+      }
+    };
+
+    const disableOption = (option) => {
+      const currentServiceTypeId = row?.service_type?.id;
+
+      // If no service type selected in current row, don't disable anything
+      if (!currentServiceTypeId) return false;
+
+      return dataTable?.some((item, i) => {
+        // Skip checking the current row (to avoid disabling own selection)
+        if (i === index) return false;
+
+        const itemServiceTypeId = item?.service_type?.id;
+        const itemSubServiceTypeId = item?.serviceObj?.sub_service_type?.id;
+
+        // Match only if service_type is the same and sub_service_type matches current option
+        return (
+          Number(itemServiceTypeId) === Number(currentServiceTypeId) &&
+          Number(itemSubServiceTypeId) === Number(option?.id)
+        );
+      });
     };
 
     return (
@@ -109,9 +157,15 @@ const UserServiceTypeTable = ({ dataTable }) => {
           label=""
           list={apptSubServiceTypeList || []}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionDisabled={(option) => {
-            return dataTable?.some((item) => Number(item?.serviceObj?.sub_service_type?.id) === Number(option?.id));
-          }}
+          getOptionDisabled={(option) => disableOption(option)}
+          // getOptionDisabled={(option) => {
+          //   return dataTable?.some((item) => {
+          //     return (
+          //       Number(row?.service_type?.id) === Number(item?.service_type?.id) &&
+          //       Number(item?.serviceObj?.sub_service_type?.id) === Number(option?.id)
+          //     );
+          //   });
+          // }}
           getOptionLabel={(option) => option?.name || ''}
           inputValue={search}
           onInputChange={(newValue) => setSearch(newValue)}

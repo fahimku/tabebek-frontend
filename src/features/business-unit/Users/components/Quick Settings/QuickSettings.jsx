@@ -51,6 +51,7 @@ const QuickSettings = () => {
       two_factor_status: 'In Active',
       two_factor_method: { label: 'Email', value: 'email' },
       show_all_clinical_notes: false,
+      allow_service_type_bill_item: false,
     },
   });
   const booleanFields = [
@@ -82,6 +83,7 @@ const QuickSettings = () => {
     'see_income',
     'allow_stamp_signs',
     'two_factor_status',
+    'allow_service_type_bill_item',
     'two_factor_method',
     'show_all_clinical_notes',
   ];
@@ -121,6 +123,7 @@ const QuickSettings = () => {
     setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
     setValue('allow_edit_assesment_forms', data?.allow_edit_assesment_forms || false);
     setValue('allow_delete_assesment_forms', data?.allow_delete_assesment_forms || false);
+    setValue('allow_service_type_bill_item', data?.allow_service_type_bill_item || false);
     setValue('max_discount', data?.max_discount || false);
     setValue('two_factor_status', data?.two_factor_status === 'Active' ? true : false);
     // setValue("two_factor_method", data?.two_factor_method?.value || "email");
@@ -177,6 +180,7 @@ const QuickSettings = () => {
       activity_log: quick_setting_activity_log,
       allow_tele_health_appointment: data?.allow_tele_health_appointment,
       allow_edit_assesment_forms: data?.allow_edit_assesment_forms,
+      allow_service_type_bill_item: data?.allow_service_type_bill_item,
       max_discount: data?.max_discount,
       two_factor_method: data?.two_factor_status ? data?.two_factor_method?.value : '',
       two_factor_status: data?.two_factor_status ? 'Active' : 'In Active',
@@ -272,6 +276,7 @@ const QuickSettings = () => {
     { field: 'inactive_user', label: 'Inactive User', badge: 25 },
     { field: 'send_daily_appointment_email', label: 'Send Daily Appointment Email?', badge: 26 },
     { field: 'two_factor_status', label: '2FA Authentication?', badge: 27 },
+    { field: 'allow_service_type_bill_item', label: 'Add Bill Items by service type?', badge: 28 },
 
     // Conditional field (not a switch)
     {

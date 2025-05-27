@@ -313,6 +313,7 @@ const AddUpdateUserClinicalRole = () => {
 
     serviceTypeServicesList?.forEach((item) => {
       const serviceTypeId = item?.service_type?.id || '';
+      if (!serviceTypeId) return; // Skip if service type is not defined
 
       const existing = stypeArr.find((stype) => stype.service_type_id === serviceTypeId);
 

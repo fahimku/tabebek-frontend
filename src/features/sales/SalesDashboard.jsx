@@ -314,16 +314,3 @@ const SalesDashboard = () => {
 };
 
 export default SalesDashboard;
-
-// import React from 'react';
-// import ChartOfAccount from './pages/chart-of-account/ChartOfAccount';
-
-// const SalesDashboard = () => {
-//   return (
-//     <>
-//       <ChartOfAccount />
-//     </>
-//   );
-// };
-
-// export default SalesDashboard;

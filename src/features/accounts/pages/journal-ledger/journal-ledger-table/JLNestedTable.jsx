@@ -172,10 +172,11 @@ const JLNestedTable = ({ selectedItem }) => {
       wrap: true,
       maxWidth: '4rem',
       cell: (row) => {
-        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
-      },
-      selector: (row) => {
-        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+            <img src={symbolSAR} alt="symbolSAR" width="10px" />
+          </Box>
+        );
       },
     },
     {

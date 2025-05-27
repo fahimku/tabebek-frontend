@@ -135,7 +135,7 @@ const ClinicalMain = () => {
       limit: 10,
     },
   });
-  
+
   const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
@@ -193,6 +193,39 @@ const ClinicalMain = () => {
   }, [isNotify]);
 
   useEffect(() => {
+    if (!clinicalRef.current) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent default form submission behavior
+        handleClinicalFilter();
+      }
+    };
+
+    const inputElement = clinicalRef.current;
+    inputElement.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      inputElement.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (filterObj?.staff_id?.id) {
+      const fBody = {
+        staff_id: filterObj.staff_id?.id || '',
+        start_date: getDateFormate(filterObj.start_date) || '',
+        end_date: getDateFormate(filterObj.end_date) || '',
+        patient_id: filterObj.search?.id || '',
+        appointment_status: filterObj?.appointment_status?.id || '',
+        start_point: page1,
+        limit: rowsPerPage1,
+      };
+      handleClinicalFilter(fBody);
+    }
+  }, []);
+
+  useEffect(() => {
     return () => {
       // dispatch(handleClinicalReset());
       // handleReferesh();
@@ -203,16 +236,77 @@ const ClinicalMain = () => {
     dispatch(handleFilterObj(args));
   };
 
+  const handleDoctorChange = (newValue) => {
+    body.staff_id = newValue?.id || null;
+    handleFilter({
+      value: newValue,
+      check: 'staff_id',
+    });
+    const fBody = {
+      staff_id: newValue?.id || '',
+      start_date: getDateFormate(filterObj.start_date) || '',
+      end_date: getDateFormate(filterObj.end_date) || '',
+      patient_id: filterObj.search?.id || '',
+      appointment_status: filterObj?.appointment_status?.id || '',
+      start_point: page1,
+      limit: rowsPerPage1,
+    };
+    handleClinicalFilter(fBody);
+  };
+
+  const handlePatient = (newValue) => {
+    handleFilter({
+      check: 'search',
+      value: newValue,
+    });
+    const fBody = {
+      staff_id: filterObj.staff_id?.id || '',
+      start_date: getDateFormate(filterObj.start_date) || '',
+      end_date: getDateFormate(filterObj.end_date) || '',
+      patient_id: newValue?.id || '',
+      appointment_status: filterObj?.appointment_status?.id || '',
+      start_point: page1,
+      limit: rowsPerPage1,
+    };
+    handleClinicalFilter(fBody);
+  };
+
+  //  call debounce callback for search
+  const handlePatientSearch = React.useCallback(
+    debounceFunc((value) => {
+      if (value !== '') {
+        setIsPatient(true);
+        return dispatch(
+          AptPatients({
+            search: value,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            setIsPatient(false);
+          });
+      }
+    }, 1000),
+    []
+  );
+
   const handleStartDate = (newValue) => {
     body.start_date = getDateFormate(newValue) || '';
-    // body.end_date = getDateFormate(filterObj.end_date) || '';
     handleFilter({
       value: newValue,
       check: 'start_date',
     });
-    // body.start_date = getDateFormate(newValue);
-    // body.end_date = getDateFormate(watch('end_date'));
-    // dispatch(GetAptClinic(body));
+
+    const fBody = {
+      staff_id: filterObj.staff_id?.id || '',
+      start_date: newValue ? getDateFormate(newValue) : '',
+      end_date: getDateFormate(filterObj.end_date) || '',
+      patient_id: filterObj.search?.id || '',
+      appointment_status: filterObj?.appointment_status?.id || '',
+      start_point: page1,
+      limit: rowsPerPage1,
+    };
+    handleClinicalFilter(fBody);
   };
 
   const handleEndDate = (newValue) => {
@@ -221,7 +315,16 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'end_date',
     });
-    // dispatch(GetAptClinic(body));
+    const fBody = {
+      staff_id: filterObj.staff_id?.id || '',
+      start_date: getDateFormate(filterObj.start_date) || '',
+      end_date: newValue ? getDateFormate(newValue) : '',
+      patient_id: filterObj.search?.id || '',
+      appointment_status: filterObj?.appointment_status?.id || '',
+      start_point: page1,
+      limit: rowsPerPage1,
+    };
+    handleClinicalFilter(fBody);
   };
 
   const handlePage1 = (newValue) => {
@@ -286,15 +389,15 @@ const ClinicalMain = () => {
       value: 'Total Patients',
       check: 'appointment_status',
     });
-    handleFilter({
-      value: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id) : null,
-      check: 'staff_id',
-    });
+    // handleFilter({
+    //   value: calendarStaffList?.length > 0 ? calendarStaffList?.find((i) => i?.id === userData?.id) : null,
+    //   check: 'staff_id',
+    // });
     reset();
     setPage1(0);
     setRowsPerPage1(10);
     const body1 = {
-      staff_id: '',
+      staff_id: filterObj.staff_id?.id,
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',
@@ -304,15 +407,6 @@ const ClinicalMain = () => {
     };
     // dispatch(handleClinicalReset());
     dispatch(GetAptClinic(body1));
-  };
-
-  const handleDoctorChange = (newValue) => {
-    body.staff_id = newValue?.id || null;
-    handleFilter({
-      value: newValue,
-      check: 'staff_id',
-    });
-    // dispatch(GetAptClinic(body));
   };
 
   const handlePatientConfirm = (newValue, item, index) => {
@@ -339,17 +433,17 @@ const ClinicalMain = () => {
     // dispatch(GetAptClinic(body));
   };
 
-  const handleClinicalFilter = () => {
-    const fBody = {
-      staff_id: filterObj.staff_id?.id || '',
-      start_date: getDateFormate(filterObj.start_date) || '',
-      end_date: getDateFormate(filterObj.end_date) || '',
-      patient_id: filterObj.search?.id || '',
-      appointment_status: filterObj?.appointment_status?.id || '',
-      start_point: page1,
-      limit: rowsPerPage1,
-    };
-    dispatch(GetAptClinic(fBody));
+  const handleClinicalFilter = (body) => {
+    // const fBody = {
+    //   staff_id: filterObj.staff_id?.id || '',
+    //   start_date: getDateFormate(filterObj.start_date) || '',
+    //   end_date: getDateFormate(filterObj.end_date) || '',
+    //   patient_id: filterObj.search?.id || '',
+    //   appointment_status: filterObj?.appointment_status?.id || '',
+    //   start_point: page1,
+    //   limit: rowsPerPage1,
+    // };
+    dispatch(GetAptClinic(body));
   };
 
   const handlePinedRow = (item, index) => {
@@ -371,29 +465,6 @@ const ClinicalMain = () => {
     setSelectedItem(item);
     setShow1(event?.currentTarget);
   };
-  useEffect(() => {
-    if (!clinicalRef.current) return;
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault(); // Prevent default form submission behavior
-        handleClinicalFilter();
-      }
-    };
-
-    const inputElement = clinicalRef.current;
-    inputElement.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      inputElement.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (filterObj?.staff_id?.id) {
-      handleClinicalFilter();
-    }
-  }, []);
 
   const TableApptType = ({ row }) => {
     const dispatch = useDispatch();
@@ -441,32 +512,6 @@ const ClinicalMain = () => {
       </Box>
     );
   };
-
-  const handlePatient = (newValue) => {
-    handleFilter({
-      check: 'search',
-      value: newValue,
-    });
-  };
-
-  //  call debounce callback for search
-  const handlePatientSearch = React.useCallback(
-    debounceFunc((value) => {
-      if (value !== '') {
-        setIsPatient(true);
-        return dispatch(
-          AptPatients({
-            search: value,
-          })
-        )
-          .unwrap()
-          .then(({ data }) => {
-            setIsPatient(false);
-          });
-      }
-    }, 1000),
-    []
-  );
 
   const handleKeyDown = (event) => {
     // if (event.key === 'Enter') {
@@ -642,7 +687,7 @@ const ClinicalMain = () => {
                   }}
                 />
               </Grid>
-              <Grid
+              {/* <Grid
                 item
                 xs={12}
                 md={4}
@@ -658,10 +703,7 @@ const ClinicalMain = () => {
                   text={t('filters')}
                   onClick={() => handleClinicalFilter()}
                 />
-                {/* <IconButton onClick={() => handleReferesh()}>
-              <RefreshIcon />
-            </IconButton> */}
-              </Grid>
+              </Grid> */}
             </>
           )}
 
@@ -682,9 +724,9 @@ const ClinicalMain = () => {
                                 '.MuiSvgIcon-root': {
                                   fontSize: '20px',
                                   rotate: '30deg',
-                                  color: item?.pin_status ? 'green' : '#cfcfcf',
+                                  color: item?.pin_status ? '#f3b82e' : '#cfcfcf',
                                   '&:hover': {
-                                    color: 'green',
+                                    color: '#f3b82e',
                                   },
                                 },
                               }}
@@ -750,17 +792,13 @@ const ClinicalMain = () => {
                         <TableCell>{item?.staff_information?.name || ''}</TableCell>
                         <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
                         <TableCell>{item?.duration || ''}</TableCell>
+                        <TableCell>{item?.visit_type}</TableCell>
                         <TableCell
                           sx={{
                             display: 'flex',
                             alignItems: 'center',
                           }}
                         >
-                          {item?.appt_status_information?.is_blink ? (
-                            <BlinkingDot color={item?.appt_status_information?.colour} />
-                          ) : (
-                            <EmptyBox />
-                          )}
                           <Button
                             variant="outlined"
                             disabled={isEdit || !userData?.user_settings?.allow_status_change}
@@ -803,8 +841,12 @@ const ClinicalMain = () => {
                               onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
                             />
                           </HtmlTooltip>
+                          {item?.appt_status_information?.is_blink ? (
+                            <BlinkingDot color={item?.appt_status_information?.colour} />
+                          ) : (
+                            <EmptyBox />
+                          )}
                         </TableCell>
-                        <TableCell>{item?.visit_type}</TableCell>
                       </TableRow>
                     );
                   })}
@@ -891,8 +933,8 @@ const tableHead = [
   'Practitioner',
   'Appointment Time',
   'Duration',
-  'Status',
   'Visit Type',
+  'Status',
   // 'Action',
 ];
 
