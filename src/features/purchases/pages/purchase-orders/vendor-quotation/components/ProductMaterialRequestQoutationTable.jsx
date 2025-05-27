@@ -144,50 +144,6 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
         setValue("items", updatedItems);
     };
 
-    // const updateItemCalculation = ({ index, field, value, watch, setValue, userMaxDisc }) => {
-    // const items = [...watch("items")];
-    // const item = items[index];
-    // if (!item) return;
-
-    // if (field === "price") {
-    //     item.price = value;
-    // } else if (field === "quantity") {
-    //     item.quantity = value;
-    // } else if (field === "discount") {
-    //     item.discount = value;
-    //     item.discount_amount = (item.gross_amount * value) / 100;
-    // } else if (field === "discount_amount") {
-    //     if (value > (userMaxDisc * item.gross_amount) / 100) {
-    //     toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
-    //     return;
-    //     }
-    //     item.discount_amount = value;
-    //     item.discount = (+value / +item.gross_amount) * 100;
-    // } else if (field === "discount_type") {
-    //     item.discount_type = value;
-    // }
-
-    // // Always recalculate
-    // item.gross_amount = getGrossAmount(item.quantity || 1, item.price || 0);
-
-    // if (item.discount_type === "%") {
-    //     item.net_before_vat =
-    //     item.discount === 0 || item.discount_amount === 0
-    //         ? item.gross_amount
-    //         : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100);
-    // } else {
-    //     item.net_before_vat = getFixedAmount(item.gross_amount - item.discount_amount);
-    // }
-
-    // item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
-    // item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
-
-    // // setValue(`items[${index}]`, item);
-    // const updatedItems = [...watch("items")];
-    // updatedItems[index] = item;
-    // setValue("items", updatedItems);
-    // };
-
     const removeItem = (row, index) => {
         // dispatch(RemoveItems(row?.item_id));
         if(!isViewOnly) {

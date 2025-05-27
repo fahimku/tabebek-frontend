@@ -360,7 +360,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
+  // console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
   
   return (
     <>
