@@ -139,7 +139,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       })
     }
    
-  }, [])
+  }, [id])
 
   useEffect(() => {
     // if (!id && productMaterialRequestQoutationVendor.length > 0) {
@@ -174,7 +174,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           product_id: item?.product_id || "",
           product_name: item?.product_name || "",
           code: item?.product_code || "-",
-          reference_id: '',
+          reference_id: item?.reference_id || "",
           reference_item_id: '',
           reference_code: item?.reference_code || "",
           reference_section: item?.material_id
@@ -210,16 +210,44 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             unit_type_id: item?.unit_type_id || "",
             unit_types: item?.unit_types || [],
           },
+          isNew: true,
         });
       });
     }
-  }, [productMaterialRequestQoutationVendor, productList]);
+  }, [productMaterialRequestQoutationVendor]);
 
   const handleAddUpdate = () => {
     const items = watch('items') || [];
 
     if (items.length === 0) {
       toast.warning("Please, add some item first");
+      return;
+    }
+
+    const checkForErrors = () => {
+      // Validate inner table fields
+      const items = watch('items'); // Get the items array from the form
+      for (let i = 0; i < items.length; i++) {
+        const { quantity, unit_of_measure_id, item_code ,target_warehouse_id, price } = items[i];
+        const missingField =
+        !target_warehouse_id ? 'Target Warehouse' :
+          !item_code ? 'Item Code' :
+            !unit_of_measure_id ? 'Unit of Measure' :
+              !quantity ? 'Quantity' :
+                !price ? 'Rate' :
+                  null;
+  
+        if (missingField) {
+          toast.warn(`Item ${i + 1}: ${missingField} is required.`);
+          return true;
+        }
+      }
+  
+      return false;
+    };
+    
+    // Check for errors and return if any are found
+    if (checkForErrors()) {
       return;
     }
 
@@ -275,12 +303,14 @@ const VendorRequestDetails = ({ isViewOnly }) => {
         dispatch(ClearItems());
         if (isDraft) {
           navigate(`/buying/vendor-quotations/${data?.id}`);
-          dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
-            if (data?.success) {
-              setIsDraft(false);
-              setValue('comment', "");
-            }
-          });
+          setIsDraft(false);
+          setValue('comment', "");
+          // dispatch(ViewVendorQoutation(data?.id)).unwrap().then(({ data }) => {
+          //   if (data?.success) {
+          //     setIsDraft(false);
+          //     setValue('comment', "");
+          //   }
+          // });
         } else {
           setValue('comment', "");
           navigate(`/buying/vendor-quotations-view/${data?.id}`);

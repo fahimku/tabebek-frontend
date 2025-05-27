@@ -363,7 +363,8 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
                         disabled={(isViewOnly) || (row?.item_code ? false : true)}
                         isTable
                         name={`items[${index}].unit_of_measure_id`}
-                        getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+                        // getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+                        getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type}` : ""}
                         list={row?.item_code?.unit_types || []}
                         value={row?.item_code}
                         isOptionEqualToValue={(option, value) => option.unit_type_id === value?.unit_type_id}

@@ -171,6 +171,7 @@ const RequestQuotationSlice = createSlice({
                 product_name: newItem?.product_name,
                 type: 'Material Request Product', // Assign the type explicitly,
                 new_item_added: true,
+                reference_code: newItem?.code,
               },
             ];
           }
