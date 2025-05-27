@@ -1,10 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import { t } from 'i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import JLTableTreeView from './JLTableTreeView';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { IconButton } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { useDispatch } from 'react-redux';
@@ -67,10 +66,11 @@ const JLTable = ({ tableData }) => {
       wrap: true,
       maxWidth: '4rem',
       cell: (row) => {
-        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
-      },
-      selector: (row) => {
-        return <img src={symbolSAR} alt="symbolSAR" width="10px" />;
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+            <img src={symbolSAR} alt="symbolSAR" width="10px" />
+          </Box>
+        );
       },
     },
     {
@@ -133,8 +133,6 @@ const JLTable = ({ tableData }) => {
 
   return (
     <>
-      {/* <JLTableTreeView /> */}
-
       <StyledDataTable
         title=""
         columns={visibleColumns}

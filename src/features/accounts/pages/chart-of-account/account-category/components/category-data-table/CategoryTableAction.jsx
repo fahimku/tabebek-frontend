@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import DropDown from 'src/components/ui/DropDown';
 import { useState } from 'react';
 import { useEffect } from 'react';
@@ -8,11 +8,11 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import { DeleteCategory, GetAccountTypesTree } from 'src/features/accounts/config/AccountsApi';
 import { handleAccountCategoryList, handleCategoryParentList } from 'src/features/accounts/config/AccountsSlice';
-// import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
-// import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-// import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import AddBoxIcon from '@mui/icons-material/AddBox';
 import AddUpdateAccountCategory from '../AddUpdateAccountCategory';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 
 const CategoryTableAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -59,8 +59,10 @@ const CategoryTableAction = ({ row }) => {
               setShow(true);
             }}
           >
-            {/* <AddBoxOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" />  */}
-            Add Child
+            <ListItemIcon>
+              <AddBoxIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('Add Child')}</ListItemText>
           </MenuItem>
           <MenuItem
             onClick={() => {
@@ -70,8 +72,10 @@ const CategoryTableAction = ({ row }) => {
               setMenu(null);
             }}
           >
-            {/* <EditOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" />  */}
-            Edit
+            <ListItemIcon>
+              <EditIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('Edit')}</ListItemText>
           </MenuItem>
           {row?.children_recursive?.length === 0 && (
             <MenuItem
@@ -80,8 +84,10 @@ const CategoryTableAction = ({ row }) => {
                 setMenu(null);
               }}
             >
-              {/* <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" /> */}
-              Delete
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('Delete')}</ListItemText>
             </MenuItem>
           )}
         </DropDown>

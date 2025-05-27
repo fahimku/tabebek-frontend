@@ -14,27 +14,25 @@ function AccountsCategory() {
 
   return (
     <>
+      <TitleWrapper>
+        <GoBack to="/accounts/chart-of-account" />
+        <HeadTitle>{t('Account Types')}</HeadTitle>
+        <Wrapper>
+          <MuiSubmitBtn
+            text="new"
+            type="button"
+            width="5rem"
+            height="2rem"
+            textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setShow(true);
+            }}
+          />
+        </Wrapper>
+      </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <GoBack to="/accounts" />
-              <HeadTitle>{t('Account Types')}</HeadTitle>
-              <Wrapper>
-                <MuiSubmitBtn
-                  text="new"
-                  type="button"
-                  width="5rem"
-                  height="2rem"
-                  textSize="16px"
-                  startIcon={<AddIcon />}
-                  onClick={() => {
-                    setShow(true);
-                  }}
-                />
-              </Wrapper>
-            </TitleWrapper>
-          </Grid>
+        <Grid container spacing={2} marginTop>
           <CategoryTreeTable />
         </Grid>
       </Box>
@@ -45,19 +43,3 @@ function AccountsCategory() {
 }
 
 export default AccountsCategory;
-
-// useEffect(() => {
-//   if (isConfirm) {
-//     console.log(actionId);
-//     dispatch(DeleteCategory(actionId.id)).then(() => {
-//       dispatch(
-//         handleAccountCategoryList({
-//           check: 'delete',
-//           item: actionId.id,
-//         })
-//       );
-//     });
-//     setIsConfirm(false);
-//     setOpenDelete(false);
-//   }
-// }, [isConfirm]);

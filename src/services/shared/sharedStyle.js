@@ -7,6 +7,7 @@ import {
   FormControl,
   Grid,
   Icon,
+  IconButton,
   Menu,
   OutlinedInput,
   Stack,
@@ -63,6 +64,13 @@ export const MainContainer = styled(Container)(() => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+}));
+
+export const ExpandBtn = styled(IconButton)(({ theme }) => ({
+  color: theme.palette.grey[300],
+  backgroundColor: `${theme.palette.primary.main} !important`,
+  borderRadius: '5px',
+  // padding: '10px',
 }));
 
 // export const DashBoardStyledTxt = styled(Box)(({ theme }) => ({

@@ -72,6 +72,22 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
   const [isConfirm, setIsConfirm] = useState(false);
 
   useEffect(() => {
+    localStorage.setItem(
+      'tableColumns',
+      JSON.stringify({
+        account: true,
+        credit: true,
+        description: true,
+        debit: true,
+        balance: true,
+        party: true,
+        costCenter: false,
+        dimension: false,
+      })
+    );
+  }, []);
+
+  useEffect(() => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];
       updatedRows.splice(actionIndex, 1);
@@ -400,31 +416,17 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
 
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('tableColumns'));
-    return obj[val];
+    return obj ? obj[val] : '';
   };
 
   const hideShowTableColumns = (val) => {
     const obj = JSON.parse(localStorage.getItem('tableColumns'));
-    obj[val] = !obj[val];
-    localStorage.setItem('tableColumns', JSON.stringify(obj));
-    setClmn(clmn + 1);
+    if (obj) {
+      obj[val] = !obj[val];
+      localStorage.setItem('tableColumns', JSON.stringify(obj));
+      setClmn(clmn + 1);
+    }
   };
-
-  useEffect(() => {
-    localStorage.setItem(
-      'tableColumns',
-      JSON.stringify({
-        account: true,
-        credit: true,
-        description: true,
-        debit: true,
-        balance: true,
-        party: true,
-        costCenter: false,
-        dimension: false,
-      })
-    );
-  }, []);
 
   const handleDragEnd = (result) => {
     if (!result.destination) {

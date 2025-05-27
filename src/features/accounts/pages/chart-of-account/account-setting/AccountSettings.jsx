@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Grid, Button } from '@mui/material';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { Box } from '@mui/material';
+import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { useDispatch, useSelector } from 'react-redux';
 import { getAccountSettingType, getChartAccountsDropdown, addUpdateAccountSetting } from '../../../config/AccountsApi';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import Autocomplete from '@mui/material/Autocomplete';
-import TextField from '@mui/material/TextField';
 import AccountSettingDynamicFields from 'src/components/ui/AccountSetting';
 
 const AccountSettings = () => {
@@ -81,11 +79,13 @@ const AccountSettings = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/accounts" />
+          <GoBack to="/accounts/chart-of-account" />
           Account Settings
         </HeadTitle>
       </TitleWrapper>
-      <AccountSettingDynamicFields data={accountSettingsTypes} formik={formik} dropDownData={chartAccountsDropdown} />
+      <Box sx={boxWrapper}>
+        <AccountSettingDynamicFields data={accountSettingsTypes} formik={formik} dropDownData={chartAccountsDropdown} />
+      </Box>
     </>
   );
 };

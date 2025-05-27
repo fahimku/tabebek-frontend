@@ -176,16 +176,3 @@ const LaboratoryDashboard = () => {
 };
 
 export default LaboratoryDashboard;
-
-// import React from 'react';
-// import ChartOfAccount from './pages/chart-of-account/ChartOfAccount';
-
-// const LaboratoryDashboard = () => {
-//   return (
-//     <>
-//       <ChartOfAccount />
-//     </>
-//   );
-// };
-
-// export default LaboratoryDashboard;

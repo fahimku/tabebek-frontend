@@ -53,7 +53,6 @@ const AddUpdateAccountLevel = ({ item, open, close }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            console.log(data?.data);
             dispatch(
               handleLevelList({
                 check: 'add',
@@ -90,8 +89,9 @@ const AddUpdateAccountLevel = ({ item, open, close }) => {
               control={control}
               rules={{
                 required: true,
-                validate: (value) => {
-                  return !!value.trim();
+                validate: function (value) {
+                  if (typeof value !== 'string') return 'This field must be text';
+                  return value.trim() !== '' || 'Field cannot be empty or whitespace only';
                 },
               }}
             />
@@ -100,13 +100,14 @@ const AddUpdateAccountLevel = ({ item, open, close }) => {
           <Grid item xs={12}>
             <MuiTextField
               name="level_arb"
-              label={t('Level (Arabic)')}
+              label="Level (Arabic)"
               isRequired={true}
               control={control}
               rules={{
                 required: true,
-                validate: (value) => {
-                  return !!value.trim();
+                validate: function (value) {
+                  if (typeof value !== 'string') return 'This field must be text';
+                  return value.trim() !== '' || 'Field cannot be empty or whitespace only';
                 },
               }}
             />
@@ -121,11 +122,7 @@ const AddUpdateAccountLevel = ({ item, open, close }) => {
               control={control}
               rules={{
                 required: true,
-                validate: (value) => {
-                  return !!value.trim();
-                },
               }}
-              inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
             />
           </Grid>
           <Grid
