@@ -16,22 +16,23 @@ const AddProductMaterialRequestVendoeQoutation = ({ open, setOpenNewItemModal, t
     }
 
     const tabs = [
-        {
-            label: t("Products"),
-            TabPanel: <AddProductPurchaseOrder setIsDraft={setIsDraft} /> 
-        },
+        
         {
             label: t("Material Request"),
             TabPanel: <AddMaterialRequestPurchaseOrder setIsDraft={setIsDraft} />
         },
-        {
-            label: t("Request For Qoutation"),
-            TabPanel: <AddRequestQoutationPurchaseOrder setIsDraft={setIsDraft} watch={watch} />
-        },
+        // {
+        //     label: t("Request For Qoutation"),
+        //     TabPanel: <AddRequestQoutationPurchaseOrder setIsDraft={setIsDraft} watch={watch} />
+        // },
         {
             label: t("Vendor Qoutation"),
             TabPanel: <AddVendorQoutationPurchaseOrder setIsDraft={setIsDraft} />
-        }
+        },
+        // {
+        //     label: t("Products"),
+        //     TabPanel: <AddProductPurchaseOrder setIsDraft={setIsDraft} /> 
+        // },
     ]
 
     return (
