@@ -142,7 +142,8 @@ export const DeleteCategory = createAsyncThunk('accounts/DeleteCategory', async 
   return result;
 });
 export const GetAccountTypesTree = createAsyncThunk('accounts/GetAccountTypesTree', async (id) => {
-  let result = await AsyncInstance.get(`account-category-tree-view`)
+  let result = await apiInstance
+    .get(`account-category-tree-view`)
 
     .then((response) => {
       return response;

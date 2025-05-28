@@ -110,7 +110,12 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
 
   return (
     <>
-      <MuiDialog open={open} close={close} title={mode === 'Add' ? 'Add Type' : 'Update Type'} size="xs">
+      <MuiDialog
+        open={open}
+        close={close}
+        title={mode === 'Add' || mode === 'Child' ? 'Add Type' : 'Update Type'}
+        size="xs"
+      >
         <Grid
           container
           marginTop
@@ -147,8 +152,9 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
               control={control}
               rules={{
                 required: true,
-                validate: (value) => {
-                  return !!value.trim();
+                validate: function (value) {
+                  if (typeof value !== 'string') return 'This field must be text';
+                  return value.trim() !== '' || 'Field cannot be empty or whitespace only';
                 },
               }}
             />
@@ -156,14 +162,11 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
           <Grid item xs={12}>
             <MuiTextField
               name="category_arb"
-              label={t('Arabic Name')}
-              isRequired={true}
+              label={t('Other Name')}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
-                validate: (value) => {
-                  return !!value.trim();
-                },
+                required: false,
               }}
             />
           </Grid>
@@ -180,7 +183,6 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
             <MuiSubmitBtn
               variant="contained"
               type="submit"
-              width="6rem"
               height="2.2rem"
               text={mode === 'Add' ? 'Add' : mode === 'Edit' ? 'Update' : 'Add Child'}
             />

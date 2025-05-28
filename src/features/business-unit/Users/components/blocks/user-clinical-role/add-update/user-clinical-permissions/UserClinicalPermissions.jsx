@@ -29,7 +29,7 @@ const UserClinicalPermissions = () => {
       isShow: true,
     },
     {
-      label: t('Service type Services'),
+      label: t('Service type Items'),
       TabPanel: <UserServiceTypeTab />,
       disabled: false,
       isShow: true,

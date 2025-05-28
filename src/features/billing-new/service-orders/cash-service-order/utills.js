@@ -14,7 +14,7 @@ export const SOCashItemsCalc = (mainArr, type) => {
     const isExempt = type === 'ID';
     var servicePkgObj = { ...i };
     var iPrice = parseFloat(i?.price || 0);
-    var iQty = parseFloat(i?.quantity || 0);
+    var iQty = parseFloat(i?.quantity || 1);
     var iDisc = parseFloat(i?.discount || 0);
     var iDiscAmt = parseFloat(i?.discount_amount || 0);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage || 0);
@@ -34,10 +34,10 @@ export const SOCashItemsCalc = (mainArr, type) => {
         //   : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         const isExempt = type === 'ID';
         var sIPrice = parseFloat(sI?.price || 0);
-        var sIQty = parseFloat(sI?.actual_quantity || 0);
+        var sIQty = parseFloat(sI?.actual_quantity || sI?.quantity);
         var sIDisc = parseFloat(sI?.discount || 0);
         var sIDiscAmt = parseFloat(sI?.discount_amount || 0);
-        var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage);
+        var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage || 0);
 
         var newQty = iQty * sIQty;
         var newGrossAmount = getGrossAmount(newQty, sIPrice);
@@ -48,6 +48,15 @@ export const SOCashItemsCalc = (mainArr, type) => {
         var newVatAmount = (newBeforeVat / 100) * iTax;
         var newVatExmpt = isExempt ? newVatAmount : 0;
         var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
+        console.log({
+          iQty,
+          sIQty,
+          newGrossAmount,
+          newNetAmt,
+          newBeforeVat,
+          newVatAmount,
+          newVatExmpt,
+        });
 
         var innerServiceObj = {
           ...sI,
@@ -103,6 +112,17 @@ export const SOCashItemsCalc = (mainArr, type) => {
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;
       var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+      console.log({
+        gross_amount: sGrossAmt,
+        discount: iDisc,
+        discount_amount: sDiscAmt,
+        before_vat: sNetBeforeVat,
+        tax: iTax,
+        vat: sVatAmt,
+        vat_exemption: sVatExmpt,
+        net_amount: sNetAmt,
+        order_type: i?.service_type,
+      });
 
       servicePkgObj = {
         ...i,

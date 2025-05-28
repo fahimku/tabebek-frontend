@@ -230,3 +230,30 @@ export const GetProductValutionMethod = createAsyncThunk('cashInvoice/GetProduct
 
   return result;
 });
+
+// invoice prints apis
+export const InvoiceDraftPrint = createAsyncThunk('cashInvoice/InvoiceDraftPrint', async (body) => {
+  let result = await apiInstance
+    .post(`billling-draft-inv-print`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const InvoiceApprovedPrint = createAsyncThunk('cashInvoice/InvoiceDraftPrint', async (body) => {
+  let result = await apiInstance
+    .post(`billling-approve-inv-print`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

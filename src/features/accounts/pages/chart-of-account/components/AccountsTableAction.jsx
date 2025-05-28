@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import DropDown from 'src/components/ui/DropDown';
 import { useState } from 'react';
 import { useEffect } from 'react';
@@ -13,6 +13,8 @@ import { DeleteCategory, GetAccountById } from 'src/features/accounts/config/Acc
 // import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import AddUpdateAccount from './AddUpdateChartOfAccount';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import EditIcon from '@mui/icons-material/Edit';
 
 const AccountsTableAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -67,17 +69,19 @@ const AccountsTableAction = ({ row }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleAddChild()}>
-            {/* <AddBoxOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" /> */}
-            Add Child
+            <ListItemIcon>
+              <AddBoxIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('Add Child')}</ListItemText>
           </MenuItem>
+
           <MenuItem onClick={() => handleEdit()}>
-            {/* <EditOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" />  */}
-            Edit
+            <ListItemIcon>
+              <EditIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('Edit')}</ListItemText>
           </MenuItem>
-          {/* <MenuItem onClick={() => handleEdit("")}>
-            <VisibilityOutlinedIcon style={{ color: 'gray', paddingRight: '5px' }} size="sm" />
-            View
-          </MenuItem> */}
+
           {/* <MenuItem
             onClick={() => {
               handleDelete(row);

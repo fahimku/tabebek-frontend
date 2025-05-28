@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
-import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
+import PrintPreview from 'src/components/ui/PrintComponent/PrintPreview';
 import { GenerateInvoicePdf, GenerateInvoiceWhatsappPdf } from '../../config/BillingApi';
 import CashPrint from './CashPrint';
 
@@ -39,7 +39,7 @@ const InvoiceWhatsAppCashPrint = () => {
 
   return (
     <>
-      <WhatsAppPrint child={<CashPrint invoice={printAbleInvoice} />} loading={loading} />
+      <PrintPreview child={<CashPrint invoice={printAbleInvoice} />} loading={loading} />
     </>
   );
 };

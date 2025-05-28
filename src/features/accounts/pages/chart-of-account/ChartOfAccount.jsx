@@ -21,6 +21,8 @@ const ChartOfAccount = () => {
   const [show, setShow] = useState(false);
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
+  const [searchResults, setSearchResults] = useState([]);
+  const displayData = searchResults.length > 0 ? searchResults : accountsTreeList;
 
   const fetchList = () => {
     dispatch(GetAllAccountsTree());
@@ -57,12 +59,17 @@ const ChartOfAccount = () => {
             startIcon={<AddIcon />}
             onClick={() => setShow(true)}
           />
-          <ChartOfAccountsListDropdown />
+          <ChartOfAccountsListDropdown displayData={displayData} />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop>
-          <ChartOfAccountsTable tableData={accountsTreeList} isShow={isShow} refresh={refresh} />
+          <ChartOfAccountsTable
+            tableData={displayData}
+            isShow={isShow}
+            refresh={refresh}
+            setSearchResults={setSearchResults}
+          />
         </Grid>
       </Box>
       {show && <AddUpdateChartOfAccount open={show} close={() => setShow(false)} mode="Add" item={null} />}

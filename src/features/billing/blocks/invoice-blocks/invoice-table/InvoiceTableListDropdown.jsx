@@ -16,7 +16,6 @@ import {
 import { t } from 'i18next';
 import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/InsuranceInvPrintIcon';
 import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
-import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
 import CreditNotePrintIcon from 'src/features/billing-new/invoices/credit-note-print-actions/CreditNotePrintIcon';
 import SalesCNPrintIcon from 'src/features/sales/pages/sales-invoice/sales-credit-note/sales-credit-note-print-actions/SalesCNPrintIcon';
 import { SubmitInvoiceToZatca } from 'src/features/billing-new/invoices/config/InvoiceApi';
@@ -28,13 +27,20 @@ import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { TawuniyaInvoicePrint } from '../../invoicesPrintFormates/TawuniyaInvoicePrint';
 import { findInsCompanyName } from 'src/utils/formatString';
 
-const InvoiceTableActionNew = ({ row, fetchList }) => {
+const InvoiceTableListDropdown = ({ row, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoices_section } =
     roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
+
+  const isDraftPrint = row?.invoice_status === 'Draft';
+  const invType = row?.invoice_type;
+  const invSec = row?.section;
+  const isApprovePrint =
+    row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+  const insCompanyName = findInsCompanyName(row?.insurance_company_information?.name || '');
 
   const [menu, setMenu] = useState(null);
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
@@ -169,6 +175,15 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
 
+  const handleInvPrintLink = () => {
+    if (isDraftPrint) {
+      window.open(`${window.location.origin}/invoice/draft/${row?.hashId}`, '_blank');
+    }
+    if (isApprovePrint) {
+      window.open(`${window.location.origin}/invoice/approved/${row?.hashId}`, '_blank');
+    }
+  };
+
   const handleOpenPreview = () => {
     const body = {
       invoiceid: row?.id,
@@ -185,15 +200,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         }
       });
   };
-
-  const isDraftPrint = row?.invoice_status === 'Draft';
-  const invType = row?.invoice_type;
-  const invSec = row?.section;
-
-  const isApprovePrint =
-    row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
-
-  const insCompanyName = findInsCompanyName(row?.insurance_company_information?.name || '');
 
   return (
     <>
@@ -225,7 +231,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemText>{t('view')}</ListItemText>
               </MenuItem>
             )}
-
             {invSec === 'Credit Note' && row?.patient_id && (
               <CreditNotePrintIcon
                 isDraftPrint={isDraftPrint}
@@ -237,11 +242,14 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             {invSec === 'Credit Note' && !row?.patient_id && (
               <SalesCNPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
             )}
-
             {invType === 'Cash' && invSec !== 'Credit Note' && (
-              <CashInvPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
+              <MenuItem onClick={() => handleInvPrintLink()}>
+                <ListItemIcon>
+                  <SendIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('Print')}</ListItemText>
+              </MenuItem>
             )}
-
             {(invType === 'Cash Insurance' || invType === 'Insurance') &&
               invSec !== 'Credit Note' &&
               (insCompanyName === 'etihad' && row?.section === 'Tax Invoice' ? (
@@ -268,7 +276,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                   from="list"
                 />
               ))}
-
             {invType === 'Cash Credit' && invSec !== 'Credit Note' && (
               <CreditInvPrintIcon
                 isDraftPrint={isDraftPrint}
@@ -277,7 +284,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 from="list"
               />
             )}
-
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && row?.section !== 'Tax Invoice' && (
               <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
@@ -310,7 +316,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     </>
   );
 };
-export default InvoiceTableActionNew;
+export default InvoiceTableListDropdown;
 
 {
   /* {isCash(row?.invoice_type) && statusColor(row)?.statusType === 'Unpaid' && (

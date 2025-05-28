@@ -68,7 +68,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
   };
 
   const handleAddUpdateAccount = (data) => {
-    console.log('data', data, addChildAccount);
+    // console.log('data', data, addChildAccount);
     // return;
     const body = {
       id: item?.id,
@@ -77,7 +77,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
           ? addChildAccount?.account_id
           : data?.account_id?.id === 0
             ? ''
-            : data?.account_id?.id,
+            : data?.account_id?.id || '',
         account_type_id: data?.account_type_id || data?.account_id?.account_type_id || addChildAccount?.account_type_id,
         account_code: data?.account_code,
         english_name: data?.english_name,
