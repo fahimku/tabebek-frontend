@@ -12,37 +12,36 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { useSelector, useDispatch } from 'react-redux';
-import { t } from 'i18next';
-import { GetAccountTypesTree } from 'src/features/accounts/config/AccountsApi';
+import { useSelector } from 'react-redux';
 import CategoryTableAction from './CategoryTableAction';
-import { useRef } from 'react';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { accountTableStyle } from 'src/features/accounts/styles';
-import { styled } from '@mui/material/styles';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import { ExpandBtn } from 'src/services/shared/sharedStyle';
+import CategoryTableSearch from './CategoryTableSearch';
 
-const CategoryTreeTable = () => {
-  const fetchRef = useRef();
-  const dispatch = useDispatch();
-  const { categoryTreeList, categoryList } = useSelector((state) => state.AccountsSlice);
+const CategoryTreeTable = ({ tableData, isShow, refresh, setSearchResults }) => {
+  const { categoryTreeList } = useSelector((state) => state.AccountsSlice);
 
   const [expandedRows, setExpandedRows] = useState({});
   const [expandAll, setExpandAll] = useState(false);
-  const [data, setData] = useState([]);
 
-  useEffect(() => {
-    setData(categoryTreeList);
-  }, [categoryTreeList]);
+  const collectIds = (data) => {
+    const uniqueIds = new Set();
 
-  useEffect(() => {
-    // if (categoryList.length === 0) {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    dispatch(GetAccountTypesTree());
-    // }
-  }, []);
+    const recursiveCollect = (data) => {
+      for (const item of data) {
+        uniqueIds.add(item.id);
+
+        if (item?.children_recursive && item?.children_recursive?.length > 0) {
+          recursiveCollect(item?.children_recursive);
+        }
+      }
+    };
+    recursiveCollect(data);
+    const uniqueIdsArray = Array.from(uniqueIds);
+    return uniqueIdsArray;
+  };
 
   const toggleRow = (rowId) => {
     setExpandedRows((prevRows) => ({
@@ -53,7 +52,7 @@ const CategoryTreeTable = () => {
 
   useEffect(() => {
     if (expandAll) {
-      const uniqueIdsArray = collectIds(data);
+      const uniqueIdsArray = collectIds(categoryTreeList);
       const updatedRows = { ...expandedRows };
       uniqueIdsArray.forEach((e) => {
         updatedRows[e] = true;
@@ -64,63 +63,13 @@ const CategoryTreeTable = () => {
     }
   }, [expandAll]);
 
-  const collectIds = (data) => {
-    const uniqueIds = new Set();
-    const recursiveCollect = (data) => {
-      for (const item of data) {
-        uniqueIds.add(item.id);
-
-        if (item.children_recursive && item.children_recursive.length > 0) {
-          recursiveCollect(item.children_recursive);
-        }
-      }
-    };
-    recursiveCollect(data);
-    const uniqueIdsArray = Array.from(uniqueIds);
-    return uniqueIdsArray;
-  };
-
-  const handleFilter = (value) => {
-    let searchResult = [];
-    let encounteredIds = new Set();
-    const searchNodeByName = (node, searchName) => {
-      if (
-        node.account_category.toLowerCase().includes(searchName) ||
-        node.arabic_account_category.toLowerCase().includes(searchName)
-      ) {
-        if (!encounteredIds.has(node.id)) {
-          searchResult.push(node);
-          encounteredIds.add(node.id);
-        }
-      }
-
-      if (node.children_recursive) {
-        for (const child of node.children_recursive) {
-          searchNodeByName(child, searchName);
-        }
-      }
-    };
-
-    if (value === '') {
-      setData(categoryTreeList);
-    } else {
-      searchResult = [];
-      encounteredIds.clear();
-
-      for (const node of data) {
-        searchNodeByName(node, value.toString().toLowerCase());
-      }
-      setData(searchResult);
-    }
-  };
-
   const renderTree = (node, level = 0) => {
     var parentStyle = {
       paddingLeft: !node?.parent_category_id
         ? `1rem`
         : node?.children_recursive?.length !== 0
-        ? `${level * 2}rem !important`
-        : `${level * 2.5}rem !important`,
+          ? `${level * 2}rem !important`
+          : `${level * 2.5}rem !important`,
       fontWeight: !node?.parent_category_id ? 'bold' : '',
     };
     var fWeight = { fontWeight: !node?.parent_account_information?.id ? 'bold' : '' };
@@ -135,9 +84,7 @@ const CategoryTreeTable = () => {
             )}
             {`${node?.account_category} / ${node?.arabic_account_category}`}
           </TableCell>
-          <TableCell sx={fWeight}>
-            {(node?.parent_category_information && node?.parent_category_information.account_category) || 'Parent'}
-          </TableCell>
+          <TableCell sx={fWeight}>{node?.parent_category_information?.account_category || 'Parent'}</TableCell>
           <TableCell align="center" sx={fWeight}>
             <CategoryTableAction row={node} />
           </TableCell>
@@ -149,60 +96,41 @@ const CategoryTreeTable = () => {
     );
   };
 
-  const Button = styled(IconButton)(({ theme }) => ({
-    color: theme.palette.grey[300],
-    backgroundColor: `${theme.palette.primary.main} !important`,
-    borderRadius: '5px',
-    padding: '10px',
-  }));
-
   return (
     <>
-      <Grid item xs={10} md={11}>
-        <MuiTextField
-          name="name"
-          label={t('Search')}
-          required={false}
-          rules={{
-            required: false,
-          }}
-          changehandler={(newValue) => handleFilter(newValue)}
-        />
-      </Grid>
-      <Grid
-        item
-        xs={2}
-        md={1}
-        sx={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          alignItems: 'center',
-        }}
-      >
-        <Button onClick={() => setExpandAll(!expandAll)} size="small">
-          {expandAll ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
-        </Button>
-      </Grid>
-      {data?.length !== 0 ? (
-        <Grid item xs={12}>
-          <Paper sx={accountTableStyle}>
-            <TableContainer   size="small">
-              <Table stickyHeader aria-label="sticky table">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Account Type</TableCell>
-                    <TableCell>Parent Account Type</TableCell>
-                    <TableCell align="center">Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>{data?.map((node) => renderTree(node))}</TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
-        </Grid>
-      ) : (
-        ''
+      {isShow && (
+        <>
+          <Grid item xs={10} md={11}>
+            <CategoryTableSearch
+              data={categoryTreeList}
+              setSearchResults={setSearchResults}
+              setExpandedRows={setExpandedRows}
+              refresh={refresh}
+            />
+          </Grid>
+          <Grid item xs={2} md={1}>
+            <ExpandBtn onClick={() => setExpandAll(!expandAll)} size="small">
+              {expandAll ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
+            </ExpandBtn>
+          </Grid>
+        </>
       )}
+      <Grid item xs={12}>
+        <Paper sx={accountTableStyle}>
+          <TableContainer size="small">
+            <Table stickyHeader aria-label="sticky table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Account Type</TableCell>
+                  <TableCell>Parent Account Type</TableCell>
+                  <TableCell align="center">Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+      </Grid>
     </>
   );
 };

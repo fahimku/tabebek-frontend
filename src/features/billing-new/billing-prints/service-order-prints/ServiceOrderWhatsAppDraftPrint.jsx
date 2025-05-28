@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import ServiceOrderDraftPrint from './ServiceOrderDraftPrint';
 import { DraftSOPrint } from '../../service-orders/config/ServiceOrderApi';
-import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
+import PrintPreview from 'src/components/ui/PrintComponent/PrintPreview';
 import { provider_types } from 'src/services/shared/SharedObjects';
 import { SOCashItemsCalc } from '../../service-orders/cash-service-order/utills';
 
@@ -125,7 +125,7 @@ const ServiceOrderWhatsAppDraftPrint = () => {
   return (
     <>
       {openPrint && (
-        <WhatsAppPrint
+        <PrintPreview
           child={<ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={''} />}
           loading={loading}
         />

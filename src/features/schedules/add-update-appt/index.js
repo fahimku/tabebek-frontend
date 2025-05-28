@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { tabBox } from 'src/services/shared/sharedStyle';
-import ApptDetails from './appt-details/ApptDetails';
+import ApptDetails, { matchDur } from './appt-details/ApptDetails';
 import ApptBilling from './appt-billing';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
@@ -15,7 +15,7 @@ import {
   handleStaffRosterBreak,
   setApptModal,
 } from './config/AddUpdateApptSlice';
-import { fTimeString } from 'src/utils/formatTime';
+import { fTimeString, fTime24 } from 'src/utils/formatTime';
 import {
   CreateApptFromWaiting,
   GetApptServiceType,
@@ -39,6 +39,7 @@ import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
+import { toast } from 'react-toastify';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -83,7 +84,6 @@ const AddUpdateAppt = () => {
       end_time: '',
       resource: '',
       service_type: '',
-      service_sub_type: '',
       consent_form: '',
       reminder_profile: '',
       comment: '',
@@ -98,6 +98,10 @@ const AddUpdateAppt = () => {
       telehealth_status: 'In Person',
     },
   });
+  const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+  const durationList = calSlotObj?.duration
+    ? calSlotObj?.duration?.split(',')
+    : buObj?.duration_slot?.duration?.split(',');
 
   const [select, setSelect] = useState(0);
   const [meetingModal, setMeetingModal] = useState(false);
@@ -136,7 +140,6 @@ const AddUpdateAppt = () => {
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
 
           var sType = newObj?.user_service_type?.find((i) => i?.id === newObj?.service_type);
-          var subST = sType?.services?.find((i) => i?.service_sub_type_id === newObj?.service_sub_type);
           dispatch(
             handleApptServiceType({
               check: 'list',
@@ -144,7 +147,6 @@ const AddUpdateAppt = () => {
             })
           );
           setValue('service_type', sType);
-          setValue('service_sub_type', subST);
           // setValue('comment', newObj?.comment);
           // if (newObj?.patient_information?.comment) {
           //   setOpenSnack(true);
@@ -251,8 +253,6 @@ const AddUpdateAppt = () => {
     setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type || watch('visit_type'));
     setValue('start_time', apptModalDetails?.start_time);
-    setValue('duration', apptModalDetails?.duration);
-    setValue('end_time', apptModalDetails?.end_time);
     setValue('telehealth_status', apptModalDetails?.telehealth_status);
 
     dispatch(GetApptType())
@@ -327,11 +327,33 @@ const AddUpdateAppt = () => {
                 newList: data?.user_service_type,
               })
             );
-            var subST = sType?.services?.length > 0 ? sType?.services[0] : null;
             setValue('service_type', sType);
-            setValue('service_sub_type', subST);
-            // console.log({ data });
+            var iArr = [...sType?.services, ...sType?.packages];
+            if (iArr?.length > 0) {
+              const dSum = matchDur(iArr);
+              const findOne = durationList?.find((i) => i == dSum);
+              if (findOne) {
+                setValue('duration', findOne);
+
+                var startTime = moment(apptModalDetails?.start_time, 'h:mm A');
+                var endTime = startTime.clone().add(findOne, 'minutes');
+                // Check if endTime is exactly 12:00 AM
+                if (endTime.format('hh:mm A') === '12:00 AM' && startTime.format('A') === 'PM') {
+                  endTime = endTime.clone().set({ hour: 23, minute: 59 }); // Set to 11:59 PM
+                }
+                var endTimeStr = endTime.format('hh:mm A');
+                setValue('end_time', endTimeStr);
+              } else {
+                setValue('duration', '');
+                toast.warn('Your service type duration is not present in branch duration');
+              }
+            } else {
+              setValue('duration', apptModalDetails?.duration);
+              setValue('end_time', apptModalDetails?.end_time);
+            }
+
             setValue('speciality_id', data?.data[0]);
+
             // dispatch(
             //   handleStaffRosterBreak({
             //     type: 'breakArr',

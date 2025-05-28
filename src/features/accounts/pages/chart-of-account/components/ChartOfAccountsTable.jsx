@@ -18,13 +18,13 @@ import ChartOfAccountSearch from './ChartOfAccountSearch';
 import { ExpandBtn } from 'src/services/shared/sharedStyle';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import { useSelector } from 'react-redux';
 
-const ChartOfAccountsTable = ({ tableData, isShow, refresh }) => {
+const ChartOfAccountsTable = ({ tableData, isShow, refresh, setSearchResults }) => {
+  const { accountsTreeList } = useSelector((state) => state.AccountsSlice);
+
   const [expandedRows, setExpandedRows] = useState({});
   const [expandAll, setExpandAll] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
-
-  const displayData = searchResults.length > 0 ? searchResults : tableData;
 
   const collectIds = (data) => {
     const uniqueIds = new Set();
@@ -52,7 +52,7 @@ const ChartOfAccountsTable = ({ tableData, isShow, refresh }) => {
 
   useEffect(() => {
     if (expandAll) {
-      const uniqueIdsArray = collectIds(tableData);
+      const uniqueIdsArray = collectIds(accountsTreeList);
       const updatedRows = { ...expandedRows };
       uniqueIdsArray.forEach((e) => {
         updatedRows[e] = true;
@@ -106,22 +106,13 @@ const ChartOfAccountsTable = ({ tableData, isShow, refresh }) => {
         <>
           <Grid item xs={10} md={11}>
             <ChartOfAccountSearch
-              data={tableData}
+              data={accountsTreeList}
               setSearchResults={setSearchResults}
               setExpandedRows={setExpandedRows}
               refresh={refresh}
             />
           </Grid>
-          <Grid
-            item
-            xs={2}
-            md={1}
-            // sx={{
-            //   display: 'flex',
-            //   justifyContent: 'flex-start',
-            //   alignItems: 'center',
-            // }}
-          >
+          <Grid item xs={2} md={1}>
             <ExpandBtn onClick={() => setExpandAll(!expandAll)} size="small">
               {expandAll ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
             </ExpandBtn>
@@ -143,7 +134,7 @@ const ChartOfAccountsTable = ({ tableData, isShow, refresh }) => {
                   <TableCell align="center">Actions</TableCell>
                 </TableRow>
               </TableHead>
-              <TableBody>{displayData.map((node) => renderTree(node))}</TableBody>
+              <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
             </Table>
           </TableContainer>
         </Paper>

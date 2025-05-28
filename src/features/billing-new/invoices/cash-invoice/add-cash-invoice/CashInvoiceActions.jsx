@@ -5,7 +5,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CashInvoiceCancelModal from './CashInvoiceCancelModal';
-import CashInvPrintIcon from '../../invoice-print-actions/CashInvPrintIcon';
 import InsuranceInvPrintIcon from '../../invoice-print-actions/InsuranceInvPrintIcon';
 import CreditInvPrintIcon from '../../invoice-print-actions/CreditInvPrintIcon';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
@@ -15,7 +14,7 @@ import { useDispatch } from 'react-redux';
 import { SubmitInvoiceToZatca } from '../../config/InvoiceApi';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { toast } from 'react-toastify';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 
 const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -126,6 +125,15 @@ const CashInvoiceActions = ({ setValue }) => {
       });
   };
 
+  const handleInvPrintLink = () => {
+    if (isDraftPrint) {
+      window.open(`${window.location.origin}/invoice/draft/${SOInvData?.hashId}`, '_blank');
+    }
+    if (isApprovePrint) {
+      window.open(`${window.location.origin}/invoice/approved/${SOInvData?.hashId}`, '_blank');
+    }
+  };
+
   return (
     <>
       <Box
@@ -137,12 +145,18 @@ const CashInvoiceActions = ({ setValue }) => {
       >
         {invSec !== 'Credit Note' ? (
           invType === 'Cash' ? (
-            <CashInvPrintIcon
-              isDraftPrint={isDraftPrint}
-              isApprovePrint={isApprovePrint}
-              id={SOInvData?.id}
-              from="inside"
-            />
+            <>
+              <IconButton
+                onClick={() => handleInvPrintLink()}
+                sx={{
+                  ':hover': {
+                    color: (t) => t.palette.primary.main,
+                  },
+                }}
+              >
+                <LocalPrintshopTwoToneIcon />
+              </IconButton>
+            </>
           ) : invType === 'Cash Insurance' && state?.section !== 'Proforma' ? (
             <InsuranceInvPrintIcon
               isDraftPrint={isDraftPrint}

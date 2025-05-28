@@ -17,7 +17,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetMultipleInvoices } from '../config/SalesInvoiceApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
 import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 
@@ -28,7 +27,7 @@ import {
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import InvoiceTableAction from './InvoiceTableAction';
+import SalesInvoiceTableDropdown from './SalesInvoiceTableDropdown';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -291,7 +290,7 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
           </IconButton>
         </>
       ),
-      cell: (row) => <InvoiceTableAction row={row} fetchList={fetchList} />,
+      cell: (row) => <SalesInvoiceTableDropdown row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

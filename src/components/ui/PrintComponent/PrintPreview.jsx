@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Box, CircularProgress } from '@mui/material';
 import { PDFViewer } from '@react-pdf/renderer';
 
-const WhatsAppPrint = ({ child, loading }) => {
+const PrintPreview = ({ child, loading }) => {
   const [dimensions, setDimensions] = useState({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -34,4 +34,4 @@ const WhatsAppPrint = ({ child, loading }) => {
   );
 };
 
-export default WhatsAppPrint;
+export default PrintPreview;

@@ -31,14 +31,10 @@ import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import UserClinicalPermissions from './user-clinical-permissions/UserClinicalPermissions';
-import {
-  GetApptServiceType,
-  GetApptStatus,
-  GetApptSubServiceType,
-} from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
-import { MapSharp } from '@mui/icons-material';
+import { timeToMinutes, minutesToTimeFormat } from 'src/utils/formatTime';
 
 const AddUpdateUserClinicalRole = () => {
   const dispatch = useDispatch();
@@ -103,53 +99,6 @@ const AddUpdateUserClinicalRole = () => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     setLoading(true);
-    dispatch(GetApptSubServiceType());
-    dispatch(GetApptServiceType('Service Type'))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setValue('allow_service_type', singleClinicalRole?.allow_service_type);
-          // const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
-          // const filteredItemServiceType = data?.data?.filter((item) => idArraysServiceType?.includes(item.id));
-          // setSelectedServiceType(filteredItemServiceType);
-          var stArr = [];
-          singleClinicalRole?.service_type?.forEach((item) => {
-            const findone = data?.data?.find((i) => i?.id === item?.service_type_id);
-            var newObj = {
-              id: item?.id,
-              service_type: findone || null,
-            };
-            if (item?.services?.length > 0) {
-              item?.services?.forEach((sItem) => {
-                newObj = {
-                  ...newObj,
-                  serviceObj: {
-                    ...sItem,
-                    sub_service_type: sItem?.service_sub_type_information,
-                    code: sItem?.service_information?.code,
-                    english_description: sItem?.service_information?.english_description,
-                    arabic_description: sItem?.service_information?.arabic_description,
-                  },
-                };
-                stArr.push(newObj);
-              });
-            } else {
-              stArr.push({
-                ...newObj,
-                serviceObj: {
-                  sub_service_type: null,
-                },
-              });
-            }
-          });
-          dispatch(
-            handleSTServicesTable({
-              check: 'list',
-              newList: stArr,
-            })
-          );
-        }
-      });
     dispatch(GetApptStatus('Appointment Listing in Patient'))
       .unwrap()
       .then(({ data }) => {
@@ -189,7 +138,6 @@ const AddUpdateUserClinicalRole = () => {
           .filter((item) => item?.checkbox_status)
           ?.flatMap((item) => item?.sub_specialities)
       );
-      console.log(apptStatusList, apptServiceTypeList);
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
       var arr1 = [];
@@ -252,6 +200,76 @@ const AddUpdateUserClinicalRole = () => {
           newList: singleClinicalRole?.package_permission,
         })
       );
+
+      dispatch(GetApptServiceType('Service Type'))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            var stArr = [];
+            singleClinicalRole?.service_type?.map((item) => {
+              const findone = data?.data?.find((i) => i?.id === item?.service_type_id);
+              var sArr = [];
+              var pArr = [];
+              item?.services?.map((i) => {
+                sArr.push({
+                  ...i,
+                  type: 'Service',
+                  code: i?.service_information?.code,
+                  nphies_code: i?.service_information?.nphies_code || '',
+                  english_description: i?.service_information?.english_description,
+                  arabic_description: i?.service_information?.arabic_description,
+                  service_type: i?.service_information?.service_type,
+                  tax: i?.service_information?.tax_information?.precentage,
+                  quantity: 1,
+                  duration: i?.service_duration ? timeToMinutes(i?.service_duration) : '',
+                });
+              });
+              item?.packages?.map((i) => {
+                const updatedServices = [];
+                i?.services?.map((j) => {
+                  updatedServices.push({
+                    ...j,
+                    code: j?.service_information?.code,
+                    nphies_code: j?.service_information?.nphies_code || '',
+                    english_description: j?.service_information?.english_description,
+                    arabic_description: j?.service_information?.arabic_description,
+                    tax: j?.service_information?.tax_information?.precentage || 15,
+                    actual_quantity: j?.service_information?.quantity,
+                    duration: j?.service_duration ? timeToMinutes(j?.service_duration) : '',
+                  });
+                });
+                const finalResult = {
+                  ...i,
+                  type: 'Package',
+                  code: i?.package_information?.code,
+                  nphies_code: i?.package_information?.nphies_code || '',
+                  english_description: i?.package_information?.english_description,
+                  arabic_description: i?.package_information?.arabic_description,
+                  quantity: 1,
+                  services: updatedServices,
+                };
+                pArr.push(finalResult);
+              });
+              stArr.push({
+                id: item?.id,
+                service_type: findone || null,
+                srAndPkgList: [...sArr, ...pArr],
+              });
+            });
+            dispatch(
+              handleSTServicesTable({
+                check: 'list',
+                newList: stArr,
+              })
+            );
+            dispatch(
+              handleSTServicesTable({
+                check: 'USER_CASH_CALC',
+                type: '',
+              })
+            );
+          }
+        });
     }
     setLoading(false);
   }, [singleClinicalRole?.id]);
@@ -308,34 +326,61 @@ const AddUpdateUserClinicalRole = () => {
     dispatch(SetRoleShowForm(false));
   };
 
+  console.log({ serviceTypeServicesList });
+
   const handleSTArr = () => {
     const stypeArr = [];
 
     serviceTypeServicesList?.forEach((item) => {
       const serviceTypeId = item?.service_type?.id || '';
       if (!serviceTypeId) return; // Skip if service type is not defined
+      var serviceArr = [];
+      var pkgArr = [];
+      item?.srAndPkgList?.forEach((i) => {
+        if (i?.type === 'Service') {
+          serviceArr.push({
+            id: i?.id,
+            service_sub_type_id: '',
+            price: i?.price,
+            quantity: i?.quantity,
+            discount: i?.discount,
+            discount_amount: i?.discount_amount,
+            discount_type: i?.discount_type,
+            net_amount: i?.net_amount,
+            service_duration: minutesToTimeFormat(i?.duration),
+          });
+        }
+        if (i?.type === 'Package') {
+          var pkgServiceArr = [];
+          i?.services?.forEach((pkgJ) => {
+            pkgServiceArr.push({
+              id: pkgJ?.id,
+              service_id: pkgJ?.service_id || pkgJ?.service_information?.service_id,
+              service_sub_type_id: '',
+              price: pkgJ?.price,
+              quantity: pkgJ?.quantity,
+              discount: pkgJ?.discount,
+              discount_amount: pkgJ?.discount_amount,
+              discount_type: pkgJ?.discount_type,
+              net_amount: pkgJ?.net_amount,
+              service_duration: minutesToTimeFormat(pkgJ?.duration),
+            });
+          });
+          pkgArr.push({
+            id: i?.id,
+            service_sub_type_id: '',
+            price: i?.price,
+            services: pkgServiceArr,
+          });
+        }
+      });
 
-      const existing = stypeArr.find((stype) => stype.service_type_id === serviceTypeId);
-
-      const newService = {
-        id: item?.serviceObj?.id,
-        service_sub_type_id: item?.serviceObj?.sub_service_type?.id || '',
-        price: item?.serviceObj?.price,
-        discount: item?.serviceObj?.discount,
-        discount_amount: item?.serviceObj?.discount_amount,
-        discount_type: item?.serviceObj?.discount_type,
-        net_amount: item?.serviceObj?.net_amount,
-      };
-
-      if (existing) {
-        existing.services.push(newService);
-      } else {
-        stypeArr.push({
-          id: item?.id || '',
-          service_type_id: serviceTypeId,
-          services: item?.serviceObj?.id ? [newService] : [],
-        });
-      }
+      stypeArr.push({
+        id: item?.id || '',
+        service_type_id: serviceTypeId,
+        services: serviceArr || [],
+        packages: pkgArr || [],
+      });
     });
     return stypeArr;
   };

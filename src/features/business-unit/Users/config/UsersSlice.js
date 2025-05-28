@@ -1,7 +1,9 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
+import { SOCashItemsCalc } from 'src/features/billing-new/service-orders/cash-service-order/utills';
 import { fNumber } from 'src/utils/formatNumber';
+import { timeToMinutes } from 'src/utils/formatTime';
 
 export const initSingleClinicRoster = {
   business_unit_id: null,
@@ -16,10 +18,9 @@ export const initSingleClinicRoster = {
   user_id: null,
 };
 const stServiceObj = {
+  id: '',
   service_type: null,
-  serviceObj: {
-    sub_service_type: null,
-  },
+  srAndPkgList: [],
 };
 
 const UsersSlice = createSlice({
@@ -79,21 +80,132 @@ const UsersSlice = createSlice({
   },
   reducers: {
     handleSTServicesTable: (state, { payload }) => {
-      if (payload?.check === 'ADD_ROW') {
+      if (payload?.check === 'ADD_ITEM') {
         state.serviceTypeServicesList = [...state.serviceTypeServicesList, stServiceObj];
       } else if (payload?.check === 'service_type') {
         state.serviceTypeServicesList[payload.index].service_type = payload?.value;
-      } else if (payload?.check === 'sub_service_type') {
-        state.serviceTypeServicesList[payload.index].serviceObj.sub_service_type = payload?.value;
-      } else if (payload?.check === 'service_dropdown') {
-        state.serviceTypeServicesList[payload.index].serviceObj = {
-          ...payload?.value,
-          quantity: 1,
-          sub_service_type: state.serviceTypeServicesList[payload.index].serviceObj?.sub_service_type || null,
-        };
-      } else if (payload?.check === 'qty') {
-        state.serviceTypeServicesList[payload.index].serviceObj.quantity = payload?.value;
-      } else if (payload?.check === 'delete_row') {
+      } else if (payload?.check === 'ADD_SERVICE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Service');
+        if (sIndex > -1) {
+          // arr[sIndex].quantity++;
+        } else {
+          var dString = timeToMinutes(payload?.newValue?.service_duration);
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            actual_quantity: 1,
+            appt_qty: 0,
+            discount_type: payload?.newValue?.discount_type || '%',
+            duration: dString,
+            type: 'Service',
+          });
+        }
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'ADD_PACKAGE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        const pIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Package');
+        if (pIndex > -1) {
+          // arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          payload?.packageServices?.map((si) => {
+            var dString = timeToMinutes(si?.service_duration);
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              discount_type: si?.discount_type || '%',
+              duration: dString,
+              // max_discount: si?.discount,
+              // max_discount_amount: si?.discount_amount,
+            });
+          });
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+          });
+        }
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_PRICE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].price = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DURATION') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].duration = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_QTY') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        var qtyValue = payload?.value > 0 ? Number(parseInt(payload?.value)) : 1;
+        arr[payload?.itemIndex].quantity = qtyValue;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_TYPE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_AMOUNT') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_amount = payload?.value;
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.itemIndex]?.price) * Number(arr[payload.itemIndex]?.quantity));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'INNER_DISC_TYPE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_PRICE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].price = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DURATION') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].duration = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DISC') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DISC_AMOUNT') {
+        var arr = [...state.serviceTypeServicesList[payload.index].srAndPkgList[payload?.pkgIndex].services];
+        arr[payload.itemIndex].discount_amount = payload.value;
+
+        const discPercent =
+          Number(payload.value || 0) /
+          (Number(arr[payload.itemIndex]?.price || 0) * Number(arr[payload.itemIndex]?.quantity || 0));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
+
+        state.serviceTypeServicesList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'USER_CASH_CALC') {
+        const arr = [...state.serviceTypeServicesList];
+        arr?.map((secItem, index) => {
+          const { newArr } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.type);
+          arr[index].srAndPkgList = newArr;
+        });
+        state.serviceTypeServicesList = arr;
+      } else if (payload?.check === 'DELETE') {
+        var arr = [...state.serviceTypeServicesList[payload?.index]?.srAndPkgList];
+        var newArr = arr?.filter((_, index) => index !== payload?.itemIndex);
+
+        state.serviceTypeServicesList[payload?.index].srAndPkgList = newArr;
+      } else if (payload?.check === 'DELETE_ITEM') {
         state.serviceTypeServicesList = state.serviceTypeServicesList?.filter((_, i) => i !== payload?.index);
       } else if (payload?.check === 'list') {
         state.serviceTypeServicesList = payload?.newList;

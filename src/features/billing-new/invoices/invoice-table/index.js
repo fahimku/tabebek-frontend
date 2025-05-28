@@ -19,7 +19,7 @@ import { GetMultipleInvoices, MultiInvSubmitToZatca } from '../config/InvoiceApi
 import PrintComponent from 'src/components/ui/PrintComponent';
 import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
+import InvoiceTableListDropdown from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableListDropdown';
 import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 import { toast } from 'react-toastify';
@@ -461,7 +461,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </IconButton>
         </>
       ),
-      cell: (row) => <InvoiceTableActionNew size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => <InvoiceTableListDropdown size="small" row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

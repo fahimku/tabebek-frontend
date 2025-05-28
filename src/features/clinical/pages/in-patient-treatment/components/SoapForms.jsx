@@ -143,9 +143,9 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         <IconButton onClick={() => addSoapNotes()} sx={itemStyle}>
           <Add />
         </IconButton>
-        <Button size="small" variant="outlined" onClick={copyPrevious}>
+        {/* <Button size="small" variant="outlined" onClick={copyPrevious}>
           {t('copy_previous')}
-        </Button>
+        </Button> */}
         <IconButton onClick={() => refreshSoapNotes()} sx={itemStyle}>
           <Cached />
         </IconButton>

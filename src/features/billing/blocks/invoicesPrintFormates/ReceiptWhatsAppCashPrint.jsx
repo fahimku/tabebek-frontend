@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
-import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
+import PrintPreview from 'src/components/ui/PrintComponent/PrintPreview';
 import { RecPrint, SoRecPrint } from '../../config/BillingApi';
 import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
 
@@ -35,7 +35,7 @@ const ReceiptWhatsAppCashPrint = () => {
 
   return (
     <>
-      <WhatsAppPrint
+      <PrintPreview
         child={<PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />}
         loading={loading}
       />

@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
 import { GetApprovedServiceOrderView } from '../../service-orders/config/ServiceOrderApi';
 import { handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
-import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
+import PrintPreview from 'src/components/ui/PrintComponent/PrintPreview';
 
 const CashSOSingleDetail = () => {
   const dispatch = useDispatch();
@@ -65,7 +65,7 @@ const CashSOSingleDetail = () => {
 
   return (
     <>
-      <WhatsAppPrint
+      <PrintPreview
         child={
           <ServiceOrderApprovedPrint printObj={printableObj} footerTotalObj={footerTotalObj} printedName={''} />
         }

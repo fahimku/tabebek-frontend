@@ -59,3 +59,11 @@ export function timeToMinutes(timeStr) {
   const [hours, minutes, seconds] = timeStr.split(':').map(Number);
   return hours * 60 + minutes + Math.floor(seconds / 60);
 }
+
+export function minutesToTimeFormat(minutes) {
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  const secs = 0;
+
+  return [hrs, mins, secs].map((unit) => String(unit).padStart(2, '0')).join(':');
+}

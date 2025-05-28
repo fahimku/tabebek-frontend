@@ -53,7 +53,7 @@ export default function CashDraft({ invoice, printedName }) {
           <View style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-              {invoice?.invoice_status && (
+              {/* {invoice?.invoice_status && (
                 <View
                   style={[
                     {
@@ -75,7 +75,7 @@ export default function CashDraft({ invoice, printedName }) {
                     {invoice?.invoice_status}
                   </Text>
                 </View>
-              )}
+              )} */}
             </View>
             <View>
               <Text style={printstyles.headArabic}> فاتورة ضريبية مبسطة</Text>
@@ -139,7 +139,7 @@ export default function CashDraft({ invoice, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Created by: / <Text style={printstyles.titleArabic1}>أنشأه</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${invoice?.created_information?.name || '-'}`}</Text>
             </View>
           </View>
 

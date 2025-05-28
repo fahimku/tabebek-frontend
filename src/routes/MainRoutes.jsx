@@ -431,6 +431,7 @@ import EligibilityCheckForm from 'src/features/insurance/pages/nphies/eligibilit
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 import { GetPatientSettings } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -523,6 +524,10 @@ const MainRoutes = () => {
         <Route path="service-order-payment/:id" element={<ReceiptWhatsAppCashPrint />} />
         <Route path="invoice/:id" element={<InvoiceWhatsAppCashPrint />} />
         {/* whats app routes are ending over here */}
+        {/* invoice print routes */}
+        <Route path="invoice/draft/:id" element={<CashInvPrintIcon />} />
+        <Route path="invoice/approved/:id" element={<CashInvPrintIcon />} />
+        {/* end invoice print routes */}
 
         {/* auth routes */}
         <Route path="auth" element={<AuthOutlet />}>
