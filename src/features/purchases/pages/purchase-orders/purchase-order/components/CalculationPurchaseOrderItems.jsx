@@ -4,34 +4,34 @@ import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { getFixedAmount } from 'src/constants/helper';
 
-const CalculationPurchaseOrderItems = ({ watch, setValue, isViewOnly=false }) => {
-    const { productMaterialRequestvendorQoutationData } = useSelector(state => state.PurchaseOrderSlice);
+const CalculationPurchaseOrderItems = ({ watch, setValue, tableData, isViewOnly=false }) => {
+    // const { productMaterialRequestvendorQoutationData } = useSelector(state => state.PurchaseOrderSlice);
 
 
     // Calculate total values using useMemo for optimization
     const totalQuantity = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.quantity || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.quantity || 0), 0);
+    }, [tableData]);
 
     const totalGrossAmount = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.gross_amount || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.gross_amount || 0), 0);
+    }, [tableData]);
 
     const totalDiscountAmount = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.discount_amount || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.discount_amount || 0), 0);
+    }, [tableData]);
 
     const totalNetBeforeVAT = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.net_before_vat || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.net_before_vat || 0), 0);
+    }, [tableData]);
 
     const totalVATAmount = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.vat_amount || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.vat_amount || 0), 0);
+    }, [tableData]);
 
     const totalNetAmount = useMemo(() => {
-        return productMaterialRequestvendorQoutationData.reduce((sum, item) => sum + (+item.net_amount || 0), 0);
-    }, [productMaterialRequestvendorQoutationData]);
+        return tableData.reduce((sum, item) => sum + (+item.net_amount || 0), 0);
+    }, [tableData]);
 
     // Sync calculated values with form fields using useEffect
     useEffect(() => {
@@ -41,10 +41,10 @@ const CalculationPurchaseOrderItems = ({ watch, setValue, isViewOnly=false }) =>
         setValue('net_before_vat', totalNetBeforeVAT);
         setValue('vat_amount', totalVATAmount);
         setValue('net_amount', totalNetAmount);
-    }, [productMaterialRequestvendorQoutationData]);
+    }, [tableData]);
 
     return (
-        productMaterialRequestvendorQoutationData?.length > 0 && <Grid container spacing={2} mt={isViewOnly && 2}>
+        tableData?.length > 0 && <Grid container spacing={2} mt={isViewOnly && 2}>
             <Grid item md={8} xs={false} />
             <Grid item md={2} sm={6} xs={12}>
                 <MuiTextField
