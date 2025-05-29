@@ -25,60 +25,59 @@ const BalanceSheetTable = ({ tableData }) => {
   };
 
   const renderTree = (node, level = 0) => {
-    const isDeeper = level >= 2; // 3rd level or more
-    const hasChildren = node?.children?.length > 0;
-    const isExpandable = isDeeper;
     const isExpanded = expandedRows[node?.id];
-
-    const parentStyle = {
-      paddingLeft: `${level * 2}rem`,
-      fontWeight: level === 0 ? 'bold' : '',
-      backgroundColor: level === 0 ? '#f5f5f5' : 'inherit',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '0.5rem',
-      '.MuiIconButton-root': {
-        padding: 0,
-      },
-    };
-
+    const isDropdown = node?.accounts?.length > 0 || node?.accounts?.length > 0;
+    var accDebit = 0;
+    var accCredit = 0;
+    var accBalance = 0;
+    const rowStyle =
+      level === 0 ? { backgroundColor: '#e2e2e2', fontWeight: 'bold' } : level === 1 ? { fontWeight: 'bold' } : {};
     return (
       <>
-        <TableRow hover sx={{ '&:hover': { backgroundColor: '#f0f0f0' } }}>
-          <TableCell size="small">
-            <Box sx={parentStyle}>
-              {isExpandable ? (
-                <IconButton onClick={() => toggleRow(node?.id)} size="small">
-                  {isExpanded ? <ExpandMoreIcon /> : <ChevronRightIcon />}
-                </IconButton>
-              ) : (
-                level >= 2 && <Box sx={{ width: 32 }} />
-              )}
-              {`${node?.account_category} / ${node?.arabic_account_category}`}
-            </Box>
-          </TableCell>
-          <TableCell size="small" sx={{ fontWeight: !node?.parent_account_information?.id ? 'bold' : '' }}>
-            0.00
-          </TableCell>
+        <TableRow key={node.id} hover>
+          {level < 2 ? (
+            <>
+              <TableCell colSpan={2} sx={{ py: 1, pl: level * 2 + 1, ...rowStyle }}>
+                {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
+              </TableCell>
+            </>
+          ) : (
+            <>
+              <TableCell
+                sx={{
+                  py: 0.75,
+                  pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
+                  //   fontWeight: node?.account_code ? '400' : '500',
+                }}
+              >
+                {isDropdown && (
+                  <IconButton p={0} size="small" onClick={() => toggleRow(node?.id)}>
+                    {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
+                  </IconButton>
+                )}
+                {node?.account_code
+                  ? `${node?.account_code || ''} - ${node?.english_name || ''}`
+                  : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
+              </TableCell>
+              <TableCell sx={{ py: 0.75 }}>00.00</TableCell>
+            </>
+          )}
         </TableRow>
 
-        {/* Render next level children */}
-        {node?.children?.map((child) => {
-          if (!isDeeper || isExpanded) {
-            return renderTree(child, level + 1);
-          }
-          return null;
-        })}
+        {/* Render children */}
+        {node?.accounts?.length > 0
+          ? (level < 2 || isExpanded) && node.accounts?.map((child) => renderTree(child, level + 1))
+          : (level < 2 || isExpanded) && node.children?.map((child) => renderTree(child, level + 1))}
       </>
     );
   };
 
   return (
-    <TableContainer component={Paper} sx={{ overflowX: 'auto' }}>
+    <TableContainer component={Paper} sx={{ ...balanceSheetTableStyle, overflowX: 'auto' }}>
       <Table size="small" aria-label="balance sheet table">
         <TableHead>
           <TableRow>
-            <TableCell size="small">Account</TableCell>
+            <TableCell size="small"></TableCell>
             <TableCell size="small">Balance</TableCell>
           </TableRow>
         </TableHead>
