@@ -51,7 +51,6 @@ import EditNotesTable from './EditNotesTable';
 import { Add, ExpandMore } from '@mui/icons-material';
 import NxtPrevAppts from './NxtPrevAppts';
 import { provider_types } from 'src/services/shared/SharedObjects';
-import { getGrossAmount } from '../../../../constants/helper';
 import { SOCashItemsCalc } from '../../../billing-new/service-orders/cash-service-order/utills';
 
 export const matchDur = (iArr) => {
@@ -60,6 +59,7 @@ export const matchDur = (iArr) => {
     if (i?.services?.length > 0) {
       i?.services?.forEach((j) => {
         var durationInMinutes = timeToMinutes(j?.service_duration);
+        console.log({ ssss: durationInMinutes });
         dSum = dSum + durationInMinutes;
       });
     } else {
@@ -187,6 +187,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
 
+          var obj = data?.data?.user_service_type?.length > 0 ? data?.data?.user_service_type[0] : null;
+          handleServiceType(obj);
+
           // dispatch(
           //   handleStaffRosterBreak({
           //     type: 'breakArr',
@@ -301,14 +304,18 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const handleServiceType = (newValue) => {
     var iArr = [...newValue?.services, ...newValue?.packages];
-    const dSum = matchDur(iArr);
-    const findOne = durationList?.find((i) => i == dSum);
-    console.log({ dSum, findOne });
-    if (findOne) {
-      handleDuration(findOne);
+    if (iArr?.length > 0) {
+      const dSum = matchDur(iArr);
+      const findOne = durationList?.find((i) => i == dSum);
+      console.log({ dSum, findOne });
+      if (findOne) {
+        handleDuration(findOne);
+      } else {
+        handleDuration('');
+        toast.warn('Your service duration is not present in Calendar duration');
+      }
     } else {
-      handleDuration('');
-      toast.warn('Your service duration is not present in branch duration');
+      handleDuration('15');
     }
   };
 
@@ -606,12 +613,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     //   singleBlockSlots
     // );
     // return;
-    const isBlocked = isRangeBlocked(
-      convertTimeToISO(watch('start_time')),
-      convertTimeToISO(watch('end_time')),
-      data?.staff_id?.id,
-      singleBlockSlots
-    );
+    var isBlocked = null;
+    if (!apptStaffRoster?.roster?.allow_multiple_appointments) {
+      isBlocked = isRangeBlocked(
+        convertTimeToISO(watch('start_time')),
+        convertTimeToISO(watch('end_time')),
+        data?.staff_id?.id,
+        singleBlockSlots
+      );
+    }
     // console.log(
     //   { isBlocked },
     //   convertTimeToISO(watch('start_time')),
@@ -813,13 +823,13 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(ViewSingleAppt(data?.data?.id));
               var itemsArr = [...apptDataObj?.service_type?.services, ...apptDataObj?.service_type?.packages];
 
               if (itemsArr?.length > 0) {
                 handleApptServiceOrder(itemsArr, data?.data?.id, cbody);
               }
               setValue('comment', '');
-              dispatch(ViewSingleAppt(data?.data?.id));
 
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
@@ -1037,7 +1047,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            {/* <Grid item xs={12} md={4}>
               <MuiAutoComplete
                 name="visit_type"
                 label={t('visit_type')}
@@ -1069,33 +1079,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                   required: true,
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <MuiAutoComplete
-                name="appointment_status"
-                label={t('appointment_status')}
-                isRequired={true}
-                disableClearable={true}
-                disabled={viewOnly || !appointment_status?.edit}
-                getOptionDisabled={(option) => {
-                  if (filteredStatusArray?.length === 0) {
-                    return true;
-                  }
-                  return (
-                    !filteredStatusArray.some((status) => status.id === option.id) ||
-                    (option?.is_reschedule && singleApptData?.id)
-                  );
-                }}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                list={apptStatusList}
-                getOptionLabel={(option) => option?.name || ''}
-                changehandler={(newValue) => handleApptStatus(newValue)}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12} md={4}>
               <CustomTimePicker
                 label={t('from')}
@@ -1125,6 +1109,32 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             </Grid>
             <Grid item xs={12} md={4}>
               <CustomTimePicker label={t('to')} disabled={true} timeValue={watch('end_time')} />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiAutoComplete
+                name="appointment_status"
+                label={t('appointment_status')}
+                isRequired={true}
+                disableClearable={true}
+                disabled={viewOnly || !appointment_status?.edit}
+                getOptionDisabled={(option) => {
+                  if (filteredStatusArray?.length === 0) {
+                    return true;
+                  }
+                  return (
+                    !filteredStatusArray.some((status) => status.id === option.id) ||
+                    (option?.is_reschedule && singleApptData?.id)
+                  );
+                }}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                list={apptStatusList}
+                getOptionLabel={(option) => option?.name || ''}
+                changehandler={(newValue) => handleApptStatus(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
             </Grid>
             <Grid item xs={12} md={4} display="none">
               <MuiTextField

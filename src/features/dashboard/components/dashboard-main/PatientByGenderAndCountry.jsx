@@ -113,7 +113,7 @@ export default function PatientByGenderAndCountry({ chartData }) {
             <FormControl variant="outlined" size="small">
               <Select value={selectedFilter} onChange={handleFilterChange} sx={{ minWidth: 120 }}>
                 {selectArr?.map((item) => {
-                  return item?.isShow && <MenuItem value={item?.value}>{item?.title}</MenuItem>;
+                  return item?.isShow && <MenuItem value={item?.value}>{` ${item?.title}`}</MenuItem>;
                 })}
               </Select>
             </FormControl>

@@ -118,7 +118,6 @@ const ApptDndCalendar = () => {
 
   const handleSelectSlot = useCallback(
     (selected) => {
-      console.log({ selected });
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         dispatch(handleApptData({ check: 'reset' }));
         const isBlocked = isRangeBlocked(selected?.start, selected?.end, selected?.resourceId, blockList);

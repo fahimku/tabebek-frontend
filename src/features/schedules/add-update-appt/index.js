@@ -345,7 +345,7 @@ const AddUpdateAppt = () => {
                 setValue('end_time', endTimeStr);
               } else {
                 setValue('duration', '');
-                toast.warn('Your service type duration is not present in branch duration');
+                toast.warn('Your service type duration is not present in Calendar duration');
               }
             } else {
               setValue('duration', apptModalDetails?.duration);
@@ -588,7 +588,6 @@ const AddUpdateAppt = () => {
   let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
   let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
   let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
-  console.log({ singleApptData });
 
   const apptRelatedObj = {
     apptID: singleApptData?.id,

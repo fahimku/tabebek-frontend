@@ -6,8 +6,6 @@ import { ViewSingleAppointmentPrint } from '../../../../config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-// import AllInboxIcon from '@mui/icons-material/AllInbox';
 // import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 // import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
@@ -15,6 +13,7 @@ import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 // import LowPriorityIcon from '@mui/icons-material/LowPriority';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import SvgIconStyle from 'src/components/SvgIconStyle';
 import {
   handleAptFrom,
   handleCalSlot,
@@ -41,7 +40,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const setting = logedinBusinessunitList[0]?.setting;
 
-
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
   const [attData, setAttData] = useState(null);
@@ -56,9 +54,15 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   var grandAmt = selectedItem?.inv_receipt_information?.net_amount || 0;
   var sumTotal =
-    selectedItem?.inv_receipt_information?.receipt_amount ||
-    0 + selectedItem?.inv_receipt_information?.credit_applied ||
-    0;
+    Number(selectedItem?.inv_receipt_information?.receipt_amount || 0) +
+    Number(selectedItem?.inv_receipt_information?.credit_applied || 0);
+
+  // console.log(
+  //   sumTotal,
+  //   grandAmt,
+  //   selectedItem?.inv_receipt_information?.receipt_amount,
+  //   selectedItem?.inv_receipt_information?.credit_applied
+  // );
 
   var paidStatus = isShowCreateInv
     ? ''
@@ -81,17 +85,22 @@ const SearchAppTableAction = ({ selectedItem }) => {
           ? '#f8a103'
           : '';
 
-  const paidStatusStyle = {
-    '.MuiSvgIcon-root': {
-      fill: `${paidStatusColor} !important`,
-    },
-    '&:hover': {
-      backgroundColor: !paidStatusColor && !isShowCreateInv && 'transparent',
-      '.MuiSvgIcon-root': {
-        fill: `${paidStatusColor || 'currentColor'} !important`,
-      },
-    },
-  };
+  const riyalIcon = (name, paidStatusColor, isShowCreateInv) => (
+    <SvgIconStyle
+      src={`/assets/icons/${name}.svg`}
+      sx={{
+        width: '20px',
+        height: '20px',
+        color: paidStatusColor ? `${paidStatusColor} !important` : '',
+        '&:hover': {
+          backgroundColor: !paidStatusColor && !isShowCreateInv ? 'transparent' : '',
+          '.MuiSvgIcon-root': {
+            color: `${paidStatusColor || 'currentColor'} !important`,
+          },
+        },
+      }}
+    />
+  );
 
   const handleViewAppointment = () => {
     setMenu(null);
@@ -112,17 +121,14 @@ const SearchAppTableAction = ({ selectedItem }) => {
       .then(({ data }) => {
         if (data.success) {
           var newObj = data?.data;
-          console.log({ newObj })
-          const servicesArr = [
-            ...(newObj?.assign_services || []),
-          ];
+          console.log({ newObj });
+          const servicesArr = [...(newObj?.assign_services || [])];
           setAttData({
             ...newObj,
             services: servicesArr,
           });
         }
       });
-
   };
 
   const handleCreateInv = () => {
@@ -310,7 +316,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
       </div>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
-
         {selectedItem?.services?.length > 0 ? (
           setting?.create_invoice_from_appointment ? (
             <HtmlTooltip
@@ -322,12 +327,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
             >
               <IconButton
                 onClick={() => {
-                  // Handle invoice creation
                   handleCreateInv();
                 }}
-                sx={paidStatusStyle}
               >
-                <AttachMoneyIcon />
+                {riyalIcon('ic_riyal_240', paidStatusColor, isShowCreateInv)}
               </IconButton>
             </HtmlTooltip>
           ) : !isShowCreateInv ? (
@@ -343,26 +346,20 @@ const SearchAppTableAction = ({ selectedItem }) => {
                   // Handle invoice creation
                   handleCreateInv();
                 }}
-                sx={paidStatusStyle}
               >
-                <AttachMoneyIcon />
+                {riyalIcon('ic_riyal_240', paidStatusColor, isShowCreateInv)}
               </IconButton>
             </HtmlTooltip>
           ) : (
             <Tooltip title="This permission is closed by admin">
               <span>
-                <IconButton disabled>
-                  <AttachMoneyIcon />
-                </IconButton>
+                <IconButton disabled>{riyalIcon('ic_riyal_240', paidStatusColor, isShowCreateInv)}</IconButton>
               </span>
             </Tooltip>
           )
         ) : (
-          <IconButton disabled>
-            <AttachMoneyIcon />
-          </IconButton>
+          <IconButton disabled>{riyalIcon('ic_riyal_240')}</IconButton>
         )}
-
 
         {/* credit note icon */}
         {selectedItem?.credit_note_qty > 0 && (
@@ -382,26 +379,25 @@ const SearchAppTableAction = ({ selectedItem }) => {
       </Box>
 
       {/* three dot dropdown */}
-      {menu && <DropDown ddlist={[]} ddWidth="6rem" control={menu} setcontrol={setMenu}>
-        {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
-        {/* {isViewPrint && ( */}
-        <MenuItem onClick={handleSinglePrint}>
-          {t('print_appt')}
-
-        </MenuItem>
-        {/* )} */}
-        {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
-          <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
-        )}
-        {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
-          <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
-        )}
-        {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
-        <MenuItem disabled={!selectedItem?.appointment_attendance?.id} onClick={() => handleAttendance()}>
-          {t('Print Attendance')}
-        </MenuItem>
-        {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
-      </DropDown>}
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="6rem" control={menu} setcontrol={setMenu}>
+          {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
+          {/* {isViewPrint && ( */}
+          <MenuItem onClick={handleSinglePrint}>{t('print_appt')}</MenuItem>
+          {/* )} */}
+          {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
+            <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+          )}
+          {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
+            <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+          )}
+          {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
+          <MenuItem disabled={!selectedItem?.appointment_attendance?.id} onClick={() => handleAttendance()}>
+            {t('Print Attendance')}
+          </MenuItem>
+          {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
+        </DropDown>
+      )}
 
       {attData && (
         <PrintComponent

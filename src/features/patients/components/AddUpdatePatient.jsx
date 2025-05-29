@@ -40,6 +40,7 @@ const AddUpdatePatient = () => {
     fileAccess?.patient_file_credential_status,
     fileAccess?.user_patient_file_access
   );
+  console.log(fileAccess?.patient_file_credential_status, fileAccess?.user_patient_file_access);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const tabDisabled = !id;
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
