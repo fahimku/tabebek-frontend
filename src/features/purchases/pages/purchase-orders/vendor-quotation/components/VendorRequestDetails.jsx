@@ -98,7 +98,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].item_id`, item?.id)
               setValue(`items[${index}].product_id`, item?.product_id);
               setValue(`items[${index}].product_name`, item?.product_name);
-              setValue(`items[${index}].code`, item?.product_code);
+              setValue(`items[${index}].product_code`, item?.product_code);
+              setValue(`items[${index}].code`, data?.data?.code);
               setValue(`items[${index}].reference_id`, item?.reference_id);
               setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
               setValue(`items[${index}].reference_section`, item?.reference_section);
