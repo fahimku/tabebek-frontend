@@ -103,6 +103,12 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
             selector: row => row?.target_warehouse_information?.name || "-" || "-"
         },
         {
+            name: "Status",
+            sortable: false,
+            omit: false,
+            selector: row => row?.status || "-"
+        },
+        {
             name: "Actions",
             button: true,
             cell: (row, index) => (

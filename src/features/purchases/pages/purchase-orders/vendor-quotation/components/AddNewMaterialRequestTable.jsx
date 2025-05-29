@@ -9,6 +9,7 @@ import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
 import { AddSingleMaterialRequestVendorQuotation, GetMaterialRequestVendorQuotation } from "../config/VendorQoutationApi";
 import { handleAddProductVendorQoutation } from "../config/VendorQoutationSlice";
+import { AddProductMaterialRequestQuotation } from "../../request-quotation/config/RequestQuotationApi";
 
 const AddNewMaterialRequestTable = ({ setIsDraft }) => {
 
@@ -63,8 +64,8 @@ const AddNewMaterialRequestTable = ({ setIsDraft }) => {
     }, []);
 
     const handleAddMaterialRequest = (row, index) => {
-        dispatch(AddSingleMaterialRequestVendorQuotation(row?.id)).unwrap().then(({ data }) => {
-            console.log(data?.data)
+        // dispatch(AddSingleMaterialRequestVendorQuotation(row?.id)).unwrap().then(({ data }) => {
+        dispatch(AddProductMaterialRequestQuotation(row?.id)).unwrap().then(({ data }) => {
             if (data?.success) {
                 dispatch(handleAddProductVendorQoutation({
                     check: "ADD_MATERIAL_REQUEST",
@@ -102,6 +103,12 @@ const AddNewMaterialRequestTable = ({ setIsDraft }) => {
             sortable: false,
             omit: false,
             selector: row => row?.target_warehouse_information?.name || "-" || "-"
+        },
+        {
+            name: "Status",
+            sortable: false,
+            omit: false,
+            selector: row => row?.status || "-"
         },
         {
             name: "Actions",

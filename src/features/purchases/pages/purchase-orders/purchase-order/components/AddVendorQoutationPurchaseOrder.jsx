@@ -100,6 +100,12 @@ const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
             selector: (row) => moment(row?.valid_till).format("DD-MM-YYYY") || "-"
         },
         {
+            name: "Status",
+            sortable: false,
+            omit: false,
+            selector: row => row?.status || "-"
+        },
+        {
             name: "Actions",
             button: true,
             cell: (row, index) => (

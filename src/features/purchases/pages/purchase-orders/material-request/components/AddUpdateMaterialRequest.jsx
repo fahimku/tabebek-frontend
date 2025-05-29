@@ -90,6 +90,22 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
     })
   }
 
+  const createVendorQuotation = () => {
+    navigate("/buying/vendor-quotations/add", {
+      state: {
+        material_id: singleMtReq?.id
+      }
+    })
+  }
+
+  const createPurchaseOrder = () => {
+    navigate("/buying/purchase-orders/add", {
+      state: {
+        material_id: singleMtReq?.id
+      }
+    })
+  }
+  
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -114,12 +130,24 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
             </ListItemIcon> */}
             <ListItemText>{t('print')}</ListItemText>
           </MenuItem>
-          {singleMtReq?.status === "Pending" && (
+          {(singleMtReq?.status === "Pending" || singleMtReq?.status === "Partially Ordered") && (
+            <>
             <MenuItem onClick={createRFQ}>
               <ListItemText>
                 Create RFQ
               </ListItemText>
             </MenuItem>
+            <MenuItem onClick={createVendorQuotation}>
+              <ListItemText>
+                Create Vendor Quotation
+              </ListItemText>
+            </MenuItem>
+            <MenuItem onClick={createPurchaseOrder}>
+              <ListItemText>
+                Create Purchase Order
+              </ListItemText>
+            </MenuItem>
+            </>
           )}
           {/* <MenuItem>Print</MenuItem> */}
         </DropDown>}

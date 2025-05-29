@@ -176,10 +176,10 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           code: item?.product_code || "-",
           reference_id: item?.reference_id || "",
           reference_item_id: '',
-          reference_code: item?.reference_code || "",
+          reference_code: item?.code || "",
           reference_section: item?.material_id
             ? "Material Request Product"
-            : item?.material_request_id
+            : item?.quotation_request_id
             ? "Request For Quotation"
             : "Product",
           price,
@@ -193,8 +193,9 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           tax_id,
           net_amount,
           cost_center_id: '',
-          material_request_id: item?.material_id || item?.material_request_id || "",
-          material_request_item_id: item?.material_request_item_id || item?.id || "",
+          material_id: item?.material_id,
+          material_request_id: item?.material_request_id,
+          material_request_item_id: item?.material_request_item_id,
           net_before_vat,
           target_warehouse_id: item?.target_warehouse_information || "",
           unit_of_measure_id: item?.unit_types
@@ -257,6 +258,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
         id: id && !item.isNew ? item?.id : "",
         product_id: item?.product_id || item?.item_code?.product_id || "",
         reference_id: item?.reference_id || "",
+        material_request_id: item?.material_request_id,
+        material_request_item_id: item?.material_request_item_id,
         reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
         reference_section: item?.reference_section || "Product",
         unit_of_measure_id: uom?.unit_type_id || "",
@@ -360,7 +363,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  // console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
+  console.log(productMaterialRequestQoutationVendor,"productMaterialRequestQoutationVendor");
   
   return (
     <>

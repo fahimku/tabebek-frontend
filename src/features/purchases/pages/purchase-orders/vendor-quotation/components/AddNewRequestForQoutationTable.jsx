@@ -7,7 +7,7 @@ import DataTable from "react-data-table-component";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
 import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
-import { AddSingleRequestForQoutationVendorQuotation, GetRequestForQoutationVendorQoutation } from "../config/VendorQoutationApi";
+import { AddProductRequestForQoutationVendorQuotation, AddSingleRequestForQoutationVendorQuotation, GetRequestForQoutationVendorQoutation } from "../config/VendorQoutationApi";
 import moment from "moment";
 import { handleAddProductVendorQoutation } from "../config/VendorQoutationSlice";
 
@@ -64,7 +64,8 @@ const AddNewRequestForQoutationTable = ({ watch, setIsDraft }) => {
     }, []);
 
     const handleAddRequest = (row, index) => {
-        dispatch(AddSingleRequestForQoutationVendorQuotation(row?.id)).unwrap().then(({ data }) => {
+        // dispatch(AddSingleRequestForQoutationVendorQuotation(row?.id)).unwrap().then(({ data }) => {
+        dispatch(AddProductRequestForQoutationVendorQuotation(row?.id)).unwrap().then(({ data }) => {
             if (data?.success) {
                 dispatch(handleAddProductVendorQoutation({
                     check: "ADD_REQUEST_FOR_QOUTATION",
@@ -88,19 +89,25 @@ const AddNewRequestForQoutationTable = ({ watch, setIsDraft }) => {
             name: "Request Date",
             sortable: false,
             omit: false,
-            selector: (row) => moment(row?.request_date).format("DD-MM-YYYY") || "-" || "-"
+            selector: (row) => row?.request_date ? moment(row?.request_date).format("DD-MM-YYYY") : "-"
         },
         {
             name: "Create Date",
             sortable: false,
             omit: false,
-            selector: (row) => moment(row?.create_date).format("DD-MM-YYYY") || "-" || "-"
+            selector: (row) => row?.create_date ? moment(row?.create_date).format("DD-MM-YYYY") : "-"
         },
         {
             name: "Required By",
             sortable: false,
             omit: false,
-            selector: row => moment(row?.required_by).format("DD-MM-YYYY") || "-" || "-"
+            selector: row => row?.required_by ? moment(row?.required_by).format("DD-MM-YYYY") : "-"
+        },
+        {
+            name: "Status",
+            sortable: false,
+            omit: false,
+            selector: row => row?.status || "-"
         },
         {
             name: "Actions",

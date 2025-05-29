@@ -205,6 +205,7 @@ export default VendorQoutationFilters
 
 const statusList = [
     "Draft",
-    "Pending",
-    "Approved"
+    "Approved",
+    "Cancelled",
+    "Stopped"
 ]

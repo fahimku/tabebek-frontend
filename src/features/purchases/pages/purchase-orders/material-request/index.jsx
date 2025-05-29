@@ -569,4 +569,4 @@ const MaterialRequest = () => {
 };
 
 export default MaterialRequest;
-const list = ['Draft', 'Pending', 'Approved'];
+const list = ['Draft','Pending','Partially Ordered','Ordered','Partially Received','Received','Cancelled','Stopped'];
