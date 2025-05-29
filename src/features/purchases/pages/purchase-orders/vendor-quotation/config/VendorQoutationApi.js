@@ -144,6 +144,21 @@ export const AddSingleRequestForQoutationVendorQuotation = createAsyncThunk(
   }
 );
 
+export const AddProductRequestForQoutationVendorQuotation = createAsyncThunk(
+  'vendorQoutation/AddProductRequestForQoutationVendorQuotation',
+  async (id) => {
+    let result = await apiInstance
+      .get(`quotation-request-item/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
 export const CreateVendorQoutation = createAsyncThunk('vendorQoutation/CreateVendorQoutation', async (body) => {
   let result = await apiInstance.post('draft-vendor-quotation', body)
     .then((response) => {
