@@ -7,7 +7,7 @@ import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { AddSingleVendorQoutationPurchaseOrder, GetVendorQoutationPurchaseOrder } from '../config/PurchaseOrderApi';
+import {  AddSingleVendorQoutationPurchaseOrder, GetVendorQoutationPurchaseOrder, AddVendorQoutationItemPurchaseOrder } from '../config/PurchaseOrderApi';
 import moment from 'moment';
 import { handleAddItemsPurchaseOrder } from '../config/PurchaseOrderSlice';
 
@@ -65,7 +65,8 @@ const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
 
 
     const handleAddNewVendorQoutation = (row, index) => {
-        dispatch(AddSingleVendorQoutationPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
+        // dispatch(AddSingleVendorQoutationPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
+        dispatch(AddVendorQoutationItemPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
             if (data?.success) {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_VENDOR_QOUTATION",

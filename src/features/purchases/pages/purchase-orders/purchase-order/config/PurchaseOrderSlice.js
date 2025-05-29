@@ -80,14 +80,14 @@ const PurchaseOrderSlice = createSlice({
           });
         }
       } else if (payload?.check === 'ADD_MATERIAL_REQUEST') {
-         arr = payload?.newValue?.items || [];
-        const Itemcode = payload?.newValue?.code;
-        const referenceId = payload?.newValue?.id;
-        arr = (payload?.newValue?.items || []).map(item => ({
-          ...item,
-          reference_code: Itemcode,
-          reference_id: referenceId
-        }));
+         arr = payload?.newValue || [];
+        // const Itemcode = payload?.newValue?.code;
+        // const referenceId = payload?.newValue?.id;
+        // arr = (payload?.newValue?.items || []).map(item => ({
+        //   ...item,
+        //   reference_code: Itemcode,
+        //   reference_id: referenceId
+        // }));
         // payload?.newValue?.items?.map((newItem) => {
         //   const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
         //   if (sIndex > -1) {
@@ -134,14 +134,14 @@ const PurchaseOrderSlice = createSlice({
         //   }
         // });
       } else if (payload?.check === 'ADD_REQUEST_FOR_QOUTATION') {
-         arr = payload?.newValue?.items || [];
-        const Itemcode = payload?.newValue?.code;
-        const referenceId = payload?.newValue?.id;
-        arr = (payload?.newValue?.items || []).map(item => ({
-          ...item,
-          reference_code: Itemcode,
-          reference_id: referenceId
-        }));
+         arr = payload?.newValue || [];
+        // const Itemcode = payload?.newValue?.code;
+        // const referenceId = payload?.newValue?.id;
+        // arr = (payload?.newValue?.items || []).map(item => ({
+        //   ...item,
+        //   reference_code: Itemcode,
+        //   reference_id: referenceId
+        // }));
         // console.log(payload?.newValue);
         // payload?.newValue?.items.forEach((newItem) => {
         //   const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
@@ -209,14 +209,14 @@ const PurchaseOrderSlice = createSlice({
         //   }
         // });
       } else if (payload?.check === 'ADD_VENDOR_QOUTATION') {
-         arr = payload?.newValue?.items || [];
-        const Itemcode = payload?.newValue?.code;
-        const referenceId = payload?.newValue?.id;
-        arr = (payload?.newValue?.items || []).map(item => ({
-          ...item,
-          reference_code: Itemcode,
-          reference_id: referenceId
-        }));
+         arr = payload?.newValue || [];
+        // const Itemcode = payload?.newValue?.code;
+        // const referenceId = payload?.newValue?.id;
+        // arr = (payload?.newValue?.items || []).map(item => ({
+        //   ...item,
+        //   reference_code: Itemcode,
+        //   reference_id: referenceId
+        // }));
         // payload?.newValue?.items.forEach((newItem) => {
         //   const sIndex = arr.findIndex((item) => item?.item_id === newItem?.id);
         //   if (sIndex > -1) {

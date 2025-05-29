@@ -190,7 +190,10 @@ const ProductMaterialRequestQoutationTable = ({ setIsDraft, isViewOnly, wareHous
             omit: false,
             width: '10rem',
             allowOverflow: true,
-            cell: row => row?.reference_code ? row?.reference_code + " - " + row?.reference_section : row?.reference_section,
+            // cell: row => row?.reference_code ? row?.reference_code + " - " + row?.reference_section : row?.reference_section,
+            cell: row => row?.reference_section === "Product" ? row?.reference_section : 
+             row?.code ? row?.code + " - " + row?.reference_section :
+             row?.reference_section,
         },
         {
             name: "Target Warehouse",

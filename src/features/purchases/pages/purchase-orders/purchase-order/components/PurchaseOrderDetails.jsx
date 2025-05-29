@@ -106,7 +106,8 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].item_id`, item?.id)
               setValue(`items[${index}].product_id`, item?.product_id);
               setValue(`items[${index}].product_name`, item?.product_name);
-              setValue(`items[${index}].code`, item?.product_code);
+              setValue(`items[${index}].product_code`, item?.product_code);
+              setValue(`items[${index}].code`, item?.code);
               setValue(`items[${index}].reference_id`, item?.reference_id);
               setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
               setValue(`items[${index}].reference_section`, item?.reference_section);
@@ -180,7 +181,8 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
           item_id: item?.id || "",
           product_id: item?.product_id || "",
           product_name: item?.product_name || "",
-          code: item?.product_code || "-",
+          product_code: item?.product_code || "-",
+          code: item?.code || "-",
           reference_id: item?.reference_id || "",
           reference_item_id: '',
           reference_code: item?.reference_code || "",
@@ -200,8 +202,9 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
           tax_id,
           net_amount,
           cost_center_id: '',
-          material_request_id: item?.material_id || item?.material_request_id || "",
-          material_request_item_id: item?.material_request_item_id || item?.id || "",
+          material_id: item?.material_id,
+          material_request_id: item?.material_request_id,
+          material_request_item_id: item?.material_request_item_id,
           net_before_vat,
           target_warehouse_id: item?.target_warehouse_information || "",
           unit_of_measure_id: item?.unit_types
@@ -298,6 +301,8 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
         id: id && !item.isNew ? item?.id : "",
         product_id: item?.product_id || item?.item_code?.product_id || "",
         reference_id: item?.reference_id || "",
+        material_request_id: item?.material_request_id,
+        material_request_item_id: item?.material_request_item_id,
         reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
         reference_section: item?.reference_section || "Product",
         unit_of_measure_id: uom?.unit_type_id || "",
@@ -407,7 +412,6 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   console.log(productMaterialRequestvendorQoutationData,"productMaterialRequestvendorQoutationData");
-  
 
   return (
     <>
