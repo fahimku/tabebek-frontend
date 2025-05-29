@@ -6,7 +6,8 @@ const useFileAccess = (patientFileCredentialStatus, userPatientFileAccess) => {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
   const checkAccess = () => {
-    if (!patientFileCredentialStatus) {
+    console.log(patientFileCredentialStatus, userPatientFileAccess);
+    if (patientFileCredentialStatus) {
       // Global access is allowed
       setHasAccess(true);
       setShowPasswordModal(false);

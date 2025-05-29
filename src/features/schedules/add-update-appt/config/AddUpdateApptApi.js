@@ -222,7 +222,8 @@ export const GetApptMyPackages = createAsyncThunk('apptAddUpdate/GetApptMyPackag
 
 // appt staff price
 export const ApptStaffPrice = createAsyncThunk('apptAddUpdate/ApptStaffPrice', async (body) => {
-  let result = await AsyncInstance.post(`appointment-staff-price`, body)
+  let result = await apiInstance
+    .post(`appointment-staff-price`, body)
     .then((response) => {
       return response;
     })

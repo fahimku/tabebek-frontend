@@ -731,7 +731,7 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/GetApptStaffSp/fulfilled']: (state, { payload }) => {
       const { result, body } = payload;
-      console.log({ body });
+      // console.log({ body });
       if (result?.status === 200) {
         state.apptSpList = result?.data?.data;
         var newDocArr = [

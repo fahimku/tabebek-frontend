@@ -102,6 +102,7 @@ import MaterialRequestSlice from 'src/features/purchases/pages/purchase-orders/m
 import CreditNoteSlice from 'src/features/billing-new/credit-notes/config/CreditNoteSlice';
 import SalesCNSlice from 'src/features/sales/pages/sales-invoice/sales-credit-note/config/SalesCNSlice';
 import StockSlice from 'src/features/Inventory/pages/services/stock-entry/config/StockSlice';
+import BalanceSheetSlice from 'src/features/accounts/pages/balance-sheet/config/BalanceSheetSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -199,7 +200,8 @@ const reducers = combineReducers({
   MaterialRequestSlice,
   CreditNoteSlice,
   SalesCNSlice,
-  StockSlice
+  StockSlice,
+  BalanceSheetSlice,
 });
 
 const persistConfig = {
