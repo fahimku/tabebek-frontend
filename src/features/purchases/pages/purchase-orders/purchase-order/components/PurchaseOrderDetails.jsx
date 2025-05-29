@@ -106,7 +106,8 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].item_id`, item?.id)
               setValue(`items[${index}].product_id`, item?.product_id);
               setValue(`items[${index}].product_name`, item?.product_name);
-              setValue(`items[${index}].code`, item?.product_code);
+              setValue(`items[${index}].product_code`, item?.product_code);
+              setValue(`items[${index}].code`, item?.code);
               setValue(`items[${index}].reference_id`, item?.reference_id);
               setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
               setValue(`items[${index}].reference_section`, item?.reference_section);
@@ -180,7 +181,8 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
           item_id: item?.id || "",
           product_id: item?.product_id || "",
           product_name: item?.product_name || "",
-          code: item?.product_code || "-",
+          product_code: item?.product_code || "-",
+          code: item?.code || "-",
           reference_id: item?.reference_id || "",
           reference_item_id: '',
           reference_code: item?.reference_code || "",
@@ -407,7 +409,6 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   console.log(productMaterialRequestvendorQoutationData,"productMaterialRequestvendorQoutationData");
-  
 
   return (
     <>

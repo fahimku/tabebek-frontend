@@ -140,6 +140,21 @@ export const AddSingleVendorQoutationPurchaseOrder = createAsyncThunk(
   }
 );
 
+export const AddVendorQoutationItemPurchaseOrder = createAsyncThunk(
+  'purchaseOrder/AddVendorQoutationItemPurchaseOrder',
+  async (id) => {
+    let result = await apiInstance
+      .get(`vendor-quotation-item/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
 export const AddPurchaseOrder = createAsyncThunk('purchaseOrder/AddPurchaseOrder', async (body) => {
   let result = await apiInstance
     .post(`draft-purchase-order`, body)

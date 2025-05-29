@@ -124,7 +124,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
               // setValue(`items[${index}].reference_section`, item?.reference_section);
               setValue(`items[${index}].price`, item?.price),
-              setValue(`items[${index}].code`, item?.code || ""),
+              setValue(`items[${index}].code`, item?.code || data?.code || ""),
               setValue(`items[${index}].reference_code`, item?.material_request_id ? item?.material_reqeust_information?.code : "");
               setValue(`items[${index}].reference_section`, item?.material_request_id
                   ? "Material Request Product"
@@ -246,6 +246,8 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
         target_warehouse_id: item?.target_warehouse_information || "",
         unit_of_measure_id: item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id) || null,
         price: item?.price || 0,
+        code: item?.code || 0,
+        
         item_code: {
           buying_price: item?.buying_price || "",
           id: item?.product_code || "",

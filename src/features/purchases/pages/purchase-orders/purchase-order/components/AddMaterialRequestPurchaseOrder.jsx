@@ -9,6 +9,7 @@ import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
 import { AddSingleMaterialRequestPurchaseOrder, GetMaterialRequestPurchaseOrder } from "../config/PurchaseOrderApi";
 import { handleAddItemsPurchaseOrder } from "../config/PurchaseOrderSlice";
+import { AddProductMaterialRequestQuotation } from "../../request-quotation/config/RequestQuotationApi";
 
 const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
 
@@ -62,7 +63,8 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
     }, []);
 
     const handleAddMaterialRequest = (row, index) => {
-        dispatch(AddSingleMaterialRequestPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
+        // dispatch(AddSingleMaterialRequestPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
+        dispatch(AddProductMaterialRequestQuotation(row?.id)).unwrap().then(({ data }) => {
             console.log(data?.data)
             if (data?.success) {
                 dispatch(handleAddItemsPurchaseOrder({

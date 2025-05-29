@@ -199,7 +199,10 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
             sortable: false,
             omit: false,
             // selector: row => row?.reference_section || "-",
-            cell: row => row?.reference_code ? row?.reference_code + " - " + row?.reference_section : row?.reference_section,
+            // cell: row => row?.code ? row?.code + " - " + row?.reference_section : row?.reference_section,
+             cell: row => row?.reference_section === "Product" ? row?.reference_section : 
+             row?.code ? row?.code + " - " + row?.reference_section :
+             row?.reference_section,
         },
  {
             name: "Target Warehouse",
