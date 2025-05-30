@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { t } from 'i18next';
-import { useParams } from 'react-router-dom';
-import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from '@mui/material';
+import { useParams,useNavigate } from 'react-router-dom';
+import { Box, Grid, IconButton, MenuItem, Tab, Tabs, ListItemText } from '@mui/material';
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -60,7 +60,7 @@ export const handleStatus = (status) => {
 
 const AddUpdateVendorQuotation = ({isViewOnly}) => {
   const { id } = useParams();
-
+  const navigate = useNavigate();
   const { updatedItem } = useSelector(state => state.VendorQoutationSlice)
 
   const [valueTab, setValueTab] = useState(0);
@@ -89,6 +89,14 @@ const AddUpdateVendorQuotation = ({isViewOnly}) => {
     setValueTab(newValue);
   };
 
+  const createPurchaseOrder = () => {
+    navigate("/buying/purchase-orders/add", {
+      state: {
+        vendor_id: updatedItem?.id
+      }
+    })
+  }
+
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -105,9 +113,19 @@ const AddUpdateVendorQuotation = ({isViewOnly}) => {
         </IconButton>
         {/* three dot dropdown */}
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Links</MenuItem>
+          {/* <MenuItem>Links</MenuItem>
           <MenuItem>New Material Request</MenuItem>
-          <MenuItem>Print</MenuItem>
+          <MenuItem>Print</MenuItem> */}
+          <MenuItem>Print</MenuItem> 
+          {updatedItem?.status === "Approved" && (
+              <>
+              <MenuItem onClick={createPurchaseOrder}>
+                <ListItemText>
+                  Create Purchase Order
+                </ListItemText>
+              </MenuItem>
+              </>
+            )} 
         </DropDown>
       </Box>
       <Box sx={boxWrapper}>

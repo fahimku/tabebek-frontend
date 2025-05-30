@@ -89,7 +89,7 @@ const AddUpdateRequestQuotation = ({ isViewOnly }) => {
                 </ListItemText>
               </MenuItem>
               </>
-            )}
+            )} 
         </DropDown>
       </Box>
       <Box sx={boxWrapper}>
