@@ -379,7 +379,7 @@ const PurchaseOrderSlice = createSlice({
     },
     ['purchaseOrder/ViewPurchaseOrder/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        // state.updateItemData = data?.data;
+        state.updateItemData = data?.data;
         // state.productMaterialRequestvendorQoutationData = [
         //   ...data?.data?.items?.map((item) => ({
         //     id: item?.id || '',
