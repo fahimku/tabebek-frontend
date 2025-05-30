@@ -26,6 +26,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi.js';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const RequestQuotationDetails = ({ isViewOnly }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -464,7 +465,7 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <CustomDatePickerFrmHok
+          <CustomDatePicker
             name="date"
             label={t('Date')}
             control={control}
@@ -490,11 +491,11 @@ const RequestQuotationDetails = ({ isViewOnly }) => {
             rules={{
               required: true,
             }}
-          />
+          /> 
         </Grid>
 
         <Grid item xs={6} md={3}>
-          <CustomDatePickerFrmHok
+          <CustomDatePicker
             name="required_by"
             label={t('Required Date')}
             disabled={isViewOnly}

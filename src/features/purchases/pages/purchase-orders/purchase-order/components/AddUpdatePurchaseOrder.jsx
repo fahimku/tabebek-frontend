@@ -22,8 +22,6 @@ import PurchaseOrderStatus from './PurchaseOrderStatus';
 const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
   const dispatch = useDispatch();
 
-  
-
   const { updateItemData } = useSelector(state => state.PurchaseOrderSlice);
 
   const { id } = useParams();

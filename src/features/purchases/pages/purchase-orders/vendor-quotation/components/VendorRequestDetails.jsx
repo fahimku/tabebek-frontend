@@ -26,6 +26,7 @@ import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-en
 import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
 import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const VendorRequestDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
@@ -174,8 +175,9 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           item_id: item?.id || "",
           product_id: item?.product_id || "",
           product_name: item?.product_name || "",
-          code: item?.product_code || "-",
-          reference_id: item?.reference_id || "",
+          product_code: item?.product_code || "-",
+          code: item?.code || "-",
+          reference_id: item?.material_id ? item?.material_id : item?.quotation_request_id ? item?.quotation_request_id : "",
           reference_item_id: '',
           reference_code: item?.code || "",
           reference_section: item?.material_id
@@ -194,9 +196,9 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           tax_id,
           net_amount,
           cost_center_id: '',
-          material_id: item?.material_id,
-          material_request_id: item?.material_request_id,
-          material_request_item_id: item?.material_request_item_id,
+          material_id: item?.material_id || "",
+          material_request_id: item?.material_request_id || "",
+          material_request_item_id: item?.material_request_item_id || "",
           net_before_vat,
           target_warehouse_id: item?.target_warehouse_information || "",
           unit_of_measure_id: item?.unit_types
@@ -259,8 +261,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
         id: id && !item.isNew ? item?.id : "",
         product_id: item?.product_id || item?.item_code?.product_id || "",
         reference_id: item?.reference_id || "",
-        material_request_id: item?.material_request_id,
-        material_request_item_id: item?.material_request_item_id,
+        material_request_id: item?.material_request_id || "",
+        material_request_item_id: item?.material_request_item_id || "",
         reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
         reference_section: item?.reference_section || "Product",
         unit_of_measure_id: uom?.unit_type_id || "",
@@ -359,6 +361,8 @@ const VendorRequestDetails = ({ isViewOnly }) => {
       tax_id: "",
       net_amount: "",
       cost_center_id: '',
+      material_request_id: "",
+      material_request_item_id: "",
       isNew: true,
     });
   };
@@ -440,7 +444,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <CustomDatePickerFrmHok
+          <CustomDatePicker
             name="date"
             label={t('Date')}
             inputFormat="dd-MM-yyyy"

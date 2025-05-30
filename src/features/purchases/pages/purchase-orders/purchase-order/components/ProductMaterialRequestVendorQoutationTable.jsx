@@ -204,7 +204,7 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
              row?.code ? row?.code + " - " + row?.reference_section :
              row?.reference_section,
         },
- {
+        {
             name: "Target Warehouse",
             sortable: false,
             omit: false,

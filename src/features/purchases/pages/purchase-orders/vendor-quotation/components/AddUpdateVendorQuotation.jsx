@@ -11,8 +11,52 @@ import VendorRequestDetails from './VendorRequestDetails';
 import AddressAndQuotation from './AddressAndQuotation';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+// import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import { useSelector } from 'react-redux';
+import MuiChip from 'src/components/form/MuiChip';
+
+export const handleStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed' || status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    color = '#9c4621';
+    bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Reviewed') {
+    color = 'rgb(243 206 25)';
+    bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Not Required') {
+    color = '';
+    bgColor = '';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <>
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={t(status)} />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 
 const AddUpdateVendorQuotation = ({isViewOnly}) => {
   const { id } = useParams();
