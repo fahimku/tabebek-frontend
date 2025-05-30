@@ -32,12 +32,12 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
         {
             name: t('date'),
             sortable: false,
-            selector: (row) => moment(row?.date).format('DD-MM-YYYY') || '-',
+            selector: (row) => row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
         },
         {
             name: t('Required Date'),
             sortable: false,
-            selector: (row) => moment(row?.required_by).format("DD-MM-YYYY") || '-',
+            selector: (row) => row?.required_by ? moment(row?.required_by).format("DD-MM-YYYY") : '-',
         },
         {
             name: t('Draft Number'),
