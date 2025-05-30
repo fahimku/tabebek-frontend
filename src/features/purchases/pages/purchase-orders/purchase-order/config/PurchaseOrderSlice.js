@@ -80,7 +80,11 @@ const PurchaseOrderSlice = createSlice({
           });
         }
       } else if (payload?.check === 'ADD_MATERIAL_REQUEST') {
-         arr = payload?.newValue || [];
+         arr = (payload?.newValue || []).map(item => ({
+          ...item,
+          row_added_id: payload?.row?.id || ""
+        }));
+
         // const Itemcode = payload?.newValue?.code;
         // const referenceId = payload?.newValue?.id;
         // arr = (payload?.newValue?.items || []).map(item => ({
@@ -209,7 +213,11 @@ const PurchaseOrderSlice = createSlice({
         //   }
         // });
       } else if (payload?.check === 'ADD_VENDOR_QOUTATION') {
-         arr = payload?.newValue || [];
+         arr = (payload?.newValue || []).map(item => ({
+          ...item,
+          row_added_id: payload?.row?.id || ""
+        }));
+
         // const Itemcode = payload?.newValue?.code;
         // const referenceId = payload?.newValue?.id;
         // arr = (payload?.newValue?.items || []).map(item => ({

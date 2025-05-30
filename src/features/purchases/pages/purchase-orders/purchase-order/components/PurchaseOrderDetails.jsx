@@ -345,7 +345,7 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
           product_name: item?.product_name || "",
           product_code: item?.product_code || "",
           code: item?.code || item?.vendor_quotation_code || "",
-          reference_id: item?.reference_id || "",
+          reference_id: item?.row_added_id || "",
           reference_item_id: '',
           reference_code: item?.reference_code || "",
           reference_section: item?.material_id

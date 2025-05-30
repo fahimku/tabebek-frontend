@@ -117,7 +117,8 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_MATERIAL_REQUEST",
                     newValue: data?.data,
-                    index
+                    index,
+                    row
                 }))
                 setIsDraft(true);
             }

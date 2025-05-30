@@ -118,7 +118,8 @@ const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_VENDOR_QOUTATION",
                     newValue: data?.data,
-                    index
+                    index,
+                    row
                 }))
                 setIsDraft(true);
             }
