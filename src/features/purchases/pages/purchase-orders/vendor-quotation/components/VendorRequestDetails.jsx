@@ -4,7 +4,7 @@ import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sha
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useForm, useFieldArray } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -27,11 +27,13 @@ import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDrop
 import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { GetSingleMaterialRequest } from '../../request-quotation/config/RequestQuotationApi';
 
 const VendorRequestDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate()
   const { id } = useParams();
+  const { state } = useLocation();
 
   const { allVendors, productMaterialRequestQoutationVendor, updatedItem, activityLogs } = useSelector(state => state.VendorQoutationSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -139,10 +141,89 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             })
         }
       })
-    }
+    } else if (state?.material_id) {
+          dispatch(GetSingleMaterialRequest(state?.material_id)).unwrap().then(({ data }) => {
+          if (data?.success) {
+            if (data?.data?.length > 0) {
+               data?.data.forEach((item) => {
+              // Find the matching product
+              const matchedProduct = productList.find(p => p.id === item.product_id);
+              const vat = matchedProduct?.tax_information?.precentage || 0;
+              const tax_id = matchedProduct?.tax_information?.id || "";
+
+              const price = item?.price || 0;
+              const quantity = item?.stock_quantity || 0;
+              const gross_amount = getGrossAmount(quantity, price);
+
+              const discount = item?.discount || 0;
+              const discount_amount = item?.discount_amount || 0;
+              const discount_type = item?.discount_type || '%';
+
+              const net_before_vat =
+                discount_type === '%'
+                  ? discount === 0 || discount_amount === 0
+                    ? gross_amount
+                    : getFixedAmount(gross_amount - (gross_amount * discount) / 100)
+                  : getFixedAmount(gross_amount - discount_amount);
+
+              const vat_amount = getFixedAmount((net_before_vat * vat) / 100);
+              const net_amount = getFixedAmount(net_before_vat + vat_amount);
+
+              append({
+                id: item?.id || "",
+                item_id: item?.id || "",
+                product_id: item?.product_id || "",
+                product_name: item?.product_name || "",
+                product_code: item?.product_code || "-",
+                code: item?.code || "-",
+                reference_id: item?.material_id ? item?.material_id : item?.quotation_request_id ? item?.quotation_request_id : "",
+                reference_item_id: '',
+                reference_code: item?.code || "",
+                reference_section: item?.material_id
+                  ? "Material Request Product"
+                  : item?.quotation_request_id
+                  ? "Request For Quotation"
+                  : "Product",
+                price,
+                quantity,
+                gross_amount,
+                discount,
+                discount_amount,
+                vat,
+                discount_type,
+                vat_amount,
+                tax_id,
+                net_amount,
+                cost_center_id: '',
+                material_id: item?.material_id || "",
+                material_request_id: item?.material_request_id || "",
+                material_request_item_id: item?.material_request_item_id || "",
+                net_before_vat,
+                target_warehouse_id: item?.target_warehouse_information || "",
+                unit_of_measure_id: item?.unit_types
+                  ? item?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+                  : "",
+                item_code: {
+                  buying_price: item?.buying_price || "",
+                  id: item?.product_code || "",
+                  product_code: item?.product_code || "",
+                  product_id: item?.product_id || "",
+                  product_name: item?.product_name || "",
+                  unit_type: item?.unit_type || "",
+                  unit_type_id: item?.unit_type_id || "",
+                  unit_types: item?.unit_types || [],
+                },
+                isNew: true,
+              });
+                });
+            }
+          }
+        })
+        navigate(location.pathname, { replace: true });
+    } 
    
   }, [id])
-
+  
   useEffect(() => {
     // if (!id && productMaterialRequestQoutationVendor.length > 0) {
     if (productMaterialRequestQoutationVendor.length > 0) {
