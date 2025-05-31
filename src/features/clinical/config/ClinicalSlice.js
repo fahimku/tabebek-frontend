@@ -11,6 +11,7 @@ import {
 const ClinicalSlice = createSlice({
   name: 'clinical',
   initialState: {
+    activityLogs: [],
     appointmentID: '',
     filterObj: {
       start_date: getToday(),
@@ -838,6 +839,18 @@ const ClinicalSlice = createSlice({
     handleReferralObject: (state, { payload }) => {
       state.referralObject[payload.type] = payload.value; //
     },
+    handleResetAllClinical: (state, { payload }) => {
+      state.activityLogs = [];
+    },
+    handleClinicalActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
+    },
   },
   extraReducers: {
     ['clinical/CreateAptClinicNote/fulfilled']: (state, { payload: { status, data } }) => {
@@ -1400,7 +1413,7 @@ export const {
   handleReferralObject,
   handleClincalProvisionalDiagnosis,
   handleResetFilter,
-  handleFilterObj,
+  handleFilterObj, handleClinicalActivityLogs, handleResetAllClinical
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;
