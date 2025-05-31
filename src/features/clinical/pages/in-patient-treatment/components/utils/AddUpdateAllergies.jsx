@@ -6,7 +6,7 @@ import { t } from 'i18next';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
 import { useDispatch, useSelector } from 'react-redux';
-import { handleAllergies } from 'src/features/clinical/config/ClinicalSlice';
+import { handleAllergies, handleClinicalActivityLogs, handleResetAllClinical } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalAllergies } from 'src/features/clinical/config/ClinicalApi';
 import { useLocation } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
@@ -24,6 +24,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { allergies, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const [mOpen, setMOpen] = useState(false);
   const [edit, setEdit] = useState('')
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -34,26 +35,27 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
       reaction: '',
     },
   });
+  const [activityData, setActivityData] = useState('')  
 
   useEffect(() => {
-    if (allergies.length > 0) {
-      return;
-    }
-    if (dataFetchRef.current) return;
-    dataFetchRef.current = true;
+    // if (allergies.length > 0) {
+    //   return;
+    // }
+    // if (dataFetchRef.current) return;
+    // dataFetchRef.current = true;
 
     setLoading(true);
     dispatch(GetClinicalAllergies(aptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          setActivityData(data?.data?.allergies || "");
           setLoading(false);
         }
       });
   }, []);
 
   const handleAdd = (data) => {
-    console.log(data,"data");
     if (data?.allergy_type === '' && data?.reaction  === '') {
       return toast.warn('Please fill the form');
     }
@@ -75,6 +77,15 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
           })
         )
       }
+      dispatch(
+        handleClinicalActivityLogs({
+          check: 'addUpdate',
+          id: "Clinical Allergies",
+          newLog: data || 'N/A',
+          updatedBy: userData?.name || "",
+          prevValue: activityData || 'N/A',
+        })
+      );
       reset();
       setEdit('')
     }
@@ -267,7 +278,6 @@ export default AddUpdateAllergies;
 const TableAction = ({ row, setValue, setEdit, index }) => {
   const dispatch = useDispatch();
   const [anchorEl, setAnchorEl] = useState(null);
-  console.log(row)
   const handleEdit = () => {
     setValue("allergy_type", row?.allergy_type);
     setValue("allergen", row?.allergen);
