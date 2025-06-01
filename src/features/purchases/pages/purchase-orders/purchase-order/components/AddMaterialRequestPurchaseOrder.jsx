@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux"
-import { IconButton } from "@mui/material";
+import { IconButton, Box } from "@mui/material";
 import { AddBox } from "@mui/icons-material";
 import DataTable from "react-data-table-component";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
@@ -10,6 +10,53 @@ import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
 import { AddSingleMaterialRequestPurchaseOrder, GetMaterialRequestPurchaseOrder } from "../config/PurchaseOrderApi";
 import { handleAddItemsPurchaseOrder } from "../config/PurchaseOrderSlice";
 import { AddProductMaterialRequestQuotation } from "../../request-quotation/config/RequestQuotationApi";
+import MuiChip from 'src/components/form/MuiChip';
+import { t } from 'i18next';
+
+export const StatusChip = ({status}) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Received' || status === 'Approved' ) {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Pending') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Cancelled') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+  else if (status === 'Partially Ordered') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  }
+  else if (status === 'Ordered') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  }
+  else if (status === 'Partially Received') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  }
+  else if (status === 'Stopped') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+  
+  else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+  return (
+      <>
+        {status ? (
+          <MuiChip color={color} bgColor={bgColor} label={status} />
+        ) : (
+          ''
+        )}
+      </>
+    );
+}
 
 const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
 
@@ -70,7 +117,8 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_MATERIAL_REQUEST",
                     newValue: data?.data,
-                    index
+                    index,
+                    row
                 }))
                 setIsDraft(true);
             }
@@ -105,10 +153,16 @@ const AddMaterialRequestPurchaseOrder = ({ setIsDraft }) => {
             selector: row => row?.target_warehouse_information?.name || "-" || "-"
         },
         {
-            name: "Status",
+            name: t('status'),
             sortable: false,
             omit: false,
-            selector: row => row?.status || "-"
+            wrap: true,
+            cell: (row) => (
+                <Box>
+                    <StatusChip status={row?.status} />
+                </Box>
+                ),
+            selector: (row) => row?.status,
         },
         {
             name: "Actions",

@@ -57,11 +57,11 @@ const AddUpdateRequestQuotation = ({ isViewOnly }) => {
   const createVendorQuotation = () => {
     navigate("/buying/vendor-quotations/add", {
       state: {
-        material_id: singleRequestQuotation?.id
+        quotation_id: singleRequestQuotation?.id
       }
     })
   }
-
+  
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -89,7 +89,7 @@ const AddUpdateRequestQuotation = ({ isViewOnly }) => {
                 </ListItemText>
               </MenuItem>
               </>
-            )}
+            )} 
         </DropDown>
       </Box>
       <Box sx={boxWrapper}>

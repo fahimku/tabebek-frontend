@@ -158,7 +158,8 @@ const AddItemsMaterialRequest = ({
               disabled={(isViewOnly) || (row?.item_code ? false : true)}
               fullWidth
               name={`items[${index}].UOM`}
-              getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+              // getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type_id} - ${option?.unit_type}` : ""}
+              getOptionLabel={(option) => option?.unit_type_id ? `${option?.unit_type}` : ""}
               isOptionEqualToValue={(option, value) => option.unit_type_id === value?.unit_type_id}
               list={row?.item_code?.unit_types || []}
               value={row?.item_code}

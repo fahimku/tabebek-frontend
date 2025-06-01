@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
+import { handleClinicalReset, handleSoapNote, handleClinicalActivityLogs, handleResetAllClinical } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalSoapNoteHistory, PreviousSoapHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import ReactQuill from 'react-quill';
@@ -20,7 +20,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
-
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
@@ -54,14 +54,29 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
       });
   }, []);
   
-  const handleChange = (newValue, name) => {
+  const handleChange = (newValue, name, prevValue) => {    
     setIsDraft(true);
-    dispatch(
-      handleSoapNote({
-        newValue,
-        name,
-      })
-    );
+    if(newValue){
+      dispatch(
+        handleSoapNote({
+          newValue,
+          name,
+        })
+      );
+      dispatch(
+        handleClinicalActivityLogs({
+          check: 'addUpdate',
+          id: name || "Clinical Treatment details",
+          newLog: newValue || 'N/A',
+          updatedBy: userData?.name || "",
+          prevValue: prevValue ? prevValue === "<p><br></p>" ? 'N/A' : prevValue : 'N/A',
+        })
+      );
+    }
+    else {
+      dispatch(handleResetAllClinical());
+    }
+    
   };
 
   const handleText = (text) => {
@@ -143,27 +158,15 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         <IconButton onClick={() => addSoapNotes()} sx={itemStyle}>
           <Add />
         </IconButton>
-        {/* <Button size="small" variant="outlined" onClick={copyPrevious}>
+        <Button size="small" variant="outlined" onClick={copyPrevious}> 
           {t('copy_previous')}
-        </Button> */}
+        </Button>
         <IconButton onClick={() => refreshSoapNotes()} sx={itemStyle}>
           <Cached />
         </IconButton>
       </Grid>
 
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="subjective_soap"
-          label={t('Subjective')}
-          multiline={true}
-          rows={5}
-          inputValue={soapNoteObj?.subjective_soap}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'subjective_soap');
-          }}
-          handleOnFocus={(e) => setSectionType('subjective_soap')}f
-        /> */}
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Subjective')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -173,7 +176,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Subjective..."
             value={soapNoteObj?.subjective_soap}
             onChange={(val) => {
-              handleChange(val, 'subjective_soap');
+              handleChange(val, 'subjective_soap', soapNoteObj?.subjective_soap);
             }}
             modules={modules}
             sx={{
@@ -183,18 +186,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="objective_soap"
-          label={t('Objective')}
-          multiline={true}
-          rows={5}
-          inputValue={soapNoteObj?.objective_soap}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'objective_soap');
-          }}
-          handleOnFocus={(e) => setSectionType('objective_soap')}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Objective')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -204,7 +196,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Objective..."
             value={soapNoteObj?.objective_soap}
             onChange={(val) => {
-              handleChange(val, 'objective_soap');
+              handleChange(val, 'objective_soap', soapNoteObj?.objective_soap);
             }}
             modules={modules}
             sx={{
@@ -214,18 +206,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          name="assessment_soap"
-          label={t('Assessment')}
-          multiline={true}
-          disabled={disabledStatus}
-          rows={5}
-          inputValue={soapNoteObj?.assessment_soap}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'assessment_soap');
-          }}
-          handleOnFocus={(e) => setSectionType('assessment_soap')}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Assessment')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -235,7 +216,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Objective..."
             value={soapNoteObj?.assessment_soap}
             onChange={(val) => {
-              handleChange(val, 'assessment_soap');
+              handleChange(val, 'assessment_soap', soapNoteObj?.assessment_soap);
             }}
             modules={modules}
             sx={{
@@ -245,18 +226,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          name="plan_soap"
-          label={t('Plan')}
-          multiline={true}
-          rows={5}
-          disabled={disabledStatus}
-          inputValue={soapNoteObj?.plan_soap}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'plan_soap');
-          }}
-          handleOnFocus={(e) => setSectionType('plan_soap')}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Plan')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -266,7 +236,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Plan..."
             value={soapNoteObj?.plan_soap}
             onChange={(val) => {
-              handleChange(val, 'plan_soap');
+              handleChange(val, 'plan_soap', soapNoteObj?.plan_soap);
             }}
             modules={modules}
             sx={{

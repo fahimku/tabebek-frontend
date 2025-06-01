@@ -14,6 +14,7 @@ import { HeadTitle, TitleWrapper, backIconStyle } from 'src/services/shared/shar
 import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
 import { useForm } from 'react-hook-form';
 import { addDoctorClinicComment, updateDoctorClinicComment } from 'src/features/clinical/config/ClinicalApi';
+import { handleClinicalActivityLogs, handleResetAllClinical } from 'src/features/clinical/config/ClinicalSlice';
 
 const AddUpdateComment = ({ disabledStatus }) => {
   const dispatch = useDispatch();
@@ -23,7 +24,7 @@ const AddUpdateComment = ({ disabledStatus }) => {
   const pId = pathname?.split('/')[4];
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { singlePatientView, UpdateCommentobj } = useSelector((state) => state.PatientSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, activityLogs } = useSelector((state) => state.ClinicalSlice);
 
   const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
     defaultValues: {
@@ -35,17 +36,29 @@ const AddUpdateComment = ({ disabledStatus }) => {
     if (UpdateCommentobj?.id) {
       setValue('comment', UpdateCommentobj?.comment || '');
     }
+    dispatch(handleResetAllClinical());
   }, [UpdateCommentobj?.id]);
 
-  // const handleCommentChange = (newValue) => {
-  //   setComment(newValue);
-  // };
+  const handleCommentChange = (newValue,) => {
+    // setComment(newValue);
+    if(newValue) {
+      dispatch(
+        handleClinicalActivityLogs({
+          check: 'addUpdate',
+          id: "Clinical Comments",
+          newLog: newValue || 'N/A',
+          updatedBy: userData?.name || "",
+          prevValue: UpdateCommentobj ? UpdateCommentobj?.comment === "<p><br></p>" ? 'N/A' : UpdateCommentobj?.comment : 'N/A',
+        })
+      );
+    }
+  };
 
   const handleSubmitComment = (data) => {
     const body = {
       patient_id: pId,
       comment: watch('comment'),
-      activity_logs: {},
+      activity_logs: activityLogs?.length ? activityLogs : "",
       staff_id: SingleAptClinicObj?.staff_id,
       appointment_id: aptId,
       // {
@@ -117,7 +130,7 @@ const AddUpdateComment = ({ disabledStatus }) => {
             disabled={disabledStatus}
             multiline={true}
             isRequired={true}
-            // changehandler={(newValue) => handleCommentChange(newValue)}
+            changehandler={(newValue) => handleCommentChange(newValue)}
             control={control}
             rules={{
               required: true,

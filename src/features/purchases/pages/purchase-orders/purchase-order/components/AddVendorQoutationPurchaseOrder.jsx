@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import DataTable from 'react-data-table-component'
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { IconButton } from '@mui/material';
+import { IconButton, Box } from '@mui/material';
 import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
@@ -10,6 +10,53 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import {  AddSingleVendorQoutationPurchaseOrder, GetVendorQoutationPurchaseOrder, AddVendorQoutationItemPurchaseOrder } from '../config/PurchaseOrderApi';
 import moment from 'moment';
 import { handleAddItemsPurchaseOrder } from '../config/PurchaseOrderSlice';
+import MuiChip from 'src/components/form/MuiChip';
+import { t } from 'i18next';
+
+export const StatusChip = ({status}) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Received' || status === 'Approved' ) {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Pending') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Cancelled') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+  else if (status === 'Partially Ordered') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  }
+  else if (status === 'Ordered') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  }
+  else if (status === 'Partially Received') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  }
+  else if (status === 'Stopped') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  }
+  
+  else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+  return (
+      <>
+        {status ? (
+          <MuiChip color={color} bgColor={bgColor} label={status} />
+        ) : (
+          ''
+        )}
+      </>
+    );
+}
 
 const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
 
@@ -71,7 +118,8 @@ const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
                 dispatch(handleAddItemsPurchaseOrder({
                     check: "ADD_VENDOR_QOUTATION",
                     newValue: data?.data,
-                    index
+                    index,
+                    row
                 }))
                 setIsDraft(true);
             }
@@ -101,10 +149,16 @@ const AddVendorQoutationPurchaseOrder = ({ setIsDraft }) => {
             selector: (row) => moment(row?.valid_till).format("DD-MM-YYYY") || "-"
         },
         {
-            name: "Status",
+            name: t('status'),
             sortable: false,
             omit: false,
-            selector: row => row?.status || "-"
+            wrap: true,
+            cell: (row) => (
+                <Box>
+                    <StatusChip status={row?.status} />
+                </Box>
+                ),
+            selector: (row) => row?.status,
         },
         {
             name: "Actions",

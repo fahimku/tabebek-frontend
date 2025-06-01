@@ -212,8 +212,8 @@ const MaterialRequest = () => {
     {
       name: t('status'),
       sortable: false,
-      width: '7.25rem',
-      selector: (row) => <ViewStatus status={row?.status} />,
+      // width: '7.25rem',
+      cell: (row) => <ViewStatus status={row?.status} />,
     },
 
     {

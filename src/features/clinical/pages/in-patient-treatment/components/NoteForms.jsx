@@ -3,7 +3,7 @@ import { Button, Grid, Typography,IconButton } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleChangeNote, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
+import { handleChangeNote, handleClinicalReset, handleSoapNote, handleClinicalActivityLogs, handleResetAllClinical } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalAppointmentNotes } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import ReactQuill from 'react-quill';
@@ -25,6 +25,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
     SingleAptClinicObj,
     clinic_comment: { title },
   } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [loading, setLoading] = useState(false);
   const [addModal, setAddModal] = useState(false);
@@ -46,14 +47,27 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
       });
   }, []);
 
-  const handleChange = (newValue, type) => {
+  const handleChange = (newValue, type, prevValue) => {
     setIsDraft(true);
-    dispatch(
-      handleChangeNote({
-        value: newValue,
-        type,
-      })
-    );
+     if(newValue){
+      dispatch(
+        handleChangeNote({
+          value: newValue,
+          type,
+        })
+      );
+      dispatch(
+        handleClinicalActivityLogs({
+          check: 'addUpdate',
+          id: "Clinical Other Notes",
+          newLog: newValue || 'N/A',
+          updatedBy: userData?.name || "",
+          prevValue: prevValue ? prevValue === "<p><br></p>" ? 'N/A' : prevValue : 'N/A',
+        })
+      );
+    } else {
+      dispatch(handleResetAllClinical());
+    }
   };
 
   const modules = {
@@ -129,7 +143,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
             id={`Subjective-1`}
             value={title}
             onChange={(val) => {
-              handleChange(val, 'title');
+              handleChange(val, 'title', title);
             }}
             modules={modules}
             sx={{

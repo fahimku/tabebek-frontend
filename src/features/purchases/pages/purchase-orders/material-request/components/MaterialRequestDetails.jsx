@@ -230,6 +230,9 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
     setValue('transaction_date', newValue);
   };
 
+  console.log(activityLogs,"activityLogs");
+  
+
   const handleRequired = (newValue) => {
     if (id) {
       dispatch(
