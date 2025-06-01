@@ -42,9 +42,10 @@ const GeneralSettings = () => {
       duplicate_payment_reference_number: false,
       bulk_primary_doctor: false,
       create_invoice_from_appointment: false,
+      bulk_approval_date: false,
       auto_invoices_on_approvals: false,
       create_invoice_from_service_order: false,
-      activity_log: "",
+      activity_log: '',
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -68,6 +69,7 @@ const GeneralSettings = () => {
     'duplicate_payment_reference_number',
     'bulk_primary_doctor',
     'create_invoice_from_appointment',
+    'bulk_approval_date',
     'auto_invoices_on_approvals',
     'create_invoice_from_service_order',
   ];
@@ -109,6 +111,7 @@ const GeneralSettings = () => {
           setValue('duplicate_payment_reference_number', data?.duplicate_payment_reference_number);
           setValue('bulk_primary_doctor', data?.bulk_primary_doctor);
           setValue('create_invoice_from_appointment', data?.create_invoice_from_appointment);
+          setValue('bulk_approval_date', data?.bulk_approval_date);
           setValue('auto_invoices_on_approvals', data?.auto_invoices_on_approvals);
           setValue('create_invoice_from_service_order', data?.create_invoice_from_service_order);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
@@ -515,6 +518,20 @@ const GeneralSettings = () => {
 
               <MuiSwitch
                 name="auto_invoices_on_approvals"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>20</BadgeCom>
+                <Typography variant="body">{t('bulk_appt_approval_date')}</Typography>
+              </Box>
+
+              <MuiSwitch
+                name="bulk_approval_date"
                 control={control}
                 rules={{
                   required: false,
