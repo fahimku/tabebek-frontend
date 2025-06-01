@@ -11,11 +11,15 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { balanceSheetTableStyle } from '../styles';
+import { calcBalance, extractUniqueDates } from './utils';
 
 const BalanceSheetTable = ({ tableData }) => {
   const [expandedRows, setExpandedRows] = useState({});
+  // Extract all dates used across the tree
+  const dateColumns = useMemo(() => extractUniqueDates(tableData), [tableData]);
+  // Precompute total balances for each node
 
   const toggleRow = (rowId) => {
     setExpandedRows((prev) => ({
@@ -26,10 +30,22 @@ const BalanceSheetTable = ({ tableData }) => {
 
   const renderTree = (node, level = 0) => {
     const isExpanded = expandedRows[node?.id];
-    const isDropdown = node?.accounts?.length > 0 || node?.accounts?.length > 0;
-    var accDebit = 0;
-    var accCredit = 0;
-    var accBalance = 0;
+    const isDropdown = node?.accounts?.length > 0;
+    const totals = {};
+    if (isDropdown) {
+      node?.accounts?.map((child) => {
+        Object.entries(child?.balance).forEach(([date, values]) => {
+          if (!totals[date]) {
+            totals[date] = { debit: 0, credit: 0, balance: 0 };
+          }
+          //   console.log({ values });
+          totals[date].debit += values.debit || 0;
+          totals[date].credit += values.credit || 0;
+          totals[date].balance += calcBalance(values?.debit, values?.credit);
+        });
+      });
+    }
+
     const rowStyle =
       level === 0 ? { backgroundColor: '#e2e2e2', fontWeight: 'bold' } : level === 1 ? { fontWeight: 'bold' } : {};
     return (
@@ -47,7 +63,6 @@ const BalanceSheetTable = ({ tableData }) => {
                 sx={{
                   py: 0.75,
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
-                  //   fontWeight: node?.account_code ? '400' : '500',
                 }}
               >
                 {isDropdown && (
@@ -59,15 +74,33 @@ const BalanceSheetTable = ({ tableData }) => {
                   ? `${node?.account_code || ''} - ${node?.english_name || ''}`
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
-              <TableCell sx={{ py: 0.75 }}>00.00</TableCell>
+              {isDropdown
+                ? dateColumns?.map((date) => {
+                    const balance = totals?.[date]?.balance || 0;
+                    return (
+                      <TableCell key={date} sx={{ py: 0.75 }}>
+                        {balance?.toFixed(2)}
+                      </TableCell>
+                    );
+                  })
+                : dateColumns?.map((date) => {
+                    const accDebit = node?.balance?.[date]?.debit || 0;
+                    const accCredit = node?.balance?.[date]?.credit || 0;
+                    const balance = calcBalance(accDebit, accCredit);
+                    // console.log(node?.balance, accDebit, accCredit, balance);
+                    return (
+                      <TableCell key={date} sx={{ py: 0.75 }}>
+                        {balance?.toFixed(2)}
+                      </TableCell>
+                    );
+                  })}
             </>
           )}
         </TableRow>
 
         {/* Render children */}
-        {node?.accounts?.length > 0
-          ? (level < 2 || isExpanded) && node.accounts?.map((child) => renderTree(child, level + 1))
-          : (level < 2 || isExpanded) && node.children?.map((child) => renderTree(child, level + 1))}
+        {(isExpanded || level < 2) &&
+          (node?.accounts || node?.children || [])?.map((child) => renderTree(child, level + 1))}
       </>
     );
   };
@@ -78,7 +111,9 @@ const BalanceSheetTable = ({ tableData }) => {
         <TableHead>
           <TableRow>
             <TableCell size="small"></TableCell>
-            <TableCell size="small">Balance</TableCell>
+            {dateColumns?.map((date) => (
+              <TableCell key={date}>{date}</TableCell>
+            ))}
           </TableRow>
         </TableHead>
         <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>

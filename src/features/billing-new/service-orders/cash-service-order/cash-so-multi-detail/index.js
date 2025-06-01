@@ -78,7 +78,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
-        servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.appt_qty = singleServiceOrderObj?.assign_service ? 1 : i?.appt_qty || 0;
         servicePkgObj.template_ids = i?.template_note_id || i?.template_ids;
         billArr.push(servicePkgObj);
       } else if (i?.type === 'Package') {
@@ -120,7 +120,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
             approval: 'No',
             approval_status: false,
             allow_bulk: true,
-            appt_qty: sI?.appt_qty || 0,
+            appt_qty: singleServiceOrderObj?.assign_service ? 1 : sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: '',
             staff_id: `${selectedItem?.staff_id?.id}` || '',

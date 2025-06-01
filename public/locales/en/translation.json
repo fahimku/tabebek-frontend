@@ -116,6 +116,7 @@
   "display_business_online": "Display this Business in online Booking",
   "display_address_online": "Display this business’s address in online bookings",
   "auto_inv_on_approvals": "Auto Invoices on Approvals",
+  "bulk_appt_approval_date": "Bulk Appointment Approval Date",
   "appointment_reminder": "Send Appointment Remainders",
   "classification_name": "Classification Name",
   "sub_classification": "Sub Classification",

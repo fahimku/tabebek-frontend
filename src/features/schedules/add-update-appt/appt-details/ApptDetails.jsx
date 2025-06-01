@@ -516,6 +516,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       cash_customer_id: cashCustomerObj?.id || '', //singleCreditSOObj?.cash_customer_information?.id
       ins_credit_customer_id: '',
       expiry_date: '',
+      assign_service: true,
       so_information: {
         net_before_vat: footerObj?.before_vat,
         tax: footerObj?.vat,
