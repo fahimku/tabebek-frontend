@@ -25,6 +25,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import {
   handleApptBulkServices,
   handleApptData,
+  handleApptServiceType,
   handleAptFrom,
   handleBillPackageService,
   handleCalSlot,
@@ -96,6 +97,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { cashCustomerObj } = useSelector((state) => state?.ServiceOrderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance, appointment_notes } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+  const buSetting = buObj?.setting || {};
 
   // console.log({ apptStaffRoster });
 
@@ -186,8 +188,14 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         const data = response?.result?.data || null;
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
+          dispatch(
+            handleApptServiceType({
+              check: 'list',
+              newList: data?.user_service_type || [],
+            })
+          );
 
-          var obj = data?.data?.user_service_type?.length > 0 ? data?.data?.user_service_type[0] : null;
+          var obj = data?.user_service_type?.length > 0 ? data?.user_service_type[0] : null;
           handleServiceType(obj);
 
           // dispatch(
@@ -303,19 +311,21 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   };
 
   const handleServiceType = (newValue) => {
-    var iArr = [...newValue?.services, ...newValue?.packages];
-    if (iArr?.length > 0) {
-      const dSum = matchDur(iArr);
-      const findOne = durationList?.find((i) => i == dSum);
-      console.log({ dSum, findOne });
-      if (findOne) {
-        handleDuration(findOne);
+    setValue('service_type', newValue);
+    if (newValue) {
+      var iArr = [...newValue?.services, ...newValue?.packages];
+      if (iArr?.length > 0) {
+        const dSum = matchDur(iArr);
+        const findOne = durationList?.find((i) => i == dSum);
+        if (findOne) {
+          handleDuration(findOne);
+        } else {
+          handleDuration('');
+          toast.warn('Your service duration is not present in Calendar duration');
+        }
       } else {
-        handleDuration('');
-        toast.warn('Your service duration is not present in Calendar duration');
+        handleDuration('15');
       }
-    } else {
-      handleDuration('15');
     }
   };
 
@@ -387,7 +397,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         order_item_id: '',
         service_order_id: '',
         template_ids: [],
-        appt_qty: 0,
+        appt_qty: buSetting?.default_consume_pkg_on_appt ? 1 : 0,
       };
       if (i?.type === 'Service') {
         billArr.push(servicePkgObj);
@@ -430,7 +440,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             approval: 'No',
             approval_status: false,
             allow_bulk: true,
-            appt_qty: sI?.appt_qty || 0,
+            appt_qty: buSetting?.default_consume_pkg_on_appt ? 1 : sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: '',
             staff_id: staffId || '',
@@ -711,7 +721,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         start_time: fTime24(data?.start_time) || '',
         duration: data?.duration || '',
         end_time: fTime24(data?.end_time) || '',
-        service_type: data?.service_type?.id || '',
+        service_type: data?.service_type?.service_type_id || '',
         appointment_type: data?.appointment_type?.id || '',
         reminder_profile: '',
         staff_id: data?.staff_id?.id || '',
@@ -729,6 +739,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         business_unit_id: buObj?.id,
         send_email: data?.send_email || false,
         allow_whatsapp: data?.send_whatsapp || false,
+        auto_consume_existing_pkg: buSetting?.auto_consume_existing_pkg || false,
       },
     };
 
@@ -827,7 +838,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               dispatch(ViewSingleAppt(data?.data?.id));
               var itemsArr = [...apptDataObj?.service_type?.services, ...apptDataObj?.service_type?.packages];
 
-              if (itemsArr?.length > 0) {
+              if (data?.data?.service_order_create_status && itemsArr?.length > 0) {
                 handleApptServiceOrder(itemsArr, data?.data?.id, cbody);
               }
               setValue('comment', '');

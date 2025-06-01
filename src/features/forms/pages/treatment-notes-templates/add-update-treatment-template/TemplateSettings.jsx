@@ -7,9 +7,22 @@ import { useParams } from 'react-router-dom';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
-import { TemplateNoteSettingUpdate, TemplatePermissionUsers, ViewSingleTreatmentNote } from '../config/TreatmentNotesTemplatesApi';
+import {
+  TemplateNoteSettingUpdate,
+  TemplatePermissionUsers,
+  ViewSingleTreatmentNote,
+} from '../config/TreatmentNotesTemplatesApi';
 import { useSelector } from 'react-redux';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Autocomplete, TextField, Checkbox } from '@mui/material';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Autocomplete,
+  TextField,
+  Checkbox,
+} from '@mui/material';
 
 const TemplateSettings = ({ data }) => {
   const dispatch = useDispatch();
@@ -23,7 +36,7 @@ const TemplateSettings = ({ data }) => {
   const [openModal, setOpenModal] = useState(false);
   const [usersList, setUsersList] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
-  
+
   const [signLoading, setSignLoading] = useState(false);
   const [openSignModal, setOpenSignModal] = useState(false);
   const [usersSignList, setUsersSignList] = useState([]);
@@ -52,8 +65,8 @@ const TemplateSettings = ({ data }) => {
       user_signature_print: treatmentNoteObj?.user_signature_print || false,
       bg_colour: treatmentNoteObj?.bg_colour || false,
       box_border_color: treatmentNoteObj?.box_border_color || false,
-      user_ids: treatmentNoteObj?.user_ids?.map(u => u.id) || [],
-      signature_user_ids: treatmentNoteObj?.signature_user_ids?.map(u => u.id) || []
+      user_ids: treatmentNoteObj?.user_ids?.map((u) => u.id) || [],
+      signature_user_ids: treatmentNoteObj?.signature_user_ids?.map((u) => u.id) || [],
     },
   });
   const defaultUserIDWatch = watch('user_stamp_print');
@@ -93,22 +106,22 @@ const TemplateSettings = ({ data }) => {
 
   useEffect(() => {
     if (treatmentNoteObj?.user_ids?.length && usersList.length) {
-      const treatmentUserIds = treatmentNoteObj.user_ids.map(u => u.id);
-      const matched = usersList.filter(u => treatmentUserIds.includes(u.id));
+      const treatmentUserIds = treatmentNoteObj.user_ids.map((u) => u.id);
+      const matched = usersList.filter((u) => treatmentUserIds.includes(u.id));
       setSelectedUsers(matched);
     }
   }, [usersList, treatmentNoteObj?.user_ids]);
 
   useEffect(() => {
     if (treatmentNoteObj?.signature_user_ids?.length && usersSignList.length) {
-      const treatmentUserIds = treatmentNoteObj.signature_user_ids.map(u => u.id);
-      const matched = usersSignList.filter(u => treatmentUserIds.includes(u.id));
+      const treatmentUserIds = treatmentNoteObj.signature_user_ids.map((u) => u.id);
+      const matched = usersSignList.filter((u) => treatmentUserIds.includes(u.id));
       setSelectedSignUsers(matched);
     }
   }, [usersSignList, treatmentNoteObj?.signature_user_ids]);
 
   const handleSaveData = (data) => {
-    console.log(data, "data");
+    console.log(data, 'data');
     const updatedData = {
       ...data,
       user_ids: data?.user_ids?.length ? data?.user_ids?.join(',') : [],
@@ -133,10 +146,13 @@ const TemplateSettings = ({ data }) => {
 
   const handleClose = (save) => {
     if (save) {
-      setValue('user_ids', selectedUsers.map(user => user.id));
+      setValue(
+        'user_ids',
+        selectedUsers.map((user) => user.id)
+      );
       setValue('user_stamp_print', true);
     } else {
-      const currentUserIds = selectedUsers.map(user => user.id);
+      const currentUserIds = selectedUsers.map((user) => user.id);
       if (currentUserIds.length === 0) {
         setValue('user_stamp_print', false);
         setValue('user_ids', []);
@@ -147,10 +163,13 @@ const TemplateSettings = ({ data }) => {
 
   const handleSignClose = (save) => {
     if (save) {
-      setValue('signature_user_ids', selectedSignUsers.map(user => user.id));
+      setValue(
+        'signature_user_ids',
+        selectedSignUsers.map((user) => user.id)
+      );
       setValue('user_signature_print', true);
     } else {
-      const currentUserIds = selectedSignUsers.map(user => user.id);
+      const currentUserIds = selectedSignUsers.map((user) => user.id);
       if (currentUserIds.length === 0) {
         setValue('user_signature_print', false);
         setValue('signature_user_ids', []);
@@ -163,7 +182,7 @@ const TemplateSettings = ({ data }) => {
   const enhancedSignUsersList = [{ id: 'all', name: 'Select All' }, ...usersSignList];
 
   const handleUserChange = (event, value) => {
-    if (value.some(v => v.id === 'all')) {
+    if (value.some((v) => v.id === 'all')) {
       // If "Select All" is selected, select all (excluding "Select All" from the selection)
       if (selectedUsers.length !== usersList.length) {
         setSelectedUsers(usersList);
@@ -176,7 +195,7 @@ const TemplateSettings = ({ data }) => {
   };
 
   const handleSignUserChange = (event, value) => {
-    if (value.some(v => v.id === 'all')) {
+    if (value.some((v) => v.id === 'all')) {
       // If "Select All" is selected, select all (excluding "Select All" from the selection)
       if (selectedSignUsers.length !== usersSignList.length) {
         setSelectedSignUsers(usersList);
@@ -186,7 +205,7 @@ const TemplateSettings = ({ data }) => {
     } else {
       setSelectedSignUsers(value);
     }
-  };  
+  };
 
   return (
     <>
@@ -281,15 +300,13 @@ const TemplateSettings = ({ data }) => {
                     const fetchedUsers = res?.data?.data || [];
                     setUsersList(fetchedUsers);
 
-                    const selected = (watch('user_ids') || []).map(id =>
-                      fetchedUsers.find(user => user.id === id)
-                    ).filter(Boolean);
+                    const selected = (watch('user_ids') || [])
+                      .map((id) => fetchedUsers.find((user) => user.id === id))
+                      .filter(Boolean);
                     setOpenModal(true);
                     setSelectedUsers(selected);
-
-                  })
-              }
-              }
+                  });
+              }}
             >
               {t('View Users')}
             </Button>
@@ -321,15 +338,13 @@ const TemplateSettings = ({ data }) => {
                     const fetchedUsers = res?.data?.data || [];
                     setUsersSignList(fetchedUsers);
 
-                    const selected = (watch('signature_user_ids') || []).map(id =>
-                      fetchedUsers.find(user => user.id === id)
-                    ).filter(Boolean);
+                    const selected = (watch('signature_user_ids') || [])
+                      .map((id) => fetchedUsers.find((user) => user.id === id))
+                      .filter(Boolean);
                     setOpenSignModal(true);
                     setSelectedSignUsers(selected);
-
-                  })
-              }
-              }
+                  });
+              }}
             >
               {t('View Signature User')}
             </Button>
@@ -420,13 +435,23 @@ const TemplateSettings = ({ data }) => {
             }}
           />
         </Grid>
+        <Grid item xs={12}>
+          <MuiCheckBox
+            name="show_attached_appt1"
+            label={t('Required for patient file creation')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <MuiSubmitBtn variant="contained" text={t('save')} />
         </Grid>
       </Grid>
       <Dialog
         open={openModal}
-        // onClose={() => handleClose(false)} 
+        // onClose={() => handleClose(false)}
         onClose={(event, reason) => {
           if (reason !== 'backdropClick') {
             handleClose(false);
@@ -435,7 +460,7 @@ const TemplateSettings = ({ data }) => {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
+        <DialogTitle style={{ marginBottom: '4px' }}>{t('Select Users')}</DialogTitle>
         <DialogContent>
           <Autocomplete
             multiple
@@ -452,30 +477,26 @@ const TemplateSettings = ({ data }) => {
                 <Checkbox
                   style={{ marginRight: 8 }}
                   checked={
-                    option.id === 'all'
-                      ? selectedUsers.length === usersList.length && usersList.length > 0
-                      : selected
+                    option.id === 'all' ? selectedUsers.length === usersList.length && usersList.length > 0 : selected
                   }
                 />
-                <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
-                  {option.name}
-                </span>
+                <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>{option.name}</span>
               </li>
             )}
-            renderInput={(params) => (
-              <TextField {...params} placeholder="Choose" />
-            )}
+            renderInput={(params) => <TextField {...params} placeholder="Choose" />}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => handleClose(false)}>{t('Cancel')}</Button>
-          <Button variant="contained" onClick={() => handleClose(true)}>{t('Save')}</Button>
+          <Button variant="contained" onClick={() => handleClose(true)}>
+            {t('Save')}
+          </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog
         open={openSignModal}
-        // onClose={() => handleClose(false)} 
+        // onClose={() => handleClose(false)}
         onClose={(event, reason) => {
           if (reason !== 'backdropClick') {
             handleSignClose(false);
@@ -484,7 +505,7 @@ const TemplateSettings = ({ data }) => {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle style={{ marginBottom: "4px" }}>{t('Select Users')}</DialogTitle>
+        <DialogTitle style={{ marginBottom: '4px' }}>{t('Select Users')}</DialogTitle>
         <DialogContent>
           <Autocomplete
             multiple
@@ -506,22 +527,19 @@ const TemplateSettings = ({ data }) => {
                       : selected
                   }
                 />
-                <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>
-                  {option.name}
-                </span>
+                <span style={{ fontWeight: option.id === 'all' ? 600 : 400 }}>{option.name}</span>
               </li>
             )}
-            renderInput={(params) => (
-              <TextField {...params} placeholder="Choose" />
-            )}
+            renderInput={(params) => <TextField {...params} placeholder="Choose" />}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => handleSignClose(false)}>{t('Cancel')}</Button>
-          <Button variant="contained" onClick={() => handleSignClose(true)}>{t('Save')}</Button>
+          <Button variant="contained" onClick={() => handleSignClose(true)}>
+            {t('Save')}
+          </Button>
         </DialogActions>
       </Dialog>
-      
     </>
   );
 };

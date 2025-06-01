@@ -326,8 +326,6 @@ const AddUpdateUserClinicalRole = () => {
     dispatch(SetRoleShowForm(false));
   };
 
-  console.log({ serviceTypeServicesList });
-
   const handleSTArr = () => {
     const stypeArr = [];
 

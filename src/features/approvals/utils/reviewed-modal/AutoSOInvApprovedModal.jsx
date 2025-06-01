@@ -17,6 +17,7 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose, aprlDate }) => {
   const logedInBUObj = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0] : null;
   const aprDate = aprlDate ? moment(aprlDate) : null;
   const formattedAprDate = aprDate ? aprDate.format('DD-MM-YYYY') : '';
+  console.log({ open, close, mainClose, aprlDate });
 
   const handleSelectedInvItems = (newArr) => {
     var soArr = [];

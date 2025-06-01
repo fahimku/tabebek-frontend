@@ -78,6 +78,8 @@ const UpdateBulkAppoint = () => {
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { apptTypeList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const settings = logedinBusinessunitList[0]?.setting;
   // console.log(availabilityList);
 
   const { apptFilterObj, calSlotObj, selectedDay, viewTypem, calendarStaffList, calendarSpList } = useSelector(
@@ -823,6 +825,7 @@ const UpdateBulkAppoint = () => {
           <CustomDatePicker
             label={t('Date')}
             selected={watch('date')}
+            minDate={!settings?.bulk_approval_date && watch('date')}
             onChange={(value) => {
               handleBulkDate(value);
             }}

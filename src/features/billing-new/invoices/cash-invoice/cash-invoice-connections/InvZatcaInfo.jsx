@@ -63,7 +63,7 @@ const InvZatcaInfo = () => {
 
   const ZErrorText = ({ item }) => {
     const handleDXLSX = async (item) => {
-      const xmlFileUrl = `${downloadFileBaseUrl}${item?.xml}`; // Replace with your XML file URL
+      const xmlFileUrl = `${item?.public_path}/${item?.xml}`; // Replace with your XML file URL
       try {
         // Step 1: Fetch the XML file
         const response = await fetch(xmlFileUrl);
@@ -139,7 +139,7 @@ const InvZatcaInfo = () => {
     var logString = `Invoice is submitted to ZATCA at ${moment(item?.signing_time).format('lll') || ''}.`;
 
     const handleDXLSX = async (item) => {
-      const xmlFileUrl = `${downloadFileBaseUrl}${item?.xml}`; // Replace with your XML file URL
+      const xmlFileUrl = `${item?.public_path}/${item?.xml}`; // Replace with your XML file URL
       try {
         // Step 1: Fetch the XML file
         const response = await fetch(xmlFileUrl);

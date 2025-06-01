@@ -312,7 +312,7 @@ const InvServiceSalesReport = () => {
           options={searchUsedServicesList}
           disableCloseOnSelect={true}
           loading={searchLoading}
-          getOptionLabel={(option) => option?.service_code}
+          getOptionLabel={(option) => `${option?.service_code} - ${option?.service_description_english}`}
           inputValue={searchPatient}
           onInputChange={(_, newValue) => {
             searchRef.current = newValue;

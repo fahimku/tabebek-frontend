@@ -47,19 +47,22 @@ const SalesPatientCustomer = ({ watch, setValue }) => {
   );
 
   const handlePatient = (newValue) => {
-    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
-    const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
-    setLoading(false);
-    if (!newValue) return setValue('patient_id', null);
-    else if (missing?.length > 0) {
-      setEmptyPatientId({
-        pId: newValue?.id,
-        filterReqList: missing,
-      });
-      setValue('patient_id', '');
-      setShow2(true);
+    if (newValue) {
+      const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+      const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
+      setLoading(false);
+      if (missing?.length > 0) {
+        setEmptyPatientId({
+          pId: newValue?.id,
+          filterReqList: missing,
+        });
+        setValue('patient_id', '');
+        setShow2(true);
+      } else {
+        setValue('patient_id', newValue);
+      }
     } else {
-      setValue('patient_id', newValue);
+      setValue('patient_id', null);
     }
   };
 

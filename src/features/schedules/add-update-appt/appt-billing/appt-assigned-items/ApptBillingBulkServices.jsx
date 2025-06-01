@@ -18,12 +18,13 @@ const ApptBillingBulkServices = ({ billType }) => {
   const [openDelete, setOpenDelete] = useState(false);
 
   const handleQty = (newValue, row, index) => {
+    var valueQty = Number(row?.enteredQty || 0) + Number(row?.unallocate_qty || 0);
     dispatch(
       handleApptBulkServices({
         check: 'bulkQty',
         index,
         item: row,
-        value: newValue <= row?.unallocate_qty ? newValue : row?.unallocate_qty,
+        value: newValue <= valueQty ? newValue : valueQty,
       })
     );
   };

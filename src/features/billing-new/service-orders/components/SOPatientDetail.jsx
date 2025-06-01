@@ -149,9 +149,36 @@ const SOPatientDetail = ({ setValue }) => {
   };
 
   const handlePatient = (newValue) => {
-    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
-    const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
-    if (!newValue) {
+    if (newValue) {
+      const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+      const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
+      if (missing?.length > 0) {
+        setEmptyPatientId({
+          pId: newValue?.id,
+          filterReqList: missing,
+        });
+        setShow2(true);
+      } else {
+        dispatch(handleServiceOrderStatus(true));
+        dispatch(
+          handleSOPatient({
+            check: 'CHANGE_VALUE',
+            name: 'patient_id',
+            value: newValue || null,
+          })
+        );
+        if (newValue?.bill_type === 'Cash') {
+          pCash();
+          // setShowExpInactiveModal(expiryOrInActive);
+        }
+        if (newValue?.bill_type === 'Insurance') {
+          pIns(newValue?.id, newValue);
+        }
+        if (newValue?.bill_type === 'Credit') {
+          pCredit(newValue?.id);
+        }
+      }
+    } else {
       patientRef.current = '';
       dispatch(
         handleSOPatient({
@@ -160,31 +187,6 @@ const SOPatientDetail = ({ setValue }) => {
           value: null,
         })
       );
-    } else if (missing?.length > 0) {
-      setEmptyPatientId({
-        pId: newValue?.id,
-        filterReqList: missing,
-      });
-      setShow2(true);
-    } else {
-      dispatch(handleServiceOrderStatus(true));
-      dispatch(
-        handleSOPatient({
-          check: 'CHANGE_VALUE',
-          name: 'patient_id',
-          value: newValue || null,
-        })
-      );
-      if (newValue?.bill_type === 'Cash') {
-        pCash();
-        // setShowExpInactiveModal(expiryOrInActive);
-      }
-      if (newValue?.bill_type === 'Insurance') {
-        pIns(newValue?.id, newValue);
-      }
-      if (newValue?.bill_type === 'Credit') {
-        pCredit(newValue?.id);
-      }
     }
     // cash
     dispatch(

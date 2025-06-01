@@ -473,6 +473,7 @@ const AddUpdateApptSlice = createSlice({
               lsArr.push({
                 ...i,
                 quantity: Number(i?.quantity) - remQty,
+                enteredQty: Number(i?.quantity) - remQty,
               });
             } else if (remQty > 0) {
               deleteArr.push({
@@ -497,6 +498,7 @@ const AddUpdateApptSlice = createSlice({
                 arr1.push({
                   ...i,
                   quantity: Number(j?.quantity) - remQty,
+                  enteredQty: Number(j?.quantity) - remQty,
                 });
               } else if (remQty > 0) {
                 arr3.push({
@@ -837,6 +839,7 @@ const AddUpdateApptSlice = createSlice({
               lsArr.push({
                 ...i,
                 quantity: Number(i?.quantity) - remQty,
+                enteredQty: Number(i?.quantity) - remQty,
               });
             }
             if (remQty > 0) {
@@ -855,6 +858,7 @@ const AddUpdateApptSlice = createSlice({
                 arr1.push({
                   ...i,
                   quantity: Number(j?.quantity) - remQty,
+                  enteredQty: Number(j?.quantity) - remQty,
                 });
               }
               // if (remQty > 0) {
@@ -1070,6 +1074,7 @@ const AddUpdateApptSlice = createSlice({
               lsArr.push({
                 ...i,
                 quantity: Number(i?.quantity) - remQty,
+                enteredQty: Number(i?.quantity) - remQty,
               });
             }
             if (remQty > 0) {
@@ -1088,6 +1093,7 @@ const AddUpdateApptSlice = createSlice({
                 arr1.push({
                   ...i,
                   quantity: Number(j?.quantity) - remQty,
+                  enteredQty: Number(j?.quantity) - remQty,
                 });
               }
               // if (remQty > 0) {
