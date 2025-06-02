@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical/config/ClinicalSlice';
+import { handleClinicalReset, handleMedicalHistory, handleClinicalActivityLogs, handleResetAllClinical } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalMedicalhistory, PreviousMedicalHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import { Button } from '@mui/material';
@@ -23,7 +23,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const patientId = pathname?.split('/')[4];
   const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const reactQuillRef = useRef(null);
-
+  const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(false);
   const [addPreviousModal, setAddPreviousModal] = useState(false);
   
@@ -52,14 +52,28 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
       });
   }, []);
 
-  const handleChange = (newValue, name) => {
+  const handleChange = (newValue, name, prevValue) => {
     setIsDraft(true);
-    dispatch(
-      handleMedicalHistory({
-        newValue,
-        name,
-      })
-    );
+     if(newValue){
+      dispatch(
+        handleMedicalHistory({
+          newValue,
+          name,
+        })
+      );
+      dispatch(
+        handleClinicalActivityLogs({
+          check: 'addUpdate',
+          id: name || "Clinical Medical History",
+          newLog: newValue || 'N/A',
+          updatedBy: userData?.name || "",
+          prevValue: prevValue ? prevValue === "<p><br></p>" ? 'N/A' : prevValue : 'N/A',
+        })
+      );
+    }
+    else {
+      dispatch(handleResetAllClinical());
+    }
   };  
 
   const modules = {
@@ -141,17 +155,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </IconButton>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="past_medical_history"
-          label={t('Past Medical History')}
-          multiline={true}
-          rows={5}
-          inputValue={medicalHistory?.past_medical_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'past_medical_history');
-          }}
-        /> */}
+       
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Diagnosis')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -161,7 +165,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`diagnosis_medical_history`}
             value={medicalHistory?.diagnosis_medical_history}
             onChange={(val) => {
-              handleChange(val, 'diagnosis_medical_history');
+              handleChange(val, 'diagnosis_medical_history', medicalHistory?.diagnosis_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -172,17 +176,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="past_surgical_history"
-          label={t('Past Surgical History')}
-          multiline={true}
-          rows={5}
-          inputValue={medicalHistory?.past_surgical_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'past_surgical_history');
-          }}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Chief complaint')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -192,7 +186,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`chief_complaint_medical_history`}
             value={medicalHistory?.chief_complaint_medical_history}
             onChange={(val) => {
-              handleChange(val, 'chief_complaint_medical_history');
+              handleChange(val, 'chief_complaint_medical_history', medicalHistory?.chief_complaint_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -203,17 +197,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          disabled={disabledStatus}
-          name="birth_history"
-          label={t('Past Birth History')}
-          multiline={true}
-          rows={5}
-          inputValue={medicalHistory?.birth_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'birth_history');
-          }}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Patient history')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -223,7 +207,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`patient_history_medical_history`}
             value={medicalHistory?.patient_history_medical_history}
             onChange={(val) => {
-              handleChange(val, 'patient_history_medical_history');
+              handleChange(val, 'patient_history_medical_history', medicalHistory?.patient_history_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -234,17 +218,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          name="vaccination_history"
-          label={t('Past Vaccination History')}
-          multiline={true}
-          disabled={disabledStatus}
-          rows={5}
-          inputValue={medicalHistory?.vaccination_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'vaccination_history');
-          }}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('History of patient illness')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -254,7 +228,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`patient_illness_medical_history`}
             value={medicalHistory?.patient_illness_medical_history}
             onChange={(val) => {
-              handleChange(val, 'patient_illness_medical_history');
+              handleChange(val, 'patient_illness_medical_history', medicalHistory?.patient_illness_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -265,17 +239,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
         </StyledQuillWrapper>
       </Grid>
       <Grid item xs={12} md={6}>
-        {/* <MuiTextField
-          name="past_dental_history"
-          label={t('Past Dental History')}
-          multiline={true}
-          disabled={disabledStatus}
-          rows={5}
-          inputValue={medicalHistory?.past_dental_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'past_dental_history');
-          }}
-        /> */}
+        
         <Typography style={{ color: '#4fb6bb', fontWeight: '500', fontSize: "14px" }}>{t('Physical examination')}:</Typography>
         <StyledQuillWrapper>
           <ReactQuill
@@ -285,7 +249,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`physical_examination_medical_history`}
             value={medicalHistory?.physical_examination_medical_history}
             onChange={(val) => {
-              handleChange(val, 'physical_examination_medical_history');
+              handleChange(val, 'physical_examination_medical_history', medicalHistory?.physical_examination_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -305,7 +269,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`treatment_plan_medical_history`}
             value={medicalHistory?.treatment_plan_medical_history}
             onChange={(val) => {
-              handleChange(val, 'treatment_plan_medical_history');
+              handleChange(val, 'treatment_plan_medical_history', medicalHistory?.treatment_plan_medical_history);
             }}
             readOnly={disabledStatus}
             modules={modules}
