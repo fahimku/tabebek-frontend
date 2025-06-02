@@ -29,7 +29,6 @@ const DiagnosisPatientForm = ({ edit, view, templateData, templateID }) => {
         },
     });
     const { params } = useParams();
-    console.log({ templateData1: templateData })
     const [search, setSearch] = useState('');
     const [codeObj, setCodeObj] = useState(null);
     const [searchedICDCodeList, setSearchedICDCodeList] = useState([]);
