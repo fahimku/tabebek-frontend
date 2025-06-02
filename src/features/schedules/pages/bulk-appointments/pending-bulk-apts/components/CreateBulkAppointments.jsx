@@ -702,14 +702,15 @@ const CreateBulkAppointments = () => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
-          {/* <CustomDatePicker
+          <CustomDatePicker
             label={t('Date')}
-            selected={watch('date')}
+            selected={watch('date')} //settings?.bulk_approval_date
+            minDate={!settings?.bulk_approval_date && watch('date')}
             disableClearable={true}
             onChange={(value) => {
               handleBulkDate(value);
             }}
-          /> */}
+          />
           {/* <MuiDatePicker
                 name="date"
                 handleChange={(newValue) => handleBulkDate(newValue)}

@@ -64,7 +64,6 @@ export const serviceOrderInsCalc = (arr, coInsPatientShare, coInsMax, type) => {
 
           allPatientShare = spatientShare;
 
-          console.log({ spatientShare });
           var spatientVat = (spatientShare / 100) * iTax;
           vatExmpt = isExempt ? spatientVat : 0;
           totalPatientShare += spatientShare;

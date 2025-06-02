@@ -371,7 +371,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.gross_amount || 0) || 0}</Text>
                 </Text>
@@ -385,7 +385,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.discount_amount || 0) || 0}</Text>
                 </Text>
@@ -399,7 +399,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.performa_invoice_information?.co_insurance || 0) || 0}</Text>
                 </Text>
@@ -413,7 +413,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.performa_invoice_information?.insurance_receivable || 0) || 0}</Text>
                 </Text>
@@ -438,7 +438,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.performa_invoice_information?.vat_on_insurance_receivable || 0) || 0}</Text>
                 </Text>
@@ -452,7 +452,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder, styles.alignCenter]}>
-                <Text style={printstyles.titleArabic1}>
+                <Text style={styles.titleArabic1}>
                   <Image src={symbolSAR} width={5} height={5} />
                   <Text>{fNumber(invoice?.performa_invoice_information?.net_insurance_receivable || 0) || 0}</Text>
                 </Text>

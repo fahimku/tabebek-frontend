@@ -140,18 +140,20 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // if (data?.data) {
-          //   if (status === 'Approved' && data?.data?.success) {
-          //     setPopup(true);
-          //   } else {
-          //     setShowSerPopup(true);
-          //   }
-          // }
+          console.log(data?.data);
+          if (data?.data) {
+            if (status === 'Approved' && data?.data?.success) {
+              setPopup(true);
+              console.log('Auto SO Inv Approved');
+            } else {
+              setShowSerPopup(true);
+            }
+          }
           if (serviceList?.length === selectedServices.size) {
             dispatch(handleApprovalList({ check: 'reviewed', id: selectedId }));
             dispatch(handleEmptyData());
           }
-          close();
+          // close();
         }
       });
   };
@@ -502,8 +504,12 @@ const ReviewedModal = ({ open, close, selectedId }) => {
           <ApprovalRemarks remarks={singleReviewApr?.remarks} />
         </Grid>
       </MuiSideModal>
-      <AutoSOInvApprovedModal open={popup} close={() => setPopup(false)} mainClose={close} aprlDate={approval_date} />
-      <ReviewedUnApprovedSerModal open={showSerPopup} close={() => setShowSerPopup(false)} mainClose={close} />
+      {popup && (
+        <AutoSOInvApprovedModal open={popup} close={() => setPopup(false)} mainClose={close} aprlDate={approval_date} />
+      )}
+      {showSerPopup && (
+        <ReviewedUnApprovedSerModal open={showSerPopup} close={() => setShowSerPopup(false)} mainClose={close} />
+      )}
     </>
   );
 };

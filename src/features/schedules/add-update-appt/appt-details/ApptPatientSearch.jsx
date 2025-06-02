@@ -62,59 +62,62 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   };
 
   const handlePatient = (newValue) => {
-    const checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
-    const missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
-    setLoading(false);
-    var current_date = new Date(watch('date')).getTime();
-    var exp_date = new Date(selectedPatientInsurance?.expiry_date).getTime();
+    if (newValue) {
+      var checks = pGenSettingFunc(patientRequiredFieldsSett, newValue);
+      var missing = checks?.filter(({ exists }) => !exists).map(({ label }) => label);
+      setLoading(false);
+      var current_date = new Date(watch('date')).getTime();
+      var exp_date = new Date(selectedPatientInsurance?.expiry_date).getTime();
 
-    isPatientavailed(newValue?.id);
+      isPatientavailed(newValue?.id);
 
-    if (!newValue) return setValue('patient_id', null);
-    else if (missing?.length > 0) {
-      setEmptyPatientId({
-        pId: newValue?.id,
-        filterReqList: missing,
-      });
-      setValue('patient_id', '');
-      setShow(true);
-    } else {
-      if (newValue?.bill_type === 'Insurance') {
-        if (current_date > exp_date) {
-          setValue('patient_type', 'Cash');
-          toast.warn('Insurance expired.');
+      if (missing?.length > 0) {
+        setEmptyPatientId({
+          pId: newValue?.id,
+          filterReqList: missing,
+        });
+        setValue('patient_id', '');
+        setShow(true);
+      } else {
+        if (newValue?.bill_type === 'Insurance') {
+          if (current_date > exp_date) {
+            setValue('patient_type', 'Cash');
+            toast.warn('Insurance expired.');
+          } else {
+            setValue('patient_type', newValue?.bill_type || '');
+            dispatch(SinglePatientInsurance(newValue?.id));
+          }
+        } else if (newValue?.bill_type === 'Credit') {
+          setValue('patient_type', newValue?.bill_type || '');
+          dispatch(PatientCredit(newValue?.id));
         } else {
           setValue('patient_type', newValue?.bill_type || '');
-          dispatch(SinglePatientInsurance(newValue?.id));
         }
-      } else if (newValue?.bill_type === 'Credit') {
-        setValue('patient_type', newValue?.bill_type || '');
-        dispatch(PatientCredit(newValue?.id));
-      } else {
-        setValue('patient_type', newValue?.bill_type || '');
+        setValue('patient_id', newValue);
+        dispatch(
+          handleBillPackageService({
+            check: 'remove',
+            item: consulServiceObj,
+          })
+        );
+        dispatch(
+          handleBillPackageService({
+            check: 'empty',
+            item: consulServiceObj,
+          })
+        );
+        setValue('charge_consultation', false);
+        setValue('allow_sms', newValue?.patient_settings?.allow_sms);
+        setValue('send_email', newValue?.patient_settings?.allow_email);
+        setValue('send_whatsapp', newValue?.patient_settings?.allow_whatsapp);
+        if (newValue?.comment) {
+          setOpen(true);
+        } else {
+          setOpen(false);
+        }
       }
-      setValue('patient_id', newValue);
-      dispatch(
-        handleBillPackageService({
-          check: 'remove',
-          item: consulServiceObj,
-        })
-      );
-      dispatch(
-        handleBillPackageService({
-          check: 'empty',
-          item: consulServiceObj,
-        })
-      );
-      setValue('charge_consultation', false);
-      setValue('allow_sms', newValue?.patient_settings?.allow_sms);
-      setValue('send_email', newValue?.patient_settings?.allow_email);
-      setValue('send_whatsapp', newValue?.patient_settings?.allow_whatsapp);
-      if (newValue?.comment) {
-        setOpen(true);
-      } else {
-        setOpen(false);
-      }
+    } else {
+      setValue('patient_id', null);
     }
   };
 

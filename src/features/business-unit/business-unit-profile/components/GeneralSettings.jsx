@@ -43,6 +43,8 @@ const GeneralSettings = () => {
       bulk_primary_doctor: false,
       create_invoice_from_appointment: false,
       bulk_approval_date: false,
+      auto_consume_existing_pkg: false,
+      default_consume_pkg_on_appt: false,
       auto_invoices_on_approvals: false,
       create_invoice_from_service_order: false,
       activity_log: '',
@@ -70,6 +72,8 @@ const GeneralSettings = () => {
     'bulk_primary_doctor',
     'create_invoice_from_appointment',
     'bulk_approval_date',
+    'auto_consume_existing_pkg',
+    'default_consume_pkg_on_appt',
     'auto_invoices_on_approvals',
     'create_invoice_from_service_order',
   ];
@@ -112,6 +116,8 @@ const GeneralSettings = () => {
           setValue('bulk_primary_doctor', data?.bulk_primary_doctor);
           setValue('create_invoice_from_appointment', data?.create_invoice_from_appointment);
           setValue('bulk_approval_date', data?.bulk_approval_date);
+          setValue('auto_consume_existing_pkg', data?.auto_consume_existing_pkg);
+          setValue('default_consume_pkg_on_appt', data?.default_consume_pkg_on_appt);
           setValue('auto_invoices_on_approvals', data?.auto_invoices_on_approvals);
           setValue('create_invoice_from_service_order', data?.create_invoice_from_service_order);
           setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
@@ -532,6 +538,36 @@ const GeneralSettings = () => {
 
               <MuiSwitch
                 name="bulk_approval_date"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle} />
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>21</BadgeCom>
+                <Typography variant="body">{t('Default Consume session on Appointment')}</Typography>
+              </Box>
+
+              <MuiSwitch
+                name="default_consume_pkg_on_appt"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} sx={itemStyle} />
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Box sx={childStyle}>
+                <BadgeCom>22</BadgeCom>
+                <Typography variant="body">{t('Auto Consume Session for Existing Packages')}</Typography>
+              </Box>
+
+              <MuiSwitch
+                name="auto_consume_existing_pkg"
                 control={control}
                 rules={{
                   required: false,
