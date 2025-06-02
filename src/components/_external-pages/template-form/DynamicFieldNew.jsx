@@ -43,13 +43,15 @@ import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { useSelector } from 'react-redux';
-import { handleClincalProvisionalDiagnosis } from '../../../features/clinical/config/ClinicalSlice';
+import { handleClincalProvisionalDiagnosis, handleClinicalActivityLogs, handleResetAllClinical } from '../../../features/clinical/config/ClinicalSlice';
+
 function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onAddNewTemplate, onUpdateTemplate, preview, view, form }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef(null);
-  const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
+  const { provisionalDiagnosisArr, activityLogs } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(editTemplate ? content?.sections || content : content);
@@ -73,6 +75,11 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     // },
   });
 
+  useEffect(() => {
+    return () => {
+      dispatch(handleResetAllClinical());
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (templateData?.id) {
@@ -114,24 +121,12 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   // let errorFound = false; // Track if an error is found
 
   const onSubmit = async () => {
-    // setSubmitting(true);
-    // setIsSubmitting((prevSubmitting) => {
-    //   if (prevSubmitting) {
-    //     return true; // Prevent further execution if already submitting
-    //   }
-    //   return true;
-    // });
 
-    // if (isSubmitting) {
-    //   return;
-    // }
-
-    if (isSubmitting) return; // Guard: skip if already submitting
+    if (isSubmitting) return;
      setIsSubmitting(true);
      setSubmitting(true);
 
-    let errorFound = false; // <- move this here
-
+    let errorFound = false;
 
     // Recursive function to validate questions and sub-sections
     const validateQuestions = (questions) => {
@@ -327,7 +322,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           type: item.type
         })),
         comment: "",
-        activity_log: "",
+        activity_log: activityLogs?.length ? activityLogs : "",
         content: {
           sections: sectionContent,
         },
@@ -341,11 +336,9 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         if (form === "clinical") {
           try {
             const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
-            console.log(response, "response");
             if (response?.data?.success) {
+              dispatch(handleResetAllClinical());
               onUpdateTemplate()
-
-
             }
           } catch (error) {
             console.log(error, "error");
@@ -360,6 +353,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           try {
             const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
             if (response?.data?.success) {
+              dispatch(handleResetAllClinical());
               onUpdateTemplate()
             }
           } catch (error) {
@@ -376,6 +370,7 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
           const response = await dispatch(UpdatePatientTemplate(updateBody)).unwrap();
           console.log(response, "response");
           if (response?.data?.success) {
+            dispatch(handleResetAllClinical());
             onUpdateTemplate()
 
 
@@ -423,6 +418,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+    if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       if (subSectionIndex !== null) {
         // Update a question in a sub-section
@@ -459,6 +479,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleRadioAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+   const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       // Get the current radio options to find the corresponding Arabic/English values
       const sections = prevContent?.sections || prevContent;
@@ -511,7 +556,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     });
   };
 
-  const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+  const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value,
+        updatedBy: userData?.name || "",
+        prevValue: prevValue,
+      })
+    );
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -549,6 +618,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleTermConditonAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+   const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value === true ? "true" : "false",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue === true ? "true" : "false",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -588,6 +682,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevCards) => {
       const sections = prevCards?.sections || prevCards;
       const updatedCheckboxValues = (
@@ -729,6 +848,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleRowNameChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+   const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       if (subSectionIndex !== null) {
         // Update a question in a sub-section
@@ -851,6 +995,32 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
   
   const handleStarRatingChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {
+
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: newValue || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     // Calculate the value to update for both English and Arabic
     const valueToSet = {
       questionAns: newValue === questionCard?.questionAns ? 0 : newValue, // Update English rating
@@ -886,6 +1056,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       // Get the dropdown options to find the corresponding English/Arabic values
@@ -994,6 +1189,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    let originalQuestion;
+     if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -1048,6 +1268,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
     const englishValue = language === "english" ? value : valueMapping.arabic[value];
     const arabicValue = language === "arabic" ? value : valueMapping.english[value];
 
+    let originalQuestion;
+    if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -1087,6 +1332,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleDetailAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+    if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+   const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -1124,6 +1394,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleBodyChart = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+    if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {
@@ -1161,6 +1456,31 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
   };
 
   const handleScaleRatingChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    let originalQuestion;
+    if (subSectionIndex !== null) {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex] :
+      templateData?.content?.[sectionIndex]?.questionsContent?.[subSectionIndex]?.questionsContent?.[questionIndex]
+    } else {
+      originalQuestion = templateData?.content?.sections ? 
+      templateData?.content?.sections?.[sectionIndex]?.questionsContent?.[questionIndex] : 
+      templateData?.content?.[sectionIndex]?.questionsContent?.[questionIndex]
+    }
+
+    const prevValue = (language === "english" || language === "both")
+      ? originalQuestion?.questionAns || ""
+      : originalQuestion?.questionAnsArabic || "";
+
+    dispatch(
+      handleClinicalActivityLogs({
+        check: 'addUpdate',
+        id: `Clinical Treatment Plan - ${originalQuestion?.questionTitle}`,
+        newLog: value || "N/A",
+        updatedBy: userData?.name || "",
+        prevValue: prevValue || "N/A",
+      })
+    );
+
     setSectionContent((prevContent) => {
       const sections = prevContent?.sections || prevContent;
       if (subSectionIndex !== null) {

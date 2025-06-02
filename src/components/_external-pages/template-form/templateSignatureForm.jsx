@@ -92,8 +92,6 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
       dispatch(ViewPatientIDTemplate(templateID))
         .unwrap()
         .then(({ data }) => {
-          console.log(data, "data");
-
           if (data?.success) {
             setTemplateData(data?.data);
             setIsSubmitted('form');
@@ -141,8 +139,6 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
     },
     [templateData]
   );
-
-  console.log(templateData, 'templateData');
 
   const tableColums = [
     {

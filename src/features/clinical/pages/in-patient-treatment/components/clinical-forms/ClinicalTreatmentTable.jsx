@@ -7,6 +7,7 @@ import { useDispatch } from 'react-redux'
 import { viewAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi'
 import { handleBodyCharts, handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice'
 import { t } from 'i18next';
+import { Box } from '@mui/material';
 
 const ClinicalTreatmentTable = ({ data, handleEdit, handleView, singleNoteId, handleRefresh, businessUnitId }) => {
 
@@ -14,7 +15,26 @@ const ClinicalTreatmentTable = ({ data, handleEdit, handleView, singleNoteId, ha
         {
             name: "Name",
             sortable: false,
-            cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
+             cell: (row) => {
+                const iValue = (
+                ((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) ?
+                   <Box
+                        className={(row?.name || row?.template_information?.name) ? 'styledLink' : ''}
+                        onClick={() => {
+                        if ((row?.name || row?.template_information?.name)) handleEdit(row);
+                        }}
+                    >
+                        {row?.name || row?.template_information?.name || ''}
+                    </Box>
+                    :
+                    <Box>
+                        {row?.name || row?.template_information?.name || ''}
+                    </Box>
+                );
+                return (
+                    <CustomTableCell value={iValue} /> 
+                );
+            },
             selector: (row) => row?.name || row?.template_information?.name || '',
         },
         // {
