@@ -46,7 +46,7 @@ const dynamicEnvs = {
     portal: 'https://bedayapanel.tabebek.info/webptPortal/',
   },
   'demo.tabebek.info': {
-    api: 'https://demopanel.tabebek.info/apiV1/',
+    api: 'https://demopanel.tabebek.info/public/apiV1/',
     portal: 'https://demopanel.tabebek.info/webptPortal/',
   },
 };
