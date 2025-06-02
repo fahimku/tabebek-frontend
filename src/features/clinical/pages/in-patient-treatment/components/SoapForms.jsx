@@ -26,6 +26,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
   const [loading, setLoading] = useState(false);
   const [addSoapModal, setAddSoapModal] = useState(false);
   const [sectionType, setSectionType] = useState('');
+  const [soapNoteData, setSoapNoteData] = useState('');
 
   const reactQuillRef = useRef(null);
 
@@ -49,6 +50,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          setSoapNoteData(data?.data || "")
           setLoading(false);
         }
       });
@@ -176,7 +178,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Subjective..."
             value={soapNoteObj?.subjective_soap}
             onChange={(val) => {
-              handleChange(val, 'subjective_soap', soapNoteObj?.subjective_soap);
+              handleChange(val, 'subjective_soap', soapNoteData?.subjective_soap);
             }}
             modules={modules}
             sx={{
@@ -196,7 +198,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Objective..."
             value={soapNoteObj?.objective_soap}
             onChange={(val) => {
-              handleChange(val, 'objective_soap', soapNoteObj?.objective_soap);
+              handleChange(val, 'objective_soap', soapNoteData?.objective_soap);
             }}
             modules={modules}
             sx={{
@@ -216,7 +218,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Objective..."
             value={soapNoteObj?.assessment_soap}
             onChange={(val) => {
-              handleChange(val, 'assessment_soap', soapNoteObj?.assessment_soap);
+              handleChange(val, 'assessment_soap', soapNoteData?.assessment_soap);
             }}
             modules={modules}
             sx={{
@@ -236,7 +238,7 @@ const SoapForms = ({ setIsDraft, disabledStatus }) => {
             // placeholder="Enter Plan..."
             value={soapNoteObj?.plan_soap}
             onChange={(val) => {
-              handleChange(val, 'plan_soap', soapNoteObj?.plan_soap);
+              handleChange(val, 'plan_soap', soapNoteData?.plan_soap);
             }}
             modules={modules}
             sx={{

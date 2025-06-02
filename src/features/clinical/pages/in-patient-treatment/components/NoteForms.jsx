@@ -29,6 +29,8 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
 
   const [loading, setLoading] = useState(false);
   const [addModal, setAddModal] = useState(false);
+  const [otherNoteData, setOtherNoteData] = useState('');
+  
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -42,11 +44,12 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          setOtherNoteData(data?.data || "")
           setLoading(false);
         }
       });
   }, []);
-
+  
   const handleChange = (newValue, type, prevValue) => {
     setIsDraft(true);
      if(newValue){
@@ -113,7 +116,6 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
   };
 
   const handleAdd = (row) => {
-    console.log(row,"row");
     handleChange(row?.clinic_comment[0]?.title || "", "title");
     handleClose();
   };
@@ -143,7 +145,7 @@ const NoteForms = ({ setIsDraft, disabledStatus }) => {
             id={`Subjective-1`}
             value={title}
             onChange={(val) => {
-              handleChange(val, 'title', title);
+              handleChange(val, 'title', otherNoteData[0]?.title);
             }}
             modules={modules}
             sx={{
