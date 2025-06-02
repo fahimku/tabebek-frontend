@@ -1,5 +1,5 @@
 import { Add } from '@mui/icons-material';
-import { Button, Grid, } from '@mui/material'
+import { Button, Grid } from '@mui/material';
 import { t } from 'i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -15,18 +15,18 @@ import { handleCredentialPatient } from 'src/features/patients/config/PatientSli
 import { useForm } from 'react-hook-form';
 
 const CredienticalSettings = () => {
-  const dispatch = useDispatch()
-  const { credentialpatients, } = useSelector(state => state.PatientSlice);
-  console.log(credentialpatients)
+  const dispatch = useDispatch();
+  const { credentialpatients } = useSelector((state) => state.PatientSlice);
+  console.log(credentialpatients);
   const { control, watch } = useForm({
     defaultValues: {
-      search: ''
-    }
-  })
+      search: '',
+    },
+  });
 
   const [show, setShow] = useState(false);
   const [data, setData] = useState([]);
-  const { id } = useParams()
+  const { id } = useParams();
   const searchRef = useRef();
   const handleSearchChange = useCallback(
     debounceFunc((newValue) => {
@@ -43,7 +43,7 @@ const CredienticalSettings = () => {
   }, [dispatch, id]);
 
   useEffect(() => {
-    const searchValue = watch("search")?.trim()?.toLowerCase() || "";
+    const searchValue = watch('search')?.trim()?.toLowerCase() || '';
 
     if (searchValue) {
       const filteredData = credentialpatients.filter((item) =>
@@ -53,11 +53,7 @@ const CredienticalSettings = () => {
     } else {
       setData(credentialpatients || []);
     }
-  }, [watch("search"), credentialpatients]);
-
-
-
-
+  }, [watch('search'), credentialpatients]);
 
   const filters = (
     <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
@@ -79,7 +75,9 @@ const CredienticalSettings = () => {
   );
   return (
     <>
-      {show ? <AddUpdateCredienticalSettings setShow={setShow} /> : (
+      {show ? (
+        <AddUpdateCredienticalSettings setShow={setShow} />
+      ) : (
         <>
           <TitleWrapper>
             <HeadTitle></HeadTitle>
@@ -91,22 +89,18 @@ const CredienticalSettings = () => {
                 startIcon={<Add />}
                 onClick={() => {
                   setShow(true);
-                  dispatch(handleCredentialPatient(null))
+                  dispatch(handleCredentialPatient(null));
                 }}
               >
                 {t('new')}
               </Button>
             </Wrapper>
           </TitleWrapper>
-          <CredentialSettingsTable
-            filters={filters}
-            tableData={data}
-            setShow={setShow}
-          />
+          <CredentialSettingsTable filters={filters} tableData={data} setShow={setShow} />
         </>
       )}
     </>
-  )
-}
+  );
+};
 
-export default CredienticalSettings
+export default CredienticalSettings;
