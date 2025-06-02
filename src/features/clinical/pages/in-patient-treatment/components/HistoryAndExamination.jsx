@@ -26,7 +26,8 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(false);
   const [addPreviousModal, setAddPreviousModal] = useState(false);
-  
+  const [medicalHistoryData, setMedicalHistoryData] = useState('');
+
   useEffect(() => {
     let stopApiCall = false;
     Object.keys(medicalHistory).map((key) => {
@@ -47,6 +48,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          setMedicalHistoryData(data?.data || "")
           setLoading(false);
         }
       });
@@ -165,7 +167,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`diagnosis_medical_history`}
             value={medicalHistory?.diagnosis_medical_history}
             onChange={(val) => {
-              handleChange(val, 'diagnosis_medical_history', medicalHistory?.diagnosis_medical_history);
+              handleChange(val, 'diagnosis_medical_history', medicalHistoryData?.diagnosis_medical_history?.title || "");
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -186,7 +188,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`chief_complaint_medical_history`}
             value={medicalHistory?.chief_complaint_medical_history}
             onChange={(val) => {
-              handleChange(val, 'chief_complaint_medical_history', medicalHistory?.chief_complaint_medical_history);
+              handleChange(val, 'chief_complaint_medical_history', medicalHistoryData?.chief_complaint_medical_history?.title);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -207,7 +209,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`patient_history_medical_history`}
             value={medicalHistory?.patient_history_medical_history}
             onChange={(val) => {
-              handleChange(val, 'patient_history_medical_history', medicalHistory?.patient_history_medical_history);
+              handleChange(val, 'patient_history_medical_history', medicalHistoryData?.patient_history_medical_history?.title);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -228,7 +230,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`patient_illness_medical_history`}
             value={medicalHistory?.patient_illness_medical_history}
             onChange={(val) => {
-              handleChange(val, 'patient_illness_medical_history', medicalHistory?.patient_illness_medical_history);
+              handleChange(val, 'patient_illness_medical_history', medicalHistoryData?.patient_illness_medical_history?.title);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -249,7 +251,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`physical_examination_medical_history`}
             value={medicalHistory?.physical_examination_medical_history}
             onChange={(val) => {
-              handleChange(val, 'physical_examination_medical_history', medicalHistory?.physical_examination_medical_history);
+              handleChange(val, 'physical_examination_medical_history', medicalHistoryData?.physical_examination_medical_history?.title);
             }}
             readOnly={disabledStatus}
             modules={modules}
@@ -269,7 +271,7 @@ const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
             id={`treatment_plan_medical_history`}
             value={medicalHistory?.treatment_plan_medical_history}
             onChange={(val) => {
-              handleChange(val, 'treatment_plan_medical_history', medicalHistory?.treatment_plan_medical_history);
+              handleChange(val, 'treatment_plan_medical_history', medicalHistoryData?.treatment_plan_medical_history?.title);
             }}
             readOnly={disabledStatus}
             modules={modules}

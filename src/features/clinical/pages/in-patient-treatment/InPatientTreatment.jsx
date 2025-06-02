@@ -534,6 +534,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       speciality_id: SingleAptClinicObj?.speciality_id,
       clinic_comment: clinic_comment?.title === '<p><br></p>' || clinic_comment?.title === '' ? null : clinic_comment,
       activity_log: activityLogs?.length ? activityLogs : "",
+      comment: "",
     };
 
     dispatch(CreateAptNotes(body)).then(() => {
