@@ -197,7 +197,7 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose, aprlDate }) => {
       },
       service_order_services: soArr,
     };
-    console.log({ body });
+    console.log({ invObj: body });
     // return;
     dispatch(DirectInvApprove(body))
       .unwrap()
@@ -339,8 +339,8 @@ const AutoSOInvApprovedModal = ({ open, close, mainClose, aprlDate }) => {
         performa_invoice_id: autoSOObj?.insurance_so_information?.id || '',
       },
     };
-    console.log({ body });
-    return;
+    console.log({ soObj: body });
+    // return;
     dispatch(DirectSOApprove(body))
       .unwrap()
       .then((res) => {

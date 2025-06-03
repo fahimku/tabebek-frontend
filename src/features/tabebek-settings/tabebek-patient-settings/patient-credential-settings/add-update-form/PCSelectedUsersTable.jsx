@@ -11,6 +11,7 @@ import { GetBUUsers } from '../../config/TabebekPatientSettingsApi';
 import { useSelector } from 'react-redux';
 import PasswordStrengthDropdown from 'src/components/ui/PasswordStrengthDropdown';
 import { handlePCUsersTable } from '../../config/TabebekPatientSettingSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
   const dispatch = useDispatch();
@@ -78,22 +79,17 @@ const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
   };
 
   const UsersPassword = ({ row, index }) => {
-    const [password, setPassword] = useState(row?.duration || '');
+    const [password, setPassword] = useState(row?.user_password || '');
 
     useEffect(() => {
-      setPassword(row?.duration || '');
-    }, [row?.duration]);
+      setPassword(row?.user_password || '');
+    }, [row?.user_password]);
 
-    const handleDocOpen = () => {
-      if (buUsersList?.length === 0 && buID) {
-        dispatch(GetBUUsers(buID));
-      }
-    };
-
-    const handleUserObj = (newValue, index) => {
+    const handleUserPassword = (newValue) => {
+      setPassword(newValue);
       dispatch(
         handlePCUsersTable({
-          check: 'MAIN_DURATION',
+          check: 'USER_PASSWORD',
           value: newValue,
           index: mainIndex,
           itemIndex: index,
@@ -103,8 +99,52 @@ const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
 
     return (
       <TableInputWrapper isStyle={false} sx={{ width: '100%' }}>
-        <PasswordStrengthDropdown value={password} onChange={setPassword} label="" />
+        <PasswordStrengthDropdown value={password} onChange={handleUserPassword} label="" />
       </TableInputWrapper>
+    );
+  };
+
+  const UsersPExpiry = ({ row, index }) => {
+    const [expiryDate, setExpiryDate] = useState(row?.user_expiry_date || '');
+
+    useEffect(() => {
+      setExpiryDate(row?.user_expiry_date || '');
+    }, [row?.user_expiry_date]);
+
+    const handlePExpiryDate = (newValue) => {
+      setExpiryDate(newValue);
+      dispatch(
+        handlePCUsersTable({
+          check: 'USER_EXPIRY_DATE',
+          value: newValue,
+          index: mainIndex,
+          itemIndex: index,
+        })
+      );
+    };
+
+    return (
+      <Box
+        sx={{
+          width: '100%',
+          input: {
+            width: '100%',
+            border: 'none !important',
+          },
+        }}
+      >
+        <CustomDatePicker
+          label=""
+          name="user_expiry_date"
+          selected={expiryDate}
+          onChange={(newValue) => handlePExpiryDate(newValue)}
+          dateFormat="yyyy-MM-dd"
+          placeholderText="Select date"
+          popperPlacement="bottom-start"
+          portalId="datepicker-portal-root"
+          className="custom-datepicker-input"
+        />
+      </Box>
     );
   };
 
@@ -128,7 +168,7 @@ const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
       sortable: false,
       omit: false,
       minWidth: '12rem',
-      cell: (row, index) => <UsersPassword row={row} index={index} />,
+      cell: (row, index) => <UsersPExpiry row={row} index={index} />,
     },
     {
       name: (

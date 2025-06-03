@@ -23,6 +23,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
     defaultValues: {
       account_category: '',
       arabic_account_category: '',
+      tag: 'Balance Sheet',
     },
   });
 
@@ -33,6 +34,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
     if (item?.id && mode === 'Edit') {
       setValue('category_eng', item?.account_category);
       setValue('category_arb', item?.arabic_account_category);
+      setValue('tag', item?.tag);
       setValue('parent_category_id', item?.parent_category_information || '');
       // dispatch(GetAllCategory())
       //   .unwrap()
@@ -52,6 +54,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
       obj: {
         account_category: data?.category_eng.trim(),
         arabic_account_category: data?.category_arb.trim(),
+        tag: data?.tag.trim(),
         parent_category_id: data?.parent_category_id?.id === 0 ? '' : (data?.parent_category_id?.id ?? ''),
       },
     };
@@ -79,6 +82,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
       let objs = {
         account_category: data?.category_eng.trim(),
         arabic_account_category: data?.category_arb.trim(),
+        tag: data?.tag.trim(),
         parent_category_id: item?.id,
       };
       dispatch(AddCategory(objs))
@@ -167,6 +171,21 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
               control={control}
               rules={{
                 required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiAutoComplete
+              name="tag"
+              label={t('Tag')}
+              isRequired={true}
+              disableClearable={true}
+              isOptionEqualToValue={(option, value) => option === value}
+              list={['Balance Sheet', 'Profit and Loss']}
+              getOptionLabel={(option) => option || 'Balance Sheet'}
+              control={control}
+              rules={{
+                required: true,
               }}
             />
           </Grid>

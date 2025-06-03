@@ -6,7 +6,7 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import { t } from 'i18next';
 import RequiredFieldsMain from './RequiredFieldsMain';
-import PatientCredentialSettings from "./patient-credential-settings/PatientCredintialSettings";
+import PatientCredentialSettings from "./patient-credential-settings/PatientCredentialSettings";
 
 const TabebekPatientSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');

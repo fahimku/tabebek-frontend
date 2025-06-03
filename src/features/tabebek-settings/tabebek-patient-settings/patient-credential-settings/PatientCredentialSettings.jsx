@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form';
 import AddUpdatePCSettings from './add-update-form/AddUpdatePCSettings';
 import PCSettingTable from './pc-setting-table/PCSettingTable';
 
-const PatientCredintialSettings = () => {
+const PatientCredentialSettings = () => {
   const dispatch = useDispatch();
   const { credentialpatients } = useSelector((state) => state.PatientSlice);
   console.log(credentialpatients);
@@ -103,4 +103,4 @@ const PatientCredintialSettings = () => {
   );
 };
 
-export default PatientCredintialSettings;
+export default PatientCredentialSettings;

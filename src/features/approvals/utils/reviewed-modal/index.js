@@ -298,8 +298,8 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                     }}
                   >
                     {singleReviewApr?.order_number
-                      ? `SO - ${singleReviewApr?.order_number}`
-                      : `DRFT - ${singleReviewApr?.draft_number}`}
+                      ? `SO - ${singleReviewApr?.order_number || ''}`
+                      : `DRFT - ${singleReviewApr?.draft_number || ''}`}
                   </Box>
                 </Typography>
               </CollapseStyle>

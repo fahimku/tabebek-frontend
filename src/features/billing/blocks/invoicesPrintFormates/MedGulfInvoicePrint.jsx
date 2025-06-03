@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { getFixedAmount } from 'src/constants/helper';
 import moment from 'moment';
 import { symbolSAR } from 'src/constants/images';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -198,11 +199,13 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>VAT Invoice</Text>
               <Text style={styles.headArabic}> فاتورة ضريبة القيمة المضافة</Text>
             </View>
-            <Image
-              source={sales ? invoice?.business_unit_information?.Image : invoice?.business_unit_image}
-              style={{ height: 60 }}
-              alt="business unit image"
-            />
+            {(invoice?.business_unit_information?.Image || invoice?.business_unit_image) && (
+              <Image
+                source={sales ? invoice?.business_unit_information?.Image : invoice?.business_unit_image}
+                style={{ height: 60 }}
+                alt="business unit image"
+              />
+            )}
           </View>
           <View style={[styles.table]}>
             <View style={styles.tableRow}>
