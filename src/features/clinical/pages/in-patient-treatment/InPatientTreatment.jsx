@@ -72,6 +72,7 @@ import ClinicalTreatmentPlan from './components/clinical-forms/ClinicalTreatment
 import ClinicaConsentForm from './components/clinical-forms/ClinicaConsentForm';
 import ClinicalAttendanceForm from './components/clinical-forms/ClinicalAttendanceForm';
 import ClinicalPolicyForm from './components/clinical-forms/ClinicalPolicyForm';
+import Logs from './components/logs';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -1335,6 +1336,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'referral' && <Referral setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'comments' && <Comments setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'logs' && <Logs setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'treatment-forms' && (
                 <ClinicalTreatmentForm
                   watch={watch}

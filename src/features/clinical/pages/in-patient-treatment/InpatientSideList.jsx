@@ -247,6 +247,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       role: clinical_comments?.view, // change the permission
       // print:  ,
     },
+    {
+      title: 'Logs',
+      to: 'logs',
+      icon: <Icon icon="mdi:math-log" />,
+      role: clinical_comments?.view, // change the permission
+      // print:  ,
+    },
     
   ];
 
@@ -326,6 +333,9 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                         event.stopPropagation();
                         setShow({ anchorEl: event.currentTarget, to });
                       }}
+                      style={{
+                        visibility: to === "logs" ? "hidden": "visible"
+                      }}
                     >
                       <MoreVertIcon />
                     </IconButton>
@@ -356,7 +366,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                       >
                         View Previous
                       </MenuItem>
-                      </Menu>
+                    </Menu>
                   </ListSideBarStyle>
                 )}
               </ListItem>
