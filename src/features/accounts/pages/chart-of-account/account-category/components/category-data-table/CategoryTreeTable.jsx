@@ -85,6 +85,7 @@ const CategoryTreeTable = ({ tableData, isShow, refresh, setSearchResults }) => 
             {`${node?.account_category} / ${node?.arabic_account_category}`}
           </TableCell>
           <TableCell sx={fWeight}>{node?.parent_category_information?.account_category || 'Parent'}</TableCell>
+          <TableCell sx={fWeight}>{node?.tag || ''}</TableCell>
           <TableCell align="center" sx={fWeight}>
             <CategoryTableAction row={node} />
           </TableCell>
@@ -123,6 +124,7 @@ const CategoryTreeTable = ({ tableData, isShow, refresh, setSearchResults }) => 
                 <TableRow>
                   <TableCell>Account Type</TableCell>
                   <TableCell>Parent Account Type</TableCell>
+                  <TableCell>Tag</TableCell>
                   <TableCell align="center">Actions</TableCell>
                 </TableRow>
               </TableHead>

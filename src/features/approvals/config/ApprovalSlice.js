@@ -261,7 +261,7 @@ const ApprovalSlice = createSlice({
           net_before_vat: totalBeforeVat,
           tax: totalVatAmount,
           // ..................
-          citizen_vat_exemption: 0,
+          citizen_vat_exemption: type === 'ID' ? totalVatExmpt : 0,
           net_amount: coInsWithVat,
           quantity: totalQty,
           receipt_amount: 0,
