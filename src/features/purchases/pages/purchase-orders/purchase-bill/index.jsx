@@ -4,7 +4,7 @@ import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/share
 import { useNavigate } from 'react-router-dom';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { useCallback, useEffect, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Button } from '@mui/material';
 import PurchaseBillFilters from './components/PurchaseBillFilters';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,7 @@ import { MoreVert } from '@mui/icons-material';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import AddIcon from '@mui/icons-material/Add';
 
 const PurchaseBill = () => {
     const dispatch = useDispatch();
@@ -190,7 +191,16 @@ const PurchaseBill = () => {
             isShow={isShowFilter}
             handleFilter={() => setIsShowFilter(!isShowFilter)}
             handleRefresh={handleRefresh}
-          />
+          /> 
+          <Button
+            sx={{ textTransform: 'capitalize' }}
+            variant="outlined"
+            size="small"
+            startIcon={<AddIcon />}
+            onClick={() => navigate('add')}
+          >
+            {t('new')}
+          </Button>
           <IconButton sx={{ ml: 0.5 }}>
             <MoreVert onClick={(e) => setMenu1(e.currentTarget)} />
           </IconButton>
