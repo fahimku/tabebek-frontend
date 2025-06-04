@@ -7,7 +7,7 @@ import { useParams } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteCredentialPatient, GetCredentialPatient } from 'src/features/patients/config/PatientApi';
-import { handleCredentialPatient } from 'src/features/patients/config/PatientSlice';
+import { handlePCUsersTable } from '../../config/TabebekPatientSettingSlice';
 
 const PcSettingTableAction = ({ row, setShow }) => {
   const dispatch = useDispatch();
@@ -47,7 +47,12 @@ const PcSettingTableAction = ({ row, setShow }) => {
 
   const handleEdit = () => {
     setShow(true);
-    dispatch(handleCredentialPatient(row));
+    dispatch(
+      handlePCUsersTable({
+        check: 'SINGLE_DATA',
+        newObj: row,
+      })
+    );
   };
   const handleDelete = () => {
     setOpenDelete(true);
@@ -70,7 +75,7 @@ const PcSettingTableAction = ({ row, setShow }) => {
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             <MenuItem onClick={handleEdit}>{t('edit')}</MenuItem>
-            <MenuItem onClick={handleDelete}>{t('delete')}</MenuItem>
+            {/* <MenuItem onClick={handleDelete}>{t('delete')}</MenuItem> */}
           </DropDown>
         )}
 

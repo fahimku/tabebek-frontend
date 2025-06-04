@@ -4,39 +4,45 @@ import { useDispatch } from 'react-redux';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { useLocation } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { GetBUUsers } from '../../config/TabebekPatientSettingsApi';
 import { useSelector } from 'react-redux';
 import PasswordStrengthDropdown from 'src/components/ui/PasswordStrengthDropdown';
 import { handlePCUsersTable } from '../../config/TabebekPatientSettingSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { DeleteUserFromPatient } from '../../config/TabebekPatientSettingsApi';
 
 const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
   const dispatch = useDispatch();
-  const { state } = useLocation();
   const { buUsersList } = useSelector((state) => state.TabebekPatientSettingSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
-  useEffect(() => {
-    if (buUsersList?.length === 0 && buID) {
-      dispatch(GetBUUsers(buID));
-    }
-  }, [buID, buUsersList, dispatch]);
-
   const handleDeleteRow = (row, index) => {
-    dispatch(
-      handlePCUsersTable({
-        check: 'DELETE',
-        index: mainIndex,
-        itemIndex: index,
-      })
-    );
+    if (row?.id) {
+      dispatch(DeleteUserFromPatient(row?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handlePCUsersTable({
+                check: 'DELETE',
+                index: mainIndex,
+                itemIndex: index,
+              })
+            );
+          }
+        });
+    } else {
+      dispatch(
+        handlePCUsersTable({
+          check: 'DELETE',
+          index: mainIndex,
+          itemIndex: index,
+        })
+      );
+    }
   };
 
   const UsersDropdown = ({ row, index }) => {
@@ -78,29 +84,14 @@ const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
     );
   };
 
-  const UsersPassword = ({ row, index }) => {
-    const [password, setPassword] = useState(row?.user_password || '');
-
-    useEffect(() => {
-      setPassword(row?.user_password || '');
-    }, [row?.user_password]);
-
-    const handleUserPassword = (newValue) => {
-      setPassword(newValue);
-      dispatch(
-        handlePCUsersTable({
-          check: 'USER_PASSWORD',
-          value: newValue,
-          index: mainIndex,
-          itemIndex: index,
-        })
-      );
-    };
-
-    return (
-      <TableInputWrapper isStyle={false} sx={{ width: '100%' }}>
-        <PasswordStrengthDropdown value={password} onChange={handleUserPassword} label="" />
-      </TableInputWrapper>
+  const handleUserPassword = (newValue, index) => {
+    dispatch(
+      handlePCUsersTable({
+        check: 'USER_PASSWORD',
+        value: newValue,
+        index: mainIndex,
+        itemIndex: index,
+      })
     );
   };
 
@@ -161,7 +152,17 @@ const PCSelectedUsersTable = ({ tableData, mainIndex }) => {
       sortable: false,
       omit: false,
       minWidth: '13rem',
-      cell: (row, index) => <UsersPassword row={row} index={index} />,
+      cell: (row, index) => {
+        return (
+          <>
+            <PasswordStrengthDropdown
+              value={row?.user_password}
+              onChange={(newValue) => handleUserPassword(newValue, index)}
+              label=""
+            />
+          </>
+        );
+      },
     },
     {
       name: 'Expiry Date',
