@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const userObj = {
+  id: '',
   user_id: null,
   user_password: '',
   user_expiry_date: null,
@@ -17,6 +18,8 @@ const TabebekPatientSettingSlice = createSlice({
   initialState: {
     buUsersList: [],
     patientCredentialsList: [pcObj],
+    globalPCList: [],
+    singlePC: null,
   },
   reducers: {
     handlePCUsersTable: (state, { payload }) => {
@@ -51,8 +54,13 @@ const TabebekPatientSettingSlice = createSlice({
         state.patientCredentialsList[payload?.index].selectedUserList = newArr;
       } else if (payload?.check === 'DELETE_ITEM') {
         state.patientCredentialsList = state.patientCredentialsList?.filter((_, i) => i !== payload?.index);
-      } else if (payload?.check === 'list') {
+      } else if (payload?.check === 'LIST') {
         state.patientCredentialsList = payload?.newList;
+      } else if (payload?.check === 'SINGLE_DATA') {
+        state.singlePC = payload?.newObj;
+      } else if (payload?.check === 'RESET') {
+        state.patientCredentialsList = [pcObj];
+        state.singlePC = null;
       }
     },
   },
@@ -60,6 +68,26 @@ const TabebekPatientSettingSlice = createSlice({
     ['patientSettingSlice/GetBUUsers/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buUsersList = data?.data || [];
+      }
+    },
+    ['patientSettingSlice/CreateGlobalPatientCredential/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patientSettingSlice/GetglobalPCs/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.globalPCList = data?.data || [];
+      }
+    },
+    ['patientSettingSlice/DeleteUserFromPatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patientSettingSlice/DeleteMainPatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },
