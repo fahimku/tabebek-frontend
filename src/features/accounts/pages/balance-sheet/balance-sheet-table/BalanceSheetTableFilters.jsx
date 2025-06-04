@@ -98,7 +98,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <DateFilterDropdown
             selectedDate={balanceSheetFilters?.filter_date}
-            selectedOption={balanceSheetFilters?.filter_date_date_type || 'Today'} // or 'LastMonth' or 'LastQuarter' or 'LastFinancialYear'
+            selectedOption={balanceSheetFilters?.filter_date_date_type || 'today'}
             onDateChange={(date, type) => handleDateChange(date, type)}
           />
         </Grid>

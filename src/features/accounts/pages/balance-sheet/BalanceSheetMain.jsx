@@ -13,7 +13,7 @@ import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFil
 import moment from 'moment';
 import { getComparisonPeriods } from './balance-sheet-table/utils';
 
-const BalanceSheetMain = () => {
+const ProfitAndLossMain = () => {
   const fetchRef = useRef();
   const dispatch = useDispatch();
   const { balanceSheetList, balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
@@ -21,7 +21,7 @@ const BalanceSheetMain = () => {
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
-  // console.log('balanceSheetFilters', balanceSheetFilters);
+  console.log('balanceSheetFilters', balanceSheetFilters);
 
   const fetchList = () => {
     const dates = getComparisonPeriods(
@@ -29,18 +29,12 @@ const BalanceSheetMain = () => {
       balanceSheetFilters?.comparisonObj?.comparison,
       balanceSheetFilters?.comparisonObj?.amount
     );
-    console.log(dates);
-    return;
-    var dArr = [];
-    //  balanceSheetFilters?.filter_date?.map((item) => {
-    //   return moment(item).format('DD-MM-YYYY');
-    // });
     var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
       return item?.id;
     });
     const body = {
       business_unit_id: bArr || [],
-      filter_dates: dArr?.length > 0 ? dArr : [moment().format('DD-MM-YYYY')],
+      filter_dates: dates || [], // dates?.length > 0 ? dates : [moment().format('DD-MM-YYYY')],
       status: 'Approved',
     };
     dispatch(GetBalanceSheetData(body));
@@ -67,7 +61,7 @@ const BalanceSheetMain = () => {
         <GoBack to="/accounts" />
         <HeadTitle>{t('Balance Sheet')}</HeadTitle>
         <Wrapper>
-          <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} />
+          {/* <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} /> */}
           {/* <AccountCategoryListDropdown displayData={displayData} /> */}
         </Wrapper>
       </TitleWrapper>
@@ -85,4 +79,4 @@ const BalanceSheetMain = () => {
   );
 };
 
-export default BalanceSheetMain;
+export default ProfitAndLossMain;

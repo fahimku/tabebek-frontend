@@ -159,6 +159,7 @@ import TabebekSettings from 'src/pages/TabebekSettings';
 import TabebekSettingsOutlet from 'src/outlet/TabebekSettingsOutlet';
 import AddSimpleInvoice from 'src/features/billing/utils/add-update-performa/AddSimpleInvoice';
 import AccountLevels from 'src/features/accounts/pages/chart-of-account/accountsLevels/AccountLevels';
+import AccountTags from 'src/features/accounts/pages/chart-of-account/accountsTags/AccountTags';
 import AccountsCategory from 'src/features/accounts/pages/chart-of-account/account-category/AccountsCategory';
 import AccountCostCenter from 'src/features/accounts/pages/cost-center/AccountCostCenter';
 import AccountSettings from 'src/features/accounts/pages/chart-of-account/account-setting/AccountSettings';
@@ -1111,6 +1112,7 @@ const MainRoutes = () => {
           <Route path="accounts" element={<AccountOutlet />}>
             <Route path="chart-of-account" element={<ChartOfAccount />} />
             <Route path="accounts-levels" element={<AccountLevels />} />
+            <Route path="accounts-tags" element={<AccountTags />} />
             <Route path="accounts-category" element={<AccountsCategory />} />
             <Route path="cost-center" element={<AccountCostCenter />} />
             <Route path="accounts-settings" element={<AccountSettings />} />
@@ -1145,7 +1147,7 @@ const MainRoutes = () => {
             <Route path="received-items-to-be-billed" element={<ReceivedItemsToBeBilledMain />} />
 
             <Route path="trial-balance" element={<TrialBalanceMain />} />
-            <Route path="profit-and-loss" element={<ProfitAndLossMain />} />
+            <Route path="profit-and-loss-statement" element={<ProfitAndLossMain />} />
             <Route path="balance-sheet" element={<BalanceSheetMain />} />
             <Route path="cash-flow" element={<CashFlowMain />} />
             <Route path="consolidated-financial-statement" element={<ConsolidatedFinancialStatementMain />} />

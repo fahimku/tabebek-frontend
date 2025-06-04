@@ -35,7 +35,6 @@ const BalanceSheetTable = ({ tableData }) => {
     return map;
   }, [tableData, dateColumns]);
 
-
   const toggleRow = (rowId) => {
     setExpandedRows((prev) => ({
       ...prev,
@@ -114,29 +113,28 @@ const BalanceSheetTable = ({ tableData }) => {
               </TableCell>
               {dateColumns?.map((date) => {
                 const balance = accTotals?.[date]?.balance || 0;
+                const totalBalance = totals?.[date]?.balance || 0;
                 return (
                   <TableCell key={date} sx={{ py: 0.75 }}>
-                    {node?.balance ? balance?.toFixed(2) : ''}
+                    {node?.balance ? balance?.toFixed(2) : totalBalance.toFixed(2)}
                   </TableCell>
                 );
               })}
               {/* {isDropdown
                 ? dateColumns?.map((date) => {
-                    const balance = totals?.[date]?.balance || 0;
+                    const balance = accTotals?.[date]?.balance || 0;
+                    const totalBalance = totals?.[date]?.balance || 0;
                     return (
                       <TableCell key={date} sx={{ py: 0.75 }}>
-                        {balance?.toFixed(2)}
+                        {node?.balance ? balance?.toFixed(2) : totalBalance.toFixed(2)}
                       </TableCell>
                     );
                   })
-                : dateColumns?.map((date) => {
-                    const accDebit = node?.balance?.[date]?.debit || 0;
-                    const accCredit = node?.balance?.[date]?.credit || 0;
-                    const balance = calcBalance(accDebit, accCredit);
-                    // console.log(node?.balance, accDebit, accCredit, balance);
+                : dateColumns.map((date) => {
+                    const totalBalance = totals?.[date]?.balance || 0;
                     return (
-                      <TableCell key={date} sx={{ py: 0.75 }}>
-                        {balance?.toFixed(2)}
+                      <TableCell key={date} sx={{ fontWeight: 'bold', backgroundColor: '#f7f7f7' }}>
+                        {totalBalance.toFixed(2)}
                       </TableCell>
                     );
                   })} */}

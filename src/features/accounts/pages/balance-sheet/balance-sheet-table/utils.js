@@ -84,53 +84,51 @@ export const getNodeTotalBalance = (node, dateColumns) => {
  * @param {string} filterType 'today' | 'month' | 'quarter' | 'year'
  * @param {string} comparisonType 'none' | 'previous' | 'lastYear'
  * @param {number} period Number of periods to go back
- * @returns {string[]} List of dates in YYYY-MM-DD format
+ * @returns {string[]} List of dates in DD-MM-YYYY format
  */
 export const getComparisonPeriods = (filterType, comparisonType, period = 1) => {
   const now = moment();
   const dates = [];
+  console.log({ filterType, comparisonType, period });
 
   let unit = 'days';
+  let baseDate;
 
   switch (filterType) {
     case 'today':
       unit = 'days';
-      dates.push(now.clone().format('YYYY-MM-DD'));
+      baseDate = now.clone();
       break;
     case 'month':
       unit = 'months';
-      dates.push(now.clone().endOf('month').subtract(1, 'month').format('YYYY-MM-DD'));
+      baseDate = now.clone().endOf('month').subtract(1, 'month');
       break;
     case 'quarter':
       unit = 'quarters';
-      dates.push(now.clone().endOf('quarter').format('YYYY-MM-DD'));
+      baseDate = now.clone().endOf('quarter');
       break;
     case 'year':
       unit = 'years';
-      dates.push(now.clone().endOf('year').format('YYYY-MM-DD'));
+      baseDate = now.clone().endOf('year');
       break;
     default:
       return [];
   }
 
+  // Always include base date
+  dates.push(baseDate.format('DD-MM-YYYY'));
+
+  // Add comparison periods
   if (comparisonType === 'previous') {
     for (let i = 1; i <= period; i++) {
-      const date = now.clone();
+      const date = filterType === 'today' ? now.clone().subtract(i, unit) : now.clone().endOf(unit).subtract(i, unit);
 
-      if (filterType === 'month') {
-        date.endOf('month').subtract(i, unit);
-      } else if (filterType === 'today') {
-        date.subtract(i, unit);
-      } else {
-        date.endOf(unit).subtract(i, unit);
-      }
-
-      dates.push(date.format('YYYY-MM-DD'));
+      dates.push(date.format('DD-MM-YYYY'));
     }
   } else if (comparisonType === 'lastYear') {
     for (let i = 1; i <= period; i++) {
-      const date = now.clone().endOf(unit).subtract(i, 'years');
-      dates.push(date.format('YYYY-MM-DD'));
+      const date = baseDate.clone().subtract(i, 'years');
+      dates.push(date.format('DD-MM-YYYY'));
     }
   }
 
