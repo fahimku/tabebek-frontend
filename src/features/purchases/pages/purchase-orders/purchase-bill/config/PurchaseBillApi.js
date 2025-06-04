@@ -77,8 +77,6 @@ export const ApprovePurchaseBill = createAsyncThunk('purchaseBill/ApprovePurchas
   return result;
 });
 
-
-
 export const DeletePurchaseBill = createAsyncThunk('purchaseBill/DeletePurchaseBill', async ({id,...body}) => {
   let result = await apiInstance
     .post(`delete-purchase-bill/${id}`, body)
