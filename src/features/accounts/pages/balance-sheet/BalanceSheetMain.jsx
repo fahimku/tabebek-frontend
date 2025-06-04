@@ -10,20 +10,37 @@ import { GetBalanceSheetData } from './config/BalanceSheetApi';
 // import AccountCategoryListDropdown from './components/AccountCategoryListDropdown';
 import BalanceSheetTable from './balance-sheet-table/BalanceSheetTable';
 import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFilters';
+import moment from 'moment';
+import { getComparisonPeriods } from './balance-sheet-table/utils';
 
 const BalanceSheetMain = () => {
   const fetchRef = useRef();
   const dispatch = useDispatch();
-  const { balanceSheetList } = useSelector((state) => state.BalanceSheetSlice);
+  const { balanceSheetList, balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
+  // console.log('balanceSheetFilters', balanceSheetFilters);
 
   const fetchList = () => {
+    const dates = getComparisonPeriods(
+      balanceSheetFilters?.filter_date_date_type,
+      balanceSheetFilters?.comparisonObj?.comparison,
+      balanceSheetFilters?.comparisonObj?.amount
+    );
+    console.log(dates);
+    return;
+    var dArr = [];
+    //  balanceSheetFilters?.filter_date?.map((item) => {
+    //   return moment(item).format('DD-MM-YYYY');
+    // });
+    var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
+      return item?.id;
+    });
     const body = {
-      business_unit_id: [],
-      filter_dates: ['29-05-2025'],
+      business_unit_id: bArr || [],
+      filter_dates: dArr?.length > 0 ? dArr : [moment().format('DD-MM-YYYY')],
       status: 'Approved',
     };
     dispatch(GetBalanceSheetData(body));
@@ -57,7 +74,7 @@ const BalanceSheetMain = () => {
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop>
           <Grid item xs={12}>
-            {/* <BalanceSheetTableFilters /> */}
+            <BalanceSheetTableFilters fetchList={fetchList} />
           </Grid>
           <Grid item xs={12}>
             <BalanceSheetTable tableData={balanceSheetList} />

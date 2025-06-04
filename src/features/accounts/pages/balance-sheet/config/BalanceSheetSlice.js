@@ -1,12 +1,32 @@
 import { createSlice } from '@reduxjs/toolkit';
+import moment from 'moment';
 import { toast } from 'react-toastify';
 
 const BalanceSheetSlice = createSlice({
   name: 'balancesheet',
   initialState: {
+    balanceSheetFilters: {
+      business_unit_id: [],
+      filter_date: moment(),
+      filter_date_date_type: 'Today',
+      comparisonObj: {
+        comparison: 'none',
+        amount: 1,
+        comparisonDate: moment(),
+      },
+      status: 'Approved',
+    },
     balanceSheetList: [],
   },
   reducers: {
+    handleBalanceSheetFilters: (state, { payload }) => {
+      if (payload.check === 'changeValue') {
+        state.balanceSheetFilters[payload.name] = payload.value;
+      } else if (payload.check === 'DATE_FILTER') {
+        state.balanceSheetFilters.filter_date = payload.value;
+        state.balanceSheetFilters.filter_date_date_type = payload.filterType;
+      }
+    },
     handleBalanceSheetList: (state, { payload }) => {
       var arr = state.balanceSheetList?.data?.filter((item) => item?.id !== payload.id);
       state.balanceSheetList = arr === undefined ? [] : arr;
@@ -21,6 +41,6 @@ const BalanceSheetSlice = createSlice({
   },
 });
 
-export const { handleBalanceSheetList } = BalanceSheetSlice.actions;
+export const { handleBalanceSheetFilters, handleBalanceSheetList } = BalanceSheetSlice.actions;
 
 export default BalanceSheetSlice.reducer;
