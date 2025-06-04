@@ -1,45 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import PcSettingTableAction from './PcSettingTableAction';
 import DataTable from 'react-data-table-component';
 import { t } from 'i18next';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { Box } from '@mui/material';
-import { handleCredentialPatient } from 'src/features/patients/config/PatientSlice';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
+import { fPatientName } from 'src/utils/formatPatientName';
+import { handlePCUsersTable } from '../../config/TabebekPatientSettingSlice';
 
-const PCSettingTable = ({ filters, tableData, setShow }) => {
-  const dispatch = useDispatch();
-
-  const handleEdit = (row) => {
-    setShow(true);
-    dispatch(handleCredentialPatient(row));
-  };
+const InnerUsersTable = ({ selectedItem }) => {
   const tableColums = [
     {
-      name: t('Practitioner'),
+      name: t('Name'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.user_id || '-',
-      cell: (row) => {
-        return (
-          <Box className="styledLink" onClick={() => handleEdit(row)}>
-            {row.user_information?.name || '-'}
-          </Box>
-        );
-      },
+      cell: (row) => row?.name || '',
     },
     {
-      name: t('business_unit'),
+      name: t('Password'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.business_unit_information?.name || '-',
-    },
-    {
-      name: t('Created By'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.created_information?.name || '-',
+      selector: (row) => '************',
     },
     {
       name: t('Expiry Date'),
@@ -47,7 +29,65 @@ const PCSettingTable = ({ filters, tableData, setShow }) => {
       omit: false,
       selector: (row) => moment(row?.expiry_date).format('DD-MM-YYYY') || '-',
     },
+  ];
+  return (
+    <Box
+      sx={{
+        margin: '1rem',
+        border: (t) => `1px solid ${t.palette.grey[300]}`,
+        borderRadius: '10px',
+      }}
+    >
+      <DataTable
+        title=""
+        columns={tableColums}
+        data={selectedItem?.users || []}
+        pagination
+        paginationServer
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        highlightOnHover
+        pointerOnHover
+        dense
+        customStyles={customStyles}
+      />
+    </Box>
+  );
+};
 
+const PCSettingTable = ({ filters, tableData, setShow }) => {
+  const dispatch = useDispatch();
+
+  const handleEdit = (row) => {
+    setShow(true);
+    dispatch(
+      handlePCUsersTable({
+        check: 'SINGLE_DATA',
+        newObj: row,
+      })
+    );
+  };
+  const tableColums = [
+    {
+      name: t('Patient'),
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {fPatientName(row)}
+          </Box>
+        );
+      },
+    },
+    {
+      name: t('Created By'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.created_by_information?.name || '-',
+    },
     {
       name: t('action'),
       cell: (row) => <PcSettingTableAction row={row} setShow={setShow} />,
@@ -55,6 +95,9 @@ const PCSettingTable = ({ filters, tableData, setShow }) => {
       button: true,
     },
   ];
+
+  const ExpandedComponent = useCallback(({ data }) => <InnerUsersTable selectedItem={data} />, []);
+
   return (
     <>
       <DataTable
@@ -69,6 +112,8 @@ const PCSettingTable = ({ filters, tableData, setShow }) => {
         subHeaderWrap
         highlightOnHover
         pointerOnHover
+        expandableRows
+        expandableRowsComponent={ExpandedComponent}
         customStyles={customStyles}
       />
     </>

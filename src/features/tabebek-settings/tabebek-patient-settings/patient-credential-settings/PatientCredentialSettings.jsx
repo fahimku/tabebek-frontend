@@ -7,17 +7,15 @@ import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { debounceFunc } from 'src/constants/helper';
-import { useParams } from 'react-router-dom';
-import { GetCredentialPatient } from 'src/features/patients/config/PatientApi';
-import { handleCredentialPatient } from 'src/features/patients/config/PatientSlice';
 import { useForm } from 'react-hook-form';
 import AddUpdatePCSettings from './add-update-form/AddUpdatePCSettings';
 import PCSettingTable from './pc-setting-table/PCSettingTable';
+import { GetglobalPCs } from '../config/TabebekPatientSettingsApi';
+import { handlePCUsersTable } from '../config/TabebekPatientSettingSlice';
 
 const PatientCredentialSettings = () => {
   const dispatch = useDispatch();
-  const { credentialpatients } = useSelector((state) => state.PatientSlice);
-  console.log(credentialpatients);
+  const { globalPCList } = useSelector((state) => state.TabebekPatientSettingSlice);
   const { control, watch } = useForm({
     defaultValues: {
       search: '',
@@ -26,7 +24,6 @@ const PatientCredentialSettings = () => {
 
   const [show, setShow] = useState(false);
   const [data, setData] = useState([]);
-  const { id } = useParams();
   const searchRef = useRef();
   const handleSearchChange = useCallback(
     debounceFunc((newValue) => {
@@ -36,24 +33,21 @@ const PatientCredentialSettings = () => {
   );
 
   useEffect(() => {
-    if (id) {
-      const body = { patient_id: id };
-      dispatch(GetCredentialPatient(body));
-    }
-  }, [dispatch, id]);
+    dispatch(GetglobalPCs());
+  }, [dispatch, show]);
 
   useEffect(() => {
     const searchValue = watch('search')?.trim()?.toLowerCase() || '';
 
     if (searchValue) {
-      const filteredData = credentialpatients.filter((item) =>
+      const filteredData = globalPCList.filter((item) =>
         item?.user_information?.name?.toLowerCase().includes(searchValue)
       );
       setData(filteredData);
     } else {
-      setData(credentialpatients || []);
+      setData(globalPCList || []);
     }
-  }, [watch('search'), credentialpatients]);
+  }, [watch('search'), globalPCList]);
 
   const filters = (
     <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
@@ -89,7 +83,11 @@ const PatientCredentialSettings = () => {
                 startIcon={<Add />}
                 onClick={() => {
                   setShow(true);
-                  dispatch(handleCredentialPatient(null));
+                  dispatch(
+                    handlePCUsersTable({
+                      check: 'RESET',
+                    })
+                  );
                 }}
               >
                 {t('new')}

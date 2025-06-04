@@ -139,7 +139,9 @@ const AddUpdateAppt = () => {
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
 
-          var sType = newObj?.user_service_type?.find((i) => i?.id === newObj?.service_type);
+          var sType = newObj?.user_service_type?.find(
+            (i) => i?.service_type_id === newObj?.service_type_information?.id
+          );
           dispatch(
             handleApptServiceType({
               check: 'list',
@@ -475,7 +477,7 @@ const AddUpdateAppt = () => {
 
   useEffect(() => {
     if (isNotify) {
-      updateApptApi(calSlotObj?.id);
+      if (calSlotObj?.id) updateApptApi(calSlotObj?.id);
       if (isNotify) dispatch(handleNotify(false));
     }
     if (newApptFetch.current) return;

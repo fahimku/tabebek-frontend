@@ -73,7 +73,7 @@ const CancelApptModal = ({ open, close }) => {
                 if (data?.result?.data) {
                   dispatch(
                     GetApptStaffSp({
-                      allow_allow_multiple_appointments: singleApptData?.staff_id?.allow_multiple_appointments,
+                      allow_multiple_appointments: singleApptData?.staff_id?.allow_multiple_appointments,
                       date: singleApptData?.appointment_date,
                       doc_name: singleApptData?.staff_id?.name,
                       practitioner_id: singleApptData?.staff_id?.id,
