@@ -84,7 +84,7 @@ const ClinicalTreatmentForm = ({
     singleNoteId,
     singleNote,
     treatmentSelectedServicesAndPackages,
-    bodyCharts,
+    bodyCharts, activityLogs
   } = useSelector((state) => state.ClinicalSlice);
   const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
 
@@ -93,9 +93,6 @@ const ClinicalTreatmentForm = ({
   } = useSelector((state) => state.ApptFormsSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
-
-
-
 
   const {
     handleSubmit,
@@ -126,8 +123,6 @@ const ClinicalTreatmentForm = ({
   const [showEdit, setShowEdit] = useState(false);
   const [templateData, setTemplateData] = useState();
   const [view, setView] = useState(false)
-
-
 
 
   useEffect(() => {
@@ -377,6 +372,7 @@ const ClinicalTreatmentForm = ({
       patient_id: patientId,
       share_status: '',
       practitioner_status: '',
+      activity_log: activityLogs?.length ? activityLogs : "",
       templates: [templateObj] || [],
     };
 
@@ -680,6 +676,7 @@ const ClinicalTreatmentForm = ({
     //     }
     //   });
   };
+
   const handleView = (data) => {
     templateID = data?.id;
     setShow(true);
