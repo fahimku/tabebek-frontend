@@ -8,7 +8,7 @@ const BalanceSheetSlice = createSlice({
     balanceSheetFilters: {
       business_unit_id: [],
       filter_date: moment(),
-      filter_date_date_type: 'Today',
+      filter_date_date_type: 'today',
       comparisonObj: {
         comparison: 'none',
         amount: 1,

@@ -89,6 +89,12 @@ const ChartOfAccountsListDropdown = ({ displayData }) => {
           </ListItemIcon>
           <ListItemText>{t('Settings')}</ListItemText>
         </MenuItem>
+        <MenuItem onClick={() => navigate('/accounts/accounts-tags')}>
+          <ListItemIcon>
+            <ViewStreamIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{t('Tags')}</ListItemText>
+        </MenuItem>
         <MenuItem onClick={() => handleDownload()}>
           <ListItemIcon>
             <FileDownloadIcon fontSize="small" />

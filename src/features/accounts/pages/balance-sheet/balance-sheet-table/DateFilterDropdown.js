@@ -25,7 +25,7 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
     // setSelectedOption(option.label);
     setAnchorEl(null);
     var str = '';
-    if (option.label === 'Today') str = 'days';
+    if (option.label === 'Today') str = 'today';
     else if (option.label === 'End of Last Month') str = 'month';
     else if (option.label === 'End of Last Quarter') str = 'quarter';
     else if (option.label === 'End of Last Financial Year') str = 'year';
