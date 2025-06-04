@@ -22,12 +22,19 @@ import { ExpandMore } from '@mui/icons-material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import PurchaseBillLogsComponents from './PurchaseBillLogsComponents';
+import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDropdown';
+import { GetAllVendors } from '../../purchase-order/config/PurchaseOrderApi';
+import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
+import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi.js';
 
 const PurchaseBillDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
   const { purchaseOrderBillItems, purchaseOrderBill, activityLogs, viewPurchaseBill } = useSelector(
     (state) => state.PurchaseBillSlice
   );
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { allVendors } = useSelector(state => state.PurchaseOrderSlice)
+
 
   const navigate = useNavigate();
   const { id } = useParams();
@@ -35,7 +42,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   const [isDraft, setIsDraft] = useState(false);
   const { userData } = useSelector((state) => state.AuthSlice);
 
-  const { watch, setValue, control, handleSubmit } = useForm({
+  const { watch, setValue, control, handleSubmit, reset } = useForm({
     defaultValues: {
       business_unit_id: '',
       customer_name: '',
@@ -58,8 +65,26 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       account_date: '',
       comment: "",
       due_date: '',
+      term_conditions: ""
     },
   });
+
+    useEffect(() => {
+    if (watch("business_unit_id")?.id) {
+      const body = { search: '' }
+      dispatch(GetAllVendors(body));
+      dispatch(GetWarehouseWithBusinessUnit(watch("business_unit_id")?.id))   
+      dispatch(GetFilterProduct({ search: '' }))
+    }
+  }, [watch("business_unit_id")])
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearItems());
+      reset();
+      setIsDraft(false);
+    };
+}, [dispatch, reset]);
 
   useEffect(() => {
     if (id) {
@@ -84,16 +109,17 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('vat_amount', item?.vat_amount || 0);
             setValue('vendor_email', item?.vendor_information?.email);
             setValue('vendor_id', item?.vendor_information?.id);
-            setValue('vendor_name', item?.vendor_information?.name);
+            setValue('vendor_name', item?.vendor_information);
             setValue('vendor_phone', item?.vendor_information?.phone);
+            setValue('term_conditions', item?.term_conditions || '');
           }
         });
     } else if (!id) {
       setValue('business_unit_id', purchaseOrderBill?.business_unit_information);
-      setValue('vendor_name', purchaseOrderBill?.vendor_information?.name);
-      setValue('vendor_email', purchaseOrderBill?.vendor_information?.email);
-      setValue('vendor_phone', purchaseOrderBill?.vendor_information?.phone);
-      setValue('vendor_id', purchaseOrderBill?.vendor_information?.id);
+      setValue('vendor_name', purchaseOrderBill?.vendor_information);
+      setValue('vendor_email', purchaseOrderBill?.vendor_information?.email || "");
+      setValue('vendor_phone', purchaseOrderBill?.vendor_information?.phone || "");
+      setValue('vendor_id', purchaseOrderBill?.vendor_information?.id || "");
       setValue('business_unit_id', purchaseOrderBill?.business_unit_information);
       setValue('customer_name', '');
       setIsDraft(true);
@@ -103,13 +129,12 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   const handleAddUpdate = (data) => {
     const obj = {
       id: id || '',
-
-      create_date: moment(watch('create_date')).format('DD-MM-YYYY') || '',
-      create_time: watch('create_time') || '',
+      create_date: watch("create_date") ? moment(watch("create_date")).format("DD-MM-YYYY") : "",
+      create_time: watch("create_time") || "",
       account_date: watch('account_date') ? moment(watch('account_date')).format('DD-MM-YYYY') : '',
       due_date: watch('due_date') ? moment(watch('due_date')).format('DD-MM-YYYY') : '',
       business_unit_id: watch('business_unit_id')?.id,
-      vendor_id: watch('vendor_id') || 0,
+      vendor_id: watch('vendor_id') || "",
       gross_amount: watch('gross_amount') || 0,
       discount_amount: watch('discount_amount') || 0,
       net_before_vat: watch('net_before_vat') || 0,
@@ -120,11 +145,15 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       paid_amount: watch('paid_amount') || 0,
       pending_amount: watch('net_amount') || 0,
       paid_status: 'Unpaid',
-      is_po: true,
-      is_prod: false,
+      update_stock: 0,
       comment: data?.comment || "",
+      general_ledger: null,
+      stock_ledger: null,
+      term_conditions: watch("term_conditions") || "",
       ...(id && { activity_log: activityLogs ?? '' }),
       items: purchaseOrderBillItems,
+       // is_po: true,
+      // is_prod: false,
     };
     dispatch(id ? (isDraft ? UpdatePurchaseBill(obj) : ApprovePurchaseBill(obj)) : AddPurchaseBillOrder(obj))
       .unwrap()
@@ -145,12 +174,21 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         }
       });
   };
+  console.log(watch(),"watch");
 
   return (
     <>
       <Grid container spacing={2} component="form" p={2} noValidate onSubmit={handleSubmit((data) => handleAddUpdate(data))}>
         <Grid item xs={12} lg={6}>
-          <VendorDetails watch={watch} control={control} />
+          <VendorDetails 
+            watch={watch} 
+            control={control} 
+            logedinBusinessunitList={logedinBusinessunitList}
+            allVendors={allVendors}
+            isViewOnly={isViewOnly}
+            setIsDraft={setIsDraft}
+            setValue={setValue}
+          />
         </Grid>
         <Grid item xs={12} lg={6}>
           <CustomerDetails
@@ -171,6 +209,17 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
               {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
             </Button>
           )}
+        </Grid>
+        <Grid item xs={12}>
+          <TermsAndConditionsDropdown
+            readOnly={isViewOnly}
+            inputValue={watch('term_conditions')}
+            handleChange={(val) => {
+              setValue('term_conditions', val);
+              setIsDraft(true)
+              // dispatch(handleCashInvoiceStatus(true));
+            }}
+          />
         </Grid>
         <Grid item xs={12}>
           <AccordionStyle>

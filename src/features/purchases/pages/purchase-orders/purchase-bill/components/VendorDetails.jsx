@@ -4,8 +4,8 @@ import MuiAutoComplete from "src/components/form/MuiAutoComplete"
 import MuiTextField from "src/components/form/MuiTextField"
 import { HeadTitle, TitleWrapper } from "src/services/shared/sharedStyle"
 
-const VendorDetails = ({ watch,  control }) => {
-    
+const VendorDetails = ({ watch,  control, logedinBusinessunitList, allVendors, isViewOnly, setValue, setIsDraft }) => {
+
         
   return (
       <>
@@ -19,30 +19,81 @@ const VendorDetails = ({ watch,  control }) => {
                   <MuiAutoComplete
                       name="business_unit_id"
                       label={t('Business Unit')}
-                      list={[]}
-                      disabled={true}
+                      list={logedinBusinessunitList || []}
+                      disabled={isViewOnly}
                       isOptionEqualToValue={(option, value) => option?.id === value?.id}
                       getOptionLabel={(option) => option.name || ''}
                       value={watch('business_unit_id') || ''}
                       control={control}
                       isRequired={false}
+                      changehandler={(newValue) => {
+                        setValue("business_unit_id", newValue)
+                        setValue("vendor_name", "");
+                        setValue('vendor_email', "");
+                        setValue('vendor_phone', "");
+                        setValue('vendor_id', "");   
+                        setIsDraft(true);
+                        // if (id) {
+                        //     dispatch(handlePurchaseOrderActivityLogs({
+                        //     check: "addUpdate",
+                        //     id: "Businees Unit",
+                        //     newLog: newValue?.name,
+                        //     updatedBy: userData?.name,
+                        //     prevValue: updateItemData?.business_unit_information?.name
+                        //     }))
+                        // }
+                        }}
                       rules={{
                           required: false,
                       }}
                   />
               </Grid>
               <Grid item xs={12} md={6} >
-                  <MuiTextField
+                  {/* <MuiTextField
                       name="vendor_name"
                       label={t("Name")}
-                      disabled={true}
+                    //   disabled={true}
                       inputValue={watch("vendor_name") || ""}
                       isRequired={false}
                       control={control}
                       rules={{
                           required: false
                       }}
-                  />
+                  /> */}
+                  <MuiAutoComplete
+                        size="small"
+                        name="vendor_name"
+                        label={t("Vendors")}
+                        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                        // disableClearable={true}
+                        list={allVendors || []}
+                        disabled={!watch("business_unit_id")?.id || isViewOnly}
+                        value={watch("vendor_name")?.id || ""}
+                        changehandler={newValue => {
+                        setValue("vendor_name", newValue);
+                        setValue('vendor_email', newValue?.email || "");
+                        setValue('vendor_phone', newValue?.phone || "");
+                        setValue('vendor_id', newValue?.id || "");
+                        setIsDraft(true);
+                        // if (id) {
+                        //     dispatch(
+                        //     handleVendorQoutationActivityLogs({
+                        //         check: "addUpdate",
+                        //         id: "Vendors",
+                        //         newLog: newValue?.name,
+                        //         updatedBy: userData?.name,
+                        //         prevValue: updateItemData?.vendor_information?.name,
+                        //     })
+                        //     )
+                        // }
+                        }}
+                        getOptionLabel={option => option?.name || ""}
+                        isRequired={true}
+                        control={control}
+                        rules={{
+                        required: true
+                        }}
+                    />
               </Grid>
               <Grid item xs={12} md={6}>
                   <MuiTextField
