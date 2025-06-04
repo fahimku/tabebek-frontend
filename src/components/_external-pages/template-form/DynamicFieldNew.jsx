@@ -296,13 +296,12 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
       return;
     }
 
-
     const body = {
       id: templateData.id,
       name: templateData?.template_information?.name || templateData?.name,
       comment: "",
       diagnosis,
-      activity_log: "",
+      activity_log: activityLogs?.length ? activityLogs : "",
       content: {
         sections: sectionContent,
       },
@@ -328,8 +327,6 @@ function DynamicFieldNew({ templateData, content, editTemplate, newTemplate, onA
         },
       }
     };
-
-
 
     if (editTemplate) {
       if (templateData?.share_status === "Draft") {

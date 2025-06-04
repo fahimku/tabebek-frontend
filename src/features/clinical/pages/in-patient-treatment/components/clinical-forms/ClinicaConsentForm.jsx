@@ -84,7 +84,7 @@ const ClinicaConsentForm = ({
     singleNoteId,
     singleNote,
     treatmentSelectedServicesAndPackages,
-    bodyCharts,
+    bodyCharts, activityLogs
   } = useSelector((state) => state.ClinicalSlice);
   const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
 
@@ -369,6 +369,7 @@ const ClinicaConsentForm = ({
       patient_id: patientId,
       share_status: '',
       practitioner_status: '',
+      activity_log: activityLogs?.length ? activityLogs : "",
       templates: [templateObj] || [],
     };
 

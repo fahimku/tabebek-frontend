@@ -67,6 +67,7 @@ const TemplateSettings = ({ data }) => {
       box_border_color: treatmentNoteObj?.box_border_color || false,
       user_ids: treatmentNoteObj?.user_ids?.map((u) => u.id) || [],
       signature_user_ids: treatmentNoteObj?.signature_user_ids?.map((u) => u.id) || [],
+      required_patient_file: treatmentNoteObj?.required_patient_file || false
     },
   });
   const defaultUserIDWatch = watch('user_stamp_print');

@@ -43,7 +43,14 @@ const Logs = ({ setIsDraft, disabledStatus }) => {
                       <TimelineConnector />
                     </TimelineSeparator>
                     <Box>
-                      {activityLogJson && activityLogJson?.length > 0 ? (
+                      <TimelineContent>
+                          <b>{item?.message || "N/A"} </b>
+                          by <b>{item?.user_information?.name || "N/A"} </b>
+                          at
+                          <b> {logDate} </b>
+                          <b> {logTime} </b>
+                        </TimelineContent>
+                      {/* {activityLogJson && activityLogJson?.length > 0 ? (
                         activityLogJson?.map((ai) => {
                           var userName = item?.user_information?.name || "' '";
                           var type = ai?.id || "' '";
@@ -74,7 +81,7 @@ const Logs = ({ setIsDraft, disabledStatus }) => {
                           <b> {logDate} </b>
                           <b> {logTime} </b>
                         </TimelineContent>
-                      )}
+                      )} */}
                     </Box>
                   </TimelineItem>
                 </>
