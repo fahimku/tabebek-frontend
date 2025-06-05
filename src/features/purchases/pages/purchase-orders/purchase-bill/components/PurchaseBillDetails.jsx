@@ -58,6 +58,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       create_date: getToday(),
       create_time: currentTime(),
       gross_amount: 0,
+      quantity: 0,
       discount_amount: 0,
       net_before_vat: 0,
       total_vat: 0,
@@ -101,8 +102,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            const item = data?.data;
-            
+            const item = data?.data;      
             setValue('account_date', item?.account_date || '');
             setValue('advance_amount', item?.advance_amount || 0);
             setValue('business_unit_id', item?.business_unit_information || {});
@@ -112,6 +112,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('discount_amount', item?.discount_amount || 0);
             setValue('due_date', item?.due_date || '');
             setValue('gross_amount', item?.gross_amount || 0);
+            setValue('quantity', item?.update_stock || 0);
             setValue('net_amount', item?.net_amount || 0);
             setValue('net_before_vat', item?.net_before_vat || 0);
             setValue('paid_amount', item?.paid_amount || 0);
@@ -139,7 +140,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             // setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
             setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
-            setValue(`items[${index}].quantity`, item?.quantity || 0);
+            setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
             setValue(`items[${index}].gross_amount`, item?.gross_amount);
             setValue(`items[${index}].discount`, item?.discount);
             setValue(`items[${index}].discount_amount`, item?.discount_amount);
@@ -350,7 +351,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       paid_amount: watch('paid_amount') || 0,
       pending_amount: watch('net_amount') || 0,
       paid_status: 'Unpaid',
-      update_stock: 0,
+      update_stock: watch('quantity') || 0,
       comment: data?.comment || "",
       general_ledger: null,
       stock_ledger: null,
