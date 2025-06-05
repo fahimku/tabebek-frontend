@@ -5,14 +5,57 @@ import PurchaseBillDetails from "./PurchaseBillDetails";
 import { boxWrapper, HeadTitle, tabBox, TitleWrapper } from "src/services/shared/sharedStyle";
 import GoBack from "src/components/ui/GoBack";
 import { t } from "i18next";
-import { handleStatus } from "src/features/billing-new/service-orders/service-order-table";
+// import { handleStatus } from "src/features/billing-new/service-orders/service-order-table";
 import { TabPanel } from "src/components/ui/TabPanel";
 import { useSelector } from "react-redux";
 import PurchaseBillStatus from "./PurchaseBillStatus";
 import { MoreVert } from "@mui/icons-material";
 import DropDown from "src/components/ui/DropDown";
 import PurchaseBillCloseHoldcancellModal from "./PurchaseBillCloseHoldcancel";
+import MuiChip from 'src/components/form/MuiChip';
 
+export const handleStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed' || status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    color = '#9c4621';
+    bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Reviewed') {
+    color = 'rgb(243 206 25)';
+    bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Not Required') {
+    color = '';
+    bgColor = '';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <>
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={t(status)} />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 const AddUpdatePurchaseBill = ({isViewOnly}) => {
     const { id } = useParams();
 
@@ -52,7 +95,7 @@ const AddUpdatePurchaseBill = ({isViewOnly}) => {
                   <HeadTitle>
                       <GoBack to="/buying/purchase-bill" />
                       {id ? t("Update Purchase Bill") : t("Add Purchase Bill")}
-                      <Box sx={{ml:1}} > {handleStatus(id ? viewPurchaseBill?.status : "New")} </Box>
+                      <Box sx={{ml:1}} > {handleStatus(id ? viewPurchaseBill?.status : "New")} </Box> 
                   </HeadTitle>
               </TitleWrapper>
             {viewPurchaseBill?.status !== "Draft" && viewPurchaseBill?.status !== "Cancelled" && id && <PurchaseBillStatus row={viewPurchaseBill} />}
