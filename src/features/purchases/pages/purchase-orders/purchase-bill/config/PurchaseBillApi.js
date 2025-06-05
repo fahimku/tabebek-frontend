@@ -1,9 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import apiInstance from "src/config/AxiosInstance";
 
-export const GetPurchaseBillFromPurchaseOrder = createAsyncThunk(
-  'purchaseBill/GetPurchaseBillFromPurchaseOrder',
-  async (id) => {
+export const GetPurchaseBillFromPurchaseOrder = createAsyncThunk('purchaseBill/GetPurchaseBillFromPurchaseOrder', async (id) => {
     let result = await apiInstance
       .get(`create-po-inv/${id}`)
       .then((response) => {
@@ -88,3 +86,16 @@ export const DeletePurchaseBill = createAsyncThunk('purchaseBill/DeletePurchaseB
     });
   return result;
 });
+
+export const GetItemPurchaseBillOrder = createAsyncThunk('purchaseBill/GetItemPurchaseBillOrder',async (body) => {
+    let result = await apiInstance
+      .post('search-bill-purchase-order', body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
