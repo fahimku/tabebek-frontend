@@ -11,6 +11,29 @@ import { handleStatus } from 'src/features/billing-new/service-orders/service-or
 import TableAction from './TableAction';
 import { t } from 'i18next';
 import moment from 'moment';
+import MuiChip from 'src/components/form/MuiChip';
+
+export const handlePurchaseOrderStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+  return (
+      <>
+        {status ? (
+          <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
+        ) : (
+          ''
+        )}
+      </>
+    );
+}
+
 
 const PurchaseBillDataTable = ({ tableData, totalRows, loading, handlePageChange, handlePerRowsChange, fetchList, body }) => {
     const navigate = useNavigate();
@@ -42,12 +65,12 @@ const PurchaseBillDataTable = ({ tableData, totalRows, loading, handlePageChange
             name: "Paid Status",
             name: t('Paid Status'),
             sortable: false,
-            selector: (row) => handleStatus(row?.paid_status) || '-',
+            selector: (row) => handlePurchaseOrderStatus(row?.paid_status) || '-',
         },
         {
             name: t('status'),
             sortable: false,
-            selector: (row) => handleStatus(row?.status) || '-',
+            selector: (row) => handlePurchaseOrderStatus(row?.status) || '-',
         },
 
         {

@@ -1,7 +1,8 @@
+import { useEffect, useState, useRef } from 'react';
 import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import CustomerDetails from './CustomerDetails';
 import VendorDetails from './VendorDetails';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { currentTime, getToday } from 'src/constants/helper';
 import PurchaseBillOrderItemsTable from './PurchaseBillOrderItemsTable';
 import { useSelector } from 'react-redux';
@@ -16,9 +17,8 @@ import {
   ViewPurchaseBill,
 } from '../config/PurchaseBillApi';
 import { clearItems, handlePurchaseBillActivityLogs } from '../config/PurchaseBillSlice';
-import { useEffect, useState } from 'react';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
-import { ExpandMore } from '@mui/icons-material';
+import { ExpandMore, Add } from '@mui/icons-material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import PurchaseBillLogsComponents from './PurchaseBillLogsComponents';
@@ -26,21 +26,25 @@ import TermsAndConditionsDropdown from 'src/components/ui/TermsAndConditionsDrop
 import { GetAllVendors } from '../../purchase-order/config/PurchaseOrderApi';
 import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
 import { GetFilterProduct } from 'src/features/Inventory/pages/services/stock-entry/config/StockApi.js';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { toast } from 'react-toastify';
+import AddProductPurchaseOrderModal from './AddProductPurchaseOrderModal';
+import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 
 const PurchaseBillDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
-  const { purchaseOrderBillItems, purchaseOrderBill, activityLogs, viewPurchaseBill } = useSelector(
-    (state) => state.PurchaseBillSlice
-  );
-  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
-  const { allVendors } = useSelector(state => state.PurchaseOrderSlice)
-
-
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const [isDraft, setIsDraft] = useState(false);
+  const { purchaseOrderBillItems, purchaseOrderBill, activityLogs, viewPurchaseBill } = useSelector((state) => state.PurchaseBillSlice);
+  const { logedinBusinessunitList, } = useSelector((state) => state.HeaderSlice);
+  const { allVendors } = useSelector(state => state.PurchaseOrderSlice)
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
+  const { productList } = useSelector((state) => state.StockSlice);
+
+  const [isDraft, setIsDraft] = useState(false);
+  const [openNewItemModal, setOpenNewItemModal] = useState(false);
 
   const { watch, setValue, control, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -54,6 +58,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       create_date: getToday(),
       create_time: currentTime(),
       gross_amount: 0,
+      quantity: 0,
       discount_amount: 0,
       net_before_vat: 0,
       total_vat: 0,
@@ -69,7 +74,12 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
     },
   });
 
-    useEffect(() => {
+  const { fields, append, remove } = useFieldArray({
+      control,
+      name: 'items',
+  });
+
+  useEffect(() => {
     if (watch("business_unit_id")?.id) {
       const body = { search: '' }
       dispatch(GetAllVendors(body));
@@ -84,7 +94,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       reset();
       setIsDraft(false);
     };
-}, [dispatch, reset]);
+  }, [dispatch, reset]);
 
   useEffect(() => {
     if (id) {
@@ -92,7 +102,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            const item = data?.data;
+            const item = data?.data;      
             setValue('account_date', item?.account_date || '');
             setValue('advance_amount', item?.advance_amount || 0);
             setValue('business_unit_id', item?.business_unit_information || {});
@@ -102,6 +112,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('discount_amount', item?.discount_amount || 0);
             setValue('due_date', item?.due_date || '');
             setValue('gross_amount', item?.gross_amount || 0);
+            setValue('quantity', item?.update_stock || 0);
             setValue('net_amount', item?.net_amount || 0);
             setValue('net_before_vat', item?.net_before_vat || 0);
             setValue('paid_amount', item?.paid_amount || 0);
@@ -112,6 +123,63 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('vendor_name', item?.vendor_information);
             setValue('vendor_phone', item?.vendor_information?.phone);
             setValue('term_conditions', item?.term_conditions || '');
+            data?.data?.items.map((item, index) => {
+            const matchedProduct = productList.find(p => p.id === item?.product_id);
+            const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
+
+            setValue(`items[${index}].id`, item?.id)
+            setValue(`items[${index}].item_id`, item?.id)
+            setValue(`items[${index}].product_id`, item?.product_id);
+            setValue(`items[${index}].product_name`, item?.product_name);
+            setValue(`items[${index}].product_code`, item?.product_code);
+            setValue(`items[${index}].code`, data?.data?.code);
+            setValue(`items[${index}].po_id`, data?.data?.po_id || null);
+            setValue(`items[${index}].po_item_id`, data?.data?.po_item_id || null);
+            // setValue(`items[${index}].reference_code`, data?.data?.code);
+            // setValue(`items[${index}].reference_id`, item?.reference_id);
+            // setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
+            setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
+            setValue(`items[${index}].price`, item?.price);
+            setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
+            setValue(`items[${index}].gross_amount`, item?.gross_amount);
+            setValue(`items[${index}].discount`, item?.discount);
+            setValue(`items[${index}].discount_amount`, item?.discount_amount);
+            setValue(`items[${index}].vat`, item?.vat);
+            setValue(`items[${index}].discount_type`, item?.discount_type);
+            setValue(`items[${index}].net_before_vat`, item?.net_before_vat);
+            setValue(`items[${index}].vat_amount`, item?.vat_amount);
+            setValue(`items[${index}].tax_id`, item?.tax_id);
+            setValue(`items[${index}].net_amount`, item?.net_amount);
+            setValue(`items[${index}].cost_center_id`, item?.cost_center_id);
+
+            setValue(`items[${index}].target_warehouse_id`, matchedWarehouse);
+            setValue(`items[${index}].unit_of_measure_id`, matchedProduct?.unit_types
+          ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+          : "",);
+            setValue(`items[${index}].item_code`, matchedProduct);
+
+          
+
+            // setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information);
+            // setValue(`items[${index}].material_request_id`, item?.material_request_id || "");
+            // setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id || "")
+            // const matchedUOM = item?.unit_types.find(
+            //     (unit) => unit?.unit_type_id === item?.unit_of_measure_id
+            //   );
+            //   setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
+            //   setValue(`items[${index}].item_code`, 
+            //     {
+            //       buying_price: item?.buying_price || "",
+            //       id: item?.product_code || "",
+            //       product_code: item?.product_code || "",
+            //       product_id: item?.product_id || "",
+            //       product_name: item?.product_name || "",
+            //       unit_type: item?.unit_type || "",
+            //       unit_type_id: item?.unit_type_id || "",
+            //       unit_types : item?.unit_types || [],
+            //     }
+            //   );
+            })
           }
         });
     } else if (!id) {
@@ -126,7 +194,145 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
     }
   }, []);
 
+  const appendedItemIds = useRef(new Set());
+
+  useEffect(() => {
+    if (!id &&
+      wareHouseBusinessUnit.length > 0 &&
+      productList.length > 0 &&
+      purchaseOrderBillItems.length > 0
+    ) {
+      purchaseOrderBillItems.forEach((item) => {
+        const itemId = item?.id || item?.product_id;
+        if (appendedItemIds.current.has(itemId)) return; // Already appended, skip
+
+        const matchedProduct = productList.find(p => p.id === item?.product_id);
+        const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
+        const vat = matchedProduct?.tax_information?.precentage || 0;
+        const tax_id = matchedProduct?.tax_information?.id || "";
+
+        const price = item?.price || 0;
+        const quantity = item?.stock_quantity || 0;
+        const gross_amount = getGrossAmount(quantity, price);
+
+        const discount = item?.discount || 0;
+        const discount_amount = item?.discount_amount || 0;
+        const discount_type = item?.discount_type || '%';
+
+        const net_before_vat =
+          discount_type === '%'
+            ? discount === 0 || discount_amount === 0
+              ? gross_amount
+              : getFixedAmount(gross_amount - (gross_amount * discount) / 100)
+            : getFixedAmount(gross_amount - discount_amount);
+
+        const vat_amount = getFixedAmount((net_before_vat * vat) / 100);
+        const net_amount = getFixedAmount(net_before_vat + vat_amount);
+
+        append({
+          id: itemId,
+          item_id: item?.id || "",
+          product_id: item?.product_id || "",
+          product_name: item?.product_name || "",
+          product_code: item?.product_code || "",
+          po_id: item?.po_id || null,
+          po_item_id: item?.po_item_id || null,
+          reference_section: item?.po_id ? "Purchase Order" : "Product",
+          price,
+          quantity,
+          gross_amount,
+          discount,
+          discount_amount,
+          vat,
+          discount_type,
+          vat_amount,
+          tax_id,
+          net_amount,
+          cost_center_id: '',
+          net_before_vat,
+          target_warehouse_id: matchedWarehouse,
+          unit_of_measure_id: matchedProduct?.unit_types
+            ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+            : "",
+          item_code: matchedProduct,
+          isNew: true,
+        });
+
+        appendedItemIds.current.add(itemId); // Mark as added
+      });
+    }
+  }, [purchaseOrderBillItems, wareHouseBusinessUnit, productList]);
+
   const handleAddUpdate = (data) => {
+
+     const items = watch('items') || [];
+
+    if (items.length === 0) {
+      toast.warning("Please, add some item first");
+      return;
+    }
+
+    const checkForErrors = () => {
+      // Validate inner table fields
+      const items = watch('items'); // Get the items array from the form
+      for (let i = 0; i < items.length; i++) {
+        const { quantity, unit_of_measure_id, item_code ,target_warehouse_id, price } = items[i];
+        const missingField =
+        !target_warehouse_id ? 'Target Warehouse' :
+          !item_code ? 'Item Code' :
+            !unit_of_measure_id ? 'Unit of Measure' :
+              !quantity ? 'Quantity' :
+                !price ? 'Price' :
+                  null;
+  
+        if (missingField) {
+          toast.warn(`Item ${i + 1}: ${missingField} is required.`);
+          return true;
+        }
+      }
+  
+      return false;
+    };
+    
+    // Check for errors and return if any are found
+    if (checkForErrors()) {
+      return;
+    }
+
+    const formattedItems = items.map((item) => {
+      const uom = item.unit_of_measure_id;
+      return {
+        id: id && !item.isNew ? item?.id : "",
+        product_id: item?.product_id || item?.item_code?.product_id || "",
+        po_id: item?.po_id || "",
+        po_item_id: item?.po_item_id || "",
+        product_code: item?.product_code || "",
+        name : item?.product_name || "",
+        other_name: "",
+        // reference_id: item?.reference_id || "",
+        // material_request_id: item?.material_request_id,
+        // material_request_item_id: item?.material_request_item_id,
+        // reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
+        // reference_section: item?.reference_section || "Product",
+        unit_of_measure_id: uom?.unit_type_id || "",
+        target_warehouse_id: item?.target_warehouse_id?.id || "",
+        price: Number(item?.price || 0),
+        stock_quantity: Number(item?.quantity || 0),
+        conversion: Number(uom?.number || 1),
+        quantity: Number(item?.quantity || 0) * Number(uom?.number || 1),
+        gross_amount: Number(item?.gross_amount || 0),
+        discount: Number(item?.discount || 0),
+        discount_amount: Number(item?.discount_amount || 0),
+        discount_type: item?.discount_type || "%",
+        net_before_vat: Number(item?.net_before_vat || 0),
+        vat: Number(item?.vat || 0),
+        vat_amount: Number(item?.vat_amount || 0),
+        tax_id: item?.tax_id || "",
+        net_amount: Number(item?.net_amount || 0),
+        cost_center_id: item?.cost_center_id || "",
+      };
+    });
+
     const obj = {
       id: id || '',
       create_date: watch("create_date") ? moment(watch("create_date")).format("DD-MM-YYYY") : "",
@@ -145,37 +351,82 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       paid_amount: watch('paid_amount') || 0,
       pending_amount: watch('net_amount') || 0,
       paid_status: 'Unpaid',
-      update_stock: 0,
+      update_stock: watch('quantity') || 0,
       comment: data?.comment || "",
       general_ledger: null,
       stock_ledger: null,
       term_conditions: watch("term_conditions") || "",
       ...(id && { activity_log: activityLogs ?? '' }),
-      items: purchaseOrderBillItems,
+      items: formattedItems,
        // is_po: true,
       // is_prod: false,
     };
-    dispatch(id ? (isDraft ? UpdatePurchaseBill(obj) : ApprovePurchaseBill(obj)) : AddPurchaseBillOrder(obj))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(clearItems());
-          if (isDraft) {
-            navigate(`/buying/purchase-bill/${data?.id}`);
-            dispatch(ViewPurchaseBill(data?.id)).unwrap().then(({ data }) => {
-              if (data?.success) {
-                setIsDraft(false)
-              }
-            })
-          } else {
-            navigate(`/buying/purchase-view-bill/${data?.id}`);
-            dispatch(ViewPurchaseBill(data?.id))
-          }
-        }
-      });
-  };
-  console.log(watch(),"watch");
 
+    dispatch(id ? (isDraft ? UpdatePurchaseBill(obj) : ApprovePurchaseBill(obj)) : AddPurchaseBillOrder(obj))
+    .unwrap()
+    .then(({ data }) => {
+      if (data?.success) {
+        dispatch(clearItems());
+        if (isDraft) {
+          navigate(`/buying/purchase-bill/${data?.id}`);
+          setValue('comment', "");
+          setIsDraft(false)
+          // dispatch(ViewPurchaseBill(data?.id)).unwrap().then(({ data }) => {
+          //   if (data?.success) {
+          //     setIsDraft(false)
+          //   }
+          // })
+        } else {
+          setValue('comment', "");
+          appendedItemIds.current = new Set();
+          navigate(`/buying/purchase-view-bill/${data?.id}`);
+          dispatch(ViewPurchaseBill(data?.id))
+        }
+      }
+    });
+  };
+
+  const handleAddNewItem = () => {
+    if (!watch("business_unit_id")) {
+      toast.warning("Please , select a Business unit first")
+    } else if (!watch("vendor_id")) {
+      toast.warning("Please , select the vendor first ")
+    } else {
+      setOpenNewItemModal(true)
+    }
+  }
+
+  const handleAddRow = () => {
+     setIsDraft(true)
+     append({
+      id: Date.now(),
+      product_id: "",
+      // reference_id: '',
+      // reference_item_id: '',
+      product_name: "",
+      product_code: "",
+      reference_section: 'Product',
+      unit_of_measure_id: "",
+      target_warehouse_id: '',
+      price: "",
+      quantity: 1,
+      gross_amount: "",
+      discount: 0,
+      discount_amount: 0,
+      vat:  0,
+      discount_type: '%',
+      net_before_vat: "",
+      vat_amount: "",
+      tax_id: "",
+      net_amount: "",
+      cost_center_id: '',
+      isNew: true,
+    });
+  };
+
+  console.log(watch(),"watch");
+  console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  
   return (
     <>
       <Grid container spacing={2} component="form" p={2} noValidate onSubmit={handleSubmit((data) => handleAddUpdate(data))}>
@@ -200,9 +451,54 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           />
         </Grid>
         <Grid item xs={12}>
-          <PurchaseBillOrderItemsTable isViewOnly={isViewOnly} setIsDraft={setIsDraft} />
+          <PurchaseBillOrderItemsTable 
+            isViewOnly={isViewOnly} 
+            setIsDraft={setIsDraft} 
+            wareHouseBusinessUnit={wareHouseBusinessUnit || []}
+            control={control}
+            productList={productList}
+            tableData={watch('items') || []}
+            remove={remove}
+            setValue={setValue}
+            watch={watch} 
+          />
+           {!isViewOnly && 
+          <Box sx={{ mt: 2, ml: -1 }} >
+            <MuiSubmitBtn
+                disabled={!watch("business_unit_id")}
+                text="Row"
+                variant="text"
+                type="button"
+                width="7rem"
+                marginLeft={0}
+                height="2.3rem"
+                startIcon={<Add />}
+                onClick={handleAddRow}
+              />
+
+              <MuiSubmitBtn
+                text="Item"
+                variant="text"
+                type="button"
+                width="7rem"
+                marginLeft={0}
+                height="2.3rem"
+                startIcon={<Add />}
+                onClick={handleAddNewItem}
+              />
+            
+          </Box>
+          }
         </Grid>
-        <CalculationPurchaseBillItems setValue={setValue} control={control} />
+        <CalculationPurchaseBillItems watch={watch} setValue={setValue} tableData={watch('items') || []} isViewOnly={isViewOnly} />
+        <AddProductPurchaseOrderModal 
+          open={openNewItemModal} 
+          setOpenNewItemModal={setOpenNewItemModal} 
+          title="Add New Item" 
+          watch={watch} 
+          setIsDraft={setIsDraft} 
+        />
+
         <Grid item xs={12} textAlign="right">
           {!isViewOnly && (
             <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">

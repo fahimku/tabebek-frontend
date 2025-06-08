@@ -58,7 +58,7 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
 
     // }
 
-     useEffect(() => {
+    useEffect(() => {
         const totals = calculateTotals(watch("items"));        
         setValue("discount_amount", totals.discount_amount);
         setValue("net_amount", totals.net_amount);

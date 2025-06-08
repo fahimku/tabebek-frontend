@@ -10,6 +10,7 @@ const PurchaseBillSlice = createSlice({
     allPurchaseBill: [],
     viewPurchaseBill: [],
     activityLogs: [],
+    purchaseBillOrderItemList:[],
     filtersPurchaseBill: {
       business_unit_id: '',
       paid_status: '',
@@ -93,32 +94,33 @@ const PurchaseBillSlice = createSlice({
         const billData = payload?.data?.data || {};
         const items = payload?.data?.data?.items || [];
         state.purchaseOrderBill = billData;
-        state.purchaseOrderBillItems = items.map((item) => ({
-          id: '',
-          product_id: item?.product_id || 0,
-          reference_id: item?.purchase_order_id || '',
-          reference_item_id: item?.id || '',
-          product_code: item?.product_information?.product_code || '',
-          reference_section: 'Purchase Order',
-          code: item?.code,
-          name: item?.product_information?.product_name || '',
-          other_name: item?.product_information?.other_name || '',
-          unit_of_measure_id: item?.unit_of_measure_id || "",
-          target_warehouse_id: item?.target_warehouse_id || '',
-          remaining_inv_qty: item?.remaining_inv_qty || 0,
-          price: item?.price || 0,
-          quantity: item?.quantity || 0,
-          gross_amount: item?.gross_amount || 0,
-          discount: item?.discount || 0,
-          discount_amount: item?.discount_amount || 0,
-          discount_type: item?.discount_type || '%',
-          net_before_vat: item?.net_before_vat || 0,
-          vat: item?.vat || 0,
-          vat_amount: item?.vat_amount || 0,
-          tax_id: item?.tax_id || '',
-          net_amount: item?.net_amount || 0,
-          cost_center_id: '',
-        }));
+        state.purchaseOrderBillItems = items;
+        // state.purchaseOrderBillItems = items.map((item) => ({
+        //   id: '',
+        //   product_id: item?.product_id || 0,
+        //   reference_id: item?.purchase_order_id || '',
+        //   reference_item_id: item?.id || '',
+        //   product_code: item?.product_information?.product_code || '',
+        //   reference_section: 'Purchase Order',
+        //   code: item?.code,
+        //   name: item?.product_information?.product_name || '',
+        //   other_name: item?.product_information?.other_name || '',
+        //   unit_of_measure_id: item?.unit_of_measure_id || "",
+        //   target_warehouse_id: item?.target_warehouse_id || '',
+        //   remaining_inv_qty: item?.remaining_inv_qty || 0,
+        //   price: item?.price || 0,
+        //   quantity: item?.quantity || 0,
+        //   gross_amount: item?.gross_amount || 0,
+        //   discount: item?.discount || 0,
+        //   discount_amount: item?.discount_amount || 0,
+        //   discount_type: item?.discount_type || '%',
+        //   net_before_vat: item?.net_before_vat || 0,
+        //   vat: item?.vat || 0,
+        //   vat_amount: item?.vat_amount || 0,
+        //   tax_id: item?.tax_id || '',
+        //   net_amount: item?.net_amount || 0,
+        //   cost_center_id: '',
+        // }));
       }
     },
     ['purchaseBill/AddPurchaseBillOrder/fulfilled']: (state, { payload: { status, data } }) => {
@@ -171,6 +173,11 @@ const PurchaseBillSlice = createSlice({
     ['purchaseBill/ApprovePurchaseBill/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['purchaseBill/GetItemPurchaseBillOrder/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.purchaseBillOrderItemList = data;
       }
     },
   },

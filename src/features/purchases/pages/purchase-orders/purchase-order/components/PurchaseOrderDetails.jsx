@@ -460,7 +460,7 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
     const formattedItems = items.map((item) => {
       const uom = item.unit_of_measure_id;
       return {
-        id: id && !item.isNew ? item?.id : "",
+        id: id ? item?.id : "",
         product_id: item?.product_id || item?.item_code?.product_id || "",
         reference_id: item?.reference_id || "",
         material_request_id: item?.material_request_id,
