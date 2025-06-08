@@ -26,6 +26,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
       tag: 'Balance Sheet',
     },
   });
+  console.log({ item });
 
   useEffect(() => {
     setValue('category_eng', '');
@@ -45,6 +46,8 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
       //       setValue('parent_category_id', item?.parent_category_information || categoryList[0]);
       //     }
       //   });
+    } else {
+      setValue('tag', item?.tag);
     }
   }, []);
 
@@ -179,6 +182,7 @@ const AddUpdateAccountCategory = ({ open, close, item, mode }) => {
               name="tag"
               label={t('Tag')}
               isRequired={true}
+              disabled={mode === 'Child' || item?.parent_category_id}
               disableClearable={true}
               isOptionEqualToValue={(option, value) => option === value}
               list={['Balance Sheet', 'Profit and Loss']}

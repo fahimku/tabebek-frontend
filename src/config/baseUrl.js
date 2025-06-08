@@ -14,7 +14,7 @@ const dynamicEnvs = {
     portal: 'https://myopanel.tabebek.com/public/webptPortal/',
   },
   'aoc.tabebek.com': {
-    api: 'https://aocpanel.tabebek.com/public',
+    api: 'https://aocpanel.tabebek.info/public',
     portal: 'https://aocpanel.tabebek.com/public/webptPortal/',
   },
   'bhcfms.tabebek.com': {
@@ -50,9 +50,10 @@ const dynamicEnvs = {
     portal: 'https://demopanel.tabebek.info/webptPortal/',
   },
 };
+// https://aocpanel.tabebek.info/public/apiV1/
 
-const currentHost = 'demo.tabebek.info';
-// const currentHost = window.location.hostname;
+// const currentHost = 'aoc.tabebek.com';
+const currentHost = window.location.hostname;
 
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info/apiV1/',
