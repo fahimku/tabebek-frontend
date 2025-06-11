@@ -70,7 +70,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       account_date: '',
       comment: "",
       due_date: '',
-      term_conditions: ""
+      term_conditions: "",
+      update_stock: false
     },
   });
 
@@ -112,7 +113,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('discount_amount', item?.discount_amount || 0);
             setValue('due_date', item?.due_date || '');
             setValue('gross_amount', item?.gross_amount || 0);
-            setValue('quantity', item?.update_stock || 0);
+            setValue('quantity', item?.quantity || 0);
+            setValue('update_stock', item?.update_stock || false);
             setValue('net_amount', item?.net_amount || 0);
             setValue('net_before_vat', item?.net_before_vat || 0);
             setValue('paid_amount', item?.paid_amount || 0);
@@ -135,9 +137,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].code`, data?.data?.code);
             setValue(`items[${index}].po_id`, data?.data?.po_id || null);
             setValue(`items[${index}].po_item_id`, data?.data?.po_item_id || null);
-            // setValue(`items[${index}].reference_code`, data?.data?.code);
-            // setValue(`items[${index}].reference_id`, item?.reference_id);
-            // setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
             setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
@@ -151,7 +150,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].tax_id`, item?.tax_id);
             setValue(`items[${index}].net_amount`, item?.net_amount);
             setValue(`items[${index}].cost_center_id`, item?.cost_center_id);
-
             setValue(`items[${index}].target_warehouse_id`, matchedWarehouse || item?.target_warehouse_information || "");
             // setValue(`items[${index}].unit_of_measure_id`, matchedProduct?.unit_types
             // ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
@@ -165,7 +163,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].item_code`, item?.product_information || "");
 
           
-
             // setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information);
             // setValue(`items[${index}].material_request_id`, item?.material_request_id || "");
             // setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id || "")
@@ -358,7 +355,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       paid_amount: watch('paid_amount') || 0,
       pending_amount: watch('net_amount') || 0,
       paid_status: 'Unpaid',
-      update_stock: watch('quantity') || 0,
+      update_stock: watch('update_stock') || "",
       comment: data?.comment || "",
       general_ledger: null,
       stock_ledger: null,
