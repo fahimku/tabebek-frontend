@@ -152,11 +152,17 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].net_amount`, item?.net_amount);
             setValue(`items[${index}].cost_center_id`, item?.cost_center_id);
 
-            setValue(`items[${index}].target_warehouse_id`, matchedWarehouse);
-            setValue(`items[${index}].unit_of_measure_id`, matchedProduct?.unit_types
-          ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
-          : "",);
-            setValue(`items[${index}].item_code`, matchedProduct);
+            setValue(`items[${index}].target_warehouse_id`, matchedWarehouse || item?.target_warehouse_information || "");
+            // setValue(`items[${index}].unit_of_measure_id`, matchedProduct?.unit_types
+            // ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+            // : item?.unit_of_measure_infromation || "");
+
+            setValue(`items[${index}].unit_of_measure_id`, item?.product_information?.unit_types
+            ? item?.product_information?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+            : "");
+
+            // setValue(`items[${index}].item_code`, matchedProduct || item?.product_information || "");
+            setValue(`items[${index}].item_code`, item?.product_information || "");
 
           
 
@@ -197,7 +203,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   const appendedItemIds = useRef(new Set());
 
   useEffect(() => {
-    if (!id &&
+    // if (!id &&
+    if (
       wareHouseBusinessUnit.length > 0 &&
       productList.length > 0 &&
       purchaseOrderBillItems.length > 0
