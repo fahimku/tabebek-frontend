@@ -6,30 +6,29 @@ import { Box, Grid } from '@mui/material';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { GetBalanceSheetData } from './config/BalanceSheetApi';
+import { GetprofitLossData } from './config/ProfitLossApi';
 // import AccountCategoryListDropdown from './components/AccountCategoryListDropdown';
-import BalanceSheetTable from './balance-sheet-table/BalanceSheetTable';
-import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFilters';
-import moment from 'moment';
+import ProfitLossTable from './profit-loss-sheet-table/ProfitLossTable';
+import ProfitLossTableFilters from './profit-loss-sheet-table/ProfitLossTableFilters';
 import { getComparisonPeriods } from './balance-sheet-table/utils';
 
 const ProfitAndLossMain = () => {
   const fetchRef = useRef();
   const dispatch = useDispatch();
-  const { balanceSheetList, balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
+  const { profitLossList, profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
-  console.log('balanceSheetFilters', balanceSheetFilters);
+  // console.log('profitLossFilters', profitLossFilters);
 
   const fetchList = () => {
     const dates = getComparisonPeriods(
-      balanceSheetFilters?.filter_date_date_type,
-      balanceSheetFilters?.comparisonObj?.comparison,
-      balanceSheetFilters?.comparisonObj?.amount
+      profitLossFilters?.filter_date_date_type,
+      profitLossFilters?.comparisonObj?.comparison,
+      profitLossFilters?.comparisonObj?.amount
     );
-    var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
+    var bArr = profitLossFilters?.business_unit_id?.map((item) => {
       return item?.id;
     });
     const body = {
@@ -44,7 +43,7 @@ const ProfitAndLossMain = () => {
       // ]
       status: 'Approved',
     };
-    dispatch(GetBalanceSheetData(body));
+    dispatch(GetprofitLossData(body));
   };
 
   useEffect(() => {
@@ -75,10 +74,10 @@ const ProfitAndLossMain = () => {
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop>
           <Grid item xs={12}>
-            <BalanceSheetTableFilters fetchList={fetchList} />
+            <ProfitLossTableFilters fetchList={fetchList} />
           </Grid>
           <Grid item xs={12}>
-            <BalanceSheetTable tableData={balanceSheetList} />
+            <ProfitLossTable tableData={profitLossList} />
           </Grid>
         </Grid>
       </Box>

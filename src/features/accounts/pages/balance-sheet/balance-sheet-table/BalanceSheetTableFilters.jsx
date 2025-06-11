@@ -86,7 +86,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             options={reportBUList || []}
             disableCloseOnSelect
-            value={balanceSheetFilters?.staff_id}
+            value={balanceSheetFilters?.business_unit_id}
             onChange={(_, data) => handleBuChange(data)}
             renderTags={Tags}
             onOpen={handelBuOpen}

@@ -5,10 +5,10 @@ import { Box, Grid } from '@mui/material';
 import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
-import AddUpdateAccountLevel from './components/AddUpdateAccountLevel';
+import AddUpdateAccountTag from './components/AddUpdateAccountTag';
 import GoBack from 'src/components/ui/GoBack';
 import { GetAllLevels } from '../../../config/AccountsApi';
-import LevelTable from './components/level-data-table/LevelTable';
+import TagTable from './components/tag-data-table/TagTable';
 import { useRef } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -98,12 +98,12 @@ const AccountTags = () => {
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <LevelTable filters={filters} tableData={data} />
+            <TagTable filters={filters} tableData={data} />
           </Grid>
         </Grid>
       </Box>
 
-      {show && <AddUpdateAccountLevel open={show} close={() => setShow(false)} item={null} />}
+      {show && <AddUpdateAccountTag open={show} close={() => setShow(false)} item={null} />}
     </>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import LevelTableAction from './LevelTableAction';
+import TagTableAction from './TagTableAction';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
@@ -8,9 +8,9 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { t } from 'i18next';
 import { Box, IconButton } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
-import AddUpdateAccountLevel from '../AddUpdateAccountLevel';
+import AddUpdateAccountTag from '../AddUpdateAccountTag';
 
-const LevelTable = ({ filters, tableData }) => {
+const TagTable = ({ filters, tableData }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
@@ -62,7 +62,7 @@ const LevelTable = ({ filters, tableData }) => {
           </IconButton>
         </>
       ),
-      cell: (row) => <LevelTableAction row={row} />,
+      cell: (row) => <TagTableAction row={row} />,
       allowOverflow: true,
       button: true,
       width: '56px',
@@ -104,9 +104,9 @@ const LevelTable = ({ filters, tableData }) => {
         preDisabled={[t('no'), t('Level'), t('Level Length')]}
         handleCheckboxChange={handleCheckboxChange}
       />
-      {show && <AddUpdateAccountLevel open={show} close={() => setShow(false)} item={row} />}
+      {show && <AddUpdateAccountTag open={show} close={() => setShow(false)} item={row} />}
     </>
   );
 };
 
-export default LevelTable;
+export default TagTable;

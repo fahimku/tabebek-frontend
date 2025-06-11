@@ -52,7 +52,7 @@ const dynamicEnvs = {
 };
 // https://aocpanel.tabebek.info/public/apiV1/
 
-// const currentHost = 'aoc.tabebek.com';
+// const currentHost = 'demo.tabebek.info';
 const currentHost = window.location.hostname;
 
 const defaultEnv = {

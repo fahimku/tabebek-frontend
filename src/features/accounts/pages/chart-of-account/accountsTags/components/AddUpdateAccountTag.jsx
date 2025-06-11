@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { AddLevel, UpdateLevel } from 'src/features/accounts/config/AccountsApi';
 import { handleLevelList } from 'src/features/accounts/config/AccountsSlice';
 
-const AddUpdateAccountLevel = ({ item, open, close }) => {
+const AddUpdateAccountTag = ({ item, open, close }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, reset, setValue } = useForm({
     defaultValues: {
@@ -148,4 +148,4 @@ const AddUpdateAccountLevel = ({ item, open, close }) => {
     </>
   );
 };
-export default AddUpdateAccountLevel;
+export default AddUpdateAccountTag;
