@@ -47,6 +47,10 @@ const SalesInvoiceTableDropdown = ({ fetchList, row }) => {
   const insCompanyName = findInsCompanyName(
     row?.cusotmers[0]?.customer_information?.name || row?.insurance_company_information?.nam
   );
+  const childSparkInsMedgulf = row?.cusotmers[0]?.customer_information?.name;
+  const isChildSpark =
+    window.location.origin === 'https://childspark.tabebek.com' || window.location.origin === 'http://localhost:3000';
+  console.log(window.location.origin);
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
@@ -120,7 +124,12 @@ const SalesInvoiceTableDropdown = ({ fetchList, row }) => {
     setMenu(null);
   };
 
-  console.log({ invType });
+  console.log(
+    childSparkInsMedgulf,
+    childSparkInsMedgulf === 'شركة المتوسط و الخليج للتأمين و إعادة اتأمين التعاوني',
+    isChildSpark,
+    row?.section === 'Tax Invoice'
+  );
 
   const isPayment =
     SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
@@ -184,6 +193,12 @@ const SalesInvoiceTableDropdown = ({ fetchList, row }) => {
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>
               ) : insCompanyName === 'medgulf' && row?.section === 'Tax Invoice' ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <MedGulfInvoicePrint invoice={printAbleInvoice} sales />
+                </InvoiceToolbar>
+              ) : childSparkInsMedgulf === 'شركة المتوسط و الخليج للتأمين و إعادة اتأمين التعاوني' &&
+                isChildSpark &&
+                row?.section === 'Tax Invoice' ? (
                 <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
                   <MedGulfInvoicePrint invoice={printAbleInvoice} sales />
                 </InvoiceToolbar>

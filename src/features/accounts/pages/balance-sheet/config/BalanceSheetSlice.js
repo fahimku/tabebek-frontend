@@ -7,6 +7,8 @@ const BalanceSheetSlice = createSlice({
   initialState: {
     balanceSheetFilters: {
       business_unit_id: [],
+      dimensions: [],
+      cost_center: [],
       filter_date: moment(),
       filter_date_date_type: 'today',
       comparisonObj: {
@@ -17,6 +19,8 @@ const BalanceSheetSlice = createSlice({
       status: 'Approved',
     },
     balanceSheetList: [],
+    reportDimentionsList: [],
+    reportCostCentersList: [],
   },
   reducers: {
     handleBalanceSheetFilters: (state, { payload }) => {
@@ -36,6 +40,16 @@ const BalanceSheetSlice = createSlice({
     ['balancesheet/GetBalanceSheetData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.balanceSheetList = data?.data;
+      }
+    },
+    ['balancesheet/getReportDimentions/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.reportDimentionsList = data?.data;
+      }
+    },
+    ['balancesheet/getReportCostCenters/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.reportCostCentersList = data?.data;
       }
     },
   },

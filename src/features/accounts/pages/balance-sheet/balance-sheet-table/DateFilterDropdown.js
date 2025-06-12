@@ -14,7 +14,6 @@ const options = [
 
 const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
   const [anchorEl, setAnchorEl] = useState(null);
-  // const [selectedOption, setSelectedOption] = useState('Today');
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -22,7 +21,6 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
 
   const handleSelect = (option) => {
     const date = option.getDate().toDate();
-    // setSelectedOption(option.label);
     setAnchorEl(null);
     var str = '';
     if (option.label === 'Today') str = 'today';
@@ -33,7 +31,6 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
   };
 
   const handleManualChange = (date) => {
-    // setSelectedOption('Custom');
     onDateChange && onDateChange(date, 'Custom');
   };
 
@@ -51,7 +48,6 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         }}
       >
         As of {moment(selectedDate).format('DD-MMM-YYYY')}
-        {/* As of {selectedOption === 'Custom' ? moment(selectedDate).format('DD-MMM-YYYY') : selectedOption} */}
       </Button>
 
       <Menu
@@ -68,7 +64,25 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         <MenuItem divider disabled>
           As of
         </MenuItem>
-        <MenuItem disableRipple>
+       <MenuItem disableRipple>
+  <DatePicker
+    selected={new Date(selectedDate)}
+    onChange={handleManualChange}
+    dateFormat="dd/MMM/yyyy"
+    placeholderText="Select a date"
+    withPortal // ✅ render calendar outside the Menu
+    // customInput={
+    //   <TextField
+    //     variant="standard"
+    //     size="small"
+    //     fullWidth
+    //     sx={{ minWidth: 150 }}
+    //   />
+    // }
+  />
+</MenuItem>
+
+        {/* <MenuItem disableRipple>
           <DatePicker
             selected={new Date(selectedDate)}
             onChange={handleManualChange}
@@ -80,7 +94,7 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
             }
             inline
           />
-        </MenuItem>
+        </MenuItem> */}
       </Menu>
     </Box>
   );

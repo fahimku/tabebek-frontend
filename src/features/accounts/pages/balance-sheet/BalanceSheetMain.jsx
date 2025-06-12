@@ -6,12 +6,12 @@ import { Box, Grid } from '@mui/material';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { GetBalanceSheetData } from './config/BalanceSheetApi';
+import { GetBalanceSheetData, getReportCostCenters } from './config/BalanceSheetApi';
 // import AccountCategoryListDropdown from './components/AccountCategoryListDropdown';
 import BalanceSheetTable from './balance-sheet-table/BalanceSheetTable';
 import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFilters';
 import moment from 'moment';
-import { getComparisonPeriods } from './balance-sheet-table/utils';
+// import { getComparisonPeriods } from './balance-sheet-table/utils';
 
 const ProfitAndLossMain = () => {
   const fetchRef = useRef();
@@ -24,16 +24,36 @@ const ProfitAndLossMain = () => {
   console.log('balanceSheetFilters', balanceSheetFilters);
 
   const fetchList = () => {
-    const dates = getComparisonPeriods(
-      balanceSheetFilters?.filter_date_date_type,
-      balanceSheetFilters?.comparisonObj?.comparison,
-      balanceSheetFilters?.comparisonObj?.amount
-    );
+    const dates = ['11-06-2025', '11-05-2025'];
+    //  getComparisonPeriods(
+    //   balanceSheetFilters?.filter_date_date_type,
+    //   balanceSheetFilters?.comparisonObj?.comparison,
+    //   balanceSheetFilters?.comparisonObj?.amount
+    // );
     var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
-      return item?.id;
+      return {
+        id: item?.id,
+        name: item?.name,
+      };
+    });
+
+    var dArr = balanceSheetFilters?.dimensions?.map((item) => {
+      return {
+        id: item?.id,
+        name: item?.name,
+        type: balanceSheetFilters?.type,
+      };
+    });
+    var cArr = balanceSheetFilters?.cost_center?.map((item) => {
+      return {
+        id: item?.id,
+        name: item?.cost_center_name,
+      };
     });
     const body = {
       business_unit_id: bArr || [],
+      dimensions: dArr || [],
+      cost_center: cArr || [],
       filter_dates: dates || [], // dates?.length > 0 ? dates : [moment().format('DD-MM-YYYY')],
       status: 'Approved',
     };
@@ -43,6 +63,7 @@ const ProfitAndLossMain = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    dispatch(getReportCostCenters());
     fetchList();
   }, []);
 

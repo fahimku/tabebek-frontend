@@ -10,7 +10,7 @@ import { GetprofitLossData } from './config/ProfitLossApi';
 // import AccountCategoryListDropdown from './components/AccountCategoryListDropdown';
 import ProfitLossTable from './profit-loss-sheet-table/ProfitLossTable';
 import ProfitLossTableFilters from './profit-loss-sheet-table/ProfitLossTableFilters';
-import { getComparisonPeriods } from './balance-sheet-table/utils';
+import { getComparisonPeriods } from './profit-loss-sheet-table/utils';
 
 const ProfitAndLossMain = () => {
   const fetchRef = useRef();
