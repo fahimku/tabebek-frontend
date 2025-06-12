@@ -23,14 +23,15 @@ import {
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
-  handleOpenMedicalHistory, handleResetAllClinical
+  handleOpenMedicalHistory,
+  handleResetAllClinical,
 } from '../../config/ClinicalSlice';
 import {
   CreateAptNotes,
   GetClinicalMedicalhistory,
   GetRecordSingleServiceOrderAppointment,
   SingleAptClinicVitalSigns,
-  getPrintMedicalRecord, 
+  getPrintMedicalRecord,
 } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InpatientSideList from './InpatientSideList';
@@ -105,7 +106,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     treatmentSelectedServicesAndPackages,
     isOpenMedicalRecord,
     isOpenMedicalHistory,
-    provisionalDiagnosisArr, activityLogs
+    provisionalDiagnosisArr,
+    activityLogs,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
@@ -312,8 +314,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     setOpenDialog(false);
   };
 
-  console.log(activityLogs,"activityLogs");
-  
+  console.log(activityLogs, 'activityLogs');
+
   const handleSave = (status) => {
     var vitalArr = [];
     var newArr = [];
@@ -534,8 +536,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
       clinic_comment: clinic_comment?.title === '<p><br></p>' || clinic_comment?.title === '' ? null : clinic_comment,
-      activity_log: activityLogs?.length ? activityLogs : "",
-      comment: "",
+      activity_log: activityLogs?.length ? activityLogs : '',
+      comment: '',
     };
 
     dispatch(CreateAptNotes(body)).then(() => {
@@ -573,7 +575,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
-      
+
       // console.log('com3e here :::');
       setPrevNote(null);
       reset();
@@ -1217,7 +1219,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 width="9rem"
                 height="2rem"
                 onClick={() => {
-                  checkAccess();
+                  // checkAccess();
+                  dispatch(handleOpenMedicalRecord(true));
                 }}
               />
               <MuiSubmitBtn

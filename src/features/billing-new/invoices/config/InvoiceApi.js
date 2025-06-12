@@ -182,7 +182,8 @@ export const GetMultipleInvoices = createAsyncThunk('invoice/GetMultipleInvoices
 });
 
 export const MultiInvSubmitToZatca = createAsyncThunk('invoice/MultiInvSubmitToZatca', async (body) => {
-  let result = await AsyncInstance.post(`zatca-invoice-multisubmit`, body)
+  let result = await apiInstance
+    .post(`zatca-invoice-multisubmit`, body)
     .then((response) => {
       return response;
     })

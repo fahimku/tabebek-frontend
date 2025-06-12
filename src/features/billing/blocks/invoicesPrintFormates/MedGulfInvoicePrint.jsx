@@ -186,6 +186,8 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
   const insInfo = JSON.parse(invoice?.invoice_information?.insurance_info || null);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const buInfoSales = invoice?.business_unit_information;
+  const isChildSpark =
+    window.location.origin === 'https://childspark.tabebek.com' || window.location.origin === 'http://localhost:3000';
 
   return (
     <>
@@ -224,11 +226,15 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 <Text style={styles.titleArabic1}>Invoice Date.:</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>
-                  {invoice?.month_supply_date
-                    ? moment(invoice?.month_supply_date).format('DD-MM-YYYY')
-                    : moment(invoice?.create_date).format('DD-MM-YYYY')}
-                </Text>
+                {isChildSpark ? (
+                  <Text style={styles.titleArabic1}>{moment(invoice?.create_date).format('DD/MM/YYYY')}</Text>
+                ) : (
+                  <Text style={styles.titleArabic1}>
+                    {invoice?.month_supply_date
+                      ? moment(invoice?.month_supply_date).format('DD/MM/YYYY')
+                      : moment(invoice?.create_date).format('DD/MM/YYYY')}
+                  </Text>
+                )}
               </View>
               <View style={[styles.tableCell_4, styles.alignRight]}>
                 <Text style={styles.titleArabic1}>تاريخ إصدار الفاتورة:</Text>
@@ -305,7 +311,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
                 <Text style={styles.titleArabic1}>VAT No.</Text>
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>{insInfo?.tax_number || ''}</Text>
+                <Text style={styles.titleArabic1}>{isChildSpark ? '30006164700003' : insInfo?.tax_number || ''}</Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>
                 <Text style={styles.titleArabic1}>الرقم الضريبي: </Text>
@@ -334,7 +340,7 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('DD-MM-YYYY') : '-'}
+                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('MMM-YYYY') : '-'}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>
@@ -347,7 +353,8 @@ export const MedGulfInvoicePrint = ({ invoice, sales }) => {
               </View>
               <View style={[styles.tableCell_3, styles.noBorder, styles.alignCenter]}>
                 <Text style={styles.titleArabic1}>
-                  {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
+                  {invoice?.month_supply_date ? moment(invoice?.month_supply_date).format('MMM-YYYY') : '-'}
+                  {/* {invoice?.create_date ? moment(invoice?.create_date).format('MMM-YYYY') : ''} */}
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.noBorder, styles.alignRight]}>

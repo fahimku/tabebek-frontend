@@ -64,25 +64,25 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         <MenuItem divider disabled>
           As of
         </MenuItem>
-       <MenuItem disableRipple>
-  <DatePicker
-    selected={new Date(selectedDate)}
-    onChange={handleManualChange}
-    dateFormat="dd/MMM/yyyy"
-    placeholderText="Select a date"
-    withPortal // ✅ render calendar outside the Menu
-    // customInput={
-    //   <TextField
-    //     variant="standard"
-    //     size="small"
-    //     fullWidth
-    //     sx={{ minWidth: 150 }}
-    //   />
-    // }
-  />
-</MenuItem>
-
         {/* <MenuItem disableRipple>
+          <DatePicker
+            selected={new Date(selectedDate)}
+            onChange={handleManualChange}
+            dateFormat="dd/MMM/yyyy"
+            placeholderText="Select a date"
+            withPortal // ✅ render calendar outside the Menu
+            // customInput={
+            //   <TextField
+            //     variant="standard"
+            //     size="small"
+            //     fullWidth
+            //     sx={{ minWidth: 150 }}
+            //   />
+            // }
+          />
+        </MenuItem> */}
+
+        <MenuItem disableRipple>
           <DatePicker
             selected={new Date(selectedDate)}
             onChange={handleManualChange}
@@ -94,7 +94,7 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
             }
             inline
           />
-        </MenuItem> */}
+        </MenuItem>
       </Menu>
     </Box>
   );

@@ -433,13 +433,15 @@ export default function BulkPrint({ bulkData, primaryDoctor }) {
           <View style={styles.tableBody}>
             {bulkData?.bulkApppoinent?.map((item, index) => {
               var sign = null;
-              item?.attendance_template?.content?.sections?.map((i) => {
-                i?.questionsContent?.map((j) => {
-                  if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
-                    sign = j?.questionAns;
-                  }
+              if (item?.attendance_template?.content?.sections?.length > 0) {
+                item?.attendance_template?.content?.sections?.map((i) => {
+                  i?.questionsContent?.map((j) => {
+                    if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
+                      sign = j?.questionAns;
+                    }
+                  });
                 });
-              });
+              }
               return (
                 <View style={styles.tableRow} key={item.id}>
                   <View style={[styles.tableCell_1, styles.tableBorder]}>

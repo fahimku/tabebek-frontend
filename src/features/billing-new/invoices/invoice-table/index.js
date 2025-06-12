@@ -478,27 +478,49 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const contextActions = React.useMemo(() => {
     const handleMultiSubmitToZatca = () => {
-      var findOne = selectedRows?.find((i) => i?.section !== 'Invoice' && i?.invoice_status !== 'Draft');
-      if (findOne?.id) toast.warn('Please select only Approved invoices.');
-      else {
-        var arr = [];
-        selectedRows?.map((i) => {
-          if (i?.zatca_status_info !== 'Success' && i?.zatca_status_info !== 'Warning') arr.push(i?.id);
-        });
-        if (arr?.length > 0 && arr?.length <= 10) {
-          const body = {
-            invoice_allid: arr?.toString(),
-          };
-          dispatch(MultiInvSubmitToZatca(body))
-            .unwrap()
-            .then(({ data }) => {
-              setToggleClearRows(!toggledClearRows);
-            });
-        } else if (arr?.length > 10) {
-          toast.warn('Submit only 10 invoices at a time.');
-        } else {
-          toast.warn('All Invoices already submitted to ZATCA.');
-        }
+      console.log({ selectedRows });
+
+      // Step 1: Only take items where section === 'Invoice'
+      const invoiceRows = selectedRows?.filter((i) => i?.section === 'Invoice') || [];
+
+      if (invoiceRows.length === 0) {
+        toast.warn('No valid Invoice items selected.');
+        return;
+      }
+
+      // Step 2: Check for unapproved invoices (Draft or Cancelled)
+      const invalidStatus = invoiceRows.find((i) => i?.invoice_status === 'Draft' || i?.invoice_status === 'Cancelled');
+      if (invalidStatus?.id) {
+        toast.warn('Please select only Approved invoices.');
+        return;
+      }
+
+      // Step 3: Check for unverified invoices
+      const hasUnverified = invoiceRows.some((i) => i?.verify_status === false);
+      if (hasUnverified) {
+        toast.warn('You have unverified item.');
+        return;
+      }
+
+      // Step 4: Collect pending ZATCA submissions
+      const pendingInvoices = invoiceRows
+        .filter((i) => i?.zatca_status_info !== 'Success' && i?.zatca_status_info !== 'Warning')
+        .map((i) => i?.id);
+
+      if (pendingInvoices.length > 0 && pendingInvoices.length <= 10) {
+        const body = {
+          invoice_allid: pendingInvoices.toString(),
+        };
+        dispatch(MultiInvSubmitToZatca(body))
+          .unwrap()
+          .then(({ data }) => {
+            fetchList(0, 10);
+            setToggleClearRows(!toggledClearRows);
+          });
+      } else if (pendingInvoices.length > 10) {
+        toast.warn('Submit only 10 invoices at a time.');
+      } else {
+        toast.warn('All Invoices already submitted to ZATCA.');
       }
     };
 
