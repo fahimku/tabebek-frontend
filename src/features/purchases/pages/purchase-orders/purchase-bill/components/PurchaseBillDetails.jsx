@@ -30,6 +30,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { toast } from 'react-toastify';
 import AddProductPurchaseOrderModal from './AddProductPurchaseOrderModal';
 import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
+import { v4 as uuidv4 } from 'uuid';
 
 const PurchaseBillDetails = ({ isViewOnly }) => {
   const dispatch = useDispatch();
@@ -71,7 +72,9 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       comment: "",
       due_date: '',
       term_conditions: "",
-      update_stock: false
+      update_stock: false,
+      general_ledger: "",
+      stock_ledger: ""
     },
   });
 
@@ -125,6 +128,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('vendor_name', item?.vendor_information);
             setValue('vendor_phone', item?.vendor_information?.phone);
             setValue('term_conditions', item?.term_conditions || '');
+            setValue('general_ledger', item?.general_ledger || '');
+            setValue('stock_ledger', item?.stock_ledger || '');
             data?.data?.items.map((item, index) => {
             const matchedProduct = productList.find(p => p.id === item?.product_id);
             const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
@@ -337,6 +342,81 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       };
     });
 
+    var generalLedgerArr = [];
+    var itemBalance = 0;
+
+    items?.map((itm, rIndex) => {
+          var rateAmt = Number(itm?.quantity) * Number(itm?.price) || 0;
+          var lgArr = watch('general_ledger')?.ledger || [];
+          var debitObj = {
+            id: !itm?.isNew && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
+            reference_id: '',
+            reference_section: '',
+            against_voucher_type: '',
+            against_voucher_id: '',
+            account_id: itm?.target_warehouse_id?.account_id || '',
+            warehouse_id: itm?.target_warehouse_id?.id || '',
+            debit: 0,
+            credit: 0,
+            balance: 0,
+            description: itm?.description || '',
+            party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
+            party_id: itm?.party?.id || '',
+            cost_center_id: itm?.costCenter?.id || '',
+            dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
+            dimension_id: itm?.dimensions?.id || '',
+          };
+          debitObj.debit = rateAmt;
+          debitObj.credit = 0;
+          itemBalance += rateAmt;
+          debitObj.balance = itemBalance;
+
+          var creditObj = {
+            id: !itm?.isNew && id && lgArr?.length > 0 ? lgArr[rIndex]?.id : '',
+            reference_id: '',
+            reference_section: '',
+            against_voucher_type: '',
+            against_voucher_id: '',
+            account_id: itm?.target_warehouse_id?.account_id || '',
+            warehouse_id: itm?.target_warehouse_id?.id || '',
+            debit: 0,
+            credit: 0,
+            balance: 0,
+            description: '',
+            party_type: '',
+            party_id: '',
+            cost_center_id: '',
+            dimension_type: '',
+            dimension_id: '',
+          };
+          creditObj.debit = 0;
+          creditObj.credit = rateAmt;
+          itemBalance -= rateAmt;
+          creditObj.balance = itemBalance;
+          generalLedgerArr.push(debitObj, creditObj);
+    });
+    //stockLedgerArr
+    var stockLedgerArr = items?.map((itm, rIndex) => {
+      var stockLgArr = watch('stock_ledger')?.ledger || [];
+      return {
+        id: !itm?.isNew && id && stockLgArr?.length > 0 ? stockLgArr[rIndex]?.id : '',
+        description: itm?.description || '',
+        source_warehouse_id: '',
+        target_warehouse_id: itm?.target_warehouse_id?.id || '',
+        reference_id: itm?.item_code?.id || '',
+        reference_section: itm?.reference_section|| '',
+        unit_of_measure_id: itm?.unit_of_measure_id?.unit_type_id || '',
+        stock_quantity: Number(itm?.quantity || 0),
+        conversion: Number(itm?.unit_of_measure_id?.number || 0),
+        quantity: Number(itm?.quantity || 0) * Number(itm?.unit_of_measure_id?.number || 0) || 0,
+        in_qty: Number(itm?.quantity || 0) * Number(itm?.unit_of_measure_id?.number || 0) || 0,
+        out_qty: 0,
+        incoming_rate: Number(itm?.price || 0),
+        balance_value: Number(itm?.quantity) * Number(itm?.price) || 0,
+        cost_center_id: itm?.costCenter?.id || null,
+      };
+    });
+
     const obj = {
       id: id || '',
       create_date: watch("create_date") ? moment(watch("create_date")).format("DD-MM-YYYY") : "",
@@ -357,14 +437,26 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       paid_status: 'Unpaid',
       update_stock: watch('update_stock') || "",
       comment: data?.comment || "",
-      general_ledger: null,
-      stock_ledger: null,
       term_conditions: watch("term_conditions") || "",
       ...(id && { activity_log: activityLogs ?? '' }),
       items: formattedItems,
+      // general_ledger: null,
+      // stock_ledger: null,
+      general_ledger: { 
+        id: id || '',
+        uuid: id && watch("general_ledger") ? watch("general_ledger")?.uuid : uuidv4(),
+        ledger: generalLedgerArr,
+      },
+      stock_ledger: {
+        id: id || '',
+        uuid: id && watch("stock_ledger") ? watch("stock_ledger")?.uuid : uuidv4(),
+        ledger: stockLedgerArr,
+      },
        // is_po: true,
       // is_prod: false,
     };
+
+    console.log(obj, 'obj');
 
     dispatch(id ? (isDraft ? UpdatePurchaseBill(obj) : ApprovePurchaseBill(obj)) : AddPurchaseBillOrder(obj))
     .unwrap()
@@ -429,7 +521,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
   
   return (
     <>
@@ -494,7 +586,14 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           </Box>
           }
         </Grid>
-        <CalculationPurchaseBillItems watch={watch} setValue={setValue} tableData={watch('items') || []} isViewOnly={isViewOnly} />
+        {watch('items')?.length &&
+          <CalculationPurchaseBillItems 
+            watch={watch} 
+            setValue={setValue} 
+            tableData={watch('items') || []} 
+            isViewOnly={isViewOnly} 
+          />
+        }
         <AddProductPurchaseOrderModal 
           open={openNewItemModal} 
           setOpenNewItemModal={setOpenNewItemModal} 
