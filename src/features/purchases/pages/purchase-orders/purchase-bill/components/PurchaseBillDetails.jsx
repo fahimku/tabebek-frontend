@@ -73,8 +73,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       due_date: '',
       term_conditions: "",
       update_stock: false,
-      general_ledger: "",
-      stock_ledger: ""
+      general_ledger: null,
+      stock_ledger: null
     },
   });
 
@@ -128,8 +128,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue('vendor_name', item?.vendor_information);
             setValue('vendor_phone', item?.vendor_information?.phone);
             setValue('term_conditions', item?.term_conditions || '');
-            setValue('general_ledger', item?.general_ledger || '');
-            setValue('stock_ledger', item?.stock_ledger || '');
+            setValue('general_ledger', item?.general_ledger || null);
+            setValue('stock_ledger', item?.stock_ledger || null);
             data?.data?.items.map((item, index) => {
             const matchedProduct = productList.find(p => p.id === item?.product_id);
             const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
