@@ -21,7 +21,6 @@ const ProfitAndLossMain = () => {
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
-  console.log('balanceSheetFilters', balanceSheetFilters);
 
   const fetchList = () => {
     const dates = ['11-06-2025', '11-05-2025'];

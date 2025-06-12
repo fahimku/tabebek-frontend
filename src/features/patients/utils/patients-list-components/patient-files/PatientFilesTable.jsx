@@ -13,7 +13,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useDispatch } from 'react-redux';
-import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
+import { IqamaDisplay, PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
 import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
 import PatientCompleteProfileRange from './PatientCompleteProfileRange';
 import MuiChip from 'src/components/form/MuiChip';
@@ -135,7 +135,11 @@ const PatientFilesTable = ({
       sortable: false,
       omit: false,
       grow: 1,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
+      cell: (row) => (
+        <CustomTableCell
+          value={<IqamaDisplay iqama={row?.iqama_id_no} hasPermission={row?.patient_settings?.is_active_access} />}
+        />
+      ),
       selector: (row) => row?.iqama_id_no || '-',
       width: '10rem',
     },
@@ -151,6 +155,7 @@ const PatientFilesTable = ({
       name: 'Nationality',
       sortable: false,
       omit: false,
+      wrap: true,
       selector: (row) => row?.nationality || '',
     },
     {

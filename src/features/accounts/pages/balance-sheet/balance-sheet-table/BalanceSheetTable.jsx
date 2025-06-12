@@ -25,40 +25,17 @@ import {
 
 const BalanceSheetTable = ({ tableData }) => {
   const [expandedRows, setExpandedRows] = useState({});
-  // Extract all dates used across the tree
-  const dateColumns = useMemo(() => extractUniqueDates(tableData), [tableData]);
   /* ✨ NEW ✨ all unique DATE|…|… leaf paths */
-  const leafPaths = useMemo(() => collectLeafPaths(tableData), [tableData]);
+  const leafPaths = useMemo(() => {
+    return collectLeafPaths(JSON.parse(JSON.stringify(tableData)));
+  }, [tableData]);
   /* ✨ NEW ✨ header-row metadata for <TableHead> */
   const headerRows = useMemo(() => buildHeaderRows(leafPaths), [leafPaths]);
-
-  const nodeTotals = useMemo(() => {
-    const map = {};
-
-    const traverseAndCollect = (node) => {
-      const total = getNodeTotalBalance(node, dateColumns);
-      map[node.id] = total;
-
-      (node.children || []).forEach(traverseAndCollect);
-      (node.accounts || []).forEach(() => {}); // no children inside accounts
-    };
-
-    tableData.forEach(traverseAndCollect);
-
-    return map;
-  }, [tableData, dateColumns]);
-
-  const toggleRow = (rowId) => {
-    setExpandedRows((prev) => ({
-      ...prev,
-      [rowId]: !prev[rowId],
-    }));
-  };
+  console.log({ leafPaths });
 
   const renderTree = (node, level = 0) => {
     const isExpanded = expandedRows[node?.id];
     const isDropdown = node?.accounts?.length > 0;
-    const totals = nodeTotals[node.id] || {};
 
     const accTotals = {};
     // Case 1: This node has its own balance (account row)
@@ -74,17 +51,6 @@ const BalanceSheetTable = ({ tableData }) => {
       });
     }
 
-    // if (node?.balance) {
-    //   Object.entries(node?.balance).forEach(([date, values]) => {
-    //     if (!accTotals[date]) {
-    //       accTotals[date] = { debit: 0, credit: 0, balance: 0 };
-    //     }
-    //     accTotals[date].debit += values.debit || 0;
-    //     accTotals[date].credit += values.credit || 0;
-    //     accTotals[date].balance += calcBalance(values?.debit, values?.credit);
-    //   });
-    // }
-
     const rowStyle =
       level === 0 ? { backgroundColor: '#e2e2e2', fontWeight: 'bold' } : level === 1 ? { fontWeight: 'bold' } : {};
     return (
@@ -95,12 +61,6 @@ const BalanceSheetTable = ({ tableData }) => {
               <TableCell colSpan={leafPaths.length + 1} sx={{ py: 1, pl: level * 2 + 1, ...rowStyle }}>
                 {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
-              {/* {dateColumns?.map((date) => (
-                <TableCell
-                  key={date}
-                  sx={{ py: 1, pl: level * 2 + 1, ...rowStyle }}
-                ></TableCell>
-              ))} */}
             </>
           ) : (
             <>
@@ -119,7 +79,7 @@ const BalanceSheetTable = ({ tableData }) => {
                   ? `${node?.account_code || ''} - ${node?.english_name || ''}`
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
-              {leafPaths.map((p) => {
+              {leafPaths?.map((p) => {
                 const value = node.balance
                   ? getBalanceForPath(node, p) // account row
                   : getBalanceForPath(node, p); // total rows use same helper
@@ -129,15 +89,6 @@ const BalanceSheetTable = ({ tableData }) => {
                   </TableCell>
                 );
               })}
-              {/* {dateColumns?.map((date) => {
-                const balance = accTotals?.[date]?.balance || 0;
-                const totalBalance = totals?.[date]?.balance || 0;
-                return (
-                  <TableCell key={date} sx={{ py: 0.75 }}>
-                    {node?.balance ? balance?.toFixed(2) : totalBalance.toFixed(2)}
-                  </TableCell>
-                );
-              })} */}
             </>
           )}
         </TableRow>
@@ -148,7 +99,7 @@ const BalanceSheetTable = ({ tableData }) => {
             {(node?.accounts || node?.children || []).map((child) => renderTree(child, level + 1))}
 
             {/* Total Row for Parent Node */}
-            {(node?.accounts || node?.children)?.length > 0 && (
+           {((node?.accounts?.length || 0) > 0 || (node?.children?.length || 0) > 0) && (
               <TableRow>
                 <TableCell
                   sx={{
@@ -159,15 +110,12 @@ const BalanceSheetTable = ({ tableData }) => {
                 >
                   Total of {node?.account_category || node?.english_name}
                 </TableCell>
-                {dateColumns.map((date) => {
-                  const totalBalance = totals?.[date]?.balance || 0;
+
+                {leafPaths?.map((path) => {
+                  const value = getBalanceForPath(node, path); // Same helper used for account rows
                   return (
-                    <TableCell
-                      key={date}
-                      colSpan={leafPaths.length + 1}
-                      sx={{ fontWeight: 'bold', backgroundColor: '#f7f7f7' }}
-                    >
-                      {totalBalance.toFixed(2)}
+                    <TableCell align="center" key={path} sx={{ fontWeight: 'bold', backgroundColor: '#f7f7f7' }}>
+                      {value.toFixed(2)}
                     </TableCell>
                   );
                 })}
@@ -183,12 +131,11 @@ const BalanceSheetTable = ({ tableData }) => {
     <TableContainer component={Paper} sx={{ ...balanceSheetTableStyle, overflowX: 'auto' }}>
       <Table size="small" aria-label="balance sheet table">
         <TableHead>
-          {/* <TableCell size="small"></TableCell> */}
-          {headerRows.map((row, r) => (
-            <TableRow key={r}>
+          {headerRows?.map((row, r) => (
+            <TableRow key={row?.map((c) => c.key).join('-')}>
               {/* one left-hand empty cell only in first header row */}
-              {r === 0 && <TableCell rowSpan={headerRows.length}></TableCell>}
-              {row.map((cell) => (
+              {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
+              {row?.map((cell) => (
                 <TableCell
                   key={cell.key}
                   align="center"
@@ -204,9 +151,6 @@ const BalanceSheetTable = ({ tableData }) => {
               ))}
             </TableRow>
           ))}
-          {/* {dateColumns?.map((date) => (
-              <TableCell key={date}>{date}</TableCell>
-            ))} */}
         </TableHead>
         <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
       </Table>

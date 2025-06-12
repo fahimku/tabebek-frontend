@@ -8,9 +8,8 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import ComparisonFilterDropdown from './ComparisonFilterDropdown';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import moment from 'moment';
-import { getReportDimentions } from '../config/BalanceSheetApi';
+import TypeDimensionFilter from './TypeDimensionFilter';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -33,9 +32,7 @@ const InputField = (params) => <TextField focused {...params} label="Branch" pla
 
 const BalanceSheetTableFilters = ({ fetchList }) => {
   const dispatch = useDispatch();
-  const { balanceSheetFilters, reportDimentionsList, reportCostCentersList } = useSelector(
-    (state) => state.BalanceSheetSlice
-  );
+  const { balanceSheetFilters, reportCostCentersList } = useSelector((state) => state.BalanceSheetSlice);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -50,40 +47,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
       handleBalanceSheetFilters({
         check: 'changeValue',
         name: 'business_unit_id',
-        value: data,
-      })
-    );
-  };
-
-  const handletype = (newValue) => {
-    dispatch(
-      handleBalanceSheetFilters({
-        check: 'changeValue',
-        name: 'dimensions',
-        value: [],
-      })
-    );
-    dispatch(
-      handleBalanceSheetFilters({
-        check: 'changeValue',
-        name: 'type',
-        value: newValue,
-      })
-    );
-    if (newValue) {
-      dispatch(
-        getReportDimentions({
-          type: newValue,
-        })
-      );
-    }
-  };
-
-  const handleDimentionsChange = (data) => {
-    dispatch(
-      handleBalanceSheetFilters({
-        check: 'changeValue',
-        name: 'dimensions',
         value: data,
       })
     );
@@ -121,22 +84,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 
   const handleFilter = () => {
     fetchList();
-  };
-
-  const Typecomp = ({}) => {
-    const [search, setSearch] = useState(balanceSheetFilters?.type || '');
-    return (
-      <MuiAutoComplete
-        name="type"
-        label={t('Type')}
-        list={typeList}
-        getOptionLabel={(option) => option || ''}
-        inputValue={search}
-        onInputChange={(newValue) => setSearch(newValue)}
-        value={balanceSheetFilters?.type}
-        changehandler={(newValue) => handletype(newValue)}
-      />
-    );
   };
 
   return (
@@ -197,41 +144,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <Typecomp />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <Autocomplete
-            multiple
-            sx={buStyle}
-            limitTags={1}
-            disabled={!balanceSheetFilters?.type}
-            size="small"
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            options={reportDimentionsList || []}
-            disableCloseOnSelect
-            value={balanceSheetFilters?.dimensions}
-            onChange={(_, data) => handleDimentionsChange(data)}
-            onOpen={handelBuOpen}
-            getOptionLabel={(option) => option?.name}
-            renderTags={(tagValue, getTagProps) =>
-              tagValue?.slice(0, 1)?.map((option, index) => {
-                return (
-                  <>
-                    <Chip {...getTagProps({ index })} label={option?.name} />
-                    {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
-                  </>
-                );
-              })
-            }
-            renderOption={(props, option, { selected }) => {
-              return (
-                <li {...props}>
-                  <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
-                </li>
-              );
-            }}
-            renderInput={(params) => <TextField focused {...params} label="Dimentions" placeholder="Choose" />}
-          />
+          <TypeDimensionFilter />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <DateFilterDropdown
@@ -257,7 +170,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 };
 
 export default BalanceSheetTableFilters;
-const typeList = ['Employee', 'Department', 'Location', 'Project', 'Employee'];
 const buStyle = {
   '&  .MuiAutocomplete-input': {
     // height: '1rem',

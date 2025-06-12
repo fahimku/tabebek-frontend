@@ -15,4 +15,18 @@ export const PhoneDisplay = ({ phoneNumber, hasPermission }) => {
   );
 };
 
+export const IqamaDisplay = ({ iqama, hasPermission }) => {
+  return (
+    <div>
+      {!hasPermission ? (
+        <span>{iqama}</span>
+      ) : (
+        <HtmlTooltip title="You don't have permission to view the full Iqama ID">
+          <span>{iqama.replace(/.(?=.{4})/g, '*')}</span>
+        </HtmlTooltip>
+      )}
+    </div>
+  );
+};
+
 // Usage example remains the same

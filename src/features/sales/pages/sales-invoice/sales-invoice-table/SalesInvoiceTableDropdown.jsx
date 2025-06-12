@@ -50,7 +50,6 @@ const SalesInvoiceTableDropdown = ({ fetchList, row }) => {
   const childSparkInsMedgulf = row?.cusotmers[0]?.customer_information?.name;
   const isChildSpark =
     window.location.origin === 'https://childspark.tabebek.com' || window.location.origin === 'http://localhost:3000';
-  console.log(window.location.origin);
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);

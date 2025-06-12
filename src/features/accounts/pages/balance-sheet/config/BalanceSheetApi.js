@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from 'src/config/AxiosInstance';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const GetBalanceSheetData = createAsyncThunk('balancesheet/GetBalanceSheetData', async (body) => {
   let result = await apiInstance
@@ -28,8 +29,7 @@ export const getReportCostCenters = createAsyncThunk('balancesheet/getReportCost
 });
 
 export const getReportDimentions = createAsyncThunk('balancesheet/getReportDimentions', async (body) => {
-  let result = await apiInstance
-    .post(`find-dimension`, body)
+  let result = await AsyncInstance.post(`find-dimension`, body)
     .then((response) => {
       return response;
     })
