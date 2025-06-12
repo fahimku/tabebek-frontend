@@ -34,6 +34,7 @@ const VendorDetails = ({ watch,  control, logedinBusinessunitList, allVendors, i
                             setValue('vendor_email', "");
                             setValue('vendor_phone', "");
                             setValue('vendor_id', "");   
+                            setValue('items', []);   
                             setIsDraft(true);
                             // if (id) {
                             //     dispatch(handlePurchaseOrderActivityLogs({

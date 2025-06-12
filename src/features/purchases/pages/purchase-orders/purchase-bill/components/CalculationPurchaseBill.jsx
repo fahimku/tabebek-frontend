@@ -5,8 +5,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { getFixedAmount } from 'src/constants/helper';
 
 const CalculationPurchaseBillItems = ({  setValue, isViewOnly = false, tableData }) => {
-    // const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);
-    
+    // const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);    
     const totalGrossAmount = useMemo(() => {
         return tableData?.reduce((sum, item) => sum + (+item.gross_amount || 0), 0);
     }, [tableData]);
@@ -38,6 +37,7 @@ const CalculationPurchaseBillItems = ({  setValue, isViewOnly = false, tableData
         setValue('net_amount', totalNetAmount);
         setValue('advance_amount', totalAdvanceAmount);
     }, [tableData]);
+    
     return (
         tableData?.length > 0 && <Grid container spacing={2} mt={isViewOnly && 2}>
             <Grid item md={8} xs={false} />
