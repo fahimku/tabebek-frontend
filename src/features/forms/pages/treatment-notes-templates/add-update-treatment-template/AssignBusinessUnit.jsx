@@ -17,7 +17,11 @@ import {
   TemplateNotePermisson,
 } from '../config/TreatmentNotesTemplatesApi';
 import DataTable from 'react-data-table-component';
-import { BranchSpeciality, BranchSpecialityUser, BranchSpecialityAllUser } from 'src/features/clinical/config/ClinicalApi';
+import {
+  BranchSpeciality,
+  BranchSpecialityUser,
+  BranchSpecialityAllUser,
+} from 'src/features/clinical/config/ClinicalApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { handleBsPermissions, handleBsPermissionsSubTbl } from '../config/TreatmentNotesTemplatesSlice';
@@ -185,7 +189,7 @@ const AssignBusinessUnit = ({ setValue }) => {
                   })
                 );
               }
-            }) 
+            })
             .catch((error) => {
               console.error(`Error handling BranchSpecialityUser for index ${index}:`, error);
             });
@@ -213,7 +217,6 @@ const AssignBusinessUnit = ({ setValue }) => {
       cell: (row, index) => <BranchSelect row={row} index={index} branchList={branchList} data={data} />,
       selector: (row) => row?.business_unit_information?.name || '-',
     },
-
     {
       name: t('status'),
       sortable: false,
@@ -234,7 +237,6 @@ const AssignBusinessUnit = ({ setValue }) => {
       ),
       selector: (row) => row?.business_unit_information?.status || '-',
     },
-
     {
       name: t('action'),
       cell: (row, index) => (
@@ -324,7 +326,7 @@ const AssignBusinessUnit = ({ setValue }) => {
   };
 
   const InnerTable = ({ selectedItem, setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }) => {
-    const bId = selectedItem?.business_unit_information?.id;    
+    const bId = selectedItem?.business_unit_information?.id;
     const handleAddSpDoc = () => {
       var lastObj = selectedItem.speciality[selectedItem.speciality.length - 1];
 
@@ -334,7 +336,7 @@ const AssignBusinessUnit = ({ setValue }) => {
         toast.warn('Please fill previous data first.');
       }
     };
-  
+
     const tableColums = [
       {
         name: 'Speciality',
@@ -382,11 +384,7 @@ const AssignBusinessUnit = ({ setValue }) => {
           <MultiSelectDropDown
             label={t('')}
             hideAfter={4}
-            options={
-              row.docList && row.docList?.length > 0
-                ? row.docList?.map(({ name }) => name)
-                : []
-            }
+            options={row.docList && row.docList?.length > 0 ? row.docList?.map(({ name }) => name) : []}
             selected={row?.doctor_id?.map((i) => i?.name || '') || []}
             // options={row.docList || []}
             // selected={row?.doctor_id || ''}
@@ -394,7 +392,9 @@ const AssignBusinessUnit = ({ setValue }) => {
             optionLabel={'name'}
             setSelected={(value) => {
               const updatedDoctors = row.docList.filter((doc) => value.includes(doc.name));
-              dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value : updatedDoctors }));
+              dispatch(
+                handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value: updatedDoctors })
+              );
             }}
           />
         ),
@@ -494,7 +494,7 @@ const AssignBusinessUnit = ({ setValue }) => {
     [data, spApi]
   );
 
-  return ( 
+  return (
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>

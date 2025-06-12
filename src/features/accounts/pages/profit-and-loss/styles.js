@@ -1,4 +1,4 @@
-export const balanceSheetTableStyle = {
+export const profitLossTableTableStyle = {
   '.MuiTableHead-root': {
     '& .MuiTableCell-head': {
       boxShadow: 'none',

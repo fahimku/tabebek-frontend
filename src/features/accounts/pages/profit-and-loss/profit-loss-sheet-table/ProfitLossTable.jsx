@@ -12,10 +12,10 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useMemo, useState } from 'react';
-import { balanceSheetTableStyle } from '../styles';
+import { profitLossTableTableStyle } from '../styles';
 import { calcBalance, extractUniqueDates, getNodeTotalBalance } from './utils';
 
-const BalanceSheetTable = ({ tableData }) => {
+const ProfitLossTable = ({ tableData }) => {
   const [expandedRows, setExpandedRows] = useState({});
   // Extract all dates used across the tree
   const dateColumns = useMemo(() => extractUniqueDates(tableData), [tableData]);
@@ -178,7 +178,7 @@ const BalanceSheetTable = ({ tableData }) => {
   };
 
   return (
-    <TableContainer component={Paper} sx={{ ...balanceSheetTableStyle, overflowX: 'auto' }}>
+    <TableContainer component={Paper} sx={{ ...profitLossTableTableStyle, overflowX: 'auto' }}>
       <Table size="small" aria-label="balance sheet table">
         <TableHead>
           <TableRow>
@@ -194,4 +194,4 @@ const BalanceSheetTable = ({ tableData }) => {
   );
 };
 
-export default BalanceSheetTable;
+export default ProfitLossTable;

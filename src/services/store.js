@@ -103,6 +103,7 @@ import CreditNoteSlice from 'src/features/billing-new/credit-notes/config/Credit
 import SalesCNSlice from 'src/features/sales/pages/sales-invoice/sales-credit-note/config/SalesCNSlice';
 import StockSlice from 'src/features/Inventory/pages/services/stock-entry/config/StockSlice';
 import BalanceSheetSlice from 'src/features/accounts/pages/balance-sheet/config/BalanceSheetSlice';
+import ProfitAndLossSlice from 'src/features/accounts/pages/profit-and-loss/config/ProfitAndLossSlice';
 import TabebekPatientSettingSlice from 'src/features/tabebek-settings/tabebek-patient-settings/config/TabebekPatientSettingSlice';
 
 const reducers = combineReducers({
@@ -203,6 +204,7 @@ const reducers = combineReducers({
   SalesCNSlice,
   StockSlice,
   BalanceSheetSlice,
+  ProfitAndLossSlice,
   TabebekPatientSettingSlice,
 });
 

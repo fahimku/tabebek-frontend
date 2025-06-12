@@ -3,7 +3,7 @@ import DateFilterDropdown from './DateFilterDropdown';
 import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { handleBalanceSheetFilters } from '../config/BalanceSheetSlice';
+import { handleProfitLossFilters } from '../config/ProfitAndLossSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
@@ -29,9 +29,9 @@ const CustomOptions = (props, option, { selected }) => {
 };
 const InputField = (params) => <TextField focused {...params} label="Branch" placeholder="Choose" />;
 
-const BalanceSheetTableFilters = ({ fetchList }) => {
+const ProfitLossTableFilters = ({ fetchList }) => {
   const dispatch = useDispatch();
-  const { balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
+  const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -43,7 +43,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 
   const handleBuChange = (data) => {
     dispatch(
-      handleBalanceSheetFilters({
+      handleProfitLossFilters({
         check: 'changeValue',
         name: 'business_unit_id',
         value: data,
@@ -53,7 +53,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 
   const handleDateChange = (date, type) => {
     dispatch(
-      handleBalanceSheetFilters({
+      handleProfitLossFilters({
         check: 'DATE_FILTER',
         value: date,
         filterType: type || 'Custom',
@@ -63,7 +63,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 
   const handleComparisonChange = (data) => {
     dispatch(
-      handleBalanceSheetFilters({
+      handleProfitLossFilters({
         check: 'changeValue',
         name: 'comparisonObj',
         value: data,
@@ -86,7 +86,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             options={reportBUList || []}
             disableCloseOnSelect
-            value={balanceSheetFilters?.staff_id}
+            value={profitLossFilters?.staff_id}
             onChange={(_, data) => handleBuChange(data)}
             renderTags={Tags}
             onOpen={handelBuOpen}
@@ -97,15 +97,15 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <DateFilterDropdown
-            selectedDate={balanceSheetFilters?.filter_date}
-            selectedOption={balanceSheetFilters?.filter_date_date_type || 'today'}
+            selectedDate={profitLossFilters?.filter_date}
+            selectedOption={profitLossFilters?.filter_date_date_type || 'today'}
             onDateChange={(date, type) => handleDateChange(date, type)}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <ComparisonFilterDropdown
-            compObj={balanceSheetFilters?.comparisonObj}
-            baseDate={balanceSheetFilters?.filter_date || moment()}
+            compObj={profitLossFilters?.comparisonObj}
+            baseDate={profitLossFilters?.filter_date || moment()}
             onChange={(data) => handleComparisonChange(data)}
           />
         </Grid>
@@ -116,9 +116,9 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
       </Grid>
     </>
   );
-};
+}; 
 
-export default BalanceSheetTableFilters;
+export default ProfitLossTableFilters;
 const buStyle = {
   '&  .MuiAutocomplete-input': {
     // height: '1rem',

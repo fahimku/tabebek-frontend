@@ -2,11 +2,11 @@ import { IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import { useState } from 'react';
-import AddUpdateAccountLevel from '../AddUpdateAccountLevel';
+import AddUpdateAccountTag from '../AddUpdateAccountTag';
 import EditIcon from '@mui/icons-material/Edit';
 import { t } from 'i18next';
 
-const LevelTableAction = ({ row }) => {
+const TagTableAction = ({ row }) => {
   const [menu, setMenu] = useState(null);
   const [show, setShow] = useState(false);
 
@@ -30,9 +30,9 @@ const LevelTableAction = ({ row }) => {
           </MenuItem>
         </DropDown>
       )}
-      {show && <AddUpdateAccountLevel open={show} close={() => setShow(false)} item={row} />}
+      {show && <AddUpdateAccountTag open={show} close={() => setShow(false)} item={row} />}
     </>
   );
 };
 
-export default LevelTableAction;
+export default TagTableAction;
