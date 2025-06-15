@@ -118,8 +118,8 @@ const PurchaseBillFilters = ({ isShowFilters, control, watch, handleSubmit, hand
                       list={logedinBusinessunitList}
                       isOptionEqualToValue={(option, value) => option?.id === value?.id}
                       disableClearable={true}
-                      getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name}
-                      value={filtersPurchaseBill?.business_unit_id || logedinBusinessunitList[0]}
+                      getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name || ""}
+                      value={filtersPurchaseBill?.business_unit_id || logedinBusinessunitList[0] || ""}
                       changehandler={(newValue) => handleBranchChange(newValue)}
                       control={control}
                       rules={{

@@ -69,6 +69,7 @@ const PurchaseBillSlice = createSlice({
     clearItems: (state, _) => {
       state.purchaseOrderBill = [];
       state.purchaseOrderBillItems = [];
+      state.viewPurchaseBill = [];
     },
 
     handlePurchaseBillFilters: (state, { payload }) => {

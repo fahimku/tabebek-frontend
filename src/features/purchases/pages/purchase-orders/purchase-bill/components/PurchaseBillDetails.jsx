@@ -456,7 +456,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       // is_prod: false,
     };
 
-    console.log(obj, 'obj');
+    // console.log(obj, 'obj');
 
     dispatch(id ? (isDraft ? UpdatePurchaseBill(obj) : ApprovePurchaseBill(obj)) : AddPurchaseBillOrder(obj))
     .unwrap()
@@ -467,11 +467,11 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           navigate(`/buying/purchase-bill/${data?.id}`);
           setValue('comment', "");
           setIsDraft(false)
-          // dispatch(ViewPurchaseBill(data?.id)).unwrap().then(({ data }) => {
-          //   if (data?.success) {
-          //     setIsDraft(false)
-          //   }
-          // })
+          dispatch(ViewPurchaseBill(data?.id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+              setIsDraft(false)
+            }
+          })
         } else {
           setValue('comment', "");
           appendedItemIds.current = new Set();
@@ -522,6 +522,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  console.log(viewPurchaseBill,"viewPurchaseBill");
+  
   
   return (
     <>
@@ -586,13 +588,14 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           </Box>
           }
         </Grid>
-        {watch('items')?.length &&
+        {watch('items').length ?
           <CalculationPurchaseBillItems 
             watch={watch} 
             setValue={setValue} 
             tableData={watch('items') || []} 
             isViewOnly={isViewOnly} 
           />
+          : null 
         }
         <AddProductPurchaseOrderModal 
           open={openNewItemModal} 
