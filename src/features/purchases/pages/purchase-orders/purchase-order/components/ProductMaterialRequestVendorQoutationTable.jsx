@@ -112,7 +112,7 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
         setIsDraft(true);
     }
 
-    const handleDiscAmount = (index, newValue) => {
+    const handleDiscAmount = (index, newValue) => {        
         // if (newValue < 0) return;
 
         // dispatch(handleAddProductVendorQoutation({
@@ -141,17 +141,18 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
         if (field === "price") {
             item.price = value || 0;
         } else if (field === "quantity") {
-            item.quantity = value || 0;
+            item.quantity = value || "";
         } else if (field === "discount") {
-            item.discount = value || 0;
+            item.discount = value || "";
             item.discount_amount = (item.gross_amount * item.discount) / 100;
         } else if (field === "discount_amount") {
             if (value > (userMaxDisc * item.gross_amount) / 100) {
             toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
             return;
             }
-            item.discount_amount = value;
-            item.discount = (+value / +item.gross_amount) * 100;
+            item.discount_amount = value || "";
+            item.discount = value || "";
+            // item.discount = (+value / +item.gross_amount) * 100;
         } else if (field === "discount_type") {
             item.discount_type = value;
         }
@@ -163,9 +164,9 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
             item.net_before_vat =
             item.discount === 0 || item.discount_amount === 0
                 ? item.gross_amount
-                : getFixedAmount(item.gross_amount - (item.gross_amount * item.discount) / 100);
+                : getFixedAmount(item.gross_amount - (item.gross_amount * item?.discount || 0) / 100);
         } else {
-            item.net_before_vat = getFixedAmount(item.gross_amount - item.discount_amount);
+            item.net_before_vat = getFixedAmount(item.gross_amount - item?.discount_amount || 0);
         }
 
         item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
@@ -306,8 +307,21 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
                         // changehandler={(newValue) => handleUnitOfMeasureId(index, newValue)}
                         changehandler={newValue => {
                             setIsDraft(true);
-                            setValue(`items[${index}].price`, newValue?.price ? `${newValue?.price}` : "");
-                            // updateItemCalculation({ index, field: "price", value: newValue?.price || 0, watch, setValue, userMaxDisc });
+                            // setValue(`items[${index}].price`, newValue?.price ? `${newValue?.price}` : "");
+                            // setValue(`items[${index}].gross_amount`, getGrossAmount(row?.quantity || 0, newValue?.price || 0));
+
+                            // setValue(`items[${index}].net_before_vat`, 
+                            //     row.discount_type === "%" ? 
+                            //         row.discount === 0 || row.discount_amount === 0 ? row.gross_amount :
+                            //         getFixedAmount(row.gross_amount - (row.gross_amount * row?.discount || 0) / 100)
+                            //     : 
+                            //     getFixedAmount(row.gross_amount - row?.discount_amount || 0)
+                            //     );
+
+                            // setValue(`items[${index}].vat_amount`, getFixedAmount((row.net_before_vat * row.vat) / 100));
+                            // setValue(`items[${index}].net_amount`, getFixedAmount(row.net_before_vat + row.vat_amount));
+
+                            updateItemCalculation({ index, field: "price", value: newValue?.price || "", watch, setValue, userMaxDisc });
                             
                         }}
 
@@ -333,7 +347,7 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
                     // <TableInputWrapper>
                         <MuiTextField
                             inputValue={Math.round(row?.price)}
-                            disabled={isViewOnly}
+                            disabled={(isViewOnly) || (row?.item_code ? false : true)}
                             type="number"
                             changehandler={(newValue) => handlePrice(index, newValue)}
                         />
@@ -358,9 +372,10 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
                 return (
                     // <TableInputWrapper>
                         <MuiTextField
-                            inputValue={Math.round(row?.quantity)}
+                            // inputValue={Math.round(row?.quantity)}
+                            inputValue={row?.quantity}
                             type="number"
-                            disabled={isViewOnly}
+                            disabled={(isViewOnly) || (row?.item_code ? false : true)}
                             changehandler={(newValue) => handleQty(index, newValue)}
                         />
                     // </TableInputWrapper>
@@ -385,22 +400,23 @@ const ProductMaterialRequestVendorQoutationTable = ({setIsDraft , isViewOnly, wa
             sortable: false,
             omit: false,
              width: '10rem',
-            selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
+            selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || ""),
             cell: (row, index) => {
                 return (
                     <TableInputWrapper>
                     
                         <MuiTextField
-                            disabled={isViewOnly}
-                            inputValue={Number(
-                                getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-                            ).toString()}
+                            disabled={(isViewOnly) || (row?.item_code ? false : true)}
+                            // inputValue={Number(
+                            //     getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+                            // ).toString()}
+                            inputValue={row?.discount_type === '%' ? row?.discount?.toString() || "" : row?.discount_amount?.toString() || ""}
                             type="number"
                             changehandler={(newValue) => handleDiscAmount(index, newValue)}
                         />
                         <Box className="discDropDown">
                             <MuiSelect
-                                disabled={isViewOnly}
+                                disabled={(isViewOnly) || (row?.item_code ? false : true)}
                                 label=""
                                 name="discountType"
                                 value={row?.discount_type || '%'}

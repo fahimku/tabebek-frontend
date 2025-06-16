@@ -120,17 +120,18 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
         if (field === "price") {
             item.price = value || 0;
         } else if (field === "quantity") {
-            item.quantity = value || 0;
+            item.quantity = value || "";
         } else if (field === "discount") {
-            item.discount = value || 0;
+            item.discount = value || "";
             item.discount_amount = (item.gross_amount * item.discount) / 100;
         } else if (field === "discount_amount") {
             if (value > (userMaxDisc * item.gross_amount) / 100) {
             toast.warn(`Maximum discount limit is ${(userMaxDisc * item.gross_amount) / 100}.`);
             return;
             }
-            item.discount_amount = value;
-            item.discount = (+value / +item.gross_amount) * 100;
+            item.discount_amount = value || "";
+            item.discount = value || "";
+            // item.discount = (+value / +item.gross_amount) * 100;
         } else if (field === "discount_type") {
             item.discount_type = value;
         }
@@ -306,7 +307,7 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
                     // <TableInputWrapper>
                         <MuiTextField
                             inputValue={Math.round(row?.price)}
-                            disabled={isViewOnly}
+                            disabled={isViewOnly || row?.reference_section === "Purchase Order" ? true: false || (row?.unit_of_measure_id ? false : true)}
                             type="number"
                             changehandler={(newValue) => handlePrice(index, newValue)}
                         />
@@ -331,7 +332,8 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
                 return (
                     // <TableInputWrapper>
                         <MuiTextField
-                            inputValue={Math.round(row?.quantity)}
+                            // inputValue={Math.round(row?.quantity)}
+                            inputValue={row?.quantity}
                             type="number"
                             disabled={isViewOnly}
                             changehandler={(newValue) => handleQty(index, newValue)}
@@ -364,16 +366,17 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
                     <TableInputWrapper>
                     
                         <MuiTextField
-                            disabled={isViewOnly}
-                            inputValue={Number(
-                                getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-                            ).toString()}
+                            disabled={(isViewOnly) || (row?.item_code ? false : true)}
+                            // inputValue={Number(
+                            //     getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+                            // ).toString()}
+                            inputValue={row?.discount_type === '%' ? row?.discount?.toString() || "" : row?.discount_amount?.toString() || ""}
                             type="number"
                             changehandler={(newValue) => handleDiscAmount(index, newValue)}
                         />
                         <Box className="discDropDown">
                             <MuiSelect
-                                disabled={isViewOnly}
+                                disabled={(isViewOnly) || (row?.item_code ? false : true)}
                                 label=""
                                 name="discountType"
                                 value={row?.discount_type || '%'}

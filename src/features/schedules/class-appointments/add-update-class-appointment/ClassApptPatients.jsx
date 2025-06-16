@@ -471,6 +471,7 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       appointment_date: row.appointment_date,
       staff_id: row.staff_id,
       sub_speciality_id: row.sub_speciality_id,
+      speciality_id : classApptObj?.speciality_id || "",
       start_time: row.start_time,
       duration: row.duration,
       end_time: row.end_time,
@@ -482,14 +483,12 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       patient_id: getValues("app_patient_id")?.id,
       classes: transformedData
     }
-    console.log(body, "body");
 
     dispatch(AssignPatientClassRecurring(body))
       .unwrap()
       .then((res) => {
 
         if (res?.data?.success) {
-          console.log(res?.data)
           handleClosePatient();
           dispatch(
             handlePatientJson({
