@@ -23,6 +23,7 @@ import { useForm } from 'react-hook-form';
 import { GetSingleClassAppt } from '../config/ClassApptApi';
 import { fTimeString } from 'src/utils/formatTime';
 import { CalendarApptsDayView } from '../../appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
 
 const ClassApptPatients = ({ addPatient, closePatient }) => {
   const dispatch = useDispatch();
@@ -498,7 +499,8 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
           dispatch(GetSingleClassAppt(classApptObj?.id))
           dispatch(CalendarApptsDayView({
             appointment_status: "",
-            date: "10-03-2025",
+            // date: "10-03-2025",
+            date: classApptObj?.appointment_date ? moment(classApptObj?.appointment_date).format('DD-MM-YYYY') : '',
             patient_id: null,
             practitioner_id: [classApptObj?.staff_id],
             sub_speciality_id: ""
@@ -510,7 +512,7 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       });
 
   };
-
+  
   return (
     <>
       <Grid container marginTop spacing={2}>
