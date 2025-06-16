@@ -522,7 +522,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
-  console.log(viewPurchaseBill,"viewPurchaseBill");
+  // console.log(viewPurchaseBill,"viewPurchaseBill");
   
   
   return (
