@@ -23,6 +23,7 @@ import { useForm } from 'react-hook-form';
 import { GetSingleClassAppt } from '../config/ClassApptApi';
 import { fTimeString } from 'src/utils/formatTime';
 import { CalendarApptsDayView } from '../../appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
 
 const ClassApptPatients = ({ addPatient, closePatient }) => {
   const dispatch = useDispatch();
@@ -471,6 +472,7 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       appointment_date: row.appointment_date,
       staff_id: row.staff_id,
       sub_speciality_id: row.sub_speciality_id,
+      speciality_id : classApptObj?.speciality_id || "",
       start_time: row.start_time,
       duration: row.duration,
       end_time: row.end_time,
@@ -482,14 +484,12 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       patient_id: getValues("app_patient_id")?.id,
       classes: transformedData
     }
-    console.log(body, "body");
 
     dispatch(AssignPatientClassRecurring(body))
       .unwrap()
       .then((res) => {
 
         if (res?.data?.success) {
-          console.log(res?.data)
           handleClosePatient();
           dispatch(
             handlePatientJson({
@@ -499,7 +499,8 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
           dispatch(GetSingleClassAppt(classApptObj?.id))
           dispatch(CalendarApptsDayView({
             appointment_status: "",
-            date: "10-03-2025",
+            // date: "10-03-2025",
+            date: classApptObj?.appointment_date ? moment(classApptObj?.appointment_date).format('DD-MM-YYYY') : '',
             patient_id: null,
             practitioner_id: [classApptObj?.staff_id],
             sub_speciality_id: ""
@@ -511,7 +512,7 @@ const ClassApptPatients = ({ addPatient, closePatient }) => {
       });
 
   };
-
+  
   return (
     <>
       <Grid container marginTop spacing={2}>

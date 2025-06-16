@@ -383,6 +383,10 @@ const VendorRequestDetails = ({ isViewOnly }) => {
 
   const handleAddUpdate = () => {
     const items = watch('items') || [];
+    if (!watch('valid_till')) {
+      toast.warning("Please, add valid till date");
+      return;
+    }
 
     if (items.length === 0) {
       toast.warning("Please, add some item first");
@@ -605,7 +609,7 @@ const VendorRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <CustomDatePicker
+          {/* <CustomDatePicker
             name="date"
             label={t('Date')}
             inputFormat="dd-MM-yyyy"
@@ -631,10 +635,38 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             rules={{
               required: true,
             }}
+          /> */}
+          <CustomDatePicker
+              name="date"
+              label={t("Date")}
+              inputFormat="dd-MM-yyyy"
+              selected={watch("date") || ""}
+              disabled={isViewOnly}
+              onChange={newValue => {
+                  setValue("date", newValue);
+                  setIsDraft(true)
+                  if (id) {
+                    dispatch(
+                      handleVendorQoutationActivityLogs({
+                        check: "addUpdate",
+                        id: "Date",
+                        newLog: moment(newValue).format("DD-MM-YYYY"),
+                        updatedBy: userData?.name,
+                        prevValue: updatedItem?.create_date
+                      })
+                    )
+                  }
+                  
+              }}
+              control={control}
+              isRequired={false}
+              rules={{
+                  required: false
+              }}
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <CustomDatePickerFrmHok
+          {/* <CustomDatePickerFrmHok
             name="valid_till"
             label={t('Valid Till')}
             errors={errors}
@@ -660,6 +692,33 @@ const VendorRequestDetails = ({ isViewOnly }) => {
             rules={{
               required: true,
             }}
+          /> */}
+          <CustomDatePicker
+              name="valid_till"
+              label={t("Valid Till")}
+              inputFormat="dd-MM-yyyy"
+              selected={watch("valid_till") || ""}
+              disabled={isViewOnly}
+              onChange={newValue => {
+                  setValue("valid_till", newValue);
+                  setIsDraft(true)
+                  if (id) {
+                    dispatch(
+                      handleVendorQoutationActivityLogs({
+                        check: "addUpdate",
+                        id: "Valid Till",
+                        newLog: moment(newValue).format("DD-MM-YYYY"),
+                        updatedBy: userData?.name,
+                        prevValue: updatedItem?.valid_till
+                      })
+                    )
+                  }
+              }}
+              control={control}
+              isRequired={true}
+              rules={{
+                  required: true
+              }}
           />
         </Grid>
 

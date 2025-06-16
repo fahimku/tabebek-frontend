@@ -201,8 +201,9 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       setIsDraft(true);
     }
   }, []);
-
+  
   const appendedItemIds = useRef(new Set());
+  console.log(appendedItemIds,"appendedItemIds");
 
   useEffect(() => {
     // if (!id &&
@@ -213,7 +214,10 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
     ) {
       purchaseOrderBillItems.forEach((item) => {
         const itemId = item?.id || item?.product_id;
-        if (appendedItemIds.current.has(itemId)) return; // Already appended, skip
+        if (appendedItemIds.current.has(itemId)) {
+          toast.warning("Item Already Added");
+          return; 
+        } // Already appended, skip
 
         const matchedProduct = productList.find(p => p.id === item?.product_id);
         const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
@@ -588,7 +592,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           </Box>
           }
         </Grid>
-        {watch('items')?.length ?
+        {watch('items') && watch('items')?.length ?
           <CalculationPurchaseBillItems 
             watch={watch} 
             setValue={setValue} 
