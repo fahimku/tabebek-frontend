@@ -7,12 +7,21 @@ const ProfitAndLossSlice = createSlice({
   initialState: {
     profitLossFilters: {
       business_unit_id: [],
-      filter_date: moment(),
-      filter_date_date_type: 'today',
+      cost_center: [],
+      type: '',
+      dimensions: [],
+      filter_date: {
+        start: new Date(),
+        end: new Date(),
+      },
+      filter_date_date_type: 'this_month',
       comparisonObj: {
         comparison: 'none',
         amount: 1,
-        comparisonDate: moment(),
+        cingDate: {
+          start: new Date(),
+          end: new Date(),
+        },
       },
       status: 'Approved',
     },

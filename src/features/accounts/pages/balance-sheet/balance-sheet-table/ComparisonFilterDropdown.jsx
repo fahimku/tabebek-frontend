@@ -74,30 +74,17 @@ const ComparisonFilterDropdown = ({ compObj, onChange }) => {
     onChange && onChange({ comparison, amount, cingDate: comparisonDate });
   };
 
-  const getDateDisplay = () => {
-    if (compObj?.comparison === 'none') return null;
-
-    let comparisonDate = null;
-    if (compObj?.comparison === 'previous') {
-      comparisonDate = moment(compObj?.cingDate).subtract(compObj?.amount, compObj?.periodType);
-    } else if (compObj?.comparison === 'lastYear') {
-      comparisonDate = moment(compObj?.cingDate).subtract(compObj?.amount, 'years');
-    }
-
-    return (
-      <Typography variant="body2" color="text.secondary" sx={{ px: 2, pt: 1 }}>
-        Date: {comparisonDate?.format('DD-MMM-YYYY')}
-      </Typography>
-    );
-  };
-
   const handleManualChange = (date) => {
     onChange && onChange({ comparison: '', amount: 0, cingDate: date });
   };
 
   const getLabel = () => {
-    const opt = options.find((o) => o.value === selected);
-    return `Comparison: ${opt?.label || 'None'}`;
+    const opt = options.find((o) => o.value === compObj?.comparison);
+    if (opt) {
+      return `Comparison: ${opt?.label || 'None'}`;
+    } else {
+      return `As of ${moment(compObj?.cingDate).format('DD-MMM-YYYY')}`;
+    }
   };
 
   return (

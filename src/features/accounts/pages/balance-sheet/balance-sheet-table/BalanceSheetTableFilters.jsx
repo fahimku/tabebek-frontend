@@ -132,7 +132,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
             disableCloseOnSelect
             value={balanceSheetFilters?.cost_center}
             onChange={(_, data) => handleCostCenterChange(data)}
-            onOpen={handelBuOpen}
             getOptionLabel={(option) => option?.cost_center_name}
             renderTags={(tagValue, getTagProps) =>
               tagValue?.slice(0, 1)?.map((option, index) => {

@@ -9,6 +9,7 @@ import { t } from 'i18next';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import ComparisonFilterDropdown from './ComparisonFilterDropdown';
 import moment from 'moment';
+import ProfitLossTypeDimentions from './ProfitLossTypeDimentions';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -32,6 +33,7 @@ const InputField = (params) => <TextField focused {...params} label="Branch" pla
 const ProfitLossTableFilters = ({ fetchList }) => {
   const dispatch = useDispatch();
   const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
+  const { reportCostCentersList } = useSelector((state) => state.BalanceSheetSlice);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -51,12 +53,34 @@ const ProfitLossTableFilters = ({ fetchList }) => {
     );
   };
 
-  const handleDateChange = (date, type) => {
+  const handleCostCenterChange = (data) => {
+    dispatch(
+      handleProfitLossFilters({
+        check: 'changeValue',
+        name: 'cost_center',
+        value: data,
+      })
+    );
+  };
+
+  const handleDateChange = (type, date) => {
     dispatch(
       handleProfitLossFilters({
         check: 'DATE_FILTER',
         value: date,
         filterType: type || 'Custom',
+      })
+    );
+    const data = {
+      comparison: 'none',
+      amount: 0,
+      cingDate: date,
+    };
+    dispatch(
+      handleProfitLossFilters({
+        check: 'changeValue',
+        name: 'comparisonObj',
+        value: data,
       })
     );
   };
@@ -96,16 +120,54 @@ const ProfitLossTableFilters = ({ fetchList }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Autocomplete
+            multiple
+            sx={buStyle}
+            limitTags={1}
+            size="small"
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            options={reportCostCentersList || []}
+            disableCloseOnSelect
+            value={profitLossFilters?.cost_center}
+            onChange={(_, data) => handleCostCenterChange(data)}
+            getOptionLabel={(option) => option?.cost_center_name}
+            renderTags={(tagValue, getTagProps) =>
+              tagValue?.slice(0, 1)?.map((option, index) => {
+                return (
+                  <>
+                    <Chip {...getTagProps({ index })} label={option?.cost_center_name} />
+                    {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+                  </>
+                );
+              })
+            }
+            renderOption={(props, option, { selected }) => {
+              return (
+                <li {...props}>
+                  <FormControlLabel
+                    label={option?.cost_center_name}
+                    control={<Checkbox size="sm" checked={selected} />}
+                  />
+                </li>
+              );
+            }}
+            renderInput={(params) => <TextField focused {...params} label="Cost Center" placeholder="Choose" />}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <ProfitLossTypeDimentions />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <DateFilterDropdown
-            selectedDate={profitLossFilters?.filter_date}
+            selectedRange={profitLossFilters?.filter_date}
             selectedOption={profitLossFilters?.filter_date_date_type || 'today'}
-            onDateChange={(date, type) => handleDateChange(date, type)}
+            onRangeChange={(date, type) => handleDateChange(date, type)}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <ComparisonFilterDropdown
             compObj={profitLossFilters?.comparisonObj}
-            baseDate={profitLossFilters?.filter_date || moment()}
+            selectedRange={profitLossFilters?.comparisonObj?.cingDate}
             onChange={(data) => handleComparisonChange(data)}
           />
         </Grid>
@@ -116,7 +178,7 @@ const ProfitLossTableFilters = ({ fetchList }) => {
       </Grid>
     </>
   );
-}; 
+};
 
 export default ProfitLossTableFilters;
 const buStyle = {
