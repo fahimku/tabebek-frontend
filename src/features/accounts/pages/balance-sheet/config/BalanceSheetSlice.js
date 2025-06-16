@@ -14,7 +14,7 @@ const BalanceSheetSlice = createSlice({
       comparisonObj: {
         comparison: 'none',
         amount: 1,
-        comparisonDate: moment(),
+        cingDate: moment(),
       },
       status: 'Approved',
     },

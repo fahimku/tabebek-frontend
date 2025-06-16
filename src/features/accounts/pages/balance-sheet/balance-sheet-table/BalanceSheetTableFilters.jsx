@@ -37,9 +37,9 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const handelBuOpen = () => {
-    if (userData?.id || reportBUList?.length === 0) {
-      dispatch(GetReportBUApi(userData?.id));
-    }
+    // if (userData?.id && reportBUList?.length === 0) {
+    //   dispatch(GetReportBUApi(userData?.id));
+    // }
   };
 
   const handleBuChange = (data) => {
@@ -63,6 +63,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
   };
 
   const handleDateChange = (date, type) => {
+    console.log({ date });
     dispatch(
       handleBalanceSheetFilters({
         check: 'DATE_FILTER',
@@ -70,9 +71,22 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
         filterType: type || 'Custom',
       })
     );
+    const data = {
+      comparison: 'none',
+      amount: 0,
+      cingDate: date,
+    };
+    dispatch(
+      handleBalanceSheetFilters({
+        check: 'changeValue',
+        name: 'comparisonObj',
+        value: data,
+      })
+    );
   };
 
   const handleComparisonChange = (data) => {
+    console.log({ data });
     dispatch(
       handleBalanceSheetFilters({
         check: 'changeValue',
@@ -156,7 +170,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <ComparisonFilterDropdown
             compObj={balanceSheetFilters?.comparisonObj}
-            baseDate={balanceSheetFilters?.filter_date || moment()}
             onChange={(data) => handleComparisonChange(data)}
           />
         </Grid>

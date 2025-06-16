@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Menu, MenuItem, Button, Box } from '@mui/material';
+import { Menu, MenuItem, Button, Box, TextField } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
-import 'react-datepicker/dist/react-datepicker.css';
+import CheckIcon from '@mui/icons-material/Check';
 
 const options = [
   { label: 'Today', getDate: () => moment() },
@@ -55,45 +55,56 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         open={Boolean(anchorEl)}
         onClose={() => setAnchorEl(null)}
         MenuListProps={{ dense: true }}
+        PaperProps={{
+          sx: {
+            overflow: 'visible', // allows date picker popper to show fully
+          },
+        }}
       >
-        {options.map((option) => (
-          <MenuItem key={option.label} onClick={() => handleSelect(option)}>
-            {option.label}
-          </MenuItem>
-        ))}
+        {options.map((option) => {
+          const isSelected =
+            (option.label === 'Today' && selectedOption === 'today') ||
+            (option.label === 'End of Last Month' && selectedOption === 'month') ||
+            (option.label === 'End of Last Quarter' && selectedOption === 'quarter') ||
+            (option.label === 'End of Last Financial Year' && selectedOption === 'year');
+
+          return (
+            <MenuItem key={option.label} onClick={() => handleSelect(option)}>
+              <Box display="flex" alignItems="center" gap={1}>
+                {isSelected ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}
+                {option.label}
+              </Box>
+            </MenuItem>
+          );
+        })}
+
         <MenuItem divider disabled>
           As of
         </MenuItem>
-        {/* <MenuItem disableRipple>
-          <DatePicker
-            selected={new Date(selectedDate)}
-            onChange={handleManualChange}
-            dateFormat="dd/MMM/yyyy"
-            placeholderText="Select a date"
-            withPortal // ✅ render calendar outside the Menu
-            // customInput={
-            //   <TextField
-            //     variant="standard"
-            //     size="small"
-            //     fullWidth
-            //     sx={{ minWidth: 150 }}
-            //   />
-            // }
-          />
-        </MenuItem> */}
 
+        {/* ✅ Custom Date with tick if selectedOption === 'Custom' */}
         <MenuItem disableRipple>
-          <DatePicker
-            selected={new Date(selectedDate)}
-            onChange={handleManualChange}
-            dateFormat="dd/MMM/yyyy"
-            customInput={
-              <Button variant="text" size="small">
-                {moment(selectedDate).format('DD-MMM-YYYY')}
-              </Button>
-            }
-            inline
-          />
+          <Box display="flex" alignItems="center" gap={1} width="100%">
+            {selectedOption === 'Custom' ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}
+            <DatePicker
+              selected={new Date(selectedDate)}
+              onChange={handleManualChange}
+              dateFormat="dd/MMM/yyyy"
+              // showPopperArrow={false}
+              popperPlacement="bottom-start"
+              popperClassName="mui-datepicker-popper"
+              customInput={
+                <TextField
+                  label=""
+                  fullWidth
+                  variant="standard"
+                  value={moment(selectedDate).format('DD/MMM/YYYY')}
+                  // InputProps={{ disableUnderline: true }}
+                  sx={{ fontSize: 14 }}
+                />
+              }
+            />
+          </Box>
         </MenuItem>
       </Menu>
     </Box>
@@ -101,72 +112,3 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
 };
 
 export default DateFilterDropdown;
-
-// import React, { useState } from 'react';
-// import { LocalizationProvider } from '@mui/x-date-pickers';
-// import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-// import { Menu, MenuItem, Button, TextField, ListItemText } from '@mui/material';
-// import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-// import { CalendarToday } from '@mui/icons-material';
-// import dayjs from 'dayjs';
-
-// const presets = [
-//   { label: 'Today', value: dayjs() },
-//   { label: 'End of Last Month', value: dayjs().subtract(1, 'month').endOf('month') },
-//   { label: 'End of Last Quarter', value: dayjs().subtract(1, 'quarter').endOf('quarter') },
-//   { label: 'End of Last Financial Year', value: dayjs().month(2).date(31).subtract(1, 'year') },
-// ];
-
-// const DateRangeFilterDropdown = ({ label = 'As of', onDateChange, defaultValue }) => {
-//   const [anchorEl, setAnchorEl] = useState(null);
-//   const [selectedDate, setSelectedDate] = useState(defaultValue || dayjs());
-//   console.log({ selectedDate });
-
-//   const handleOpen = (event) => {
-//     setAnchorEl(event.currentTarget);
-//   };
-
-//   const handleClose = () => setAnchorEl(null);
-
-//   const handlePresetClick = (date) => {
-//     setSelectedDate(date);
-//     onDateChange?.(date);
-//     handleClose();
-//   };
-
-//   const handleManualChange = (newValue) => {
-//     if (newValue) {
-//       setSelectedDate(newValue);
-//       onDateChange?.(newValue);
-//     }
-//   };
-
-//   return (
-//     <>
-//       <LocalizationProvider dateAdapter={AdapterDayjs}>
-//         <Button variant="outlined" size="small" onClick={handleOpen} startIcon={<CalendarToday />}>
-//           {label}: {selectedDate.format('DD-MMM-YYYY')}
-//         </Button>
-
-//         <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
-//           {presets.map((preset) => (
-//             <MenuItem key={preset.label} onClick={() => handlePresetClick(preset.value)}>
-//               <ListItemText primary={preset.label} />
-//             </MenuItem>
-//           ))}
-//           <MenuItem disableRipple>
-//             <DatePicker
-//               label="Pick a date"
-//               value={selectedDate}
-//               onChange={handleManualChange}
-//               inputFormat="DD-MMM-YYYY"
-//               renderInput={(params) => <TextField {...params} variant="standard" size="small" />}
-//             />
-//           </MenuItem>
-//         </Menu>
-//       </LocalizationProvider>
-//     </>
-//   );
-// };
-
-// export default DateRangeFilterDropdown;

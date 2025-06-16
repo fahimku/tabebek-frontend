@@ -33,6 +33,13 @@ const BalanceSheetTable = ({ tableData }) => {
   const headerRows = useMemo(() => buildHeaderRows(leafPaths), [leafPaths]);
   console.log({ leafPaths });
 
+  const toggleRow = (rowId) => {
+    setExpandedRows((prev) => ({
+      ...prev,
+      [rowId]: !prev[rowId],
+    }));
+  };
+
   const renderTree = (node, level = 0) => {
     const isExpanded = expandedRows[node?.id];
     const isDropdown = node?.accounts?.length > 0;
@@ -80,12 +87,27 @@ const BalanceSheetTable = ({ tableData }) => {
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
               {leafPaths?.map((p) => {
-                const value = node.balance
-                  ? getBalanceForPath(node, p) // account row
-                  : getBalanceForPath(node, p); // total rows use same helper
+                const raw = getBalanceForPath(node, p); // always call once
+                const isTotal = p.endsWith('|'); // total columns have empty heading
+
+                let display = '-';
+                if (typeof raw === 'number') {
+                  display = raw.toFixed(2);
+                } else if (typeof raw === 'object' && raw !== null) {
+                  display = raw.label || (typeof raw.value === 'number' ? raw.value.toFixed(2) : '-');
+                }
+
                 return (
-                  <TableCell key={p} sx={{ py: 0.75 }} align="center">
-                    {value.toFixed(2)}
+                  <TableCell
+                    key={p}
+                    sx={{
+                      py: 0.75,
+                      fontWeight: isTotal ? 'bold' : 'normal',
+                      backgroundColor: isTotal ? '#f9f9f9' : 'transparent',
+                    }}
+                    align="center"
+                  >
+                    {display}
                   </TableCell>
                 );
               })}
@@ -99,7 +121,7 @@ const BalanceSheetTable = ({ tableData }) => {
             {(node?.accounts || node?.children || []).map((child) => renderTree(child, level + 1))}
 
             {/* Total Row for Parent Node */}
-           {((node?.accounts?.length || 0) > 0 || (node?.children?.length || 0) > 0) && (
+            {((node?.accounts?.length || 0) > 0 || (node?.children?.length || 0) > 0) && (
               <TableRow>
                 <TableCell
                   sx={{
@@ -112,10 +134,27 @@ const BalanceSheetTable = ({ tableData }) => {
                 </TableCell>
 
                 {leafPaths?.map((path) => {
-                  const value = getBalanceForPath(node, path); // Same helper used for account rows
+                  const result = getBalanceForPath(node, path); // could be number or object
+                  const isTotal = path.endsWith('|');
+
+                  let display = '-';
+
+                  if (typeof result === 'number') {
+                    display = result.toFixed(2);
+                  } else if (result && typeof result === 'object') {
+                    display = result.label || (typeof result.value === 'number' ? result.value.toFixed(2) : '-');
+                  }
+
                   return (
-                    <TableCell align="center" key={path} sx={{ fontWeight: 'bold', backgroundColor: '#f7f7f7' }}>
-                      {value.toFixed(2)}
+                    <TableCell
+                      align="center"
+                      key={path}
+                      sx={{
+                        fontWeight: 'bold',
+                        backgroundColor: '#f7f7f7',
+                      }}
+                    >
+                      {display}
                     </TableCell>
                   );
                 })}
