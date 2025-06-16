@@ -239,10 +239,14 @@ scrollbar-width: thin; */
   overflow: auto;
 }
 
-
 .benefits .css-llfdp-MuiTableCell-root:last-of-type {
   padding-right: 0 !important;
 }
 .benefits .css-llfdp-MuiTableCell-root:first-of-type {
   padding-left: 0 !important;
+}
+
+/* You can add this to App.css or global style file */
+.mui-datepicker-popper {
+  z-index: 1500 !important; /* Above MUI Menu (1300–1350 range) */
 }

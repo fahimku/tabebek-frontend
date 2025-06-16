@@ -11,24 +11,23 @@ import { GetBalanceSheetData, getReportCostCenters } from './config/BalanceSheet
 import BalanceSheetTable from './balance-sheet-table/BalanceSheetTable';
 import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFilters';
 import moment from 'moment';
-// import { getComparisonPeriods } from './balance-sheet-table/utils';
+import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
+import { getComparisonPeriods } from './balance-sheet-table/utils';
 
 const ProfitAndLossMain = () => {
   const fetchRef = useRef();
   const dispatch = useDispatch();
   const { balanceSheetList, balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
+  const { reportBUList } = useSelector((state) => state.ReportsSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
 
   const fetchList = () => {
-    const dates = ['11-06-2025', '11-05-2025'];
-    //  getComparisonPeriods(
-    //   balanceSheetFilters?.filter_date_date_type,
-    //   balanceSheetFilters?.comparisonObj?.comparison,
-    //   balanceSheetFilters?.comparisonObj?.amount
-    // );
+    const dates = getComparisonPeriods(balanceSheetFilters?.filter_date_date_type, balanceSheetFilters?.comparisonObj);
+    //  ['11-06-2025', '11-05-2025'];
     var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
       return {
         id: item?.id,
@@ -62,6 +61,9 @@ const ProfitAndLossMain = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    if (userData?.id && reportBUList?.length === 0) {
+      dispatch(GetReportBUApi(userData?.id));
+    }
     dispatch(getReportCostCenters());
     fetchList();
   }, []);

@@ -11,11 +11,14 @@ import {
   Chip,
   FormControlLabel,
   Checkbox,
+  Box,
+  IconButton,
 } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { handleBalanceSheetFilters } from '../config/BalanceSheetSlice';
 import { getReportDimentions } from '../config/BalanceSheetApi';
 import { useDispatch } from 'react-redux';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 export default function TypeDimensionFilter() {
   const dispatch = useDispatch();
@@ -67,13 +70,31 @@ export default function TypeDimensionFilter() {
     );
   };
 
+  const handleRefresh = () => {
+    dispatch(
+      handleBalanceSheetFilters({
+        check: 'changeValue',
+        name: 'type',
+        value: '',
+      })
+    );
+    dispatch(
+      handleBalanceSheetFilters({
+        check: 'changeValue',
+        name: 'dimensions',
+        value: [],
+      })
+    );
+  };
+
   const open = Boolean(anchorEl);
 
+  // ? `${balanceSheetFilters?.type}${balanceSheetFilters?.dimensions.length ? ': ' + `${balanceSheetFilters?.dimensions[0]?.name || ''}...` : ''}`
   return (
     <>
       <Button variant="outlined" onClick={handleOpen} sx={{ textTransform: 'none', width: '100%', height: '2.5rem' }}>
-        {balanceSheetFilters?.type
-          ? `${balanceSheetFilters?.type}${balanceSheetFilters?.dimensions.length ? ': ' + `${balanceSheetFilters?.dimensions[0]?.name || ''}...` : ''}`
+        {balanceSheetFilters?.dimensions?.length > 0
+          ? `${balanceSheetFilters?.dimensions[0]?.name || ''}...`
           : 'Select Type & Dimensions'}
       </Button>
 
@@ -84,15 +105,26 @@ export default function TypeDimensionFilter() {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         PaperProps={{ sx: { minWidth: 250, p: 2 } }}
       >
-        <Typography variant="subtitle2" gutterBottom>
-          Type
-        </Typography>
-        <Select fullWidth size="small" value={balanceSheetFilters?.type} onChange={handleTypeChange} displayEmpty>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Typography variant="subtitle2" gutterBottom>
+            Type
+          </Typography>
+          {/* <IconButton onClick={() => handleRefresh()}>
+            <RefreshIcon fontSize="20px" />
+          </IconButton> */}
+        </Box>
+        <Select fullWidth size="small" value={balanceSheetFilters?.type} onChange={handleTypeChange}>
           <MenuItem disabled value="">
             Select Type
           </MenuItem>
           {typeList?.map((type) => (
-            <MenuItem key={type?.id} value={type}>
+            <MenuItem key={type} value={type}>
               {type}
             </MenuItem>
           ))}
@@ -134,4 +166,4 @@ export default function TypeDimensionFilter() {
   );
 }
 
-const typeList = ['Employee', 'Department', 'Location', 'Project', 'Employee'];
+const typeList = ['Employee', 'Department', 'Location', 'Project'];
