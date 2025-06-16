@@ -522,7 +522,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
-  console.log(viewPurchaseBill,"viewPurchaseBill");
+  // console.log(viewPurchaseBill,"viewPurchaseBill");
   
   
   return (
@@ -554,7 +554,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setIsDraft={setIsDraft} 
             wareHouseBusinessUnit={wareHouseBusinessUnit || []}
             control={control}
-            productList={productList}
+            productList={productList || []}
             tableData={watch('items') || []}
             remove={remove}
             setValue={setValue}
@@ -588,7 +588,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           </Box>
           }
         </Grid>
-        {watch('items').length ?
+        {watch('items')?.length ?
           <CalculationPurchaseBillItems 
             watch={watch} 
             setValue={setValue} 
