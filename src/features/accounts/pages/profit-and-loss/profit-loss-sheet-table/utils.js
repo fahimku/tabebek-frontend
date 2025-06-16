@@ -1,4 +1,163 @@
+/*********************************************************************/
+/* 1-A. Recursively collect every unique “path” that ends in          */
+/*      a { debit, credit } leaf.  Each path starts with the DATE.   */
+
 import moment from 'moment';
+
+/*********************************************************************/
+export const collectLeafPaths = (nodes) => {
+  const paths = new Set();
+
+  const digBalance = (date, obj, acc = [], hasTotal = { added: false }) => {
+    if (obj && typeof obj === 'object' && !('debit' in obj)) {
+      Object.entries(obj).forEach(([k, v]) => {
+        if (k === 'balance_debit' || k === 'balance_credit') {
+          if (!hasTotal.added) {
+            paths.add(`${date}|total`);
+            hasTotal.added = true;
+          }
+        } else {
+          digBalance(date, v, [...acc, k], hasTotal);
+        }
+      });
+    } else if ('debit' in obj && 'credit' in obj) {
+      paths.add([date, ...acc].join('|'));
+    }
+  };
+
+  const walk = (node) => {
+    if (node.balance) {
+      Object.entries(node.balance).forEach(([date, nested]) => {
+        digBalance(date, nested);
+      });
+    }
+    (node.accounts || []).forEach(walk);
+    (node.children || []).forEach(walk);
+  };
+
+  nodes.forEach(walk);
+  return Array.from(paths).sort();
+};
+
+/*********************************************************************/
+/* 1-B. Build header-rows (with colSpan / rowSpan) from those paths  */
+/*********************************************************************/
+export const buildHeaderRows = (leafPaths) => {
+  // convert ["d|Dmamm|G&A", "d|Dmamm|Test"] → tree then → rows[]
+  const root = {};
+
+  leafPaths.forEach((p) => {
+    p.split('|').reduce((branch, key) => {
+      branch[key] = branch[key] || {};
+      return branch[key];
+    }, root);
+  });
+
+  const rows = [];
+  const fill = (node, depth) => {
+    rows[depth] = rows[depth] || [];
+    Object.entries(node).forEach(([key, child]) => {
+      const leaves = countLeaves(child);
+      rows[depth].push({
+        key: `${key}-${depth}`,
+        label: key,
+        colSpan: leaves,
+        rowSpan: Object.keys(child).length ? 1 : maxDepth - depth,
+      });
+      fill(child, depth + 1);
+    });
+  };
+
+  const countLeaves = (n) => (Object.keys(n).length ? Object.values(n).reduce((s, c) => s + countLeaves(c), 0) : 1);
+
+  const maxDepth = leafPaths.reduce((m, p) => Math.max(m, p.split('|').length), 0);
+  fill(root, 0);
+  return rows;
+};
+
+/*********************************************************************/
+/* 1-C. Traverse any nested “balance” object and return debit/credit */
+/*********************************************************************/
+export const aggregateDebitCredit = (obj) => {
+  let debit = 0,
+    credit = 0;
+  const dive = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if ('debit' in o) {
+      debit += Number(o.debit) || 0;
+      credit += Number(o.credit) || 0;
+    } else {
+      Object.values(o).forEach(dive);
+    }
+  };
+  dive(obj);
+  return { debit, credit };
+};
+
+/*********************************************************************/
+/* 1-D. Given a node + leafPath ("d|Dmamm|G&A|Functional")           */
+/*      return that node’s balance for that path                     */
+/*********************************************************************/
+export const getBalanceForPath = (node, leafPath) => {
+  const [date, ...rest] = leafPath.split('|');
+
+  // If it's a TOTAL column
+  const isTotalPath = rest.length === 1 && rest[0] === 'total';
+
+  if (isTotalPath) {
+    // Sum up total balance_debit and balance_credit from this node + accounts + children
+    let balance_debit = 0;
+    let balance_credit = 0;
+
+    const sumTotals = (balance) => {
+      if (balance?.[date]) {
+        const bd = Number(balance[date]?.balance_debit || 0);
+        const bc = Number(balance[date]?.balance_credit || 0);
+        balance_debit += bd;
+        balance_credit += bc;
+      }
+    };
+
+    sumTotals(node.balance);
+    (node.accounts || []).forEach((a) => sumTotals(a.balance));
+    (node.children || []).forEach((c) => {
+      const childValue = getBalanceForPath(c, leafPath);
+      balance_debit += childValue._bd || 0;
+      balance_credit += childValue._bc || 0;
+    });
+
+    const balance = balance_debit > balance_credit ? balance_debit - balance_credit : balance_credit - balance_debit;
+
+    // 🧠 Note: we also return _bd and _bc to support nested parent aggregation
+    return { value: balance, _bd: balance_debit, _bc: balance_credit };
+  }
+
+  // 💡 Otherwise, this is a normal path, use original logic
+  const pick = (obj, keys) => {
+    if (!obj || typeof obj !== 'object') return 0;
+    if (!keys.length) {
+      const { debit, credit } = aggregateDebitCredit(obj);
+      return Math.abs(debit - credit);
+    }
+    const [k, ...tail] = keys;
+    return pick(obj[k], tail);
+  };
+
+  let total = 0;
+  const add = (balObj) => {
+    if (balObj?.[date]) {
+      total += pick(balObj[date], rest);
+    }
+  };
+
+  add(node.balance);
+  (node.accounts || []).forEach((a) => add(a.balance));
+  (node.children || []).forEach((c) => {
+    total += getBalanceForPath(c, leafPath);
+  });
+
+  return total;
+};
 
 export const extractUniqueDates = (nodes, dates = new Set()) => {
   if (!nodes || !Array.isArray(nodes)) return [];
@@ -25,16 +184,6 @@ export const extractUniqueDates = (nodes, dates = new Set()) => {
   });
 
   return [...dates].sort(); // optional: returns sorted dates
-};
-
-export const calcBalance = (debit, credit) => {
-  if (debit > credit) {
-    return Number(debit || 0) - Number(credit || 0);
-  }
-  if (credit > debit) {
-    return Number(credit || 0) - Number(debit || 0);
-  }
-  return 0; // this is important!
 };
 
 export const getNodeTotalBalance = (node, dateColumns) => {
@@ -79,102 +228,82 @@ export const getNodeTotalBalance = (node, dateColumns) => {
   return totals;
 };
 
-/**
- * Get all comparison period date ranges
- * @param {string} filterType 'today' | 'month' | 'quarter' | 'year'
- * @param {string} comparisonType 'none' | 'previous' | 'lastYear'
- * @param {number} period Number of periods to go back
- * @returns {{start_date: string, end_date: string}[]} List of date ranges
- */
-export const getComparisonPeriods = (filterType, comparisonType, period = 1) => {
-  const now = moment();
-  const ranges = [];
-
-  const getRange = (date, type) => {
-    let start = date.clone();
-    let end = date.clone();
-
-    switch (type) {
-      case 'today':
-        start = end = date.clone();
-        break;
-      case 'month':
-        start = date.clone().startOf('month');
-        end = date.clone().endOf('month');
-        break;
-      case 'quarter':
-        start = date.clone().startOf('quarter');
-        end = date.clone().endOf('quarter');
-        break;
-      case 'year':
-        start = date.clone().startOf('year');
-        end = date.clone().endOf('year');
-        break;
-    }
-
-    return {
-      start_date: start.format('DD-MM-YYYY'),
-      end_date: end.format('DD-MM-YYYY'),
-    };
-  };
-
-  // Main/current range
-  if (comparisonType === 'none') {
-    ranges.push(getRange(now.clone(), filterType));
+export const calcBalance = (debit, credit) => {
+  if (debit > credit) {
+    return Number(debit || 0) - Number(credit || 0);
   }
-
-  // Previous periods
-  if (comparisonType === 'previous') {
-    for (let i = 1; i <= period; i++) {
-      const shifted = now.clone().subtract(i, filterType === 'today' ? 'days' : filterType);
-      ranges.push(getRange(shifted, filterType));
-    }
+  if (credit > debit) {
+    return Number(credit || 0) - Number(debit || 0);
   }
-
-  // Same period from last year
-  if (comparisonType === 'lastYear') {
-    for (let i = 1; i <= period; i++) {
-      const shifted = now.clone().subtract(i, 'years');
-      ranges.push(getRange(shifted, filterType));
-    }
-  }
-
-  return ranges;
+  return 0; // this is important!
 };
+/**
+ * Returns date periods based on main filter (filterType) and comparison filter.
+ *
+ * @param {string} filterType 'today' | 'month' | 'quarter' | 'year'
+ * @param {object} comparisonObj { comparison: 'previous' | 'lastYear' | '', amount: number, cingDate: moment | string }
+ * @returns {string[]} array of formatted date strings
+ */
+export const getComparisonPeriods = (filterType, comparisonObj) => {
+  const { comparison, amount = 1, cingDate } = comparisonObj || {};
+  const now = moment();
+  const dates = [];
 
-// export const getNodeTotalBalance = (node, dateColumns) => {
-//   const totals = {};
+  // 1. Use baseDate depending on filterType
+  let unit = 'days';
+  let baseDate = now.clone();
 
-//   const collectBalances = (n) => {
-//     if (n?.accounts?.length) {
-//       n.accounts.forEach((acc) => {
-//         Object.entries(acc.balance || {}).forEach(([date, val]) => {
-//           if (!totals[date]) {
-//             totals[date] = { debit: 0, credit: 0, balance: 0 };
-//           }
+  switch (filterType) {
+    case 'today':
+      unit = 'days';
+      baseDate = now.clone(); // today
+      break;
 
-//           const debit = val.debit || 0;
-//           const credit = val.credit || 0;
-//           totals[date].debit += debit;
-//           totals[date].credit += credit;
-//           totals[date].balance += calcBalance(debit, credit);
-//         });
-//       });
-//     }
+    case 'month':
+      unit = 'months';
+      baseDate = now.clone().subtract(1, 'month').endOf('month'); // ✅ end of last month
+      break;
 
-//     if (n?.children?.length) {
-//       n.children.forEach(collectBalances);
-//     }
-//   };
+    case 'quarter':
+      unit = 'quarters';
+      baseDate = now.clone().subtract(1, 'quarter').endOf('quarter'); // ✅ end of last quarter
+      break;
 
-//   collectBalances(node);
+    case 'year':
+      unit = 'years';
+      baseDate = now.clone().subtract(1, 'year').endOf('year'); // ✅ end of last year
+      break;
 
-//   // Ensure all dates exist (even with 0)
-//   dateColumns.forEach((date) => {
-//     if (!totals[date]) {
-//       totals[date] = { debit: 0, credit: 0, balance: 0 };
-//     }
-//   });
+    default:
+      return [];
+  }
+  dates.push(baseDate.format('DD-MM-YYYY'));
 
-//   return totals;
-// };
+  // 2. Manual date case
+
+  if (comparison === '') {
+    if (cingDate && moment(cingDate).isValid()) {
+      dates.push(moment(cingDate).format('DD-MM-YYYY'));
+      return dates;
+    }
+    return [];
+  }
+
+  // 3. Comparison: Previous
+  if (comparison === 'previous') {
+    for (let i = 1; i <= amount; i++) {
+      const date = baseDate.clone().subtract(i, unit);
+      dates.push(date.format('DD-MM-YYYY'));
+    }
+  }
+
+  // 4. Comparison: Last Year(s)
+  else if (comparison === 'lastYear') {
+    for (let i = 1; i <= amount; i++) {
+      const date = baseDate.clone().subtract(i, 'years');
+      dates.push(date.format('DD-MM-YYYY'));
+    }
+  }
+
+  return dates;
+};
