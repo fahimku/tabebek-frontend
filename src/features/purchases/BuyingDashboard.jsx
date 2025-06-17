@@ -88,6 +88,11 @@ const BuyingDashboard = () => {
               redirect: '/buying/purchase-bill',
               hasPermission: services?.view,
             },
+            {
+              title: t('Purchase Receipt'),
+              redirect: '/buying/purchase-receipt',
+              hasPermission: services?.view,
+            },
             // {
             //   title: t('purchase_invoice'),
             //   redirect: '/buying/purchase-invoices',

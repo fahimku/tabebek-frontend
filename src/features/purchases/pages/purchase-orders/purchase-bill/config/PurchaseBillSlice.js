@@ -95,7 +95,7 @@ const PurchaseBillSlice = createSlice({
         const billData = payload?.data?.data || {};
         const items = payload?.data?.data?.items || [];
         state.purchaseOrderBill = billData;
-        state.purchaseOrderBillItems = items;
+        state.purchaseOrderBillItems = items; 
         // state.purchaseOrderBillItems = items.map((item) => ({
         //   id: '',
         //   product_id: item?.product_id || 0,

@@ -412,7 +412,9 @@ import TemplateSignatureForm from 'src/components/_external-pages/template-form/
 import AlEtihadReport from 'src/features/reports/components/insuranceCompanyReports/al-etihad-report/AlEtihadReport';
 import PatientFiles from 'src/features/reports/components/patient-reports/patient-files/PatientFiles';
 import PurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill';
+import PurchaseReceipt from 'src/features/purchases/pages/purchase-orders/purchase-receipt';
 import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill/components/AddUpdatePurchaseBill';
+import AddUpdatePurchaseReceipt from 'src/features/purchases/pages/purchase-orders/purchase-receipt/components/AddUpdatePurchaseReceipt';
 import AppointmentReferrals from 'src/features/tabebek-settings/appointment-referrals';
 import InsuranceReport from 'src/features/reports/components/insurance-report/InsuranceReport';
 import PatientReferralsRpt from 'src/features/reports/components/practitioner-reports/patient-referrals/PatientReferralsRpt';
@@ -1039,6 +1041,11 @@ const MainRoutes = () => {
           <Route path="buying/purchase-bill/add" element={<AddUpdatePurchaseBill isViewOnly={false} />} />
           <Route path="buying/purchase-bill/:id" element={<AddUpdatePurchaseBill isViewOnly={false} />} />
           <Route path="buying/purchase-view-bill/:id" element={<AddUpdatePurchaseBill isViewOnly={true} />} />
+
+          <Route path="buying/purchase-receipt" element={<PurchaseReceipt />} />
+          <Route path="buying/purchase-receipt/add" element={<AddUpdatePurchaseReceipt isViewOnly={false} />} />
+          <Route path="buying/purchase-receipt/:id" element={<AddUpdatePurchaseReceipt isViewOnly={false} />} />
+          <Route path="buying/purchase-view-receipt/:id" element={<AddUpdatePurchaseReceipt isViewOnly={true} />} />
 
           <Route path="buying/purchase-return" element={<PricingReturn />} />
           <Route path="buying/purchase-return/add" element={<AddUpdatePurchaseReturn />} />

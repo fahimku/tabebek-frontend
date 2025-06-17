@@ -63,6 +63,7 @@ import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/
 import VendorQoutationSlice from 'src/features/purchases/pages/purchase-orders/vendor-quotation/config/VendorQoutationSlice';
 import PurchaseOrderSlice from 'src/features/purchases/pages/purchase-orders/purchase-order/config/PurchaseOrderSlice';
 import PurchaseBillSlice from 'src/features/purchases/pages/purchase-orders/purchase-bill/config/PurchaseBillSlice';
+import PurchaseReceiptSlice from 'src/features/purchases/pages/purchase-orders/purchase-receipt/config/PurchaseReceiptSlice';
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
@@ -140,6 +141,7 @@ const reducers = combineReducers({
   VendorQoutationSlice,
   PurchaseOrderSlice,
   PurchaseBillSlice,
+  PurchaseReceiptSlice,
   ProductsSlice,
   PurchasesSlice,
   ProductCategorySlice,

@@ -16,6 +16,7 @@ import { useDispatch } from 'react-redux';
 import DropDowns from './DropDowns';
 import { useSelector } from 'react-redux';
 import { GetPurchaseBillFromPurchaseOrder } from '../../purchase-bill/config/PurchaseBillApi';
+import { ViewPurchaseReceiptFromPurchaseOrder } from '../../purchase-receipt/config/PurchaseReceiptApi';
 import PurchaseOrderCloseHoldModal from './PurchaseOrderCloseHoldModal';
 import PurchaseOrderStatus from './PurchaseOrderStatus';
 import MuiChip from 'src/components/form/MuiChip';
@@ -107,6 +108,14 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
     })
   }
 
+  const handlePurchaseReceipt = () => {
+    dispatch(ViewPurchaseReceiptFromPurchaseOrder(id)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        navigate(`/buying/purchase-receipt/add`);
+      }
+    })
+  }
+
   const handleCloseStatus = () => {
     if (updateItemData?.status === "Cancelled") {
       setShow(null);
@@ -136,6 +145,9 @@ const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
           <MenuItem onClick={handleCloseStatus}>{updateItemData?.status === "Cancelled"  ?"Amend" : "Cancel"}</MenuItem>
           {(updateItemData?.status === "To Bill" || updateItemData?.status === "To Receive and Bill") && (
             <MenuItem onClick={handlePurchaseBill}>Purchase Bill</MenuItem> 
+          ) }
+          {(updateItemData?.status === "To Receive" || updateItemData?.status === "To Receive and Bill") && (
+            <MenuItem onClick={handlePurchaseReceipt}>Purchase Receipt</MenuItem> 
           ) }
         </DropDown>
       </Box>

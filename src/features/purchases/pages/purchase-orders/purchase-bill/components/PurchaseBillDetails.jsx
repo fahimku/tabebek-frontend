@@ -204,7 +204,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   }, []);
   
   const appendedItemIds = useRef(new Set());
-  console.log(appendedItemIds,"appendedItemIds");
 
   useEffect(() => {
     // if (!id &&
@@ -216,7 +215,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       purchaseOrderBillItems.forEach((item) => {
         const itemId = item?.id || item?.product_id;
         if (appendedItemIds.current.has(itemId)) {
-          toast.warning("Item Already Added");
+          // toast.warning("Item Already Added");
           return; 
         } // Already appended, skip
 
