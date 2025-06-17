@@ -145,6 +145,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
+            setValue(`items[${index}].received_qty`, item?.received_qty || 0);
             setValue(`items[${index}].gross_amount`, item?.gross_amount);
             setValue(`items[${index}].discount`, item?.discount);
             setValue(`items[${index}].discount_amount`, item?.discount_amount);
@@ -251,6 +252,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           po_id: item?.po_id || null,
           po_item_id: item?.po_item_id || null,
           reference_section: item?.po_id ? "Purchase Order" : "Product",
+          received_qty: item?.received_qty || "",
           price,
           quantity,
           gross_amount,
@@ -343,6 +345,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         tax_id: item?.tax_id || "",
         net_amount: Number(item?.net_amount || 0),
         cost_center_id: item?.cost_center_id || "",
+        received_qty : item?.received_qty || 0
       };
     });
 
