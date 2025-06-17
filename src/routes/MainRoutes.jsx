@@ -426,6 +426,7 @@ import CreditNote from 'src/features/billing-new/credit-notes';
 import TemplatePDFPreview from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PreviewTemplate/TemplatePDFPreview';
 import DoctorDasboardMain from 'src/features/clinical/doctor-dashboard/DoctorDasboardMain';
 import DoctorApptClinicReport from 'src/features/reports/components/patient-reports/doctor-appt-clinic-report/DoctorApptClinicReport';
+import PractitionerCccupancyReport from 'src/features/reports/components/practitioner-reports/practitioner-occupancy-report/PractitionerCccupancyReport';
 import Eligibility from 'src/pages/Eligibility';
 import Preauthorization from 'src/pages/Preauthorization';
 import EligibilityCheckForm from 'src/features/insurance/pages/nphies/eligibility/components/EligibilityCheckForm';
@@ -995,6 +996,7 @@ const MainRoutes = () => {
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
             <Route path="alrajhi-summary" element={<AlrajhiReport />} />
             <Route path="practitioner-appointment-clinic-summary" element={<DoctorApptClinicReport />} />
+            <Route path="practitioner-occupancy-summary" element={<PractitionerCccupancyReport />} />
           </Route>
         </Route>
 

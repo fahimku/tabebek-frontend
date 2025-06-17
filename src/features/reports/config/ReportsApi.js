@@ -922,3 +922,31 @@ export const GetDoctorApptClinicReport = createAsyncThunk('reports/GetDoctorAppt
     });
   return result;
 });
+
+// Booked And White Hours Report
+export const GetDoctorScheduledReport = createAsyncThunk('reports/GetDoctorScheduledReport', async (body) => {
+  let result = await apiInstance
+    .post(`doctor-scheduled-report`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetDoctorScheduledDrillDownReport = createAsyncThunk(
+  'reports/GetDoctorScheduledDrillDownReport',
+  async (body) => {
+    let result = await apiInstance
+      .post(`doctor-scheduled-drill-down-report`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);

@@ -36,7 +36,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
 
   const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
-  console.log(selectedTemplateForm, "selectedTemplateForm");
+  console.log(selectedTemplateForm, 'selectedTemplateForm');
 
   const [multiSpList, setMultiSpList] = useState([]);
   const [multiDocList, setMultiDocList] = useState([]);
@@ -44,7 +44,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const [buSelected, setBuSelected] = useState([]);
   const [spSelected, setSpSelected] = useState([]);
   const [docSelected, setDocSelected] = useState([]);
-  const [selectedStatus, setSelectedStatus] = useState([])
+  const [selectedStatus, setSelectedStatus] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -66,17 +66,17 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
     // end_date: null,
     patient_id: id,
     appointment_id: '',
-    template_id: "",
-    template_type: "",
-    start_date: "",
-    end_date: "",
+    template_id: '',
+    template_type: '',
+    start_date: '',
+    end_date: '',
     start_point: 0,
     practitioner_id: docIds || [],
-    business_unit_id: buIds || "",
+    business_unit_id: buIds || '',
     specialty_id: spIds || [],
     template_type: selectedStatus,
-    not_in_template_type: ["For Policy", "For Treatment Plans", "For Attendance", "For Consent"],
-    limit: rowsPerPage
+    not_in_template_type: ['For Policy', 'For Treatment Plans', 'For Attendance', 'For Consent'],
+    limit: rowsPerPage,
   };
 
   // const fetchList = () => {
@@ -109,8 +109,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   const fetchList = () => {
     setLoading(true);
 
-
-    body.business_unit_id = buIds || "";
+    body.business_unit_id = buIds || '';
     body.specialty_id = spIds || [];
     body.practitioner_id = docIds || [];
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
@@ -226,7 +225,7 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
   }, []);
 
   const filters = (
-    <Grid container spacing={2} marginTop ref={patientTreatmentRef} >
+    <Grid container spacing={2} marginTop ref={patientTreatmentRef}>
       <Grid item xs={12} md={6} lg={3}>
         <Autocomplete
           multiple
@@ -286,23 +285,21 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
         <MultiSelectDropDown
-          label={t("Template Type")}
-          placeholder={"select multiple practitoner"}
+          label={t('Template Type')}
+          placeholder={'select multiple practitoner'}
           hideAfter={3}
           options={templeteType && templeteType.length > 0 ? templeteType : []}
           selected={selectedStatus || []}
           isOptionEqualToValue={(option, value) => option === value}
-          getOptionLabel={(option) => option || ""}
+          getOptionLabel={(option) => option || ''}
           control={control}
           setSelected={(value) => {
             // Find selected doctors by name
             const selectedDoctors = templeteType.filter((template) => value.includes(template));
 
-
             setSelectedStatus(selectedDoctors);
-
           }}
-          optionLabel={"name"}
+          optionLabel={'name'}
           rules={{
             required: false,
           }}
@@ -346,10 +343,9 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         /> */}
         <CustomDatePicker
           name="start_date"
-          label={t("start_date")}
-          selected={watch("start_date") || ""}
-          onChange={newValue => setValue("start_date", newValue)}
-
+          label={t('start_date')}
+          selected={watch('start_date') || ''}
+          onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
@@ -365,10 +361,9 @@ const PatientTreatmentNoteList = ({ setIsCreate }) => {
         /> */}
         <CustomDatePicker
           name="end_date"
-          label={t("end_date")}
-          selected={watch("end_date") || ""}
-          onChange={newValue => setValue("end_date", newValue)}
-
+          label={t('end_date')}
+          selected={watch('end_date') || ''}
+          onChange={(newValue) => setValue('end_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3}>
@@ -436,13 +431,12 @@ const addIconStyle = {
   },
 };
 
-
 const templeteType = [
-  "For Intake Forms",
-  "For Progress Notes",
-  "For Treatment Plans",
-  "For Other Documents",
-  "For Summary",
-  "For Policy",
-  "For Assessment Form"
-]
+  'For Intake Forms',
+  'For Progress Notes',
+  // 'For Treatment Plans',
+  'For Other Documents',
+  'For Summary',
+  // 'For Policy',
+  'For Assessment Form',
+];

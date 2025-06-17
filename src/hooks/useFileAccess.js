@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 const useFileAccess = (patientFileCredentialStatus, userPatientFileAccess) => {
   const [hasAccess, setHasAccess] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  console.log('entererer.............');
 
   const checkAccess = () => {
     if (!patientFileCredentialStatus) {

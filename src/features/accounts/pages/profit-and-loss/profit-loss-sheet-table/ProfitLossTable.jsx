@@ -22,8 +22,11 @@ import {
   getBalanceForPath,
   getNodeTotalBalance,
 } from './utils';
+import { useSelector } from 'react-redux';
+import moment from 'moment';
 
 const ProfitLossTable = ({ tableData }) => {
+  const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
   const [expandedRows, setExpandedRows] = useState({});
   /* ✨ NEW ✨ all unique DATE|…|… leaf paths */
   const leafPaths = useMemo(() => {
@@ -173,20 +176,45 @@ const ProfitLossTable = ({ tableData }) => {
             <TableRow key={row?.map((c) => c.key).join('-')}>
               {/* one left-hand empty cell only in first header row */}
               {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
-              {row?.map((cell) => (
-                <TableCell
-                  key={cell.key}
-                  align="center"
-                  colSpan={cell.colSpan}
-                  rowSpan={cell.rowSpan}
-                  sx={{
-                    fontWeight: 'bold',
-                    border: '1px solid #bfbfbf !important',
-                  }}
-                >
-                  {cell.label}
-                </TableCell>
-              ))}
+              {row?.map((cell) => {
+                let filterType = profitLossFilters?.filter_date_date_type;
+                let displayLabel = cell.label;
+
+                // Always extract start date if label contains a comma
+                const [startDateRaw] = cell.label.split(',');
+                const startDate = moment(startDateRaw, 'DD-MM-YYYY');
+
+                if (startDate.isValid()) {
+                  if (filterType === 'this_month' || filterType === 'last_month') {
+                    displayLabel = startDate.format('MMMM YYYY'); // May 2025
+                  } else if (filterType === 'this_quarter' || filterType === 'last_quarter') {
+                    const quarter = Math.floor(startDate.month() / 3) + 1;
+                    displayLabel = `Q${quarter}, ${startDate.year()}`; // Q2, 2025
+                  } else if (filterType === 'this_financial_year' || filterType === 'last_financial_year') {
+                    displayLabel = startDate.format('YYYY'); // 2025
+                  } else if (filterType === 'custom') {
+                    const d = cell.label.split(',');
+                    console.log({ d });
+                    displayLabel = moment(d[0], 'DD-MM-YYYY').format('MMMM YYYY');
+                    displayLabel = moment(d[1], 'DD-MM-YYYY').format('MMMM YYYY');
+                  }
+                }
+
+                return (
+                  <TableCell
+                    key={cell.key}
+                    align="center"
+                    colSpan={cell.colSpan}
+                    rowSpan={cell.rowSpan}
+                    sx={{
+                      fontWeight: 'bold',
+                      border: '1px solid #bfbfbf !important',
+                    }}
+                  >
+                    {displayLabel}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           ))}
         </TableHead>

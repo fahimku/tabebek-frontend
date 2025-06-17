@@ -29,11 +29,11 @@ const ProfitAndLossMain = () => {
   const fetchList = () => {
     const dates = getComparisonPeriods(
       profitLossFilters?.filter_date_date_type,
-      profitLossFilters?.comparisonObj?.comparison,
-      profitLossFilters?.comparisonObj?.amount
+      profitLossFilters?.comparisonObj,
+      profitLossFilters?.filter_date
     );
-    console.log({ dates });
-    return;
+    // console.log({ dates });
+    // return;
     var bArr = profitLossFilters?.business_unit_id?.map((item) => {
       return {
         id: item?.id,
@@ -58,17 +58,17 @@ const ProfitAndLossMain = () => {
       business_unit_id: bArr || [],
       dimensions: dArr || [],
       cost_center: cArr || [],
-      filter_dates: [
-        {
-          start_date: '11-06-2025',
-          end_date: '11-06-2025',
-        },
-        {
-          start_date: '01-05-2025',
-          end_date: '31-05-2025',
-        },
-      ],
-      //  dates,
+      filter_dates: dates,
+      // [
+      //   {
+      //     start_date: '11-06-2025',
+      //     end_date: '11-06-2025',
+      //   },
+      //   {
+      //     start_date: '01-05-2025',
+      //     end_date: '31-05-2025',
+      //   },
+      // ],
       status: 'Approved',
     };
     dispatch(GetprofitLossData(body));

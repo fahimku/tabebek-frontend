@@ -6,12 +6,20 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import { t } from 'i18next';
 import RequiredFieldsMain from './RequiredFieldsMain';
-import PatientCredentialSettings from "./patient-credential-settings/PatientCredentialSettings";
+import PatientGeneralSettings from './patient-general-settings/PatientGeneralSettings';
+import PatientCredentialSettings from './patient-credential-settings/PatientCredentialSettings';
 
 const TabebekPatientSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
   const [tabIndex, setTabIndex] = useState(0);
   const tabs = [
+    {
+      label: t('General Settings'),
+      content: <PatientGeneralSettings />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
     {
       label: t('Required Fields'),
       content: <RequiredFieldsMain />,
