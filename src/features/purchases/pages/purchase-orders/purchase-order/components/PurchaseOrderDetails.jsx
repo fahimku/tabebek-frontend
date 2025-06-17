@@ -115,7 +115,7 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
               setValue(`items[${index}].reference_item_id`, item?.reference_item_id);
               setValue(`items[${index}].reference_section`, item?.reference_section);
               setValue(`items[${index}].price`, item?.price);
-              setValue(`items[${index}].quantity`, item?.quantity || 0);
+              setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
               setValue(`items[${index}].gross_amount`, item?.gross_amount);
               setValue(`items[${index}].discount`, item?.discount);
               setValue(`items[${index}].discount_amount`, item?.discount_amount);
@@ -679,7 +679,7 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
         <Grid item xs={12} sm={6} md={3}>
           <CustomDatePicker
             name="required_by"
-            label={t('Required Date')}
+            label={t('Valid Till')}
             inputFormat="dd-MM-yyyy"
             disabled={isViewOnly}
             selected={watch("required_by") || ""}

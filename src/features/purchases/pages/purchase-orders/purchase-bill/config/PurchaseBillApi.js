@@ -38,7 +38,6 @@ export const GetAllPurchaseBill = createAsyncThunk('purchaseBill/GetAllPurchaseB
   return result;
 });
 
-
 export const ViewPurchaseBill = createAsyncThunk('purchaseBill/ViewPurchaseBill', async (id) => {
   let result = await apiInstance
     .get(`view-purchase-bill/${id}`)
