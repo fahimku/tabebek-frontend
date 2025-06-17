@@ -396,8 +396,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         bill_type: 'Cash',
         order_item_id: '',
         service_order_id: '',
-        template_ids: [],
         appt_qty: buSetting?.default_consume_pkg_on_appt ? 1 : 0,
+        template_ids: i?.template_note_id || i?.template_ids,
       };
       if (i?.type === 'Service') {
         billArr.push(servicePkgObj);
@@ -799,7 +799,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           start_time: fTime24(data?.start_time) || '',
           duration: data?.duration || '',
           end_time: fTime24(data?.end_time) || '',
-          service_type: data?.service_type?.id || '',
+          service_type: data?.service_type?.service_type_id || '',
           appointment_type: data?.appointment_type?.id || '',
           staff_id: data?.staff_id?.id || '',
           specialty_id: data?.speciality_id?.id || '',

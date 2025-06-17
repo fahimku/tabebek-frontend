@@ -125,6 +125,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     SingleAptClinicObj?.user_patient_file_access
   );
 
+  console.log(
+    SingleAptClinicObj?.patient_file_credential_status,
+    SingleAptClinicObj?.user_patient_file_access,
+    hasAccess
+  );
+
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -1219,8 +1225,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                 width="9rem"
                 height="2rem"
                 onClick={() => {
-                  // checkAccess();
-                  dispatch(handleOpenMedicalRecord(true));
+                  checkAccess();
+                  // dispatch(handleOpenMedicalRecord(true));
                 }}
               />
               <MuiSubmitBtn

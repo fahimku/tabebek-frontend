@@ -259,6 +259,8 @@ const ReportsSlice = createSlice({
     approvalSaleReportList: [],
     patientReferralsRptList: [],
     docApptClinicSummaryList: [],
+    doctorScheduledSummaryList: [],
+    docScheduledDrillDownSummaryList: [],
     filtersAppointmentCancelationReport: {
       patient_ids: '',
       speciality_ids: [],
@@ -881,6 +883,16 @@ const ReportsSlice = createSlice({
     ['reports/GetDoctorApptClinicReport/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.docApptClinicSummaryList = data;
+      }
+    },
+    ['reports/GetDoctorScheduledReport/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.doctorScheduledSummaryList = data;
+      }
+    },
+    ['reports/GetDoctorScheduledDrillDownReport/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.docScheduledDrillDownSummaryList = data;
       }
     },
   },

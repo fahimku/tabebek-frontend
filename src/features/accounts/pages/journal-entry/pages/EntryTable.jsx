@@ -598,7 +598,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                     ? 'Customer'
                                                     : newValue?.account_category_information?.account_category ===
                                                         'Accounts Payable'
-                                                      ? 'Vendors'
+                                                      ? 'Vendor'
                                                       : 'Employee'
                                                 );
                                                 if (
@@ -794,7 +794,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                                 if (e.target.value === 'none') {
                                                   return formik.setFieldValue(`rows[${index}].party`, null);
                                                 }
-                                                if (parties[e.target.value.toLowerCase()].length === 0) {
+                                                if (parties[e.target.value.toLowerCase()]?.length === 0) {
                                                   dispatch(getPartyBySearch({ party: e.target.value }));
                                                 }
                                                 if (
@@ -809,7 +809,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData })
                                             >
                                               <MenuItem value="none"> Choose </MenuItem>
                                               <MenuItem value="Customer">Customer</MenuItem>
-                                              <MenuItem value="Vendors">Vendors</MenuItem>
+                                              <MenuItem value="Vendor">Vendor</MenuItem>
                                               <MenuItem value="Employee">Employee</MenuItem>
                                             </Select>
                                           </TableCell>

@@ -124,16 +124,16 @@ const ReportsMain = () => {
         },
         {
           id: 10,
-          name: t("Payment Summary"),
-          to: "receipt-payment-summary",
-          isShow: true
+          name: t('Payment Summary'),
+          to: 'receipt-payment-summary',
+          isShow: true,
         },
         {
           id: 11,
-          name: t("Invoice Summary"),
-          to: "invoice-summary",
-          isShow: true
-        }
+          name: t('Invoice Summary'),
+          to: 'invoice-summary',
+          isShow: true,
+        },
       ],
     },
     {
@@ -391,30 +391,36 @@ const ReportsMain = () => {
     },
     {
       id: 9,
-      name: t("Practitioners"),
+      name: t('Practitioners'),
       isShow: true,
       reportImg: <AssessmentIcon />,
       reports: [
         {
           id: 1,
-          name: "Internal Referrals",
-          to: "patient-referrals",
-          isShow: true
+          name: 'Internal Referrals',
+          to: 'patient-referrals',
+          isShow: true,
         },
         {
           id: 2,
-          name: "External Referrals",
-          to: "practitioner-referrals",
-          isShow: true
+          name: 'External Referrals',
+          to: 'practitioner-referrals',
+          isShow: true,
         },
         {
           id: 3,
           name: t('Practitioner Appointment Clinic Summary'),
           to: 'practitioner-appointment-clinic-summary',
           isShow: true,
-        }
-      ]
-    }
+        },
+        {
+          id: 4,
+          name: t('Practitioner Occupancy Summary'),
+          to: 'practitioner-occupancy-summary',
+          isShow: true,
+        },
+      ],
+    },
   ];
 
   return (

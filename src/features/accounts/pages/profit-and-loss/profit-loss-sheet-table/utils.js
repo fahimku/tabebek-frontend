@@ -237,73 +237,124 @@ export const calcBalance = (debit, credit) => {
   }
   return 0; // this is important!
 };
+
 /**
- * Returns date periods based on main filter (filterType) and comparison filter.
- *
- * @param {string} filterType 'today' | 'month' | 'quarter' | 'year'
- * @param {object} comparisonObj { comparison: 'previous' | 'lastYear' | '', amount: number, cingDate: moment | string }
- * @returns {string[]} array of formatted date strings
+ * Get comparison periods based on filterType, comparison selection, and custom range
+ * @param {string} filterType
+ * @param {object} comparisonObj
+ * @param {{ start: Date, end: Date }} filterDateRange
+ * @returns {{ start: string, end: string }[]}
  */
-export const getComparisonPeriods = (filterType, comparisonObj) => {
-  const { comparison, amount = 1, cingDate } = comparisonObj || {};
+export const getComparisonPeriods = (filterType, comparisonObj, filterDateRange) => {
+  const { comparison = 'none', amount = 1, cingDate } = comparisonObj || {};
+
   const now = moment();
-  const dates = [];
+  let baseStart, baseEnd;
+  let unit = '';
 
-  // 1. Use baseDate depending on filterType
-  let unit = 'days';
-  let baseDate = now.clone();
-
+  // Step 1: Determine base period from filterType
   switch (filterType) {
-    case 'today':
-      unit = 'days';
-      baseDate = now.clone(); // today
-      break;
-
-    case 'month':
+    case 'this_month':
       unit = 'months';
-      baseDate = now.clone().subtract(1, 'month').endOf('month'); // ✅ end of last month
+      baseStart = now.clone().startOf('month');
+      baseEnd = now.clone().endOf('month');
       break;
 
-    case 'quarter':
+    case 'last_month':
+      unit = 'months';
+      baseStart = now.clone().subtract(1, 'month').startOf('month');
+      baseEnd = now.clone().subtract(1, 'month').endOf('month');
+      break;
+
+    case 'this_quarter':
       unit = 'quarters';
-      baseDate = now.clone().subtract(1, 'quarter').endOf('quarter'); // ✅ end of last quarter
+      baseStart = now.clone().startOf('quarter');
+      baseEnd = now.clone().endOf('quarter');
       break;
 
-    case 'year':
+    case 'last_quarter':
+      unit = 'quarters';
+      baseStart = now.clone().subtract(1, 'quarter').startOf('quarter');
+      baseEnd = now.clone().subtract(1, 'quarter').endOf('quarter');
+      break;
+
+    case 'this_financial_year':
       unit = 'years';
-      baseDate = now.clone().subtract(1, 'year').endOf('year'); // ✅ end of last year
+      baseStart = moment([now.year(), 6, 1]);
+      if (now.month() < 6) baseStart.subtract(1, 'year');
+      baseEnd = baseStart.clone().add(1, 'year').subtract(1, 'day');
+      break;
+
+    case 'last_financial_year':
+      unit = 'years';
+      baseStart = moment([now.year(), 6, 1]);
+      if (now.month() < 6) baseStart.subtract(1, 'year');
+      baseStart.subtract(1, 'year');
+      baseEnd = baseStart.clone().add(1, 'year').subtract(1, 'day');
+      break;
+
+    case 'custom':
+      if (filterDateRange?.start && filterDateRange?.end) {
+        baseStart = moment(filterDateRange.start);
+        baseEnd = moment(filterDateRange.end);
+        unit = 'days';
+      } else {
+        return [];
+      }
       break;
 
     default:
       return [];
   }
-  dates.push(baseDate.format('DD-MM-YYYY'));
 
-  // 2. Manual date case
+  const periods = [];
 
-  if (comparison === '') {
-    if (cingDate && moment(cingDate).isValid()) {
-      dates.push(moment(cingDate).format('DD-MM-YYYY'));
-      return dates;
-    }
-    return [];
+  // ✅ If user manually selected a custom range from filter2 (cingDate?.startDate + cingDate?.endDate)
+  if (comparison === '' && cingDate?.startDate && cingDate?.endDate) {
+    return [
+      {
+        start: moment(cingDate?.startDate).format('DD-MM-YYYY'),
+        end: moment(cingDate?.endDate).format('DD-MM-YYYY'),
+      },
+    ];
   }
 
-  // 3. Comparison: Previous
+  // ✅ If no comparison selected at all → use only filter 1's base range
+  if ((comparison === '' || comparison === 'none') && (!cingDate?.startDate || !cingDate?.endDate)) {
+    return [
+      {
+        start_date: baseStart.format('DD-MM-YYYY'),
+        end_date: baseEnd.format('DD-MM-YYYY'),
+      },
+    ];
+  }
+
+  // ✅ First item is always filter1’s base range
+  periods.push({
+    start_date: baseStart.format('DD-MM-YYYY'),
+    end_date: baseEnd.format('DD-MM-YYYY'),
+  });
+
+  // ✅ Comparison logic
   if (comparison === 'previous') {
     for (let i = 1; i <= amount; i++) {
-      const date = baseDate.clone().subtract(i, unit);
-      dates.push(date.format('DD-MM-YYYY'));
+      const prevStart = baseStart.clone().subtract(i, unit);
+      const prevEnd = baseEnd.clone().subtract(i, unit);
+      periods.push({
+        start_date: prevStart.format('DD-MM-YYYY'),
+        end_date: prevEnd.format('DD-MM-YYYY'),
+      });
     }
-  }
-
-  // 4. Comparison: Last Year(s)
-  else if (comparison === 'lastYear') {
+  } else if (comparison === 'lastYear') {
     for (let i = 1; i <= amount; i++) {
-      const date = baseDate.clone().subtract(i, 'years');
-      dates.push(date.format('DD-MM-YYYY'));
+      const lyStart = baseStart.clone().subtract(i, 'years');
+      const lyEnd = baseEnd.clone().subtract(i, 'years');
+      periods.push({
+        start_date: lyStart.format('DD-MM-YYYY'),
+        end_date: lyEnd.format('DD-MM-YYYY'),
+      });
     }
   }
 
-  return dates;
+  return periods;
 };

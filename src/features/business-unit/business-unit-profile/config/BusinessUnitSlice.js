@@ -299,6 +299,11 @@ const BusinessUnitProfileSlice = createSlice({
         state.patientRequiredFieldsSett = data?.data?.value;
       }
     },
+    ['users/UpdatePatientSettings/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['businessUnitProfile/UpdateClinicalTime/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);

@@ -20,7 +20,7 @@ const initialState = {
   accountsList: [],
   parties: {
     customer: [],
-    vendors: [],
+    vendor: [],
     employee: [],
   },
   dimensions: {

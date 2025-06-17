@@ -69,7 +69,6 @@ export const buildHeaderRows = (leafPaths) => {
   };
 
   const countLeaves = (n) => (Object.keys(n).length ? Object.values(n).reduce((s, c) => s + countLeaves(c), 0) : 1);
-  console.log({ countLeaves });
 
   const maxDepth = leafPaths.reduce((m, p) => Math.max(m, p.split('|').length), 0);
   fill(root, 0);
@@ -278,7 +277,6 @@ export const getComparisonPeriods = (filterType, comparisonObj) => {
     default:
       return [];
   }
-  console.log({ baseDate });
   dates.push(baseDate.format('DD-MM-YYYY'));
 
   // 2. Manual date case

@@ -1,38 +1,28 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-// import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { country_list } from 'src/services/shared/SharedObjects';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const ApptTempPatientFields = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef();
-  const { id } = useParams();
-  const navigate = useNavigate();
-  // const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
-  //   defaultValues: {
-  //     patient_mrn: '',
-  //     full_name: '',
-  //     phone: '',
-  //     iqama_id_no: '',
-  //   },
-  // });
+  const { patientRequiredFieldsSett } = useSelector((state) => state.BusinessUnitProfileSlice);
+
   return (
     <>
       <Grid item xs={12} md={4}>
         <MuiTextField
           name="name"
           label={t('Name')}
-          isRequired={true}
+          isRequired={patientRequiredFieldsSett?.first_name}
           control={control}
           rules={{
-            required: true,
+            required: patientRequiredFieldsSett?.first_name,
           }}
         />
       </Grid>
@@ -40,14 +30,14 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
         <MuiTextField
           name="iqama_id_no"
           label={t('Iqama / ID')}
-          isRequired={false}
+          isRequired={patientRequiredFieldsSett?.iqama_id_no}
           inputValue={watch('iqama_id_no')}
           // changehandler={(newValue) => {
           //   handleIqamaId(newValue);
           // }}
           control={control}
           rules={{
-            required: false,
+            required: patientRequiredFieldsSett?.iqama_id_no,
           }}
         />
       </Grid>
@@ -55,7 +45,7 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
         <MuiAutoComplete
           name="country_id"
           label={t('country')}
-          isRequired={false}
+          isRequired={patientRequiredFieldsSett?.country_id}
           defaultValue={country_list[0]}
           list={country_list}
           isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -84,7 +74,7 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
           // }}
           control={control}
           rules={{
-            required: false,
+            required: patientRequiredFieldsSett?.country_id,
           }}
         />
       </Grid>
@@ -93,13 +83,13 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
           name="phone"
           defaultValue={watch('phone')}
           label="Phone Number"
-          required={false}
+          required={patientRequiredFieldsSett?.phone}
           onChangeCallback={(phone, data) => {
             setValue('phone', data?.inputValue);
           }}
           control={control}
           rules={{
-            required: false,
+            required: patientRequiredFieldsSett?.phone,
           }}
         />
       </Grid>
