@@ -35,7 +35,7 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             selector: (row) => row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
         },
         {
-            name: t('Required Date'),
+            name: t('Valid Till'),
             sortable: false,
             selector: (row) => row?.required_by ? moment(row?.required_by).format("DD-MM-YYYY") : '-',
         },

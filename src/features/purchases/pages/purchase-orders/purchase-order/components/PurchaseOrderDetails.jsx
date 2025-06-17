@@ -679,7 +679,7 @@ const PurchaseOrderDetails = ({ isViewOnly }) => {
         <Grid item xs={12} sm={6} md={3}>
           <CustomDatePicker
             name="required_by"
-            label={t('Required Date')}
+            label={t('Valid Till')}
             inputFormat="dd-MM-yyyy"
             disabled={isViewOnly}
             selected={watch("required_by") || ""}
