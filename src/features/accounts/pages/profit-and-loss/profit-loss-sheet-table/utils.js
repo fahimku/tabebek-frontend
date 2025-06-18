@@ -36,7 +36,7 @@ export const collectLeafPaths = (nodes) => {
   };
 
   nodes.forEach(walk);
-  return Array.from(paths).sort();
+  return Array.from(paths); //.sort();
 };
 
 /*********************************************************************/
@@ -183,7 +183,7 @@ export const extractUniqueDates = (nodes, dates = new Set()) => {
     }
   });
 
-  return [...dates].sort(); // optional: returns sorted dates
+  return [...dates]; //.sort(); // optional: returns sorted dates
 };
 
 export const getNodeTotalBalance = (node, dateColumns) => {

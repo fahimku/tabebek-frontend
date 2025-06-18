@@ -36,7 +36,7 @@ export const collectLeafPaths = (nodes) => {
   };
 
   nodes.forEach(walk);
-  return Array.from(paths).sort();
+  return Array.from(paths); //.sort();
 };
 
 /*********************************************************************/
@@ -183,7 +183,7 @@ export const extractUniqueDates = (nodes, dates = new Set()) => {
     }
   });
 
-  return [...dates].sort(); // optional: returns sorted dates
+  return [...dates]; //.sort(); // optional: returns sorted dates
 };
 
 export const getNodeTotalBalance = (node, dateColumns) => {
@@ -244,43 +244,45 @@ export const calcBalance = (debit, credit) => {
  * @param {object} comparisonObj { comparison: 'previous' | 'lastYear' | '', amount: number, cingDate: moment | string }
  * @returns {string[]} array of formatted date strings
  */
-export const getComparisonPeriods = (filterType, comparisonObj) => {
+export const getComparisonPeriods = (filterType, fDate, comparisonObj) => {
   const { comparison, amount = 1, cingDate } = comparisonObj || {};
-  const now = moment();
   const dates = [];
 
-  // 1. Use baseDate depending on filterType
-  let unit = 'days';
-  let baseDate = now.clone();
+  if (!fDate || !moment(fDate).isValid()) return [];
 
+  let baseDate = moment(fDate);
+  let unit = 'days';
+
+  // Adjust baseDate based on filter type logic, but still using fDate as base
   switch (filterType) {
     case 'today':
       unit = 'days';
-      baseDate = now.clone(); // today
       break;
 
     case 'month':
       unit = 'months';
-      baseDate = now.clone().subtract(1, 'month').endOf('month'); // ✅ end of last month
+      baseDate = baseDate.clone().subtract(1, 'month').endOf('month');
       break;
 
     case 'quarter':
       unit = 'quarters';
-      baseDate = now.clone().subtract(1, 'quarter').endOf('quarter'); // ✅ end of last quarter
+      baseDate = baseDate.clone().subtract(1, 'quarter').endOf('quarter');
       break;
 
     case 'year':
       unit = 'years';
-      baseDate = now.clone().subtract(1, 'year').endOf('year'); // ✅ end of last year
+      baseDate = baseDate.clone().subtract(1, 'year').endOf('year');
       break;
 
     default:
-      return [];
+      // just use fDate as-is
+      break;
   }
+
+  // Push baseDate
   dates.push(baseDate.format('DD-MM-YYYY'));
 
-  // 2. Manual date case
-
+  // Manual single date comparison
   if (comparison === '') {
     if (cingDate && moment(cingDate).isValid()) {
       dates.push(moment(cingDate).format('DD-MM-YYYY'));
@@ -289,7 +291,7 @@ export const getComparisonPeriods = (filterType, comparisonObj) => {
     return [];
   }
 
-  // 3. Comparison: Previous
+  // Comparison: Previous
   if (comparison === 'previous') {
     for (let i = 1; i <= amount; i++) {
       const date = baseDate.clone().subtract(i, unit);
@@ -297,7 +299,7 @@ export const getComparisonPeriods = (filterType, comparisonObj) => {
     }
   }
 
-  // 4. Comparison: Last Year(s)
+  // Comparison: Last Year(s)
   else if (comparison === 'lastYear') {
     for (let i = 1; i <= amount; i++) {
       const date = baseDate.clone().subtract(i, 'years');

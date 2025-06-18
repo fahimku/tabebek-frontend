@@ -71,18 +71,32 @@ const ProfitLossTableFilters = ({ fetchList }) => {
         filterType: type || 'Custom',
       })
     );
-    const data = {
-      comparison: 'none',
-      amount: 0,
-      cingDate: date,
-    };
-    dispatch(
-      handleProfitLossFilters({
-        check: 'changeValue',
-        name: 'comparisonObj',
-        value: data,
-      })
-    );
+    if (type !== 'Custom') {
+      const data = {
+        ...profitLossFilters?.comparisonObj,
+        cingDate: date,
+      };
+      dispatch(
+        handleProfitLossFilters({
+          check: 'changeValue',
+          name: 'comparisonObj',
+          value: data,
+        })
+      );
+    } else {
+      const data = {
+        comparison: 'none',
+        amount: 0,
+        cingDate: date,
+      };
+      dispatch(
+        handleProfitLossFilters({
+          check: 'changeValue',
+          name: 'comparisonObj',
+          value: data,
+        })
+      );
+    }
   };
 
   const handleComparisonChange = (data) => {
