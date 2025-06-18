@@ -7,7 +7,7 @@ import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { GetItemPurchaseReceipt , GetPurchaseReceiptFromPurchaseOrder } from '../config/PurchaseReceiptApi';
+import { GetItemPurchaseReceipt , GetPurchaseReceiptFromPurchaseOrder, ViewPurchaseReceiptFromPurchaseOrder } from '../config/PurchaseReceiptApi';
 import moment from 'moment';
 // import { handleAddItemsPurchaseOrder } from '../config/PurchaseBillSlice';
 import MuiChip from 'src/components/form/MuiChip';
@@ -107,7 +107,7 @@ const AddPurchaseOrder = ({ setIsDraft, watch }) => {
     }, []);
 
     const handleAddNewVendorQoutation = (row, index) => {
-        dispatch(GetPurchaseReceiptFromPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
+        dispatch(ViewPurchaseReceiptFromPurchaseOrder(row?.id)).unwrap().then(({ data }) => {
             if (data?.success) {
                 // dispatch(handleAddItemsPurchaseOrder({
                 //     check: "ADD_VENDOR_QOUTATION",
