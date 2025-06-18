@@ -26,7 +26,11 @@ const ProfitAndLossMain = () => {
   const [searchResults, setSearchResults] = useState([]);
 
   const fetchList = () => {
-    const dates = getComparisonPeriods(balanceSheetFilters?.filter_date_date_type, balanceSheetFilters?.comparisonObj);
+    const dates = getComparisonPeriods(
+      balanceSheetFilters?.filter_date_date_type,
+      balanceSheetFilters?.filter_date,
+      balanceSheetFilters?.comparisonObj
+    );
     //  ['11-06-2025', '11-05-2025'];
     var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
       return {

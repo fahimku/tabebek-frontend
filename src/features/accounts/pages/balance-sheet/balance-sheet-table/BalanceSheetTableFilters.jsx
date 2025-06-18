@@ -63,7 +63,6 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
   };
 
   const handleDateChange = (date, type) => {
-    console.log({ date });
     dispatch(
       handleBalanceSheetFilters({
         check: 'DATE_FILTER',
@@ -71,18 +70,32 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
         filterType: type || 'Custom',
       })
     );
-    const data = {
-      comparison: 'none',
-      amount: 0,
-      cingDate: date,
-    };
-    dispatch(
-      handleBalanceSheetFilters({
-        check: 'changeValue',
-        name: 'comparisonObj',
-        value: data,
-      })
-    );
+    if (type !== 'Custom') {
+      const data = {
+        ...balanceSheetFilters?.comparisonObj,
+        cingDate: date,
+      };
+      dispatch(
+        handleBalanceSheetFilters({
+          check: 'changeValue',
+          name: 'comparisonObj',
+          value: data,
+        })
+      );
+    } else {
+      const data = {
+        comparison: 'none',
+        amount: 0,
+        cingDate: date,
+      };
+      dispatch(
+        handleBalanceSheetFilters({
+          check: 'changeValue',
+          name: 'comparisonObj',
+          value: data,
+        })
+      );
+    }
   };
 
   const handleComparisonChange = (data) => {
