@@ -55,11 +55,10 @@ const ComparisonFilterDropdown = ({ compObj, selectedRange, onChange }) => {
 
   const getLabel = () => {
     const opt = options.find((o) => o.value === compObj?.comparison);
-    console.log({ opt });
     if (opt) {
       return `Comparison: ${opt?.label || 'None'}`;
     } else {
-      return `As of ${moment(selectedRange.start).format('DD-MMM-YYYY')} to ${moment(selectedRange.end).format('DD-MMM-YYYY')}`;
+      return `From ${moment(selectedRange.start).format('DD MMM YYYY')} to ${moment(selectedRange.end).format('DD MMM YYYY')}`;
     }
   };
 

@@ -39,11 +39,39 @@ export const collectLeafPaths = (nodes) => {
   return Array.from(paths); //.sort();
 };
 
+const formatLabelForCell = (key, filterType, comparison = '', isLast = false) => {
+  let label = key;
+
+  if (key.includes(',')) {
+    const [startRaw, endRaw] = key.split(',');
+    const startDate = moment(startRaw, 'DD-MM-YYYY');
+    const endDate = moment(endRaw, 'DD-MM-YYYY');
+
+    if (startDate.isValid()) {
+      if (comparison === '' && isLast) {
+        label = `${startDate.format('DD MMM YYYY')} - ${endDate.format('DD MMM YYYY')}`;
+      } else {
+        if (filterType === 'this_month' || filterType === 'last_month') {
+          label = startDate.format('MMMM YYYY');
+        } else if (filterType === 'this_quarter' || filterType === 'last_quarter') {
+          const quarter = Math.floor(startDate.month() / 3) + 1;
+          label = `Q${quarter}, ${startDate.year()}`;
+        } else if (filterType === 'this_financial_year' || filterType === 'last_financial_year') {
+          label = startDate.format('YYYY');
+        } else if (filterType === 'custom') {
+          label = `${startDate.format('DD MMM YYYY')} - ${endDate.format('DD MMM YYYY')}`;
+        }
+      }
+    }
+  }
+
+  return label;
+};
+
 /*********************************************************************/
 /* 1-B. Build header-rows (with colSpan / rowSpan) from those paths  */
 /*********************************************************************/
-export const buildHeaderRows = (leafPaths) => {
-  // convert ["d|Dmamm|G&A", "d|Dmamm|Test"] → tree then → rows[]
+export const buildHeaderRows = (leafPaths, filterType, comparison) => {
   const root = {};
 
   leafPaths.forEach((p) => {
@@ -54,23 +82,34 @@ export const buildHeaderRows = (leafPaths) => {
   });
 
   const rows = [];
-  const fill = (node, depth) => {
-    rows[depth] = rows[depth] || [];
-    Object.entries(node).forEach(([key, child]) => {
-      const leaves = countLeaves(child);
-      rows[depth].push({
-        key: `${key}-${depth}`,
-        label: key,
-        colSpan: leaves,
-        rowSpan: Object.keys(child).length ? 1 : maxDepth - depth,
-      });
-      fill(child, depth + 1);
-    });
-  };
-
   const countLeaves = (n) => (Object.keys(n).length ? Object.values(n).reduce((s, c) => s + countLeaves(c), 0) : 1);
 
   const maxDepth = leafPaths.reduce((m, p) => Math.max(m, p.split('|').length), 0);
+
+  const fill = (node, depth, parentPath = []) => {
+    rows[depth] = rows[depth] || [];
+
+    const entries = Object.entries(node);
+    const isLastDepthLevel = depth === maxDepth - 1;
+
+    entries.forEach(([key, child], idx) => {
+      const leaves = countLeaves(child);
+      const fullKey = [...parentPath, key].join('|');
+
+      const isLast = comparison === '' && isLastDepthLevel && idx === entries.length - 1;
+      const label = formatLabelForCell(key, filterType, comparison, isLast);
+
+      rows[depth].push({
+        key: `${fullKey}-${depth}`,
+        label,
+        colSpan: leaves,
+        rowSpan: Object.keys(child).length ? 1 : maxDepth - depth,
+      });
+
+      fill(child, depth + 1, [...parentPath, key]);
+    });
+  };
+
   fill(root, 0);
   return rows;
 };
@@ -280,24 +319,26 @@ export const getComparisonPeriods = (filterType, comparisonObj, filterDateRange)
 
     case 'this_financial_year':
       unit = 'years';
-      baseStart = moment([now.year(), 6, 1]);
-      if (now.month() < 6) baseStart.subtract(1, 'year');
-      baseEnd = baseStart.clone().add(1, 'year').subtract(1, 'day');
+      baseStart = moment().startOf('year');
+      baseEnd = moment().endOf('year');
       break;
 
     case 'last_financial_year':
       unit = 'years';
-      baseStart = moment([now.year(), 6, 1]);
-      if (now.month() < 6) baseStart.subtract(1, 'year');
-      baseStart.subtract(1, 'year');
-      baseEnd = baseStart.clone().add(1, 'year').subtract(1, 'day');
+      baseStart = moment().subtract(1, 'year').startOf('year'); // 01-Jan of last year
+      baseEnd = moment().subtract(1, 'year').endOf('year'); // 31-Dec of last year
       break;
 
     case 'custom':
       if (filterDateRange?.start && filterDateRange?.end) {
         baseStart = moment(filterDateRange.start);
         baseEnd = moment(filterDateRange.end);
-        unit = 'days';
+
+        if (comparison === 'lastYear') {
+          unit = 'years';
+        } else {
+          unit = 'months';
+        }
       } else {
         return [];
       }
@@ -309,18 +350,22 @@ export const getComparisonPeriods = (filterType, comparisonObj, filterDateRange)
 
   const periods = [];
 
-  // ✅ If user manually selected a custom range from filter2 (cingDate?.startDate + cingDate?.endDate)
-  if (comparison === '' && cingDate?.startDate && cingDate?.endDate) {
+  // ✅ If user manually selected a custom range from filter2 (cingDate?.start + cingDate?.end)
+  if (comparison === '' && cingDate?.start && cingDate?.end) {
     return [
       {
-        start: moment(cingDate?.startDate).format('DD-MM-YYYY'),
-        end: moment(cingDate?.endDate).format('DD-MM-YYYY'),
+        start_date: baseStart.format('DD-MM-YYYY'),
+        end_date: baseEnd.format('DD-MM-YYYY'),
+      },
+      {
+        start_date: moment(cingDate?.start).format('DD-MM-YYYY'),
+        end_date: moment(cingDate?.end).format('DD-MM-YYYY'),
       },
     ];
   }
 
   // ✅ If no comparison selected at all → use only filter 1's base range
-  if ((comparison === '' || comparison === 'none') && (!cingDate?.startDate || !cingDate?.endDate)) {
+  if ((comparison === '' || comparison === 'none') && (!cingDate?.start || !cingDate?.end)) {
     return [
       {
         start_date: baseStart.format('DD-MM-YYYY'),

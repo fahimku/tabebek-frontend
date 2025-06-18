@@ -24,7 +24,6 @@ const ProfitAndLossMain = () => {
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
-  console.log('profitLossFilters', profitLossFilters);
 
   const fetchList = () => {
     const dates = getComparisonPeriods(
