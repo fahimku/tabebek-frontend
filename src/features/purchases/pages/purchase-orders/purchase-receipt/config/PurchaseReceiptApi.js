@@ -101,7 +101,7 @@ export const DeletePurchaseReceipt = createAsyncThunk('purchaseReceipt/DeletePur
 
 export const GetItemPurchaseReceipt = createAsyncThunk('purchaseReceipt/GetItemPurchaseReceipt',async (body) => {
     let result = await apiInstance
-      .post('search-bill-purchase-order', body)
+      .post('search-receipt-purchase-order', body)
       .then((response) => {
         return response;
       })
