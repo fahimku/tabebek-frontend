@@ -123,7 +123,7 @@ const VendorDetails = ({ watch,  control, logedinBusinessunitList, allVendors, i
                         }}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                {/* <Grid item xs={12}>
                         <MuiCheckBox
                                 name="update_stock"
                                 label={t('Update Stock')}
@@ -148,7 +148,7 @@ const VendorDetails = ({ watch,  control, logedinBusinessunitList, allVendors, i
                             required: false,
                             }}
                             />
-                    </Grid>
+                    </Grid> */}
             </Grid>
         </>
     )
