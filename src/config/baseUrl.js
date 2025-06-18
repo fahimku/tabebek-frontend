@@ -55,7 +55,6 @@ const dynamicEnvs = {
 const currentHost = 'demo.tabebek.info';
 // const currentHost = window.location.hostname;
 
-
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info',
   portal: process.env.REACT_APP_PATIENT_PORTAL_URL || 'https://demopanel.tabebek.info/webptPortal/',

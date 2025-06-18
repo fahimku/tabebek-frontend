@@ -4,6 +4,7 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import CheckIcon from '@mui/icons-material/Check';
+import { useSelector } from 'react-redux';
 
 const optionGroups = [
   {
@@ -58,6 +59,7 @@ const optionGroups = [
 ];
 
 const DateFilterDropdown = ({ selectedOption, selectedRange, onRangeChange }) => {
+  const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
   const [anchorEl, setAnchorEl] = useState(null);
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
@@ -69,6 +71,27 @@ const DateFilterDropdown = ({ selectedOption, selectedRange, onRangeChange }) =>
       start: start.toDate(),
       end: end.toDate(),
     });
+  };
+
+  const fLabel = (d1, d2) => {
+    let displayLabel = '';
+    let filterType = profitLossFilters?.filter_date_date_type;
+    const startDate = moment(d1, 'DD-MM-YYYY');
+    const endDate = moment(d2, 'DD-MM-YYYY');
+
+    if (startDate.isValid()) {
+      if (filterType === 'this_month' || filterType === 'last_month') {
+        displayLabel = startDate.format('MMMM YYYY'); // May 2025
+      } else if (filterType === 'this_quarter' || filterType === 'last_quarter') {
+        const quarter = Math.floor(startDate.month() / 3) + 1;
+        displayLabel = `Q${quarter}, ${startDate.year()}`; // Q2, 2025
+      } else if (filterType === 'this_financial_year' || filterType === 'last_financial_year') {
+        displayLabel = startDate.format('YYYY'); // 2025
+      } else if (filterType === 'custom') {
+        displayLabel = `From ${startDate.format('DD MMM YYYY')} to ${endDate.format('DD MMM YYYY')}`; // 01 Jan - 31 Jan
+      }
+    }
+    return displayLabel;
   };
 
   return (
@@ -84,9 +107,8 @@ const DateFilterDropdown = ({ selectedOption, selectedRange, onRangeChange }) =>
           textTransform: 'none',
         }}
       >
-        {selectedRange?.start && selectedRange?.end
-          ? `As of ${moment(selectedRange.start).format('DD-MMM-YYYY')} to ${moment(selectedRange.end).format('DD-MMM-YYYY')}`
-          : 'Select Date'}
+        {/*  `From ${moment(selectedRange.start).format('DD-MMM-YYYY')} to ${moment(selectedRange.end).format('DD-MMM-YYYY')}` */}
+        {selectedRange?.start && selectedRange?.end ? fLabel(selectedRange?.start, selectedRange.end) : 'Select Date'}
       </Button>
 
       <Menu
@@ -109,7 +131,7 @@ const DateFilterDropdown = ({ selectedOption, selectedRange, onRangeChange }) =>
                 <MenuItem key={option.label} onClick={() => handleSelect(option)}>
                   <Box display="flex" alignItems="center" gap={1}>
                     {isSelected ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}
-                    {option.label}
+                    {option?.label}
                   </Box>
                 </MenuItem>
               );
