@@ -133,6 +133,17 @@ const TabebekSettingMain = () => {
     },
     {
       id: 7,
+      image: '/assets/images/covers/cover_41.jpeg',
+      title: t('users'),
+      menuList: [
+        {
+          name: t('gen_settings'),
+          to: '/tabebek-settings/user-portal-settings',
+        },
+      ],
+    },
+    {
+      id: 8,
       image: '/assets/images/covers/cover_35.jpeg',
       title: t('tabebek_portal'),
       menuList: [
