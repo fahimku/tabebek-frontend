@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography, DialogActions, Tooltip, Dialog, DialogTitle } from '@mui/material';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Grid,
+  IconButton,
+  Skeleton,
+  Typography,
+  DialogActions,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+} from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -38,7 +50,12 @@ import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ClinicalTreatmentTable from './ClinicalTreatmentTable';
-import { ApptFormsSearch, AssignPatientTemplateToAppt, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import {
+  ApptFormsSearch,
+  AssignPatientTemplateToAppt,
+  ViewPatientIDTemplate,
+  ViewPatientTemplate,
+} from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import DialogAnimate from 'src/components/ui/DialogAnimate';
 import closeFill from '@iconify/icons-eva/close-fill';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
@@ -47,7 +64,7 @@ import Toolbar from '@mui/material/Toolbar';
 import CloseIcon from '@mui/icons-material/Close';
 import Slide from '@mui/material/Slide';
 import DynamicFieldNew from 'src/components/_external-pages/template-form/DynamicFieldNew';
-import DiagnosisPatientForm from "./DiagnosisPatientForm";
+import DiagnosisPatientForm from './DiagnosisPatientForm';
 import { Cached } from '@mui/icons-material';
 import { handleInsuranceProvisionalDiagnosis } from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 
@@ -55,7 +72,7 @@ const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-let templateID = "";
+let templateID = '';
 const ClinicalAttendanceForm = ({
   control,
   reset,
@@ -84,13 +101,12 @@ const ClinicalAttendanceForm = ({
     singleNoteId,
     singleNote,
     treatmentSelectedServicesAndPackages,
-    bodyCharts, activityLogs
+    bodyCharts,
+    activityLogs,
   } = useSelector((state) => state.ClinicalSlice);
   const { provisionalDiagnosisArr } = useSelector((state) => state.ClinicalSlice);
 
-  const {
-    attendanceFormsList, selectedTemplateAttendanceForm
-  } = useSelector((state) => state.ApptFormsSlice);
+  const { attendanceFormsList, selectedTemplateAttendanceForm } = useSelector((state) => state.ApptFormsSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -122,25 +138,27 @@ const ClinicalAttendanceForm = ({
   const [show, setShow] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [templateData, setTemplateData] = useState();
-  const [view, setView] = useState(false)
-  
+  const [view, setView] = useState(false);
+
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     // dispatch(GetTreatmentNotes(aptId));
-    dispatch(ViewPatientTemplate({
-      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-      patient_id: SingleAptClinicObj?.id || '',
-      practitioner_id: SingleAptClinicObj?.staff_id || '',
-      specialty_id: SingleAptClinicObj?.speciality_id || '',
-      appointment_id: aptId || '',
-      template_id: "",
-      template_type: ["For Attendance"],
-      start_date: "",
-      end_date: "",
-      start_point: 0,
-      limit: 100000
-    }));
+    dispatch(
+      ViewPatientTemplate({
+        business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+        patient_id: SingleAptClinicObj?.id || '',
+        practitioner_id: SingleAptClinicObj?.staff_id || '',
+        specialty_id: SingleAptClinicObj?.speciality_id || '',
+        appointment_id: aptId || '',
+        template_id: '',
+        template_type: ['For Attendance'],
+        start_date: '',
+        end_date: '',
+        start_point: 0,
+        limit: 100000,
+      })
+    );
     if (SingleAptClinicObj?.id) {
       dispatch(
         ApptFormsSearch({
@@ -152,7 +170,7 @@ const ClinicalAttendanceForm = ({
           staff_id: SingleAptClinicObj?.staff_id,
           speciality_id: SingleAptClinicObj?.speciality_id,
           search: '',
-          template_type: ["For Attendance"],
+          template_type: ['For Attendance'],
           start_point: 0,
           limit: 100000,
         })
@@ -171,7 +189,7 @@ const ClinicalAttendanceForm = ({
               staff_id: data?.staff_id,
               speciality_id: data?.speciality_id,
               search: '',
-              template_type: ["For Attendance"],
+              template_type: ['For Attendance'],
               start_point: 0,
               limit: 100000,
             })
@@ -197,7 +215,7 @@ const ClinicalAttendanceForm = ({
             staff_id: SingleAptClinicObj?.staff_id,
             speciality_id: SingleAptClinicObj?.speciality_id,
             search: tempSearchRef.current,
-            template_type: ["For Attendance"],
+            template_type: ['For Attendance'],
             start_point: 0,
             limit: 100000,
           })
@@ -250,11 +268,9 @@ const ClinicalAttendanceForm = ({
                   setPrevNote(data?.data);
                 }
               });
-          }
-          else {
+          } else {
             setLoading(false);
           }
-
         });
     }
   };
@@ -279,7 +295,7 @@ const ClinicalAttendanceForm = ({
         staff_id: SingleAptClinicObj?.staff_id,
         speciality_id: SingleAptClinicObj?.speciality_id,
         search: '',
-        template_type: ["For Attendance"],
+        template_type: ['For Attendance'],
         start_point: 0,
         limit: 100000,
       })
@@ -288,19 +304,21 @@ const ClinicalAttendanceForm = ({
   };
 
   const refreshPatientList = () => {
-    dispatch(ViewPatientTemplate({
-      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-      patient_id: SingleAptClinicObj?.id || '',
-      practitioner_id: SingleAptClinicObj?.staff_id || '',
-      specialty_id: SingleAptClinicObj?.speciality_id || '',
-      appointment_id: aptId || '',
-      template_id: "",
-      template_type: ["For Attendance"],
-      start_date: "",
-      end_date: "",
-      start_point: 0,
-      limit: 100000
-    }));
+    dispatch(
+      ViewPatientTemplate({
+        business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+        patient_id: SingleAptClinicObj?.id || '',
+        practitioner_id: SingleAptClinicObj?.staff_id || '',
+        specialty_id: SingleAptClinicObj?.speciality_id || '',
+        appointment_id: aptId || '',
+        template_id: '',
+        template_type: ['For Attendance'],
+        start_date: '',
+        end_date: '',
+        start_point: 0,
+        limit: 100000,
+      })
+    );
   };
 
   const handleCopyPrevious = (indx) => {
@@ -339,13 +357,9 @@ const ClinicalAttendanceForm = ({
   ));
   const isCalledRef = useRef(false);
   const onAddNewTemplate = (sectionContent, diagnosis) => {
-
-
     if (isCalledRef.current) {
       return; // Prevent duplicate calls
     }
-
-
 
     isCalledRef.current = true; // Mark as called
 
@@ -369,26 +383,28 @@ const ClinicalAttendanceForm = ({
       patient_id: patientId,
       share_status: '',
       practitioner_status: '',
-      activity_log: activityLogs?.length ? activityLogs : "",
+      activity_log: activityLogs?.length ? activityLogs : '',
       templates: [templateObj] || [],
     };
 
     dispatch(AssignPatientTemplateToAppt(saveObj)).then((res) => {
       if (res?.payload?.data?.success) {
         setShow(false);
-        dispatch(ViewPatientTemplate({
-          business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-          patient_id: SingleAptClinicObj?.id || '',
-          practitioner_id: SingleAptClinicObj?.staff_id || '',
-          specialty_id: SingleAptClinicObj?.speciality_id || '',
-          appointment_id: aptId || '',
-          template_id: "",
-          template_type: ["For Attendance"],
-          start_date: "",
-          end_date: "",
-          start_point: 0,
-          limit: 100000
-        }));
+        dispatch(
+          ViewPatientTemplate({
+            business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+            patient_id: SingleAptClinicObj?.id || '',
+            practitioner_id: SingleAptClinicObj?.staff_id || '',
+            specialty_id: SingleAptClinicObj?.speciality_id || '',
+            appointment_id: aptId || '',
+            template_id: '',
+            template_type: ['For Attendance'],
+            start_date: '',
+            end_date: '',
+            start_point: 0,
+            limit: 100000,
+          })
+        );
       }
       isCalledRef.current = false; // Reset after API call completes
     });
@@ -396,20 +412,22 @@ const ClinicalAttendanceForm = ({
 
   const onUpdateTemplate = () => {
     setShow(false);
-    dispatch(ViewPatientTemplate({
-      business_unit_id: SingleAptClinicObj?.business_unit_id || '',
-      patient_id: SingleAptClinicObj?.id || '',
-      practitioner_id: SingleAptClinicObj?.staff_id || '',
-      specialty_id: SingleAptClinicObj?.speciality_id || '',
-      appointment_id: aptId || '',
-      template_id: "",
-      template_type: ["For Attendance"],
-      start_date: "",
-      end_date: "",
-      start_point: 0,
-      limit: 100000
-    }));
-  }
+    dispatch(
+      ViewPatientTemplate({
+        business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+        patient_id: SingleAptClinicObj?.id || '',
+        practitioner_id: SingleAptClinicObj?.staff_id || '',
+        specialty_id: SingleAptClinicObj?.speciality_id || '',
+        appointment_id: aptId || '',
+        template_id: '',
+        template_type: ['For Attendance'],
+        start_date: '',
+        end_date: '',
+        start_point: 0,
+        limit: 100000,
+      })
+    );
+  };
 
   const renderSection = useCallback(
     (card, index) => {
@@ -419,7 +437,7 @@ const ClinicalAttendanceForm = ({
             backgroundColor: '#fff',
             padding: 2,
             borderRadius: 2,
-            minWidth: "99%",
+            minWidth: '99%',
             maxWidth: { xs: '100%', md: '80%', lg: '60%' },
             margin: '1rem auto',
             boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
@@ -646,7 +664,7 @@ const ClinicalAttendanceForm = ({
 
   const handleEdit = (data) => {
     templateID = data?.id;
-    setView(false)
+    setView(false);
     setShow(true);
 
     // dispatch(viewAppointmentTemplateNote(data?.id))
@@ -674,7 +692,7 @@ const ClinicalAttendanceForm = ({
   const handleView = (data) => {
     templateID = data?.id;
     setShow(true);
-    setView(true)
+    setView(true);
     // dispatch(viewAppointmentTemplateNote(data?.id))
     // dispatch(ViewPatientIDTemplate(data?.id))
 
@@ -704,16 +722,16 @@ const ClinicalAttendanceForm = ({
   };
 
   const handleNewForm = () => {
-    templateID = "";
+    templateID = '';
     setShow(true);
     handleRefresh();
-    setView(false)
+    setView(false);
   };
 
   const handleEditClose = () => {
     setShowEdit(false);
-    templateID = "";
-  };  
+    templateID = '';
+  };
 
   return (
     <>
@@ -725,9 +743,9 @@ const ClinicalAttendanceForm = ({
               container
               sx={treatmentFormStyle}
               spacing={1}
-            // component={'form'}
-            // noValidate
-            // onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+              // component={'form'}
+              // noValidate
+              // onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
             >
               <Grid item xs={12}>
                 <TitleWrapper>
@@ -738,12 +756,12 @@ const ClinicalAttendanceForm = ({
                       <ArrowForwardIcon onClick={() => handleBackToList()} />
                     )}
                     {/* {t(singleNoteId ? 'update note' : 'add note')} */}
-                    {t(templateID ? view ? "View template" : 'update template' : 'add template')}
-                    {!templateID &&
+                    {t(templateID ? (view ? 'View template' : 'update template') : 'add template')}
+                    {!templateID && (
                       <IconButton onClick={() => handleRefresh()} sx={itemStyle}>
                         <Cached />
                       </IconButton>
-                    }
+                    )}
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
@@ -755,7 +773,7 @@ const ClinicalAttendanceForm = ({
                 //     disabled={true}
                 //   />
                 // </Grid>
-                ""
+                ''
               ) : (
                 <>
                   <Grid item xs={12} marginBottom={2}>
@@ -806,14 +824,20 @@ const ClinicalAttendanceForm = ({
                   marginBottom: '1rem',
                 }}
               >
-                {templateID ?
-                  <TemplateSignatureForm editTemplate={true} templateID={templateID} onUpdateTemplate={onUpdateTemplate} view={view} form="clinical" />
-                  :
-
-                  // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
-                  loading ? skeletonView : selectedTemplate && renderSection(selectedTemplate)
-
-                }
+                {templateID ? (
+                  <TemplateSignatureForm
+                    editTemplate={true}
+                    templateID={templateID}
+                    onUpdateTemplate={onUpdateTemplate}
+                    view={view}
+                    form="clinical"
+                  />
+                ) : // loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))
+                loading ? (
+                  skeletonView
+                ) : (
+                  selectedTemplate && renderSection(selectedTemplate)
+                )}
                 {/* <TemplateSignatureForm/> */}
 
                 {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
@@ -861,7 +885,6 @@ const ClinicalAttendanceForm = ({
               <TitleWrapper>
                 <HeadTitle>{t('Forms')}</HeadTitle>
                 <Wrapper>
-
                   <IconButton onClick={() => refreshPatientList()} sx={itemStyle}>
                     <Cached />
                   </IconButton>
@@ -922,17 +945,10 @@ const ClinicalAttendanceForm = ({
           </>
         )}
 
-        <Dialog
-          fullScreen
-          open={showEdit}
-          onClose={handleEditClose}
-          TransitionComponent={Transition}
-        >
+        <Dialog fullScreen open={showEdit} onClose={handleEditClose} TransitionComponent={Transition}>
           <AppBar sx={{ position: 'relative' }}>
             <Toolbar>
-              <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-
-              </Typography>
+              <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div"></Typography>
               <Button autoFocus color="inherit" onClick={handleEditClose}>
                 <CloseIcon />
               </Button>
@@ -942,7 +958,6 @@ const ClinicalAttendanceForm = ({
             <TemplateSignatureForm editTemplate={true} templateID={templateID} view={view} />
           </Box>
         </Dialog>
-
       </Grid>
     </>
   );

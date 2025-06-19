@@ -1,21 +1,24 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Delete, Edit, MoreVert, Print, Visibility, } from "@mui/icons-material"
-import { Box, IconButton, MenuItem, Typography, Stack } from "@mui/material"
-import DropDown from "src/components/ui/DropDown";
-import { InvoiceToolbar } from "src/features/patients/utils/patient-treatmentnotes/treatmentnote-print";
-import TreatmentNoteInvoicePDF from "../../invoices/Test";
-import { useDispatch } from "react-redux";
-import { DeleteTreatmentNote, viewAppointmentTemplateNote } from "src/features/clinical/config/ClinicalApi";
-import { useSelector } from "react-redux";
-import { t } from "i18next";
-import { handleTreatmentNoteList } from "src/features/clinical/config/ClinicalSlice";
-import MuiModal from "src/components/ui/MuiModal";
-import { DeletePatientTemplate, ViewPatientIDTemplate } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi";
-import TemplateInvoicePDF from "src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplateInvoicePDF";
-import { handleApptAttendanceForm } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsSlice";
+import { Delete, Edit, MoreVert, Print, Visibility } from '@mui/icons-material';
+import { Box, IconButton, MenuItem, Typography, Stack } from '@mui/material';
+import DropDown from 'src/components/ui/DropDown';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import TreatmentNoteInvoicePDF from '../../invoices/Test';
+import { useDispatch } from 'react-redux';
+import { DeleteTreatmentNote, viewAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi';
+import { useSelector } from 'react-redux';
+import { t } from 'i18next';
+import { handleTreatmentNoteList } from 'src/features/clinical/config/ClinicalSlice';
+import MuiModal from 'src/components/ui/MuiModal';
+import {
+  DeletePatientTemplate,
+  ViewPatientIDTemplate,
+} from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import TemplateInvoicePDF from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplateInvoicePDF';
+import { handleApptAttendanceForm } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsSlice';
 import ShareIcon from '@mui/icons-material/Share';
-import SendToPApptTemplateForm from "src/features/schedules/add-update-appt/appt-forms/appt-template-forms/SendToPApptTemplateForm";
-import { useReactToPrint } from "react-to-print";
+import SendToPApptTemplateForm from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/SendToPApptTemplateForm';
+import { useReactToPrint } from 'react-to-print';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import TemplatePDFPrint from 'src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplatePDFPrint';
 
@@ -52,7 +55,7 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
 
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
-    documentTitle: invoiceData?.template_information?.name || "Template Form",
+    documentTitle: invoiceData?.template_information?.name || 'Template Form',
     pageStyle: `
           @page {
             margin-top: 0; /* Removes the default header margin */
@@ -76,8 +79,8 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
     const printedName = props?.printedName;
 
     useEffect(() => {
-      const style = document.createElement("style");
-      style.type = "text/css";
+      const style = document.createElement('style');
+      style.type = 'text/css';
       style.textContent = `
             @media print {
               body {
@@ -176,49 +179,51 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
           alignItems: 'center',
         }}
       >
-
-        <IconButton onClick={(event) => {
-          handleMenu(event);
-
-        }}>
+        <IconButton
+          onClick={(event) => {
+            handleMenu(event);
+          }}
+        >
           <MoreVert />
         </IconButton>
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem
-              onClick={() => handleShareWithPatient()}
-              sx={menuItemStyle}
-            >
-
+            <MenuItem onClick={() => handleShareWithPatient()} sx={menuItemStyle}>
               <ShareIcon sx={{ mr: 1 }} /> Share
             </MenuItem>
 
             {/* {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') && */}
             {/* {(isEditAssetForm || row?.share_status === 'Approved') && */}
-            {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) &&
+            {(row?.practitioner_status !== 'Approved' ||
+              (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) && (
               <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)}>
                 <Edit sx={{ mr: 1 }} /> Edit
               </MenuItem>
-            }
-            {((row?.practitioner_status === 'Approved') || (row?.share_status === 'Approved' && row?.practitioner_status !== 'Draft')) &&
+            )}
+            {(row?.practitioner_status === 'Approved' ||
+              (row?.share_status === 'Approved' && row?.practitioner_status !== 'Draft')) && (
               <MenuItem sx={menuItemStyle} onClick={() => handleView(row)}>
                 <Visibility sx={{ mr: 1 }} /> View
               </MenuItem>
-            }
+            )}
             {/* {row?.clinic_note_status !== 'Finalize' &&  */}
 
             {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
-            <MenuItem sx={menuItemStyle} onClick={() => handleOpen(row)} >
+            <MenuItem sx={menuItemStyle} onClick={() => handleOpen(row)}>
               <LocalPrintshopTwoToneIcon sx={{ mr: 1 }} /> Print
             </MenuItem>
             {/* {((row?.practitioner_status !== 'Approved') || (row?.share_status !== 'Approved' && row?.practitioner_status === 'Draft')) && */}
-            {((row?.practitioner_status !== 'Approved') && (row?.share_status !== 'Approved')) &&
-              <MenuItem onClick={() => {
-                setOpenDelete(true);
-              }} sx={menuItemStyle} >
-                <Delete sx={{ mr: 1 }} /> Delete</MenuItem>
-            }
+            {row?.practitioner_status !== 'Approved' && row?.share_status !== 'Approved' && (
+              <MenuItem
+                onClick={() => {
+                  setOpenDelete(true);
+                }}
+                sx={menuItemStyle}
+              >
+                <Delete sx={{ mr: 1 }} /> Delete
+              </MenuItem>
+            )}
           </DropDown>
         )}
         {/* 
@@ -237,7 +242,6 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
           </Stack>
         </Box> */}
 
-
         {openDelete && (
           <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
             <Typography align="center" fontSize={18}>
@@ -246,19 +250,19 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
           </MuiModal>
         )}
         <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={row} businessUnitId={businessUnitId} />
-        <div style={{ display: "none" }}>
+        <div style={{ display: 'none' }}>
           <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
         </div>
       </Box>
     </>
-  )
-}
+  );
+};
 
-export default ClinicalTreatmentTableAction
+export default ClinicalTreatmentTableAction;
 
 const menuItemStyle = {
-  ":hover": {
-    color: t => t.palette.primary.main,
-    fontWeight: "semibold",
-  }
-}
+  ':hover': {
+    color: (t) => t.palette.primary.main,
+    fontWeight: 'semibold',
+  },
+};

@@ -161,7 +161,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   // };
   const pName = (i) =>
     i?.patient_mrn
-      ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
+      ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''} | ${i?.email || ''} `
       : '';
 
   return (
@@ -187,6 +187,13 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
                 </div>
                 <div>
                   {option?.iqama_id_no || ''} | {option?.phone || ''}{' '}
+                  {/* <span
+                    style={{
+                      // display: 'none',
+                    }}
+                  >
+                    {option?.email || ''}
+                  </span> */}
                   {option?.patient_settings?.in_active && (
                     <Label variant="outlined" color="error" className="lableStyle">
                       Inactive

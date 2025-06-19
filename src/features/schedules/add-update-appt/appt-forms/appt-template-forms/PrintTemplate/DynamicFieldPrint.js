@@ -19,7 +19,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Button
+  Button,
 } from '@mui/material';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
@@ -31,7 +31,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const language = templateData?.template_information?.language;
   const bgColour = templateData?.template_information?.bg_colour;
   const boxBorderColor = templateData?.template_information?.box_border_color;
-  const userSignaturePrint =  templateData?.template_information?.user_signature_print
+  const userSignaturePrint = templateData?.template_information?.user_signature_print;
 
   const tableStyles = {
     borderCollapse: 'collapse',
@@ -188,20 +188,24 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     const alignment = question?.alignmentRdoOrChbx;
     const columns = question?.alignmentRdoOrChbxClmns || 1;
-    const range = Array.from({ length: question?.scaleRating?.max - question?.scaleRating?.min + 1 }, (_, i) => question?.scaleRating?.min + i);
+    const range = Array.from(
+      { length: question?.scaleRating?.max - question?.scaleRating?.min + 1 },
+      (_, i) => question?.scaleRating?.min + i
+    );
 
-    const isAnswerEmpty = language === 'english'
-    ? !question.questionAns
-    : !question.questionAnsArabic;  
-    
-    const isLongTextEmpty = language === 'english'
-    ? (!question.longText || question.longText === '<p><br></p>')
-    : (!question.longTextArabic || question.longTextArabic === '<p class="ql-align-right"><br></p>' || question.longTextArabic === '<p><br></p>');
+    const isAnswerEmpty = language === 'english' ? !question.questionAns : !question.questionAnsArabic;
+
+    const isLongTextEmpty =
+      language === 'english'
+        ? !question.longText || question.longText === '<p><br></p>'
+        : !question.longTextArabic ||
+          question.longTextArabic === '<p class="ql-align-right"><br></p>' ||
+          question.longTextArabic === '<p><br></p>';
 
     // if (isShowNotes && (isAnswerEmpty && (!question.longText || question.longText === "<p><br></p>"))) {
     if (isShowNotes && isAnswerEmpty && isLongTextEmpty) {
       return null; // Don't render the question if `isShowNotes` is true and `questionAns` is empty
-    }  
+    }
 
     return (
       <React.Fragment key={question.id}>
@@ -416,12 +420,14 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           >
                             <Box
                               dangerouslySetInnerHTML={{
-                                __html: !question?.questionAns ? "&nbsp;" : question?.questionAns
-                                  ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
-                                  ?.replace(/\n\n\n/g, '<br><br><br>')
-                                  ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
-                                  ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
-                                  ?.replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
+                                __html: !question?.questionAns
+                                  ? '&nbsp;'
+                                  : question?.questionAns
+                                      ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
+                                      ?.replace(/\n\n\n/g, '<br><br><br>')
+                                      ?.replace(/\n\n/g, '<br><br>') // Convert double newlines to paragraphs
+                                      ?.replace(/\n/g, '<br>') // Convert single newlines to line breaks
+                                      ?.replace(/- /g, '• '), // Convert hyphen bullets to proper bullet points
                               }}
                               sx={{
                                 direction: 'ltr',
@@ -569,7 +575,11 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           {question?.isRequired && (
                             <Typography
                               component="span"
-                              color={question?.longTextArabic && question?.longTextArabic !== '<p><br></p>' ? 'primary' : 'error'}
+                              color={
+                                question?.longTextArabic && question?.longTextArabic !== '<p><br></p>'
+                                  ? 'primary'
+                                  : 'error'
+                              }
                             >
                               *
                             </Typography>
@@ -617,21 +627,21 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Box
                         sx={{
                           flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: bgColour ? '#f9f9f9' : "#ffffff",
+                          background: bgColour ? '#f9f9f9' : '#ffffff',
                           border: '1px solid #ddd',
                           borderRadius: '4px',
                           padding: '8px',
                           height: 'auto', // Height adjusts to content
                           minHeight: '100%', // Ensure it stretches to match the taller box
-                          overflow: "hidden", // Ensures content does not overflow
-                          wordWrap: "break-word", // Prevents text from breaking layout
-                          whiteSpace: "normal", // Ensures text wraps correctly
+                          overflow: 'hidden', // Ensures content does not overflow
+                          wordWrap: 'break-word', // Prevents text from breaking layout
+                          whiteSpace: 'normal', // Ensures text wraps correctly
                         }}
                       >
                         {/* Input for English */}
                         {question.longText ? (
                           <Box
-                          className="longtext-box"
+                            className="longtext-box"
                             dangerouslySetInnerHTML={{
                               __html: (question.longText || question?.questionAns || '-') // Ensure it's a string
                                 .replace(/\n\n\n\n/g, '<br><br><br><br>')
@@ -643,7 +653,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           />
                         ) : (
                           <Box
-                          className="longtext-box"
+                            className="longtext-box"
                             dangerouslySetInnerHTML={{
                               __html: (question?.questionAns || '-') // Ensure it's a string
                                 ?.replace(/\n\n\n\n/g, '<br><br><br><br>')
@@ -665,7 +675,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Box
                         sx={{
                           flex: language === 'both' ? 1 : 1, // Equal width for both boxes
-                          background: bgColour ? '#f9f9f9' : "#ffffff",
+                          background: bgColour ? '#f9f9f9' : '#ffffff',
                           border: '1px solid #ddd',
                           borderRadius: '4px',
                           padding: '8px',
@@ -1118,8 +1128,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   Choose sub-option
                                 </MenuItem>
                                 <MenuItem key={question.id} value={question?.subQuestionAns}>
-                                    {question?.subQuestionAns}
-                                  </MenuItem>
+                                  {question?.subQuestionAns}
+                                </MenuItem>
                               </Select>
                             </Box>
                           )}
@@ -1218,11 +1228,11 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   Choose sub-option
                                 </MenuItem>
                                 <MenuItem key={question.id} value={question?.subQuestionAnsArabic}>
-                                    {question?.subQuestionAnsArabic}
-                                  </MenuItem>
+                                  {question?.subQuestionAnsArabic}
+                                </MenuItem>
                               </Select>
                             </Box>
-                            )}
+                          )}
                         </>
                       </Grid>
                     )}
@@ -1869,8 +1879,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                 </Grid>
               </Grid>
             )}
+            {/* && userSignaturePrint */}
             {question.qType === 'Signature' && (
-              userSignaturePrint &&
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -2101,7 +2111,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               marginTop: '8px',
-                              background: bgColour ? '#f9f9f9' : "#ffffff",
+                              background: bgColour ? '#f9f9f9' : '#ffffff',
                               overflow: 'auto', // Scroll if content overflows
                             }}
                           >
@@ -2207,7 +2217,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                               border: '1px solid #ddd',
                               borderRadius: '4px',
                               marginTop: '8px',
-                              background: bgColour ? '#f9f9f9' : "#ffffff",
+                              background: bgColour ? '#f9f9f9' : '#ffffff',
                               overflow: 'auto', // Scroll if content overflows
                             }}
                           >
@@ -2333,7 +2343,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         <TableHead>
                           <TableRow>
                             <TableCell style={cellStyles}>
-                            {question.matrixType === 'text' ? (
+                              {question.matrixType === 'text' ? (
                                 <Typography
                                   component="p"
                                   sx={{
@@ -2343,11 +2353,11 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                     padding: '4px',
                                   }}
                                 >
-                                  {question?.matrixFirstRowName || ""}
+                                  {question?.matrixFirstRowName || ''}
                                 </Typography>
-                            ) : (
-                              ""
-                            )}
+                              ) : (
+                                ''
+                              )}
                             </TableCell>
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
@@ -2386,7 +2396,13 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                 </TableCell>
                                 {row.columns.map((col, colIndex) => (
                                   <TableCell key={colIndex} style={cellStyles}>
-                                    <Box sx={{ width: '100%', display: 'flex', justifyContent: question.matrixType === 'text' ? "left": "center"}}>
+                                    <Box
+                                      sx={{
+                                        width: '100%',
+                                        display: 'flex',
+                                        justifyContent: question.matrixType === 'text' ? 'left' : 'center',
+                                      }}
+                                    >
                                       {question.matrixType === 'text' ? (
                                         <Typography
                                           component="p"
@@ -2399,11 +2415,9 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                         >
                                           {col}
                                         </Typography>
-                                    ) : (
-                                      <Checkbox  
-                                        checked={col} 
-                                      />
-                                    )}
+                                      ) : (
+                                        <Checkbox checked={col} />
+                                      )}
                                     </Box>
                                   </TableCell>
                                 ))}
@@ -2612,7 +2626,8 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                 </Grid>
               </Grid>
             )}
-            {question.qType === 'Scale Rating' && (<>
+            {question.qType === 'Scale Rating' && (
+              <>
                 <Grid container marginTop marginBottom spacing={1}>
                   <Grid item xs={12}>
                     <Box
@@ -2624,7 +2639,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       }}
                     >
                       {(language === 'english' || language === 'both') && (
-                        <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
+                        <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px' }}>
                           {/* Question Titles */}
                           {language !== 'arabic' && (
                             <>
@@ -2636,7 +2651,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   fontSize: '12px',
                                   textAlign: 'left',
                                   direction: 'ltr',
-                                  color: "#000"
+                                  color: '#000',
                                 }}
                               >
                                 {question?.questionTitle}
@@ -2664,7 +2679,9 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                         </Grid>
                       )}
                       {(language === 'arabic' || language === 'both') && (
-                        <Grid item xs={language === 'both' ? 6 : 12}
+                        <Grid
+                          item
+                          xs={language === 'both' ? 6 : 12}
                           sx={{
                             textAlign: 'right',
                             direction: 'rtl',
@@ -2702,8 +2719,6 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                                   </Typography>
                                 )}
                               </Typography>
-  
-  
                             </>
                           )}
                         </Grid>
@@ -2715,7 +2730,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                       <Typography variant="caption" color="textSecondary" sx={{ mr: 1 }}>
                         {question?.scaleRating?.lowestText}
                       </Typography>
-  
+
                       {range.map((value) => (
                         <CircleBox
                           key={value + 1}
@@ -2728,13 +2743,12 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
                           {value}
                         </CircleBox>
                       ))}
-  
+
                       <Typography variant="caption" color="textSecondary" sx={{ ml: 1 }}>
                         {question?.scaleRating?.highestText}
                       </Typography>
                     </Box>
                   </Grid>
-  
                 </Grid>
                 <Box sx={sectionStyle}></Box>
               </>
@@ -2747,19 +2761,19 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
   const StarRatingPrint = ({ value, maxStars = 5 }) => {
     return (
-      <Box sx={{ display: "flex", gap: "2px", alignItems: "center" }}>
+      <Box sx={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
         {[...Array(maxStars)].map((_, index) => (
           <svg
             key={index}
             width="25"
             height="25"
             viewBox="0 0 24 24"
-            fill={index < value ? "#ff6d75" : "#ddd"} // Filled stars vs empty
+            fill={index < value ? '#ff6d75' : '#ddd'} // Filled stars vs empty
             stroke="#ff6d75"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
+            style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
           >
             <polygon points="12 2 15 9 22 9 17 14 18 21 12 17 6 21 7 14 2 9 9 9"></polygon>
           </svg>
@@ -2773,7 +2787,7 @@ function DynamicFieldPrint({ templateData, content, isShowNotes }) {
 
   return (
     <Box component="form" sx={formStyle}>
-      {sectionContent && renderSections(sectionContent, language)} 
+      {sectionContent && renderSections(sectionContent, language)}
     </Box>
   );
 }
@@ -2921,9 +2935,9 @@ const selectedChartImgsStyle = {
   },
 };
 
-const sectionStyle = { 
-  border: "1px solid rgba(145, 158, 171, 0.24)",
-  margin: "10px 0px"
+const sectionStyle = {
+  border: '1px solid rgba(145, 158, 171, 0.24)',
+  margin: '10px 0px',
 };
 
 const CircleBox = styled(Box)(({ selected }) => ({
