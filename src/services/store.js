@@ -106,6 +106,7 @@ import StockSlice from 'src/features/Inventory/pages/services/stock-entry/config
 import BalanceSheetSlice from 'src/features/accounts/pages/balance-sheet/config/BalanceSheetSlice';
 import ProfitAndLossSlice from 'src/features/accounts/pages/profit-and-loss/config/ProfitAndLossSlice';
 import TabebekPatientSettingSlice from 'src/features/tabebek-settings/tabebek-patient-settings/config/TabebekPatientSettingSlice';
+import TabebekUserSettingSlice from 'src/features/tabebek-settings/tabebek-user-settings/config/TabebekUserSettingSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -208,6 +209,7 @@ const reducers = combineReducers({
   BalanceSheetSlice,
   ProfitAndLossSlice,
   TabebekPatientSettingSlice,
+  TabebekUserSettingSlice
 });
 
 const persistConfig = {

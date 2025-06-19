@@ -401,6 +401,7 @@ import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
 import PublicProfile from 'src/pages/Profile';
 import TabebekPortalApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-portal-settings';
 import TabebekPatientSettingsMain from 'src/features/tabebek-settings/tabebek-patient-settings/TabebekPatientSettingsMain';
+import TabebekUserSettingsMain from 'src/features/tabebek-settings/tabebek-user-settings/TabebekUserSettingsMain';
 import TabebekIntegerationsSettingsMain from 'src/features/tabebek-settings/tabebek-integerations-settings';
 import AttForm from 'src/components/_external-pages/attendance-certificate/AttForm';
 import Proformas from 'src/features/billing-new/proforma-invoices';
@@ -1231,6 +1232,7 @@ const MainRoutes = () => {
             <Route path="general-settings" element={<GeneralSettingsMain />} />
             <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
             <Route path="appointments-referrals" element={<AppointmentReferrals />} />
+            <Route path="user-portal-settings" element={<TabebekUserSettingsMain />} />
           </Route>
 
           {/* laboratory module routes starts over here */}

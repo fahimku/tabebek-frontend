@@ -164,8 +164,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   };
 
   const handleApptPractitioner = (newValue) => {
-    console.log(newValue,"newValue");
-    
     setBtnLoading(true);
     dispatch(
       handleBillPackageService({
@@ -210,7 +208,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           //   id: singleApptData?.id,
           // };
           if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
-            toast.warn(`Practitioner not allow to create multiple appointments`);
             // dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
             // dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
             // dispatch(
@@ -613,17 +610,36 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   //   console.log({ fullDateTime, dateWithTime: dateWithTime.format() }); // Check local time
   //   return dateWithTime.toISOString(); // Convert without shifting
   // };
+console.log(apptStaffRoster,"apptStaffRoster");
+console.log(watch(),"watch");
 
-  console.log(apptStaffRoster,"apptStaffRoster");
-  console.log(watch(),"watch");
-  
-  
+
   const handleAppointment = (data) => {
     const apptDataObj = data;
     if (!apptStaffRoster?.roster?.available_status) {
       toast.warn('Practitioner not available.');
       return;
     }
+
+    if (watch('staff_id')?.allow_multiple_appointments === 0 && !singleApptData?.id) {
+      const selectedStart = moment(watch('start_time'), 'h:mm A');
+      const selectedEnd = moment(watch('end_time'), 'h:mm A');
+
+      if (apptStaffRoster?.book_time?.length) {
+        const isOverlapping = apptStaffRoster.book_time.some((slot) => {
+          const slotStart = moment(slot.start_time, 'HH:mm:ss');
+          const slotEnd = moment(slot.end_time, 'HH:mm:ss');
+
+          return selectedStart.isBefore(slotEnd) && selectedEnd.isAfter(slotStart);
+        });
+
+        if (isOverlapping) {
+          toast.warn(`Practitioner not allow to create multiple appointments in this time slot`);
+          return;
+        }
+      }
+    }
+    
     // console.log(
     //   convertTimeToISO(watch('start_time')),
     //   convertTimeToISO(watch('end_time')),
@@ -632,8 +648,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     // );
     // return;
     var isBlocked = null;
-    // if (!apptStaffRoster?.roster?.allow_multiple_appointments) {
-    if (watch('staff_id')?.allow_multiple_appointments === 0) {
+    if (!apptStaffRoster?.roster?.allow_multiple_appointments) {
       isBlocked = isRangeBlocked(
         convertTimeToISO(watch('start_time')),
         convertTimeToISO(watch('end_time')),
@@ -649,13 +664,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     //   singleBlockSlots
     // );
     // return;
-    console.log(isBlocked,"isBlocked");
-
-    if (isBlocked === false) {
-      toast.warn(`Practitioner not allow to create multiple appointments`);
-      return;
-    }
-    
     if (isBlocked?.status) {
       toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
       return;
@@ -759,7 +767,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     };
 
     console.log(body,"body");
-    
+
     if (singleApptData?.id) {
       dispatch(UpdateAppt(body))
         .unwrap()
