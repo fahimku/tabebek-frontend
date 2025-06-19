@@ -79,16 +79,48 @@ const ProfitLossTable = ({ tableData }) => {
         <TableRow key={node.id} hover sx={{ borderBottom: '1px solid #ccc' }}>
           {level < 2 ? (
             <>
-              <TableCell colSpan={leafPaths.length + 1} sx={{ py: 1, pl: level * 2 + 1, ...rowStyle }}>
+              <TableCell
+                colSpan={leafPaths.length + 1}
+                sx={{
+                  position: 'sticky',
+                  left: 0,
+                  zIndex: 5,
+                  py: 1,
+                  pl: level * 2 + 1,
+                  whiteSpace: 'nowrap',
+                  ...rowStyle,
+                }}
+              >
                 {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
+              {/* <TableCell
+                sx={{
+                  position: 'sticky',
+                  left: 0,
+                  zIndex: 3,
+                  py: 1,
+                  pl: level * 2 + 1,
+                  whiteSpace: 'nowrap',
+                  backgroundColor: rowStyle.backgroundColor || '#fff',
+                  fontWeight: rowStyle.fontWeight || 'normal',
+                  borderRight: '1px solid #ccc',
+                  minWidth: 240,
+                }}
+              >
+                {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
+              </TableCell> */}
             </>
           ) : (
             <>
               <TableCell
                 sx={{
+                  // position: 'sticky',
+                  // left: 0,
+                  // zIndex: 4,
                   py: 0.75,
+                  backgroundColor: '#ffffff',
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
+                  whiteSpace: 'nowrap', // ← force single line
                 }}
               >
                 {isDropdown && (
@@ -147,6 +179,9 @@ const ProfitLossTable = ({ tableData }) => {
               <TableRow sx={{ borderBottom: '1px solid #ccc' }}>
                 <TableCell
                   sx={{
+                    // position: 'sticky',
+                    // left: 0,
+                    // zIndex: 4,
                     pl: `${(level + 1) * 1.5}rem`,
                     fontWeight: 'bold',
                     backgroundColor: '#f7f7f7',
@@ -200,7 +235,17 @@ const ProfitLossTable = ({ tableData }) => {
         <TableHead>
           {headerRows?.map((row, r) => (
             <TableRow key={row?.map((c) => c.key).join('-')}>
-              {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
+              {r === 0 && (
+                <TableCell
+                  rowSpan={headerRows?.length}
+                  // sx={{
+                  //   position: 'sticky',
+                  //   left: 0,
+                  //   zIndex: 4,
+                  //   background: 'red',
+                  // }}
+                ></TableCell>
+              )}
               {row?.map((cell) => {
                 return (
                   <TableCell

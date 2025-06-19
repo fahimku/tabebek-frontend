@@ -275,17 +275,17 @@ const TemplatePDFPrint = ({ templateData, created_by }) => {
             )}
           </Box>
         </Grid>
-        {templateData?.template_information?.show_attached_appt &&
-        <Grid item xs={12}>
-          <StyledDataTable
-            title=""
-            columns={tableColums}
-            data={[templateData?.appointment_information]}
-            dense
-            customStyles={customStyles}
-          />
-        </Grid>
-        }
+        {templateData?.template_information?.show_attached_appt && (
+          <Grid item xs={12}>
+            <StyledDataTable
+              title=""
+              columns={tableColums}
+              data={[templateData?.appointment_information]}
+              dense
+              customStyles={customStyles}
+            />
+          </Grid>
+        )}
       </Grid>
       {/* {templateData?.template_information?.attach_diagnosis && (
         <DiagnosisPatientForm view={true} templateData={templateData} />

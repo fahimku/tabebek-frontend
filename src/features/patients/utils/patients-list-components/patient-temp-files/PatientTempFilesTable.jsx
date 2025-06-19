@@ -84,6 +84,15 @@ const PatientTempFilesTable = ({
       selector: (row) => row?.phone || '-',
     },
     {
+      name: 'Iqama / ID',
+      sortable: false,
+      omit: false,
+      grow: 1,
+      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      selector: (row) => row?.iqama_id_no || '-',
+      width: '10rem',
+    },
+    {
       name: 'Nationality',
       sortable: false,
       omit: false,

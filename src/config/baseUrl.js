@@ -52,8 +52,8 @@ const dynamicEnvs = {
 };
 // https://aocpanel.tabebek.info/public/apiV1/
 
-const currentHost = 'demo.tabebek.info';
-// const currentHost = window.location.hostname;
+// const currentHost = 'demo.tabebek.info';
+const currentHost = window.location.hostname;
 
 const defaultEnv = {
   api: process.env.REACT_APP_API_URL || 'https://demopanel.tabebek.info',

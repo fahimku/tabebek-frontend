@@ -7,7 +7,10 @@ import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import DynamicFields from './DynamicFields';
 import DynamicFieldNew from './DynamicFieldNew';
-import { sharePatientTemplate, ViewPatientIDTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import {
+  sharePatientTemplate,
+  ViewPatientIDTemplate,
+} from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -117,7 +120,6 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
           });
       }
     }
-
   }, []);
 
   const renderCard = useCallback(
@@ -204,7 +206,7 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
   if (loading) {
     return '';
   }
-  if (!templateData && isSubmitted === "form") {
+  if (!templateData && isSubmitted === 'form') {
     return 'No Data Found';
   }
   return (
@@ -216,7 +218,7 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
               backgroundColor: '#fff',
               padding: 2,
               borderRadius: 2,
-              minWidth: editTemplate ? "99%" : "auto",
+              minWidth: editTemplate ? '99%' : 'auto',
               maxWidth: { xs: '100%', md: '80%', lg: '60%' },
               margin: '1rem auto',
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
@@ -322,9 +324,16 @@ const TemplateSignatureForm = ({ editTemplate, templateID, onUpdateTemplate, vie
                   customStyles={customStyles}
                 />
               </Grid>
-              {templateData?.template_information?.attach_diagnosis && <Grid item xs={12}>
-                <DiagnosisPatientForm edit={editTemplate} templateData={templateData} templateID={templateID} view={view} />
-              </Grid>}
+              {templateData?.template_information?.attach_diagnosis && (
+                <Grid item xs={12}>
+                  <DiagnosisPatientForm
+                    edit={editTemplate}
+                    templateData={templateData}
+                    templateID={templateID}
+                    view={view}
+                  />
+                </Grid>
+              )}
             </Grid>
 
             <DynamicFieldNew

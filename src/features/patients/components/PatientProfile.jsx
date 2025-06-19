@@ -119,6 +119,8 @@ const PatientProfile = () => {
   var hijriInput = document.getElementById('calender');
   const settings = logedinBusinessunitList[0]?.setting;
 
+  console.log({ patientRequiredFieldsSett });
+
   // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
   // const [logoShow, setLogoShow] = useState(null);
@@ -366,13 +368,14 @@ const PatientProfile = () => {
   };
 
   const handleAddUpdateProfile = (data) => {
+    var dob = data?.date_of_birth ? getDateFormate(new Date(data?.date_of_birth)) : '';
     data.language = watch('language') || '';
     data.patient_categorie = watch('patient_categorie') || '';
     data.patient_source = watch('patient_source')?.title || '';
     data.paid_credit_id = watch('paid_credit_id')?.id || null;
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
-    data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
+    data.date_of_birth = dob;
     data.referred_by = watch('referred_by')?.id || '';
     data.activity_logs = id && activityLogs?.length > 0 ? activityLogs : null;
     if (fRequestObj?.id) data.file_request_id = fRequestObj?.id;

@@ -44,7 +44,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       sortable: false,
       omit: false,
       width: '4rem',
-      selector: (_, index) => <b>{`${index + 1}.`}</b>,
+      selector: (row, index) => <b>{`${row?.serial_no}.`}</b>,
     },
     {
       name: t('name'),
