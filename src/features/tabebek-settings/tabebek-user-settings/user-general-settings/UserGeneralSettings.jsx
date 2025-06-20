@@ -25,7 +25,7 @@ const UserGeneralSettings = () => {
     )
       .unwrap()
       .then(({ data }) => {
-        if(data.success) {
+        if(data?.success) {
         const newObj = data?.data?.value;
         setValue('password_expiry', newObj?.password_expiry || "");
         setValue('password_expiry_notification', newObj?.password_expiry_notification || "");
