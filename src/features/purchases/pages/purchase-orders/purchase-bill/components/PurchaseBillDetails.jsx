@@ -142,12 +142,12 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
 
             setValue(`items[${index}].id`, item?.id)
             setValue(`items[${index}].item_id`, item?.id)
-            setValue(`items[${index}].product_id`, item?.product_id);
-            setValue(`items[${index}].product_name`, item?.product_name);
-            setValue(`items[${index}].product_code`, item?.product_code);
-            setValue(`items[${index}].code`, data?.data?.code);
-            setValue(`items[${index}].po_id`, data?.data?.po_id || null);
-            setValue(`items[${index}].po_item_id`, data?.data?.po_item_id || null);
+            setValue(`items[${index}].product_id`, item?.product_id || "");
+            setValue(`items[${index}].product_name`, item?.product_information?.product_name || "");
+            setValue(`items[${index}].product_code`, item?.product_information?.product_code || "");
+            setValue(`items[${index}].code`, data?.data?.code || "");
+            setValue(`items[${index}].po_id`, item?.po_id || null);
+            setValue(`items[${index}].po_item_id`, item?.po_item_id || null);
             setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
@@ -280,7 +280,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
     });
   }
   }, [purchaseOrderBillItems, wareHouseBusinessUnit, productList]);
-
 
   const handleAddUpdate = (data) => {
 
@@ -531,7 +530,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
   // console.log(viewPurchaseBill,"viewPurchaseBill");
   
   
