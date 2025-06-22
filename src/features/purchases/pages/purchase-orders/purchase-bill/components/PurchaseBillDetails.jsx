@@ -93,6 +93,12 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   }, [watch("business_unit_id")])
 
   useEffect(() => {
+  if (!watch("vendor_id")) {
+    remove();
+  }
+}, [watch("vendor_id")]);
+
+  useEffect(() => {
     return () => {
       dispatch(clearItems());
       reset();
@@ -136,12 +142,12 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
 
             setValue(`items[${index}].id`, item?.id)
             setValue(`items[${index}].item_id`, item?.id)
-            setValue(`items[${index}].product_id`, item?.product_id);
-            setValue(`items[${index}].product_name`, item?.product_name);
-            setValue(`items[${index}].product_code`, item?.product_code);
-            setValue(`items[${index}].code`, data?.data?.code);
-            setValue(`items[${index}].po_id`, data?.data?.po_id || null);
-            setValue(`items[${index}].po_item_id`, data?.data?.po_item_id || null);
+            setValue(`items[${index}].product_id`, item?.product_id || "");
+            setValue(`items[${index}].product_name`, item?.product_information?.product_name || "");
+            setValue(`items[${index}].product_code`, item?.product_information?.product_code || "");
+            setValue(`items[${index}].code`, data?.data?.code || "");
+            setValue(`items[${index}].po_id`, item?.po_id || null);
+            setValue(`items[${index}].po_item_id`, item?.po_item_id || null);
             setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
@@ -203,78 +209,76 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
     }
   }, []);
   
-  const appendedItemIds = useRef(new Set());
-
   useEffect(() => {
-    // if (!id &&
-    if (
-      wareHouseBusinessUnit.length > 0 &&
-      productList.length > 0 &&
-      purchaseOrderBillItems.length > 0
-    ) {
-      purchaseOrderBillItems.forEach((item) => {
-        const itemId = item?.id || item?.product_id;
-        if (appendedItemIds.current.has(itemId)) {
-          // toast.warning("Item Already Added");
-          return; 
-        } // Already appended, skip
+  if (
+    wareHouseBusinessUnit.length > 0 &&
+    productList.length > 0 &&
+    purchaseOrderBillItems.length > 0
+  ) {
+    const existingItemIds = new Set((watch("items") || []).map(item => item.item_id || item.id));
 
-        const matchedProduct = productList.find(p => p.id === item?.product_id);
-        const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
-        const vat = matchedProduct?.tax_information?.precentage || 0;
-        const tax_id = matchedProduct?.tax_information?.id || "";
+    purchaseOrderBillItems.forEach((item) => {
+      const itemId = item?.id || item?.product_id;
 
-        const price = item?.price || 0;
-        const quantity = item?.stock_quantity || 0;
-        const gross_amount = getGrossAmount(quantity, price);
+      if (existingItemIds.has(itemId)) {
+        toast.warning(`Item already added`);
+        return;
+      }
 
-        const discount = item?.discount || 0;
-        const discount_amount = item?.discount_amount || 0;
-        const discount_type = item?.discount_type || '%';
+      const matchedProduct = productList.find(p => p.id === item?.product_id);
+      const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
+      const vat = matchedProduct?.tax_information?.precentage || 0;
+      const tax_id = matchedProduct?.tax_information?.id || "";
 
-        const net_before_vat =
-          discount_type === '%'
-            ? discount === 0 || discount_amount === 0
-              ? gross_amount
-              : getFixedAmount(gross_amount - (gross_amount * discount) / 100)
-            : getFixedAmount(gross_amount - discount_amount);
+      const price = item?.price || 0;
+      const quantity = item?.stock_quantity || 0;
+      const gross_amount = getGrossAmount(quantity, price);
 
-        const vat_amount = getFixedAmount((net_before_vat * vat) / 100);
-        const net_amount = getFixedAmount(net_before_vat + vat_amount);
+      const discount = item?.discount || 0;
+      const discount_amount = item?.discount_amount || 0;
+      const discount_type = item?.discount_type || '%';
 
-        append({
-          id: itemId,
-          item_id: item?.id || "",
-          product_id: item?.product_id || "",
-          product_name: item?.product_name || "",
-          product_code: item?.product_code || "",
-          po_id: item?.po_id || null,
-          po_item_id: item?.po_item_id || null,
-          reference_section: item?.po_id ? "Purchase Order" : "Product",
-          received_qty: item?.received_qty || "",
-          price,
-          quantity,
-          gross_amount,
-          discount,
-          discount_amount,
-          vat,
-          discount_type,
-          vat_amount,
-          tax_id,
-          net_amount,
-          cost_center_id: '',
-          net_before_vat,
-          target_warehouse_id: matchedWarehouse,
-          unit_of_measure_id: matchedProduct?.unit_types
-            ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
-            : "",
-          item_code: matchedProduct,
-          isNew: true,
-        });
+      const net_before_vat =
+        discount_type === '%'
+          ? discount === 0 || discount_amount === 0
+            ? gross_amount
+            : getFixedAmount(gross_amount - (gross_amount * discount) / 100)
+          : getFixedAmount(gross_amount - discount_amount);
 
-        appendedItemIds.current.add(itemId); // Mark as added
+      const vat_amount = getFixedAmount((net_before_vat * vat) / 100);
+      const net_amount = getFixedAmount(net_before_vat + vat_amount);
+
+      append({
+        id: itemId,
+        item_id: item?.id || "",
+        product_id: item?.product_id || "",
+        product_name: item?.product_name || "",
+        product_code: item?.product_code || "",
+        po_id: item?.po_id || null,
+        po_item_id: item?.po_item_id || null,
+        reference_section: item?.po_id ? "Purchase Order" : "Product",
+        received_qty: item?.received_qty || "",
+        price,
+        quantity,
+        gross_amount,
+        discount,
+        discount_amount,
+        vat,
+        discount_type,
+        vat_amount,
+        tax_id,
+        net_amount,
+        cost_center_id: '',
+        net_before_vat,
+        target_warehouse_id: matchedWarehouse,
+        unit_of_measure_id: matchedProduct?.unit_types
+          ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
+          : "",
+        item_code: matchedProduct,
+        isNew: true,
       });
-    }
+    });
+  }
   }, [purchaseOrderBillItems, wareHouseBusinessUnit, productList]);
 
   const handleAddUpdate = (data) => {
@@ -480,7 +484,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           })
         } else {
           setValue('comment', "");
-          appendedItemIds.current = new Set();
           navigate(`/buying/purchase-view-bill/${data?.id}`);
           dispatch(ViewPurchaseBill(data?.id))
         }
@@ -527,7 +530,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
   // console.log(viewPurchaseBill,"viewPurchaseBill");
   
   
