@@ -43,6 +43,8 @@ const ProfitLossTable = ({ tableData }) => {
     [leafPaths]
   );
 
+  // console.log({ leafPaths });
+
   const toggleRow = (rowId) => {
     setExpandedRows((prev) => ({
       ...prev,
@@ -195,6 +197,7 @@ const ProfitLossTable = ({ tableData }) => {
                 {leafPaths?.map((path, i) => {
                   const result = getBalanceForPath(node, path); // could be number or object
                   const isTotal = path.endsWith('|');
+                  console.log({ result });
 
                   let display = '-';
 
@@ -230,8 +233,18 @@ const ProfitLossTable = ({ tableData }) => {
   };
 
   return (
-    <TableContainer component={Paper} sx={{ ...profitLossTableTableStyle, overflowX: 'auto' }}>
-      <Table size="small" aria-label="balance sheet table">
+    <TableContainer
+      component={Paper}
+      sx={{ ...profitLossTableTableStyle, overflowX: 'auto', borderRadius: '0px !important' }}
+    >
+      <Table
+        size="small"
+        aria-label="balance sheet table"
+        sx={{
+          width: '50%',
+          margin: 'auto',
+        }}
+      >
         <TableHead>
           {headerRows?.map((row, r) => (
             <TableRow key={row?.map((c) => c.key).join('-')}>
