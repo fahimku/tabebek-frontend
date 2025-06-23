@@ -96,7 +96,7 @@ const ProfitAndLossMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/accounts" />
-        <HeadTitle>{t('Profit & Loss')}</HeadTitle>
+        <HeadTitle>{t('Profit & Loss Statement')}</HeadTitle>
         <Wrapper>
           {/* <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} /> */}
           {/* <AccountCategoryListDropdown displayData={displayData} /> */}
