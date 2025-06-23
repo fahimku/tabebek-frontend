@@ -25,7 +25,7 @@ const ProfitAndLossMain = () => {
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
 
-  const fetchList = () => {
+  const fetchList = (key) => {
     const dates = getComparisonPeriods(
       balanceSheetFilters?.filter_date_date_type,
       balanceSheetFilters?.filter_date,
@@ -57,7 +57,7 @@ const ProfitAndLossMain = () => {
       dimensions: dArr || [],
       cost_center: cArr || [],
       filter_dates: dates || [], // dates?.length > 0 ? dates : [moment().format('DD-MM-YYYY')],
-      status: 'Approved',
+      status: key ? '' : 'Approved',
     };
     dispatch(GetBalanceSheetData(body));
   };
@@ -69,7 +69,7 @@ const ProfitAndLossMain = () => {
       dispatch(GetReportBUApi(userData?.id));
     }
     dispatch(getReportCostCenters());
-    fetchList();
+    fetchList(balanceSheetFilters?.filterKeys?.includes('include_draft'));
   }, []);
 
   const handleFilter = () => {
@@ -78,7 +78,7 @@ const ProfitAndLossMain = () => {
 
   const handleRefresh = () => {
     setRefresh(true);
-    fetchList();
+    fetchList(balanceSheetFilters?.filterKeys?.includes('include_draft'));
   };
 
   return (

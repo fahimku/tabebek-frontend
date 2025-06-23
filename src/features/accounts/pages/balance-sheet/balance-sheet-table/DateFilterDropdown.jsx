@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Menu, MenuItem, Button, Box, TextField } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import CheckIcon from '@mui/icons-material/Check';
+import { ThemedDatePicker } from 'src/services/shared/sharedStyle';
 
 const options = [
   { label: 'Today', getDate: () => moment() },
@@ -85,21 +85,23 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         {/* ✅ Custom Date with tick if selectedOption === 'Custom' */}
         <MenuItem disableRipple>
           <Box display="flex" alignItems="center" gap={1} width="100%">
-            {selectedOption === 'Custom' ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}
-            <DatePicker
+            {selectedOption === 'Custom' ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}{' '}
+            <ThemedDatePicker
               selected={new Date(selectedDate)}
               onChange={handleManualChange}
+              selectsStart
+              peekNextMonth
+              showMonthDropdown
+              showYearDropdown
+              dropdownMode="select"
+              todayButton="Today"
               dateFormat="dd/MMM/yyyy"
-              // showPopperArrow={false}
-              popperPlacement="bottom-start"
-              popperClassName="mui-datepicker-popper"
               customInput={
                 <TextField
                   label=""
                   fullWidth
                   variant="standard"
                   value={moment(selectedDate).format('DD/MMM/YYYY')}
-                  // InputProps={{ disableUnderline: true }}
                   sx={{ fontSize: 14 }}
                 />
               }

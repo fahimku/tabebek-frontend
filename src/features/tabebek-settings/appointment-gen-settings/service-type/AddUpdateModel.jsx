@@ -58,6 +58,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_consumed: '',
       view_list: '',
       show_signature: data?.show_signature || false,
+      is_allow_colour_two: data?.is_allow_colour_two || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))

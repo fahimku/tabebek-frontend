@@ -39,10 +39,35 @@ export const collectLeafPaths = (nodes) => {
   return Array.from(paths); //.sort();
 };
 
+const formatLabelForCell = (key, filterType, comparison = '', isLast = false) => {
+  let label = key;
+
+  const startDate = moment(key, 'DD-MM-YYYY');
+
+  if (startDate.isValid()) {
+    if (comparison === '' && isLast) {
+      label = `${startDate.format('DD MMM YYYY')}`;
+    } else {
+      if (filterType === 'month') {
+        label = startDate.format('MMMM YYYY');
+      } else if (filterType === 'quarter') {
+        const quarter = Math.floor(startDate.month() / 3) + 1;
+        label = `Q${quarter}, ${startDate.year()}`;
+      } else if (filterType === 'year') {
+        label = startDate.format('YYYY');
+      } else if (filterType === 'custom') {
+        label = `${startDate.format('DD MMM YYYY')}`;
+      }
+    }
+  }
+
+  return label;
+};
+
 /*********************************************************************/
 /* 1-B. Build header-rows (with colSpan / rowSpan) from those paths  */
 /*********************************************************************/
-export const buildHeaderRows = (leafPaths) => {
+export const buildHeaderRows = (leafPaths, filterType, comparison) => {
   // convert ["d|Dmamm|G&A", "d|Dmamm|Test"] → tree then → rows[]
   const root = {};
 
@@ -52,25 +77,35 @@ export const buildHeaderRows = (leafPaths) => {
       return branch[key];
     }, root);
   });
-
   const rows = [];
-  const fill = (node, depth) => {
-    rows[depth] = rows[depth] || [];
-    Object.entries(node).forEach(([key, child]) => {
-      const leaves = countLeaves(child);
-      rows[depth].push({
-        key: `${key}-${depth}`,
-        label: key,
-        colSpan: leaves,
-        rowSpan: Object.keys(child).length ? 1 : maxDepth - depth,
-      });
-      fill(child, depth + 1);
-    });
-  };
-
   const countLeaves = (n) => (Object.keys(n).length ? Object.values(n).reduce((s, c) => s + countLeaves(c), 0) : 1);
 
   const maxDepth = leafPaths.reduce((m, p) => Math.max(m, p.split('|').length), 0);
+
+  const fill = (node, depth, parentPath = []) => {
+    rows[depth] = rows[depth] || [];
+
+    const entries = Object.entries(node);
+    const isLastDepthLevel = depth === maxDepth - 1;
+
+    entries.forEach(([key, child], idx) => {
+      const leaves = countLeaves(child);
+      const fullKey = [...parentPath, key].join('|');
+
+      const isLast = comparison === '' && isLastDepthLevel && idx === entries.length - 1;
+      const label = formatLabelForCell(key, filterType, comparison, isLast);
+
+      rows[depth].push({
+        key: `${fullKey}-${depth}`,
+        label,
+        colSpan: leaves,
+        rowSpan: Object.keys(child).length ? 1 : maxDepth - depth,
+      });
+
+      fill(child, depth + 1, [...parentPath, key]);
+    });
+  };
+
   fill(root, 0);
   return rows;
 };

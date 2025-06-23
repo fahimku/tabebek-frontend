@@ -142,44 +142,33 @@ export const getBalanceForPath = (node, leafPath) => {
 
   // If it's a TOTAL column
   const isTotalPath = rest.length === 1 && rest[0] === 'total';
-  // console.log({  });
 
   if (isTotalPath) {
-    const orgMap = {}; // e.g., { "STS": 0, "Specialized Technology Solutions": 0 }
+    // Sum up total balance_debit and balance_credit from this node + accounts + children
+    let balance_debit = 0;
+    let balance_credit = 0;
 
-    const sumOrgBalances = (balance) => {
-      const bal = balance?.[date];
-      if (bal) {
-        Object.keys(bal).forEach((key) => {
-          if (key === 'balance_debit' || key === 'balance_credit') return;
-
-          const orgDebit = Number(bal[key]?.debit || 0);
-          const orgCredit = Number(bal[key]?.credit || 0);
-          const diff = Math.abs(orgDebit - orgCredit);
-
-          orgMap[key] = (orgMap[key] || 0) + diff;
-        });
+    const sumTotals = (balance) => {
+      if (balance?.[date]) {
+        const bd = Number(balance[date]?.balance_debit || 0);
+        const bc = Number(balance[date]?.balance_credit || 0);
+        balance_debit += bd;
+        balance_credit += bc;
       }
     };
 
-    sumOrgBalances(node.balance);
-    (node.accounts || []).forEach((a) => sumOrgBalances(a.balance));
+    sumTotals(node.balance);
+    (node.accounts || []).forEach((a) => sumTotals(a.balance));
     (node.children || []).forEach((c) => {
       const childValue = getBalanceForPath(c, leafPath);
-      if (typeof childValue === 'object') {
-        Object.entries(childValue.orgMap || {}).forEach(([org, val]) => {
-          orgMap[org] = (orgMap[org] || 0) + val;
-        });
-      }
+      balance_debit += childValue._bd || 0;
+      balance_credit += childValue._bc || 0;
     });
 
-    // Final total
-    const value = Object.values(orgMap).reduce((a, b) => a + b, 0);
+    const balance = balance_debit > balance_credit ? balance_debit - balance_credit : balance_credit - balance_debit;
 
-    return {
-      value,
-      orgMap, // 👈 per-organization totals
-    };
+    // 🧠 Note: we also return _bd and _bc to support nested parent aggregation
+    return { value: balance, _bd: balance_debit, _bc: balance_credit };
   }
 
   // 💡 Otherwise, this is a normal path, use original logic
@@ -208,6 +197,77 @@ export const getBalanceForPath = (node, leafPath) => {
 
   return total;
 };
+// export const getBalanceForPath = (node, leafPath) => {
+//   const [date, ...rest] = leafPath.split('|');
+
+//   // If it's a TOTAL column
+//   const isTotalPath = rest.length === 1 && rest[0] === 'total';
+//   // console.log({  });
+
+//   if (isTotalPath) {
+//     const orgMap = {}; // e.g., { "STS": 0, "Specialized Technology Solutions": 0 }
+
+//     const sumOrgBalances = (balance) => {
+//       const bal = balance?.[date];
+//       if (bal) {
+//         Object.keys(bal).forEach((key) => {
+//           if (key === 'balance_debit' || key === 'balance_credit') return;
+
+//           const orgDebit = Number(bal[key]?.debit || 0);
+//           const orgCredit = Number(bal[key]?.credit || 0);
+//           const diff = Math.abs(orgDebit - orgCredit);
+
+//           orgMap[key] = (orgMap[key] || 0) + diff;
+//         });
+//       }
+//     };
+
+//     sumOrgBalances(node.balance);
+//     (node.accounts || []).forEach((a) => sumOrgBalances(a.balance));
+//     (node.children || []).forEach((c) => {
+//       const childValue = getBalanceForPath(c, leafPath);
+//       if (typeof childValue === 'object') {
+//         Object.entries(childValue.orgMap || {}).forEach(([org, val]) => {
+//           orgMap[org] = (orgMap[org] || 0) + val;
+//         });
+//       }
+//     });
+
+//     // Final total
+//     const value = Object.values(orgMap).reduce((a, b) => a + b, 0);
+
+//     return {
+//       value,
+//       orgMap, // 👈 per-organization totals
+//     };
+//   }
+
+//   // 💡 Otherwise, this is a normal path, use original logic
+//   const pick = (obj, keys) => {
+//     if (!obj || typeof obj !== 'object') return 0;
+//     if (!keys.length) {
+//       const { debit, credit } = aggregateDebitCredit(obj);
+//       return Math.abs(debit - credit);
+//     }
+//     const [k, ...tail] = keys;
+//     return pick(obj[k], tail);
+//   };
+
+//   let total = 0;
+//   const add = (balObj) => {
+//     if (balObj?.[date]) {
+//       total += pick(balObj[date], rest);
+//     }
+//   };
+
+//   add(node.balance);
+//   (node.accounts || []).forEach((a) => add(a.balance));
+//   (node.children || []).forEach((c) => {
+//     total += getBalanceForPath(c, leafPath);
+//   });
+
+//   return total;
+// };
 
 export const extractUniqueDates = (nodes, dates = new Set()) => {
   if (!nodes || !Array.isArray(nodes)) return [];

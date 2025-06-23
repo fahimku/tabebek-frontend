@@ -9,7 +9,12 @@ import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
 import { handleAptBlockList, isRangeBlocked, removeBlockedSlot } from './config/ApptCalendarSlice';
-import { handleApptData, handleCalSlot, handleStaffRosterBreak, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
+import {
+  handleApptData,
+  handleCalSlot,
+  handleStaffRosterBreak,
+  setApptModal,
+} from '../add-update-appt/config/AddUpdateApptSlice';
 import { toast } from 'react-toastify';
 import { Box } from '@mui/material';
 import { handleCleanData } from '../pages/appointment-classes/config/ApptClassSlice';
@@ -19,6 +24,7 @@ import ApptDragDropModal from './components/ApptDragDropModal';
 import styled from '@emotion/styled';
 import WaitingApptSidemodal from '../class-appointments/waiting-side-modal/WaitingApptSidemodal';
 import { handleWaitingAppointmentsFilters } from '../waiting/configs/WaitingAppointmentSlice';
+import { getEventColor } from './utils/utills';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -369,19 +375,12 @@ const ApptDndCalendar = () => {
           slotGroupPropGetter={slotGroupPropGetter}
           slotPropGetter={slotPropGetter}
           eventPropGetter={(event, start, end, isSelected) => {
-            const isClassClr = event?.appointment_id
-              ? event?.service_type_information?.is_allow_colour
-                ? event?.service_type_information?.colour || ''
-                : event?.appt_status_information?.colour
-              : event?.class_id
-                ? event?.color || '#ffa4ead9'
-                : event?.color || '#c1c1c1';
-
+            const { bgColor, clr } = getEventColor(event);
             return {
               style: {
-                border: `1px solid ${isClassClr}`,
-                backgroundColor: isClassClr,
-                color: event?.appt_status_information?.font_colour,
+                border: `1px solid ${bgColor}`,
+                backgroundColor: bgColor,
+                color: clr,
               },
             };
           }}

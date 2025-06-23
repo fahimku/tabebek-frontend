@@ -67,7 +67,6 @@ const ProfitLossTable = ({ tableData }) => {
       console.log(keys, '1');
       setExpandedRows({});
     }
-
   }, [profitLossFilters?.filterKeys, tableData]);
 
   const isRowAllZeros = (node) => {
@@ -131,30 +130,11 @@ const ProfitLossTable = ({ tableData }) => {
               >
                 {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
-              {/* <TableCell
-                sx={{
-                  position: 'sticky',
-                  left: 0,
-                  zIndex: 3,
-                  py: 1,
-                  pl: level * 2 + 1,
-                  whiteSpace: 'nowrap',
-                  backgroundColor: rowStyle.backgroundColor || '#fff',
-                  fontWeight: rowStyle.fontWeight || 'normal',
-                  borderRight: '1px solid #ccc',
-                  minWidth: 240,
-                }}
-              >
-                {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
-              </TableCell> */}
             </>
           ) : (
             <>
               <TableCell
                 sx={{
-                  // position: 'sticky',
-                  // left: 0,
-                  // zIndex: 4,
                   py: 0.75,
                   backgroundColor: '#ffffff',
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
@@ -166,7 +146,6 @@ const ProfitLossTable = ({ tableData }) => {
                     {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
                   </IconButton>
                 )}
-                {/*  <Typography component="p"></Typography> */}
                 {node?.account_code
                   ? `${node?.account_code || ''} - ${node?.english_name || ''}`
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
@@ -189,7 +168,6 @@ const ProfitLossTable = ({ tableData }) => {
                     sx={{
                       py: 0.75,
                       fontWeight: isTotal ? 'bold' : 'normal',
-                      // backgroundColor: isTotal ? '#f9f9f9' : 'transparent',
                       backgroundColor: isTotal
                         ? '#f9f9f9'
                         : i % 2 === 0
@@ -234,7 +212,6 @@ const ProfitLossTable = ({ tableData }) => {
 
                 {leafPaths?.map((path, i) => {
                   const result = getBalanceForPath(node, path); // could be number or object
-                  const isTotal = path.endsWith('|');
 
                   let display = '-';
 
@@ -286,17 +263,7 @@ const ProfitLossTable = ({ tableData }) => {
         <TableHead>
           {headerRows?.map((row, r) => (
             <TableRow key={row?.map((c) => c.key).join('-')}>
-              {r === 0 && (
-                <TableCell
-                  rowSpan={headerRows?.length}
-                  // sx={{
-                  //   position: 'sticky',
-                  //   left: 0,
-                  //   zIndex: 4,
-                  //   background: 'red',
-                  // }}
-                ></TableCell>
-              )}
+              {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
               {row?.map((cell) => {
                 return (
                   <TableCell

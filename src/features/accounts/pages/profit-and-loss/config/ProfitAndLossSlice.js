@@ -23,7 +23,7 @@ const ProfitAndLossSlice = createSlice({
           end: new Date(),
         },
       },
-      filterKey: [],
+      filterKeys: [],
       status: 'Approved',
     },
     profitLossList: [],

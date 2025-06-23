@@ -11,27 +11,59 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { balanceSheetTableStyle } from '../styles';
-import {
-  aggregateDebitCredit,
-  buildHeaderRows,
-  calcBalance,
-  collectLeafPaths,
-  extractUniqueDates,
-  getBalanceForPath,
-  getNodeTotalBalance,
-} from './utils';
+import { aggregateDebitCredit, buildHeaderRows, calcBalance, collectLeafPaths, getBalanceForPath } from './utils';
+import { useSelector } from 'react-redux';
 
 const BalanceSheetTable = ({ tableData }) => {
+  const { balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
   const [expandedRows, setExpandedRows] = useState({});
   /* ✨ NEW ✨ all unique DATE|…|… leaf paths */
   const leafPaths = useMemo(() => {
     return collectLeafPaths(JSON.parse(JSON.stringify(tableData)));
   }, [tableData]);
   /* ✨ NEW ✨ header-row metadata for <TableHead> */
-  const headerRows = useMemo(() => buildHeaderRows(leafPaths), [leafPaths]);
-  console.log({ leafPaths });
+  const headerRows = useMemo(
+    () =>
+      buildHeaderRows(
+        leafPaths,
+        balanceSheetFilters?.filter_date_date_type,
+        balanceSheetFilters?.comparisonObj?.comparison
+      ),
+    [leafPaths]
+  );
+
+  // Apply unfold/fold logic on filter change
+  useEffect(() => {
+    const keys = balanceSheetFilters?.filterKeys || [];
+    // Expand all rows
+
+    if (keys.includes('unfold_all')) {
+      console.log(keys, '2');
+      const expandedMap = {};
+      const markAllExpanded = (nodes) => {
+        nodes.forEach((n) => {
+          expandedMap[n.id] = true;
+          if (n.children) markAllExpanded(n.children);
+        });
+      };
+      markAllExpanded(tableData);
+      setExpandedRows(expandedMap);
+    }
+    if (!keys.includes('unfold_all')) {
+      console.log(keys, '1');
+      setExpandedRows({});
+    }
+  }, [balanceSheetFilters?.filterKeys, tableData]);
+
+  const isRowAllZeros = (node) => {
+    return leafPaths.every((p) => {
+      const result = getBalanceForPath(node, p);
+      const val = typeof result === 'number' ? result : result?.value;
+      return !val || Number(val) === 0;
+    });
+  };
 
   const toggleRow = (rowId) => {
     setExpandedRows((prev) => ({
@@ -41,6 +73,7 @@ const BalanceSheetTable = ({ tableData }) => {
   };
 
   const renderTree = (node, level = 0) => {
+    if (balanceSheetFilters?.filterKeys?.includes('hide_zero') && isRowAllZeros(node)) return null;
     const isExpanded = expandedRows[node?.id];
     const isDropdown = node?.accounts?.length > 0;
 
@@ -62,10 +95,21 @@ const BalanceSheetTable = ({ tableData }) => {
       level === 0 ? { backgroundColor: '#e2e2e2', fontWeight: 'bold' } : level === 1 ? { fontWeight: 'bold' } : {};
     return (
       <>
-        <TableRow key={node.id} hover>
+        <TableRow key={node.id} hover sx={{ borderBottom: '1px solid #ccc' }}>
           {level < 2 ? (
             <>
-              <TableCell colSpan={leafPaths.length + 1} sx={{ py: 1, pl: level * 2 + 1, ...rowStyle }}>
+              <TableCell
+                colSpan={leafPaths.length + 1}
+                sx={{
+                  position: 'sticky',
+                  left: 0,
+                  zIndex: 5,
+                  py: 1,
+                  pl: level * 2 + 1,
+                  whiteSpace: 'nowrap',
+                  ...rowStyle,
+                }}
+              >
                 {`${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
             </>
@@ -75,6 +119,8 @@ const BalanceSheetTable = ({ tableData }) => {
                 sx={{
                   py: 0.75,
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
+                  backgroundColor: '#ffffff',
+                  whiteSpace: 'nowrap', // ← force single line
                 }}
               >
                 {isDropdown && (
@@ -86,7 +132,7 @@ const BalanceSheetTable = ({ tableData }) => {
                   ? `${node?.account_code || ''} - ${node?.english_name || ''}`
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
               </TableCell>
-              {leafPaths?.map((p) => {
+              {leafPaths?.map((p, i) => {
                 const raw = getBalanceForPath(node, p); // always call once
                 const isTotal = p.endsWith('|'); // total columns have empty heading
 
@@ -103,7 +149,14 @@ const BalanceSheetTable = ({ tableData }) => {
                     sx={{
                       py: 0.75,
                       fontWeight: isTotal ? 'bold' : 'normal',
-                      backgroundColor: isTotal ? '#f9f9f9' : 'transparent',
+                      backgroundColor: isTotal
+                        ? '#f9f9f9'
+                        : i % 2 === 0
+                          ? '#fcfcfc' // even column
+                          : '#f2f2f2', // odd column
+                      width: '120px', // ← fix column width
+                      textAlign: 'right', // ← right-align numbers
+                      whiteSpace: 'nowrap', // ← avoid wrapping
                     }}
                     align="center"
                   >
@@ -122,20 +175,21 @@ const BalanceSheetTable = ({ tableData }) => {
 
             {/* Total Row for Parent Node */}
             {((node?.accounts?.length || 0) > 0 || (node?.children?.length || 0) > 0) && (
-              <TableRow>
+              <TableRow sx={{ borderBottom: '1px solid #ccc' }}>
                 <TableCell
                   sx={{
                     pl: `${(level + 1) * 1.5}rem`,
                     fontWeight: 'bold',
                     backgroundColor: '#f7f7f7',
+                    width: '120px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   Total of {node?.account_category || node?.english_name}
                 </TableCell>
 
-                {leafPaths?.map((path) => {
+                {leafPaths?.map((path, i) => {
                   const result = getBalanceForPath(node, path); // could be number or object
-                  const isTotal = path.endsWith('|');
 
                   let display = '-';
 
@@ -151,7 +205,10 @@ const BalanceSheetTable = ({ tableData }) => {
                       key={path}
                       sx={{
                         fontWeight: 'bold',
-                        backgroundColor: '#f7f7f7',
+                        backgroundColor: i % 2 === 0 ? '#f6f6f6' : '#eaeaea',
+                        width: '120px',
+                        textAlign: 'right', // ← right-align numbers
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {display}
@@ -167,8 +224,19 @@ const BalanceSheetTable = ({ tableData }) => {
   };
 
   return (
-    <TableContainer component={Paper} sx={{ ...balanceSheetTableStyle, overflowX: 'auto' }}>
-      <Table size="small" aria-label="balance sheet table">
+    <TableContainer
+      component={Paper}
+      sx={{ ...balanceSheetTableStyle, overflowX: 'auto', borderRadius: '0px !important' }}
+    >
+      <Table
+        size="small"
+        aria-label="balance sheet table"
+        sx={{
+          width: '50%',
+          margin: 'auto',
+          border: '1px solid #ccc',
+        }}
+      >
         <TableHead>
           {headerRows?.map((row, r) => (
             <TableRow key={row?.map((c) => c.key).join('-')}>
