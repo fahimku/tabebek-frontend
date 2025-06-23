@@ -496,11 +496,11 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       }
 
       // Step 3: Check for unverified invoices
-      const hasUnverified = invoiceRows.some((i) => i?.verify_status === false);
-      if (hasUnverified) {
-        toast.warn('You have unverified item.');
-        return;
-      }
+      // const hasUnverified = invoiceRows.some((i) => i?.verify_status === false);
+      // if (hasUnverified) {
+      //   toast.warn('You have unverified item.');
+      //   return;
+      // }
 
       // Step 4: Collect pending ZATCA submissions
       const pendingInvoices = invoiceRows

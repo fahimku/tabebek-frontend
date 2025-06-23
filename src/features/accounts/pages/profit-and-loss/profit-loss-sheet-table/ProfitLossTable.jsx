@@ -8,10 +8,11 @@ import {
   Paper,
   IconButton,
   Box,
+  Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { profitLossTableTableStyle } from '../styles';
 import {
   aggregateDebitCredit,
@@ -23,11 +24,13 @@ import {
   getNodeTotalBalance,
 } from './utils';
 import { useSelector } from 'react-redux';
+import ProfitLossAccountDropdown from './ProfitLossAccountDropdown';
 import moment from 'moment';
 
 const ProfitLossTable = ({ tableData }) => {
   const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
   const [expandedRows, setExpandedRows] = useState({});
+
   /* ✨ NEW ✨ all unique DATE|…|… leaf paths */
   const leafPaths = useMemo(() => {
     return collectLeafPaths(JSON.parse(JSON.stringify(tableData)));
@@ -43,6 +46,37 @@ const ProfitLossTable = ({ tableData }) => {
     [leafPaths]
   );
 
+  // Apply unfold/fold logic on filter change
+  useEffect(() => {
+    if (!Array.isArray(profitLossFilters?.filterKeys)) return;
+    console.log('ASf');
+
+    const isUnfold = profitLossFilters.filterKeys.includes('unfold_all');
+    const isFold = profitLossFilters.filterKeys.includes('fold_all');
+
+    if (isUnfold) {
+      const all = {};
+      const markAllExpanded = (nodes) => {
+        nodes.forEach((n) => {
+          all[n.id] = true;
+          if (n.children) markAllExpanded(n.children);
+        });
+      };
+      markAllExpanded(tableData);
+      setExpandedRows(all);
+    } else if (isFold) {
+      setExpandedRows({});
+    }
+  }, [profitLossFilters?.filterKeys, tableData]);
+
+  const isRowAllZeros = (node) => {
+    return leafPaths.every((p) => {
+      const result = getBalanceForPath(node, p);
+      const val = typeof result === 'number' ? result : result?.value;
+      return !val || Number(val) === 0;
+    });
+  };
+
   // console.log({ leafPaths });
 
   const toggleRow = (rowId) => {
@@ -53,6 +87,7 @@ const ProfitLossTable = ({ tableData }) => {
   };
 
   const renderTree = (node, level = 0) => {
+    if (profitLossFilters?.filterKey === 'hide_zero' && isRowAllZeros(node)) return null;
     const isExpanded = expandedRows[node?.id];
     const isDropdown = node?.accounts?.length > 0;
 
@@ -130,9 +165,11 @@ const ProfitLossTable = ({ tableData }) => {
                     {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
                   </IconButton>
                 )}
+                {/*  <Typography component="p"></Typography> */}
                 {node?.account_code
                   ? `${node?.account_code || ''} - ${node?.english_name || ''}`
                   : `${node?.account_category || ''} / ${node?.arabic_account_category || ''}`}
+                {!isDropdown && <ProfitLossAccountDropdown />}
               </TableCell>
               {leafPaths?.map((p, i) => {
                 const raw = getBalanceForPath(node, p); // always call once
@@ -243,6 +280,7 @@ const ProfitLossTable = ({ tableData }) => {
         sx={{
           width: '50%',
           margin: 'auto',
+          border: '1px solid #ccc',
         }}
       >
         <TableHead>
