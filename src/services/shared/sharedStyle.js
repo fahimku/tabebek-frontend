@@ -23,6 +23,7 @@ import { Link } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
 import { Timeline, timelineItemClasses } from '@mui/lab';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
+import DatePicker from 'react-datepicker';
 
 // simple
 export const SvgIconStyle = {
@@ -918,3 +919,26 @@ export const QuillStyledWrapper = styled(Box)`
     min-height: auto !important;
   }
 `;
+
+export const ThemedDatePicker = styled(DatePicker)(({ theme }) => ({
+  '& .react-datepicker': {
+    fontFamily: theme.typography.fontFamily,
+    border: `1px solid ${theme.palette.divider}`,
+    backgroundColor: theme.palette.background.paper,
+    color: theme.palette.text.primary,
+  },
+  '& .react-datepicker__header': {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+  },
+  '& .react-datepicker__current-month, .react-datepicker-time__header, .react-datepicker-year-header': {
+    color: theme.palette.primary.contrastText,
+  },
+  '& .react-datepicker__day--selected, .react-datepicker__day--keyboard-selected': {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+  },
+  '& .react-datepicker__day:hover': {
+    backgroundColor: theme.palette.primary.light,
+  },
+}));

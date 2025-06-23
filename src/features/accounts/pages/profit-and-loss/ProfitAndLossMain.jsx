@@ -25,7 +25,7 @@ const ProfitAndLossMain = () => {
   const [refresh, setRefresh] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
 
-  const fetchList = () => {
+  const fetchList = (key) => {
     const dates = getComparisonPeriods(
       profitLossFilters?.filter_date_date_type,
       profitLossFilters?.comparisonObj,
@@ -53,22 +53,13 @@ const ProfitAndLossMain = () => {
         name: item?.cost_center_name,
       };
     });
+    console.log({ key });
     const body = {
       business_unit_id: bArr || [],
       dimensions: dArr || [],
       cost_center: cArr || [],
       filter_dates: dates,
-      // [
-      //   {
-      //     start_date: '11-06-2025',
-      //     end_date: '11-06-2025',
-      //   },
-      //   {
-      //     start_date: '01-05-2025',
-      //     end_date: '31-05-2025',
-      //   },
-      // ],
-      status: 'Approved',
+      status: key ? '' : 'Approved',
     };
     dispatch(GetprofitLossData(body));
   };
@@ -80,7 +71,7 @@ const ProfitAndLossMain = () => {
       dispatch(GetReportBUApi(userData?.id));
     }
     dispatch(getReportCostCenters());
-    fetchList();
+    fetchList(profitLossFilters?.filterKeys?.includes('include_draft'));
   }, []);
 
   const handleFilter = () => {
@@ -89,7 +80,7 @@ const ProfitAndLossMain = () => {
 
   const handleRefresh = () => {
     setRefresh(true);
-    fetchList();
+    fetchList(profitLossFilters?.filterKeys?.includes('include_draft'));
   };
 
   return (

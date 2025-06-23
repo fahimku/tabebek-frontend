@@ -48,25 +48,26 @@ const ProfitLossTable = ({ tableData }) => {
 
   // Apply unfold/fold logic on filter change
   useEffect(() => {
-    if (!Array.isArray(profitLossFilters?.filterKeys)) return;
-    console.log('ASf');
+    const keys = profitLossFilters?.filterKeys || [];
+    // Expand all rows
 
-    const isUnfold = profitLossFilters.filterKeys.includes('unfold_all');
-    const isFold = profitLossFilters.filterKeys.includes('fold_all');
-
-    if (isUnfold) {
-      const all = {};
+    if (keys.includes('unfold_all')) {
+      console.log(keys, '2');
+      const expandedMap = {};
       const markAllExpanded = (nodes) => {
         nodes.forEach((n) => {
-          all[n.id] = true;
+          expandedMap[n.id] = true;
           if (n.children) markAllExpanded(n.children);
         });
       };
       markAllExpanded(tableData);
-      setExpandedRows(all);
-    } else if (isFold) {
+      setExpandedRows(expandedMap);
+    }
+    if (!keys.includes('unfold_all')) {
+      console.log(keys, '1');
       setExpandedRows({});
     }
+
   }, [profitLossFilters?.filterKeys, tableData]);
 
   const isRowAllZeros = (node) => {
@@ -87,7 +88,7 @@ const ProfitLossTable = ({ tableData }) => {
   };
 
   const renderTree = (node, level = 0) => {
-    if (profitLossFilters?.filterKey === 'hide_zero' && isRowAllZeros(node)) return null;
+    if (profitLossFilters?.filterKeys?.includes('hide_zero') && isRowAllZeros(node)) return null;
     const isExpanded = expandedRows[node?.id];
     const isDropdown = node?.accounts?.length > 0;
 
@@ -234,7 +235,6 @@ const ProfitLossTable = ({ tableData }) => {
                 {leafPaths?.map((path, i) => {
                   const result = getBalanceForPath(node, path); // could be number or object
                   const isTotal = path.endsWith('|');
-                  console.log({ result });
 
                   let display = '-';
 

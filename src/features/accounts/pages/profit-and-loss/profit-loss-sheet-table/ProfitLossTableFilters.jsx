@@ -111,7 +111,7 @@ const ProfitLossTableFilters = ({ fetchList }) => {
   };
 
   const handleFilter = () => {
-    fetchList();
+    fetchList(profitLossFilters?.filterKeys?.includes('include_draft'));
   };
   return (
     <>
@@ -187,7 +187,7 @@ const ProfitLossTableFilters = ({ fetchList }) => {
           <ProfitLossTypeDimentions />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <ProfitLossFoldUnfoldDropdown tableData={reportCostCentersList} />
+          <ProfitLossFoldUnfoldDropdown fetchList={fetchList} />
         </Grid>
 
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
