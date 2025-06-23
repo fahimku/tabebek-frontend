@@ -12,7 +12,7 @@ const filterOptions = [
   { key: 'hide_zero', label: 'Hide lines at 0' },
 ];
 
-const ProfitLossFilterDropdown = () => {
+const ProfitLossFoldUnfoldDropdown = ({ fetchList }) => {
   const dispatch = useDispatch();
   const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
   const selectedKeys = profitLossFilters?.filterKeys || [];
@@ -20,6 +20,7 @@ const ProfitLossFilterDropdown = () => {
 
   const toggleOption = (key) => {
     const updated = selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key];
+    console.log({ updated });
 
     dispatch(
       handleProfitLossFilters({
@@ -28,6 +29,9 @@ const ProfitLossFilterDropdown = () => {
         value: updated,
       })
     );
+    if (key === 'include_draft' && updated?.includes('include_draft')) {
+      fetchList(updated?.includes('include_draft'));
+    }
   };
 
   return (
@@ -76,4 +80,4 @@ const ProfitLossFilterDropdown = () => {
   );
 };
 
-export default ProfitLossFilterDropdown;
+export default ProfitLossFoldUnfoldDropdown;

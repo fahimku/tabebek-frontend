@@ -671,9 +671,9 @@ const CashInvoiceDetails = () => {
           combineArr?.map((item) => {
             newArr.push({
               ...item,
-              type: item?.warehouse_information?.id ? 'Product' : 'Service',
+              type: item?.product_name ? 'Product' : 'Service',
               warehouse_id: item?.warehouse_information,
-              vat_exemption: item?.warehouse_information?.id ? item?.patient_vat_exempt : item?.vat_exemption,
+              vat_exemption: item?.product_name ? item?.patient_vat_exempt : item?.vat_exemption,
               tax: item?.vat,
               vat: item?.vat_amount,
             });
