@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
 export default function PrintApt({ invoice, printedName }) {
   // console.log('invoice ->', invoice, );
 
-  console.log({ invoice })
+  console.log(invoice,"invoice")
 
   return (
     <>

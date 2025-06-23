@@ -324,6 +324,8 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         product_id: item?.product_id || item?.item_code?.product_id || "",
         po_id: item?.po_id || "",
         po_item_id: item?.po_item_id || "",
+        receipt_id : item?.receipt_id || "",
+        receipt_item_id  : item?.receipt_item_id  || "",
         product_code: item?.product_code || "",
         name : item?.product_name || "",
         other_name: "",
