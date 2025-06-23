@@ -10,6 +10,7 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import ComparisonFilterDropdown from './ComparisonFilterDropdown';
 import moment from 'moment';
 import ProfitLossTypeDimentions from './ProfitLossTypeDimentions';
+import ProfitLossFoldUnfoldDropdown from './ProfitLossFoldUnfoldDropdown';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -184,6 +185,9 @@ const ProfitLossTableFilters = ({ fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <ProfitLossTypeDimentions />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <ProfitLossFoldUnfoldDropdown tableData={reportCostCentersList} />
         </Grid>
 
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

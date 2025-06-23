@@ -673,6 +673,7 @@ const CashInvoiceDetails = () => {
               ...item,
               type: item?.warehouse_information?.id ? 'Product' : 'Service',
               warehouse_id: item?.warehouse_information,
+              vat_exemption: item?.warehouse_information?.id ? item?.patient_vat_exempt : item?.vat_exemption,
               tax: item?.vat,
               vat: item?.vat_amount,
             });
@@ -771,14 +772,14 @@ const CashInvoiceDetails = () => {
             discount_amount: i?.discount_amount,
             discount_type: i?.discount_type || '%',
             before_vat: i?.before_vat,
-            patient_share: 0,
-            patient_vat: 0,
-            patient_vat_exempt: 0,
-            net_patient_share: 0,
-            credit_insurance_share: 0,
-            credit_insurance_vat: 0,
-            credit_insurance_vat_exempt: 0,
-            net_credit_insurance_share: 0,
+            patient_share: i?.before_vat,
+            patient_vat: i?.patient_vat_amount || 0,
+            patient_vat_exempt: i?.vat_exemption,
+            net_patient_share: i?.net_patient_share || 0,
+            credit_insurance_share: i?.credit_insurance_share || 0,
+            credit_insurance_vat: i?.ins_credit_vat_amount || 0,
+            credit_insurance_vat_exempt: i?.ins_credit_vat_exempt || 0,
+            net_credit_insurance_share: i?.net_ins_credit_share || 0,
             vat: i?.tax || i?.tax_information?.precentage,
             vat_amount: i?.vat,
             vat_exemption: i?.vat_exemption,
@@ -999,6 +1000,8 @@ const CashInvoiceDetails = () => {
     else {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr, itemArr, WHqty, stockLGArr } = handleSelectedInvItems(netAmt);
+      // console.log({ soArr, invServiceArr, itemArr });
+      // return;
 
       if (WHqty?.length > 0) {
         setQtyBoxData(WHqty);
