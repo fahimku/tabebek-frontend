@@ -13,7 +13,6 @@ const ReportOverview = () => {
     const dispatch = useDispatch();
     const { userData } = useSelector(state => state.AuthSlice);
     const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
-    console.log({ userData })
     const [data, setData] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedValue, setSelectedValue] = useState("Present Day"); // Default value

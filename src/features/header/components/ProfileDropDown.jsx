@@ -122,7 +122,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
             <MuiAutoComplete
               label={t('select_business_unit')}
               disableClearable={true}
-              defaultValue={logedinBusinessunitList[0] || []}
+              defaultValue={logedinBusinessunitList && logedinBusinessunitList[0] || []}
               inputValue={buSearch}
               onInputChange={(newValue) => {
                 dispatch(
@@ -134,8 +134,8 @@ const ProfileDropDown = ({ control, setcontrol }) => {
               }}
               value={selectedBusinessUnit}
               changehandler={(newValue) => handleBUChange(newValue)}
-              list={logedinBusinessunitList || []}
-              getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name}
+              list={logedinBusinessunitList && logedinBusinessunitList || []}
+              getOptionLabel={(option) => option.name || logedinBusinessunitList && logedinBusinessunitList[0]?.name}
               renderOption={(props, option, { selected }) => (
                 <li
                   {...props}
@@ -150,7 +150,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
                       fontSize: '12px',
                     }}
                   >
-                    {option?.name || logedinBusinessunitList[0]?.name}
+                    {option?.name || logedinBusinessunitList && logedinBusinessunitList[0]?.name}
                   </span>
                   {option?.status === 1 ? (
                     <FiberManualRecordIcon
