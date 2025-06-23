@@ -11,7 +11,6 @@ const AppointmentsOverview = () => {
     let chartData = [];
     let chartLabels = [];
     let chartColors = [];
-    console.log({ data })
     if (data && data?.length > 0) {
         chartData = data?.map(item => item?.count || 0);
         chartLabels = data?.map(item => item?.name || '');

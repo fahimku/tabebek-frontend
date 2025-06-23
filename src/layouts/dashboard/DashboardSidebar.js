@@ -95,8 +95,8 @@ DashboardSidebar.propTypes = {
 export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const sidebarConfig = getSidebarConfig(roleHasPermissionList);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);  
+  const sidebarConfig = roleHasPermissionList && getSidebarConfig(roleHasPermissionList);
 
   const { isCollapse, collapseClick, collapseHover, onToggleCollapse, onHoverEnter, onHoverLeave } =
     useCollapseDrawer();

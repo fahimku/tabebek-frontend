@@ -17,9 +17,6 @@ const DoctorDasboardMain = () => {
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
-    console.log({ doctorDashboardViewList })
-
-
     useEffect(() => {
         if (logedinBusinessunitList?.length > 0) {
             const body = {

@@ -4,6 +4,12 @@ import store from '../services/store';
 import { baseUrl } from './baseUrl';
 import { getErrorMessageByStatusCode } from 'src/utils/getErrorMessageByStatusCode';
 
+let onPasswordExpiryCallback = null;
+
+export const setOnPasswordExpiry = (cb) => {
+  onPasswordExpiryCallback = cb;
+};
+
 export const AsyncInstance = axios.create({
   baseURL: baseUrl,
   // timeout: 10000,
@@ -15,6 +21,9 @@ export const AsyncInstance = axios.create({
 });
 
 const responseSuccessHandler = (response) => {
+  if (response?.data?.password_expiry === true && onPasswordExpiryCallback) {
+    onPasswordExpiryCallback(); // Trigger dialog
+  }
   return response;
 };
 

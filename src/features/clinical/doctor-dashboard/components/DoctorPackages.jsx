@@ -7,8 +7,6 @@ const DoctorPackages = () => {
 
     const totalCount = doctorDashboardViewList?.pacakge_detail?.package_total_count;
 
-    console.log({ totalCount })
-
     const packagesData = [
         {
             id: 1,

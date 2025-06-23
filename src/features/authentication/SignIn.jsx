@@ -171,7 +171,7 @@ const SignIn = () => {
                 dispatch(
                   handleSelectedBU({
                     check: 'search',
-                    value: data[0]?.name,
+                    value: data ? data[0]?.name: "",
                   })
                 );
                 dispatch(RoleHasPermission())

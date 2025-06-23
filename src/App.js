@@ -19,12 +19,21 @@ import ScrollToTop from './components/ScrollToTop';
 import { useDispatch } from 'react-redux';
 import { handleFireBaseDeviceKey } from './features/authentication/config/AuthSlice';
 import { getToken } from 'firebase/messaging';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import UserChangePasswordModal from './features/authentication/UserChangePasswordModal';
+import { setOnPasswordExpiry } from 'src/config/AsyncAxiosInstance';
+import { useLocation } from 'react-router-dom';
+
 // ------------------------------------------------------
 const vapidKey = 'BP47LMPW1EgKk8dZhDPPlS4ij7GUO7cCjBjrPjLvEAaEXku7Av9JWhhBu38r2OF83hNVVGIC-SACgatu6qTHl98';
 
 const App = () => {
   const dispatch = useDispatch();
+  const location = useLocation();
+
   const fetchRef = useRef(false);
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+
   // State for on app notification.
   const [notificationState, setNotificationState] = useState({
     open: false,
@@ -57,6 +66,12 @@ const App = () => {
     //   alert('You denied for the notification');
     // }
   }
+  
+  useEffect(() => {
+    setOnPasswordExpiry(() => {
+      setShowPasswordDialog(true);
+    });
+  }, []);
 
   // useEffect(() => {
   //   onMessageListener()
@@ -114,6 +129,9 @@ const App = () => {
               <Settings />
               <DndProvider backend={HTML5Backend}>
                 <MainRoutes />
+                {showPasswordDialog && location.pathname !== '/' && (
+                  <UserChangePasswordModal open={showPasswordDialog} />
+                )}
               </DndProvider>
             </RtlLayout>
           </ThemeLocalization>
