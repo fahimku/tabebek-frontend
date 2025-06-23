@@ -10,6 +10,7 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import ComparisonFilterDropdown from './ComparisonFilterDropdown';
 import moment from 'moment';
 import TypeDimensionFilter from './TypeDimensionFilter';
+import BalanceFoldUnfoldDropdown from './BalanceFoldUnfoldDropdown';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -135,6 +136,19 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <DateFilterDropdown
+            selectedDate={balanceSheetFilters?.filter_date}
+            selectedOption={balanceSheetFilters?.filter_date_date_type || 'today'}
+            onDateChange={(date, type) => handleDateChange(date, type)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <ComparisonFilterDropdown
+            compObj={balanceSheetFilters?.comparisonObj}
+            onChange={(data) => handleComparisonChange(data)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <Autocomplete
             multiple
             sx={buStyle}
@@ -173,17 +187,7 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
           <TypeDimensionFilter />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <DateFilterDropdown
-            selectedDate={balanceSheetFilters?.filter_date}
-            selectedOption={balanceSheetFilters?.filter_date_date_type || 'today'}
-            onDateChange={(date, type) => handleDateChange(date, type)}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <ComparisonFilterDropdown
-            compObj={balanceSheetFilters?.comparisonObj}
-            onChange={(data) => handleComparisonChange(data)}
-          />
+          <BalanceFoldUnfoldDropdown fetchList={fetchList} />
         </Grid>
 
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

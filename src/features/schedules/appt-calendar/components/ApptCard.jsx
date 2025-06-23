@@ -15,7 +15,6 @@ import AppointmentInformation from './AppointmentInformation';
 import { useDispatch } from 'react-redux';
 
 const ApptCard = ({ event }) => {
-  console.log({ event });
   const [showModal, setShowModal] = useState(false);
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
@@ -110,42 +109,19 @@ const ApptCard = ({ event }) => {
 
         <Box>
           <Typography>{pString}</Typography>
-          {event?.notes && (
-            <>
-              <Typography
-                variant="h3"
-                gutterBottom
-                sx={{
-                  fontSize: '1.3rem',
-                }}
-              >
-                Notes:
-              </Typography>
-              <ListItem
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'flex-start',
-                  textAlign: 'left',
-                  alignItems: 'flex-start',
-                }}
-              >
-                {event?.notes?.length > 0 ? (
-                  event?.notes?.map((item) => (
-                    <ListItemText
-                      primary={
-                        <>
-                          <Typography variant="h3">{item?.note || 'Not Available'}</Typography>
-                          <br />
-                        </>
-                      }
-                    />
-                  ))
-                ) : (
-                  <Typography variant="h6">{'No Notes'}</Typography>
-                )}
-              </ListItem>
-            </>
+          {event?.notes?.length > 0 && (
+            <Typography
+              variant="h3"
+              gutterBottom
+              sx={{
+                fontSize: '1.3rem',
+              }}
+            >
+              Notes:
+              {event?.notes?.map((item) => {
+                return ` ${item?.note || ''} | `;
+              })}
+            </Typography>
           )}
         </Box>
       </Box>

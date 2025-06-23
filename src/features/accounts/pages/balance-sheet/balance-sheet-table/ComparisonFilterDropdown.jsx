@@ -3,7 +3,7 @@ import { Box, Button, Menu, MenuItem, TextField, Typography, Divider } from '@mu
 import BarChartIcon from '@mui/icons-material/BarChart';
 import moment from 'moment';
 import CheckIcon from '@mui/icons-material/Check';
-import DatePicker from 'react-datepicker';
+import { ThemedDatePicker } from 'src/services/shared/sharedStyle';
 
 const options = [
   { label: 'No Comparison', value: 'none' },
@@ -13,14 +13,11 @@ const options = [
 
 const ComparisonFilterDropdown = ({ compObj, onChange }) => {
   const [anchorEl, setAnchorEl] = useState(null);
-  const [selected, setSelected] = useState(compObj?.comparison);
-  // const [value, setValue] = useState(compObj?.amount);
   const [values, setValues] = useState({
     previous: compObj?.comparison === 'previous' ? compObj.amount : 0,
     lastYear: compObj?.comparison === 'lastYear' ? compObj.amount : 0,
   });
 
-  console.log({ compObj });
   useEffect(() => {
     setValues({
       previous: compObj?.comparison === 'previous' ? compObj.amount : 0,
@@ -32,17 +29,10 @@ const ComparisonFilterDropdown = ({ compObj, onChange }) => {
   const handleClose = () => setAnchorEl(null);
 
   const handleSelect = (val) => {
-    setSelected(val); // only trigger if value changed
     if (val !== compObj?.comparison) {
-      triggerChange(val, compObj?.amount);
+      triggerChange(val, 1);
     }
   };
-
-  // const handleInputChange = (e) => {
-  //   const newVal = Number(e.target.value);
-  //   setValue(newVal);
-  //   triggerChange(compObj?.comparison, newVal); // ✅ this should update the date
-  // };
 
   const handleInputChange = (e, key) => {
     const newVal = Number(e.target.value);
@@ -148,12 +138,16 @@ const ComparisonFilterDropdown = ({ compObj, onChange }) => {
         <MenuItem disableRipple>
           <Box display="flex" alignItems="center" gap={1} width="100%">
             {compObj?.comparison === '' ? <CheckIcon sx={{ fontSize: 14 }} /> : <Box width={14} />}
-            <DatePicker
+            <ThemedDatePicker
               selected={new Date(compObj?.cingDate)}
               onChange={handleManualChange}
+              selectsStart
+              peekNextMonth
+              showMonthDropdown
+              showYearDropdown
+              dropdownMode="select"
+              todayButton="Today"
               dateFormat="dd/MMM/yyyy"
-              popperPlacement="bottom-start"
-              popperClassName="mui-datepicker-popper"
               customInput={
                 <TextField
                   label=""
@@ -170,7 +164,6 @@ const ComparisonFilterDropdown = ({ compObj, onChange }) => {
             />
           </Box>
         </MenuItem>
-        {/* {getDateDisplay()} */}
       </Menu>
     </Box>
   );

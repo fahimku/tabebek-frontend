@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { FormGroup, Grid } from '@mui/material';
+import { Box, FormGroup, Grid, IconButton, Tooltip } from '@mui/material';
 import { TwitterPicker } from 'react-color';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
@@ -11,6 +11,7 @@ import { AddAppointmentSettings, UpdateAppointmentSettings } from '../config/App
 import { t } from 'i18next';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import ApptGenSettingLogs from '../ApptGenSettingLogs';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -31,6 +32,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_consumed: false,
       view_list: [],
       show_signature: true,
+      is_allow_colour_two: false,
       is_consultation: false,
     },
   });
@@ -51,6 +53,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('font_colour', updateData.font_colour || '');
       setValue('view_list', updateData.view_list ? updateData.view_list?.split(',') : []);
       setValue('show_signature', updateData?.show_signature || false);
+      setValue('is_allow_colour_two', updateData?.is_allow_colour_two || false);
       setValue('is_consultation', updateData?.is_consultation || false);
     }
   }, [updateData]);
@@ -72,6 +75,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_consumed: data?.is_consumed || false,
       view_list: data?.view_list?.toString() || '',
       show_signature: data?.show_signature || false,
+      is_allow_colour_two: data?.is_allow_colour_two || false,
       is_consultation: data?.is_consultation || false,
     };
 
@@ -270,6 +274,28 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
+            <Box display="flex" alignItems="center" gap={1}>
+              <MuiCheckBox
+                name="is_allow_colour_two"
+                label={t('Allow Color II')}
+                // changehandler={(newValue) => handleReschedule(newValue)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <Tooltip
+                title="If ‘Allow Color II’ is enabled, the appointment will display the color of the Appointment Status — even if the Service Type’s color is also enabled."
+                placement="right"
+                arrow
+              >
+                <IconButton size="small" sx={{ p: 0.5 }}>
+                  <InfoOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
           </Grid>
         </Grid>
         <Grid item xs={12} textAlign="right">

@@ -17,6 +17,7 @@ const BalanceSheetSlice = createSlice({
         amount: 1,
         cingDate: moment(),
       },
+      filterKeys: [],
       status: 'Approved',
     },
     balanceSheetList: [],
