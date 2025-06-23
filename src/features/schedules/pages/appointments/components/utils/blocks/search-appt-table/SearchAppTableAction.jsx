@@ -43,6 +43,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
   const [attData, setAttData] = useState(null);
+  const [attDataNew, setAttDataNew] = useState(null);
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
   const [open, setOpen] = useState(false);
@@ -208,12 +209,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          setAttData(data?.data);
-          // setIsReadyToPrint(true);
+          setAttDataNew(data?.data);
+          setIsReadyToPrint(true);
         }
       });
   };
-
+  
   useEffect(() => {
     if (isReadyToPrint) {
       handlePrint();
@@ -238,6 +239,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
     onAfterPrint: () => {
       // Reset isReadyToPrint to false after the print dialog is closed
       setIsReadyToPrint(false);
+      setAttDataNew(null);
     },
   });
 
@@ -312,7 +314,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <div style={{ display: 'none' }}>
-        <PrintForm ref={printRef} invoice={attData} printedName={attData?.template_information?.name} />
+        <PrintForm ref={printRef} invoice={attDataNew} printedName={attDataNew?.template_information?.name} />
       </div>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
