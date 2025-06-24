@@ -478,10 +478,16 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const contextActions = React.useMemo(() => {
     const handleMultiSubmitToZatca = () => {
-      console.log({ selectedRows });
+      // console.log({ selectedRows });
 
       // Step 1: Only take items where section === 'Invoice'
       const invoiceRows = selectedRows?.filter((i) => i?.section === 'Invoice') || [];
+      const isNotInv = selectedRows?.filter((i) => i?.section !== 'Invoice') || [];
+
+      if (isNotInv.length > 0) {
+        toast.warn('Some selected items are not valid.');
+        return;
+      }
 
       if (invoiceRows.length === 0) {
         toast.warn('No valid Invoice items selected.');
@@ -501,6 +507,15 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       //   toast.warn('You have unverified item.');
       //   return;
       // }
+
+      // Step 4: Collect pending ZATCA submissions
+      const alreadySubmittedInvs = invoiceRows.filter(
+        (i) => i?.zatca_status_info === 'Success' || i?.zatca_status_info === 'Warning'
+      );
+      if (alreadySubmittedInvs?.length > 0) {
+        toast.warn('Please select only invoices that have not been submitted.');
+        return;
+      }
 
       // Step 4: Collect pending ZATCA submissions
       const pendingInvoices = invoiceRows

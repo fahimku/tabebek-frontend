@@ -60,7 +60,8 @@ const defaultEnv = {
   portal: process.env.REACT_APP_PATIENT_PORTAL_URL || 'https://demopanel.tabebek.info/webptPortal/',
 };
 
-const resolvedEnv = dynamicEnvs[currentHost] || defaultEnv;
+// const resolvedEnv = dynamicEnvs[currentHost] || defaultEnv;
+const resolvedEnv = defaultEnv;
 
 export const baseUrl = `${resolvedEnv.api}/apiV1/`;
 export const patientPortalBaseUrl = resolvedEnv.portal;
