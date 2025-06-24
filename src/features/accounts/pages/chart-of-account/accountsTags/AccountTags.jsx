@@ -7,33 +7,32 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import AddUpdateAccountTag from './components/AddUpdateAccountTag';
 import GoBack from 'src/components/ui/GoBack';
-import { GetAllLevels } from '../../../config/AccountsApi';
+import { GetAccTags } from '../../../config/AccountsApi';
 import TagTable from './components/tag-data-table/TagTable';
 import { useRef } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import NoData from 'src/components/ui/NoData';
 
 const AccountTags = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
-  const { levelList } = useSelector((state) => state.AccountsSlice);
+  const { AccTagsList } = useSelector((state) => state.AccountsSlice);
 
   const [show, setShow] = useState(false);
   const [search, setSearch] = useState('');
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    setData(levelList);
-  }, [levelList]);
+    setData(AccTagsList);
+  }, [AccTagsList]);
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    return;
     dispatch(
-      GetAllLevels({
-        search: '',
+      GetAccTags({
+        name: 'Administrative',
+        other_name: 'Administrative - 1',
       })
     )
       .unwrap()
@@ -47,7 +46,7 @@ const AccountTags = () => {
   const handleSearch = (newValue) => {
     setSearch(newValue);
 
-    const newArr = levelList?.filter((item) => {
+    const newArr = AccTagsList?.filter((item) => {
       if (newValue === '') {
         return item;
       } else if (item.level_number?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
@@ -117,7 +116,7 @@ export default AccountTags;
 //       })
 //     );
 //     dispatch(
-//       handleLevelList({
+//       handleAccTagsList({
 //         check: 'delete',
 //         item: item,
 //       })

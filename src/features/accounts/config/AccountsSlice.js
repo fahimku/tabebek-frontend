@@ -19,6 +19,8 @@ const AccountsSlice = createSlice({
     businessUnitsList: [],
     accountSettingsTypes: [],
     chartAccountsDropdown: [],
+    AccTagsList: [],
+    AccSingleTag: null,
   },
   reducers: {
     handleChartOfAccountTree: (state, { payload }) => {
@@ -69,6 +71,33 @@ const AccountsSlice = createSlice({
       } else {
         var arr = state.levelList?.filter((item) => item?.id !== payload.id);
         state.levelList = arr === undefined ? [] : arr;
+      }
+    },
+    handleTagList: (state, { payload }) => {
+      const { check, item } = payload;
+
+      if (check === 'add') {
+        state.AccTagsList = [...state.AccTagsList, item];
+      } else if (check === 'update') {
+        let arr = [...state.AccTagsList];
+        arr.map((value, index) => {
+          if (value?.id === item.id) {
+            arr[index] = item;
+          }
+          state.AccTagsList = arr;
+        });
+      } else if (check === 'delete') {
+        let arr = [...state.AccTagsList];
+
+        const indexToRemove = arr.findIndex((element) => element.id === item.id);
+
+        if (indexToRemove !== -1) {
+          arr.splice(indexToRemove, 1);
+          state.AccTagsList = arr;
+        }
+      } else {
+        var arr = state.AccTagsList?.filter((item) => item?.id !== payload.id);
+        state.AccTagsList = arr === undefined ? [] : arr;
       }
     },
     handleAccountCategoryList: (state, { payload }) => {
@@ -423,7 +452,22 @@ const AccountsSlice = createSlice({
     },
     ['accounts/GetAccTags/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data.message);
+        state.AccTagsList = data?.data;
+      }
+    },
+    ['accounts/AddTag/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['accounts/UpdateTag/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['accounts/ViewSingleTag/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.AccSingleTag = data?.data;
       }
     },
   },
@@ -433,6 +477,7 @@ export const {
   handleChartOfAccountTree,
   handleAccountLevelList,
   handleLevelList,
+  handleTagList,
   handleAccountCategoryList,
   handleChartOffAccountsList,
   handleCategoryParentList,
