@@ -56,7 +56,7 @@ const HeaderSlice = createSlice({
     },
     ['header/ChangePassword/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.warn(data?.message);
+        toast.success(data?.message);
       }
     },
     ['header/UserNotificationList/fulfilled']: (state, { payload: { data, status } }) => {
