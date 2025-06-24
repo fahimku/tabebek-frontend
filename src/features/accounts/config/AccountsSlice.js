@@ -393,7 +393,7 @@ const AccountsSlice = createSlice({
         state.accountSettingsTypes = data;
       }
     },
-   
+
     ['accounts/getChartAccountsDropdown/fulfilled']: (
       state,
       {
@@ -419,6 +419,11 @@ const AccountsSlice = createSlice({
     ) => {
       if (status === 200) {
         toast.success(message);
+      }
+    },
+    ['accounts/GetAccTags/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },
