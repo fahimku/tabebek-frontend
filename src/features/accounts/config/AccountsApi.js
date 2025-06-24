@@ -423,3 +423,56 @@ export const getChartAccountsDropdown = createAsyncThunk('accounts/getChartAccou
 
   return result;
 });
+// Accounts tags
+
+export const GetAccTags = createAsyncThunk('accounts/GetAccTags', async (body) => {
+  let result = await apiInstance
+    .post(`account-tags`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddTag = createAsyncThunk('accounts/AddTag', async (body) => {
+  let result = await apiInstance
+    .post('add-account-tag', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const UpdateTag = createAsyncThunk('accounts/UpdateTag', async (body) => {
+  var urlType = `update-account-tag/${body.id}`;
+  let result = await apiInstance
+    .post(urlType, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewSingleTag = createAsyncThunk('accounts/ViewSingleTag', async (id) => {
+  let result = await apiInstance
+    .get(`view-account-tag/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
