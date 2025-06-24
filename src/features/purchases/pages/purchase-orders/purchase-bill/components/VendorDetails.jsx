@@ -77,6 +77,7 @@ const VendorDetails = ({ watch,  control, logedinBusinessunitList, allVendors, i
                             setValue('vendor_email', newValue?.email || "");
                             setValue('vendor_phone', newValue?.phone || "");
                             setValue('vendor_id', newValue?.id || "");
+                            setValue('items', []);   
                             setIsDraft(true);
                             // if (id) {
                             //     dispatch(
