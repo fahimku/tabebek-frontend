@@ -25,7 +25,8 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             omit: false,
             selector: (row, index) => (
                 <Box className="styledLink" onClick={() => navigate(row?.status !== "Draft" ? `/buying/purchase-orders-view/${row?.id}` : `/buying/purchase-orders/${row?.id}`)} >
-                    {`${row.status !== 'Draft' ? 'PO' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+                    {/* {`${row.status !== 'Draft' ? 'PO' : 'DRFT'} - ${row[row.status === 'Draft' ? 'draft_number' : 'code'] ?? '-'}`} */}
+                    {row.code ? 'PO - ' + row.code : 'DRFT - ' + row.draft_number }
                 </Box>
             )
         },
@@ -39,11 +40,11 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             sortable: false,
             selector: (row) => row?.required_by ? moment(row?.required_by).format("DD-MM-YYYY") : '-',
         },
-        {
-            name: t('Draft Number'),
-            sortable: false,
-            selector: (row) => row?.draft_number || '-',
-        },
+        // {
+        //     name: t('Draft Number'),
+        //     sortable: false,
+        //     selector: (row) => row?.draft_number || '-',
+        // },
         {
             name: "Paid Status",
             name: t('Paid Status'),

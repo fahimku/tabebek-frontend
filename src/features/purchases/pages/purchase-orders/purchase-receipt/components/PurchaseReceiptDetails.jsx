@@ -89,13 +89,16 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
       dispatch(GetAllVendors(body));
       dispatch(GetWarehouseWithBusinessUnit(watch("business_unit_id")?.id))   
       dispatch(GetFilterProduct({ search: '' }))
+      remove();
+      dispatch(clearItems());
+      setIsDraft(false);
     }
   }, [watch("business_unit_id")])
 
     useEffect(() => {
-    if (!watch("vendor_id")) {
       remove();
-    }
+      dispatch(clearItems());
+      setIsDraft(false);
   }, [watch("vendor_id")]);
 
   useEffect(() => {
