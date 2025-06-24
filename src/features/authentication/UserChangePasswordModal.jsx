@@ -12,13 +12,14 @@ import { toast } from "react-toastify";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { ChangePassword } from "../header/config/HeaderApi";
+import PasswordStrengthDropdown from "src/components/ui/PasswordStrengthDropdown";
 
 const UserChangePasswordModal = () => {
   const dispatch = useDispatch();
-  const { handleSubmit, control, watch } = useForm({
+  const { handleSubmit, control, register, watch } = useForm({
     defaultValues: {
       old_password: "",
-      new_password: "",
+      password: "",
       c_password: "",
     },
   });
@@ -38,20 +39,25 @@ const UserChangePasswordModal = () => {
     };
   };
 
-  const newPassword = watch("new_password");
+  const newPassword = watch("password");
   const passwordChecks = checkPasswordStrength(newPassword || "");
   const strength = Object.values(passwordChecks).filter(Boolean).length * 20;
   const isValidPassword = Object.values(passwordChecks).every(Boolean);
 
-  const handleChangePassword = (data) => {
-      if (!isValidPassword) {
-      toast.warning("Password does not meet all requirements.")
+  const handleChangePassword = (data) => {    
+    // if (!isValidPassword) {
+    //   toast.warning("Password does not meet all requirements.")
+    //   return;
+    // }
+    if (data.old_password === data.password) {
+      toast.warning("This password was used recently and cannot be reused. Please choose a new password.");
       return;
     }
     const body = {
       old_password: data.old_password,
-      new_password: data.new_password,
+      new_password: data.password,
     };
+
     dispatch(ChangePassword(body))
       .unwrap()
       .then(({ data }) => {
@@ -61,6 +67,9 @@ const UserChangePasswordModal = () => {
         }
       });
   };
+
+  console.log(watch(),"watch");
+  
   
   return (
     <>
@@ -106,7 +115,13 @@ const UserChangePasswordModal = () => {
             </MuiTextField>
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField
+            <PasswordStrengthDropdown 
+              register={register} 
+              watch={watch} 
+              id={true} 
+              // value={watch("password")} 
+            />
+            {/* <MuiTextField
               name="new_password"
               label="New Password"
               type={isPassword ? "password" : "text"}
@@ -174,7 +189,7 @@ const UserChangePasswordModal = () => {
                 </ul>
               </div>
             </Grid>
-            )}
+            )} */}
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
@@ -185,7 +200,7 @@ const UserChangePasswordModal = () => {
               rules={{
                 required: "Field is required",
                 validate: (val) => {
-                  if (watch("new_password") !== val) {
+                  if (watch("password") !== val) {
                     return t("password_not_match");
                   }
                 },
