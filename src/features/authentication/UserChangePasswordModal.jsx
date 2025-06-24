@@ -7,15 +7,13 @@ import MuiSubmitBtn from "../../components/form/MuiSubmitBtn";
 import MuiTextField from "../../components/form/MuiTextField";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
-import { ChangePassword, GetLogedinBusinessUnits } from "../header/config/HeaderApi";
-import { handleSelectedBU } from "../business-unit/Users/config/UsersSlice";
-import { RoleHasPermission } from "./config/AuthApi";
+import { ChangePassword } from "../header/config/HeaderApi";
 
-const UserChangePasswordModal = ({ open, close }) => {
+const UserChangePasswordModal = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch } = useForm({
     defaultValues: {
@@ -27,8 +25,8 @@ const UserChangePasswordModal = ({ open, close }) => {
   const [isPassword, setIsPassword] = useState(true);
   const [isOldPassword, setIsOldPassword] = useState(true);
   const [isConfirmPassword, setIsConfirmPassword] = useState(true);
+  const [showPasswordHints, setShowPasswordHints] = useState(false);
   const [show, setShow] = useState(true);
-  const { userData } = useSelector((state) => state.AuthSlice);
 
   const checkPasswordStrength = (password) => {
     return {
@@ -45,10 +43,7 @@ const UserChangePasswordModal = ({ open, close }) => {
   const strength = Object.values(passwordChecks).filter(Boolean).length * 20;
   const isValidPassword = Object.values(passwordChecks).every(Boolean);
 
-  
-
   const handleChangePassword = (data) => {
-    console.log(data,"data");
       if (!isValidPassword) {
       toast.warning("Password does not meet all requirements.")
       return;
@@ -63,38 +58,21 @@ const UserChangePasswordModal = ({ open, close }) => {
         if (data?.success) {
           // close();
           setShow(false)
-          // dispatch(GetLogedinBusinessUnits(userData?.id))
-          //   .unwrap()
-          //   .then(({ data: { data } }) => {
-          //     dispatch(
-          //       handleSelectedBU({
-          //         check: 'search',
-          //         value: data ? data[0]?.name : "",
-          //       })
-          //     );
-          //     dispatch(RoleHasPermission())
-          //       .unwrap()
-          //       .then(({ data: { data } }) => {
-          //         // permissions = data;
-          //         // setAuth({permissions, accessToken});
-          //         // reset();
-          //       });
-          //   });
-          // window.location.reload();
         }
       });
   };
-
-  console.log(show,"show");
   
   return (
     <>
       <MuiDialog
         open={show}
         // close={() => setShow(false)}
-        title={t("Password expired. Please reset")}
+        title={t("Password Reset Required")}
         size="xs"
       >
+        <div style={{ marginBottom: '15px', color: '#555',  }}>
+          Your current password has expired. Please create a new secure password to continue.
+        </div>
         <Grid
           container
           spacing={2}
@@ -141,6 +119,8 @@ const UserChangePasswordModal = ({ open, close }) => {
                 //   }
                 // },
               }}
+              handleKeyDown={() => setShowPasswordHints(true)}
+              handleBlur={() => setShowPasswordHints(false)}
             >
               <IconButton
                 aria-label="toggle password visibility"
@@ -150,6 +130,7 @@ const UserChangePasswordModal = ({ open, close }) => {
                 {isPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </MuiTextField>
+            {showPasswordHints && (
             <Grid item xs={12}>
               <div
                 style={{
@@ -159,7 +140,7 @@ const UserChangePasswordModal = ({ open, close }) => {
                   backgroundColor: '#fafafa',
                 }}
               >
-                <div style={{ marginBottom: '8px', fontWeight: 500 }}>
+                <div style={{ marginBottom: '8px', fontWeight: 500, fontSize:"14px" }}>
                   Strength: {strength}%
                   <div style={{ width: '100%', height: 6, background: '#ddd', borderRadius: 4, marginTop: 4 }}>
                     <div
@@ -173,8 +154,8 @@ const UserChangePasswordModal = ({ open, close }) => {
                     />
                   </div>
                 </div>
-                <div style={{ fontWeight: 500 }}>Password Requirements</div>
-                <ul style={{ listStyle: 'none', paddingLeft: 0, marginTop: 8 }}>
+                <div style={{ fontWeight: 500, fontSize:"14px" }}>Password Requirements</div>
+                <ul style={{ listStyle: 'none', paddingLeft: 0, marginTop: 8, fontSize:"14px" }}>
                   <li style={{ display: 'flex', alignItems: 'center', color: passwordChecks.hasLength ? 'green' : 'red' }}>
                     {passwordChecks.hasLength ? <CheckCircleIcon fontSize="small" /> : <CancelIcon fontSize="small" />} &nbsp; At least 8 characters
                   </li>
@@ -193,6 +174,7 @@ const UserChangePasswordModal = ({ open, close }) => {
                 </ul>
               </div>
             </Grid>
+            )}
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
@@ -218,8 +200,8 @@ const UserChangePasswordModal = ({ open, close }) => {
               </IconButton>
             </MuiTextField>
           </Grid>
-          <Grid item xs={12} align="right">
-            <MuiSubmitBtn text={t("submit")} />
+          <Grid item xs={12}>
+            <MuiSubmitBtn  marginLeft="0" variant="contained" width="100%" text={t("Change Password")} />
           </Grid>
         </Grid>
       </MuiDialog>
