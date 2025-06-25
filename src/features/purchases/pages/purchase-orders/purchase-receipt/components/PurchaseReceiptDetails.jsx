@@ -89,9 +89,6 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
       dispatch(GetAllVendors(body));
       dispatch(GetWarehouseWithBusinessUnit(watch("business_unit_id")?.id))   
       dispatch(GetFilterProduct({ search: '' }))
-      // remove();
-      // dispatch(clearItems());
-      // setIsDraft(false);
     }
   }, [watch("business_unit_id")])
 
@@ -214,78 +211,6 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
   
   const appendedItemIds = useRef(new Set());
 
-  // useEffect(() => {
-  //   // if (!id &&
-  //   if (
-  //     wareHouseBusinessUnit.length > 0 &&
-  //     productList.length > 0 &&
-  //     purchaseOrderReceiptItems.length > 0
-  //   ) {
-  //     purchaseOrderReceiptItems.forEach((item) => {
-  //       const itemId = item?.id || item?.product_id;
-  //       if (appendedItemIds.current.has(itemId)) {
-  //         // toast.warning("Item Already Added");
-  //         return; 
-  //       } // Already appended, skip
-
-  //       const matchedProduct = productList.find(p => p.id === item?.product_id);
-  //       const matchedWarehouse = wareHouseBusinessUnit.find(p => p.id === item?.target_warehouse_id);
-  //       const vat = matchedProduct?.tax_information?.precentage || 0;
-  //       const tax_id = matchedProduct?.tax_information?.id || "";
-
-  //       const price = item?.price || 0;
-  //       const quantity = item?.stock_quantity || 0;
-  //       const gross_amount = getGrossAmount(quantity, price);
-
-  //       const discount = item?.discount || 0;
-  //       const discount_amount = item?.discount_amount || 0;
-  //       const discount_type = item?.discount_type || '%';
-
-  //       const net_before_vat =
-  //         discount_type === '%'
-  //           ? discount === 0 || discount_amount === 0
-  //             ? gross_amount
-  //             : getFixedAmount(gross_amount - (gross_amount * discount) / 100)
-  //           : getFixedAmount(gross_amount - discount_amount);
-
-  //       const vat_amount = getFixedAmount((net_before_vat * vat) / 100);
-  //       const net_amount = getFixedAmount(net_before_vat + vat_amount);
-
-  //       append({
-  //         id: itemId,
-  //         item_id: item?.id || "",
-  //         product_id: item?.product_id || "",
-  //         product_name: item?.product_name || "",
-  //         product_code: item?.product_code || "",
-  //         po_id: item?.po_id || null,
-  //         po_item_id: item?.po_item_id || null,
-  //         reference_section: item?.po_id ? "Purchase Order" : "Product",
-  //         received_qty: item?.received_qty || "",
-  //         price,
-  //         quantity,
-  //         gross_amount,
-  //         discount,
-  //         discount_amount,
-  //         vat,
-  //         discount_type,
-  //         vat_amount,
-  //         tax_id,
-  //         net_amount,
-  //         cost_center_id: '',
-  //         net_before_vat,
-  //         target_warehouse_id: matchedWarehouse,
-  //         unit_of_measure_id: matchedProduct?.unit_types
-  //           ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
-  //           : "",
-  //         item_code: matchedProduct,
-  //         isNew: true,
-  //       });
-
-  //       appendedItemIds.current.add(itemId); // Mark as added
-  //     });
-  //   }
-  // }, [purchaseOrderReceiptItems, wareHouseBusinessUnit, productList]);
-
   useEffect(() => {
   if (
     wareHouseBusinessUnit.length > 0 &&
@@ -334,7 +259,7 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
         po_id: item?.po_id || null,
         po_item_id: item?.po_item_id || null,
         reference_section: item?.po_id ? "Purchase Order" : "Product",
-        received_qty: item?.received_qty || "",
+        received_qty: item?.received_qty || 0,
         price,
         quantity,
         gross_amount,
@@ -404,6 +329,9 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
         product_code: item?.product_code || "",
         name : item?.product_name || "",
         other_name: "",
+        bill_id: null, 
+        bill_item_id: null, 
+        bill_item_receive_id: null,
         // reference_id: item?.reference_id || "",
         // material_request_id: item?.material_request_id,
         // material_request_item_id: item?.material_request_item_id,
