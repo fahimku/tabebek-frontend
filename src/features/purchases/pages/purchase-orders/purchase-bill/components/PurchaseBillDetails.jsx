@@ -260,7 +260,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         po_id: item?.po_id || null,
         po_item_id: item?.po_item_id || null,
         reference_section: item?.po_id ? "Purchase Order" : "Product",
-        received_qty: item?.received_qty || "",
+        received_qty: item?.received_qty || 0,
         price,
         quantity,
         gross_amount,
@@ -278,6 +278,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
           ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
           : "",
         item_code: matchedProduct,
+        actual_stock_quantity: item?.actual_stock_quantity,
         isNew: true,
       });
     });
@@ -332,11 +333,6 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         product_code: item?.product_code || "",
         name : item?.product_name || "",
         other_name: "",
-        // reference_id: item?.reference_id || "",
-        // material_request_id: item?.material_request_id,
-        // material_request_item_id: item?.material_request_item_id,
-        // reference_item_id: item?.reference_item_id || item?.material_request_item_id || "",
-        // reference_section: item?.reference_section || "Product",
         unit_of_measure_id: uom?.unit_type_id || "",
         target_warehouse_id: item?.target_warehouse_id?.id || "",
         price: Number(item?.price || 0),
@@ -353,7 +349,9 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         tax_id: item?.tax_id || "",
         net_amount: Number(item?.net_amount || 0),
         cost_center_id: item?.cost_center_id || "",
-        received_qty : item?.received_qty || 0
+        received_qty: watch("update_stock")
+        ? Number(item?.quantity || 0) - Number(item?.received_qty || 0)
+        : item?.received_qty || 0,
       };
     });
 
@@ -535,7 +533,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
   };
 
   console.log(watch(),"watch");
-  console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
+  // console.log(purchaseOrderBillItems,"purchaseOrderBillItems");
   // console.log(viewPurchaseBill,"viewPurchaseBill");
   
   

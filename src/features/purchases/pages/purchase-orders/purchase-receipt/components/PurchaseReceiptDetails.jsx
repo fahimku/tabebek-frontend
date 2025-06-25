@@ -259,7 +259,7 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
         po_id: item?.po_id || null,
         po_item_id: item?.po_item_id || null,
         reference_section: item?.po_id ? "Purchase Order" : "Product",
-        received_qty: item?.received_qty || "",
+        received_qty: item?.received_qty || 0,
         price,
         quantity,
         gross_amount,
