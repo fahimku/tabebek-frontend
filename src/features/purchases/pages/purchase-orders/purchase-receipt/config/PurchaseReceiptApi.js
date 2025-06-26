@@ -111,3 +111,41 @@ export const GetItemPurchaseReceipt = createAsyncThunk('purchaseReceipt/GetItemP
     return result;
   }
 );
+
+export const ViewApprovePurchaseReceipt = createAsyncThunk('purchaseReceipt/ViewApprovePurchaseReceipt', async (id) => {
+  let result = await apiInstance
+    .get(`view-approve-purchase-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetItemPurchaseBill = createAsyncThunk('purchaseReceipt/GetItemPurchaseBill',async (body) => {
+    let result = await apiInstance
+      .post('unreceive-purchase-bill', body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
+export const ViewPurchaseBillFromPurchaseOrder = createAsyncThunk('purchaseReceipt/ViewPurchaseBillFromPurchaseOrder', async (id) => {
+    let result = await apiInstance
+      .get(`view-unreceive-purchase-bill/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);

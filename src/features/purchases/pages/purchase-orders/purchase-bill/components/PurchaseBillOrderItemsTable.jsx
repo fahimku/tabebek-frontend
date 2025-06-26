@@ -526,9 +526,6 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
         );
     };
 
-    console.log(tableData,"tableData");
-    
-
     return (
         <>
             <Box sx={tableInputStyle} >

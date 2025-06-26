@@ -11,6 +11,7 @@ const PurchaseBillSlice = createSlice({
     viewPurchaseBill: [],
     activityLogs: [],
     purchaseBillOrderItemList:[],
+    purchaseReceiptItemList: [],
     filtersPurchaseBill: {
       business_unit_id: '',
       paid_status: '',
@@ -179,6 +180,19 @@ const PurchaseBillSlice = createSlice({
     ['purchaseBill/GetItemPurchaseBillOrder/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.purchaseBillOrderItemList = data;
+      }
+    },
+    ['purchaseBill/GetItemPurchaseReceipt/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.purchaseReceiptItemList = data;
+      }
+    },
+    ['purchaseBill/GetPurchaseReceiptFromPurchaseOrder/fulfilled']: (state, { payload }) => {
+      if (payload?.status === 200) {
+        const billData = payload?.data?.data || {};
+        const items = payload?.data?.data?.items || [];
+        state.purchaseOrderBill = billData;
+        state.purchaseOrderBillItems = items;
       }
     },
   },

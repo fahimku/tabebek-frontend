@@ -7,6 +7,7 @@ import MuiSideModal from 'src/components/ui/MuiSideModal'
 // import AddMaterialRequestPurchaseOrder from './AddMaterialRequestPurchaseOrder';
 // import AddRequestQoutationPurchaseOrder from './AddRequestQoutationPurchaseOrder';
 import AddPurchaseOrder from './AddPurchaseOrder';
+import AddPurchaseReceipt from './AddPurchaseReceipt';
 
 const AddProductPurchaseOrderModal = ({ open, setOpenNewItemModal, title, watch , setIsDraft}) => {
     const [value, setValue] = useState(0);
@@ -19,6 +20,10 @@ const AddProductPurchaseOrderModal = ({ open, setOpenNewItemModal, title, watch 
         {
             label: t("Purchase Order"),
             TabPanel: <AddPurchaseOrder setIsDraft={setIsDraft} watch={watch} />
+        },
+        {
+            label: t("Purchase Receipt"),
+            TabPanel: <AddPurchaseReceipt setIsDraft={setIsDraft} watch={watch} />
         },
     ]
 

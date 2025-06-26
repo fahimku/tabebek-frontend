@@ -12,6 +12,7 @@ import {
   AddPurchaseReceiptOrder,
   ApprovePurchaseReceipt,
   UpdatePurchaseReceipt,
+  ViewApprovePurchaseReceipt,
   ViewPurchaseReceipt,
 } from '../config/PurchaseReceiptApi';
 import { clearItems, handlePurchaseReceiptActivityLogs } from '../config/PurchaseReceiptSlice';
@@ -108,7 +109,7 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
 
   useEffect(() => {
     if (id) {
-      dispatch(ViewPurchaseReceipt(id))
+      dispatch(isViewOnly ? ViewApprovePurchaseReceipt(id) : ViewPurchaseReceipt(id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -148,7 +149,10 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].code`, data?.data?.code);
             setValue(`items[${index}].po_id`, item?.po_id || null);
             setValue(`items[${index}].po_item_id`, item?.po_item_id || null);
-            setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : "Product");
+            setValue(`items[${index}].bill_id`, item?.bill_id || null);
+            setValue(`items[${index}].bill_item_id`, item?.bill_item_id || null);
+            setValue(`items[${index}].bill_item_receive_id`, item?.bill_item_receive_id || null);
+            setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : item?.bill_item_id ? "Purchase Bill" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
             setValue(`items[${index}].received_qty`, item?.received_qty || 0);
@@ -163,37 +167,11 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].net_amount`, item?.net_amount);
             setValue(`items[${index}].cost_center_id`, item?.cost_center_id);
             setValue(`items[${index}].target_warehouse_id`, matchedWarehouse || item?.target_warehouse_information || "");
-            // setValue(`items[${index}].unit_of_measure_id`, matchedProduct?.unit_types
-            // ? matchedProduct?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
-            // : item?.unit_of_measure_infromation || "");
-
             setValue(`items[${index}].unit_of_measure_id`, item?.product_information?.unit_types
             ? item?.product_information?.unit_types.find(u => u.unit_type_id === item?.unit_of_measure_id)
             : "");
-
-            // setValue(`items[${index}].item_code`, matchedProduct || item?.product_information || "");
             setValue(`items[${index}].item_code`, item?.product_information || "");
 
-          
-            // setValue(`items[${index}].target_warehouse_id`, item?.target_warehouse_information);
-            // setValue(`items[${index}].material_request_id`, item?.material_request_id || "");
-            // setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id || "")
-            // const matchedUOM = item?.unit_types.find(
-            //     (unit) => unit?.unit_type_id === item?.unit_of_measure_id
-            //   );
-            //   setValue(`items[${index}].unit_of_measure_id`, matchedUOM);
-            //   setValue(`items[${index}].item_code`, 
-            //     {
-            //       buying_price: item?.buying_price || "",
-            //       id: item?.product_code || "",
-            //       product_code: item?.product_code || "",
-            //       product_id: item?.product_id || "",
-            //       product_name: item?.product_name || "",
-            //       unit_type: item?.unit_type || "",
-            //       unit_type_id: item?.unit_type_id || "",
-            //       unit_types : item?.unit_types || [],
-            //     }
-            //   );
             })
           }
         });
@@ -223,7 +201,7 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
       const itemId = item?.id || item?.product_id;
 
       if (existingItemIds.has(itemId)) {
-        toast.warning(`Item already added`);
+        // toast.warning(`Item already added`);
         return;
       }
 
@@ -258,7 +236,10 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
         product_code: item?.product_code || "",
         po_id: item?.po_id || null,
         po_item_id: item?.po_item_id || null,
-        reference_section: item?.po_id ? "Purchase Order" : "Product",
+        bill_id: item?.purchase_bill_id ? item?.purchase_bill_id : null, 
+        bill_item_id: item?.purchase_bill_id ? item?.id : null, 
+        bill_item_receive_id: item?.purchase_bill_id ? item?.bill_item_receive_id : null, 
+        reference_section: item?.po_id ? "Purchase Order" : item?.purchase_bill_id ? "Purchase Bill" : "Product",
         received_qty: item?.received_qty || 0,
         price,
         quantity,
@@ -329,9 +310,9 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
         product_code: item?.product_code || "",
         name : item?.product_name || "",
         other_name: "",
-        bill_id: null, 
-        bill_item_id: null, 
-        bill_item_receive_id: null,
+        bill_id: item?.bill_id || null, 
+        bill_item_id: item?.bill_item_id || null, 
+        bill_item_receive_id: item?.bill_item_receive_id || null, 
         // reference_id: item?.reference_id || "",
         // material_request_id: item?.material_request_id,
         // material_request_item_id: item?.material_request_item_id,
@@ -538,8 +519,6 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
 
   console.log(watch(),"watch");
   // console.log(purchaseOrderReceiptItems,"purchaseOrderReceiptItems");
-  // console.log(viewPurchaseReceipt,"viewPurchaseReceipt");
-  
   
   return (
     <>
