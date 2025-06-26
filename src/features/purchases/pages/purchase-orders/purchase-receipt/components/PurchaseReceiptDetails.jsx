@@ -152,7 +152,7 @@ const PurchaseReceiptDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].bill_id`, item?.bill_id || null);
             setValue(`items[${index}].bill_item_id`, item?.bill_item_id || null);
             setValue(`items[${index}].bill_item_receive_id`, item?.bill_item_receive_id || null);
-            setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : item?.bill_item_id ? "Purchase Bill" : "Product");
+            setValue(`items[${index}].reference_section`, item?.bill_item_id ? "Purchase Bill" : item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
             setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
             setValue(`items[${index}].received_qty`, item?.received_qty || 0);
