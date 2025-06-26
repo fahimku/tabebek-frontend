@@ -686,10 +686,7 @@ const AddUpdateAppt = () => {
     }
 
     setOpenSnack(false);
-  };
-
-  console.log(singleApptData,"singleApptData");
-  
+  };  
 
   return (
     <>
