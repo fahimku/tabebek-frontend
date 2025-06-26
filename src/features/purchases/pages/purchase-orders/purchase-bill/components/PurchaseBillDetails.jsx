@@ -154,9 +154,9 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
             setValue(`items[${index}].po_item_id`, item?.po_item_id || null);
             setValue(`items[${index}].receipt_id`, item?.receipt_id || null);
             setValue(`items[${index}].receipt_item_id`, item?.receipt_item_id || null);
-            setValue(`items[${index}].reference_section`, item?.po_id ? "Purchase Order" : item?.receipt_item_id ? "Purchase Receipt" : "Product");
+            setValue(`items[${index}].reference_section`, item?.receipt_item_id ? "Purchase Receipt" : item?.po_id ? "Purchase Order" : "Product");
             setValue(`items[${index}].price`, item?.price);
-            setValue(`items[${index}].quantity`, item?.stock_quantity || 0);
+            setValue(`items[${index}].quantity`, item?.receipt_item_id ? item?.billed_qty : item?.stock_quantity || 0);
             setValue(`items[${index}].received_qty`, item?.received_qty || 0);
             setValue(`items[${index}].gross_amount`, item?.gross_amount);
             setValue(`items[${index}].discount`, item?.discount);
@@ -210,7 +210,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
       const tax_id = matchedProduct?.tax_information?.id || "";
 
       const price = item?.price || 0;
-      const quantity = item?.stock_quantity || 0;
+      const quantity = item?.purchase_receipt_id ? item?.billed_qty : item?.stock_quantity || 0;
       const gross_amount = getGrossAmount(quantity, price);
 
       const discount = item?.discount || 0;
@@ -237,7 +237,7 @@ const PurchaseBillDetails = ({ isViewOnly }) => {
         po_item_id: item?.po_item_id || null,
         receipt_id : item?.purchase_receipt_id ? item?.purchase_receipt_id : "",
         receipt_item_id  : item?.purchase_receipt_id ? item?.id  : "",
-        reference_section: item?.po_id ? "Purchase Order" : item?.purchase_receipt_id ? "Purchase Receipt" : "Product",
+        reference_section: item?.purchase_receipt_id ? "Purchase Receipt" : item?.po_id ? "Purchase Order" : "Product",
         received_qty: item?.received_qty || 0,
         price,
         quantity,
