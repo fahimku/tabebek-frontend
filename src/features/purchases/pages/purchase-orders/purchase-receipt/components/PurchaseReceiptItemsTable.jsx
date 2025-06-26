@@ -23,17 +23,6 @@ const PurchaseReceiptItemsTable = ({setIsDraft , isViewOnly, wareHouseBusinessUn
     const [omittedColumns, setOmittedColumns] = useState([]);  
     const [open, setOpen] = useState(false);
 
-    // const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);
-
-    // const handleQty = (newValue, index) => {
-    //     setIsDraft(true);
-    //     dispatch(handleUpdateQuantity({
-    //         check: "QTY",
-    //         newValue,
-    //         index
-    //     }))
-    // }
-
     useEffect(() => {
         const totals = calculateTotals(watch("items"));        
         setValue("discount_amount", totals?.discount_amount || "");
@@ -69,16 +58,33 @@ const PurchaseReceiptItemsTable = ({setIsDraft , isViewOnly, wareHouseBusinessUn
         
     };
 
+    // const handleQty = (index, newValue) => {
+    //     // dispatch(handleAddProductVendorQoutation({
+    //     //     check: "QTY",
+    //     //     newValue,
+    //     //     index
+    //     // }))
+    //     // setIsDraft(true);
+    //     updateItemCalculation({ index, field: "quantity", value: newValue, watch, setValue, userMaxDisc });
+    //     setIsDraft(true);
+    // }
     const handleQty = (index, newValue) => {
-        // dispatch(handleAddProductVendorQoutation({
-        //     check: "QTY",
-        //     newValue,
-        //     index
-        // }))
-        // setIsDraft(true);
+        const items = [...watch("items")];
+        const item = items[index];
+
+        if (item?.reference_section === "Purchase Order") {
+            const actualStock = parseFloat(item.actual_stock_quantity || 0);
+            const enteredQty = parseFloat(newValue || 0);
+
+            if (enteredQty > actualStock) {
+                toast.warning(`Quantity cannot exceed actual stock quantity of ${actualStock}`);
+                return;
+            }
+        }
+
         updateItemCalculation({ index, field: "quantity", value: newValue, watch, setValue, userMaxDisc });
         setIsDraft(true);
-    }
+    };
 
     const handlePrice = (index, newValue) => {
         // if (newValue < 0) return;

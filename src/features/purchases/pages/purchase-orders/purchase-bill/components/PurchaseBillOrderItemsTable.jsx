@@ -15,24 +15,12 @@ import MuiSelect from "src/components/form/MuiSelect";
 
 const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusinessUnit, control, productList, tableData, remove, setValue, watch}) => {
 
-    const dispatch = useDispatch();
     const { userData } = useSelector((state) => state.AuthSlice);
 
     const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
     const [omittedColumns, setOmittedColumns] = useState([]);  
     const [open, setOpen] = useState(false);
-
-    // const { purchaseOrderBillItems } = useSelector(state => state.PurchaseBillSlice);
-
-    // const handleQty = (newValue, index) => {
-    //     setIsDraft(true);
-    //     dispatch(handleUpdateQuantity({
-    //         check: "QTY",
-    //         newValue,
-    //         index
-    //     }))
-    // }
 
     useEffect(() => {
         const totals = calculateTotals(watch("items"));        
@@ -70,15 +58,22 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
     };
 
     const handleQty = (index, newValue) => {
-        // dispatch(handleAddProductVendorQoutation({
-        //     check: "QTY",
-        //     newValue,
-        //     index
-        // }))
-        // setIsDraft(true);
+        const items = [...watch("items")];
+        const item = items[index];
+
+        if (item?.reference_section === "Purchase Order") {
+            const actualStock = parseFloat(item.actual_stock_quantity || 0);
+            const enteredQty = parseFloat(newValue || 0);
+
+            if (enteredQty > actualStock) {
+                toast.warning(`Quantity cannot exceed actual stock quantity of ${actualStock}`);
+                return;
+            }
+        }
+
         updateItemCalculation({ index, field: "quantity", value: newValue, watch, setValue, userMaxDisc });
         setIsDraft(true);
-    }
+    };
 
     const handlePrice = (index, newValue) => {
         // if (newValue < 0) return;
@@ -530,6 +525,9 @@ const PurchaseBillOrderItemsTable = ({setIsDraft , isViewOnly, wareHouseBusiness
         prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
         );
     };
+
+    console.log(tableData,"tableData");
+    
 
     return (
         <>

@@ -610,8 +610,9 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   //   console.log({ fullDateTime, dateWithTime: dateWithTime.format() }); // Check local time
   //   return dateWithTime.toISOString(); // Convert without shifting
   // };
-console.log(apptStaffRoster,"apptStaffRoster");
-console.log(watch(),"watch");
+  
+// console.log(apptStaffRoster,"apptStaffRoster");
+// console.log(watch(),"watch");
 
 
   const handleAppointment = (data) => {
