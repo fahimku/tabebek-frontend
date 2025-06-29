@@ -42,6 +42,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { GetApptType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { CheckBulkDate } from '../../utils';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
@@ -100,6 +101,7 @@ const UpdateBulkAppoint = () => {
   const [durationList, setDurationList] = useState([]);
   const [idArr, setIdArr] = useState([]);
   const [aptData, setAptData] = useState();
+  const [highestDate, setHighestDate] = useState(null);
 
   const numberOfSessionsList = Array.from(
     { length: updateSelectedItem?.quantity >= 5 ? updateSelectedItem?.quantity : 5 },
@@ -321,6 +323,16 @@ const UpdateBulkAppoint = () => {
       return toast.warn('Please check the availability');
     } else if (availabilityList.length > 0 && availabilityList.some((item) => item.status === 'UnAvailable')) {
       return toast.warn('Please check the availability and set it.');
+    }
+    // Step 4: Extract only the `date` values
+    const dateMoments = availabilityList.map((item) => moment(item?.date));
+    //Step 5: Get the maximum date from array
+    const maxArrayDate = moment.max(dateMoments);
+
+    if (maxArrayDate?.isAfter(highestDate?.date)) {
+      return toast.warn(
+        `You cannot create an appointment beyond ${highestDate?.title}: ${highestDate?.date?.format('DD-MM-YYYY')}`
+      );
     }
     setIsConfirm(isConfirm + 1);
     if (isConfirm === 2) {
@@ -549,6 +561,11 @@ const UpdateBulkAppoint = () => {
         let singleBulkAptData = data?.data;
         setValue('primary_doctor', singleBulkAptData?.primary_staff_information?.name);
         // setValue("primary")
+        // Step 1: Your two input dates
+        const date1 = moment(singleBulkAptData?.policy_information?.expiry_date);
+        const date2 = moment(singleBulkAptData?.approval?.approval_expiry_date);
+        const selectedDate = CheckBulkDate(date1, date2);
+        setHighestDate(selectedDate);
         if (data?.success) {
           dispatch(GetBulkBusinessUnit(userData?.id))
             .unwrap()

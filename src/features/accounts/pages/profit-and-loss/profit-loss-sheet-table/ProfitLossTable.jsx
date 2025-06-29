@@ -26,6 +26,7 @@ import {
 import { useSelector } from 'react-redux';
 import ProfitLossAccountDropdown from './ProfitLossAccountDropdown';
 import moment from 'moment';
+import { fNumber } from 'src/utils/formatNumber';
 
 const ProfitLossTable = ({ tableData }) => {
   const { profitLossFilters } = useSelector((state) => state.ProfitAndLossSlice);
@@ -106,11 +107,7 @@ const ProfitLossTable = ({ tableData }) => {
     }
 
     const rowStyle =
-      level === 0
-        ? { backgroundColor: '#b2b2b2', fontWeight: 'bold' }
-        : level === 1
-          ? { backgroundColor: '#dcdcdc', fontWeight: 'bold' }
-          : {};
+      level === 0 ? { backgroundColor: '#b2b2b2', fontWeight: 'bold' } : level === 1 ? { fontWeight: 'bold' } : {};
     return (
       <>
         <TableRow key={node.id} hover sx={{ borderBottom: '1px solid #ccc' }}>
@@ -139,10 +136,11 @@ const ProfitLossTable = ({ tableData }) => {
                   backgroundColor: '#ffffff',
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
                   whiteSpace: 'nowrap', // ← force single line
+                  fontWeight: isDropdown && expandedRows[node.id] ? 'bold' : 'normal', // ✅ bold only if expanded
                 }}
               >
                 {isDropdown && (
-                  <IconButton p={0} size="small" onClick={() => toggleRow(node?.id)}>
+                  <IconButton size="small" onClick={() => toggleRow(node?.id)} sx={{ padding: '0px' }}>
                     {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
                   </IconButton>
                 )}
@@ -179,7 +177,7 @@ const ProfitLossTable = ({ tableData }) => {
                     }}
                     align="center"
                   >
-                    {display}
+                    {isDropdown && expandedRows[node.id] ? '' : fNumber(display)}
                   </TableCell>
                 );
               })}
@@ -234,7 +232,7 @@ const ProfitLossTable = ({ tableData }) => {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {display}
+                      {fNumber(display)}
                     </TableCell>
                   );
                 })}
@@ -251,40 +249,41 @@ const ProfitLossTable = ({ tableData }) => {
       component={Paper}
       sx={{ ...profitLossTableTableStyle, overflowX: 'auto', borderRadius: '0px !important' }}
     >
-      <Table
-        size="small"
-        aria-label="balance sheet table"
+      <Box
         sx={{
-          width: '50%',
           margin: 'auto',
+          width: '60%',
+          padding: '2rem',
           border: '1px solid #ccc',
         }}
       >
-        <TableHead>
-          {headerRows?.map((row, r) => (
-            <TableRow key={row?.map((c) => c.key).join('-')}>
-              {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
-              {row?.map((cell) => {
-                return (
-                  <TableCell
-                    key={cell.key}
-                    align="center"
-                    colSpan={cell.colSpan}
-                    rowSpan={cell.rowSpan}
-                    sx={{
-                      fontWeight: 'bold',
-                      border: '1px solid #bfbfbf !important',
-                    }}
-                  >
-                    {cell.label}
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHead>
-        <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
-      </Table>
+        <Table size="small" aria-label="balance sheet table">
+          <TableHead>
+            {headerRows?.map((row, r) => (
+              <TableRow key={row?.map((c) => c.key).join('-')}>
+                {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
+                {row?.map((cell) => {
+                  return (
+                    <TableCell
+                      key={cell.key}
+                      align="center"
+                      colSpan={cell.colSpan}
+                      rowSpan={cell.rowSpan}
+                      sx={{
+                        fontWeight: 'bold',
+                        border: '1px solid #bfbfbf !important',
+                      }}
+                    >
+                      {cell.label}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHead>
+          <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
+        </Table>
+      </Box>
     </TableContainer>
   );
 };

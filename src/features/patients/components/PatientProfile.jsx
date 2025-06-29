@@ -100,6 +100,7 @@ const PatientProfile = () => {
       speciality_id: '',
       country_id: null,
       paid_credit_id: '',
+      send_wellcome_email: false,
     },
   });
   const {
@@ -176,6 +177,7 @@ const PatientProfile = () => {
             setValue('profession', data?.profession || '');
             setValue('language', data?.language || '');
             setValue('new_born', data?.new_born || '');
+            setValue('send_wellcome_email', data?.send_wellcome_email || '');
             setValue('reference_mrn', data?.reference_mrn || '');
             setValue('company_id', data?.company_id || '');
             setValue('address', data?.address || '');
@@ -1130,6 +1132,17 @@ const PatientProfile = () => {
                       })
                     );
                   }}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiCheckBox
+                  name="send_wellcome_email"
+                  label={t('Send Wellcome Email')}
+                  disabled={!id}
                   control={control}
                   rules={{
                     required: false,

@@ -19,6 +19,7 @@ import moment from 'moment';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import PatientFileRequests from './utils/patients-list-components/patient-files-requests';
 import { PatientCards } from './components/patient-cards';
+import { GetPatientExport } from './config/PatientApi';
 
 const PatientMain = () => {
   const dispatch = useDispatch();
@@ -37,118 +38,102 @@ const PatientMain = () => {
   };
 
   const downloadExcel = async () => {
-    // set limit logic
-    const totalRecords = patientsList?.total_patient_file;
-    const batchSize = 500;
+    let allData = [];
+    const totalRows = patientsList?.total_rows;
+    const totalPages = Math.ceil(totalRows / 1000); // Ensure we fetch all pages
 
-    const recordsArray = [];
-    let currentBatch = [];
+    const bodyTemplate = {
+      type: 'patinetFile',
+      search: '',
+    };
+    // Fetch all pages sequentially
+    for (let i = 0; i < totalPages; i++) {
+      const body = { ...bodyTemplate, start_point: i, limit: 1000 }; // Adjust start point for pagination
 
-    for (let i = 1; i <= totalRecords; i++) {
-      // Push the current record to the current batch
-      currentBatch.push(i);
+      try {
+        const { data } = await dispatch(GetPatientExport(body)).unwrap();
 
-      // If the current batch size reaches 1000 or it's the last record
-      if (currentBatch.length === batchSize || i === totalRecords) {
-        // Push the current batch to the records array
-        recordsArray.push(currentBatch);
-
-        // Reset the current batch
-        currentBatch = [];
+        if (data?.success && data?.data?.length) {
+          allData = allData.concat(data.data); // Collect data properly
+        }
+      } catch (error) {
+        console.error(`Error fetching page ${i + 1}:`, error);
       }
     }
 
-    const fetchPromises = recordsArray.map((batch, index) => {
-      const body = {
-        start_point: index,
-        limit: batchSize,
-        type: 'patinetFile',
-        search: pFsearch,
-      };
+    // Process the collected data into an Excel file
+    if (allData?.length >= totalRows) {
+      // console.log(allData?.length); // Function to handle the XLSX processing
+      processExcel(allData);
+    }
+  };
 
-      return dispatch(ExportPatients(body))
-        .unwrap()
-        .then(({ data }) => data?.data);
-    });
-    try {
-      const fetchArr = await Promise.all(fetchPromises);
+  const processExcel = async (allData) => {
+    const flattenedArray =
+      allData &&
+      allData?.length > 0 &&
+      allData?.reduce((result, row) => {
+        // Add speciality to the result array
+        result.push([
+          `${row?.patient_mrn} - ${row?.full_name || ''}`,
+          row?.first_name || '-',
+          row?.family_name || '-',
+          row?.iqama_id_no || '-',
+          row?.gender || '-',
+          row?.phone || '-',
+          row?.nationality || '-',
+          row?.email || '-',
+          row?.date_of_birth || '-',
+          row?.hijri_date_of_birth || '-',
+          row?.patient_categorie || '-',
+          row?.bill_type || '-',
+          row?.branch || '-',
+          row?.creditor_company || '-',
+          row?.reference_mrn || '-',
+          moment(row?.registration_date).format('DD-MM-YYYY') || '-',
+          row?.referred_by || '-',
+          row?.location || '-',
+          row?.blood_group || '-',
+          row?.religion || '-',
+          row?.profession || '-',
+          row?.language || '-',
+          row?.marital_Status || '-',
+        ]);
 
-      const flattenedArray = fetchArr.reduce((result, rowData) => {
-        if (Array.isArray(rowData)) {
-          result.push(...rowData);
-        }
         return result;
       }, []);
 
-      const newArr =
-        flattenedArray &&
-        flattenedArray?.length > 0 &&
-        flattenedArray?.reduce((result, row) => {
-          // Add speciality to the result array
-          result.push([
-            `${row?.patient_mrn} - ${row?.name || ''}`,
-            row?.first_name || '-',
-            row?.family_name || '-',
-            row?.iqama_id_no || '-',
-            row?.gender || '-',
-            row?.phone || '-',
-            row?.nationality || '-',
-            row?.email || '-',
-            row?.date_of_birth || '-',
-            row?.hijri_date_of_birth || '-',
-            row?.patient_categorie || '-',
-            row?.bill_type || '-',
-            row?.branch || '-',
-            row?.creditor_company || '-',
-            row?.reference_mrn || '-',
-            moment(row?.registration_date).format('DD-MM-YYYY') || '-',
-            row?.referred_by || '-',
-            row?.location || '-',
-            row?.blood_group || '-',
-            row?.religion || '-',
-            row?.profession || '-',
-            row?.language || '-',
-            row?.marital_Status || '-',
-          ]);
-
-          return result;
-        }, []);
-
-      await handleDownloadXLSX(
+    await handleDownloadXLSX(
+      [
         [
-          [
-            'Full Name',
-            'First Name',
-            'Last Name',
-            'Iqama / ID',
-            'Gender',
-            'Phone',
-            'Nationality',
-            'Email',
-            'Date of birth',
-            'hijri date of birth',
-            'Patient category',
-            'Bill type',
-            'Branch',
-            'Creditor Company',
-            'Reference MRN',
-            'Registration Date',
-            'Referred By',
-            'Location',
-            'Blood group',
-            'Religion',
-            'Profession',
-            'Language',
-            'Marital status',
-          ],
-          ...(newArr || []),
+          'Full Name',
+          'First Name',
+          'Last Name',
+          'Iqama / ID',
+          'Gender',
+          'Phone',
+          'Nationality',
+          'Email',
+          'Date of birth',
+          'hijri date of birth',
+          'Patient category',
+          'Bill type',
+          'Branch',
+          'Creditor Company',
+          'Reference MRN',
+          'Registration Date',
+          'Referred By',
+          'Location',
+          'Blood group',
+          'Religion',
+          'Profession',
+          'Language',
+          'Marital status',
         ],
-
-        'Patients'
-      );
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
+        ...(flattenedArray || []),
+      ],
+      'Patients'
+    );
   };
 
   return (

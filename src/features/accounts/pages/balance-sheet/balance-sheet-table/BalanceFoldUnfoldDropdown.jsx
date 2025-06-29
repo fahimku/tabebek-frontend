@@ -46,7 +46,7 @@ const BalanceFoldUnfoldDropdown = ({ fetchList }) => {
           //   fontWeight: 500,
           //   fontSize: 14,
           //   bgcolor: '#f0f0f0',
-          width: '100%',
+          // width: '100%',
           height: '2.5rem',
         }}
       >

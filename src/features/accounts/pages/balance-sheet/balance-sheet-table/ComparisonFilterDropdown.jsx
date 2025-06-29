@@ -85,7 +85,7 @@ const ComparisonFilterDropdown = ({ compObj, onChange }) => {
         onClick={handleOpen}
         startIcon={<BarChartIcon />}
         sx={{
-          width: '100%',
+          // width: '100%',
           height: '2.5rem',
           textTransform: 'none',
         }}

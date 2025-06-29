@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import DateFilterDropdown from './DateFilterDropdown';
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
+import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleBalanceSheetFilters } from '../config/BalanceSheetSlice';
@@ -116,8 +116,13 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Box
+        display="flex"
+        flexWrap="wrap"
+        gap={2} // spacing between items
+        justifyContent="flex-start"
+      >
+        <Box flex="1 1 220px" maxWidth="220px">
           <Autocomplete
             multiple
             sx={buStyle}
@@ -134,21 +139,24 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
             renderOption={CustomOptions}
             renderInput={InputField}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+
+        <Box flex="1 1 1" maxWidth="100%">
           <DateFilterDropdown
             selectedDate={balanceSheetFilters?.filter_date}
             selectedOption={balanceSheetFilters?.filter_date_date_type || 'today'}
             onDateChange={(date, type) => handleDateChange(date, type)}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+
+        <Box flex="1 1 1" maxWidth="100%">
           <ComparisonFilterDropdown
             compObj={balanceSheetFilters?.comparisonObj}
             onChange={(data) => handleComparisonChange(data)}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+
+        <Box flex="1 1 220px" maxWidth="220px">
           <Autocomplete
             multiple
             sx={buStyle}
@@ -161,39 +169,37 @@ const BalanceSheetTableFilters = ({ fetchList }) => {
             onChange={(_, data) => handleCostCenterChange(data)}
             getOptionLabel={(option) => option?.cost_center_name}
             renderTags={(tagValue, getTagProps) =>
-              tagValue?.slice(0, 1)?.map((option, index) => {
-                return (
-                  <>
-                    <Chip {...getTagProps({ index })} label={option?.cost_center_name} />
-                    {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
-                  </>
-                );
-              })
+              tagValue?.slice(0, 1)?.map((option, index) => (
+                <>
+                  <Chip {...getTagProps({ index })} label={option?.cost_center_name} />
+                  {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+                </>
+              ))
             }
-            renderOption={(props, option, { selected }) => {
-              return (
-                <li {...props}>
-                  <FormControlLabel
-                    label={option?.cost_center_name}
-                    control={<Checkbox size="sm" checked={selected} />}
-                  />
-                </li>
-              );
-            }}
+            renderOption={(props, option, { selected }) => (
+              <li {...props}>
+                <FormControlLabel
+                  label={option?.cost_center_name}
+                  control={<Checkbox size="small" checked={selected} />}
+                />
+              </li>
+            )}
             renderInput={(params) => <TextField focused {...params} label="Cost Center" placeholder="Choose" />}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <TypeDimensionFilter />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <BalanceFoldUnfoldDropdown fetchList={fetchList} />
-        </Grid>
+        </Box>
 
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Box flex="1 1 1" maxWidth="100%">
+          <TypeDimensionFilter />
+        </Box>
+
+        <Box flex="1 1 1" maxWidth="100%">
+          <BalanceFoldUnfoldDropdown fetchList={fetchList} />
+        </Box>
+
+        <Box flex="1 1 1" maxWidth="100%">
           <MuiSubmitBtn marginLeft="0" variant="outlined" text={t('filter')} onClick={() => handleFilter()} />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </>
   );
 };

@@ -6,43 +6,52 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
-import { AddLevel, UpdateLevel } from 'src/features/accounts/config/AccountsApi';
-import { handleLevelList } from 'src/features/accounts/config/AccountsSlice';
+import { AddTag, UpdateTag, ViewSingleTag } from 'src/features/accounts/config/AccountsApi';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import AccountTagsLogs from './AccountTagsLogs';
+import { handleTagList } from 'src/features/accounts/config/AccountsSlice';
+import { useSelector } from 'react-redux';
 
 const AddUpdateAccountTag = ({ item, open, close }) => {
   const dispatch = useDispatch();
+  const { AccSingleTag } = useSelector((state) => state.AccountsSlice);
   const { handleSubmit, control, reset, setValue } = useForm({
     defaultValues: {
-      level_eng: '',
-      level_arb: '',
-      length: null,
+      name: '',
+      other_name: '',
+      status: true,
     },
   });
 
   useEffect(() => {
     if (item?.id) {
-      setValue('level_eng', item && item?.level);
-      setValue('level_arb', item && item?.arabic_level);
-      setValue('length', item && item?.length);
+      dispatch(ViewSingleTag(item?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('name', data?.data?.name);
+            setValue('other_name', data?.data?.other_name);
+            setValue('status', data?.data?.status);
+          }
+        });
     }
   }, []);
 
-  const handleSubmitLevel = (data) => {
-    return;
+  const handleSubmitTag = (data) => {
     const body = {
       id: item?.id || '',
       obj: {
-        level: data?.level_eng.trim(),
-        arabic_level: data?.level_arb.trim(),
-        length: data?.length,
+        name: data?.name.trim(),
+        other_name: data?.other_name.trim(),
+        status: data?.status,
       },
     };
     if (item?.id) {
-      dispatch(UpdateLevel(body))
+      dispatch(UpdateTag(body))
         .unwrap()
         .then(({ data }) => {
           dispatch(
-            handleLevelList({
+            handleTagList({
               check: 'update',
               item: data?.data,
             })
@@ -50,12 +59,12 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
           handleReset();
         });
     } else {
-      dispatch(AddLevel(body?.obj))
+      dispatch(AddTag(body?.obj))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             dispatch(
-              handleLevelList({
+              handleTagList({
                 check: 'add',
                 item: data?.data,
               })
@@ -67,6 +76,11 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
   };
 
   const handleReset = () => {
+    dispatch(
+      handleTagList({
+        check: 'reset',
+      })
+    );
     reset();
     close();
   };
@@ -80,28 +94,12 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
           spacing={2}
           component="form"
           noValidate
-          onSubmit={handleSubmit((data) => handleSubmitLevel(data))}
+          onSubmit={handleSubmit((data) => handleSubmitTag(data))}
         >
           <Grid item xs={12}>
             <MuiTextField
-              name="level_eng"
-              label={t('Tag')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-                validate: function (value) {
-                  if (typeof value !== 'string') return 'This field must be text';
-                  return value.trim() !== '' || 'Field cannot be empty or whitespace only';
-                },
-              }}
-            />
-          </Grid>
-
-          {/* <Grid item xs={12}>
-            <MuiTextField
-              name="level_arb"
-              label="Tag (Arabic)"
+              name="name"
+              label={t('Name')}
               isRequired={true}
               control={control}
               rules={{
@@ -116,16 +114,30 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
 
           <Grid item xs={12}>
             <MuiTextField
-              type="number"
-              name="length"
-              label={t('Length')}
-              isRequired={true}
+              name="other_name"
+              label="Other Name"
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
+                validate: function (value) {
+                  if (typeof value !== 'string') return 'This field must be text';
+                  return value.trim() !== '' || 'Field cannot be empty or whitespace only';
+                },
               }}
             />
-          </Grid> */}
+          </Grid>
+
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="status"
+              label="Status"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
           <Grid
             item
             xs={12}
@@ -143,6 +155,11 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
               text={item?.id ? 'Update' : 'Add'}
             />
           </Grid>
+          {AccSingleTag?.log && (
+            <Grid item xs={12}>
+              <AccountTagsLogs logsData={AccSingleTag?.log} />
+            </Grid>
+          )}
         </Grid>
       </MuiDialog>
     </>

@@ -13,8 +13,16 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useEffect, useMemo, useState } from 'react';
 import { balanceSheetTableStyle } from '../styles';
-import { aggregateDebitCredit, buildHeaderRows, calcBalance, collectLeafPaths, getBalanceForPath } from './utils';
+import {
+  aggregateDebitCredit,
+  buildHeaderRows,
+  calcBalance,
+  collectLeafPaths,
+  getBalanceForPath,
+  exportBalanceSheetToExcel,
+} from './utils';
 import { useSelector } from 'react-redux';
+import { fNumber } from 'src/utils/formatNumber';
 
 const BalanceSheetTable = ({ tableData }) => {
   const { balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
@@ -33,6 +41,8 @@ const BalanceSheetTable = ({ tableData }) => {
       ),
     [leafPaths]
   );
+
+  console.log({ expandedRows });
 
   // Apply unfold/fold logic on filter change
   useEffect(() => {
@@ -121,10 +131,11 @@ const BalanceSheetTable = ({ tableData }) => {
                   pl: !node?.account_code ? `${level * 0.8}rem !important` : `${level * 1.5}rem !important`,
                   backgroundColor: '#ffffff',
                   whiteSpace: 'nowrap', // ← force single line
+                  fontWeight: isDropdown && expandedRows[node.id] ? 'bold' : 'normal', // ✅ bold only if expanded
                 }}
               >
                 {isDropdown && (
-                  <IconButton p={0} size="small" onClick={() => toggleRow(node?.id)}>
+                  <IconButton size="small" onClick={() => toggleRow(node?.id)} sx={{ padding: '0px' }}>
                     {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
                   </IconButton>
                 )}
@@ -160,7 +171,7 @@ const BalanceSheetTable = ({ tableData }) => {
                     }}
                     align="center"
                   >
-                    {display}
+                    {isDropdown && expandedRows[node.id] ? '' : fNumber(display)}
                   </TableCell>
                 );
               })}
@@ -185,7 +196,7 @@ const BalanceSheetTable = ({ tableData }) => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Total of {node?.account_category || node?.english_name}
+                  Total {node?.account_category || node?.english_name}
                 </TableCell>
 
                 {leafPaths?.map((path, i) => {
@@ -211,7 +222,7 @@ const BalanceSheetTable = ({ tableData }) => {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {display}
+                      {fNumber(display)}
                     </TableCell>
                   );
                 })}
@@ -223,44 +234,50 @@ const BalanceSheetTable = ({ tableData }) => {
     );
   };
 
+  const onDownloadClick = () => {
+    exportBalanceSheetToExcel(tableData, leafPaths);
+  };
+
   return (
     <TableContainer
       component={Paper}
       sx={{ ...balanceSheetTableStyle, overflowX: 'auto', borderRadius: '0px !important' }}
     >
-      <Table
-        size="small"
-        aria-label="balance sheet table"
+      {/* <button onClick={() => onDownloadClick()}>click</button> */}
+      <Box
         sx={{
-          width: '50%',
           margin: 'auto',
+          width: '60%',
+          padding: '2rem',
           border: '1px solid #ccc',
         }}
       >
-        <TableHead>
-          {headerRows?.map((row, r) => (
-            <TableRow key={row?.map((c) => c.key).join('-')}>
-              {/* one left-hand empty cell only in first header row */}
-              {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
-              {row?.map((cell) => (
-                <TableCell
-                  key={cell.key}
-                  align="center"
-                  colSpan={cell.colSpan}
-                  rowSpan={cell.rowSpan}
-                  sx={{
-                    fontWeight: 'bold',
-                    border: '1px solid #bfbfbf !important',
-                  }}
-                >
-                  {cell.label}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableHead>
-        <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
-      </Table>
+        <Table size="small" aria-label="balance sheet table">
+          <TableHead>
+            {headerRows?.map((row, r) => (
+              <TableRow key={row?.map((c) => c.key).join('-')}>
+                {/* one left-hand empty cell only in first header row */}
+                {r === 0 && <TableCell rowSpan={headerRows?.length}></TableCell>}
+                {row?.map((cell) => (
+                  <TableCell
+                    key={cell.key}
+                    align="center"
+                    colSpan={cell.colSpan}
+                    rowSpan={cell.rowSpan}
+                    sx={{
+                      fontWeight: 'bold',
+                      border: '1px solid #bfbfbf !important',
+                    }}
+                  >
+                    {cell.label}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableHead>
+          <TableBody>{tableData?.map((node) => renderTree(node))}</TableBody>
+        </Table>
+      </Box>
     </TableContainer>
   );
 };

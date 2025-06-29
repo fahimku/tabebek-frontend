@@ -32,23 +32,29 @@ const TagTable = ({ filters, tableData }) => {
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {`TAG - ${row?.level_number}`}
+            {`TAG - ${row?.code || ''}`}
           </Box>
         );
       },
       selector: (row) => `LVL - ${row?.level_number}`,
     },
     {
-      name: 'Tag',
+      name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.level} / ${row?.arabic_level}`,
+      selector: (row) => `${row?.name || ''}`,
     },
     {
-      name: 'Tag Length',
+      name: 'Other Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.length,
+      selector: (row) => `${row?.other_name || ''}`,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.status ? 'Enabled' : 'Disabled'),
     },
     {
       name: (

@@ -1149,7 +1149,17 @@ export const handleViewPaymentArrs = (arr1) => {
   const mainArr = [];
   arr1?.forEach((item) => {
     console.log(item);
-    if (item?.reference_section === 'Service Order' || item?.reference_section === 'Service Order Amount') {
+    if (item?.reference_section === 'Service Order Advance Amount') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number || ''}`,
+        section: `SO - ${item?.connection?.service_order_information?.order_number}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_id || '',
+        receipt_information: item?.connection?.receipt_information || null,
+      });
+    } else if (item?.reference_section === 'Service Order' || item?.reference_section === 'Service Order Amount') {
       mainArr.push({
         id: item?.id,
         section_number: `REC - ${item?.connection?.receipt_information?.receipt_number}`,

@@ -15,19 +15,6 @@ export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) 
   return result;
 });
 
-export const ExportPatients = createAsyncThunk('patient/ExportPatients', async (body) => {
-  let result = await apiInstance
-    .post(`get-patient`, body)
-    .then(function (response) {
-      return response;
-    })
-    .catch(function (error) {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const AddPatient = createAsyncThunk('patient/AddPatient', async (body) => {
   let result = await apiInstance
     .post(`add-patient`, body)
@@ -609,16 +596,16 @@ export const EditPatientDocument = createAsyncThunk('patient/EditPatientDocument
     return result;
   }
   const formData = new FormData();
-  formData.append('id', body?.id || "");
-  formData.append('title', body.title || "");
+  formData.append('id', body?.id || '');
+  formData.append('title', body.title || '');
   formData.append('document', typeof body.document === 'string' ? null : body.document);
-  formData.append('staff_id', body.staff_id || "");
-  formData.append('patient_id', body.patient_id || "");
-  formData.append('clinic_note_id', body.clinic_note_id || "");
-  formData.append('appointment_id', body?.appointment_id || "");
-  formData.append('status', body?.status || "");
-  formData.append('activity_logs', body?.activity_logs || "");
-  formData.append('type', body?.type || "");
+  formData.append('staff_id', body.staff_id || '');
+  formData.append('patient_id', body.patient_id || '');
+  formData.append('clinic_note_id', body.clinic_note_id || '');
+  formData.append('appointment_id', body?.appointment_id || '');
+  formData.append('status', body?.status || '');
+  formData.append('activity_logs', body?.activity_logs || '');
+  formData.append('type', body?.type || '');
 
   let result = await apiInstance
     .post(`update-patient-document/${id}`, formData, config)
@@ -759,6 +746,18 @@ export const MergePatientFile = createAsyncThunk('patient/MergePatientFile', asy
 
 export const GetPatientAdvance = createAsyncThunk('patient/GetPatientAdvance', async (body) => {
   let result = await AsyncInstance.post(`patient-advance-receipt`, body) //unallocate-receipt -> changed acc. to bagicha sir for patient transfer balance
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPatientExport = createAsyncThunk('patient/GetPatientExport', async (body) => {
+  let result = await AsyncInstance.post(`patient-export`, body) //unallocate-receipt -> changed acc. to bagicha sir for patient transfer balance
     .then((response) => {
       return response;
     })

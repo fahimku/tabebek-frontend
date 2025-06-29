@@ -9,7 +9,7 @@ const options = [
   { label: 'Today', getDate: () => moment() },
   { label: 'End of Last Month', getDate: () => moment().subtract(1, 'months').endOf('month') },
   { label: 'End of Last Quarter', getDate: () => moment().subtract(1, 'quarters').endOf('quarter') },
-  { label: 'End of Last Financial Year', getDate: () => moment().month(2).date(31).subtract(1, 'years') }, // Mar 31 last year
+  { label: 'End of Last Financial Year', getDate: () => moment().subtract(1, 'year').endOf('year') },
 ];
 
 const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
@@ -42,7 +42,7 @@ const DateFilterDropdown = ({ selectedDate, selectedOption, onDateChange }) => {
         size="small"
         startIcon={<CalendarTodayIcon />}
         sx={{
-          width: '100%',
+          // width: '100%',
           height: '2.5rem',
           textTransform: 'none',
         }}

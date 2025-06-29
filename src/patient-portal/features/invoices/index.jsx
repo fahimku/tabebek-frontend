@@ -294,7 +294,7 @@ const InvoiceMain = () => {
   };
 
   return (
-    <Box sx={boxWrapper}>
+    <>
       <TitleWrapper>
         <HeadTitle>{t('invoices')}</HeadTitle>
         <Wrapper>
@@ -319,16 +319,18 @@ const InvoiceMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientInvoiceTable
-        tableData={invoiceList || []}
-        filters={isShow ? filters : ''}
-        loading={loading}
-        fetchList={fetchList}
-        totalRows={totalRows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-      />
-    </Box>
+      <Box sx={boxWrapper}>
+        <PatientInvoiceTable
+          tableData={invoiceList || []}
+          filters={isShow ? filters : ''}
+          loading={loading}
+          fetchList={fetchList}
+          totalRows={totalRows}
+          handlePageChange={handlePageChange}
+          handlePerRowsChange={handlePerRowsChange}
+        />
+      </Box>
+    </>
   );
 };
 

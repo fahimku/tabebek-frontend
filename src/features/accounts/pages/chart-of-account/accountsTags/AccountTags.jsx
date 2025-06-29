@@ -7,33 +7,33 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import AddUpdateAccountTag from './components/AddUpdateAccountTag';
 import GoBack from 'src/components/ui/GoBack';
-import { GetAllLevels } from '../../../config/AccountsApi';
+import { GetAccTags } from '../../../config/AccountsApi';
 import TagTable from './components/tag-data-table/TagTable';
 import { useRef } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import NoData from 'src/components/ui/NoData';
+import { handleTagList } from 'src/features/accounts/config/AccountsSlice';
 
 const AccountTags = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
-  const { levelList } = useSelector((state) => state.AccountsSlice);
+  const { AccTagsList } = useSelector((state) => state.AccountsSlice);
 
   const [show, setShow] = useState(false);
   const [search, setSearch] = useState('');
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    setData(levelList);
-  }, [levelList]);
+    setData(AccTagsList);
+  }, [AccTagsList]);
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    return;
     dispatch(
-      GetAllLevels({
-        search: '',
+      GetAccTags({
+        name: '',
+        other_name: '',
       })
     )
       .unwrap()
@@ -47,16 +47,14 @@ const AccountTags = () => {
   const handleSearch = (newValue) => {
     setSearch(newValue);
 
-    const newArr = levelList?.filter((item) => {
+    const newArr = AccTagsList?.filter((item) => {
       if (newValue === '') {
         return item;
-      } else if (item.level_number?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.code?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
-      } else if (item.level?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.name?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
-      } else if (item.arabic_level?.toLowerCase().includes(newValue?.toLowerCase())) {
-        return item;
-      } else if (item.length?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.other_name?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
       }
     });
@@ -69,6 +67,7 @@ const AccountTags = () => {
         <MuiTextField
           name="search"
           label={t('Search')}
+          placeholder="Search by code/name/other name..."
           inputValue={search}
           changehandler={(newValue) => handleSearch(newValue)}
         />
@@ -90,6 +89,11 @@ const AccountTags = () => {
             textSize="16px"
             startIcon={<AddIcon />}
             onClick={() => {
+              dispatch(
+                handleTagList({
+                  check: 'reset',
+                })
+              );
               setShow(true);
             }}
           />
@@ -109,20 +113,3 @@ const AccountTags = () => {
 };
 
 export default AccountTags;
-// useEffect(() => {
-//   if (confirm) {
-//     dispatch(
-//       DeleteLevel({
-//         id: item?.id,
-//       })
-//     );
-//     dispatch(
-//       handleLevelList({
-//         check: 'delete',
-//         item: item,
-//       })
-//     );
-//     setConfirm(false);
-//     setOpenDelete(false);
-//   }
-// }, [confirm]);

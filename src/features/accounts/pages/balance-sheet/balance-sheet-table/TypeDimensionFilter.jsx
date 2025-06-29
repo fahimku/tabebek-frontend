@@ -92,7 +92,15 @@ export default function TypeDimensionFilter() {
   // ? `${balanceSheetFilters?.type}${balanceSheetFilters?.dimensions.length ? ': ' + `${balanceSheetFilters?.dimensions[0]?.name || ''}...` : ''}`
   return (
     <>
-      <Button variant="outlined" onClick={handleOpen} sx={{ textTransform: 'none', width: '100%', height: '2.5rem' }}>
+      <Button
+        variant="outlined"
+        onClick={handleOpen}
+        sx={{
+          textTransform: 'none',
+          // width: '100%',
+          height: '2.5rem',
+        }}
+      >
         {balanceSheetFilters?.dimensions?.length > 0
           ? `${balanceSheetFilters?.dimensions[0]?.name || ''}...`
           : 'Select Type & Dimensions'}
