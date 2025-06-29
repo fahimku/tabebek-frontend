@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import PrintPreview from 'src/components/ui/PrintComponent/PrintPreview';
 import { RecPrint, SoRecPrint } from '../../config/BillingApi';
 import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
+import { useSelector } from 'react-redux';
 
 const ReceiptWhatsAppCashPrint = () => {
   const dispatch = useDispatch();

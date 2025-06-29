@@ -156,10 +156,11 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       name: 'Payment Method',
       sortable: false,
       omit: false,
+      wrap: true,
       selector: (row) => row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
       cell: (row) => {
         const str = row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-';
-        return <CustomTableCell value={str} />;
+        return str;
       },
       style: {
         minWidth: '0 !important',
@@ -169,6 +170,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       name: 'Reference No.',
       sortable: false,
       omit: false,
+      wrap: true,
       selector: (row) => {
         var str = row?.payment_method_information
           ?.map((i) => i?.payment_transaction_id)
@@ -181,7 +183,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
           ?.map((i) => i?.payment_transaction_id)
           ?.filter((id) => !!id) // remove undefined, null, 0, empty strings
           ?.toString();
-        return <CustomTableCell value={str} />;
+        return str;
       },
       style: {
         minWidth: '0 !important',

@@ -14,7 +14,15 @@ const ProfitLossAccountDropdown = ({ row }) => {
 
   return (
     <>
-      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+      <IconButton
+        onClick={(event) => setMenu(event.currentTarget)}
+        sx={{
+          padding: '0px',
+          '.MuiSvgIcon-root': {
+            fontSize: '1rem',
+          },
+        }}
+      >
         <MoreVertIcon />
       </IconButton>
       {menu && (

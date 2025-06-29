@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button, Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { useRef } from 'react';
 import moment from 'moment';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -18,8 +17,6 @@ import {
   GetPractitionerSpecialty,
 } from './config/PatientAptApi';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
@@ -29,32 +26,29 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import AddPatientUpdateApt from './add-update-apt';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
-  const [aptStatusList, setAptStatusList] = useState([]);
-
-  const fetchData = useRef(false);
-
+  const fetchRef = useRef(false);
+  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
+  const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
+    (state) => state.PatientAptSlice
+  );
+  const { patientData } = useSelector((state) => state.PatientAuthSlice);
   const { control, watch } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
       business_unit_id: '',
       appointment_status: '',
-      appointment_id: '',
+      appointment_number: '',
       speciality_id: '',
       sub_speciality_id: '',
     },
   });
 
-  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
-
-  const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
-    (state) => state.PatientAptSlice
-  );
-  const { patientData } = useSelector((state) => state.PatientAuthSlice);
-
+  const [aptStatusList, setAptStatusList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
@@ -66,11 +60,7 @@ const PatientAppointmentList = () => {
     limit: rowsPerPage,
   };
 
-  const handleFilter = (args) => {
-    dispatch(handlePatientAptFilters(args));
-  };
-
-  const fetchList = (bsUnit, docData, spData) => {
+  const fetchList = () => {
     setLoading(true);
 
     const obj = {
@@ -81,9 +71,10 @@ const PatientAppointmentList = () => {
           ? patientAptFilters?.appointment_status?.id
           : '',
       patient_id: patientData?.id || '',
-      staff_id: patientAptFilters?.staff_id?.id || docData?.id || '',
-      business_unit_id: patientAptFilters?.business_unit_id?.id || bsUnit?.id || '',
-      speciality_id: patientAptFilters?.speciality_id?.id || spData?.id || '',
+      staff_id: patientAptFilters?.staff_id?.id || '',
+      appointment_number: patientAptFilters?.appointment_number || '',
+      business_unit_id: patientAptFilters?.business_unit_id?.id || '',
+      speciality_id: patientAptFilters?.speciality_id?.id || '',
       sub_speciality_id:
         (patientAptFilters?.speciality_id &&
           patientAptFilters?.speciality_id?.sub_specialities &&
@@ -91,7 +82,6 @@ const PatientAppointmentList = () => {
           patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
             patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
           ]) ||
-        (spData?.sub_specialities[0]?.id && [spData?.sub_specialities[0]?.id]) ||
         '',
     };
 
@@ -99,74 +89,41 @@ const PatientAppointmentList = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
           setTotalRows(data?.total_rows);
         }
+        setLoading(false);
       });
   };
 
   useEffect(() => {
-    if (fetchData.current) return;
-
-    fetchData.current = true;
-    dispatch(GetPatientAptStatus('Create Appointment'))
-      .unwrap()
-      .then((data) => {
-        if (data.status === 200) {
-          setAptStatusList(data?.data?.data);
-        }
-      });
-
-    dispatch(GetBusinessUnitList())
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          const bsUnit = (data?.data && data?.data.length > 0 && data?.data[0]) || '';
-          handleFilter({ check: 'business_unit_id', value: bsUnit });
-          dispatch(GetPractitionerList(bsUnit?.id || ''))
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                const docData = data?.data && data?.data.length > 0 && data?.data[0];
-                handleFilter({
-                  check: 'staff_id',
-                  value: docData || '',
-                });
-                dispatch(
-                  GetPractitionerSpecialty({
-                    business_unit_id: bsUnit?.id || '',
-                    date: moment().format('DD-MM-YYYY') || '',
-                    practitioner_id: (docData && docData?.id) || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data.success) {
-                      const spData = data?.data && data?.data.length > 0 && data?.data[0];
-                      handleFilter({
-                        check: 'speciality_id',
-                        value: spData || '',
-                      });
-                      fetchList(bsUnit, docData, spData);
-                    }
-                  });
-              }
-            });
-        }
-      });
-  }, []);
-
-  const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (aptStatusList?.length === 0) {
+      dispatch(GetPatientAptStatus('Create Appointment'))
+        .unwrap()
+        .then((data) => {
+          if (data.status === 200) {
+            setAptStatusList(data?.data?.data);
+          }
+        });
+    }
+    if (businessUnitList?.length === 0) {
+      dispatch(GetBusinessUnitList());
+    }
     fetchList();
   }, []);
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
-    body.start_point = 0;
-    body.limit = newPerPage;
-    fetchList();
-    setRowsPerPage(newPerPage);
-  }, []);
+  const handleBuChange = (data) => {
+    handleFilter({ check: 'business_unit_id', value: data });
+    dispatch(GetPractitionerList(data?.id))
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        if (success) {
+          handleFilter({ check: 'speciality_id', value: '' });
+          handleFilter({ check: 'staff_id', value: '' });
+        }
+      });
+  };
 
   const handleDoctorChange = (value) => {
     handleFilter({
@@ -196,6 +153,76 @@ const PatientAppointmentList = () => {
       });
   };
 
+  const handleFilter = (args) => {
+    dispatch(handlePatientAptFilters(args));
+  };
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  }, []);
+
+  const clearFilters = () => {
+    dispatch(handleResetPatientAptFilters({ business_unit_id: businessUnitList[0] }));
+  };
+
+  const downloadExcel = async () => {
+    dispatch(
+      ExportAppointment({
+        start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
+        end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
+        appointment_status: patientAptFilters?.appointment_status?.id || '',
+        patient_id: patientData?.id || '',
+        staff_id: patientAptFilters?.staff_id?.id || '',
+        business_unit_id: patientAptFilters?.business_unit_id?.id || '',
+        speciality_id: patientAptFilters?.speciality_id?.id || '',
+        sub_speciality_id:
+          (patientAptFilters?.speciality_id &&
+            patientAptFilters?.speciality_id?.sub_specialities &&
+            patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
+            patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
+              patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
+            ]) ||
+          '',
+      })
+    )
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            result.push([
+              row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '',
+              row?.appointment_id,
+              row?.doctor_name || '',
+              row?.speciality_information?.speciality_name || '',
+              `${row?.start_time} - ${row?.end_time}`,
+              row?.appt_status_information?.name || '',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            ['Date', 'Appointment Id', 'Practitioner', 'Speciality', 'Date And Time', 'Appointment Status'],
+            ...(flattenedArray || []),
+          ],
+          'Appointments'
+        );
+      });
+  };
+
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12} md={6} lg={3} xl={2}>
@@ -207,7 +234,7 @@ const PatientAppointmentList = () => {
           disableClearable
           options={businessUnitList || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || businessUnitList[0]?.name || ''}
+          getOptionLabel={(option) => option?.name || ''}
           value={patientAptFilters.business_unit_id || null}
           onChange={(_, newValue) => {
             if (!newValue) {
@@ -276,11 +303,11 @@ const PatientAppointmentList = () => {
 
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiTextField
-          name="appointment_id"
+          name="appointment_number"
           label={t('Appointment Id')}
           placeholder="12345"
           required={false}
-          changehandler={(value) => handleFilter({ check: 'appointment_id', value })}
+          changehandler={(value) => handleFilter({ check: 'appointment_number', value })}
           control={control}
           rules={{
             required: false,
@@ -328,71 +355,6 @@ const PatientAppointmentList = () => {
     </Grid>
   );
 
-  const clearFilters = () => {
-    dispatch(handleResetPatientAptFilters({ business_unit_id: businessUnitList[0] }));
-  };
-  const handleBuChange = (data) => {
-    handleFilter({ check: 'business_unit_id', value: data });
-    dispatch(GetPractitionerList(data?.id))
-      .unwrap()
-      .then(({ data: { data, success } }) => {
-        if (success) {
-          handleFilter({ check: 'speciality_id', value: '' });
-          handleFilter({ check: 'staff_id', value: '' });
-        }
-      });
-  };
-
-  const downloadExcel = async () => {
-    dispatch(
-      ExportAppointment({
-        start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
-        end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-        appointment_status: patientAptFilters?.appointment_status?.id || '',
-        patient_id: patientData?.id || '',
-        staff_id: patientAptFilters?.staff_id?.id || '',
-        business_unit_id: patientAptFilters?.business_unit_id?.id || '',
-        speciality_id: patientAptFilters?.speciality_id?.id || '',
-        sub_speciality_id:
-          (patientAptFilters?.speciality_id &&
-            patientAptFilters?.speciality_id?.sub_specialities &&
-            patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
-            patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
-              patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
-            ]) ||
-          '',
-      })
-    )
-      .unwrap()
-      .then(async ({ data }) => {
-        // Flatten the array
-
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            result.push([
-              row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '',
-              row?.appointment_id,
-              row?.doctor_name || '',
-              row?.speciality_information?.speciality_name || '',
-              `${row?.start_time} - ${row?.end_time}`,
-              row?.appt_status_information?.name || '',
-            ]);
-
-            return result;
-          }, []);
-
-        await handleDownloadXLSX(
-          [
-            ['Date', 'Appointment Id', 'Practitioner', 'Speciality', 'Date And Time', 'Appointment Status'],
-            ...(flattenedArray || []),
-          ],
-          'Appointments'
-        );
-      });
-  };
-
   return (
     <>
       <TitleWrapper>
@@ -428,16 +390,18 @@ const PatientAppointmentList = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientAppointmentTable
-        tableData={appointmentList || []}
-        watch={watch}
-        filters={isShow ? filters : ''}
-        loading={loading}
-        fetchList={fetchList}
-        totalRows={totalRows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-      />
+      <Box sx={boxWrapper}>
+        <PatientAppointmentTable
+          tableData={appointmentList || []}
+          watch={watch}
+          filters={isShow ? filters : ''}
+          loading={loading}
+          fetchList={fetchList}
+          totalRows={totalRows}
+          handlePageChange={handlePageChange}
+          handlePerRowsChange={handlePerRowsChange}
+        />
+      </Box>
 
       {openAptModel && <AddPatientUpdateApt fetchList={fetchList} />}
     </>

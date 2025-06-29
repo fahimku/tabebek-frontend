@@ -59,6 +59,7 @@ const PatientSlice = createSlice({
     isCredential: '',
     fileAccess: null,
     patientAdvanceList: [],
+    patientExportData: [],
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -511,6 +512,11 @@ const PatientSlice = createSlice({
 
         state.patientAdvanceList = sortedArray;
         state.patientTransferAmt = sortedArray?.reduce((a, o) => a + Number(o?.unallocated_amount || 0), 0);
+      }
+    },
+    ['patient/GetPatientExport/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientExportData = data?.data;
       }
     },
   },

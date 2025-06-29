@@ -12,9 +12,9 @@ import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { handlePaymentReset, handleViewPaymentArrs } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
-import { ViewApprovePayReceipt } from 'src/features/billing-new/payments/config/BillsPaymentApi';
+import { GetDraftRefundPayment, ViewApprovePayReceipt } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import Loading from 'src/components/Loading';
 import { t } from 'i18next';
 SendIcon;
@@ -35,19 +35,51 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     setLoading(true);
     console.log({ row });
     if (row?.section === 'Pay') {
-      dispatch(ViewApprovePayReceipt(row?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-            setTimeout(() => {
-              setOpenPrint(true);
-              setLoading(false)
-            }, 1000);
-          } else {
-            setLoading(false)
-          }
-        });
+      if (row?.receipt_status === 'Draft') {
+        dispatch(GetDraftRefundPayment(row?.id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setPrintAbleInvoice(data?.data);
+              setTimeout(() => {
+                setOpenPrint(true);
+                setLoading(false);
+              }, 1000);
+            } else {
+              setLoading(false);
+            }
+          });
+      } else {
+        dispatch(ViewApprovePayReceipt(row?.id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              const { mainArr } = handleViewPaymentArrs(data?.data?.pay_receipts);
+              var totalAllocated = 0;
+              var totalUnAllocated = 0;
+              mainArr?.map((i) => {
+                totalAllocated += i?.allocated_amount || 0;
+                totalUnAllocated += i?.unallocated_amount || 0;
+              });
+              const footerCalc = {
+                allowcated_amt: totalAllocated,
+                unAllowcated_amt: totalUnAllocated,
+                diff_amt: 0,
+              };
+              setPrintAbleInvoice({
+                ...data?.data,
+                advance_service: mainArr,
+                paymentFooterCalc: footerCalc,
+              });
+              setTimeout(() => {
+                setOpenPrint(true);
+                setLoading(false);
+              }, 1000);
+            } else {
+              setLoading(false);
+            }
+          });
+      }
     } else {
       dispatch(PrintReceipt(row?.id))
         .unwrap()
@@ -56,10 +88,10 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             setPrintAbleInvoice(data?.data);
             setTimeout(() => {
               setOpenPrint(true);
-              setLoading(false)
+              setLoading(false);
             }, 1000);
           } else {
-            setLoading(false)
+            setLoading(false);
           }
         });
     }
@@ -187,8 +219,6 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             )} */}
 
             {/* {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />} */}
-
-
 
             <MenuItem onClick={() => handleView()}>
               <ListItemIcon>

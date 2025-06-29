@@ -260,7 +260,7 @@ const PatientServiceOrderMain = () => {
   };
 
   return (
-    <Box sx={boxWrapper}>
+    <>
       <TitleWrapper>
         <HeadTitle>{t('service_order')}</HeadTitle>
         <Wrapper>
@@ -285,16 +285,18 @@ const PatientServiceOrderMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientServiceOrderTable
-        tableData={serviceOrderList || []}
-        filters={isShow ? filters : ''}
-        loading={loading}
-        fetchList={fetchList}
-        totalRows={totalRows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-      />
-    </Box>
+      <Box sx={boxWrapper}>
+        <PatientServiceOrderTable
+          tableData={serviceOrderList || []}
+          filters={isShow ? filters : ''}
+          loading={loading}
+          fetchList={fetchList}
+          totalRows={totalRows}
+          handlePageChange={handlePageChange}
+          handlePerRowsChange={handlePerRowsChange}
+        />
+      </Box>
+    </>
   );
 };
 

@@ -76,6 +76,11 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
   };
 
   const handleReset = () => {
+    dispatch(
+      handleTagList({
+        check: 'reset',
+      })
+    );
     reset();
     close();
   };
@@ -150,9 +155,11 @@ const AddUpdateAccountTag = ({ item, open, close }) => {
               text={item?.id ? 'Update' : 'Add'}
             />
           </Grid>
-          <Grid item xs={12}>
-            <AccountTagsLogs logsData={AccSingleTag?.logs} />
-          </Grid>
+          {AccSingleTag?.log && (
+            <Grid item xs={12}>
+              <AccountTagsLogs logsData={AccSingleTag?.log} />
+            </Grid>
+          )}
         </Grid>
       </MuiDialog>
     </>

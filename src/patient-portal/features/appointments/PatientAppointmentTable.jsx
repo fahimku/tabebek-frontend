@@ -5,7 +5,8 @@ import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { Tooltip, IconButton, Box } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
-
+import VideoCallIcon from '@mui/icons-material/VideoCall';
+import CallIcon from '@mui/icons-material/Call';
 import {
   LinearIndeterminate,
   customStyles,
@@ -23,6 +24,7 @@ import { t } from 'i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleOpenAptModel } from './config/PatientAptSlice';
+import { fTimeString } from 'src/utils/formatTime';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
@@ -86,11 +88,29 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       ),
     },
     {
-      name: 'Appt. Id',
+      name: 'Appt. ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id,
-      cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
+      cell: (row) => {
+        const icon =
+          row?.telehealth_status === 'Video' ? (
+            <VideoCallIcon fontSize="small" sx={{ verticalAlign: 'middle', mr: 0.5 }} />
+          ) : row?.telehealth_status === 'Audio' ? (
+            <CallIcon fontSize="small" sx={{ verticalAlign: 'middle', mr: 0.5 }} />
+          ) : null;
+
+        return (
+          <CustomTableCell
+            value={
+              <>
+                {`APPT - ${row?.appointment_id || ''}`}
+                {icon}
+              </>
+            }
+          />
+        );
+      },
     },
     {
       name: 'Practitioner',
@@ -104,7 +124,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
     },
     {
-      name: 'speciality',
+      name: 'Speciality',
       sortable: false,
       omit: false,
       selector: (row) => (
@@ -119,7 +139,9 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       sortable: false,
       omit: false,
       selector: (row) => `${row?.start_time} - ${row?.end_time}`,
-      cell: (row) => <CustomTableCell value={`${row?.start_time} - ${row?.end_time}`} />,
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time || '')} - ${fTimeString(row?.end_time || '')}`} />
+      ),
     },
     {
       name: 'Appt. Status',

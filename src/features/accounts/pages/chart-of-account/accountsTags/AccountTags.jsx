@@ -12,6 +12,7 @@ import TagTable from './components/tag-data-table/TagTable';
 import { useRef } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { handleTagList } from 'src/features/accounts/config/AccountsSlice';
 
 const AccountTags = () => {
   const dispatch = useDispatch();
@@ -31,8 +32,8 @@ const AccountTags = () => {
     fetchRef.current = true;
     dispatch(
       GetAccTags({
-        name: 'Administrative',
-        other_name: 'Administrative - 1',
+        name: '',
+        other_name: '',
       })
     )
       .unwrap()
@@ -49,13 +50,11 @@ const AccountTags = () => {
     const newArr = AccTagsList?.filter((item) => {
       if (newValue === '') {
         return item;
-      } else if (item.level_number?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.code?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
-      } else if (item.level?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.name?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
-      } else if (item.arabic_level?.toLowerCase().includes(newValue?.toLowerCase())) {
-        return item;
-      } else if (item.length?.toString()?.toLowerCase().includes(newValue?.toLowerCase())) {
+      } else if (item.other_name?.toLowerCase().includes(newValue?.toLowerCase())) {
         return item;
       }
     });
@@ -68,6 +67,7 @@ const AccountTags = () => {
         <MuiTextField
           name="search"
           label={t('Search')}
+          placeholder="Search by code/name/other name..."
           inputValue={search}
           changehandler={(newValue) => handleSearch(newValue)}
         />
@@ -89,6 +89,11 @@ const AccountTags = () => {
             textSize="16px"
             startIcon={<AddIcon />}
             onClick={() => {
+              dispatch(
+                handleTagList({
+                  check: 'reset',
+                })
+              );
               setShow(true);
             }}
           />
@@ -108,20 +113,3 @@ const AccountTags = () => {
 };
 
 export default AccountTags;
-// useEffect(() => {
-//   if (confirm) {
-//     dispatch(
-//       DeleteLevel({
-//         id: item?.id,
-//       })
-//     );
-//     dispatch(
-//       handleAccTagsList({
-//         check: 'delete',
-//         item: item,
-//       })
-//     );
-//     setConfirm(false);
-//     setOpenDelete(false);
-//   }
-// }, [confirm]);

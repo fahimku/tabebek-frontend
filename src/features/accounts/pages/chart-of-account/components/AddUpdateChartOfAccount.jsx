@@ -1,12 +1,13 @@
 import React from 'react';
-import { Box, Grid, MenuItem } from '@mui/material';
+import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDialog from 'src/components/form/MuiDialog';
 import {
   AddAccounts,
   GetAccountTypes,
+  GetAccTags,
   GetAllAccountForSearch,
   GetAllAccountsTree,
   UpdateAccounts,
@@ -33,12 +34,14 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
       description: '',
       accept_payments: false,
       enable_status: false,
+      tag_ids: [],
     },
   });
-  const { accountsList, accountTypeList, accountNo, addChildAccount } = useSelector((state) => state.AccountsSlice);
+  const { accountsList, accountTypeList, AccTagsList, addChildAccount } = useSelector((state) => state.AccountsSlice);
 
   useEffect(() => {
     if (item?.id && mode === 'Edit') {
+      console.log({ item });
       dispatch(GetAccountTypes(!item?.account_id ? '' : item?.parent_account_information?.account_type_id))
         .unwrap()
         .then(({ data }) => {
@@ -56,8 +59,17 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
             setValue('description', item?.description);
             setValue('accept_payments', item?.accept_payments);
             setValue('enable_status', !item?.enable_status);
+            setValue('tag_ids', item?.tag_information || []);
           }
         });
+    }
+    if (AccTagsList?.length === 0) {
+      dispatch(
+        GetAccTags({
+          name: '',
+          other_name: '',
+        })
+      );
     }
   }, []);
 
@@ -70,6 +82,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
   const handleAddUpdateAccount = (data) => {
     // console.log('data', data, addChildAccount);
     // return;
+    const tagIds = data?.tag_ids?.map((i) => i?.id).toString();
     const body = {
       id: item?.id,
       obj: {
@@ -87,6 +100,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
         opening_balance: data?.opening_balance || 0,
         balance_type: data?.balance_type ?? null,
         enable_status: !data?.enable_status || false,
+        tag_ids: tagIds || '',
       },
     };
 
@@ -279,16 +293,47 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
               </MuiSelect>
             </Box>
           </Grid>
-          <Grid item xs={12}>
-            <MuiTextField
-              name="description"
-              label={t('Description')}
-              multiline={true}
-              rows={3}
+          {console.log({ AccTagsList })}
+          <Grid item xs={12} md={6}>
+            <Controller
               control={control}
-              rules={{
-                required: false,
-              }}
+              name="tag_ids"
+              render={({ field: { onChange, value } }) => (
+                <Autocomplete
+                  multiple
+                  options={AccTagsList || []}
+                  disableCloseOnSelect
+                  limitTags={1}
+                  size="small"
+                  sx={buStyle}
+                  value={value}
+                  onChange={(_, newValue) => {
+                    onChange(newValue); // update react-hook-form state
+                  }}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => option?.name || ''}
+                  renderTags={(tagValue, getTagProps) => {
+                    console.log({ tagValue });
+                    return tagValue
+                      ? tagValue?.slice(0, 1)?.map((option, index) => (
+                          <React.Fragment key={option?.id}>
+                            <Chip {...getTagProps({ index })} label={option?.name || ''} />
+                            {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+                          </React.Fragment>
+                        ))
+                      : '';
+                  }}
+                  renderOption={(props, option, { selected }) => (
+                    <li {...props}>
+                      <FormControlLabel
+                        label={option?.name || ''}
+                        control={<Checkbox size="small" checked={selected} />}
+                      />
+                    </li>
+                  )}
+                  renderInput={(params) => <TextField {...params} label="Tags" placeholder="Choose" focused />}
+                />
+              )}
             />
           </Grid>
           <Grid item xs={12} md={6}>
@@ -303,6 +348,18 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
             <MuiCheckBox
               name="enable_status"
               label="Enable Status"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              name="description"
+              label={t('Description')}
+              multiline={true}
+              rows={3}
               control={control}
               rules={{
                 required: false,
@@ -334,6 +391,19 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
 };
 
 export default AddUpdateChartOfAccount;
+
+const buStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
 
 const OpType = [
   {

@@ -24,7 +24,6 @@ import SalesRptTable, { calcTotalTax, calcTotalVatExmpt, getCompName, getPayment
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
-import { fNumber } from 'src/utils/formatNumber';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SalesReportFooter, { invSalesRptFooterCalc } from './SalesReportFooter';
 import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
@@ -78,7 +77,7 @@ const SalesReport = () => {
     type: watch('type'),
     start_point: 0,
     limit: rowsPerPage,
-    status: '',
+    status: 'Approved',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
     service_type: watch('service_type') || '',
@@ -102,7 +101,8 @@ const SalesReport = () => {
     body.service_type = watch('service_type') || '';
     body.zatca_status = watch('zatca_status') === 'All' ? '' : watch('zatca_status') || '';
     body.section = watch('section') === 'All' ? '' : watch('section') || '';
-    body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
+    body.status = 'Approved' || '';
+    // body.status = watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '';
     dispatch(GetSalesReport(body))
       .unwrap()
       .then(({ data }) => {
@@ -141,7 +141,7 @@ const SalesReport = () => {
             service_type: watch('service_type') || '',
             zatca_status: watch('zatca_status') || '',
             section: watch('section') === 'All' ? '' : watch('section') || '',
-            status: watch('status') || '',
+            status: 'Approved' || '',
           };
           dispatch(GetSalesReport(body))
             .unwrap()
@@ -198,7 +198,7 @@ const SalesReport = () => {
       start_date: sDate,
       end_date: eDate,
       section: watch('section') === 'All' ? '' : watch('section') || '',
-      status: watch('status') === 'All' ? '' : watch('status') === 'Completed' ? 'Approved' : watch('status') || '',
+      status: 'Approved' || '',
       service_type: watch('service_type') || '',
     };
     // Fetch all pages sequentially
@@ -251,12 +251,16 @@ const SalesReport = () => {
           row?.zatca_status_info,
           getCompName(row),
           row?.invoice_number ? row?.invoice_number : row?.performa_number,
-          fNumber(row?.gross_amount),
-          fNumber(row?.discount_amount),
-          row?.net_before_vat,
-          getFixedAmount(calcTotalTax(row)),
-          getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
-          getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
+          row?.section === 'Credit Note' ? -row?.gross_amount : row?.gross_amount || 0,
+          row?.discount_amount || 0,
+          row?.section === 'Credit Note' ? -row?.net_before_vat : row?.net_before_vat,
+          row?.section === 'Credit Note' ? -getFixedAmount(calcTotalTax(row)) : getFixedAmount(calcTotalTax(row)),
+          row?.section === 'Credit Note'
+            ? -getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt)
+            : getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
+          row?.section === 'Credit Note'
+            ? -getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat)
+            : getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
           crdtSum || 0,
           row?.invoice_status,
           getPaymentMethod(row)?.methodStr,
@@ -301,8 +305,9 @@ const SalesReport = () => {
         '',
         '',
         '',
-        'Gross Amount',
-        fNumber(totalGrossAmt),
+        '',
+        'Gross Sales',
+        totalGrossAmt || 0,
       ],
       [
         '',
@@ -325,8 +330,9 @@ const SalesReport = () => {
         '',
         '',
         '',
-        'Discount Amount',
-        fNumber(totalDiscAmt),
+        '',
+        'Discounts',
+        totalDiscAmt || 0,
       ],
       [
         '',
@@ -349,10 +355,37 @@ const SalesReport = () => {
         '',
         '',
         '',
-        'Net Before VAT',
-        fNumber(totalBeforeAmt),
+        '',
+        'Credit Notes',
+        totalCreditNetAmt || 0,
       ],
       [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Sales Before Vat',
+        totalBeforeAmt || 0,
+      ],
+      [
+        '',
         '',
         '',
         '',
@@ -374,7 +407,7 @@ const SalesReport = () => {
         '',
         '',
         'Vat Amount',
-        fNumber(totalVatAmt),
+        totalVatAmt || 0,
       ],
       [
         '',
@@ -397,8 +430,9 @@ const SalesReport = () => {
         '',
         '',
         '',
-        'Vat Exemption Amount',
-        fNumber(totalVatExmptAmt),
+        '',
+        'Vat Exemption',
+        totalVatExmptAmt || 0,
       ],
       [
         '',
@@ -421,81 +455,35 @@ const SalesReport = () => {
         '',
         '',
         '',
-        'Net Amount',
-        fNumber(totalNetAmt),
-      ],
-      [
         '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        'Cancelled Amount',
-        fNumber(totalCancelledAmt),
-      ],
-      [
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        'Credit Net Amount',
-        fNumber(totalCreditNetAmt),
-      ],
-      [
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        'Total Amount',
-        fNumber(totalAmt),
+        'Sales With Vat',
+        totalAmt || 0,
       ]
+      // [
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   '',
+      //   'Cancelled Amount',
+      //   totalCancelledAmt || 0,
+      // ],
+      // ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Total Amount', totalAmt || 0]
     );
 
     await handleDownloadXLSX(
@@ -689,26 +677,24 @@ const SalesReport = () => {
           />
         </Grid>
       )}
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="status"
           label={t('status')}
           list={paymentStatusList}
           getOptionLabel={(option) => option || ''}
-          // changehandler={(newValue) => handlePaymentMode(newValue)}
           control={control}
           rules={{
             required: false,
           }}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="zatca_status"
           label={t('Zatca Status')}
           list={['All', 'Reported', 'Not Reported']}
           getOptionLabel={(option) => option || ''}
-          // changehandler={(newValue) => handlePaymentMode(newValue)}
           control={control}
           rules={{
             required: false,

@@ -3,6 +3,7 @@
 /*      a { debit, credit } leaf.  Each path starts with the DATE.   */
 
 import moment from 'moment';
+import * as XLSX from 'xlsx';
 
 /*********************************************************************/
 export const collectLeafPaths = (nodes) => {
@@ -285,7 +286,7 @@ export const getComparisonPeriods = (filterType, fDate, comparisonObj) => {
 
   if (!fDate || !moment(fDate).isValid()) return [];
 
-  let baseDate = moment(fDate);
+  let baseDate = moment();
   let unit = 'days';
 
   // Adjust baseDate based on filter type logic, but still using fDate as base
@@ -344,3 +345,148 @@ export const getComparisonPeriods = (filterType, fDate, comparisonObj) => {
 
   return dates;
 };
+
+const buildExcelHeaderRows = (leafPaths) => {
+  const headerRow1 = ['Account'];
+  const headerRow2 = [''];
+  const headerRow3 = [''];
+
+  // Group by top-level date (e.g., "May 2025")
+  const groupedByDate = {};
+
+  leafPaths.forEach((path) => {
+    const [date, costCenter, user] = path.split('|');
+    if (!groupedByDate[date]) groupedByDate[date] = [];
+    groupedByDate[date].push({ path, costCenter, user });
+  });
+
+  Object.entries(groupedByDate).forEach(([date, items]) => {
+    const count = items.length;
+
+    // Header Row 1: Date with colSpan = items + 1 for Total
+    headerRow1.push(date, ...Array(count - 1).fill(''), ''); // leave colSpan
+
+    // Header Row 2: Cost center
+    items.forEach(({ costCenter }) => headerRow2.push(costCenter));
+    headerRow2.push(''); // for Total
+
+    // Header Row 3: Users
+    items.forEach(({ user }) => headerRow3.push(user));
+    headerRow3.push('Total');
+  });
+  console.log({ headerRow1, headerRow2, headerRow3 });
+  return [headerRow1, headerRow2, headerRow3];
+};
+
+export const exportBalanceSheetToExcel = (tableData, leafPaths) => {
+  const headerRows = buildExcelHeaderRows(leafPaths);
+  const rows = [];
+
+  // Reuse your renderTree logic for rows, just adjust label/indent
+  const renderRow = (node, level = 0) => {
+    const row = [];
+
+    // Indent with spaces
+    const label = node?.account_code
+      ? `${' '.repeat(level * 2)}${node.account_code} - ${node.english_name}`
+      : `${' '.repeat(level * 2)}${node.account_category} / ${node.arabic_account_category}`;
+    row.push(label);
+
+    // Each leafPath result
+    leafPaths.forEach((path) => {
+      const result = getBalanceForPath(node, path);
+      let value = '';
+      if (typeof result === 'number') value = result.toFixed(2);
+      else if (result?.value) value = result.value.toFixed(2);
+      else if (result?.label) value = result.label;
+      row.push(value);
+    });
+
+    // Push total
+    const total = leafPaths.reduce((sum, p) => {
+      const res = getBalanceForPath(node, p);
+      const val = typeof res === 'number' ? res : res?.value;
+      return sum + (val || 0);
+    }, 0);
+    row.push(total.toFixed(2));
+
+    rows.push(row);
+
+    (node?.accounts || node?.children || []).forEach((child) => renderRow(child, level + 1));
+  };
+
+  tableData.forEach((node) => renderRow(node));
+  // return;
+
+  const finalSheet = [...headerRows, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(finalSheet);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'BalanceSheet');
+
+  XLSX.writeFile(wb, 'BalanceSheet.xlsx');
+};
+
+// export const handleBalanceSheetExcelDownload = (tableData, leafPaths) => {
+//   const excelData = [];
+
+//   const renderExcelTree = (node, level = 0) => {
+//     const row = [];
+
+//     // Indented account/category name
+//     const label = node?.account_code
+//       ? `${' '.repeat(level * 2)}${node.account_code} - ${node.english_name}`
+//       : `${' '.repeat(level * 2)}${node.account_category || ''} / ${node.arabic_account_category || ''}`;
+
+//     row.push(label);
+
+//     // Balance values for each column
+//     leafPaths.forEach((path) => {
+//       const result = getBalanceForPath(node, path);
+//       let val = '';
+
+//       if (typeof result === 'number') val = result.toFixed(2);
+//       else if (result && typeof result === 'object') {
+//         val = typeof result.value === 'number' ? result.value.toFixed(2) : result.label || '';
+//       }
+
+//       row.push(val);
+//     });
+
+//     excelData.push(row);
+
+//     // Recursively handle accounts or children
+//     (node?.accounts || node?.children || []).forEach((child) => {
+//       renderExcelTree(child, level + 1);
+//     });
+
+//     // Totals Row (same logic as Table)
+//     if ((node?.accounts?.length || 0) > 0 || (node?.children?.length || 0) > 0) {
+//       const totalRow = [`Total of ${node.account_category || node.english_name}`];
+
+//       leafPaths.forEach((path) => {
+//         const result = getBalanceForPath(node, path);
+//         let val = '';
+
+//         if (typeof result === 'number') val = result.toFixed(2);
+//         else if (result && typeof result === 'object') {
+//           val = typeof result.value === 'number' ? result.value.toFixed(2) : result.label || '';
+//         }
+
+//         totalRow.push(val);
+//       });
+
+//       excelData.push(totalRow);
+//     }
+//   };
+
+//   tableData.forEach((node) => renderExcelTree(node));
+
+//   // Header row
+//   const headers = ['Account', ...leafPaths.map((p) => p.split('|')[0])];
+
+//   const ws = XLSX.utils.aoa_to_sheet([headers, ...excelData]);
+//   const wb = XLSX.utils.book_new();
+//   XLSX.utils.book_append_sheet(wb, ws, 'BalanceSheet');
+
+//   XLSX.writeFile(wb, 'BalanceSheet.xlsx');
+// };

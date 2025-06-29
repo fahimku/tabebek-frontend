@@ -12,9 +12,11 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
 
   console.log({ invoice });
 
+  const advanceArr = invoice?.advance_service || invoice?.advance_entry || [];
+
   return (
     <>
-      {invoice?.advance_service?.length > 0 && (
+      {advanceArr?.length > 0 && (
         <View style={printstyles?.table}>
           <View style={printstyles?.tableHeader}>
             <View style={printstyles?.tableRow}>
@@ -38,16 +40,18 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
           </View>
 
           <View style={printstyles?.tableBody}>
-            {invoice?.advance_service?.map((item) => {
+            {advanceArr?.map((item) => {
               var section_number = '';
-              if (item?.receipt_information) {
-                section_number = `REC - ${item?.receipt_information?.receipt_number}`;
+              if (item?.credit_note_information) {
+                section_number = `CREDIT - ${item?.credit_note_information?.invoice_number || ''}`;
+              } else if (item?.receipt_information) {
+                section_number = `REC - ${item?.receipt_information?.receipt_number || ''}`;
               } else if (item?.service_order_information) {
-                section_number = `Order - ${item?.service_order_information?.order_number}`;
+                section_number = `Order - ${item?.service_order_information?.order_number || ''}`;
               } else if (item?.invoice_information) {
-                section_number = `INV - ${item?.invoice_information?.invoice_number}`;
+                section_number = `INV - ${item?.invoice_information?.invoice_number || ''}`;
               } else if (item?.opening_balance_information) {
-                section_number = `${item?.opening_balance_information?.opening_balance_description} - ${item?.opening_balance_information?.opening_balance_id}`;
+                section_number = `${item?.opening_balance_information?.opening_balance_description || ''} - ${item?.opening_balance_information?.opening_balance_id || ''}`;
               } else if (item?.transfer_balance_information) {
                 const rValue = item?.transfer_balance_information[0];
                 const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;

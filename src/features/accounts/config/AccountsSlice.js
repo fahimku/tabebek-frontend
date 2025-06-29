@@ -78,6 +78,7 @@ const AccountsSlice = createSlice({
 
       if (check === 'add') {
         state.AccTagsList = [...state.AccTagsList, item];
+        state.AccSingleTag = null;
       } else if (check === 'update') {
         let arr = [...state.AccTagsList];
         arr.map((value, index) => {
@@ -86,6 +87,7 @@ const AccountsSlice = createSlice({
           }
           state.AccTagsList = arr;
         });
+        state.AccSingleTag = null;
       } else if (check === 'delete') {
         let arr = [...state.AccTagsList];
 
@@ -95,6 +97,8 @@ const AccountsSlice = createSlice({
           arr.splice(indexToRemove, 1);
           state.AccTagsList = arr;
         }
+      } else if (check === 'reset') {
+        state.AccSingleTag = null;
       } else {
         var arr = state.AccTagsList?.filter((item) => item?.id !== payload.id);
         state.AccTagsList = arr === undefined ? [] : arr;
@@ -468,6 +472,21 @@ const AccountsSlice = createSlice({
     ['accounts/ViewSingleTag/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.AccSingleTag = data?.data;
+      }
+    },
+    ['accounts/DeleteSingleTag/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['accounts/AccountTypeDnd/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['accounts/ChartOfAccountDnd/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
       }
     },
   },

@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import AccountsTableAction from './AccountsTableAction';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import ChartOfAccountSearch from './ChartOfAccountSearch';
@@ -19,100 +20,123 @@ import { ExpandBtn } from 'src/services/shared/sharedStyle';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import { useSelector } from 'react-redux';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+
+const reorder = (list, startIndex, endIndex) => {
+  const result = Array.from(list);
+  const [removed] = result.splice(startIndex, 1);
+  result.splice(endIndex, 0, removed);
+  return result;
+};
 
 const ChartOfAccountsTable = ({ tableData, isShow, refresh, setSearchResults }) => {
   const { accountsTreeList } = useSelector((state) => state.AccountsSlice);
-
   const [expandedRows, setExpandedRows] = useState({});
   const [expandAll, setExpandAll] = useState(false);
-
-  const [rows, setRows] = useState(tableData || []);
+  const [localData, setLocalData] = useState([]);
 
   useEffect(() => {
-    setRows(tableData || []);
+    setLocalData(tableData);
   }, [tableData]);
+
   const collectIds = (data) => {
     const uniqueIds = new Set();
-
     const recursiveCollect = (data) => {
       for (const item of data) {
         uniqueIds.add(item.id);
-
-        if (item.children_recursive && item.children_recursive.length > 0) {
-          recursiveCollect(item.children_recursive);
-        }
+        if (item.children_recursive?.length) recursiveCollect(item.children_recursive);
       }
     };
     recursiveCollect(data);
-    const uniqueIdsArray = Array.from(uniqueIds);
-    return uniqueIdsArray;
-  };
-
-  const toggleRow = (rowId) => {
-    setExpandedRows((prevRows) => ({
-      ...prevRows,
-      [rowId]: !prevRows[rowId],
-    }));
+    return Array.from(uniqueIds);
   };
 
   useEffect(() => {
     if (expandAll) {
-      const uniqueIdsArray = collectIds(accountsTreeList);
-      const updatedRows = { ...expandedRows };
-      uniqueIdsArray.forEach((e) => {
-        updatedRows[e] = true;
-      });
-      setExpandedRows(updatedRows);
+      const expanded = {};
+      collectIds(accountsTreeList).forEach((id) => (expanded[id] = true));
+      setExpandedRows(expanded);
     } else {
       setExpandedRows({});
     }
   }, [expandAll]);
 
-  const handleDragEnd = (result) => {
-    // if (!result.destination) return;
-    // const reordered = Array.from(rows);
-    // const [removed] = reordered.splice(result.source.index, 1);
-    // reordered.splice(result.destination.index, 0, removed);
-    // setRows(reordered);
+  const toggleRow = (rowId) => {
+    setExpandedRows((prev) => ({ ...prev, [rowId]: !prev[rowId] }));
   };
 
-  const renderTree = (node, level = 0) => {
-    var parentStyle = {
-      paddingLeft: !node?.parent_account_information?.id
-        ? `1rem`
-        : node?.children_recursive?.length !== 0
-          ? `${level * 2}rem !important`
-          : `${level * 2.5}rem !important`,
-      fontWeight: !node?.parent_account_information?.id ? 'bold' : '',
+  const renderTree = (nodes, level = 0, parentId = 'root') => (
+    <Droppable droppableId={parentId} type={parentId}>
+      {(provided) => (
+        <tbody ref={provided.innerRef} {...provided.droppableProps}>
+          {nodes.map((node, index) => (
+            <Draggable key={node?.id} draggableId={`${node?.id}`} index={index}>
+              {(provided) => (
+                <React.Fragment>
+                  <TableRow hover ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+                    <TableCell
+                      sx={{
+                        paddingLeft: node?.parent_account_information ? `${level * 2.5}rem` : '1rem',
+                        fontWeight: !node?.parent_account_information ? 'bold' : '',
+                        minWidth: '16rem',
+                      }}
+                    >
+                      {node?.children_recursive?.length > 0 && (
+                        <IconButton onClick={() => toggleRow(node.id)}>
+                          {expandedRows[node.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
+                        </IconButton>
+                      )}
+                      {`${node.account_code} - ${node.english_name}`}
+                    </TableCell>
+                    <TableCell>{node?.account_category_information?.account_category}</TableCell>
+                    <TableCell>{node?.description}</TableCell>
+                    <TableCell>{node?.tag_information?.map((i) => i.name)?.join(', ')}</TableCell>
+                    <TableCell>0.00</TableCell>
+                    <TableCell>0.00</TableCell>
+                    <TableCell>0.00</TableCell>
+                    <TableCell align="center">
+                      <AccountsTableAction row={node} />
+                    </TableCell>
+                  </TableRow>
+                  {expandedRows[node.id] && renderTree(node.children_recursive || [], level + 1, `${node.id}`)}
+                </React.Fragment>
+              )}
+            </Draggable>
+          ))}
+          {provided.placeholder}
+        </tbody>
+      )}
+    </Droppable>
+  );
+
+  const onDragEnd = (result) => {
+    const { source, destination, type } = result;
+    if (!destination) return;
+    if (source.droppableId !== destination.droppableId) return;
+
+    const findGroup = (list, groupId) => {
+      return groupId === 'root' ? list : list.find((item) => `${item.id}` === groupId)?.children_recursive || [];
     };
-    var fWeight = { fontWeight: !node?.parent_account_information?.id ? 'bold' : '' };
-    return (
-      <>
-        <TableRow hover key={node?.id}>
-          <TableCell sx={[parentStyle, { minWidth: '16rem' }]}>
-            {node?.children_recursive?.length !== 0 && (
-              <IconButton onClick={() => toggleRow(node?.id)}>
-                {expandedRows[node?.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
-              </IconButton>
-            )}
-            {`${node?.account_code} - ${node?.english_name}`}
-          </TableCell>
-          <TableCell sx={fWeight}>{node?.account_category_information?.account_category}</TableCell>
-          <TableCell sx={fWeight}>{node?.description}</TableCell>
-          <TableCell>0.00</TableCell>
-          <TableCell>0.00</TableCell>
-          <TableCell>0.00</TableCell>
-          <TableCell align="center">
-            <AccountsTableAction row={node} />
-          </TableCell>
-        </TableRow>
-        {expandedRows[node?.id] &&
-          node?.children_recursive &&
-          node?.children_recursive.map((child) => renderTree(child, level + 1))}
-      </>
-    );
+
+    const updateGroup = (list, groupId, newItems) => {
+      if (groupId === 'root') return newItems;
+      return list.map((item) => {
+        if (`${item.id}` === groupId) {
+          return {
+            ...item,
+            children_recursive: newItems,
+          };
+        }
+        return {
+          ...item,
+          children_recursive: updateGroup(item.children_recursive || [], groupId, newItems),
+        };
+      });
+    };
+
+    const group = findGroup(localData, source.droppableId);
+    const reordered = reorder(group, source.index, destination.index);
+    const updatedTree = updateGroup(localData, source.droppableId, reordered);
+    setLocalData(updatedTree);
   };
 
   return (
@@ -137,81 +161,20 @@ const ChartOfAccountsTable = ({ tableData, isShow, refresh, setSearchResults }) 
       <Grid item xs={12}>
         <Paper sx={accountTableStyle}>
           <TableContainer size="small">
-            <Table stickyHeader aria-label="sticky table">
+            <Table stickyHeader>
               <TableHead>
                 <TableRow>
                   <TableCell>Account Name</TableCell>
                   <TableCell>Type</TableCell>
                   <TableCell>Description</TableCell>
+                  <TableCell>Tags</TableCell>
                   <TableCell>Debit</TableCell>
                   <TableCell>Credit</TableCell>
                   <TableCell>Balance</TableCell>
                   <TableCell align="center">Actions</TableCell>
                 </TableRow>
               </TableHead>
-              <DragDropContext onDragEnd={handleDragEnd}>
-                <Droppable droppableId="accounts-droppable">
-                  {(provided) => (
-                    <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                      {rows.map((parentNode, index) => (
-                        <Draggable key={parentNode.id} draggableId={String(parentNode.id)} index={index}>
-                          {(provided, snapshot) => (
-                            <>
-                              <TableRow
-                                hover
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                sx={{
-                                  backgroundColor: snapshot.isDragging ? '#f5f5f5' : 'inherit',
-                                }}
-                              >
-                                <TableCell sx={{ paddingLeft: '1rem', fontWeight: 'bold', minWidth: '16rem' }}>
-                                  {/* <IconButton
-                                    sx={{
-                                      height: '100%',
-                                      p: '0',
-                                      '&:hover': {
-                                        background: 'none',
-                                        color: '#000 !important',
-                                      },
-                                    }}
-                                  >
-                                    <DragIndicatorIcon fontSize="small" />
-                                  </IconButton> */}
-                                  {parentNode?.children_recursive?.length > 0 && (
-                                    <IconButton onClick={() => toggleRow(parentNode.id)}>
-                                      {expandedRows[parentNode.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
-                                    </IconButton>
-                                  )}
-                                  {`${parentNode?.account_code} - ${parentNode?.english_name}`}
-                                </TableCell>
-                                <TableCell sx={{ fontWeight: 'bold' }}>
-                                  {parentNode?.account_category_information?.account_category}
-                                </TableCell>
-                                <TableCell sx={{ fontWeight: 'bold' }}>{parentNode?.description}</TableCell>
-                                <TableCell>0.00</TableCell>
-                                <TableCell>0.00</TableCell>
-                                <TableCell>0.00</TableCell>
-                                <TableCell align="center">
-                                  <AccountsTableAction row={parentNode} />
-                                </TableCell>
-                              </TableRow>
-
-                              {/* Render Children if Expanded */}
-                              {expandedRows[parentNode.id] &&
-                                parentNode.children_recursive?.map(
-                                  (child) => renderTree(child, 1) // Start from level 1
-                                )}
-                            </>
-                          )}
-                        </Draggable>
-                      ))}
-                      {provided.placeholder}
-                    </TableBody>
-                  )}
-                </Droppable>
-              </DragDropContext>
+              <DragDropContext onDragEnd={onDragEnd}>{renderTree(localData)}</DragDropContext>
             </Table>
           </TableContainer>
         </Paper>

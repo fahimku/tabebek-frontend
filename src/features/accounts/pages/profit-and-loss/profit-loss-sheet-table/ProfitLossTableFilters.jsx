@@ -1,6 +1,6 @@
 import React from 'react';
 import DateFilterDropdown from './DateFilterDropdown';
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
+import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleProfitLossFilters } from '../config/ProfitAndLossSlice';
@@ -115,8 +115,13 @@ const ProfitLossTableFilters = ({ fetchList }) => {
   };
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Box
+        display="flex"
+        flexWrap="wrap"
+        gap={2} // spacing between items
+        justifyContent="flex-start"
+      >
+        <Box flex="1 1 220px" maxWidth="220px">
           <Autocomplete
             multiple
             sx={buStyle}
@@ -133,22 +138,22 @@ const ProfitLossTableFilters = ({ fetchList }) => {
             renderOption={CustomOptions}
             renderInput={InputField}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+        <Box flex="1 1 1" maxWidth="100%">
           <DateFilterDropdown
             selectedRange={profitLossFilters?.filter_date}
             selectedOption={profitLossFilters?.filter_date_date_type || 'today'}
             onRangeChange={(date, type) => handleDateChange(date, type)}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+        <Box flex="1 1 1" maxWidth="100%">
           <ComparisonFilterDropdown
             compObj={profitLossFilters?.comparisonObj}
             selectedRange={profitLossFilters?.comparisonObj?.cingDate}
             onChange={(data) => handleComparisonChange(data)}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+        <Box flex="1 1 220px" maxWidth="220px">
           <Autocomplete
             multiple
             sx={buStyle}
@@ -182,18 +187,18 @@ const ProfitLossTableFilters = ({ fetchList }) => {
             }}
             renderInput={(params) => <TextField focused {...params} label="Cost Center" placeholder="Choose" />}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+        <Box flex="1 1 1" maxWidth="100%">
           <ProfitLossTypeDimentions />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        </Box>
+        <Box flex="1 1 1" maxWidth="100%">
           <ProfitLossFoldUnfoldDropdown fetchList={fetchList} />
-        </Grid>
+        </Box>
 
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Box flex="1 1 1" maxWidth="100%">
           <MuiSubmitBtn marginLeft="0" variant="outlined" text={t('filter')} onClick={() => handleFilter()} />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </>
   );
 };

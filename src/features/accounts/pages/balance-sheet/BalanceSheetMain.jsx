@@ -3,16 +3,14 @@ import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/share
 import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
 import { Box, Grid } from '@mui/material';
-import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { GetBalanceSheetData, getReportCostCenters } from './config/BalanceSheetApi';
-// import AccountCategoryListDropdown from './components/AccountCategoryListDropdown';
 import BalanceSheetTable from './balance-sheet-table/BalanceSheetTable';
 import BalanceSheetTableFilters from './balance-sheet-table/BalanceSheetTableFilters';
-import moment from 'moment';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { getComparisonPeriods } from './balance-sheet-table/utils';
+import BalanceSheetListDropdown from './balance-sheet-table/BalanceSheetListDropdown';
 
 const ProfitAndLossMain = () => {
   const fetchRef = useRef();
@@ -20,6 +18,8 @@ const ProfitAndLossMain = () => {
   const { balanceSheetList, balanceSheetFilters } = useSelector((state) => state.BalanceSheetSlice);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+
+  console.log({ balanceSheetList });
 
   const [isShow, setIsShow] = useState(true);
   const [refresh, setRefresh] = useState(false);
@@ -31,11 +31,12 @@ const ProfitAndLossMain = () => {
       balanceSheetFilters?.filter_date,
       balanceSheetFilters?.comparisonObj
     );
+    // return;
     //  ['11-06-2025', '11-05-2025'];
     var bArr = balanceSheetFilters?.business_unit_id?.map((item) => {
       return {
         id: item?.id,
-        name: item?.name,
+        name: item?.name, // `BU - ${item?.code}`,
       };
     });
 
@@ -88,7 +89,7 @@ const ProfitAndLossMain = () => {
         <HeadTitle>{t('Balance Sheet')}</HeadTitle>
         <Wrapper>
           {/* <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} /> */}
-          {/* <AccountCategoryListDropdown displayData={displayData} /> */}
+          <BalanceSheetListDropdown />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>

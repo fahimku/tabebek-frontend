@@ -238,7 +238,7 @@ const PaymentMain = () => {
   };
 
   return (
-    <Box sx={boxWrapper}>
+    <>
       <TitleWrapper>
         <HeadTitle>{t('payments')}</HeadTitle>
         <Wrapper>
@@ -263,16 +263,18 @@ const PaymentMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientPaymentTable
-        tableData={paymentList || []}
-        filters={isShow ? filters : ''}
-        loading={loading}
-        fetchList={fetchList}
-        totalRows={totalRows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-      />
-    </Box>
+      <Box sx={boxWrapper}>
+        <PatientPaymentTable
+          tableData={paymentList || []}
+          filters={isShow ? filters : ''}
+          loading={loading}
+          fetchList={fetchList}
+          totalRows={totalRows}
+          handlePageChange={handlePageChange}
+          handlePerRowsChange={handlePerRowsChange}
+        />
+      </Box>
+    </>
   );
 };
 

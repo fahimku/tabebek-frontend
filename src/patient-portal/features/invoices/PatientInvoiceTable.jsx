@@ -9,7 +9,6 @@ import { getDateFormate } from 'src/constants/helper';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-
 import {
   LinearIndeterminate,
   customStyles,
@@ -170,7 +169,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
           : fNumber(insuranceValue(row)?.totalDue) || 0,
     },
     {
-      name: t('statu 111s'),
+      name: t('Status'),
       sortable: false,
       omit: false,
       cell: (row) => (

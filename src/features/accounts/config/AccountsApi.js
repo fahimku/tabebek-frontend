@@ -168,9 +168,11 @@ export const GetAllAccounts = createAsyncThunk('accounts/GetAllAccounts', async 
 
   return result;
 });
-export const GetAllAccountsTree = createAsyncThunk('accounts/GetAllAccountsTree', async (body) => {
+
+export const GetAllAccountsTree = createAsyncThunk('accounts/GetAllAccountsTree', async () => {
   let result = await apiInstance
-    .post(`chart-of-account-tree-view`, body)
+    // .post(`chart-of-account-tree-view`, body)   accounts-tree-view
+    .get(`accounts-tree-view`)
     .then((response) => {
       return response;
     })
@@ -467,6 +469,44 @@ export const UpdateTag = createAsyncThunk('accounts/UpdateTag', async (body) => 
 export const ViewSingleTag = createAsyncThunk('accounts/ViewSingleTag', async (id) => {
   let result = await apiInstance
     .get(`view-account-tag/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteSingleTag = createAsyncThunk('accounts/DeleteSingleTag', async (id) => {
+  let result = await apiInstance
+    .get(`delete-account-tag/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AccountTypeDnd = createAsyncThunk('accounts/AccountTypeDnd', async (body) => {
+  let result = await AsyncInstance.post(`position-account-category`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+
+export const ChartOfAccountDnd = createAsyncThunk('accounts/ChartOfAccountDnd', async (body) => {
+  let result = await AsyncInstance.post(`position-chart-of-account`, body)
     .then((response) => {
       return response;
     })

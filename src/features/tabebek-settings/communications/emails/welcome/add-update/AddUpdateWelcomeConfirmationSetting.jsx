@@ -16,7 +16,11 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { CleanApptStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import {
+  CleanApptStatus,
+  handleApptFormType,
+  handleWelcomeFormEdit,
+} from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
@@ -46,7 +50,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleWelcomeFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-  const subject = watch("subject");
+  const subject = watch('subject');
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [quillEmailSubject, setQuillEmailSubject] = useState('');
@@ -55,16 +59,15 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const [contentString, setContentString] = useState('');
   const [showPreview, setShowPreview] = useState(false);
 
-
   const toggleShowPreviewHandler = () => {
-    setShowPreview(!showPreview)
-  }
+    setShowPreview(!showPreview);
+  };
 
   useEffect(() => {
     if (singleWelcomeFormData?.id || isClone?.id) {
       setValue('temp_name', singleWelcomeFormData?.name || isClone?.name);
       setValue('appointment_status', singleWelcomeFormData?.user_type || isClone?.user_type);
-      setValue("subject", singleWelcomeFormData?.subject || isClone?.subject);
+      setValue('subject', singleWelcomeFormData?.subject || isClone?.subject);
       setQuillEmailContent(singleWelcomeFormData?.message || isClone?.message);
     }
   }, []);
@@ -81,8 +84,8 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
 
             if (singleWelcomeFormData?.id || isClone?.id) {
               let branchArr = [];
-              if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
-                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
+              if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(',')) {
+                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(',');
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -91,7 +94,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
+                    return (
+                      Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id)
+                    );
                   }),
                 ];
               }
@@ -133,7 +138,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
       id: singleWelcomeFormData?.id,
       obj: {
         name: watch('temp_name'),
-        status: "",
+        status: '',
         user_type: watch('appointment_status'),
         subject,
         message: quillEmailContent,
@@ -170,7 +175,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleWelcomeFormEdit(null));
-    dispatch(CleanApptStatus())
+    dispatch(CleanApptStatus());
   };
 
   return (
@@ -184,7 +189,12 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <AddUpdateHeaderTitle title="Welcome" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
+            <AddUpdateHeaderTitle
+              title="Welcome"
+              handleReset={handleReset}
+              toggleShowPreviewHandler={toggleShowPreviewHandler}
+              singleWelcomeFormData={singleWelcomeFormData}
+            />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -242,7 +252,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             <Grid item xs={12}>
               <MuiTextField
                 label="Email Subject"
-                type='text'
+                type="text"
                 name="subject"
                 isRequired={true}
                 control={control}
@@ -302,16 +312,16 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
                 <MenuItem value="">Patient Form</MenuItem>
-                {/* {[1, 2, 3, 4, 5].map((item) => (
+                {[1, 2, 3, 4, 5].map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
-                ))} */}
+                ))}
               </MuiSelect>
-            </Grid>
+            </Grid> */}
             <Grid item xs={12}>
               <TextSelectionQuillEditor
                 value={quillEmailContent}
@@ -325,7 +335,13 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
-        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={subject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
+        <PreviewCommunicationsDetails
+          quillEmailContent={quillEmailContent}
+          quillEmailSubject={subject}
+          isEmail
+          setShowPreview={setShowPreview}
+          showPreview={showPreview}
+        />
       </Grid>
     </>
   );
@@ -342,8 +358,17 @@ export const appointmentStatusList = [
   'Walk In',
 ];
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
+const patientContentList = [
+  'First Name',
+  'Middle Name',
+  'Last Name',
+  'Full Name',
+  'Portal Link',
+  'Email Link',
+  'New Password Link',
+  'Change Password Link',
+];
 
-const userContentList = ['FullName', 'UserEmail','UserPassword'];
+const userContentList = ['FullName', 'UserEmail', 'UserPassword'];
 
 const businessContentList = ['BusinessUnitName', 'BusinessUnitAddress'];
